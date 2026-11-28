@@ -43,7 +43,7 @@ CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源
 
 管理用consoleで操作できた場合、READMEの確認コマンドと [実機確認](VERIFY.md) に沿い、slot、`/usr/share/msd-update/key-origin` の鍵の由来、`/usr/share/msd-update/version` の更新番号、rootfs、`/data`、入力・表示を記録します。これらの信頼情報は `/etc` overlay の対象外です。`msd-update status` がDTの情報を読めない場合、`MSD_UPDATE_DT_DIR` 等の試験用環境変数で見かけの成功にしてはいけません。
 
-p7はimage内で512 MiB（536,870,912 bytes）のzero領域です。初回起動ではLCD側のconsoleで新しいPINを2回入力し、表示されたrecovery keyを紙などSDの外へ保管して照合します。recovery keyは初回の1回だけ表示されます。実機のLCD・内蔵キーボードでの操作は未確認です。
+p7はimage内で512 MiB（536,870,912 bytes）のzero領域です。初回起動ではLCD側のconsoleで新しいPINを2回入力し、表示されたrecovery keyを紙などSDの外へ保管して照合します。recovery keyは各初期化で1回だけ表示され、後から再表示できません。初期化が中断され、p7が`pending`のままなら、次回起動で再初期化し、新しいrecovery keyを表示します。その場合は以前のkeyが無効になるため、最新のkeyを保管し、古いkeyを破棄してください。実機のLCD・内蔵キーボードでの操作は未確認です。
 
 `S02msd-data`は初期化時だけ`msd-data-partition-grow`でp4とp7をディスク末尾へ広げ、LUKS2を作成します。`/dev/mapper/msd-data`上にDUP・xxhash64のBtrfsを作って`/data`へmountし、同期と検査が成立してからlabelを`ready`へ更新します。fstabでの`/data`のmountや`resize2fs`は行いません。growや初期化に失敗すると、その場で起動を止め、ready・loginへ進みません。処理中は電源を切らず、停止後の案内に従ってください。実装の存在と、全カードでの拡張成功は別です。
 
