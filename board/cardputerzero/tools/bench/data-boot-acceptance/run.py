@@ -511,8 +511,10 @@ def health_case(fixture, directory):
                       "/etc/init.d/S99msd-health start")
         require(b"MSD_ACCEPT_COMMIT" in guest.session.text, "healthy mapper rejected")
         guest.command("modprobe loop && truncate -s 256M /run/other.img && losetup /dev/loop0 /run/other.img && mkfs.btrfs -f /dev/loop0")
-        guest.command("umount /data && mount -t btrfs /dev/loop0 /data && msd-data-boot health", expected=1)
-        guest.command("umount /data && mke2fs -F -t ext4 /dev/loop0 && mount -t ext4 /dev/loop0 /data && msd-data-boot health", expected=1)
+        guest.command("umount /data && mount -t btrfs /dev/loop0 /data")
+        guest.command("msd-data-boot health", expected=1)
+        guest.command("umount /data && mke2fs -F -t ext4 /dev/loop0 && mount -t ext4 /dev/loop0 /data")
+        guest.command("msd-data-boot health", expected=1)
     return dict(first_seconds=first_time, restart_seconds=guest.elapsed,
                 observed_state="health-rejections", expected_state="health-rejections")
 

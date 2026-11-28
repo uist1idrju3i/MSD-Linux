@@ -25,6 +25,52 @@ R = load("accept_run_test", HERE / "run.py")
 
 
 class Acceptance(unittest.TestCase):
+    def test_health_mounts_are_independent_and_required(self):
+        class Guest:
+            elapsed = 1
+
+            def __init__(self, failed):
+                self.failed = failed
+                self.other = False
+                self.rejections = 0
+                self.session = SimpleNamespace(text=b"MSD_ACCEPT_REBOOT")
+
+            def ready(self):
+                pass
+
+            def command(self, text, expected=0):
+                if self.failed and f"mount -t {self.failed} /dev/loop0" in text:
+                    if expected != 1:
+                        raise R.AcceptanceError("mount failed before health ran")
+                    return b""
+                if any(f"mount -t {kind} /dev/loop0" in text for kind in ("btrfs", "ext4")):
+                    self.other = True
+                status = int(text.startswith(("blockdev --rereadpt", "rm /run/msd-ready")))
+                if "touch /run/msd-ready" in text:
+                    self.session.text += b" MSD_ACCEPT_COMMIT"
+                if "msd-data-boot health" in text:
+                    status = int(self.other)
+                    if text == "msd-data-boot health" and self.other:
+                        self.rejections += 1
+                if status != expected:
+                    raise R.AcceptanceError("unexpected command status")
+                return b""
+
+        for failed in (None, "btrfs", "ext4"):
+            with self.subTest(failed=failed):
+                guest = Guest(failed)
+                context = MagicMock()
+                context.__enter__.return_value = guest
+                with patch.object(R, "Guest", return_value=context), \
+                        patch.object(R, "copy_disk"), patch.object(R, "initialized", return_value=1):
+                    if failed:
+                        with self.assertRaises(R.AcceptanceError):
+                            R.health_case(Path("fixture"), Path("destination"))
+                    else:
+                        result = R.health_case(Path("fixture"), Path("destination"))
+                        self.assertEqual(result["observed_state"], "health-rejections")
+                        self.assertEqual(guest.rejections, 2)
+
     def test_matrix_is_all_before_after_stop_fail_combinations(self):
         self.assertEqual(len(R.PHASES), 14)
         self.assertEqual(len(R.MATRIX), 64)

@@ -70,6 +70,54 @@ MSD_DEV_IMAGE=msd-dev:work-pr-c QEMU_LOG_DIR=output/pr-c-review-01/positive-gpio
 初回host検査はtest専用PATHから`sh`を見つけられず失敗したため、testの起動先を`/bin/sh`へ直した。
 失敗logも保持する。ShellCheckは終了値0だった。
 
+## health負対照のsetupと判定の分離
+
+旧runnerは`umount && mount && health`の全体に終了値1を要求していた。
+mountの終了値が1でもhealthを呼ばずに成功扱いにできる。
+新host対照を旧runnerで動かすと、別Btrfs・ext4のmount失敗を見逃す2件と、
+healthの独立した呼出しがない1件の計3件が失敗した。
+setupには終了値0、独立したhealthには終了値1を要求するよう分離した後は、10試験が成功した。
+
+新runnerで`health-busy`だけを再実行し、455.363秒で成功した。
+初期化は404.473秒、health側は50.845秒だった。2起動ともQMP quit・reap・終了値0・fallbackなし。
+serialのcommand 9は別Btrfsのmount成功0、10はhealth拒否1、
+11は別ext4のmount成功0、12はhealth拒否1を示した。
+正しいdm-N mapper、ready marker欠損の拒否、S10mdevなしの条件も同じcaseで確認した。
+
+fixtureは段3の`7a1dd218f1d3312eb91afcc58a40d389c00be054ad94e6cde02bbc2cb1accdfb`を再利用し、
+runnerだけを変更した。powerfail通知先の変更は、このhealth試験では使わない。
+旧logにもloop0のBtrfsとext4のmount成功があるため、旧試行が実際にmount失敗を誤判定したとは主張しない。
+元の76件・111行CSVを変更せず、今回の値を本記録の[CSV](2026-11-28-data-boot-review.csv)へ追加した。
+
+```sh
+MSD_DEV_IMAGE=msd-dev:work-pr-c docker/msd-dev python3 \
+  board/cardputerzero/tools/bench/data-boot-acceptance/run.py \
+  --fixture output/pr-c-stage3-fixed-fixture-01/sdcard.img \
+  --destination output/pr-c-review-01/health-busy --case health-busy --jobs 1
+```
+
+## 証拠の取得
+
+同repoの`data/data-boot-experiments`に、固定commit
+`f3c06175169ba9636311568808250bc246d843dc`で公開できる55 memberを保存した。
+旧・新GPIO6のserial/process、healthのserial/process、hostの成功・失敗、
+source snapshot、kernelの該当source、imageのhashを含む。
+全memberを2箇所で読み戻し、SHA-256を照合した。raw diskとPIN・recoveryの値は含まない。
+最終文書検査は同data branchに別archiveで追加する。
+
+```sh
+git fetch origin data/data-boot-experiments
+git show f3c06175169ba9636311568808250bc246d843dc:experiments/2026-11-28-data-boot-qemu/review-evidence-01.tar.gz \
+  > output/pr-c-review-evidence-retrieved.tar.gz
+printf '%s  %s\n' f0601668f9bd6839c2046255979877610bcf5014c2075e61605c2def530d0092 \
+  output/pr-c-review-evidence-retrieved.tar.gz | sha256sum -c -
+mkdir output/pr-c-review-evidence-retrieved
+tar -xzf output/pr-c-review-evidence-retrieved.tar.gz -C output/pr-c-review-evidence-retrieved
+```
+
+出力先は未使用の名前にする。manifestは同じdata commitの`review-evidence-01.manifest.json`にある。
+raw imageを破棄した後は再取得できない。代わりにfull hash、serialとprocessの記録を保持する。
+
 ## 確認できないこと
 
 実SD・FTL・実電源断・LCD・keyboard・firmware trybootや電源保持時間は確認しない。
