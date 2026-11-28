@@ -37,6 +37,12 @@ cc=${CC:-cc}
 python3 "$root/tests/msd-data-unlock/terminal.py" "$work/terminal-driver"
 python3 "$root/tests/msd-data-unlock/requirements.py"
 if [ -f "$include/libcryptsetup.h" ]; then
+	"$cc" -std=c11 -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections \
+		-I"$src" -I"$include" "$root/tests/msd-data-unlock/command-driver.c" \
+		-Wl,--gc-sections,--wrap=open,--wrap=execv -lutil -o "$work/command-driver"
+	for scenario in output empty open-fail child-fail legacy-negative; do
+		"$work/command-driver" "$scenario"
+	done
 	"$cc" -std=c11 -Wall -Wextra -Werror -pthread -I"$src" -I"$include" \
 		-Dmain=msd_boot_main -c "$src/boot-main.c" -o "$work/boot-main.o"
 	"$cc" -std=c11 -Wall -Wextra -Werror -pthread -I"$src" -I"$include" \

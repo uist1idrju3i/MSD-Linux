@@ -158,8 +158,12 @@ static int command(struct boot *b, const char *phase, char *const argv[])
 		return r;
 	pid_t pid = fork();
 	if (!pid) {
-		if (dup2(b->tty, STDOUT_FILENO) < 0 || dup2(b->tty, STDERR_FILENO) < 0)
+		int output = open(!strcmp(b->mode, "product") ? "/dev/tty1" : "/dev/ttyAMA1",
+			O_WRONLY | O_NOCTTY);
+		if (output < 0 || dup2(output, STDOUT_FILENO) < 0 || dup2(output, STDERR_FILENO) < 0)
 			_exit(127);
+		if (output != STDOUT_FILENO && output != STDERR_FILENO)
+			close(output);
 		execv(program, argv);
 		_exit(127);
 	}

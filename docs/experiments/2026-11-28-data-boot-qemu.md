@@ -182,5 +182,39 @@ SHA-256は
 ### 未確認
 
 LCD、内蔵keyboard、実SDのFTL、実電源断、firmware trybootと実機の
-Argon2所要時間は確認範囲外である。idle時の書込み量、中断matrix、
-pending再初期化、recoveryのみの再起動、誤PIN10回のQEMU確認も段3に残す。
+Argon2所要時間は確認範囲外である。中断matrix、pending再初期化、
+recoveryのみの再起動、誤PIN10回は段2時点では未確認だった。
+[段3の結果](2026-11-28-data-boot-interruption.md)で、修正後の製品による全76件と
+sfdiskの診断、CI採否案、証拠の取得方法を記録した。idle時の実機書込み量は未確認である。
+
+## 段3の事前条件（初回計画）
+
+以下は製品FD修正前の初回計画である。実際の修正と取り直しの条件・結果は
+[段3の記録](2026-11-28-data-boot-interruption.md)を参照する。
+
+段2のcommit `b06e5c0636255f97a3f43e808a16bc8131066636`と同じ製品imageを基準にする。
+試験専用のrootfsの写しだけへhookを組み込み、製品binary・rootfsを変更しない。
+試験専用rootfsからS10mdevを除き、実libcryptsetupと実mapper・Btrfsを動かす。
+PIN・recovery・volume keyとVMのRAM snapshotはfileへ保存しない。
+永続化するのは秘密を除いたserial、公開の状態、時間、hashだけである。
+
+PIN、recovery、grow、format、PIN slot、recovery slot、open、mkfs、mount、
+directory、sync、同期後のslot検査、ready更新、ready後fsyncの14点を対象にする。
+各点の前後へprocess停止とEIO相当の障害をそれぞれ注入する。
+slot検査は3か所すべてを扱う。64組合せを各1回実行し、
+同じdiskを再起動して製品coordinatorの分類を確認する。
+性能比較ではなく到達と停止・分類の機能試験のため、反復は1回とする。
+再起動前にdiskの写しをhostのlibcryptsetupで調べ、分類の独立した照合値を得る。
+元のdiskのheaderをその照合で修復しない。
+
+合格条件はhook到達、注入後の後続操作なし、S02からの後続initなし、
+再起動分類の一致、QMP quit応答、終了値0、reap、fallbackなしとする。
+障害時は停止通知を待ち、停止注入時はその境界でQEMUを終了する。
+各bootのhost期限は1800秒、終了期限は5秒、同時実行は最大2台とする。
+期限超過・欠損・途中の異常を成功へまとめず、再試行は別の出力先で行う。
+CI採否案は各組合せの実測時間とboot回数をCSVに記録してから決める。
+
+別途pending再初期化、recoveryのみ、誤PIN9/10回と空入力、
+未知・破損・read EIO、grow後・header前にN以降へnonzeroを置く再開、
+gate失敗時のdisk hash、mdevなし、health、busy診断の反証を実行する。
+失敗した試行も残す。実機の電断耐性やArgon2実時間の証拠にはしない。

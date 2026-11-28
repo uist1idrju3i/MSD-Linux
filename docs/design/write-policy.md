@@ -20,7 +20,7 @@ AGENTS.md §10の英日併記について、利用者の判断で案C（英語�
 理由は、kernel fbconでは日本語を描けないためです。
 例外の範囲は、電源投入からinitの起動処理が終わるまでの自動表示と、起動失敗で待機している間の表示です。
 early-ioのmarker・progress・中断可否・成功失敗、S02の/data診断、slot・ready表示も英語だけにします。
-2026-11-26の決定で、起動中のPIN設定・解錠・recoveryの対話と警告もこの例外に含めます。[現行設計](data-unlock.md)の起動接続はPR C段1で実装しました。段2の[QEMU確認記録](../experiments/2026-11-28-data-boot-qemu.md)では、fresh初期化とready再起動を区別します。中断matrixと実機確認は残件です。
+2026-11-26の決定で、起動中のPIN設定・解錠・recoveryの対話と警告もこの例外に含めます。[現行設計](data-unlock.md)の起動接続はPR C段1で実装しました。段2の[QEMU確認記録](../experiments/2026-11-28-data-boot-qemu.md)では、fresh初期化とready再起動を区別します。段3の[中断境界試験](../experiments/2026-11-28-data-boot-interruption.md)は64境界と12追加試験を確認しました。実機確認は残件です。
 consoleへ届くkernel log、fbconとserial consoleの出力も同じ扱いです。実機LCDでの英語の可読性とprogressの見え方は未確認です。
 
 文書とマニュアルは引き続き日本語だけです。起動完了後の対話toolの画面はこの例外に含めず、英日併記を維持します。
@@ -33,6 +33,10 @@ image生成と[boot coordinator](../../package/msd-data-unlock/boot-main.c)のbu
 `S02msd-data`がgate成功後にcoordinatorを呼び、失敗するとexitせず待機します。
 製品の対話先は`/dev/tty1`だけで、欠損時はconsoleとkernel logへの停止通知以外を代用しません。
 以下は実装した書込み区間であり、QEMU・実SDの書込み量、LCDの表示、実電源断の確認結果ではありません。
+
+段3の障害注入は[試験専用rootfsの作成処理](../../board/cardputerzero/tools/bench/data-boot-acceptance/build.py)で写しへ組み込みます。製品のpackage・rootfsへhookを入れません。試験の境界名だけをcmdlineで指定し、秘密は通常の対話からRAM内だけへ入力します。試験用のhealth検査ではcommitとrebootを専用のstubへ置き換え、firmwareへの確定や実際の再起動を検査済みとはしません。
+
+外部commandのstdout・stderrは固定端末を別にblockingで開いて渡します。対話用のnonblocking FDをそのまま継承させません。端末の一時的な出力待ちをpartition操作の失敗に変えないためであり、command失敗後の再試行や書込み区間の追加ではありません。
 
 | 操作 | 書込み先・時機 | progressと失敗時の動作 |
 |---|---|---|
@@ -75,7 +79,7 @@ S02のext4 format・fsck・resize・毎起動mkdirは廃止し、現在の接続
 
 ## LUKS2+Btrfsの設計時台帳（2026-11-26）
 
-[現行設計](data-unlock.md)に対応する設計時の台帳を残します。PR Bでは[helper単体](data-unlock-helper.md)を実装し、PR C段1では上記の起動接続を実装しました。以下の「計画」は設計時の状態で、QEMUと実SDの受入確認・書込み量の測定は未実施です。既存台帳が20,000 byteを超えるため分割を検討し、今回は旧ext4経路・設計時の条件・現在の接続を比較できるよう一つに保ちます。
+[現行設計](data-unlock.md)に対応する設計時の台帳を残します。PR Bでは[helper単体](data-unlock-helper.md)を実装し、PR C段1では上記の起動接続を実装しました。以下の「計画」は設計時の状態で、当時はQEMUと実SDの受入確認・書込み量の測定は未実施でした。既存台帳が20,000 byteを超えるため分割を検討し、今回は旧ext4経路・設計時の条件・現在の接続を比較できるよう一つに保ちます。
 
 | 操作 | 書込み先と時機・理由 | progress・中断可否 | 状態・受入条件 |
 |---|---|---|---|
