@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [LUKS2起動のReview確認](2026-11-28-data-boot-review.md) | [CSV](2026-11-28-data-boot-review.csv) | 2026-11-28 | GPIO6のread-only実検査 | 旧Btrfsのrw残留を再現し、通知先の通常remount後はroと書込み拒否を確認。旧証拠は保持 |
 | [LUKS2起動の中断境界とcommand出力FD](2026-11-28-data-boot-interruption.md) | [CSV](2026-11-28-data-boot-interruption.csv) | 2026-11-28 | PR C段3のQEMU機能試験 | FD修正後の64境界・12追加試験が成功。EBUSYとstderr EAGAINを実sfdiskで分離。実機の電断・表示は未確認 |
 | [LUKS2とBtrfsの起動接続](2026-11-28-data-boot-qemu.md) | [CSV](2026-11-28-data-boot-qemu.csv) | 2026-11-28 | PR C段2のQEMU機能試験 | fresh初期化、ready再起動、A/B、GPIO6と秘密漏洩の負の対照を確認する。実機・中断matrixは別 |
 | [開発imageのsnapshot](2026-11-26-dev-image-snapshot.md) | [全APT差分](2026-11-26-dev-image-snapshot-packages.csv) | 2026-11-26 | amd64 build・固定Trivy・host 13 suite・旧新QEMU A/B | 7 packageを保守更新しblocker 77から0。arm64は署名付きindexまで。製品full build・実機は未確認 |

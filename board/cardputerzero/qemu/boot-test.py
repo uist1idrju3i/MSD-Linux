@@ -55,6 +55,25 @@ def inspect_data(session, timeout):
         raise ValueError("Btrfs mount options failed")
 
 
+def inspect_powerfail_data(session, timeout):
+    start = len(session.text)
+    session.send(b"printf '\\nMSD_POWERFAIL_DATA_BEGIN\\n'; "
+                 b"(i=0; while [ \"$i\" -lt 15 ]; do "
+                 b"if awk '$2==\"/data\" && $3==\"btrfs\" && "
+                 b"$4 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/mounts; then "
+                 b"! touch /data/.msd-powerfail-ro-check >/dev/null 2>&1; exit $?; fi; "
+                 b"i=$((i+1)); sleep 1; done; exit 1); rc=$?; "
+                 b"printf '\\nMSD_POWERFAIL_DATA_STATUS=%s\\n' \"$rc\"; "
+                 b"cat /proc/mounts; printf '\\nMSD_POWERFAIL_DATA_END\\n'")
+    session.receive(b"MSD_POWERFAIL_DATA_END\r\n", timeout)
+    text = session.text[start:]
+    mounts = re.findall(rb"^\S+ /data (\S+) (\S+) [^\r\n]*", text, re.M)
+    if (not re.search(rb"^MSD_POWERFAIL_DATA_STATUS=0\r?$", text, re.M) or
+            len(mounts) != 1 or mounts[0][0] != b"btrfs" or
+            b"ro" not in mounts[0][1].split(b",") or b"rw" in mounts[0][1].split(b",")):
+        raise ValueError("power-fail did not make data read-only")
+
+
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False):
     shared = helpers()
@@ -105,6 +124,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             session.receive(b"msd-powerfail: power-fail event received", 15)
             session.cursor = cursor
             session.receive(b"SysRq U: emergency remount filesystems readonly", 15)
+            inspect_powerfail_data(session, 30)
         if process.poll() is not None:
             raise ValueError("QEMU exited before quit")
         shared.qmp_quit(socket_path, grace)

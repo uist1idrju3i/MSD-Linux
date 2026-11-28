@@ -184,6 +184,53 @@ class BootTest(unittest.TestCase):
 
 
 class InspectionTest(unittest.TestCase):
+    def test_powerfail_notifier_remounts_after_sync_and_reports_mount_errors(self):
+        source = (ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/powerfail-notify").read_text()
+        for code in (0, 1, 32):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                events, kmsg = directory / "events", directory / "kmsg"
+                for name, body in (
+                        ("sync", 'printf "sync\\n" >>"$EVENTS"\n'),
+                        ("mount", 'printf "%s\\n" "$*" >>"$EVENTS"\nexit "$MOUNT_STATUS"\n')):
+                    path = directory / name
+                    path.write_text("#!/bin/sh\n" + body)
+                    path.chmod(0o755)
+                self.assertEqual(source.count("\nexit 0\n"), 1)
+                script = source.replace("/dev/kmsg", str(kmsg)).replace("\nexit 0\n", "\nwait\nexit 0\n")
+                result = subprocess.run(["/bin/sh", "-c", script],
+                                        env=dict(os.environ, PATH=str(directory), EVENTS=str(events),
+                                                 MOUNT_STATUS=str(code)), capture_output=True)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(events.read_text().splitlines(), ["sync", "-o remount,ro /data"])
+                expected = "remounted read-only" if code == 0 else "cannot remount /data read-only"
+                self.assertIn(expected, kmsg.read_text())
+                if code:
+                    self.assertNotIn("remounted read-only", kmsg.read_text())
+
+    def test_powerfail_requires_ro_mount_and_rejected_write_not_just_sysrq(self):
+        spec = importlib.util.spec_from_file_location("powerfail_inspection", QEMU / "boot-test.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        good = (b"MSD_POWERFAIL_DATA_STATUS=0\r\n"
+                b"/dev/mapper/msd-data /data btrfs ro,noatime,nodev,nosuid 0 0\r\n")
+        for response, accepted in (
+                (good, True),
+                (b"SysRq U: emergency remount filesystems readonly\nEmergency Remount complete\n", False),
+                (b"", False), (good.replace(b"STATUS=0", b"STATUS=1"), False),
+                (good.replace(b"btrfs ro", b"btrfs rw"), False),
+                (good.replace(b"btrfs", b"ext4"), False), (good + good, False)):
+            with self.subTest(response=response):
+                session = SimpleNamespace(text=b"", send=lambda _: None)
+                def receive(*_):
+                    session.text = response
+                session.receive = receive
+                if accepted:
+                    module.inspect_powerfail_data(session, 1)
+                else:
+                    with self.assertRaises(ValueError):
+                        module.inspect_powerfail_data(session, 1)
+
     def test_profiles_checksum_and_each_mount_option_are_required(self):
         spec = importlib.util.spec_from_file_location("boot_inspection", QEMU / "boot-test.py")
         module = importlib.util.module_from_spec(spec)

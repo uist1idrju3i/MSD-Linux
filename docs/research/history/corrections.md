@@ -2,6 +2,8 @@
 
 [2026-11-19 差分訂正](../alternatives/update-delivery.md)
 
+## [2026-11-28 GPIO6のRO検査](../../experiments/2026-11-28-data-boot-review.md)
+
 ## 2026-11-23 libgomp
 
 旧構成の監査範囲を[再監査記録](../../experiments/2026-11-23-libgomp-prune.md)で訂正。

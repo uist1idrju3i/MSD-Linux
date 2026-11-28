@@ -20,6 +20,10 @@ PR C段2の機能試験である。段1のcommitは
   初回のrecovery表示1回の値だけを除く。echo、再表示、期限超過は失敗とする。
 - 検出器は分割read、3表記、stdout/stderr、例外の負の対照で先に確認する。
 
+この段2のsmokeだけでは、`/data`が実際にread-onlyになったとはいえない。
+ReviewでBtrfsのrw残留を再現し、通常のremountと実検査を追加した結果は
+[Review確認記録](2026-11-28-data-boot-review.md)を参照する。以下の段2の生の値は変更しない。
+
 開発imageは`msd-dev:work-pr-c`だけを使う。QEMUはraspi3ap、512 MiB、
 icountなし。kernel、DTB、sdcard、QEMU binaryのhashは各serial logの
 `run-qemu: sha256`に記録する。実行中のscriptは変更しない。
@@ -111,7 +115,7 @@ QEMU binaryは
 `82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04`。
 Bluetooth無効化後のDTBは各serial logへhashを保存する。
 
-最終版のharnessは、この記録と同じcommitの次のfileである。
+段2で使ったharnessのhashは次のとおりである。Review後の現行harnessとは区別する。
 
 | file（`board/cardputerzero/qemu/`以下） | SHA-256 |
 |---|---|
