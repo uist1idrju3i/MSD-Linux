@@ -594,10 +594,23 @@ class ReleaseSigning(unittest.TestCase):
             (self.host / "bin" / name).symlink_to(shutil.which("true"))
         put(self.host / "bin/pigz", '#!/bin/sh\nshift\nexec gzip "$@"\n', True)
         put(self.host / "bin/genimage",
-            '#!/usr/bin/env python3\nimport pathlib,sys\n'
+            '#!/usr/bin/env python3\nimport pathlib,subprocess,sys\n'
             'p=pathlib.Path(sys.argv[sys.argv.index("--outputpath")+1])\n'
             '(p/"boot.vfat").write_bytes(b"boot fixture\\n")\n'
-            '(p/"sdcard.img").write_bytes(b"sd fixture\\n")\n', True)
+            'source=pathlib.Path(sys.argv[sys.argv.index("--inputpath")+1])\n'
+            'n=(source/"data.zero").stat().st_size//512\n'
+            'disk=p/"sdcard.img"\n'
+            'with disk.open("wb") as stream: stream.truncate((73728+n)*512)\n'
+            'table=("label: dos\\nunit: sectors\\n\\n"\n'
+            '       "start=8192, size=8192, type=c\\n"\n'
+            '       "start=16384, size=8192, type=c\\n"\n'
+            '       "start=24576, size=8192, type=c\\n"\n'
+            '       f"start=32768, size={73728+n-32768}, type=5\\n"\n'
+            '       "start=40960, size=8192, type=83\\n"\n'
+            '       "start=57344, size=8192, type=83\\n"\n'
+            '       f"start=73728, size={n}, type=83\\n")\n'
+            'subprocess.run(["sfdisk",str(disk)],input=table.encode(),check=True,\n'
+            '               stdout=subprocess.DEVNULL)\n', True)
         env = dict(self.build_env, BINARIES_DIR=str(images),
                    PATH=f"{self.host}/bin:{self.env['PATH']}")
         put(images / "msd-update-bundle.tar", "stale signed artifact")
@@ -607,7 +620,11 @@ class ReleaseSigning(unittest.TestCase):
             self.assertEqual(archive.getnames(), ["rootfs.squashfs", "boot.vfat", "manifest"])
         for path in images.rglob("*"):
             if path.is_file():
-                self.assertNotIn(b"PRIVATE KEY", path.read_bytes())
+                with path.open("rb") as stream:
+                    tail = b""
+                    while chunk := stream.read(1024 * 1024):
+                        self.assertNotIn(b"PRIVATE KEY", tail + chunk)
+                        tail = chunk[-11:]
                 self.assertNotEqual(path.suffix, ".pem")
         env["MSD_UPDATE_SIGNING_KEY"] = str(self.private)
         command("bash", BOARD / "post-image.sh", env=env)

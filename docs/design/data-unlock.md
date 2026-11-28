@@ -4,19 +4,21 @@
 
 ## 状態と適用範囲
 
-2026-11-26の利用者決定を固定したPR Aの設計である。PR Bでhelperとhost testを追加したが、起動には未接続である。[実装の境界](data-unlock-helper.md)で確認範囲を区別する。PR Aの基準mainは`9abf1683e32820334e18a898f2a8b351ba259322`。[2026-11-15の調査・設計案](../research/storage/data-luks-btrfs-design.md)は当時の記録として残す。
+2026-11-26の利用者決定を固定した設計である。PR BのhelperをPR Cで起動へ接続した。[実装の境界](data-unlock-helper.md)と[QEMU確認記録](../experiments/2026-11-28-data-boot-qemu.md)で実装済み・検査済み・未確認を区別する。PR Aの基準mainは`9abf1683e32820334e18a898f2a8b351ba259322`。[2026-11-15の調査・設計案](../research/storage/data-luks-btrfs-design.md)は当時の記録として残す。
 
 正式release前のため、既存ext4からの移行・変換・data引継ぎは実装しない。未知の非empty領域を勝手にformatしない。「passwordなし」と共通の初期PINを廃止し、初回起動で端末ごとの設定を行う。初期実装のPIN変更はkeyslotの入替えだけであり、volume keyの交換・再暗号化は後続課題とする。これは2026-11-03の旧決定を置き換える。
 
 | 項目 | 決定 |
 |---|---|
-| 保存領域 | p7初期容量512 MiB以上。LUKS2の上にBtrfsを作る |
+| 保存領域 | p7初期容量512 MiB。LUKS2の上にBtrfsを作る |
 | Btrfs | data・metadataともDUP、checksum xxhash64（mkfs指定は`--csum xxhash`）、zstd透過圧縮 |
 | library | cryptsetup 2.8.9のlibcryptsetup。暗号処理を自作しない |
 | keyslot | slot 0はPIN、slot 1はrecovery。他のslotを使わず、最後のslotは消さない |
 | 暫定暗号設定 | AES-XTS、鍵長512 bit、Argon2id、iter-time 2000 ms、memory上限64 MiB |
 | 最終選択 | AES-XTSかAdiantumか、Argon2idのcostは実機測定まで暫定。2000 msは指定値であり実測時間ではない |
 | mount | `/dev/mapper/msd-data`を`/data`へ、`noatime,nodev,nosuid,compress=zstd:3` |
+
+固定確認長`N`は536,870,912 bytesとした。[共通layout](../../board/cardputerzero/data-layout.conf)をimage生成とcoordinatorのbuildで使う。genimageのp7は同じ長さのzero/sparse imageであり、通常のfstabには`/data`行を置かない。S02のcoordinatorだけがmountを行う。partition拡張は初期化時の`grow`要求に限り、filesystemを拡張する旧helperは使わない。
 
 DUPは同じSD内の2copyであり別媒体の冗長化ではない。xxhash64と通常のAES-XTSは、悪意ある改変への認証やrollback防止を提供しない。これらを対策済みとしない。
 
@@ -26,7 +28,7 @@ DUPは同じSD内の2copyであり別媒体の冗長化ではない。xxhash64�
 
 S02は[early-io gate](../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io)成功後にだけhelperを呼ぶ。gate成功前にはPIN入力、format、解錠へ進まない。QEMUの`hardware-absent-qemu`は既存gateのhardware不在判定であり、PINの供給済み・認証済みを意味しない。
 
-PR Cでは製品の表示をLCDのconsole、入力を内蔵キーボードへ接続する。[early-ioの表示先](early-io.md#書込み表示と残件)にあるとおり、既定cmdlineの最後のconsoleはserial側なので、`/dev/console`をLCDの表示先とみなさない。LCD側への表示には同文書で明示されている`/dev/tty1`を使う。内蔵キーボードは[early-ioの準備条件](early-io.md#範囲と起動順序)にあるinput名`tca8418c`とkeymapを前提とするが、helperが読む具体的なdevice名と入力方式は同文書だけでは確定できない。PR Cで接続条件を固定し、実機で内蔵キーボード由来の入力がLCD側の対話に届くことを確かめる残件とする。`/dev/input/eventN`の番号を推測して固定しない。
+製品modeはLCDのconsoleである`/dev/tty1`を入出力に使う。[early-ioの表示先](early-io.md#書込み表示と残件)にあるとおり、既定cmdlineの最後のconsoleはserial側なので、`/dev/console`をLCDの表示先とみなさない。内蔵キーボードは[early-ioの準備条件](early-io.md#範囲と起動順序)にあるinput名`tca8418c`とkeymapを前提とし、helperはconsole入力を読む。`/dev/input/eventN`を直接開く方式ではない。内蔵キーボード由来の入力がLCD側の対話に届くことは実機で確かめる残件である。
 
 QEMUでは表示・入力ともserialの`/dev/ttyAMA1`を使う。helperの入出力先は製品用とQEMU用でそれぞれ固定し、使えそうなconsoleやkeyboardを探索して代用しない。所定の接続先が使えなければ起動を止める。製品側のLCD・内蔵キーボード接続を、QEMUのserial試験の成功で確認済みとしない。
 
@@ -53,13 +55,13 @@ PINの平文・入力列をargv、log、SDへ出さない。環境変数、kerne
 | 照合skip | 利用者がskipを選べる。`If you copied this key incorrectly, recovery will be impossible.`と警告し、もう一度確認してから進む。再確認しなければskipを確定しない |
 | recovery解錠 | 正しいrecovery keyで解錠した後、新しいPINを2回入力して再設定するまで起動を完了しない |
 
-PR Bのblocklistはこのrepoで手書きした最小リスト`password,password1,qwerty,qwerty123,letmein,welcome,admin,admin123,123456,12345678,123456789,111111,000000,abcdef`とし、ASCIIの大小文字を区別せず完全一致で警告する。流出password集を取得したものではなく、網羅性は保証しない。recoveryはRFC 4648の`A-Z2-7`で生成し、入力は大小文字を区別せず、区切りなし32文字、又は同じ区切り（空白か`-`）で4文字ずつ8組だけを受け付ける。前後の空白や混在区切り、`0`等の別名は拒否する。照合・解錠とも同じ大文字32文字へ正規化する。入力範囲外、長過ぎる入力、EOF、中断を正しい入力と扱わず、PINを切り詰めない。[helperの接続契約と検査](data-unlock-helper.md)を参照する。起動への接続はPR Cまで未実装である。
+PR Bのblocklistはこのrepoで手書きした最小リスト`password,password1,qwerty,qwerty123,letmein,welcome,admin,admin123,123456,12345678,123456789,111111,000000,abcdef`とし、ASCIIの大小文字を区別せず完全一致で警告する。流出password集を取得したものではなく、網羅性は保証しない。recoveryはRFC 4648の`A-Z2-7`で生成し、入力は大小文字を区別せず、区切りなし32文字、又は同じ区切り（空白か`-`）で4文字ずつ8組だけを受け付ける。前後の空白や混在区切り、`0`等の別名は拒否する。照合・解錠とも同じ大文字32文字へ正規化する。入力範囲外、長過ぎる入力、EOF、中断を正しい入力と扱わず、PINを切り詰めない。[helperの接続契約と検査](data-unlock-helper.md)を参照する。
 
 ## p7の判定と初期化
 
-S02は読取り失敗・metadata破損を空領域と誤認しない。LUKS2のlabel（またはsubsystem）に`pending`と`ready`を記録し、初期化の途中と完了を区別する。識別に使うfield・値はPR Cで固定し、境界を試験する。
+S02は読取り失敗・metadata破損を空領域と誤認しない。LUKS2のlabelに`pending`と`ready`を記録し、初期化の途中と完了を区別する。subsystemは識別に使わない。
 
-LUKS2 headerが無いときだけ、p7の先頭からimageが作ったp7の大きさまでの全byteがzeroであることを確認する。この確認長を`N`とし、genimageで決める512 MiB以上の固定値をPR Cで定数として固定する。現在のpartition tableが示すp7の大きさから`N`を求めない。先頭の一部だけでは初期化を許可しない。`N` bytesの読取りは数秒〜数十秒かかり得るため、読取り済みbytes・総bytes又は割合と経過時間を表示する。読取りだけであることを示し、`Checking that the image-defined data region is empty. Read-only check; safe to power off.`と表示する。読取り失敗はzeroと扱わず停止する。通常のLUKS2起動ではこの確認を行わない。
+LUKS2 headerが無いときだけ、p7の先頭からimageが作ったp7の大きさまでの全byteがzeroであることを確認する。この確認長`N`は共通layoutの536,870,912 bytesで固定する。現在のpartition tableが示すp7の大きさから`N`を求めない。先頭の一部だけでは初期化を許可しない。読取り済みbytes・総bytesと経過時間を表示し、所要時間の上限は仮定しない。読取りだけであることを示し、`Checking that the image-defined data region is empty. Read-only check; safe to power off.`と表示する。読取り失敗はzeroと扱わず停止する。通常のLUKS2起動ではこの確認を行わない。
 
 grow後、LUKS2 headerの書込み前に電源が切れた場合も、次回の確認範囲は同じ`N` bytesである。拡張した`N`より後ろの領域には中古SDの古いdataが残り得るが、この領域はzeroを条件にせず初期化の対象とする。暗号化前のdataの消去は行わない。LUKSやBtrfsの書込みで上書きされない部分に、古いdataが平文のまま残り得ることを許容する。LUKS2の作成をSD全体の消去・既存dataの暗号化とみなさない。
 
@@ -72,7 +74,7 @@ grow後、LUKS2 headerの書込み前に電源が切れた場合も、次回の�
 
 (c)では`Initialization was interrupted. Initialization will restart with a new recovery key. The previous recovery key will no longer work.`と伝える。PINも2回入力し直す。`pending`の間は通常の利用へ進めず、利用者dataを作らせない。
 
-headerの初回書込み自体が切れ、LUKS2や`pending`として認識できなくなった場合は(d)で止める。すべての電源断位置から必ず自動でやり直せるとは保証しない。labelだけで電断耐性を実証したことにせず、各書込み境界を後続PRで検査する。
+headerの初回書込み自体が切れ、LUKS2や`pending`として認識できなくなった場合は(d)で止める。すべての電源断位置から必ず自動でやり直せるとは保証しない。PR Cの境界試験はQEMUの停止・障害注入であり、labelだけで実SDの電断耐性を実証したことにしない。
 
 初期化の順序を次に固定する。途中の失敗では次へ進まず、`ready`を先に書かない。
 
@@ -90,7 +92,7 @@ headerの初回書込み自体が切れ、LUKS2や`pending`として認識でき
 
 growはこの初期化処理の中だけで行い、`ready`の通常起動では行わない。後から大きなSDへ複製した場合の自動拡張も行わない。既存の毎起動の`resize2fs`相当経路は無くす。
 
-genimageの`empty=true`なext4はsuperblockを持ち、zero imageではない。PR Cで生成方法を変更する。p7のtable上の容量だけでなく、raw imageの論理終端をp7の終端まで確保する。zero領域にはsparse fileを利用できるが、copy後の実block数と圧縮artifactの量は別に確認する。
+genimageの`empty=true`なext4はsuperblockを持ち、zero imageではない。PR Cでは固定長のzero/sparse入力へ置き換えた。p7のtable上の容量だけでなく、raw imageの論理終端をp7の終端まで確保する。zero領域にはsparse fileを利用できるが、copy後の実block数と圧縮artifactの量は別に確認する。
 
 ## 誤入力10回とPINの再設定
 
@@ -125,11 +127,13 @@ LUKS2 header、keyslot、Btrfsのmetadata・transaction・log replayを含め、
 
 PR Bはhost上で検査可能な単位を扱い、製品起動の接続はPR Cまで完了扱いにしない。ext4/e2fsprogsの製品経路を置換しても、内側のext4を比較するbenchmarkのtoolsや過去の証拠を一括削除しない。
 
+PR Cは1本のPRとし、image・起動、serial・CI、障害注入・記録の3段で作業する。上表の受入条件は作業段階によって緩めない。
+
 ### QEMUの範囲
 
 製品にPINを飛ばす経路を作らない。harnessがserial `ttyAMA1`を双方向に接続し、試験ごとのPINを通常の画面へ入力する。製品にcmdline・fileでPINを渡す仕組みを入れない。再起動する試験では起動のたびに入力する。guestはechoを止め、harnessも送信した秘密をlogへ記録しない。初回設定のrecovery key表示も、harnessが読む場合は証拠logの保存前に秘密部分を除外する。
 
-既存のboot testはready/login待ち、S3のserialはfile出力だけなので追従が必要である。GPIO6 smokeはPIN解錠後のreadyを待ってから動かす。QEMUで確認するのは順序、失敗時停止、入力の流れまでであり、cipherやArgon2idの実機性能を決めない。
+boot testは双方向serialでfresh初期化とready再起動を行い、A/B両slotを検査する。GPIO6 smokeはPIN解錠後のreadyを待ってから動かす。S3のserialはfile出力だけなので追従が必要である。QEMUで確認するのは順序、失敗時停止、入力の流れまでであり、cipherやArgon2idの実機性能を決めない。
 
 外側の`/data`がLUKS2+Btrfsになるため、fs-compare-v2等の以前の結果を同条件と扱わない。fs-compare-v2の試験diskはp7上の`test.img`をloop接続したものであり、内側のFSだけが同じでもbacking FSは異なる。write-inventoryのext4/JBD2指標、s17のp7先頭への故障注入とdebugfs抽出等は別PRの残件である。
 

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 
 
@@ -59,12 +60,14 @@ class BootTest(unittest.TestCase):
                             pass
             records = [line.removeprefix("QEMU process result: ") for line in output.splitlines()
                        if line.startswith("QEMU process result: ")]
-            record = json.loads(records[0]) if records else None
+            record = json.loads(records[-1]) if records else None
             if record:
                 self.assertTrue(record["reaped"], output)
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"
                     saved = directory / "logs" / f"serial-{root}.process.json"
+                    if not saved.exists():
+                        saved = directory / "logs" / f"serial-{root}-fresh.process.json"
                     self.assertEqual(json.loads(saved.read_text()), record)
                 else:
                     state = json.loads(state_path.read_text())
@@ -151,11 +154,102 @@ class BootTest(unittest.TestCase):
                 self.assertEqual(code, 2, output)
                 self.assertIsNone(result)
 
+    def test_secret_disclosure_is_failure_and_transcript_is_withheld(self):
+        for mode in ("pin-echo", "recovery-echo", "recovery-stdout", "recovery-stderr"):
+            with self.subTest(mode=mode):
+                code, result, output = self.exercise(mode)
+                self.assertEqual(code, 1, output)
+                self.assertEqual(result["error"], "PrivacyError")
+                self.assertNotIn("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", output)
+                self.assertNotIn("ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567", output)
+                self.assertIn("transcript withheld", output)
+
+    def test_exception_payload_cannot_leak_recovery(self):
+        code, result, output = self.exercise("secret-exception")
+        self.assertEqual(code, 1, output)
+        self.assertIsNotNone(result["error"])
+        self.assertNotIn("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", output)
+
+    def test_readiness_without_authentication_is_not_success(self):
+        code, result, output = self.exercise("unauthenticated")
+        self.assertEqual(code, 1, output)
+        self.assertFalse(result["qmp_quit"])
+        self.assertEqual(result["error"], "ValueError")
+
     def test_interactive_runner_does_not_add_qmp(self):
         code, result, output = self.exercise("inspect", entry="run-qemu.sh")
         self.assertEqual(code, 0, output)
         self.assertIsNone(result)
         self.assertNotIn('"-qmp"', output)
+
+
+class InspectionTest(unittest.TestCase):
+    def test_powerfail_notifier_remounts_after_sync_and_reports_mount_errors(self):
+        source = (ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/powerfail-notify").read_text()
+        for code in (0, 1, 32):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                events, kmsg = directory / "events", directory / "kmsg"
+                for name, body in (
+                        ("sync", 'printf "sync\\n" >>"$EVENTS"\n'),
+                        ("mount", 'printf "%s\\n" "$*" >>"$EVENTS"\nexit "$MOUNT_STATUS"\n')):
+                    path = directory / name
+                    path.write_text("#!/bin/sh\n" + body)
+                    path.chmod(0o755)
+                self.assertEqual(source.count("\nexit 0\n"), 1)
+                script = source.replace("/dev/kmsg", str(kmsg)).replace("\nexit 0\n", "\nwait\nexit 0\n")
+                result = subprocess.run(["/bin/sh", "-c", script],
+                                        env=dict(os.environ, PATH=str(directory), EVENTS=str(events),
+                                                 MOUNT_STATUS=str(code)), capture_output=True)
+                self.assertEqual(result.returncode, 0)
+                self.assertEqual(events.read_text().splitlines(), ["sync", "-o remount,ro /data"])
+                expected = "remounted read-only" if code == 0 else "cannot remount /data read-only"
+                self.assertIn(expected, kmsg.read_text())
+                if code:
+                    self.assertNotIn("remounted read-only", kmsg.read_text())
+
+    def test_powerfail_requires_ro_mount_and_rejected_write_not_just_sysrq(self):
+        spec = importlib.util.spec_from_file_location("powerfail_inspection", QEMU / "boot-test.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        good = (b"MSD_POWERFAIL_DATA_STATUS=0\r\n"
+                b"/dev/mapper/msd-data /data btrfs ro,noatime,nodev,nosuid 0 0\r\n")
+        for response, accepted in (
+                (good, True),
+                (b"SysRq U: emergency remount filesystems readonly\nEmergency Remount complete\n", False),
+                (b"", False), (good.replace(b"STATUS=0", b"STATUS=1"), False),
+                (good.replace(b"btrfs ro", b"btrfs rw"), False),
+                (good.replace(b"btrfs", b"ext4"), False), (good + good, False)):
+            with self.subTest(response=response):
+                session = SimpleNamespace(text=b"", send=lambda _: None)
+                def receive(*_):
+                    session.text = response
+                session.receive = receive
+                if accepted:
+                    module.inspect_powerfail_data(session, 1)
+                else:
+                    with self.assertRaises(ValueError):
+                        module.inspect_powerfail_data(session, 1)
+
+    def test_profiles_checksum_and_each_mount_option_are_required(self):
+        spec = importlib.util.spec_from_file_location("boot_inspection", QEMU / "boot-test.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        good = ("MSD_DATA_INSPECT_BEGIN\ncsum_type 1 (xxhash64)\n"
+                "Data,DUP:\nMetadata,DUP:\n"
+                "/dev/mapper/msd-data /data btrfs rw,noatime,nodev,nosuid,compress=zstd:3 0 0\n")
+        def inspect(text):
+            session = SimpleNamespace(send=lambda _: None, receive=lambda *_: None,
+                                      text=text.encode())
+            module.inspect_data(session, 1)
+        inspect(good)
+        for text in ("", good.replace("1 (xxhash64)", "0 (crc32c)"),
+                     good.replace("Data,DUP:", "Data,SINGLE:"),
+                     good.replace("Metadata,DUP:", "Metadata,SINGLE:"),
+                     *(good.replace(option, "") for option in
+                       ("noatime", "nodev", "nosuid", "compress=zstd:3"))):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                inspect(text)
 
 
 class CryptsetupVersionTest(unittest.TestCase):

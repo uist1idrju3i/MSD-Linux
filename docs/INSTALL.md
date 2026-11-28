@@ -43,6 +43,12 @@ CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源
 
 管理用consoleで操作できた場合、READMEの確認コマンドと [実機確認](VERIFY.md) に沿い、slot、`/usr/share/msd-update/key-origin` の鍵の由来、`/usr/share/msd-update/version` の更新番号、rootfs、`/data`、入力・表示を記録します。これらの信頼情報は `/etc` overlay の対象外です。`msd-update status` がDTの情報を読めない場合、`MSD_UPDATE_DT_DIR` 等の試験用環境変数で見かけの成功にしてはいけません。
 
-p7はimage内で64 MiBです。起動時に `S02msd-data` が `msd-data-grow` を呼び、拡張パーティションp4とp7をディスク末尾まで拡張し、`resize2fs` を実行する実装があります。失敗時はエラーを記録し、`/data` のマウントを維持します。`df -h /data` と起動ログで結果を確認します。実装の存在と、全カードでの拡張成功は別です。実機確認なしに手動でパーティションを削除・再作成しないでください。
+p7はimage内で512 MiB（536,870,912 bytes）のzero領域です。初回起動ではLCD側のconsoleで新しいPINを2回入力し、表示されたrecovery keyを紙などSDの外へ保管して照合します。recovery keyは各初期化で1回だけ表示され、後から再表示できません。初期化が中断され、p7が`pending`のままなら、次回起動で再初期化し、新しいrecovery keyを表示します。その場合は以前のkeyが無効になるため、最新のkeyを保管し、古いkeyを破棄してください。実機のLCD・内蔵キーボードでの操作は未確認です。
+
+`S02msd-data`は初期化時だけ`msd-data-partition-grow`でp4とp7をディスク末尾へ広げ、LUKS2を作成します。`/dev/mapper/msd-data`上にDUP・xxhash64のBtrfsを作って`/data`へmountし、同期と検査が成立してからlabelを`ready`へ更新します。fstabでの`/data`のmountや`resize2fs`は行いません。growや初期化に失敗すると、その場で起動を止め、ready・loginへ進みません。処理中は電源を切らず、停止後の案内に従ってください。実装の存在と、全カードでの拡張成功は別です。
+
+次回からはPINで解錠します。PINを忘れた場合は空Enterからrecovery入力へ進み、解錠後に新しいPINを2回設定します。詳細は[/dataの初期設定・復旧](design/data-unlock.md)を参照してください。
+
+**旧ext4の`/data`を持つカードは、別媒体へバックアップしてからカード全体を新規導入してください。** A/B更新による移行・変換・data引継ぎは実装していません。旧ext4や不明な非empty領域を検出すると、勝手にformatせず起動を止めます。手動でpartitionを削除したり、停止を迂回して初期化したりしないでください。
 
 起動できない場合は、使ったcommit・artifact・hash、モデル、カード、電源、表示・consoleのログを保存します。カード全体への再書き込みで調べる場合も、先に既存データを別媒体へ保全します。ネットワーク経由の自動復旧を前提にしません。

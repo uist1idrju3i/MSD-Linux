@@ -3,6 +3,11 @@
 (
 	printf '<4>msd-powerfail: power-fail event received\n' > /dev/kmsg 2>/dev/null || :
 	sync
+	if mount -o remount,ro /data; then
+		printf '<4>msd-powerfail: /data remounted read-only\n' > /dev/kmsg 2>/dev/null || :
+	else
+		printf '<3>msd-powerfail: cannot remount /data read-only\n' > /dev/kmsg 2>/dev/null || :
+	fi
 ) </dev/null >/dev/null 2>&1 &
 
 exit 0

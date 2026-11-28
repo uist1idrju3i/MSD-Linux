@@ -38,6 +38,9 @@ boot_partition=3
 
 **現行実装を説明する開発用手順です。実機のtryboot・自動復帰・更新中の電源断は未確認です。** [導入手順](INSTALL.md) のSD全体の書き込みはA/B更新とは異なり、`/data` も失います。
 
+この手順は、現行のLUKS2とBtrfsで`/data`を初期化済みのカードだけを対象にします。
+**旧ext4の`/data`を持つカードはA/B更新せず、別媒体へバックアップしてから[カード全体を新規導入](INSTALL.md)してください。** 移行・変換・data引継ぎは実装していません。旧ext4のまま新slotを試験起動すると、S02が不明な非empty領域として停止し、readyや自動commitへ進みません。
+
 - `/data` の重要なデータを別の媒体へ退避し、安定した電源と復旧用のPC・カードを用意します。A/Bは共有データや設定の変更まで巻き戻しません。
 - 端末に配置された公開鍵に対応する `msd-update-bundle.tar` を用意します。自分で構築した場合は `output/images/` に生成されます。現行の `msd-cardputerzero-build` artifactはSD image等を保存しますが、更新tarは保存しません。Releaseからの自動ダウンロードも未実装です。
 - `cat /usr/share/msd-update/key-origin` で由来を確認します。`development` は開発用鍵であり、本番配布の認証ではありません。未指定なら別のbuild出力で別の開発鍵になる場合があり、対応しないbundleは既存端末で拒否されます。
@@ -87,7 +90,9 @@ msd-update try
 
 `try` は検証済み更新の状態ファイルと `autoboot.txt` のスロット指定が一致する場合だけ、`reboot '0 tryboot'` を実行します。firmware は p1 の `[tryboot]` で指定されたブート領域を一度だけ選びます。次回の通常起動では tryboot が解除されるため、試験中に再起動しても未コミットの更新へ固定されません。
 
-tryboot 中に rootfs が SquashFS、`/data` が ext4 でマウント済みか、`MSD/Linux ready` marker があるかを確認するのが `S99msd-health` の役割です。条件成立後は `msd-update commit` が p1 を読み書き可能でマウントし、`autoboot.txt.new` を書いてから `autoboot.txt` への rename を実行します。BusyBox の `fsync` applet で新しいファイルと p1 のディレクトリを同期し、rename 後に p1 と更新状態のディレクトリを同期します。確認に失敗すると設定を変えずに通常再起動し、旧スロットに戻る設計です。早期起動が停止した場合に備え、BusyBox watchdog を `-T 15 -t 5` で起動します。
+試験起動でもPIN入力によるLUKS2の解錠が必要です。S02の入力待ちには期限を設けず、watchdogの給餌を続けるため、PIN待ちだけでは自動復帰しません。
+
+tryboot 中に rootfs が SquashFS、`/run/msd-ready` marker が存在し、`msd-data-boot health` が成功するかを確認するのが `S99msd-health` の役割です。health は正しい `msd-data` mapperのBtrfs mountを検査し、別deviceのBtrfsやext4を拒否します。条件成立後は `msd-update commit` が p1 を読み書き可能でマウントし、`autoboot.txt.new` を書いてから `autoboot.txt` への rename を実行します。BusyBox の `fsync` applet で新しいファイルと p1 のディレクトリを同期し、rename 後に p1 と更新状態のディレクトリを同期します。確認に失敗すると設定を変えずに通常再起動し、旧スロットに戻る設計です。S02で停止した場合には後続のhealth処理へ進みません。
 
 ## 試験起動後と失敗時
 
@@ -109,11 +114,11 @@ test ! -e /data/msd-update/installed
 
 rootfs は Zstandard 圧縮 SquashFS で読み取り専用です。fstab が tmpfs としてマウントするのは `/dev/shm`、`/tmp`、`/run` です。`/var` 自体は tmpfs ではありません。Buildroot の skeleton では `/var/cache`、`/var/log`、`/var/spool`、`/var/tmp` が `/tmp` 配下を指し、`/var/lock`、`/var/run` が `/run` 配下を指します。`/var/lib/misc` も `/tmp` 配下を指します。
 
-起動時は p7 の ext4 を `fsck.ext4 -p` で確認します。superblock magic がなく、パーティション全体がゼロの場合だけ `mkfs.ext4 -b 4096` で初期化する仕様です。未知の非空パーティションはフォーマットせず、起動を停止する設計です。初期化または fsck の後に `/data` へマウントします。新規 filesystem のブロックサイズは 4 KiB です。既存デバイスの 1 KiB filesystem は再フォーマットも移行もせず、新しい mount option でそのまま使用します。mount option は `noatime,nodev,nosuid,data=ordered,errors=remount-ro` です。`commit=` は kernel の既定値を使います。
+`S02msd-data`だけがLUKS2を解錠し、`/dev/mapper/msd-data`上のBtrfsを`/data`へmountします。fstabに`/data`行はありません。data・metadataともDUP、checksumはxxhash64、mount optionは`rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2`です。DUPは同じSD内の2copyであり、別媒体へのバックアップの代わりにはなりません。ext4のfsck・mkfsや旧filesystemの再利用は行いません。
 
 `/etc` は overlayfs で構成します。`/etc` と `/data/etc` を lower layer、`/run` 上の tmpfs を upper/work layer とするため、通常の `/etc` への変更は再起動で消えます。再起動後も残す設定ファイルは `/data/etc` に保存してください。サービスがその場所を直接参照しない場合は、個別の bind mount などを追加します。更新鍵、鍵の由来、最低更新番号は `/usr/share/msd-update/` に置きます。このディレクトリーは `/etc` を対象とする overlay の外にあるため、`/data/etc` の内容で上書きされません。
 
-p7は初期イメージで64 MiBです。現在は `S02msd-data` が `msd-data-grow` を呼び、p4とp7の末尾をディスク末尾へ広げ、`resize2fs` を実行する実装があります。失敗時はエラーを出し、`/data` をマウントしたまま続けます。[構築手順](BUILD.md#現在の検証状況) には拡大imageでのローカルQEMU確認を記録していますが、実機での拡張は未確認です。以前の「自動拡張は未実装」という記述を訂正しました。
+p7は初期imageで512 MiB（536,870,912 bytes）のzero領域です。初回設定のPIN入力とrecovery保管・照合後に限り、`msd-data-partition-grow`でp4とp7を拡張し、LUKS2とBtrfsを作成します。`ready`の通常起動やA/B更新ではgrowしません。`resize2fs`は呼ばず、初期化に失敗すると起動を止めます。未知の非empty領域はformatしません。状態の分類と復旧方法は[/dataの設計](design/data-unlock.md)を参照してください。実機での拡張は未確認です。
 
 ## 検証範囲
 

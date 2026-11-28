@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Host controls for the isolated QEMU fault-injection runner."""
+
+import importlib.util
+from pathlib import Path
+from types import SimpleNamespace
+import tempfile
+import unittest
+from unittest.mock import MagicMock, patch
+
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = ROOT / "board/cardputerzero/tools/bench/data-boot-acceptance"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+B = load("accept_build_test", HERE / "build.py")
+R = load("accept_run_test", HERE / "run.py")
+
+
+class Acceptance(unittest.TestCase):
+    def test_health_mounts_are_independent_and_required(self):
+        class Guest:
+            elapsed = 1
+
+            def __init__(self, failed):
+                self.failed = failed
+                self.other = False
+                self.rejections = 0
+                self.session = SimpleNamespace(text=b"MSD_ACCEPT_REBOOT")
+
+            def ready(self):
+                pass
+
+            def command(self, text, expected=0):
+                if self.failed and f"mount -t {self.failed} /dev/loop0" in text:
+                    if expected != 1:
+                        raise R.AcceptanceError("mount failed before health ran")
+                    return b""
+                if any(f"mount -t {kind} /dev/loop0" in text for kind in ("btrfs", "ext4")):
+                    self.other = True
+                status = int(text.startswith(("blockdev --rereadpt", "rm /run/msd-ready")))
+                if "touch /run/msd-ready" in text:
+                    self.session.text += b" MSD_ACCEPT_COMMIT"
+                if "msd-data-boot health" in text:
+                    status = int(self.other)
+                    if text == "msd-data-boot health" and self.other:
+                        self.rejections += 1
+                if status != expected:
+                    raise R.AcceptanceError("unexpected command status")
+                return b""
+
+        for failed in (None, "btrfs", "ext4"):
+            with self.subTest(failed=failed):
+                guest = Guest(failed)
+                context = MagicMock()
+                context.__enter__.return_value = guest
+                with patch.object(R, "Guest", return_value=context), \
+                        patch.object(R, "copy_disk"), patch.object(R, "initialized", return_value=1):
+                    if failed:
+                        with self.assertRaises(R.AcceptanceError):
+                            R.health_case(Path("fixture"), Path("destination"))
+                    else:
+                        result = R.health_case(Path("fixture"), Path("destination"))
+                        self.assertEqual(result["observed_state"], "health-rejections")
+                        self.assertEqual(guest.rejections, 2)
+
+    def test_matrix_is_all_before_after_stop_fail_combinations(self):
+        self.assertEqual(len(R.PHASES), 14)
+        self.assertEqual(len(R.MATRIX), 64)
+        self.assertEqual(len(set(R.MATRIX)), 64)
+        for phase in R.PHASES:
+            self.assertEqual(sum(case.startswith(phase + ".") for case in R.MATRIX),
+                             12 if phase == "slot-check" else 4)
+        self.assertEqual({case.split(".")[2] for case in R.MATRIX if case.startswith("slot-check.")},
+                         {"1", "2", "3"})
+
+    def test_instrumentation_uses_exact_anchors_and_never_edits_product_sources(self):
+        for name in ("unlock.c", "boot-main.c", "crypt-backend.c"):
+            source = (B.SOURCE / name).read_text()
+            output = B.instrument(name, source)
+            self.assertIn("msd_accept_boundary", output)
+            self.assertNotIn("msd_accept_boundary", source)
+            self.assertNotIn('getenv("MSD_ACCEPT', output)
+            self.assertEqual((B.SOURCE / name).read_text(), source)
+            with self.assertRaises(ValueError):
+                B.instrument(name, source + "\n#include <errno.h>\n")
+        with self.assertRaises(ValueError):
+            B.replace_once("x x", "x", "y")
+        self.assertIn("clearenv()", (B.SOURCE / "terminal.c").read_text())
+        self.assertNotIn("getenv(", (HERE / "hook.c").read_text())
+
+    def test_old_credentials_are_detected_across_reads_and_channels(self):
+        old, new = R.SERIAL.Credentials(), R.SERIAL.Credentials()
+        old.recovery = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        values = (old.pin, old.recovery,
+                  b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567",
+                  b"ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567")
+        for value in values:
+            for channel in ("serial", "stdout", "stderr"):
+                for split in range(1, len(value)):
+                    capture = R.Capture(new, False, [old, new])
+                    capture.feed(channel, value[:split])
+                    with self.assertRaises(R.SERIAL.PrivacyError):
+                        capture.feed(channel, value[split:])
+                    self.assertNotIn(value, capture.render())
+                    self.assertIn(b"transcript withheld", capture.render())
+
+    def test_one_new_display_does_not_disclose_either_old_or_new_key(self):
+        old, new = R.SERIAL.Credentials(), R.SERIAL.Credentials()
+        old.recovery = b"ZZZZYYYYXXXXWWWWVVVVUUUUTTTTSSSS"
+        capture = R.Capture(new, True, [old, new])
+        data = R.SERIAL.NOTICE + b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567\n"
+        for byte in data:
+            capture.feed("serial", bytes([byte]))
+        self.assertIn(b"[recovery display removed]", capture.render())
+        self.assertNotIn(new.recovery, capture.render())
+
+    def test_script_repeated_prompts_and_empty_input_are_distinct(self):
+        session = object.__new__(R.Session)
+        session.auth = 0
+        session.reply_cursor = 0
+        session.script = [(b"PIN:", b""), (b"PIN:", b"answer")]
+        buffer = bytearray(b"PIN:")
+        session.capture = SimpleNamespace(channels={"serial": buffer})
+        sent = []
+        session.send = sent.append
+        session.authenticate()
+        session.authenticate()
+        self.assertEqual(sent, [b""])
+        buffer.extend(b"\nPIN:")
+        session.authenticate()
+        self.assertEqual(sent, [b"", b"answer"])
+
+    def test_classification_mismatch_and_missing_marker_are_failures(self):
+        for text in (b"", b"MSD_ACCEPT_STATE ready\n"):
+            guest = SimpleNamespace(session=SimpleNamespace(text=text), wait=lambda *_: None,
+                                    elapsed=1)
+            context = MagicMock()
+            context.__enter__.return_value = guest
+            with patch.object(R, "Guest", return_value=context), \
+                    patch.object(R, "offline_state", return_value="pending"), \
+                    self.assertRaises(R.AcceptanceError):
+                R.probe(Path("."), Path("disk"), None, [])
+
+    def test_downstream_operation_and_unauthenticated_ready_are_failures(self):
+        case = "format.before.1.stop"
+        for suffix in (b"\nMSD_ACCEPT_EVENT mkfs.before.1\n", b"\nMSD/Linux ready\n"):
+            guest = SimpleNamespace(wait=lambda *_: None,
+                                    session=SimpleNamespace(text=b"MSD_ACCEPT_HIT " +
+                                                            case.encode() + suffix))
+            with patch.object(R.time, "monotonic", side_effect=[0, 2]), \
+                    self.assertRaises(R.AcceptanceError):
+                R.stopped(guest, case)
+
+    def test_exception_payload_is_not_saved(self):
+        secret = "DO_NOT_SAVE_EXCEPTION_VALUE"
+        with tempfile.TemporaryDirectory() as temporary:
+            with patch.object(R, "gate_case", side_effect=ValueError(secret)):
+                result = R.run_case("gate", Path("fixture"), Path(temporary))
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["error"], "ValueError")
+            self.assertNotIn(secret, (Path(temporary) / "gate/result.json").read_text())
+
+    def test_cli_key_query_waits_for_terminal_setup_and_does_not_retry(self):
+        for code, expected, raises in ((0, True, False), (2, False, False), (2, True, True)):
+            actions = []
+            guest = object.__new__(R.Guest)
+            guest.counter = 0
+            guest.session = SimpleNamespace(
+                text=f"MSD_ACCEPT_KEY_1_RESULT:{code}\n".encode(),
+                send=lambda value: actions.append(("send", value)))
+            guest.wait = lambda marker, _timeout: actions.append(("wait", marker))
+            value = b"opaque-memory-secret"
+            if raises:
+                with self.assertRaises(R.AcceptanceError):
+                    guest.test_key(value, 0, expected)
+            else:
+                guest.test_key(value, 0, expected)
+            self.assertNotIn(value, actions[0][1])
+            self.assertIn(b"--tries 1", actions[0][1])
+            self.assertEqual(actions[2], ("wait", b"Enter passphrase for /dev/mmcblk0p7:"))
+            self.assertEqual(actions[3], ("send", value))
+
+
+if __name__ == "__main__":
+    unittest.main()
