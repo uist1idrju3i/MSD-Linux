@@ -12,5 +12,8 @@
 - raw imageは含まない。不要imageはログ等のtar読戻し照合とfull SHA-256保存後に削除した。保全capsuleと削除記録は主archive内の`raw/output/pr-c-stage3-retained-evidence-01/`にある。
 - 最終文書検査は同branchへ追加保存する。取得したcommitの`SHA256SUMS`で各fileを照合する。
 
+- `review-evidence-01.tar.gz`はPR #316の追加検査55 member。旧GPIO6のrw残留、修正後のroと書込み拒否、mountとhealthを分離した再検査を保存する。SHA-256は`f0601668f9bd6839c2046255979877610bcf5014c2075e61605c2def530d0092`。
+- `review-evidence-01.manifest.json`は全memberの読戻しhash、`review-results.csv`は追加3対照の値である。元のarchiveと111試行CSVは上書きしない。取得手順は製品側の`docs/experiments/2026-11-28-data-boot-review.md`にある。
+
 PIN・recoveryの値やそのhash、RAM snapshotは保存しない。
 QEMUの停止・復旧が成功しても、実SDの電断・LCD・keyboard・firmware trybootの確認とはしない。
