@@ -47,6 +47,14 @@ class Fixture(unittest.TestCase):
 
 
 class Build(Fixture):
+    def test_documented_output_is_ignored_before_key_generation(self):
+        procedure = (ROOT / "docs/experiments/2026-11-29-rauc-pki.md").read_text().split("## 再実行", 1)[1]
+        self.assertIn("O=/work/output ", procedure)
+        self.assertNotIn("/work/output-rauc-backend", procedure)
+        ignored = subprocess.check_output(["git", "-C", str(ROOT), "check-ignore", "--verbose",
+                                           str(ROOT / "output/msd-rauc-dev")], text=True)
+        self.assertTrue(ignored.startswith(".gitignore:"), ignored)
+
     def test_dev_keys_are_reusable_private_and_outside_target(self):
         self.provision()
         dev = self.root / "msd-rauc-dev"
