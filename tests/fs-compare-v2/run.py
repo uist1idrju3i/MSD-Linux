@@ -776,6 +776,8 @@ class Errors(unittest.TestCase):
             image, kernel, dtb = [directory / name for name in ("sd.img", "Image", "board.dtb")]
             for path in (image, kernel, dtb):
                 path.write_bytes(b"fixture")
+            subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(dtb)],
+                           input=b"/dts-v1/; / {};", check=True, capture_output=True)
             environment = dict(os.environ, QEMU_SYSTEM_AARCH64=str(fake), QEMU_COPY_IMAGE="0",
                                QEMU_DTB_BLUETOOTH="1", KERNEL_IMAGE=str(kernel), DTB_IMAGE=str(dtb))
             log = directory / "qemu-run.log"

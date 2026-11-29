@@ -96,6 +96,9 @@ class RunnerTest(unittest.TestCase):
         self.path = Path(self.tmp.name)
         self.image = self.path / "input.img"
         self.image.write_bytes(b"input image")
+        self.dtb = self.path / "board.dtb"
+        subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(self.dtb)],
+                       input=b"/dts-v1/; / {};", check=True, capture_output=True)
         self.fake = self.path / "fake-qemu"
         self.fake.write_text('''#!/usr/bin/env python3
 import os, sys, time
@@ -121,7 +124,7 @@ time.sleep(60)
         self.out = self.path / "new-output"
 
     def args(self, **overrides):
-        values = dict(condition="A", kernel=self.image, dtb=self.image, image=self.image,
+        values = dict(condition="A", kernel=self.image, dtb=self.dtb, image=self.image,
                       root_dev="/dev/mmcblk0p5", root_fstype="squashfs", ready_marker="MSD/Linux ready",
                       mode="tcg", runs="1", out=self.out, timeout="1")
         values.update(overrides)
