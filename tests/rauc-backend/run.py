@@ -692,6 +692,68 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
                 self.assertEqual("msd-update commit" in log, fault == "commit")
                 (self.logs / "health").unlink()
 
+    def prepare_real_legacy_trial(self, installed="3"):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        legacy = Path(self.env["MSD_UPDATE_STATE_DIR"])
+        legacy.mkdir()
+        (legacy / "installed").write_text(installed + "\n")
+        self.env.update(MSD_UPDATE_DT_DIR=str(self.dt), MSD_UPDATE_P1_DIR=str(self.p1),
+                        MSD_RAUC_TEST_UPDATER=str(ROOT / "board/cardputerzero/rootfs-overlay/usr/sbin/msd-update"))
+        self.write_shim("msd-update", '''#!/bin/sh
+printf 'msd-update %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+exec /bin/sh "$MSD_RAUC_TEST_UPDATER" "$@"
+''')
+        self.write_shim("forbidden-backend", '''#!/bin/sh
+printf 'unexpected-backend %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+exit 1
+''')
+        self.env["MSD_HEALTH_RAUC_BACKEND"] = str(self.bin / "forbidden-backend")
+        return legacy
+
+    def test_both_pending_prefers_real_legacy_commit_and_preserves_stale_trying(self):
+        legacy = self.prepare_real_legacy_trial()
+        state = self.state / "bootstate"
+        original = state.read_bytes()
+        modified, inode = state.stat().st_mtime_ns, state.stat().st_ino
+        self.assertEqual(self.health_run(), "msd-update status\ndata-health health\nmsd-update commit\n")
+        self.assertEqual((self.p1 / "autoboot.txt").read_text(),
+                         "[all]\ntryboot_a_b=1\nboot_partition=3\n[tryboot]\nboot_partition=2\n")
+        self.assertFalse((legacy / "installed").exists())
+        self.assertEqual((legacy / "committed").read_text(), "3\n")
+        self.assertEqual(state.read_bytes(), original)
+        self.assertEqual((state.stat().st_mtime_ns, state.stat().st_ino), (modified, inode))
+        self.assertEqual(self.unchanged("get-primary"), "B\n")
+        self.assertEqual(self.unchanged("get-state", "B"), "good\n")
+        self.assertEqual(self.unchanged("get-pending"), "B\n")
+
+        (self.logs / "health").unlink()
+        self.env["MSD_HEALTH_RAUC_BACKEND"] = str(BACKEND)
+        before = self.snapshot()
+        log = self.health_run(success=False)
+        self.assertIn("rauc --conf=/usr/lib/rauc/system.conf status mark-good booted", log)
+        self.assertIn("reboot", log)
+        self.assertNotIn("msd-update commit", log)
+        self.assertEqual(before, self.snapshot())
+
+        (self.logs / "health").unlink()
+        self.current("B", 0)
+        before = self.snapshot()
+        self.assertEqual(self.health_run(), "msd-update status\n")
+        self.assertEqual(before, self.snapshot())
+        self.marker("A")
+        self.run_backend("set-primary", "A")
+        self.assertEqual(state.read_text(), "format=1\ntrying=A\nbad=\n")
+
+    def test_both_pending_legacy_mismatch_reboots_without_rauc_fallback(self):
+        legacy = self.prepare_real_legacy_trial(installed="2")
+        before = self.snapshot()
+        log = self.health_run(success=False)
+        self.assertEqual(log, "msd-update status\ndata-health health\nmsd-update commit\nreboot\n")
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual((legacy / "installed").read_text(), "2\n")
+
     def test_normal_health_skips_stale_and_corrupt_pending_state_without_writes(self):
         self.prepare_health()
         for text in ("format=1\ntrying=A\nbad=\n", "format=2\ntrying=A\nbad=\n"):

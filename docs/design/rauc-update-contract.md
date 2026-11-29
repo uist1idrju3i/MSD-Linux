@@ -142,8 +142,13 @@ backendは通常file・非symlink・この2行と対象slotの一致を検査す
 固定confのkeyring等は変えず、この呼出しのdata-directoryだけをRAM上の作業directoryへ変える。fake argvと実host RAUCで回帰試験を行う。
 helper自身はslotのwriteやactivateを行わず、RAUC installを統括するwrapperとの接続とprogress表示は未対応である。
 
-S99はtryboot=1のときだけget-pendingを呼ぶ。tryingが起動中slotに一致するRAUC経路では、squashfs root、`msd-data-boot health`、`/run/msd-ready`をすべて要求する。
-成功時だけmark-goodを呼び、health失敗・状態破損・照合異常・mark-good失敗ではrebootする。RAUC経路でなければ従来のmsd-update commit経路を使う。
+S99はtryboot=1で、旧方式の`/data/msd-update/installed`がない場合だけget-pendingを呼ぶ。tryingが起動中slotに一致するRAUC経路では、squashfs root、`msd-data-boot health`、`/run/msd-ready`をすべて要求する。
+成功時だけmark-goodを呼び、health失敗・状態破損・照合異常・mark-good失敗ではrebootする。RAUCの保留が判定できなければmark-goodしない。RAUC経路でなければ従来のmsd-update commit経路を使う。
+
+旧方式のinstalledとRAUCのtryingが両方残っている場合は旧方式を優先し、RAUCの状態を読まない。③のslot imageのwriterはmsd-updateだけなので、この併存は異常な状態として扱う。RAUCのbootstateが破損していても旧方式のhealth・commitを妨げず、旧commitの失敗時にRAUCへ切り替えて確定することもしない。
+旧commitはinstalledのpartition、起動中のDT partition、autobootのtryboot先が一致することを要求する。例えば既定AでBを試し起動していれば、成功時にautoboot.txtの既定を3（B）、[tryboot]を2（A）へ入れ替える。旧方式のinstalledを消してcommittedを保存するが、RAUCのtryingは変更しない。
+有効なbootstateでtrying=Bだけが古く残る場合、get-primaryとget-state Bはautobootを優先してB・goodを返す。次の通常起動はtryboot=0なのでS99はRAUCを呼ばず、残ったtryingによる書き直しもしない。次のset-primaryでtryingを上書きできる。RAUCのbootstate自体の破損は修復せず、backendの状態読取りは引き続き失敗する。
+同じtryboot=1の起動中にS99を手動で再実行すると、installedは消えていてもget-pendingはBを返す。mark-goodは反転済みのautobootのtryboot先と一致せず拒否され、rebootする。通常起動で古いtryingを無視することと、同じ試し起動中の再実行は区別する。これらは実msd-updateとbackendを使うhost testで固定し、実機での確認とは扱わない。
 通常起動ではRAUCもget-pendingも呼ばない。自動確定の理由・時機・量・表示は[台帳](write-policy.md#rauc導入で追加する計画)に登録し、未対応の表示を解消済みとはしない。
 QEMUで置いたDTのtryboot情報はfirmwareの一回限りの実trybootではなく、実機確認を代用しない。
 
