@@ -425,7 +425,11 @@ class Release(Fixture):
         (self.base / "images").mkdir()
         for name in RELEASE.IMAGES:
             (self.base / "images" / name).write_bytes(os.urandom(8192))
-        (self.base / "host").symlink_to(rauc.resolve().parent.parent)
+        self.host = self.root / "source-host"
+        RELEASE.runtime(rauc.resolve().parent.parent, self.host)
+        (self.host / "bin/rauc").unlink()
+        (self.host / "bin/rauc.real").rename(self.host / "bin/rauc")
+        (self.base / "host").symlink_to(self.host)
         self.commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
         self.payload = self.root / "payload"
         prepared = self.command("prepare", "--base", self.base, "--destination", self.payload,
@@ -445,6 +449,33 @@ class Release(Fixture):
                             "--ca", self.ca, "--committed-release", self.expected_leaf, ok=ok)
 
     def test_relocated_runtime_signs_only_rauc_and_verifies(self):
+        self.base.rename(self.root / "hidden-build")
+        self.host.rename(self.root / "hidden-host")
+        self.assertFalse(self.base.exists())
+        self.assertFalse(self.host.exists())
+        runtime = self.payload / "runtime"
+        allowed = [runtime / "lib", *(Path(name).resolve() for name in ("/lib", "/lib64", "/usr/lib", "/usr/lib64"))]
+        def check_dependencies():
+            for name in ("rauc.real", "mksquashfs"):
+                dependencies = subprocess.check_output(["ldd", str(runtime / "bin" / name)], text=True,
+                                                      env=dict(os.environ, LD_LIBRARY_PATH=str(runtime / "lib")))
+                self.assertNotIn("not found", dependencies)
+                for line in dependencies.splitlines():
+                    if "=>" in line:
+                        library = Path(line.split("=>", 1)[1].split()[0]).resolve()
+                        self.assertTrue(any(library.is_relative_to(path) for path in allowed), line)
+
+        check_dependencies()
+        library = runtime / "lib/libcrypto.so.3"
+        saved = library.with_suffix(".saved")
+        library.rename(saved)
+        try:
+            library.symlink_to(self.root / "hidden-host/lib/libcrypto.so.3")
+            with self.assertRaises(AssertionError):
+                check_dependencies()
+        finally:
+            library.unlink()
+            saved.rename(library)
         for path in (self.payload / "runtime/bin").iterdir():
             path.chmod(0o644)
         self.sign()
