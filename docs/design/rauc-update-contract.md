@@ -242,8 +242,8 @@ root CA漏洩時はrelease鍵だけの交換では足りず、新CAへの信頼�
 旧Ed25519方式による橋渡しreleaseは作らず、旧版の端末はSD imageを焼き直す。
 ④bのrelease workflowからEd25519署名、旧tarの配布、旧署名Secretの参照を外す。
 ④bでは端末側のwriterを切り替えず、.raucbをmsd-updateへ渡す更新経路も作らない。
-次の④cでRAUCを唯一のwriterにし、msd-update本体・旧公開鍵・S99の旧経路をまとめて削除する。
-writerの排他・永続下限と復旧経路も④cで試す。④bで端末側だけを先に削除しない。
+⑤bでRAUCを唯一のwriterにし、msd-update本体・旧公開鍵・S99の旧経路をまとめて削除する。
+writerの排他・永続下限の接続と復旧経路も⑤bで試す。④bで端末側だけを先に削除しない。
 
 ### 採用決定: 署名時刻と単調版
 
@@ -321,16 +321,18 @@ inline installの進捗出力をwrapperで扱う実現性と中断境界を⑤�
 
 ## PR②〜⑦の範囲と受入条件
 
+④cのwriter切替え・排他と、⑦の移行後の整理は⑤bへ統合する。④cと⑦を独立したPRには分けない。
+
 | PR | 範囲 | 受入条件 |
 |---|---|---|
 | ② Buildroot統合 | 固定RAUC、host-rauc、network・streaming・JSON、非常駐構成、必要kernel設定、RO設定と公開CAの配置準備 | Meson最終値・依存・uid・NBDのconfigを採否表と照合。vendorを編集せずbuild。license/SBOM、常駐なし、defaultのidle writeを確認。ENGINE強制はOpenSSL削減と別件 |
 | ③ custom backendとhealth | slot三者照合、read-back gate、trying、mark-good、bootstate、電断後の読取り解釈、S99連携 | get-primary/get-state/get-pendingのwrite 0、照合異常の拒否、各保存失敗、冪等な再実行、health失敗時非確定をhost試験。実firmware trybootは実機待ちと明示 |
 | ④a PKIの準備 | offline CAの手動発行、P-256評価、dev署名bundle、公開CA配置と週次期限通知 | hostの正負対照とtarget info、容量・生成時間を検証。本番鍵は未登録、writerは旧方式のまま |
 | ④b release署名 | 公開証明書・productionのSecretとRAUCだけの署名workflow。旧版はSD焼き直し | root秘密鍵を渡さず、公開CAとleafの対応、秘密鍵の保管境界を検証。端末の旧経路は残す |
-| ④c writer切替えと排他 | RAUCを唯一のwriterにし、旧command・公開鍵・S99旧経路を削除。版の永続下限 | 旧版・同版・中断と復旧を試験。④bには含めない |
-| ⑤ streaming・adaptive・表示 | Phase Aを先行、full asset取得、index、英日progress/cancel | RAUC自身でHTTP異常を検証。Range拒否の既定失敗、無断fallbackなし、indexのbackground writeなし、cancel失敗を成功表示しない。LCDは実機待ち |
+| ⑤a 版下限の部品と試験 | RO内部版の新path、永続下限とboot情報のhelper、host試験 | S02・S98・S99・boot coordinator・更新入口には未接続。msd-updateと旧公開鍵を残す。無書込み照会・単調な下限・中断境界をhost試験 |
+| ⑤b ローカル更新入口と旧経路の撤去 | ローカルfileだけの`msd-rauc-update install <file.raucb>`、RAUCだけのwriter、排他・下限・回復・表示の接続。旧command・公開鍵・S99旧経路と残るtar・CI経路・操作文書を整理 | 旧版・同版・旧入力の拒否、中断と復旧、RAUCだけがwriterであることを検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
+| ⑤の後続 streaming・adaptive・表示 | Phase Aを先行、full asset取得、index、英日progress/cancel。⑤bのローカル更新とは分ける | RAUC自身でHTTP異常を検証。Range拒否の既定失敗、無断fallbackなし、indexのbackground writeなし、cancel失敗を成功表示しない。LCDは実機待ち |
 | ⑥ QEMU測定 | 下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
-| ⑦ 移行後の整理 | ④cの旧command・鍵の撤去後に、残るtar・CI経路・操作文書を整理 | RAUCだけがwriterであることと旧入力拒否を検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
 
 ### QEMU測定の試験行列
 
