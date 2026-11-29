@@ -671,11 +671,17 @@ class ReleaseSigning(unittest.TestCase):
         self.assertNotIn("environment:", build)
         self.assertIn("environment: production", sign)
         self.assertLess(sign.index("run: python3 .github/scripts/check-release-policy.py"),
-                        sign.index("secrets.MSD_RELEASE_ED25519_PRIVATE_KEY_PEM"))
-        self.assertIn("secrets.MSD_RELEASE_ED25519_PRIVATE_KEY_PEM", sign)
-        self.assertIn(expected, sign)
+                        sign.index("secrets.MSD_RAUC_SIGNING_KEY"))
+        self.assertIn("secrets.MSD_RAUC_SIGNING_KEY", sign)
+        self.assertIn("secrets.MSD_RAUC_RELEASE_CERT", sign)
+        self.assertNotIn("MSD_RELEASE_ED25519_PRIVATE_KEY_PEM", workflow)
+        self.assertNotIn("msd-update-bundle", workflow)
+        self.assertNotIn("sign-update-bundle.sh", workflow)
+        self.assertIn("MSD_RAUC_CA_CERT=/work/board/cardputerzero/keys/rauc-ca.pem", build)
+        self.assertIn(".github/scripts/rauc-release.py prepare", build)
+        self.assertIn(".github/scripts/rauc-release.py sign", sign)
         self.assertIn("if: always()\n        run: rm -f", sign)
-        self.assertIn("BEGIN ([A-Z0-9]+ )?PRIVATE KEY", sign)
+        self.assertIn(".github/scripts/rauc-release.py scan", sign)
 
     def test_docker_forwards_only_the_public_key_input(self):
         put(self.work / "bin/docker",
@@ -711,34 +717,33 @@ class ReleaseSigning(unittest.TestCase):
             body = workflow.split(f"      - name: {name}\n", 1)[1].split("\n      - ", 1)[0]
             return textwrap.dedent(body.split("        run: |\n", 1)[1])
 
+        signing = script("Sign the validated RAUC payload")
+        self.assertIn('unset RAUC_PRIVATE_KEY RAUC_RELEASE_CERT', signing)
+        self.assertIn('OUTPUT_DIR="$RUNNER_TEMP" docker/msd-dev', signing)
+        self.assertIn('--expected-digest "$PAYLOAD_SHA256"', signing)
         payload = self.work / "release-payload"
         payload.mkdir()
-        shutil.copyfile(self.archive, payload / "msd-update-bundle.unsigned.tar")
-        put(payload / "COMMIT", "fixture-commit\n")
-        signing = script("Sign the validated manifest").replace(
-            "board/cardputerzero/keys/release-1-public.pem", str(self.public)).replace(
-            "ec181b24375d93e884e05888d8348900fd1bc6405e225696716dc9feeb7f1f42",
-            self.fingerprint)
-        env = dict(self.env, RUNNER_TEMP=str(self.work),
-                   RELEASE_PRIVATE_KEY=self.private.read_text(), UNSIGNED_SHA256=digest(self.archive))
-        command("bash", "-euo", "pipefail", "-c", signing, env=env)
-        self.assertEqual((self.work / "msd-release-private.pem").stat().st_mode & 0o777, 0o600)
+        put(self.work / "msd-rauc-private.pem", self.private.read_bytes())
+        put(self.work / "msd-rauc-release.pem", "public certificate")
+        env = dict(self.env, RUNNER_TEMP=str(self.work))
         cleanup = workflow.split("      - name: Remove the private key\n", 1)[1].split("\n      - ", 1)[0]
         cleanup = cleanup.split("        run: ", 1)[1]
         command("bash", "-euo", "pipefail", "-c", cleanup, env=env)
-        self.assertFalse((self.work / "msd-release-private.pem").exists())
+        self.assertFalse((self.work / "msd-rauc-private.pem").exists())
+        self.assertFalse((self.work / "msd-rauc-release.pem").exists())
         scan = script("Check outputs for private keys")
         command("bash", "-euo", "pipefail", "-c", scan, env=env)
         put(payload / "leaked.pem", "")
-        command("bash", "-euo", "pipefail", "-c", scan, env=env, ok=False)
+        command("bash", "-euo", "pipefail", "-c", scan, env=env)
         (payload / "leaked.pem").unlink()
         put(payload / "leak.txt", self.private.read_bytes())
         command("bash", "-euo", "pipefail", "-c", scan, env=env, ok=False)
         (payload / "leak.txt").unlink()
-        missing = dict(env, RELEASE_PRIVATE_KEY="")
-        command("bash", "-euo", "pipefail", "-c", signing, env=missing, ok=False)
-        command("bash", "-euo", "pipefail", "-c", cleanup, env=missing)
-        self.assertFalse((self.work / "msd-release-private.pem").exists())
+        for private, certificate in (("", "public"), ("private", "")):
+            missing = dict(env, RAUC_PRIVATE_KEY=private, RAUC_RELEASE_CERT=certificate)
+            command("bash", "-euo", "pipefail", "-c", signing, env=missing, ok=False)
+            command("bash", "-euo", "pipefail", "-c", cleanup, env=missing)
+        self.assertFalse((self.work / "msd-rauc-private.pem").exists())
 
 
 class OpenSSLPolicy(unittest.TestCase):

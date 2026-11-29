@@ -21,7 +21,7 @@ jobs:
       attestations: read
     outputs:
       commit: ${{ steps.package.outputs.commit }}
-      unsigned-sha256: ${{ steps.package.outputs.unsigned-sha256 }}
+      payload-sha256: ${{ steps.package.outputs.payload-sha256 }}
       artifact-name: ${{ steps.package.outputs.artifact-name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,27 +52,31 @@ jobs:
           # shellcheck disable=SC2016
           docker/msd-dev bash -c '
             set -euo pipefail
+            export MSD_RAUC_CA_CERT=/work/board/cardputerzero/keys/rauc-ca.pem
             make -C vendor/buildroot BR2_EXTERNAL=/work O=/work/output msd_cardputerzero_defconfig
             make -C output -j"$(nproc)"
             make -C output legal-info
             test ! -e output/msd-update-dev-key.pem
-            test ! -e output/images/msd-update-bundle.tar
+            test ! -e output/msd-rauc-dev
+            test ! -e output/images/msd-update.raucb
             cmp board/cardputerzero/keys/release-1-public.pem output/target/usr/share/msd-update/update-key.pem
             test "$(cat output/target/usr/share/msd-update/key-origin)" = release
+            cmp board/cardputerzero/keys/rauc-ca.pem output/target/usr/lib/rauc/ca.pem
+            test "$(cat output/target/usr/lib/rauc/key-origin)" = release
             board/cardputerzero/check-image-layout.sh output/images/sdcard.img
             xz -T0 -k output/images/sdcard.img
           '
       - id: package
         name: Record build evidence
         run: |
-          mkdir release-unsigned
-          cp output/images/msd-update-bundle.unsigned.tar output/images/sdcard.img.xz release-unsigned/
-          printf '%s\n' "$GITHUB_SHA" > release-unsigned/COMMIT
-          (cd release-unsigned && sha256sum msd-update-bundle.unsigned.tar sdcard.img.xz COMMIT > SHA256SUMS)
-          digest="$(sha256sum release-unsigned/msd-update-bundle.unsigned.tar)"
+          docker/msd-dev python3 .github/scripts/rauc-release.py prepare \
+            --base /work/output --destination /work/release-unsigned --commit "$GITHUB_SHA"
+          cp output/images/sdcard.img.xz release-unsigned/
+          (cd release-unsigned && sha256sum sdcard.img.xz >> SHA256SUMS)
+          digest="$(sha256sum release-unsigned/SHA256SUMS)"
           {
             printf 'commit=%s\n' "$GITHUB_SHA"
-            printf 'unsigned-sha256=%s\n' "${digest%% *}"
+            printf 'payload-sha256=%s\n' "${digest%% *}"
             printf 'artifact-name=release-unsigned-%s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
           } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -90,12 +94,26 @@ jobs:
     permissions:
       contents: read
       actions: read
+      packages: read
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          submodules: true
           fetch-depth: 0
           persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          GHCR_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io \
+            --username "$GHCR_ACTOR" --password-stdin
+      - name: Ensure development image
+        uses: ./.github/actions/setup-dev-image # zizmor: ignore[self-repository] -- use the commit-pinned checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Download this build
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,44 +130,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/check-release-policy.py
-      - name: Sign the validated manifest
+      - name: Sign the validated RAUC payload
         env:
-          RELEASE_PRIVATE_KEY: ${{ secrets.MSD_RELEASE_ED25519_PRIVATE_KEY_PEM }}
-          UNSIGNED_SHA256: ${{ needs.build.outputs.unsigned-sha256 }}
+          RAUC_PRIVATE_KEY: ${{ secrets.MSD_RAUC_SIGNING_KEY }}
+          RAUC_RELEASE_CERT: ${{ secrets.MSD_RAUC_RELEASE_CERT }}
+          PAYLOAD_SHA256: ${{ needs.build.outputs.payload-sha256 }}
         run: |
-          test -n "$RELEASE_PRIVATE_KEY"
+          test -n "$RAUC_PRIVATE_KEY"
+          test -n "$RAUC_RELEASE_CERT"
           umask 077
-          printf '%s\n' "$RELEASE_PRIVATE_KEY" > "$RUNNER_TEMP/msd-release-private.pem"
-          unset RELEASE_PRIVATE_KEY
-          mkdir "$RUNNER_TEMP/release-signed"
-          bash .github/scripts/sign-update-bundle.sh \
-            "$RUNNER_TEMP/release-payload/msd-update-bundle.unsigned.tar" \
-            "$RUNNER_TEMP/msd-release-private.pem" \
-            board/cardputerzero/keys/release-1-public.pem \
-            ec181b24375d93e884e05888d8348900fd1bc6405e225696716dc9feeb7f1f42 \
-            "$UNSIGNED_SHA256" "$RUNNER_TEMP/release-signed/msd-update-bundle.tar"
-          cp "$RUNNER_TEMP/release-payload/COMMIT" "$RUNNER_TEMP/release-signed/"
-          cd "$RUNNER_TEMP/release-signed"
-          sha256sum msd-update-bundle.tar COMMIT > SHA256SUMS
+          printf '%s' "$RAUC_PRIVATE_KEY" > "$RUNNER_TEMP/msd-rauc-private.pem"
+          printf '%s' "$RAUC_RELEASE_CERT" > "$RUNNER_TEMP/msd-rauc-release.pem"
+          unset RAUC_PRIVATE_KEY RAUC_RELEASE_CERT
+          OUTPUT_DIR="$RUNNER_TEMP" docker/msd-dev python3 .github/scripts/rauc-release.py sign \
+            --payload "$RUNNER_TEMP/release-payload" --destination "$RUNNER_TEMP/release-signed" \
+            --private "$RUNNER_TEMP/msd-rauc-private.pem" --certificate "$RUNNER_TEMP/msd-rauc-release.pem" \
+            --expected-digest "$PAYLOAD_SHA256" --commit "$GITHUB_SHA"
       - name: Remove the private key
         if: always()
-        run: rm -f -- "$RUNNER_TEMP/msd-release-private.pem"
+        run: rm -f -- "$RUNNER_TEMP/msd-rauc-private.pem" "$RUNNER_TEMP/msd-rauc-release.pem"
       - name: Check outputs for private keys
         if: always()
         run: |
-          test ! -e "$RUNNER_TEMP/msd-release-private.pem"
-          for directory in "$RUNNER_TEMP/release-payload" "$RUNNER_TEMP/release-signed"; do
-            if [ -d "$directory" ]; then
-              if find "$directory" -name '*.pem' -print -quit | grep -q .; then
-                printf '%s\n' 'Unexpected PEM file in release outputs.' >&2
-                exit 1
-              fi
-              if grep -RalE -- 'BEGIN ([A-Z0-9]+ )?PRIVATE KEY' "$directory" >/dev/null; then
-                printf '%s\n' 'Private key material found in release outputs.' >&2
-                exit 1
-              fi
-            fi
-          done
+          test ! -e "$RUNNER_TEMP/msd-rauc-private.pem"
+          test ! -e "$RUNNER_TEMP/msd-rauc-release.pem"
+          python3 .github/scripts/rauc-release.py scan \
+            "$RUNNER_TEMP/release-payload" "$RUNNER_TEMP/release-signed"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-signed-${{ github.run_attempt }}
