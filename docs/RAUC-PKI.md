@@ -77,6 +77,7 @@ post-buildはtarget、post-imageはimages全体と署名前の内容を検査し
 秘密鍵はbundleの入力へコピーせず、CMSには公開証明書だけを入れる。圧縮済みrootfsの検査は、その生成元targetの検査と組み合わせる。
 
 dev release証明書は、provision時に残り30日以内なら鍵とともに発行し直す。期限に余裕がある間は同じ鍵と証明書を再利用する。
+ただし、CAの更新が中断して旧CAの証明書が残っている場合は、期限に関係なくrelease鍵と証明書を発行し直す。
 dev CAは、新leafの365日と更新猶予30日を確保するため、残り395日以内ならCA鍵・CA証明書・leafを作り直す。
 CAの更新後は以前のdev bundleを新CAで検証できないため、rootfsとbundleを再buildする。単独のbundle生成ではCAを更新しない。
 これは開発用だけの処理であり、公開CAを指定したrelease buildやofflineの本番CA・release証明書を自動更新しない。
