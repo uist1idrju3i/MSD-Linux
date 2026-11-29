@@ -59,7 +59,9 @@ boot_partition=3
 
 `msd-update status` は `/proc/device-tree/chosen/bootloader/partition` と `tryboot` を読み、現在の A/B スロットと試験起動中かどうかを表示します。値は 32 bit big-endian です。BusyBox の `od` には `--endian=big` がないため、`od -An -v -t x1` でバイト列を読み、16 進数として変換します。
 
-post-imageは開発鍵または互換用の秘密鍵を使う場合、`output/images/msd-update-bundle.tar`を生成します。`MSD_UPDATE_PUBLIC_KEY`だけを指定する本番buildでは、署名を行わず3 fileの`msd-update-bundle.unsigned.tar`だけを作ります。[保護された署名job](RELEASE-SIGNING.md#5-mainの公開鍵buildと保護された署名jobを実行する)が署名を追加します。端末へ渡す更新bundleは従来どおり次の4 fileで、`manifest.sig`は`manifest`のEd25519署名です。未署名tarを端末へ渡しても受理されません。
+以下は端末に残っている旧msd-update経路の説明です。④b以降の[保護された署名job](RELEASE-SIGNING.md#3-tagと署名jobの実行)はRAUCの.raucbだけを署名し、旧tarは配布しません。旧版の端末はSD imageを焼き直します。msd-update本体と旧公開鍵、S99の旧経路は、次の④cのwriter切替え時に削除します。
+
+post-imageは開発鍵または互換用の秘密鍵を使う場合、`output/images/msd-update-bundle.tar`を生成します。`MSD_UPDATE_PUBLIC_KEY`だけを指定すると署名なしの3 fileの`msd-update-bundle.unsigned.tar`を作りますが、現在のrelease workflowはこれに署名しません。旧経路が受理するbundleは次の4 fileで、`manifest.sig`は`manifest`のEd25519署名です。未署名tarやRAUCの.raucbをmsd-updateへ渡しても受理されません。
 
 ```text
 rootfs.squashfs

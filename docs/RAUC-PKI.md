@@ -3,8 +3,10 @@
 [文書の案内](README.md) / [導入契約](design/rauc-update-contract.md) /
 [P-256の検証記録](experiments/2026-11-29-rauc-pki.md)
 
-④aではP-256の公開CAをimageへ入れ、開発用bundleを生成する。正式なwriterは引き続きmsd-updateである。
-`release-sign.yml`と既存Ed25519署名は変更しない。Secretの登録とrelease workflowへの接続は④b、橋渡し・排他・版の永続下限は④cで扱う。
+④aのdev署名に続き、④bでは公開CA・release証明書とproductionのSecretをrelease workflowへ接続する。
+release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
+端末のmsd-update本体、Ed25519公開鍵、S99の旧経路は残す。正式なwriterのRAUCへの切替えと旧経路の削除は次の④cで行う。
+④bだけでは.raucbをmsd-updateからinstallできるようにはならず、端末側の更新入口は未接続である。
 
 ## 保管するもの
 
@@ -82,22 +84,48 @@ dev CAは、新leafの365日と更新猶予30日を確保するため、残り39
 CAの更新後は以前のdev bundleを新CAで検証できないため、rootfsとbundleを再buildする。単独のbundle生成ではCAを更新しない。
 これは開発用だけの処理であり、公開CAを指定したrelease buildやofflineの本番CA・release証明書を自動更新しない。
 
-## ④bで行うSecret登録と年次更新
+## 公開証明書とproductionの署名
 
-repositoryへ置く公開情報の予定pathは`board/cardputerzero/keys/rauc-ca.pem`と`rauc-release.pem`である。
-実際の本番証明書は利用者が用意し、公開CAのfingerprintを確認してからcommitする。④aには本番証明書を含めない。
+公開情報は`board/cardputerzero/keys/rauc-ca.pem`と`board/cardputerzero/keys/rauc-release.pem`である。
+利用者がofflineで発行した公開fileをbyte一致で配置し、証明書DERのSHA-256をhost testで固定する。
+CAのfingerprintは`05:BF:B6:BA:F2:6D:06:99:E9:C3:79:79:B4:19:FB:E7:8B:33:E5:60:57:E8:D4:BC:EC:CE:FF:9D:EF:BE:86:65`である。
+CAの期限は2036-11-26、release証明書の期限は2027-11-29である。root秘密鍵を受領したりGitHubへ登録したりはしていない。
 週次workflowは公開release証明書がなければ成功して何もしない。残り30日以内と期限切れを通知し、同じ期限のIssueは閉じたものも含めて重複作成しない。
 未登録・workflow停止・GitHub障害時は通知されないため、offlineの管理台帳にも期限と担当者を記録する。
 
-④bで利用者が行う登録は、署名管理用のonline機で次の二つだけとする。④aのworkflowはまだ使用しない。
-今のEd25519と同じくEnvironment `production`に限定し、repositoryやOrganizationのSecretには登録しない。
+利用者から次の二つを登録済みと申告されている。値やEnvironmentの保護設定をこちらから読み取ったという意味ではない。
+登録先はEnvironment `production`に限定し、repositoryやOrganizationのSecretには登録しない。
 
 ```sh
 gh secret set MSD_RAUC_SIGNING_KEY --env production --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.key"
 gh secret set MSD_RAUC_RELEASE_CERT --env production --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.pem"
 ```
 
+`release-sign.yml`は利用者が作るversion tagだけで動く。build jobは公開CAだけを指定し、dev鍵なし・由来releaseを確認する。
+sign jobだけがproductionの二つのSecretを受け、鍵と証明書の一時fileをRUNNER_TEMPに0600で置く。
+Secretの証明書を正規化したPEMがcommit済みの証明書と一致し、秘密鍵から導いた公開鍵も一致することを検査する。改行の表現差以外の別証明書へ代替しない。
+署名後はcommit済みCAとcodesign用途検査・署名時刻検査を使うrauc infoを通す。失敗したbundleは配布しない。
+一時fileはalwaysの後始末で削除し、署名前の入力と署名後の出力にもPEM秘密鍵が残っていないことを検査する。
+
+### sign jobのhost RAUC
+
+| 方法 | 採否と理由 |
+|---|---|
+| 同じbuild jobのhost RAUCを渡す | 採用。固定版1.15.2とmksquashfs、Buildroot hostの共有libraryだけをruntimeへ複製する。鍵はbuildへ渡さない |
+| sign jobでhost RAUCを再buildする | 今回は不採用。依存も含む二重buildと15分のsign job制限を避ける |
+| runnerのRAUCや別のOCIを導入する | 今回は不採用。固定版・既存optionとの不一致や新しい依存を増やさない |
+
+buildとsignは同じsourceの開発OCIを使い、runtimeのsystem libraryとの互換性を保つ。
+mksquashfsがrootfs用sort wrapperに置き換わっている場合は、元のmksquashfs.origのELFを渡し、build treeへの絶対pathを持ち込まない。
+同一runのartifact名、COMMIT、各fileのSHA256SUMS、その一覧自体のbuild outputのhashを署名前に照合する。
+artifactで失われる実行権限はhash照合後に復元する。runtimeは署名入力と同じくbuild jobの成果物を信頼する設計であり、独立したtoolchainの証明を追加したものではない。
+署名scriptは`.github/scripts/rauc-release.py`である。署名jobのSecretはそのstepだけに渡し、containerへは一時directoryをmountする。鍵のPEM本文をcontainerの環境変数へ転送しない。
+署名済みartifactは.raucb、COMMIT、SHA256SUMSだけであり、旧tarを含まない。焼き直し用sdcard.img.xzはunsigned build artifactに残すが、SD image全体を署名した意味ではない。
+
+## 年次更新
+
 期限の1か月前にoffline機で新しいrelease鍵と365日証明書を発行し、公開証明書とEnvironment `production`の二つのSecretを更新する。
+公開証明書と固定fingerprintの試験を更新するPRも作る。公開fileとSecretの証明書が異なる間は署名jobが失敗するため、組にして切り替える。
 新bundleのhost検証とtarget検証が完了するまで旧署名環境を破棄しない。root CAが同じならCAを入れ替える必要はない。
 `use-bundle-signing-time=true`により、期限後も有効期間中の署名は受理できる。期限到来だけで既存bundleを失効させる運用ではない。
 
