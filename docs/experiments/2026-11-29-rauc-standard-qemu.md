@@ -22,7 +22,9 @@ MSD_DEV_IMAGE=msd-dev:work-rauc docker/msd-dev env \
 
 ## 制約と未確認
 
-通常起動でもS99は照合失敗から無条件に再起動する。同じ入力ではloopを作る危険があり、情報が不正なときは確定と下限更新を止め、再起動せず診断できる状態を保つ案を推奨する。この製品挙動の変更は判断待ちとし、ここでは行わない。
+この記録のQEMU試行時点では、S99が照合失敗から無条件に再起動し、同じ入力でloopを作る危険があった。
+後続の修正では照合失敗時にtrybootだけをhelperと同じ方法で読み、確実に1のときだけ再起動する方針へ変更した。0・読取り不能・不正値では英語のerrorを出し、何も書かず非0で終わる。その起動ではmark-good・raise・reconcileを行わない。
+この変更はhost試験で検査した。QEMUは再実行していない。以下のQEMU原票は変更前のS99を含むSDKの結果として保持する。
 製品configはboot partition 2/3からA/B用cmdlineを選び、各fileには対応するrauc.slotがある。ただしfirmwareが実機DTへpartitionとtrybootを渡す動作は、このQEMUでは確認できない。実firmwareのtryboot・fallbackとLCDの表示も未確認である。
 
 ## 結果

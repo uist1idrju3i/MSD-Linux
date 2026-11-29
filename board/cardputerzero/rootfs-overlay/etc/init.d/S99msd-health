@@ -60,9 +60,14 @@ run_stage() {
 }
 
 boot=$("$LIBEXEC_DIR/msd-boot-info" 2>/dev/null) || {
-	printf 'Running slot validation failed; rebooting.\n' >&2
-	reboot
-	exit 1
+	trial=$(
+		die() { exit 1; }
+		# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+		. "$LIBEXEC_DIR/rauc-common.sh" || exit 1
+		read_be32 "$DT_DIR/tryboot"
+	) 2>/dev/null || trial=0
+	case "$trial" in 1) ;; *) trial=0 ;; esac
+	fail "running slot validation"
 }
 case "$boot" in
 	'slot=A

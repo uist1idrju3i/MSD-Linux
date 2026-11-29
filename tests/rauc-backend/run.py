@@ -641,6 +641,67 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
             (self.logs / "health").unlink()
 
 
+    def test_health_invalid_boot_only_reboots_for_confirmed_trial_without_writes(self):
+        self.prepare_health()
+        self.cmdline.write_text("root=/dev/untrusted\n")
+        lib = self.root / "libexec"
+        lib.mkdir()
+        for name in ("rauc-common.sh", "msd-boot-info"):
+            (lib / name).symlink_to(BACKEND.with_name(name))
+        for name in ("rauc-version", "rauc-bootloader"):
+            self.write_shim(name, f'''#!/bin/sh
+printf '{name} %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+exit 1
+''')
+            (lib / name).symlink_to(self.bin / name)
+        self.env["MSD_RAUC_LIBEXEC_DIR"] = str(lib)
+        self.write_shim("od", f'''#!/bin/sh
+[ "${{MSD_RAUC_TEST_DT_READ_ERROR:-0}}" = 0 ] || exit 1
+exec "{shutil.which("od")}" "$@"
+''')
+
+        def snapshot():
+            result = {}
+            for path in (self.root, *sorted(self.root.rglob("*"))):
+                if path == self.logs or self.logs in path.parents:
+                    continue
+                stat = path.lstat()
+                result[str(path)] = (stat.st_mode, stat.st_mtime_ns, stat.st_ino,
+                                      hashlib.sha256(path.read_bytes()).hexdigest()
+                                      if path.is_file() else None)
+            return result
+
+        cases = (
+            ("normal", struct.pack(">I", 0)),
+            ("missing", None),
+            ("empty", b""),
+            ("short", b"\x00\x00\x01"),
+            ("long", struct.pack(">I", 1) + b"\x00"),
+            ("nonboolean", struct.pack(">I", 2)),
+            ("text", b"0001"),
+            ("little-endian", struct.pack("<I", 1)),
+            ("unreadable", struct.pack(">I", 1)),
+            ("trial", struct.pack(">I", 1)),
+        )
+        for name, value in cases:
+            with self.subTest(flag=name):
+                flag = self.dt / "tryboot"
+                if value is None:
+                    flag.unlink(missing_ok=True)
+                else:
+                    flag.write_bytes(value)
+                self.env["MSD_RAUC_TEST_DT_READ_ERROR"] = "1" if name == "unreadable" else "0"
+                (self.logs / "health").write_text("")
+                before = snapshot()
+                log = self.health_run(success=False)
+                self.assertEqual(log, "reboot\n" if name == "trial" else "")
+                self.assertIn("Boot finalization failed: running slot validation",
+                              self.health_result.stderr)
+                self.assertEqual(before, snapshot())
+                self.assertFalse(Path(self.env["MSD_RAUC_RUN_DIR"]).exists())
+                self.assertFalse((self.logs / "mkdir").exists())
+                self.assertFalse((self.logs / "fsync").exists())
+
     def test_pending_query_never_mounts_or_creates_directories(self):
         self.current("B", 1)
         self.bootstate(trying="B")

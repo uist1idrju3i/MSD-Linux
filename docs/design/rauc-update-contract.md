@@ -63,6 +63,15 @@ cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し�
 不一致・欠落・曖昧な場合は永続書込みとactivateの前に拒否する。
 `--override-boot-slot`を製品経路へ公開しない。
 
+### 起動時の照合失敗
+
+`S99msd-health`で`msd-boot-info`が失敗した場合、`/proc/device-tree/chosen/bootloader/tryboot`だけを別に読む。
+helperと同じ`read_be32`で4-byteのbig-endian整数として解釈し、値が確実に1のときだけ試し起動と判定する。
+この場合は再起動し、one-shotのtrybootを終えてfirmwareの確定済みslotへ戻る経路を使う。
+0、欠損、読取り失敗、不正値の場合は再起動せず、英語のerrorをconsoleへ出して非0で終わる。
+どちらの場合もRAMのdirectory・lock・logを作る前に終了し、mark-good・raise・reconcileを行わず、永続状態も書き換えない。
+照合成功後の`fail()`も検証済みのtryboot=1の場合だけ再起動する。同じ照合を使う更新の入口は引き続き拒否する。
+
 ## install・試し起動・確定
 
 1. 利用者の同意後、RO設定・slot照合・空き容量・対象版を検査する。
