@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | [RAUCのBuildroot統合](2026-11-28-rauc-buildroot.md) | [CSV](2026-11-28-rauc-buildroot.csv) | 2026-11-28 | ②のbuild・設定・非常駐の受入 | Meson全18項目一致、rootfs +2,613,248 bytes。A/B・GPIO6成功。guest SD statの正の対照602,112 bytes、idle 60秒2窓とも0。競合負荷と失敗試行は本文で区別 |
 | [RAUC backendとhealth](2026-11-29-rauc-backend.md) | [CSV](2026-11-29-rauc-backend.csv) | 2026-11-29 | ③のtarget・通常起動・確定・health失敗 | 新規build成功、SquashFS 26,669,056 bytes。DTB代用のA/Bとhealth失敗時のrebootを確認。通常S99/getはSD増分0、確定349,184 bytes。実firmware・実SD電断は未確認 |
+| [RAUCのP-256と公開CA](2026-11-29-rauc-pki.md) | [CSV](2026-11-29-rauc-pki.csv) | 2026-11-29 | ④aのhost署名・検証とtarget info | host 17件成功。QEMUで2020年の時計でも署名時刻による受理と破損拒否を確認。rootfs差0、新規bundle約36 MB。実機とinstallは対象外 |
 | [LUKS2起動のReview確認](2026-11-28-data-boot-review.md) | [CSV](2026-11-28-data-boot-review.csv) | 2026-11-28 | GPIO6のread-only実検査・health再検査 | 旧Btrfsのrw残留を再現し、通知先の通常remount後はroと書込み拒否を確認。healthは別FSのmount成功と拒否を分離。旧証拠は保持 |
 | [LUKS2起動の中断境界とcommand出力FD](2026-11-28-data-boot-interruption.md) | [CSV](2026-11-28-data-boot-interruption.csv) | 2026-11-28 | PR C段3のQEMU機能試験 | FD修正後の64境界・12追加試験が成功。EBUSYとstderr EAGAINを実sfdiskで分離。実機の電断・表示は未確認 |
 | [LUKS2とBtrfsの起動接続](2026-11-28-data-boot-qemu.md) | [CSV](2026-11-28-data-boot-qemu.csv) | 2026-11-28 | PR C段2のQEMU機能試験 | fresh初期化、ready再起動、A/B、GPIO6と秘密漏洩の負の対照を確認する。実機・中断matrixは別 |

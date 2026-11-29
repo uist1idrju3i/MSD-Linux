@@ -1,0 +1,21 @@
+case,run,seconds,returncode,bundle_bytes,notes
+post-image-before,1,27.845307039,0,,same CA-bearing inputs; alternating order
+post-image-after,1,32.663148708,0,36066618,same CA-bearing inputs; alternating order
+post-image-after,2,31.161418369,0,36066617,same CA-bearing inputs; alternating order
+post-image-before,2,27.990235266,0,,same CA-bearing inputs; alternating order
+post-image-before,3,28.507775436,0,,same CA-bearing inputs; alternating order
+post-image-after,3,31.462438269,0,36066619,same CA-bearing inputs; alternating order
+post-image-after,4,31.524127472,0,36066619,same CA-bearing inputs; alternating order
+post-image-before,4,27.856028485,0,,same CA-bearing inputs; alternating order
+post-image-before,5,28.027140993,0,,same CA-bearing inputs; alternating order
+post-image-after,5,31.401039785,0,36066618,same CA-bearing inputs; alternating order
+provision-reuse,1,0.212204466,0,,existing dev keys; target scan included
+provision-reuse,2,0.215643477,0,,existing dev keys; target scan included
+provision-reuse,3,0.214061079,0,,existing dev keys; target scan included
+provision-reuse,4,0.210883473,0,,existing dev keys; target scan included
+provision-reuse,5,0.221952929,0,,existing dev keys; target scan included
+build-warm,1,60.916910095,2,,warm make; failures retained
+build-warm-02,1,55.283913558,2,,warm make; failures retained
+build-warm-03,1,60.154694676,0,,warm make; failures retained
+qemu-info,1,423,0,36066618,full fresh boot to quit; not crypto-only timing
+qemu-01-unsquashfs,1,,2,,QEMU未起動・準備中の子command終了値・時間未採取
