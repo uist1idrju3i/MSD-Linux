@@ -259,6 +259,7 @@ ML-DSA内部のhashと、CMS等のdigestは区別して選ぶ。現行のP-256�
 | Buildroot 2026.08.2 | 固定commitは`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`。[Makefile](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/Makefile)で版、[recipe](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/libopenssl/libopenssl.mk)でOpenSSL 3.6.5を確認。ただし製品は上記3.5.9へoverrideする | 製品のbuild option・providerを含めたhost/target双方のML-DSA-87対応と、更新・回復までの動作 |
 
 OpenSSL単体の対応記述だけで、3部品を組み合わせた移行条件を満たしたとは扱わない。
+RAUCの署名は`CMS_sign`系の経路で、CMSの既定のdigestに頼る。一方、OpenSSLのML-DSAのCMS試験は`-md sha512`を明示している。このため、RAUCの署名経路で既定のdigestがML-DSA-87の鍵に使えるかどうかを、移行前に確かめる。使えない場合は、RAUCでdigestを指定する手段を、変更点の確認またはupstreamへの提案で用意する。
 端末の信頼切替えでは、次を検討し、方式を決めてから実装する。
 
 - 現在信頼する旧CAで検証可能なbundleに、新CAの公開部分と対応する検証runtimeを同梱する案を検討する。どのbundleで届けるかは未決定。新CAだけで署名したbundleは、新CAをまだ信頼しない端末への切替えの起点にはできない。
