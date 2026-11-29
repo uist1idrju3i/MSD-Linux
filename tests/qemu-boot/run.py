@@ -34,8 +34,11 @@ class BootTest(unittest.TestCase):
                 self.assertIn(f"DT partition={partition}", output)
                 self.assertIn("DT tryboot=0", output)
                 self.assertEqual(output.count(f"rauc.slot={slot}"), 1)
-        for overrides in ({"ROOT_DEVICE": "/dev/unknown"},
-                          {"QEMU_EXTRA_APPEND": "rauc.slot=B"}):
+        for root in ("/dev/mmcblk0p2", "/dev/dm-0"):
+            code, _, output = self.exercise("inspect", entry="run-qemu.sh", ROOT_DEVICE=root)
+            self.assertEqual(code, 0, output)
+            self.assertNotIn("rauc.slot=", output)
+        for overrides in ({"QEMU_EXTRA_APPEND": "rauc.slot=B"},):
             code, _, output = self.exercise("inspect", entry="run-qemu.sh", **overrides)
             self.assertEqual(code, 2, output)
 

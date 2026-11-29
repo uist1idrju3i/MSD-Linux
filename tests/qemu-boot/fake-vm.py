@@ -18,7 +18,8 @@ if "--version" in sys.argv:
 mode = os.environ.get("FAKE_VM_MODE", "normal")
 if mode == "inspect":
     dtb = sys.argv[sys.argv.index("-dtb") + 1]
-    for name in ("partition", "tryboot"):
+    append = sys.argv[sys.argv.index("-append") + 1]
+    for name in (("partition", "tryboot") if "rauc.slot=" in append else ()):
         value = subprocess.check_output(["fdtget", "-t", "x", dtb,
                                          "/chosen/bootloader", name], text=True).strip()
         print(f"DT {name}={value}")
