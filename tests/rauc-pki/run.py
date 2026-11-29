@@ -92,9 +92,13 @@ class Build(Fixture):
         before = {name: (dev / name).read_bytes() for name in ("ca.key", "ca.pem")}
         for days in (0, 7):
             with self.subTest(days=days):
-                short = PKI.run("openssl", "x509", "-in", dev / "release.pem", "-CA", dev / "ca.pem",
-                                "-CAkey", dev / "ca.key", "-set_serial", "100", "-days", str(days))
+                short = PKI.run("openssl", "x509", "-req", "-in", dev / "release.csr", "-CA", dev / "ca.pem",
+                                "-CAkey", dev / "ca.key", "-set_serial", "100", "-days", str(days),
+                                "-extfile", dev / "release.ext")
                 (dev / "release.pem").write_bytes(short)
+                self.assertTrue(PKI.expires_soon("openssl", dev / "release.pem", 30))
+                if days:
+                    self.assertTrue(PKI.issued_by("openssl", dev / "ca.pem", dev / "release.pem"))
                 self.provision()
                 self.assertNotEqual((dev / "release.pem").read_bytes(), short)
                 self.assertFalse(PKI.expires_soon("openssl", dev / "release.pem", 364))
