@@ -18,19 +18,44 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 QEMU = ROOT / "board/cardputerzero/qemu"
 
+def make_dtb(path):
+    subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(path)],
+                   input="/dts-v1/; / { };", text=True, check=True, capture_output=True)
+
 
 class BootTest(unittest.TestCase):
+    def test_slot_metadata_and_duplicate_cmdline(self):
+        for slot, partition, root in (("A", 2, 5), ("B", 3, 6)):
+            with self.subTest(slot=slot):
+                code, _, output = self.exercise(
+                    "inspect", entry="run-qemu.sh", ROOT_DEVICE=f"/dev/mmcblk0p{root}",
+                    QEMU_EXTRA_APPEND=f"rauc.slot={slot}")
+                self.assertEqual(code, 0, output)
+                self.assertIn(f"DT partition={partition}", output)
+                self.assertIn("DT tryboot=0", output)
+                self.assertEqual(output.count(f"rauc.slot={slot}"), 1)
+        for overrides in ({"ROOT_DEVICE": "/dev/unknown"},
+                          {"QEMU_EXTRA_APPEND": "rauc.slot=B"}):
+            code, _, output = self.exercise("inspect", entry="run-qemu.sh", **overrides)
+            self.assertEqual(code, 2, output)
+
     def exercise(self, mode="normal", entry="test-boot.sh", interrupt=False,
-                 keep_log=True, **overrides):
+                 keep_log=True, trial=None, **overrides):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             image = directory / "sdcard.img"
             image.touch()
+            dtb = directory / "base.dtb"
+            make_dtb(dtb)
+            if trial is not None:
+                subprocess.run(["fdtput", "-p", "-c", str(dtb), "/chosen/bootloader"], check=True)
+                subprocess.run(["fdtput", "-t", "x", str(dtb),
+                                "/chosen/bootloader", "tryboot", str(trial)], check=True)
             state_path = directory / "vm.json"
             environment = {key: value for key, value in os.environ.items()
                            if not key.startswith("QEMU_")}
             environment.update(QEMU_SYSTEM_AARCH64=str(HERE / "fake-vm.py"),
-                               KERNEL_IMAGE=str(image), DTB_IMAGE=str(image),
+                               KERNEL_IMAGE=str(image), DTB_IMAGE=str(dtb),
                                QEMU_DTB_BLUETOOTH="1", QEMU_COPY_IMAGE="0",
                                QEMU_HASH_IMAGE="0", QEMU_BOOT_TIMEOUT="3",
                                QEMU_STOP_TIMEOUT="0.4", FAKE_VM_MODE=mode,
@@ -83,6 +108,13 @@ class BootTest(unittest.TestCase):
                 self.assertTrue(result["qmp_quit"])
                 self.assertEqual(result["returncode"], 0)
                 self.assertEqual(result["fallback"], [])
+
+    def test_existing_trial_property_is_preserved_and_invalid_value_rejected(self):
+        code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=1)
+        self.assertEqual(code, 0, output)
+        self.assertIn("DT tryboot=1", output)
+        code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=2)
+        self.assertEqual(code, 2, output)
 
     def test_nonzero_and_signal_after_acknowledged_quit(self):
         for mode, expected in (("nonzero", 7), ("signal", -signal.SIGKILL)):
@@ -268,6 +300,7 @@ class CryptsetupVersionTest(unittest.TestCase):
             original = b"original image"
             for name in ("sdcard.img", "Image", "bcm2710-rpi-cm0.dtb"):
                 (images / name).write_bytes(original)
+            make_dtb(images / "bcm2710-rpi-cm0.dtb")
             if missing_image:
                 (images / "sdcard.img").unlink()
             scratch = directory / "tmp"

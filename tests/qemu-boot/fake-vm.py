@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import socket
 import sys
+import subprocess
 import time
 
 
@@ -16,6 +17,11 @@ if "--version" in sys.argv:
 
 mode = os.environ.get("FAKE_VM_MODE", "normal")
 if mode == "inspect":
+    dtb = sys.argv[sys.argv.index("-dtb") + 1]
+    for name in ("partition", "tryboot"):
+        value = subprocess.check_output(["fdtget", "-t", "x", dtb,
+                                         "/chosen/bootloader", name], text=True).strip()
+        print(f"DT {name}={value}")
     print(json.dumps(sys.argv[1:]))
     sys.exit(0)
 
