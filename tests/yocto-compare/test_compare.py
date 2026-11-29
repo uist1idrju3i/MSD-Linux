@@ -186,7 +186,7 @@ time.sleep(60)
 
     def test_full_matrix_uses_separate_output_directories(self):
         for name in ("br-Image", "br-cm0.dtb", "br-sdcard.img", "yocto-e-Image", "yocto-b2-Image", "yocto-cmp.wic"):
-            (self.path / name).write_bytes(b"fixture")
+            (self.path / name).write_bytes(self.dtb.read_bytes() if name.endswith(".dtb") else b"fixture")
         args = [str(TOOLS / "run-all.sh"), str(self.path), str(self.out), "1"]
         self.run_script(args)
         with (self.out / "results.csv").open() as source:
