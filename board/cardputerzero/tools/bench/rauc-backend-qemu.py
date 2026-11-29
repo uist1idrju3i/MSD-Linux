@@ -200,6 +200,7 @@ class Inspect(PRIOR.GuestProbe):
             raise ValueError("tryboot did not call RAUC mark-good")
         self.command(session, "sync && sleep 3")
         before = self.sample(session)
+        self.receipt["qmp_control_before"] = PRIOR.qmp_snapshot(qmp)
         self.command(session, "dd if=/dev/zero of=/data/.rauc-meter bs=4096 count=16 "
                      "oflag=direct conv=fsync && sync && sleep 3 && "
                      "rm /data/.rauc-meter && sync && sleep 3")
@@ -207,6 +208,11 @@ class Inspect(PRIOR.GuestProbe):
         if control <= 0:
             raise ValueError("positive control did not reach SD")
         self.receipt["control_bytes"] = control
+        self.receipt["qmp_control_after"] = PRIOR.qmp_snapshot(qmp)
+        nodes_before = PRIOR.sd_node_counters(self.receipt["qmp_control_before"], self.disk)
+        nodes_after = PRIOR.sd_node_counters(self.receipt["qmp_control_after"], self.disk)
+        self.receipt["qmp_control_bytes"] = {
+            node: PRIOR.write_delta(counter, nodes_after[node]) for node, counter in nodes_before.items()}
         before = self.sample(session)
         primary = "A" if self.phase == "A-normal" else "B"
         b_state = "bad" if self.phase == "A-normal" else "good"
@@ -220,6 +226,14 @@ class Inspect(PRIOR.GuestProbe):
             raise ValueError("get operations wrote SD")
         if self.phase == "A-normal":
             self.command(session, "test ! -e /data/rauc")
+            before = self.sample(session)
+            self.command(session, "rauc --conf=/usr/lib/rauc/system.conf "
+                         "--confopt=system:data-directory=/run/rauc-real-info "
+                         "info --output-format=json /run/missing-bundle.raucb", expected=1)
+            self.command(session, "test ! -e /data/rauc && test -d /run/rauc-real-info && sync && sleep 3")
+            self.receipt["info_write_bytes"] = PRIOR.write_delta(before, self.sample(session))
+            if self.receipt["info_write_bytes"]:
+                raise ValueError("RAM-overridden real info wrote SD")
             metadata = {"images": [{"boot": {"size": 4, "checksum": hashlib.sha256(b"boot").hexdigest()}},
                                    {"rootfs": {"size": 4, "checksum": hashlib.sha256(b"root").hexdigest()}}]}
             self.command(session, "mkdir -p /run/rauc-helper-check && "
@@ -237,9 +251,11 @@ class Inspect(PRIOR.GuestProbe):
                          "fsync /data/rauc/bootstate && fsync /data/rauc && sync")
         else:
             self.command(session, "cat /data/rauc/bootstate && "
-                         "grep -qx 'trying=' /data/rauc/bootstate && "
-                         "find /data/rauc -type f -exec wc -c {} \\; && "
-                         "find /data/rauc -type f -exec sha256sum {} \\;")
+                         "grep -qx 'trying=' /data/rauc/bootstate")
+        files = self.command(session, "find /data/rauc -type f -exec wc -c {} \\;")
+        self.receipt["data_files"] = {name: int(size) for size, name in
+                                     re.findall(r"^ *([0-9]+) (/data/rauc/[^\r\n ]+)\r?$", files, re.M)}
+        self.command(session, "find /data/rauc -type f -exec sha256sum {} \\;")
         self.receipt["status"] = "passed"
 
 
