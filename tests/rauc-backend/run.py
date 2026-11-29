@@ -430,8 +430,37 @@ cat "$MSD_RAUC_TEST_JSON"
         for target in ("A", "B"):
             self.prepare_readback(target)
             self.readback(target)
-        self.assertEqual((self.logs / "rauc").read_text().splitlines(),
-                         [f"--conf=/usr/lib/rauc/system.conf info --output-format=json {self.bundle}"] * 2)
+        calls = (self.logs / "rauc").read_text().splitlines()
+        self.assertEqual(len(calls), 2)
+        for call in calls:
+            args = call.split()
+            self.assertEqual(args[0], "--conf=/usr/lib/rauc/system.conf")
+            prefix = "--confopt=system:data-directory="
+            self.assertTrue(args[1].startswith(prefix))
+            directory = Path(args[1][len(prefix):])
+            self.assertEqual(directory.parent.parent, self.markers)
+            self.assertTrue(directory.parent.name.startswith(".readback."))
+            self.assertEqual(directory.name, "rauc")
+            self.assertEqual(args[2:], ["info", "--output-format=json", str(self.bundle)])
+
+    def test_real_host_info_override_does_not_create_persistent_directory(self):
+        rauc = Path(os.environ.get("MSD_RAUC_HOST_BIN", ROOT / "output/host/bin/rauc"))
+        if not rauc.is_file():
+            self.skipTest("host RAUC is not available")
+        config = ROOT / "board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf"
+        fixture = self.root / "system.conf"
+        fixture.write_text(config.read_text().replace("data-directory=/data/rauc",
+                                                     f"data-directory={self.state}"))
+        with tempfile.TemporaryDirectory(dir="/dev/shm") as ram:
+            directory = Path(ram) / "rauc"
+            result = subprocess.run([str(rauc), f"--conf={fixture}",
+                                     f"--confopt=system:data-directory={directory}",
+                                     "info", "--output-format=json", str(self.root / "missing.raucb")],
+                                    text=True, capture_output=True, timeout=20)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("No such file", result.stderr)
+            self.assertTrue(directory.is_dir(), result.stderr)
+            self.assertFalse(self.state.exists(), result.stderr)
 
     def test_readback_mismatch_and_short_read_clear_old_marker(self):
         for part, content in ((3, b"corrupt-content"), (6, b"corrupt-content"), (3, b"x"), (6, b"x")):

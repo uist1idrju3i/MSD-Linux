@@ -44,7 +44,8 @@ validate_current
 [ "$TARGET" != "$CURRENT" ] || die "cannot verify the running slot"
 mkdir -p "$READBACK_DIR" || die "cannot create RAM directory"
 WORK_DIR=$(mktemp -d "$READBACK_DIR/.readback.XXXXXX") || die "cannot create RAM work directory"
-rauc --conf=/usr/lib/rauc/system.conf info --output-format=json "$2" > "$WORK_DIR/info.json" ||
+rauc --conf=/usr/lib/rauc/system.conf --confopt="system:data-directory=$WORK_DIR/rauc" \
+	info --output-format=json "$2" > "$WORK_DIR/info.json" ||
 	die "cannot read verified bundle information"
 [ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] || die "bundle information is too large"
 awk -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json" > "$WORK_DIR/images" ||
