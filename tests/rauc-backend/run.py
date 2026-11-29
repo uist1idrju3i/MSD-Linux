@@ -1479,14 +1479,14 @@ printf 'umount\n' >> "$MSD_RAUC_TEST_LOG/mount-events"
 
     def test_reconcile_default_mount_arguments_and_failed_mount_cleanup(self):
         self.mount_stubs()
-        del self.env["MSD_RAUC_P1_MOUNTPOINT"]
-        self.env["MSD_RAUC_TEST_MOUNTPOINT"] = "/mnt"
+        source = BACKEND.with_name("rauc-version").read_text()
+        self.assertIn("P1_MOUNT=${MSD_RAUC_P1_DIR:-${MSD_RAUC_P1_MOUNTPOINT:-/mnt}}", source)
         self.env["MSD_RAUC_TEST_MOUNT_CASE"] = "mount-failure"
         self.floor("99")
         before = self.snapshot()
         self.run_helper("reconcile", "--check", code=2)
         self.assertEqual((self.logs / "mount").read_text().splitlines(),
-                         ["-t", "vfat", "-o", "ro", "/dev/mmcblk0p1", "/mnt"])
+                         ["-t", "vfat", "-o", "ro", "/dev/mmcblk0p1", str(self.p1)])
         self.assertFalse((self.logs / "umount").exists())
         self.assertEqual(before, self.snapshot())
 
