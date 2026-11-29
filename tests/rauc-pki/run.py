@@ -2,6 +2,7 @@
 """P-256 build custody, real CMS verification, and certificate monitoring."""
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 import importlib.util
 import json
 import os
@@ -264,12 +265,17 @@ class CMS(Fixture):
         self.config = PKI.host_config(self.root, self.dev / "ca.pem")
 
     def info(self, ok=True):
-        result = subprocess.run([str(self.rauc), f"--conf={self.config}", "info", str(self.bundle)], capture_output=True)
+        result = subprocess.run([str(self.rauc), f"--conf={self.config}", "info", "--output-format=json",
+                                 str(self.bundle)], capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stderr.decode(errors="replace"))
         return result
 
     def test_valid_and_tampered_bundle(self):
-        self.info()
+        metadata = json.loads(self.info().stdout)
+        boot = next(image["boot"] for image in metadata["images"] if "boot" in image)
+        self.assertEqual(boot["type"], "raw")
+        self.assertEqual(boot["filename"], "boot.img")
+        self.assertEqual(boot["checksum"], hashlib.sha256((self.images / "boot.vfat").read_bytes()).hexdigest())
         with self.bundle.open("r+b") as stream:
             stream.seek(-30, 2)
             byte = stream.read(1)

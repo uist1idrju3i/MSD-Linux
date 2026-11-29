@@ -210,12 +210,12 @@ def bundle(openssl, base, target, images, rauc):
         work = Path(temporary)
         content = work / "content"
         content.mkdir()
-        for name in ("boot.vfat", "rootfs.squashfs"):
-            shutil.copyfile(images / name, content / name)
+        for source, name in (("boot.vfat", "boot.img"), ("rootfs.squashfs", "rootfs.squashfs")):
+            shutil.copyfile(images / source, content / name)
         no_private_keys(content)
         (content / "manifest.raucm").write_text(
             f"[update]\ncompatible={compatible}\nversion={version}\n[bundle]\nformat=verity\n"
-            "[image.boot]\nfilename=boot.vfat\nadaptive=block-hash-index\n"
+            "[image.boot]\nfilename=boot.img\nadaptive=block-hash-index\n"
             "[image.rootfs]\nfilename=rootfs.squashfs\nadaptive=block-hash-index\n")
         conf = host_config(Path(context), target / "usr/lib/rauc/ca.pem")
         try:

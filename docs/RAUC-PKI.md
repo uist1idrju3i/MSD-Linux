@@ -48,6 +48,8 @@ release秘密鍵は暗号化した移送媒体等で署名管理者へ渡し、�
 post-imageはbootとrootfsを含むverity形式の`images/msd-update.raucb`を作る。
 compatibleは`msd_cardputerzero`、versionは旧方式と同じ内部更新番号である。
 両imageに`adaptive=block-hash-index`を指定するが、adaptive installの動作確認とは別である。
+完成したboot.vfatはbundle内だけboot.imgという名前で格納する。RAUC 1.15.2は拡張子からimage typeを決めるため、契約どおりrawになる。
+FAT imageのbyte列は変えず、旧tarのboot.vfatという名前も変えない。
 
 本番用CAを使う場合は、container内で参照できる公開fileを指定する。
 
