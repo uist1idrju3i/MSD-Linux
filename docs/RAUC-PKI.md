@@ -8,6 +8,9 @@ release workflowが署名・配布する更新物はRAUCの.raucbだけとし、
 端末のmsd-update本体、Ed25519公開鍵、S99の旧経路は残す。正式なwriterのRAUCへの切替えと旧経路の削除は次の④cで行う。
 ④bだけでは.raucbをmsd-updateからinstallできるようにはならず、端末側の更新入口は未接続である。
 
+将来は固定版の対応と製品での検証を条件に、root CAを含めML-DSA-87へ移行し、digestも最新化する。
+対応の確認範囲、公開CAを届けるbundleとSD image焼き直しの未決事項は、[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)を参照する。
+
 ## 保管するもの
 
 | 対象 | 保管先と権限 |
