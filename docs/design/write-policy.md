@@ -104,12 +104,19 @@ Btrfsの遅延transactionやidle、shutdownのwrite量は未確認です。表�
 ②で非常駐のpackageとRO設定を配置した。boot・health・shutdown・msd-updateにRAUCの呼出しは追加していない。
 [②の観測](../experiments/2026-11-28-rauc-buildroot.md)は通常idleとversion/infoの範囲であり、
 install・status・adaptiveの書込み量や実SDのFTLを保証しない。
-以下の更新処理は**計画・未実装**であり、現行の未対応を解消した記録や、測定済みの例外ではない。
+ただし、配置済みの`rauc status`自体は既にwriteを起こし得る。
+RAUC 1.15.2のsourceではservice=falseかつ`--conf`なしでも必須設定modeを通り、
+書込み可能な`/data`に`/data/rauc`がなければstatus処理の前に作成する。
+これは利用者が始めるcommandであり、通常bootやidleの自動writeではない。
+statusの無書込み化やprogress管理はまだ実装していない。③で呼出し方と`data-directory`の扱いを決める。
+以下の表では配置済みstatusと計画行を分ける。計画行は**未実装**であり、
+現行の未対応を解消した記録や、測定済みの例外ではない。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
 
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
 |---|---|---|---|
 | RAUC install | 同意・署名検証後だけinactive p2/p3・p5/p6へwrite。量はimage長を上限の基準としてfull/adaptiveで別測定 | 取得・write・read-backのbytes/割合・経過とcancel可否を英日表示 | 計画。悪署名時はp1・全slot・p7のwrite 0を⑥で検査 |
+| 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。bootからは呼ばない。③で設定と呼出し方を決める |
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
 | custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示 | 計画。`set-primary`ではp1の確定primaryを書かない。get-primary/get-stateはwrite 0 |
 | health後の自動mark-good | 試し起動の`S99msd-health`成功後だけ、p1の`autoboot.txt`とp7のbootstate/statusを書いて確定。通常起動では同じ状態を書き直さない。FAT cluster・FS metadataを含む量は未測定 | 起動画面とconsoleで確定中・電源断不可を英語だけで表示。2秒以上は進捗又は経過時間も表示 | 計画・自動writeの登録。更新の完結に必要。p1と/dataの原子性は仮定せず、各境界で電断後の整合を試す |

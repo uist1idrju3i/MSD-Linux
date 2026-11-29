@@ -42,8 +42,11 @@ p1・p7のslot宣言やimage sectionは作らない。p7へのstatus保存まで
 custom時に必要なhandler pathを設定しただけであり、③のbackend実装や④の証明書を先取りしない。
 非常駐のRAUCを手動で実行するまで設定は読み込まれず、通常bootでCA/backendの欠損によるerrorやwriteを起こさない。
 検査用の`rauc info`は既定探索でこの設定を読む。
-明示的な`--conf`等で必須設定modeにすると`data-directory`を作り得るため、
-一般のRAUC command全体が無書込みであるとは扱わない。③以降で操作・progress区間を管理する。
+`rauc status`はservice=falseでも、`--conf`なしで必須設定modeとなる。
+書込み可能な`/data`に`/data/rauc`がなければ、status処理に入る前にこのdirectoryを作る。
+後続処理が失敗しても、この作成は取り消されない。`--conf`の明示指定だけが書込みの条件ではない。
+一般のRAUC command全体やstatusを無書込みとは扱わない。
+③でstatusの呼出し方と`data-directory`の扱いを決め、操作・progress区間を管理する。
 rootfsの`bootname`に対応してkernel cmdlineへ`rauc.slot=A`又は`rauc.slot=B`を渡す。
 cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し、
 不一致・欠落・曖昧な場合は永続書込みとactivateの前に拒否する。

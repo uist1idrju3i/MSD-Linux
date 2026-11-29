@@ -140,8 +140,24 @@ page cacheだけに留まったwriteや、`sd0`という名前の思い込みだ
 この計測器でもう一度同じ対照を実行し、差602,112 byteを確認してからidleを2窓測った。
 両窓とも60秒待機し、前後は40,779,776 byteで変わらず、増分は0だった。
 対照の値はfileの64 KiBだけでなく、Btrfsのdata・metadataと削除を含むSD block layerの量である。
-dirty bitmapは使っていない。実SDのFTL/NAND writeや、未実装のinstall・statusの無書込みを保証しない。
+dirty bitmapは使っていない。実SDのFTL/NAND writeや、install・statusの無書込みを保証しない。
 第3試行のQMP quit・reap・終了値0を確認し、fallbackはなかった。
+
+#### statusとinfoの違い：PR #317のsource照合
+
+RAUC 1.15.2の[command表](https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2838)では
+infoはAUTO、statusはREQUIREDである。`main.c`のcommand dispatchはこのmodeをcontextへ渡す。
+service有効時にはstatusをNONEへ変える分岐もあるが、今回のservice=falseでは通らない。
+`--conf`を省いても、statusは既定探索で配置済みのRO設定を読む。
+[context設定](https://github.com/rauc/rauc/blob/v1.15.2/src/context.c#L444)はREQUIREDなら
+`r_context_configure_target()`へ進み、同関数の先頭で`g_mkdir_with_parents(data_directory, 0700)`を呼ぶ。
+したがって、書込み可能な`/data`に`/data/rauc`がない状態で`rauc status`を明示実行すると、
+status処理より前にdirectoryを作成する。後続で失敗しても作成は残る。
+infoのAUTOではこのtarget設定を飛ばすため、今回のinfo検査と区別する。
+
+これはsourceの到達経路を確認した結果であり、statusのQEMU再実行や書込み量の追加測定はしていない。
+上のidle 2窓にはstatusの実行を含めていない。通常bootからの自動実行も追加していない。
+③でstatusの呼出し方と`data-directory`の扱いを決める。②では製品設定を変えない。
 
 ### A/BとGPIO6の回帰
 
