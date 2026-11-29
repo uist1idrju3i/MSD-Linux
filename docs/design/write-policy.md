@@ -131,6 +131,7 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 | 起動時reconcile | 前回の更新・確定が途切れた時だけp1・p7・実bootを照合。読取りは無書込み。回復writeが必要な場合の量は未測定 | 不整合と回復内容を英語だけで表示し、progress付き回復処理とする | 計画。get操作内の修復は禁止。③で冪等性を試験し、実SD電断は実機で確認 |
 
 RAUCのevent log・download buffer・lock・一時fileはRAMへ置く。
+④aの公開CAと由来はbuild時にRO rootへ配置する。dev秘密鍵とbundle生成の作業fileはhostのoutputだけに置く。通常起動の処理は追加しない。手動info検証はdata-directoryをRAMへ上書きする。
 非常駐の構成を計画し、service起動時のboot ID保存を持ち込まない。
 LCD、起動完了後の対話toolの日本語fontと実SDのFTL writeは未確認で、QEMUの0件をその保証にしない。
 実装PRで各行のwrite量・起動条件・表示・失敗時の動作を照合して状態を更新する。

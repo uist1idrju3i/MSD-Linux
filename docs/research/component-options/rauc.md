@@ -33,6 +33,13 @@ Buildroot gitlinkと実checkoutはともに`bbbdab36565d4941b6b0449a0eedb5aac8a1
 
 ## 採否表と母集団
 
+④aではRAUC 1.15.2の`src/config_file.c:647–671`と`src/signature.c:50–84,1504–1532`を再確認した。
+`use-bundle-signing-time`の既定値はfalse、`check-purpose`は未指定ならRAUCによる用途の指定なしである。
+`check-purpose=codesign`は内部の`codesign-rauc`へ変換される。leafのEKUにcodeSigningを要求し、keyUsageがあればdigitalSignatureを要求する。
+CAはCAとして有効であることを検査し、EKUを持つ場合はcodeSigningも必要になる。
+④aの発行scriptはleafのkeyUsageとEKUを明示し、CAのEKUは付けない。targetとhostの検査設定を同じ値にする。
+CRLとsigner CN制限は引き続き未設定であり、期限更新だけで漏洩鍵を失効できるとは扱わない。
+
 全295行の[採否表CSV](rauc-options.csv)に、面・scope・option token・意味・既定値・
 固定版での利用可否・最新stableとの差・計画値・採否・理由・一次資料の行を記載した。
 採用109、不採用181、保留5である。署名時刻と内部版の採用決定を反映した計画を含む。

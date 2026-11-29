@@ -10,7 +10,8 @@
 PR①で固定した契約に観測結果と利用者判断を追記した文書である。
 ②ではRAUCとhost-rauc、必要なkernel設定、RO設定の配置を実装した。
 ③ではcustom backend、read-back helper、S99のhealth連携を実装した。通常起動とshutdownからRAUCは呼ばない。
-現行のmsd-update経路は維持する。RAUCのinstall・activateを統括するwrapper、PKI、実証明書、streaming UI、旧方式の撤去は未実装である。
+④aではP-256のoffline発行script、dev/releaseのCA配置、dev署名bundleと週次の期限通知を実装した。
+現行のmsd-update経路は維持する。RAUCのinstall・activateを統括するwrapper、本番Secretとの接続、streaming UI、旧方式の撤去は未実装である。
 固定対象はBuildrootが収録するRAUC 1.15.2である。
 既存の[framework比較](../research/alternatives/updates.md)、
 [配信比較](../research/alternatives/update-delivery.md)、
@@ -37,10 +38,10 @@ p1・p7のslot宣言やimage sectionは作らない。p7へのstatus保存まで
 ③以降のwrapperから`--conf`で固定して読む。可変な`/etc` overlayによるpolicyの隠蔽を避ける。
 設定は`bootloader=custom`、`bundle-formats=verity`、
 `data-directory=/data/rauc`、`activate-installed=false`、
-一時mount点は`mountprefix=/run/rauc`、`[keyring]`は`use-bundle-signing-time=true`として配置した。
+一時mount点は`mountprefix=/run/rauc`、`[keyring]`は`use-bundle-signing-time=true`、`check-purpose=codesign`として配置した。
 利用者が承認した機種識別値は`compatible=msd_cardputerzero`とする。
 後でこの値を変えるとbundleの互換性が失われるため、単なる表示名として変更しない。
-公開CAは`/usr/lib/rauc/ca.pem`を予約し、④まで実体を置かない。
+公開CAは④aのpost-buildで`/usr/lib/rauc/ca.pem`へ配置する。由来は同じdirectoryの`key-origin`へ記録する。
 custom backendは`/usr/libexec/msd/rauc-bootloader`に実装した。
 非常駐の構成は維持し、通常起動ではRAUCを実行しない。S99がRAUCを呼ぶのは、後述のtryingに一致する試し起動を確定するときだけである。
 read-back helperの`rauc info`はこの固定設定を明示し、data-directoryだけをRAMへ上書きする。
@@ -208,20 +209,24 @@ adaptiveは転送を減らす仕組みであり、SD writeも同率で減ると�
 
 CMS/X.509を使い、offline root CAからrelease証明書を手作業で発行する。
 中間issuing CAと短命証明書を前提とした旧計画は置き換える。
-まずECDSA P-256を評価し、host生成、chain・用途検査、target検証の相互運用を④で確かめる。
+④aはECDSA P-256、SHA-256、CAの`keyCertSign`、leafの`digitalSignature`とEKUの`codeSigning`を使う。
+固定版の用途検査と署名時刻の設定は[option調査](../research/component-options/rauc.md)、運用は[PKIの手順](../RAUC-PKI.md)に分ける。
 root CAの秘密鍵はofflineだけに置き、GitHubへ置かない。
 GitHub Secretへ登録するのはrelease秘密鍵とrelease証明書だけとし、現行Ed25519と同じ運用にする。
 端末が信頼設定として持つのはCAの公開部分だけで、署名秘密鍵は置かない。
 bundle内のrelease証明書まで端末が受け取らないという意味ではない。
 再現可能なbuild成果物と、鍵を持つ署名処理を別環境・別権限に分ける。
 
-release証明書の有効期間は1年案とし、期限の1か月前にofflineで更新・発行する。
-④では証明書の公開部分をrepositoryへ入れ、週次workflowで期限を検査する。
-期限の1か月前になったらIssueで知らせる処理も④で実装し、同じ期限のIssueを重複作成しない。
-これは残件であり、本変更でworkflowやSecretを作らない。
+release証明書は365日有効とし、期限の1か月前にofflineで更新・発行する。
+④aの週次workflowは公開release証明書が未登録なら成功して何もしない。残り30日以内と期限切れをIssueで知らせ、同じ期限のIssueを重複作成しない。
+本番の公開証明書とSecretの登録は利用者が④bで行う。`release-sign.yml`は④aでは変更しない。
+指定がなければgitignore済みoutput内の`msd-rauc-dev/`にdev鍵を保存し、再利用する。秘密鍵をtarget・images・配布物へ渡さない。
+公開CAを指定したrelease buildではdev鍵を生成・使用せず、既存のdev秘密鍵が残っていれば拒否する。
+公開CAだけなら署名bundleを出さず、署名するときはrelease証明書と対応する秘密鍵を別途渡す。
+devのpost-imageはboot・rootfsのverity bundleを作り、旧tarの生成も維持する。
 
 release鍵の漏洩時は署名・配信を止め、GitHub Secretを無効化して新しいrelease鍵へ入れ替える。
-offline CAで新証明書を発行し、漏洩した証明書の失効情報を配布して旧署名を拒否する手順を④で検証する。
+offline CAで新しいrelease鍵と証明書を発行する。旧署名の失効には別のtrust更新・復旧が必要であり、④aはその実装を含めない。
 assetの削除やSecretの交換だけで、端末が既に持つ旧bundleを失効できるとは扱わない。
 署名時刻の利用では、漏洩鍵による過去時刻の署名を期限だけで防げない。
 CRL等の失効情報の配布・更新と、信頼できない時計での評価は④の残件とする。
@@ -231,7 +236,7 @@ root CA漏洩時はrelease鍵だけの交換では足りず、新CAへの信頼�
 橋渡しreleaseは旧Ed25519方式で署名する。
 旧方式でRAUC本体とkeyringを導入し、旧方式のhealth・確定を完了してから、
 RAUCを唯一の更新writerへ切り替える。
-旧writerと新writerを同時に走らせず、相互排他と復旧経路を④で試す。
+旧writerと新writerを同時に走らせず、橋渡し・相互排他・永続下限と復旧経路は④cで試す。
 移行完了後の⑦で公開`msd-update`、旧tar形式、旧公開鍵と旧署名経路を撤去する。
 橋渡し前の端末まで更新不能にする削除を先に行わない。
 
@@ -288,7 +293,9 @@ inline installの進捗出力をwrapperで扱う実現性と中断境界を⑤�
 |---|---|---|
 | ② Buildroot統合 | 固定RAUC、host-rauc、network・streaming・JSON、非常駐構成、必要kernel設定、RO設定と公開CAの配置準備 | Meson最終値・依存・uid・NBDのconfigを採否表と照合。vendorを編集せずbuild。license/SBOM、常駐なし、defaultのidle writeを確認。ENGINE強制はOpenSSL削減と別件 |
 | ③ custom backendとhealth | slot三者照合、read-back gate、trying、mark-good、bootstate、電断後の読取り解釈、S99連携 | get-primary/get-state/get-pendingのwrite 0、照合異常の拒否、各保存失敗、冪等な再実行、health失敗時非確定をhost試験。実firmware trybootは実機待ちと明示 |
-| ④ PKI・橋渡し・署名 | offline CAの手動発行、P-256評価、release鍵のSecret運用、公開証明書、週次期限通知、旧方式での橋渡し、排他 | 署名時刻・単調版・永続下限、誤CA・用途違い・期限・失効・鍵交換・旧版・橋渡し中断を試験。1年案・1か月前更新とIssue通知を具体化し、担当者・復旧手順を確定する |
+| ④a PKIの準備 | offline CAの手動発行、P-256評価、dev署名bundle、公開CA配置と週次期限通知 | hostの正負対照とtarget info、容量・生成時間を検証。本番鍵は未登録、writerは旧方式のまま |
+| ④b release署名 | 利用者によるrelease鍵・証明書のSecret登録と署名workflowへの接続 | root秘密鍵を渡さず、公開CAとleafの対応、秘密鍵の保管境界を検証 |
+| ④c 橋渡しと排他 | 旧方式での橋渡し、writerの排他、版の永続下限 | 旧版・同版・中断と復旧を試験。④aには含めない |
 | ⑤ streaming・adaptive・表示 | Phase Aを先行、full asset取得、index、英日progress/cancel | RAUC自身でHTTP異常を検証。Range拒否の既定失敗、無断fallbackなし、indexのbackground writeなし、cancel失敗を成功表示しない。LCDは実機待ち |
 | ⑥ QEMU測定 | 下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
 | ⑦ 旧方式撤去 | 橋渡し完了後に旧command・tar・鍵・CI経路・操作文書を撤去 | RAUCだけがwriterであることと旧入力拒否を検査。未移行端末の救済経路を確認してから削除。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
