@@ -2,6 +2,8 @@
 
 [2026-11-19 差分訂正](../alternatives/update-delivery.md)
 
+## [2026-11-29 RAUCのS99計数](../../experiments/2026-11-29-rauc-backend.md#計測器)
+
 ## [2026-11-28 GPIO6のRO検査](../../experiments/2026-11-28-data-boot-review.md)
 
 ## 2026-11-23 libgomp
@@ -28,7 +30,7 @@
 
 ## 2026-11-13のBuildroot容量
 
-以前の約100 MBという過小見積もりを、作業環境の容量説明には使いません。今回の`du -s -B1`はtree 870,383,616 bytes（約830.1 MiB）、Git 303,972,352 bytes（約289.9 MiB）でした。shallowでもtreeやdownloadは小さくなりません。見かけのsize・単位・取得対象を分けた値と代替方式は[収録監査](../verification/session-audit-2026-11-13.md)、採取条件は[監査記録](../../experiments/2026-11-13-research-audit.md)を参照してください。clean checkoutや初回取得の一定容量を示すものではありません。
+以前の約100 MBという過小見積もりを、作業環境の容量説明には使いません。今回の`du -s -B1`はtree 870,383,616 bytes（約830.1 MiB）、Git 303,972,352 bytes（約289.9 MiB）でした。shallowでもtreeやdownloadは小さくなりません。見かけのsize・単位・取得対象・採取条件・代替方式は[収録監査](../verification/session-audit-2026-11-13.md)を参照してください。clean checkoutや初回取得の一定容量を示すものではありません。
 
 ## 2026-11-12の書き込み経路
 

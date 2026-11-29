@@ -179,7 +179,7 @@ class ReleaseSigning(unittest.TestCase):
             put(target / "lib/firmware" / name, "firmware fixture")
         put(base / "build/busybox-fixture/.config",
             "CONFIG_DESKTOP=y\nCONFIG_FEATURE_DD_IBS_OBS=y\nCONFIG_FEATURE_MD5_SHA1_SUM_CHECK=y\n"
-            "CONFIG_FEATURE_SWAPON_PRI=y\n")
+            "CONFIG_FEATURE_SWAPON_PRI=y\nCONFIG_STAT=y\nCONFIG_FEATURE_STAT_FORMAT=y\n")
         for name in ("scripts/sign-file", "certs/signing_key.pem", "certs/signing_key.x509"):
             put(base / "build/linux-custom" / name, "")
         (target / "lib/modules").mkdir(parents=True)
@@ -194,6 +194,19 @@ class ReleaseSigning(unittest.TestCase):
 
     def post_build(self, ok=True):
         command("sh", BOARD / "post-build.sh", self.target, env=self.build_env, ok=ok)
+
+    def test_post_build_requires_stat_and_format(self):
+        self.fixture()
+        config = self.base / "build/busybox-fixture/.config"
+        configured = config.read_text()
+        for option in ("CONFIG_STAT=y", "CONFIG_FEATURE_STAT_FORMAT=y", ""):
+            with self.subTest(option=option):
+                config.write_text(configured.replace(option + "\n", "") if option else "")
+                result = subprocess.run(["sh", str(BOARD / "post-build.sh"), str(self.target)],
+                                        env=self.build_env, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Required BusyBox option is missing: {option or 'CONFIG_STAT=y'}".encode(),
+                              result.stderr)
 
     def test_binary_module_indexes_removed_text_retained(self):
         self.fixture()

@@ -173,6 +173,8 @@ if [ -z "$busybox_config" ]; then
 	exit 1
 fi
 required_busybox_options='
+CONFIG_STAT=y
+CONFIG_FEATURE_STAT_FORMAT=y
 CONFIG_DESKTOP=y
 CONFIG_FEATURE_DD_IBS_OBS=y
 CONFIG_FEATURE_MD5_SHA1_SUM_CHECK=y

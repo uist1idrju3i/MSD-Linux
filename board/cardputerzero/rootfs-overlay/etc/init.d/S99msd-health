@@ -11,9 +11,29 @@ case "$status" in
 	*) exit 0 ;;
 esac
 
+pending=
+if [ ! -f "${MSD_UPDATE_STATE_DIR:-/data/msd-update}/installed" ]; then
+	pending="$("${MSD_HEALTH_RAUC_BACKEND:-/usr/libexec/msd/rauc-bootloader}" get-pending)" || {
+		reboot
+		exit 1
+	}
+fi
+case "$pending" in
+	''|A|B) ;;
+	*) reboot; exit 1 ;;
+esac
+
 if ! awk '$2 == "/" && $3 == "squashfs" { found = 1 } END { exit !found }' /proc/mounts ||
 	! /usr/sbin/msd-data-boot health ||
 	[ ! -f /run/msd-ready ]; then
+	reboot
+	exit 1
+fi
+
+if [ -n "$pending" ]; then
+	if rauc --conf=/usr/lib/rauc/system.conf status mark-good booted; then
+		exit 0
+	fi
 	reboot
 	exit 1
 fi

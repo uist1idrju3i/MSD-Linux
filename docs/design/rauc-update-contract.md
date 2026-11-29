@@ -9,13 +9,16 @@
 利用者が承認したRAUC導入計画を、後続PR②〜⑦の受入条件として固定する。
 PR①で固定した契約に観測結果と利用者判断を追記した文書である。
 ②ではRAUCとhost-rauc、必要なkernel設定、RO設定の配置を実装した。
-現行のmsd-updateをwriterとして維持し、boot・health・shutdownからRAUCを呼ばない。
-backend、PKI、実証明書、streaming UI、旧方式の撤去は③〜⑦に残す。
+③ではcustom backend、read-back helper、S99のhealth連携を実装した。通常起動とshutdownからRAUCは呼ばない。
+現行のmsd-update経路は維持する。RAUCのinstall・activateを統括するwrapper、PKI、実証明書、streaming UI、旧方式の撤去は未実装である。
 固定対象はBuildrootが収録するRAUC 1.15.2である。
 既存の[framework比較](../research/alternatives/updates.md)、
 [配信比較](../research/alternatives/update-delivery.md)、
 [adaptive調査](../research/alternatives/update-delta.md)を根拠として再利用する。
 ②の検証条件と結果は[Buildroot統合の記録](../experiments/2026-11-28-rauc-buildroot.md)を参照する。
+③の新規target buildと、計測用DTBによるA通常・B確定・B通常・health失敗の結果は、[backendの記録](../experiments/2026-11-29-rauc-backend.md)を参照する。
+通常起動のS99とget操作はSD書込み増分0 bytesだった。mark-good時のSD合計は349,184 bytesで、既存bootstateは23から22 bytesへ変わり、新規fileはなかった。
+これはinstall履歴のない測定用状態の結果であり、以後のinstallがRAUCのstatusやindexを作らないという保証ではない。実firmwareのtryboot・実SD電断・表示は未確認である。
 それ以外の計画を、build・QEMU・実機で合格した結果とは扱わない。
 
 ## slotとRO設定
@@ -37,16 +40,18 @@ p1・p7のslot宣言やimage sectionは作らない。p7へのstatus保存まで
 一時mount点は`mountprefix=/run/rauc`、`[keyring]`は`use-bundle-signing-time=true`として配置した。
 利用者が承認した機種識別値は`compatible=msd_cardputerzero`とする。
 後でこの値を変えるとbundleの互換性が失われるため、単なる表示名として変更しない。
-公開CAは`/usr/lib/rauc/ca.pem`、custom backendは`/usr/libexec/msd/rauc-bootloader`を予約した。
-②では両fileの実体を配置せず、起動時にも参照させない。
-custom時に必要なhandler pathを設定しただけであり、③のbackend実装や④の証明書を先取りしない。
-非常駐のRAUCを手動で実行するまで設定は読み込まれず、通常bootでCA/backendの欠損によるerrorやwriteを起こさない。
-検査用の`rauc info`は既定探索でこの設定を読む。
+公開CAは`/usr/lib/rauc/ca.pem`を予約し、④まで実体を置かない。
+custom backendは`/usr/libexec/msd/rauc-bootloader`に実装した。
+非常駐の構成は維持し、通常起動ではRAUCを実行しない。S99がRAUCを呼ぶのは、後述のtryingに一致する試し起動を確定するときだけである。
+read-back helperの`rauc info`はこの固定設定を明示し、data-directoryだけをRAMへ上書きする。
 `rauc status`はservice=falseでも、`--conf`なしで必須設定modeとなる。
 書込み可能な`/data`に`/data/rauc`がなければ、status処理に入る前にこのdirectoryを作る。
 後続処理が失敗しても、この作成は取り消されない。`--conf`の明示指定だけが書込みの条件ではない。
 一般のRAUC command全体やstatusを無書込みとは扱わない。
-③でstatusの呼出し方と`data-directory`の扱いを決め、操作・progress区間を管理する。
+③のS99は通常起動ではstatusを呼ばず、このdirectoryも作らない。
+backend自身が`/data/rauc`を作るのは、三者照合と条件検査を通過して状態を保存するset操作の中だけである。
+一方、RAUCの`status mark-good booted`はstatusの初期化を経由するため、directory作成とRAUC自身のstatus保存を伴い得る。
+RAUCの初期化によるwriteと、backend単体のget操作・拒否したset操作のwrite 0を混同しない。利用者の手動statusも無書込みではない。
 rootfsの`bootname`に対応してkernel cmdlineへ`rauc.slot=A`又は`rauc.slot=B`を渡す。
 cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し、
 不一致・欠落・曖昧な場合は永続書込みとactivateの前に拒否する。
@@ -67,7 +72,7 @@ cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し�
 4. その後の明示的なactivateで`set-primary`を呼び、候補を`trying`として保存する。
    これを確定済みprimaryへの昇格としない。
    firmwareの一回限りのtryboot要求と、p1の確定書換えを分離する。
-5. 新slotの`S99msd-health`成功後にだけ`rauc status mark-good`を実行し、
+5. 新slotの`S99msd-health`成功後にだけ`rauc --conf=/usr/lib/rauc/system.conf status mark-good booted`を実行し、
    backendの`set-state <A/B> good`を通じてp1の`autoboot.txt`を書き換え、確定する。
    health失敗、slot照合失敗、状態保存失敗を成功へ読み替えない。
 
@@ -81,19 +86,71 @@ cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し�
 | `set-state <A/B> bad` | 認証済み更新中又は明示した失敗処理で候補の不良を保存する。旧primaryを無条件に書き換えない |
 | `set-state <A/B> good` | health済みの試し起動に限り確定する。通常起動で毎回同じ状態を書き直さない |
 | `get-current` | cmdline識別を使うため通常は不要。追加するなら同じ三者照合を守り、書込みは禁止する |
+| `get-pending` | S99用の読取り専用command。tryingが起動中slotと一致し、三者照合とtryboot=1を満たすときだけA/Bを返す。該当なしはstdout空・終了0、状態破損や照合異常は非0。p1をmountせず、mkdir・修復・永続writeも行わない |
 
-状態は`/data/rauc/bootstate`に置き、同じdirectory内の一時fileへ書く。
-内容の`fsync`、`rename`、directoryの`fsync`を行い、失敗を伝える。
+RAUC 1.15.2の`src/bootloaders/custom.c`に合わせ、getのstdoutはA/B又はgood/badだけ、setの成否は終了値で伝える。
+installは対象へのwrite前に`set-state bad`を呼ぶ。mark-goodは`set-state good`、mark-activeは`set-primary`になる。
+cmdlineの識別で足りるため`get-current`は実装していない。
+
+#### primaryとbootstate
+
+確定primaryの真実はp1の`autoboot.txt`の既定boot_partitionだけである。2がA、3がBであり、bootstateにはprimaryを保存しない。
+`tryboot_a_b=1`と既定・[tryboot]の2:3又は3:2の組を要求し、不正な内容は拒否する。
+backendのmount点はRAM上の`/run/msd-rauc/p1`で、既にmount済みなら拒否する。getではp1をroでmountする。
+
+状態は`/data/rauc/bootstate`に次の3行で置く。tryingはA/B又は空、badはA/Bの重複しない空白区切りである。
+
+```text
+format=1
+trying=B
+bad=
+```
+
+同じdirectory内の一時file、fileの`fsync`、`rename`、directoryの`fsync`で保存し、失敗は非0で伝える。
 RAUC自身の`central.raucs`とbackendのbootstateは役割を分ける。
-FAT上の`autoboot.txt`と`/data`の間に原子性は仮定しない。
-どちらか片方の更新直後に電源が切れる条件を含め、次回起動で両方と実bootを照合する。
-不一致時は確定済み旧slotを勝手に捨てず、状態不明を表示して通常更新を止める。
-復旧にwriteが必要ならprogress付きの回復処理として行い、get操作に隠さない。
-具体的な記録形式・遷移順と再実行の冪等性は③で試験可能な形に固定する。
+primaryは常にgoodとする。非primaryはbadに含まれるかtryingと一致すればbadである。
+有効なbootstateで両方に含まれなければgoodとし、確定後の旧primaryをfallback候補として残す。
+状態fileが無いか空なら非primaryはbad、壊れた状態fileは非0とする。getで修復しない。
 
-mark-goodと必要な起動時reconcileは、利用者が始めた更新を完結するための計画である。
-自動writeの理由・時機・量・表示を[台帳の計画行](write-policy.md#rauc導入で追加する計画)へ登録した。
-これは実装済み、計測済み又は現行の未対応解消を意味しない。
+| 操作 | 条件と遷移 |
+|---|---|
+| `set-primary X` | 三者照合に成功し、Xが起動中でも既定primaryでもなく、autobootの[tryboot]がXを指し、read-back印も有効な場合だけtrying=Xを保存してbadからXを外す。p1は変えない |
+| `set-state X bad` | 起動中又は既定primaryのXは拒否する。それ以外はbadへ追加し、trying=Xなら空にする。同じ状態なら保存し直さない |
+| `set-state X good` | tryboot=1、起動中=X、trying=X、autobootの[tryboot]=Xと三者照合の成功を要求する。p1の`.new`→file同期→rename→directory同期の後でtryingを空にし、badからXを外す |
+| 確定済みXへの通常起動時のgood | 既定primary=Xかつtryboot=0なら、書込みなしで成功する |
+
+FAT上の`autoboot.txt`と`/data`の間に原子性は仮定しない。
+p1入替え前の電断では旧primaryが真実であり、p1入替え後・bootstate保存前では新primaryが真実になる。
+後者では古いtrying=Xが残ってもget-primary/get-stateは新primaryを優先し、通常起動に修復writeを追加しない。
+次のset-primaryはtryingを上書きできる。この電断状態と冪等性はhost testで検査し、実SDの電断検証とは区別する。
+
+#### read-back印とhealth
+
+`/usr/libexec/msd/rauc-readback <A/B> <署名検証済みbundle path>`は、RAUC 1.15.2の`info --output-format=json`からimageのsizeとchecksumを読む。
+JSONの`images`配列のclass名は`boot`と`rootfs`であり、system.confのslot名`boot.N`／`rootfs.N`ではない。
+jqは使わずawkで解析する。三者照合とinactive判定の後、Aならp2/p5、Bならp3/p6の先頭から宣言size分を読み、長さとSHA-256の両方を照合する。
+両方の一致時だけ、RAM上の`/run/msd-rauc/readback-ok-X`を一時file→renameで作る。
+
+```text
+format=1
+slot=B
+```
+
+backendは通常file・非symlink・この2行と対象slotの一致を検査する。helperは異常時に古い印も消す。
+明示したconfはinfoのAUTO設定modeより優先され、REQUIREDの初期化を行う。
+手順3では、これによる永続directoryの作成を避けるため、infoに`--confopt="system:data-directory=$WORK_DIR/rauc"`を追加した。
+固定confのkeyring等は変えず、この呼出しのdata-directoryだけをRAM上の作業directoryへ変える。fake argvと実host RAUCで回帰試験を行う。
+helper自身はslotのwriteやactivateを行わず、RAUC installを統括するwrapperとの接続とprogress表示は未対応である。
+
+S99はtryboot=1で、旧方式の`/data/msd-update/installed`がない場合だけget-pendingを呼ぶ。tryingが起動中slotに一致するRAUC経路では、squashfs root、`msd-data-boot health`、`/run/msd-ready`をすべて要求する。
+成功時だけmark-goodを呼び、health失敗・状態破損・照合異常・mark-good失敗ではrebootする。RAUCの保留が判定できなければmark-goodしない。RAUC経路でなければ従来のmsd-update commit経路を使う。
+
+旧方式のinstalledとRAUCのtryingが両方残っている場合は旧方式を優先し、RAUCの状態を読まない。③のslot imageのwriterはmsd-updateだけなので、この併存は異常な状態として扱う。RAUCのbootstateが破損していても旧方式のhealth・commitを妨げず、旧commitの失敗時にRAUCへ切り替えて確定することもしない。
+旧commitはinstalledのpartition、起動中のDT partition、autobootのtryboot先が一致することを要求する。例えば既定AでBを試し起動していれば、成功時にautoboot.txtの既定を3（B）、[tryboot]を2（A）へ入れ替える。旧方式のinstalledを消してcommittedを保存するが、RAUCのtryingは変更しない。
+有効なbootstateでtrying=Bだけが古く残る場合、get-primaryとget-state Bはautobootを優先してB・goodを返す。次の通常起動はtryboot=0なのでS99はRAUCを呼ばず、残ったtryingによる書き直しもしない。次のset-primaryでtryingを上書きできる。RAUCのbootstate自体の破損は修復せず、backendの状態読取りは引き続き失敗する。
+同じtryboot=1の起動中にS99を手動で再実行すると、installedは消えていてもget-pendingはBを返す。mark-goodは反転済みのautobootのtryboot先と一致せず拒否され、rebootする。通常起動で古いtryingを無視することと、同じ試し起動中の再実行は区別する。これらは実msd-updateとbackendを使うhost testで固定し、実機での確認とは扱わない。
+通常起動ではRAUCもget-pendingも呼ばない。自動確定の理由・時機・量・表示は[台帳](write-policy.md#rauc導入で追加する計画)に登録し、未対応の表示を解消済みとはしない。
+QEMUで置いたDTのtryboot情報はfirmwareの一回限りの実trybootではなく、実機確認を代用しない。
 
 ## 配信・adaptive・Phase A
 
@@ -202,6 +259,7 @@ releaseごとに厳密に増加させる。同じ値・過去の値は通常の�
 橋渡し時の初期下限・記録形式・再実行境界は③④で固定し、電断・破損・旧版・同版を⑥で試す。
 時機・量・表示は[書き込みの計画](write-policy.md#rauc導入で追加する計画)に登録した。
 この決定は実装済みや、SDの複製・巻戻しに耐えるhardware単調counterの存在を意味しない。
+③のbackend・healthでは内部版の永続下限を保存していない。橋渡し経路での実装と検証は④に残す。
 
 ## progress・中断・書込み
 
@@ -216,6 +274,9 @@ RAUC標準の英語出力だけを§10適合とせず、製品wrapperでconsole�
 | 状態同期・mark-good | `Do not power off / でんげんを きらないでください` | 原子的でないp1と/dataの更新が完了するまで通常cancelを遅延し、電源断後はreconcileする |
 | 失敗 | `Update failed / こうしん しっぱい` | 原因、使用可能な旧slot、次の操作を表示。失敗を完了成功へ変更しない |
 
+③のbootstateに残る古いtryingは、上記のprimary優先の読取り解釈で扱い、起動時の修復writeを必要としない。
+将来の永続下限やindexの回復を、この読取りだけで実装済みと数えない。
+
 LCDと日本語fontの可読性は実機未確認である。
 service=false構成にはCLIの`--progress`がないため、
 inline installの進捗出力をwrapperで扱う実現性と中断境界を⑤で確認する。
@@ -226,7 +287,7 @@ inline installの進捗出力をwrapperで扱う実現性と中断境界を⑤�
 | PR | 範囲 | 受入条件 |
 |---|---|---|
 | ② Buildroot統合 | 固定RAUC、host-rauc、network・streaming・JSON、非常駐構成、必要kernel設定、RO設定と公開CAの配置準備 | Meson最終値・依存・uid・NBDのconfigを採否表と照合。vendorを編集せずbuild。license/SBOM、常駐なし、defaultのidle writeを確認。ENGINE強制はOpenSSL削減と別件 |
-| ③ custom backendとhealth | slot三者照合、read-back gate、trying、mark-good、bootstate、reconcile、S99連携 | get-primary/get-stateのwrite 0、照合異常の拒否、各保存失敗、冪等な再実行、health失敗時非確定をhost試験。実firmware trybootは実機待ちと明示 |
+| ③ custom backendとhealth | slot三者照合、read-back gate、trying、mark-good、bootstate、電断後の読取り解釈、S99連携 | get-primary/get-state/get-pendingのwrite 0、照合異常の拒否、各保存失敗、冪等な再実行、health失敗時非確定をhost試験。実firmware trybootは実機待ちと明示 |
 | ④ PKI・橋渡し・署名 | offline CAの手動発行、P-256評価、release鍵のSecret運用、公開証明書、週次期限通知、旧方式での橋渡し、排他 | 署名時刻・単調版・永続下限、誤CA・用途違い・期限・失効・鍵交換・旧版・橋渡し中断を試験。1年案・1か月前更新とIssue通知を具体化し、担当者・復旧手順を確定する |
 | ⑤ streaming・adaptive・表示 | Phase Aを先行、full asset取得、index、英日progress/cancel | RAUC自身でHTTP異常を検証。Range拒否の既定失敗、無断fallbackなし、indexのbackground writeなし、cancel失敗を成功表示しない。LCDは実機待ち |
 | ⑥ QEMU測定 | 下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
