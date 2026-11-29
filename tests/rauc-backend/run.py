@@ -566,7 +566,8 @@ cat "$MSD_RAUC_TEST_JSON"
         self.health.write_text(source.replace("/proc/mounts", str(mounts))
                                .replace("/run/msd-ready", str(self.ready))
                                .replace("/usr/sbin/msd-data-boot", str(self.bin / "msd-data-boot")))
-        self.env.update(MSD_HEALTH_RAUC_BACKEND=str(BACKEND), MSD_RAUC_TEST_BACKEND=str(BACKEND))
+        self.env.update(MSD_HEALTH_RAUC_BACKEND=str(BACKEND), MSD_RAUC_TEST_BACKEND=str(BACKEND),
+                        MSD_UPDATE_STATE_DIR=str(self.root / "legacy-state"))
         self.write_shim("msd-update", '''#!/bin/sh
 printf 'msd-update %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
 if [ "$1" = status ]; then
@@ -656,6 +657,37 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertEqual(self.unchanged("get-pending"), "B\n")
         self.assertFalse((self.logs / "mkdir").exists())
         self.assertFalse((self.logs / "fsync").exists())
+
+    def test_legacy_pending_bypasses_corrupt_rauc_state(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        legacy = Path(self.env["MSD_UPDATE_STATE_DIR"])
+        legacy.mkdir()
+        (legacy / "installed").write_text("3\n")
+        self.bootstate()
+        (self.state / "bootstate").write_text("format=2\ntrying=B\nbad=\n")
+        before = self.snapshot()
+        log = self.health_run()
+        self.assertEqual(log, "msd-update status\ndata-health health\nmsd-update commit\n")
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual((legacy / "installed").read_text(), "3\n")
+
+    def test_legacy_pending_still_requires_health_and_successful_commit(self):
+        self.prepare_health()
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        legacy = Path(self.env["MSD_UPDATE_STATE_DIR"])
+        legacy.mkdir()
+        (legacy / "installed").write_text("3\n")
+        for fault in ("data", "commit"):
+            with self.subTest(fault=fault):
+                self.env["MSD_RAUC_TEST_HEALTH_STATUS"] = "1" if fault == "data" else "0"
+                self.env["MSD_RAUC_TEST_COMMIT_STATUS"] = "1" if fault == "commit" else "0"
+                log = self.health_run(success=False)
+                self.assertIn("reboot", log)
+                self.assertNotIn("rauc ", log)
+                self.assertEqual("msd-update commit" in log, fault == "commit")
+                (self.logs / "health").unlink()
 
     def test_normal_health_skips_stale_and_corrupt_pending_state_without_writes(self):
         self.prepare_health()

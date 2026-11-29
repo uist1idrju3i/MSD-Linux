@@ -11,10 +11,13 @@ case "$status" in
 	*) exit 0 ;;
 esac
 
-pending="$("${MSD_HEALTH_RAUC_BACKEND:-/usr/libexec/msd/rauc-bootloader}" get-pending)" || {
-	reboot
-	exit 1
-}
+pending=
+if [ ! -f "${MSD_UPDATE_STATE_DIR:-/data/msd-update}/installed" ]; then
+	pending="$("${MSD_HEALTH_RAUC_BACKEND:-/usr/libexec/msd/rauc-bootloader}" get-pending)" || {
+		reboot
+		exit 1
+	}
+fi
 case "$pending" in
 	''|A|B) ;;
 	*) reboot; exit 1 ;;
