@@ -127,8 +127,8 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
 | custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
 | health後の自動mark-good | 試し起動のS99成功後だけp1とp7を確定。QEMUのSD合計349,184 bytes、bootstateは23→22 bytes、新規fileなし。通常起動のS99・get操作は0 bytes | 起動画面とconsoleで確定中・電源断不可を英語だけで表示する計画。2秒以上のprogressを含め、表示との接続は未対応 | [③の実測](../experiments/2026-11-29-rauc-backend.md)。install履歴なしの状態であり、将来のstatus/index量とは別。自動writeは更新の完結に必要。p1と/dataの原子性は仮定しない。実SD電断は未実施 |
-| 内部版の永続下限 | health・mark-good成功後、完了表示前に`/data/rauc`の下限を署名済みtag commitの`%ct`へ引き上げる。小さい状態fileだがFS metadata・journalを含むwrite量は未測定 | 更新確定中のprogressと電源断不可表示に含める。boot中は英語だけで表示 | 計画・未実装。replay/rollback拒否に必要。一時file・fsync・rename・directory同期を使い、失敗時は完了としない。通常起動の同値再書込みなし。中断後の回復writeも表示し、③④⑥で境界を検証 |
-| 起動時reconcile | 前回の更新・確定が途切れた時だけp1・p7・実bootを照合。読取りは無書込み。回復writeが必要な場合の量は未測定 | 不整合と回復内容を英語だけで表示し、progress付き回復処理とする | 計画。get操作内の修復は禁止。③で冪等性を試験し、実SD電断は実機で確認 |
+| 内部版の永続下限 | 初回/data初期化時に`/data/rauc/min-version`を実行中の版で作る。以後はhealth・mark-good成功後、完了表示前だけ引き上げる。`format=1`と`version=<正整数>`の2行。FSを含むwrite量は未測定 | 初期化・確定のprogress内。boot中は英語だけ、起動後のcommandは英日併記 | ⑤aで未接続helperとhost試験を追加。欠損・破損はcheck拒否。initは破損を上書きせず、raiseは下げない。同値再書込みなし。一時file・fsync・rename・directory同期。呼出し・表示は⑤b、実SD電断は未確認 |
+| 起動時reconcile | 実行中の版が下限より大きく、三者照合が一致し、p1の確定primaryで、試し起動中でない時だけ引き上げる。`reconcile --check`は必要0・不要1・不正2で無書込み。回復write量は未測定 | mark-goodと下限保存間の中断後、次の更新前にprogressと電源断不可を表示。boot中は英語だけ | ⑤aのhelperは未接続。既存mountpointへp1をRO mountし、directoryを作らない。通常get内の修復は禁止。⑤bで呼出し・表示を接続。実SD電断は未確認 |
 
 RAUCのevent log・download buffer・lock・一時fileはRAMへ置く。
 ④aの公開CAと由来はbuild時にRO rootへ配置する。dev秘密鍵とbundle生成の作業fileはhostのoutputだけに置く。通常起動の処理は追加しない。手動info検証はdata-directoryをRAMへ上書きする。

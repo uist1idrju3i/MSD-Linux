@@ -299,7 +299,7 @@ class CMS(Fixture):
         self.dev = self.root / "msd-rauc-dev"
         config = self.target / "usr/lib/rauc/system.conf"
         config.write_bytes((ROOT / "board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf").read_bytes())
-        version = self.target / "usr/share/msd-update/version"
+        version = self.target / "usr/lib/msd/version"
         version.parent.mkdir(parents=True)
         version.write_text("1795956173\n")
         self.images = self.root / "images"
@@ -437,7 +437,7 @@ class Release(Fixture):
         PKI.provision("openssl", self.base, self.target)
         shutil.copyfile(ROOT / "board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf",
                         self.target / "usr/lib/rauc/system.conf")
-        version = self.target / "usr/share/msd-update/version"
+        version = self.target / "usr/lib/msd/version"
         version.parent.mkdir(parents=True)
         version.write_bytes(subprocess.check_output(["git", "-C", str(ROOT), "show", "-s", "--format=%ct", "HEAD"]))
         (self.base / "images").mkdir()

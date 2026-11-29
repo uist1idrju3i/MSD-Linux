@@ -19,7 +19,7 @@ SPEC.loader.exec_module(PKI)
 CA = ROOT / "board/cardputerzero/keys/rauc-ca.pem"
 LEAF = ROOT / "board/cardputerzero/keys/rauc-release.pem"
 TARGET_FILES = ("usr/lib/rauc/ca.pem", "usr/lib/rauc/key-origin", "usr/lib/rauc/system.conf",
-                "usr/share/msd-update/version")
+                "usr/lib/msd/version")
 IMAGES = ("boot.vfat", "rootfs.squashfs")
 WRAPPER = """#!/bin/sh
 set -eu
@@ -129,7 +129,7 @@ def verify_payload(payload, expected_digest, commit):
     if (payload / "COMMIT").read_text() != commit + "\n":
         raise ValueError("release commit mismatch")
     version = subprocess.check_output(["git", "-C", str(ROOT), "show", "-s", "--format=%ct", commit]).strip()
-    if (payload / "target/usr/share/msd-update/version").read_bytes().strip() != version:
+    if (payload / "target/usr/lib/msd/version").read_bytes().strip() != version:
         raise ValueError("release version differs from tag commit time")
     PKI.no_private_keys(payload)
 

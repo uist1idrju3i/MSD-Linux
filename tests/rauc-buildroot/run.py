@@ -384,6 +384,13 @@ class ProductConfiguration(unittest.TestCase):
         backend = overlay / "usr/libexec/msd/rauc-bootloader"
         self.assertTrue(backend.is_file())
         self.assertTrue(backend.stat().st_mode & 0o111)
+        for name in ("rauc-version", "msd-boot-info"):
+            helper = backend.with_name(name)
+            self.assertTrue(helper.is_file())
+            self.assertTrue(helper.stat().st_mode & 0o111)
+            for path in (overlay / "etc/init.d").iterdir():
+                if path.is_file():
+                    self.assertNotIn(name.encode(), path.read_bytes(), str(path))
         for path in ("usr/lib/rauc/ca.pem", "etc/rauc/system.conf"):
             self.assertFalse((overlay / path).exists(), path)
         self.assertTrue((overlay / "usr/sbin/msd-update").is_file())

@@ -206,7 +206,7 @@ def bundle(openssl, base, target, images, rauc):
     if not leaf:
         raise ValueError("RAUC signing requires a release certificate")
     no_private_keys(target)
-    version = (target / "usr/share/msd-update/version").read_text().strip()
+    version = (target / "usr/lib/msd/version").read_text().strip()
     if not version.isdecimal():
         raise ValueError("invalid bundle version")
     config = configparser.ConfigParser()

@@ -13,6 +13,39 @@ read_be32() {
 	printf '%d\n' "0x$hex"
 }
 
+read_autoboot() {
+	[ -f "$P1_MOUNT/autoboot.txt" ] || die "missing autoboot.txt"
+	pair=$(awk '
+		BEGIN { section="all" }
+		{ sub(/\r$/, ""); gsub(/^[ \t]+|[ \t]+$/, "") }
+		/^($|#)/ { next }
+		/^\[all\]$/ { section="all"; next }
+		/^\[tryboot\]$/ { section="tryboot"; next }
+		{
+			n=split($0, field, "=")
+			if (n != 2) exit 1
+			if (field[1] == "tryboot_a_b" && section == "all") {
+				if (++enabled != 1 || field[2] != "1") exit 1
+			} else if (field[1] == "boot_partition" && section == "all") {
+				if (++defaults != 1) exit 1
+				primary=field[2]
+			} else if (field[1] == "boot_partition" && section == "tryboot") {
+				if (++trials != 1) exit 1
+				trial=field[2]
+			} else exit 1
+		}
+		END {
+			if (enabled != 1 || defaults != 1 || trials != 1 ||
+			    !((primary == "2" && trial == "3") || (primary == "3" && trial == "2"))) exit 1
+			print primary ":" trial
+		}' "$P1_MOUNT/autoboot.txt") || die "invalid autoboot.txt"
+	DEFAULT_PARTITION=${pair%:*}
+	# shellcheck disable=SC2034
+	TRYBOOT_PARTITION=${pair#*:}
+	# shellcheck disable=SC2034
+	case "$DEFAULT_PARTITION" in 2) PRIMARY=A ;; 3) PRIMARY=B ;; *) die "invalid primary" ;; esac
+}
+
 validate_current() {
 	CURRENT=$(awk '
 		{ for (i=1; i<=NF; i++) if ($i ~ /^rauc[.]slot=/) {
@@ -24,7 +57,7 @@ validate_current() {
 	TRYBOOT=$(read_be32 "$DT_DIR/tryboot")
 	case "$TRYBOOT" in 0|1) ;; *) die "invalid tryboot property" ;; esac
 	case "$CURRENT:$partition" in A:2|B:3) ;; *) die "cmdline and DT disagree" ;; esac
-	root_dev=${MSD_RAUC_ROOT_DEV:-$(stat -c '%d' "$ROOT_PATH")}
+	root_dev=${MSD_RAUC_ROOT_DEV:-$(stat -c '%d' "$ROOT_PATH")} || die "cannot read root st_dev"
 	case "$root_dev" in ''|*[!0123456789]*) die "invalid root st_dev" ;; esac
 	[ "${#root_dev}" -le 18 ] || die "root st_dev is too large"
 	major=$(( ((root_dev >> 8) & 4095) | ((root_dev >> 32) & 4294963200) ))
