@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [RAUC標準QEMUの追補](2026-11-29-rauc-standard-qemu.md) | なし | 2026-11-29 | 標準A/B起動済み | slot情報と既存harnessの互換性を修正。通常起動・再起動のloginと29 host suiteを確認。実機DTとS99の照合失敗時の扱いは別途確認が必要 |
 | [RAUC前段progress追補](2026-11-29-rauc-preflight-progress.md) | なし | 2026-11-29 | QEMU受入済み | 前段の英日表示を補い、修正imageでA→B→Aと版・異CA拒否を再検証 |
 | [RAUC唯一writer](2026-11-29-rauc-writer-switch.md) | なし | 2026-11-29 | QEMU受入済み | A→B→A、healthと版下限、旧版・同版・異CAのslot無書込み拒否 |
 | [RAUCのBuildroot統合](2026-11-28-rauc-buildroot.md) | [CSV](2026-11-28-rauc-buildroot.csv) | 2026-11-28 | ②のbuild・設定・非常駐の受入 | Meson全18項目一致、rootfs +2,613,248 bytes。A/B・GPIO6成功。guest SD statの正の対照602,112 bytes、idle 60秒2窓とも0。競合負荷と失敗試行は本文で区別 |

@@ -1,0 +1,11 @@
+{
+  "qmp_quit": false,
+  "returncode": 0,
+  "reaped": true,
+  "fallback": [
+    "SIGTERM"
+  ],
+  "error": "ValueError",
+  "interrupted": 15,
+  "pid": 12
+}
