@@ -254,6 +254,9 @@ else
 fi
 printf '%s\n' "$key_origin" > "$update_trust_dir/key-origin"
 
+python3 "$(dirname "$0")/tools/rauc-pki.py" --openssl "$host_openssl" provision \
+	--base "$base_dir" --target "$target_dir"
+
 # msd-update refuses bundles older than this number unless --allow-downgrade is given.
 update_version="${MSD_UPDATE_VERSION:-}"
 if [ -z "$update_version" ]; then

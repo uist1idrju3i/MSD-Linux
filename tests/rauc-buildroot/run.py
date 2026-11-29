@@ -370,7 +370,7 @@ class ProductConfiguration(unittest.TestCase):
             "compatible": "msd_cardputerzero", "bootloader": "custom", "bundle-formats": "verity",
             "data-directory": "/data/rauc", "activate-installed": "false", "mountprefix": "/run/rauc"})
         self.assertEqual(dict(config["keyring"]), {
-            "path": "/usr/lib/rauc/ca.pem", "use-bundle-signing-time": "true"})
+            "path": "/usr/lib/rauc/ca.pem", "use-bundle-signing-time": "true", "check-purpose": "codesign"})
         self.assertEqual(config["handlers"]["bootloader-custom-backend"],
                          "/usr/libexec/msd/rauc-bootloader")
         for index, rootfs, boot, name in ((0, 5, 2, "A"), (1, 6, 3, "B")):
