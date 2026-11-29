@@ -1,0 +1,186 @@
+{
+  "before.json": {
+    "bytes": 200,
+    "sha256": "3419f6066336320d37e2b4c294ba7451918b0afa26ab04ae1824529a9978725b"
+  },
+  "build-warm-02.json": {
+    "bytes": 55,
+    "sha256": "78b0615311382081f1ab482c2a4f3bb71b950845970209c39828fa38459b5309"
+  },
+  "build-warm-02.log": {
+    "bytes": 26063,
+    "sha256": "c3bb554c2b2fd4d35c255257af808b860b20a7b88957eeefd5e4d6a1ce49ee9f"
+  },
+  "build-warm-03.json": {
+    "bytes": 54,
+    "sha256": "3f979c91936689d75ac68bdafbe45307f415cda911c278d0a2abb10aa3c06dec"
+  },
+  "build-warm-03.log": {
+    "bytes": 104527,
+    "sha256": "1181c15554f88a41e2b8902c6712b5540335eb1c330c801d26eb3534ccb8ed41"
+  },
+  "build-warm.json": {
+    "bytes": 54,
+    "sha256": "463b63d5ad0b49a44394550b3f6bd0b6dbd0c6955a2ace23f9e3792900d862e9"
+  },
+  "build-warm.log": {
+    "bytes": 26127,
+    "sha256": "2f67e7539591e38513942474cb890951bb0ef4e9314ad2ccb12d8f6ae88bafd4"
+  },
+  "host-tests-01-skipped.log": {
+    "bytes": 134,
+    "sha256": "51831448c179cffe09456e2c20d9c099ccdcab10f13b9de3cbf1d25d063eac96"
+  },
+  "host-tests-02.log": {
+    "bytes": 126,
+    "sha256": "b61fd187fd18777b2e617769206462e60a31d6c5534296bf203cced351d49db3"
+  },
+  "host-tests-03.log": {
+    "bytes": 8945,
+    "sha256": "c7446fe40cb6c3c1e5c26a441c2c0d09a65636830b84d5c08572124c941d515d"
+  },
+  "host-tests-04.log": {
+    "bytes": 13691,
+    "sha256": "b20745caa9cc4d18172ce84477051fabc5889041c8520ec52d8b8a1a4afda0ec"
+  },
+  "host-tests-final-02.log": {
+    "bytes": 13835,
+    "sha256": "4123029eddc23f323b562f078b06d2dbb8881a2dc77b2bc80e72a6438725183a"
+  },
+  "host-tests-final-03.log": {
+    "bytes": 16434,
+    "sha256": "64c5166a7a15cca440336f26b465a6df1a9da1f1fe3203f215ad9388458e16fe"
+  },
+  "host-tests-final-04.log": {
+    "bytes": 13892,
+    "sha256": "2410c2eca8c2a142ce41a0868248448e3da80066a650296228767bbd0629da74"
+  },
+  "host-tests-final-05.log": {
+    "bytes": 13892,
+    "sha256": "47f75db64babe66651eb8cb708c33c5f936a63178b613a3cdb07ad2c073860f6"
+  },
+  "host-tests-final-06.log": {
+    "bytes": 18614,
+    "sha256": "ff77d034de3a65901ba2ac0d0d633c0445e5557009f1be253b12c180f21c6e95"
+  },
+  "host-tests-final-07.log": {
+    "bytes": 17064,
+    "sha256": "f3b392b15d176993c519dfe3e0b8ba84876d1f502c0f47f6b00e26b043b16595"
+  },
+  "host-tests-final.log": {
+    "bytes": 13691,
+    "sha256": "c7a556c9eb625bc7e4078d4662c492f8fd394e1826931622f9cdc41035753f24"
+  },
+  "provenance.json": {
+    "bytes": 1370,
+    "sha256": "52f31b0e385e26a92d7c8d2ce71c438cf2ad0d2c0cef03775dc7bfcb6404a07c"
+  },
+  "provision-timing.json": {
+    "bytes": 117,
+    "sha256": "1ab4010163050d921d056088845c0a3108fde8317f02d28ec1847da972ca6d80"
+  },
+  "public/ca.pem": {
+    "bytes": 631,
+    "sha256": "917596818df924c7fed2958e81125fd3a42bd7ed97e7386b256464bf1b49a6ce"
+  },
+  "public/release.pem": {
+    "bytes": 652,
+    "sha256": "da6a5efc66d893751ca67149174f1841e1d224398181821d333fc3b7b296aa27"
+  },
+  "qemu-02.log": {
+    "bytes": 4544,
+    "sha256": "6ad692487913e5bc5e4b6468e413ea73bf6e5564d95acfe947ef8bb2d429c6cf"
+  },
+  "qemu-02/result.json": {
+    "bytes": 4569,
+    "sha256": "658dea46bd72160416b1029de7ed0c821b8bb4399176a346a15399d2e0c4824c"
+  },
+  "qemu-sha256.txt": {
+    "bytes": 474,
+    "sha256": "44e57102576d411342956a8dcab3e438567a669d03bcac2489c4de48886548f7"
+  },
+  "qemu.log": {
+    "bytes": 1448,
+    "sha256": "7c24a049e77f0af69b11a21f70d2d3bdfcdc3ed00e9352cc69b5ee18fff8df0a"
+  },
+  "release-signing-final-02.log": {
+    "bytes": 6743,
+    "sha256": "42be2eb8ca3677026368f6524110c96ed1d4c6d2e3ff136dc9432b1914043cc1"
+  },
+  "release-signing-final.log": {
+    "bytes": 8187,
+    "sha256": "943a3168911edc4e7b8c0d289bc1aa2d6055b110d30fca157215408b0a35b233"
+  },
+  "release-signing.log": {
+    "bytes": 6743,
+    "sha256": "873f61924dea16c38640b5211aabb1c2784246d214e0e86060311bf0ab729daa"
+  },
+  "rootfs-audit.json": {
+    "bytes": 291,
+    "sha256": "b2087dd486e4ddee71a32b6879ea8517b24b2e35b4ce1892a5d6b7308fd16e33"
+  },
+  "source/board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf": {
+    "bytes": 553,
+    "sha256": "53d5e976ac27212c61e0c0aae03d0077aed95e698d999d6eed875fbf71e17d57"
+  },
+  "source/board/cardputerzero/tools/bench/rauc-pki-build.py": {
+    "bytes": 2596,
+    "sha256": "3c633a9364ebdf81df45169b0eb42fac8734c0b36cd86e62f572db703aa68f36"
+  },
+  "source/board/cardputerzero/tools/bench/rauc-pki-qemu.py": {
+    "bytes": 3917,
+    "sha256": "7599c003648499a81a7c230b9679d7b44fdc8854ecb05068c78bad0aeb139fc3"
+  },
+  "source/board/cardputerzero/tools/rauc-pki.py": {
+    "bytes": 11193,
+    "sha256": "db5cfb6215b1595baf2c7deeed6f0d763ce25ab492233c3871c72076dbc02f08"
+  },
+  "timing/1-after.log": {
+    "bytes": 83979,
+    "sha256": "c983c88b9c349189438c587488278a1b54acb3c19e08635908ec5e4b9e960f7b"
+  },
+  "timing/1-before.log": {
+    "bytes": 5361,
+    "sha256": "b3466b65bc1263dcfe469963b6d2ba8f82f82144c95852d3110718f7cb56015d"
+  },
+  "timing/2-after.log": {
+    "bytes": 83979,
+    "sha256": "ff1d3ebf89fc5e8dfe1e3a2e638d187402883ba444ccba550ecd2c75fb35b1e8"
+  },
+  "timing/2-before.log": {
+    "bytes": 5361,
+    "sha256": "57bb23e57c5d7320d19d10a256b59425b58a2e43077dcf951bb9428e46092b1d"
+  },
+  "timing/3-after.log": {
+    "bytes": 83979,
+    "sha256": "845e015eca8d7c39eb043232ef44c57e479a6ff05373275ecef93d3c60f964db"
+  },
+  "timing/3-before.log": {
+    "bytes": 5361,
+    "sha256": "c8bf165a05158a4ed5a2e125a701df5b9cfda3b156cfcc7fcdd981f54f9df44e"
+  },
+  "timing/4-after.log": {
+    "bytes": 83979,
+    "sha256": "9de24d5200996dccf76dbe396c615f48db130c108416a2866afd9874221b6cc1"
+  },
+  "timing/4-before.log": {
+    "bytes": 5361,
+    "sha256": "a6c372bc38c71c514e19c489a2487054659792ac15c90bafa50bfcca470bf6cf"
+  },
+  "timing/5-after.log": {
+    "bytes": 83979,
+    "sha256": "bca60e65488906bd15b0b57757008a097398a39dcdbcd8af3291b732e471edf1"
+  },
+  "timing/5-before.log": {
+    "bytes": 5361,
+    "sha256": "c7fc345ae7bdace327c18f75d44cd1ea2e6b5eb33660457286fd4f0dcedb18fb"
+  },
+  "timing/result.json": {
+    "bytes": 4643,
+    "sha256": "7354eaa3f4e4d2baf6e3d2e7944ea6c3284b3718ece2e492a5d20ab555060bf6"
+  },
+  "versions.json": {
+    "bytes": 237,
+    "sha256": "8867cb6a18d011cc754ad4dbdd5b4b95ce996903f286536f0f5a6ce511cab893"
+  }
+}
