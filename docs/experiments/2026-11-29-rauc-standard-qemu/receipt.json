@@ -21,7 +21,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rauc.slot=A rootwait ro rootfstype=squashfs initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "A-01-serial-mmcblk0p5-fresh.excerpt.txt",
+      "serial_excerpt_sha256": "7d1196a2afd9cca789b738f389fe8d5c1789f0dc93a5425da3e85143f3d0a90f",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "A-01",
@@ -40,7 +44,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rauc.slot=A rootwait ro rootfstype=squashfs initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "A-01-serial-mmcblk0p5.excerpt.txt",
+      "serial_excerpt_sha256": "8b7f15f0f265f0037db7893004de050a1e4d19b8484b5d23e72abc5086d76e81",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "B-01",
@@ -59,7 +67,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p6 rauc.slot=B rootwait ro rootfstype=squashfs initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "B-01-serial-mmcblk0p6-fresh.excerpt.txt",
+      "serial_excerpt_sha256": "af54b55276ce70067a087dcc651579785cfa1dc568b593abe3edb6953a51d704",
+      "serial_login_observed": false,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "A-02",
@@ -78,7 +90,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rootwait ro rootfstype=squashfs rauc.slot=A initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "A-02-serial-mmcblk0p5-fresh.excerpt.txt",
+      "serial_excerpt_sha256": "6e0a87b22c687ddfe6aed5083352b0f4d1bf920ba805b3c42e9f0a59b038793f",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "A-02",
@@ -97,7 +113,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rootwait ro rootfstype=squashfs rauc.slot=A initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "A-02-serial-mmcblk0p5.excerpt.txt",
+      "serial_excerpt_sha256": "40e4546e58f1541b5c4d687f44d9bd53565d2159f3a7bb3d6eee643f006211c6",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "B-02",
@@ -116,7 +136,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p6 rootwait ro rootfstype=squashfs rauc.slot=B initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "B-02-serial-mmcblk0p6-fresh.excerpt.txt",
+      "serial_excerpt_sha256": "eb32863abb4295d96abb8012b7492110bafbfe82bfe30fe1c14d5f2b2f99664c",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     },
     {
       "case": "B-02",
@@ -135,7 +159,11 @@
       "cmdline": [
         "[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p6 rootwait ro rootfstype=squashfs rauc.slot=B initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219"
       ],
-      "validation_failed": false
+      "validation_failed": false,
+      "serial_excerpt": "B-02-serial-mmcblk0p6.excerpt.txt",
+      "serial_excerpt_sha256": "3f19e5cdd1d94b9dd73dc07a83aefbbb7f8b57f17695029f2798c26015130ac1",
+      "serial_login_observed": true,
+      "serial_excerpt_format": "UTF-8; selected logical lines; LF; trailing whitespace omitted; full serial_sha256 unchanged"
     }
   ],
   "host": [

@@ -37,6 +37,17 @@ MSD_DEV_IMAGE=msd-dev:work-rauc docker/msd-dev env \
 4回ともQMP quit成功、returncode=0、reaped=true、fallbackなしだった。照合失敗の出力はない。初回A-01の2回と、中断したB-01の1回も含む7原票を、元のprocess JSONとbyte単位で照合して保存した。
 [原票の索引とserialのhash](2026-11-29-rauc-standard-qemu/receipt.json)に、cmdlineと起動物のhashも収める。秒数は機能確認の経過時間であり、性能差の根拠にはしない。
 
+### harnessの版とserial logの取得先
+
+初回A-01/B-01は、各processの実行時点のscriptの写しやhashを保存していない。そのためharnessのcommit版は未確認とし、索引の各recordに明記した。cmdlineが一致しても、後のcommitと同じ版だったとは扱わない。最終A-02/B-02のharness版は各recordに`6dc55ed`の完全なSHAを記録した。
+
+serial全文7件は合計253,462 bytesで、kernelとprogressの出力が多い。このため必要行の抜粋をUTF-8 textで保存した。
+[A-02の初期化logの抜粋](2026-11-29-rauc-standard-qemu/A-02-serial-mmcblk0p5-fresh.excerpt.txt)のほか、各recordの`serial_excerpt`から対応するfileを取得できる。
+全文はGitに収録していないが、7件すべて元fileのSHA-256が既存の`serial_sha256`と一致することを確認した。保存した抜粋のhashは`serial_excerpt_sha256`である。
+
+抜粋には照合材料のcmdline・root mount・起動物のhash、readyとloginへの到達行、全文の秘密情報検査の結果を含む。行番号は全文をCR/LFで区切ったときの番号で、抜粋は行末のCRと空白を除いてLFへ統一した。既存の全文hashは変えていない。
+B-01は中断前にloginへ到達していない。三者照合helperの成功出力そのものは採取していないため未確認であり、照合失敗の行が全文で0件だったことと区別する。
+
 ## 呼出し元とhost試験
 
 直接参照する41fileを調べ、うち36fileにlauncherの呼出しがあった。残り5fileは入力hashや履歴用の写し、検査用文字列の参照だけだった。
