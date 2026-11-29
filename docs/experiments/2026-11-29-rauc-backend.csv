@@ -1,0 +1,43 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build01-exit_status,build,1,exit_status,137,status,false,中断し同じ新規treeで再開; 性能比較から除外
+build02-baseline_squashfs,build,1,baseline_squashfs,26660864,bytes,true,基準はPR②の既存値; 今回のsize差をRAUC単独へ帰属しない
+build02-candidate_squashfs,build,1,candidate_squashfs,26669056,bytes,true,基準はPR②の既存値; 今回のsize差をRAUC単独へ帰属しない
+build02-squashfs_delta,build,1,squashfs_delta,8192,bytes,true,基準はPR②の既存値; 今回のsize差をRAUC単独へ帰属しない
+build02-exit_status,build,1,exit_status,0,status,true,
+A-normal-s99_write_bytes,A-normal,1,s99_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+A-normal-get_write_bytes,A-normal,1,get_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+A-normal-control_bytes,A-normal,1,control_bytes,602112,bytes,true,mmcblk0/stat field7 delta * 512
+A-normal-info_write_bytes,A-normal,1,info_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+A-normal-elapsed_seconds,A-normal,1,elapsed_seconds,444,seconds,true,機能試験の経過; 性能値ではない
+A-normal-stat_root_st_dev,A-normal,1,stat_root_st_dev,45829,device,true,
+A-normal-bootstate_size,A-normal,1,bootstate_size,23,bytes,true,/data/rauc/bootstate
+A-normal-qmp_control_node_0,A-normal,1,qmp_control_node_0,0,bytes,false,#block043; 正の対照に反応せず不採用
+A-normal-qmp_control_node_1,A-normal,1,qmp_control_node_1,0,bytes,false,#block195; 正の対照に反応せず不採用
+A-normal-s99_before_sectors,A-normal,1,s99_before_sectors,77296,sectors,true,
+A-normal-s99_after_sectors,A-normal,1,s99_after_sectors,77296,sectors,true,
+B-tryboot-s99_write_bytes,B-tryboot,1,s99_write_bytes,349184,bytes,true,mmcblk0/stat field7 delta * 512
+B-tryboot-get_write_bytes,B-tryboot,1,get_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+B-tryboot-control_bytes,B-tryboot,1,control_bytes,602112,bytes,true,mmcblk0/stat field7 delta * 512
+B-tryboot-elapsed_seconds,B-tryboot,1,elapsed_seconds,66,seconds,true,機能試験の経過; 性能値ではない
+B-tryboot-stat_root_st_dev,B-tryboot,1,stat_root_st_dev,45830,device,true,
+B-tryboot-bootstate_size,B-tryboot,1,bootstate_size,22,bytes,true,/data/rauc/bootstate
+B-tryboot-qmp_control_node_0,B-tryboot,1,qmp_control_node_0,0,bytes,false,#block064; 正の対照に反応せず不採用
+B-tryboot-qmp_control_node_1,B-tryboot,1,qmp_control_node_1,0,bytes,false,#block157; 正の対照に反応せず不採用
+B-tryboot-s99_before_sectors,B-tryboot,1,s99_before_sectors,0,sectors,true,
+B-tryboot-s99_after_sectors,B-tryboot,1,s99_after_sectors,682,sectors,true,
+B-normal-s99_write_bytes,B-normal,1,s99_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+B-normal-get_write_bytes,B-normal,1,get_write_bytes,0,bytes,true,mmcblk0/stat field7 delta * 512
+B-normal-control_bytes,B-normal,1,control_bytes,634880,bytes,true,mmcblk0/stat field7 delta * 512
+B-normal-elapsed_seconds,B-normal,1,elapsed_seconds,58,seconds,true,機能試験の経過; 性能値ではない
+B-normal-stat_root_st_dev,B-normal,1,stat_root_st_dev,45830,device,true,
+B-normal-bootstate_size,B-normal,1,bootstate_size,22,bytes,true,/data/rauc/bootstate
+B-normal-qmp_control_node_0,B-normal,1,qmp_control_node_0,0,bytes,false,#block055; 正の対照に反応せず不採用
+B-normal-qmp_control_node_1,B-normal,1,qmp_control_node_1,0,bytes,false,#block155; 正の対照に反応せず不採用
+B-normal-s99_before_sectors,B-normal,1,s99_before_sectors,0,sectors,true,
+B-normal-s99_after_sectors,B-normal,1,s99_after_sectors,0,sectors,true,
+health-failure-reboot_requested,B-health-failure,1,reboot_requested,1,boolean,true,
+health-failure-kernel_restart,B-health-failure,1,kernel_restart,1,boolean,true,
+health-failure-guest_restarted,B-health-failure,1,guest_restarted,1,boolean,true,
+health-failure-p1_unchanged,B-health-failure,1,p1_unchanged,1,boolean,true,
+source-input_image_unchanged,all,1,input_image_unchanged,1,boolean,true,
+B-tryboot-new_data_files,B-tryboot,1,new_data_files,0,files,true,bootstate以外の通常fileは前後とも存在しない; install履歴なし
