@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+"""Host controls for the RAUC custom backend's persistent-state boundaries."""
+
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import struct
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+BACKEND = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-bootloader"
+
+
+class Backend(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.root.chmod(0o755)
+        self.dt = self.root / "dt"
+        self.p1 = self.root / "p1"
+        self.state = self.root / "state"
+        self.markers = self.root / "markers"
+        self.sys = self.root / "sys"
+        self.bin = self.root / "bin"
+        self.logs = self.root / "logs"
+        for path in (self.dt, self.p1, self.markers, self.bin, self.logs):
+            path.mkdir()
+        self.logs.chmod(0o777)
+        for part in (5, 6):
+            path = self.sys / f"mmcblk0p{part}"
+            path.mkdir(parents=True)
+            (path / "dev").write_text(f"179:{part}\n")
+        self.cmdline = self.root / "cmdline"
+        self.env = dict(os.environ, MSD_RAUC_DT_DIR=str(self.dt), MSD_RAUC_P1_DIR=str(self.p1),
+                        MSD_RAUC_STATE_DIR=str(self.state), MSD_RAUC_READBACK_DIR=str(self.markers),
+                        MSD_RAUC_SYS_BLOCK_DIR=str(self.sys), MSD_RAUC_CMDLINE_PATH=str(self.cmdline),
+                        MSD_RAUC_ROOT_PATH=str(self.root), PATH=str(self.bin) + ":" + os.environ["PATH"],
+                        MSD_RAUC_TEST_LOG=str(self.logs))
+        self.write_shim("mkdir", '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MSD_RAUC_TEST_LOG/mkdir"\n'
+                        f'exec "{shutil.which("mkdir")}" "$@"\n')
+        self.write_shim("fsync", '''#!/bin/sh
+printf '%s\n' "$1" >> "$MSD_RAUC_TEST_LOG/fsync"
+case "${MSD_RAUC_TEST_FAIL:-}:$1" in
+    state-file:*/.bootstate.*|autoboot-file:*/autoboot.txt.new) exit 1 ;;
+esac
+exit 0
+''')
+        self.autoboot("A")
+        self.current("A", 0)
+
+    def write_shim(self, name, text):
+        path = self.bin / name
+        path.write_text(text)
+        path.chmod(0o755)
+
+    def autoboot(self, primary):
+        default, trial = (2, 3) if primary == "A" else (3, 2)
+        (self.p1 / "autoboot.txt").write_text(
+            f"[all]\ntryboot_a_b=1\nboot_partition={default}\n[tryboot]\nboot_partition={trial}\n")
+
+    def current(self, slot, trial):
+        self.cmdline.write_text(f"root=/dev/untrusted rauc.slot={slot} quiet\n")
+        (self.dt / "partition").write_bytes(struct.pack(">I", 2 if slot == "A" else 3))
+        (self.dt / "tryboot").write_bytes(struct.pack(">I", trial))
+        self.env["MSD_RAUC_ROOT_DEV"] = str(os.makedev(179, 5 if slot == "A" else 6))
+
+    def bootstate(self, trying="", bad=""):
+        self.state.mkdir(exist_ok=True)
+        text = f"format=1\ntrying={trying}\nbad={bad}\n"
+        (self.state / "bootstate").write_text(text)
+        return text
+
+    def marker(self, slot):
+        (self.markers / f"readback-ok-{slot}").write_text(f"format=1\nslot={slot}\n")
+
+    def snapshot(self):
+        result = {}
+        for base in (self.p1, self.state):
+            for path in (base, *sorted(base.rglob("*"))):
+                if not path.exists():
+                    result[str(path)] = None
+                    continue
+                stat = path.lstat()
+                result[str(path)] = (stat.st_mode, stat.st_mtime_ns, stat.st_ino,
+                                      hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None)
+        return result
+
+    def run_backend(self, *args, success=True, unprivileged=False):
+        options = {}
+        if unprivileged and os.geteuid() == 0:
+            caps = int(next(line.split()[1] for line in Path("/proc/self/status").read_text().splitlines()
+                            if line.startswith("CapEff:")), 16)
+            if caps & (1 << 1):
+                self.assertEqual(caps & ((1 << 6) | (1 << 7)), (1 << 6) | (1 << 7),
+                                 "Cannot drop root's DAC override for the permission test")
+                def drop():
+                    os.setgroups([])
+                    os.setgid(65534)
+                    os.setuid(65534)
+                options["preexec_fn"] = drop
+        result = subprocess.run(["/bin/sh", str(BACKEND), *args], env=self.env,
+                                text=True, capture_output=True, **options)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+        return result
+
+    def unchanged(self, *args, success=True):
+        before = self.snapshot()
+        result = self.run_backend(*args, success=success)
+        self.assertEqual(before, self.snapshot(), result.stderr)
+        return result.stdout
+
+    def test_gets_are_read_only_across_empty_pending_bad_and_committed_states(self):
+        states = [None, ""] + [f"format=1\ntrying={trying}\nbad={bad}\n"
+                               for trying in ("", "A", "B") for bad in ("", "A", "B", "A B")]
+        for primary in ("A", "B"):
+            self.autoboot(primary)
+            for text in states:
+                if self.state.exists():
+                    shutil.rmtree(self.state)
+                if text is not None:
+                    self.state.mkdir()
+                    (self.state / "bootstate").write_text(text)
+                for current, trial in (("A", 0), ("A", 1), ("B", 0), ("B", 1)):
+                    self.current(current, trial)
+                    with self.subTest(primary=primary, state=text, current=current, trial=trial):
+                        self.assertEqual(self.unchanged("get-primary"), primary + "\n")
+                        for slot in ("A", "B"):
+                            if slot == primary:
+                                expected = "good\n"
+                            elif not text:
+                                expected = "bad\n"
+                            else:
+                                values = dict(line.split("=", 1) for line in text.splitlines())
+                                expected = ("bad\n" if slot == values["trying"] or
+                                            slot in values["bad"].split() else "good\n")
+                            self.assertEqual(self.unchanged("get-state", slot), expected)
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+
+    def test_missing_empty_and_valid_empty_state_have_distinct_fallback_states(self):
+        self.assertEqual(self.unchanged("get-state", "B"), "bad\n")
+        self.state.mkdir()
+        (self.state / "bootstate").write_text("")
+        self.assertEqual(self.unchanged("get-state", "B"), "bad\n")
+        self.bootstate()
+        self.assertEqual(self.unchanged("get-state", "B"), "good\n")
+
+    def test_corrupt_bootstate_fails_without_repair(self):
+        states = ["format=2\ntrying=\nbad=\n", "format=1\ntrying=C\nbad=\n",
+                  "format=1\ntrying=\nbad=C\n", "format=1\ntrying=\nbad=A A\n",
+                  "format=1\ntrying=\nbad=AA\n", "format=1\ntrying=\n",
+                  "format=1\ntrying=\nbad=\nformat=1\n", "format=1\ntrying=\nbad=\nextra=x\n",
+                  "format=1\ntrying=\nbad=\n\n", "format=1\ntrying=\nbad=$(touch unsafe)\n"]
+        for text in states:
+            self.bootstate()
+            (self.state / "bootstate").write_text(text)
+            with self.subTest(state=text):
+                self.assertEqual(self.unchanged("get-primary"), "A\n")
+                for slot in ("A", "B"):
+                    self.unchanged("get-state", slot, success=False)
+                self.unchanged("set-state", "B", "bad", success=False)
+        self.assertFalse((self.logs / "mkdir").exists())
+
+    def test_invalid_autoboot_is_not_repaired(self):
+        for text in ("", "boot_partition=2\n[tryboot]\nboot_partition=3\n",
+                     "tryboot_a_b=1\nboot_partition=2\n[tryboot]\nboot_partition=2\n",
+                     "tryboot_a_b=1\nboot_partition=4\n[tryboot]\nboot_partition=3\n",
+                     "tryboot_a_b=1\nboot_partition=2\nboot_partition=2\n[tryboot]\nboot_partition=3\n"):
+            (self.p1 / "autoboot.txt").write_text(text)
+            for command in (("get-primary",), ("get-state", "A"), ("set-primary", "B")):
+                self.unchanged(*command, success=False)
+
+    def test_each_identity_mismatch_rejects_all_set_operations_without_writes(self):
+        cases = (("cmdline", ""), ("cmdline", "rauc.slot=C"),
+                 ("cmdline", "rauc.slot=A rauc.slot=A"), ("cmdline", "rauc.slot=B"),
+                 ("partition", struct.pack(">I", 3)), ("partition", b""),
+                 ("partition", b"\x00\x00\x02"), ("tryboot", struct.pack(">I", 2)),
+                 ("tryboot", b""), ("root", str(os.makedev(179, 6))), ("root", "bad"),
+                 ("root", "999999999999999999999"), ("sys", ""), ("sys", "179:6\n"))
+        self.marker("B")
+        for field, value in cases:
+            self.current("A", 0)
+            (self.sys / "mmcblk0p5/dev").write_text("179:5\n")
+            if field == "cmdline":
+                self.cmdline.write_text(value)
+            elif field in ("partition", "tryboot"):
+                (self.dt / field).write_bytes(value)
+            elif field == "root":
+                self.env["MSD_RAUC_ROOT_DEV"] = value
+            else:
+                (self.sys / "mmcblk0p5/dev").write_text(value)
+            for command in (("set-primary", "B"), ("set-state", "B", "bad"), ("set-state", "A", "good")):
+                with self.subTest(field=field, value=value, command=command):
+                    self.unchanged(*command, success=False)
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+
+    def test_missing_identity_files_reject_without_writes(self):
+        for path in (self.cmdline, self.dt / "partition", self.dt / "tryboot",
+                     self.sys / "mmcblk0p5/dev", self.sys / "mmcblk0p6/dev"):
+            original = path.read_bytes()
+            path.unlink()
+            self.unchanged("set-state", "B", "bad", success=False)
+            path.write_bytes(original)
+
+    def test_actual_stat_and_extended_device_number_decode(self):
+        self.env.pop("MSD_RAUC_ROOT_DEV")
+        dev = self.root.stat().st_dev
+        (self.sys / "mmcblk0p5/dev").write_text(f"{os.major(dev)}:{os.minor(dev)}\n")
+        self.run_backend("set-state", "B", "bad")
+        self.env["MSD_RAUC_ROOT_DEV"] = str(os.makedev(259, 1297))
+        (self.sys / "mmcblk0p5/dev").write_text("259:1297\n")
+        self.unchanged("set-state", "B", "bad")
+
+    def test_activation_requires_a_well_formed_target_marker(self):
+        marker = self.markers / "readback-ok-B"
+        for text in (None, "", "format=2\nslot=B\n", "format=1\nslot=A\n",
+                     "format=1\nslot=B\nextra=x\n", "slot=B\nformat=1\n"):
+            if text is not None:
+                marker.write_text(text)
+            self.unchanged("set-primary", "B", success=False)
+        marker.unlink()
+        marker.symlink_to(self.cmdline)
+        self.unchanged("set-primary", "B", success=False)
+        self.assertFalse(self.state.exists())
+
+    def test_set_primary_only_saves_trying_and_removes_target_bad(self):
+        for primary, target in (("A", "B"), ("B", "A")):
+            self.autoboot(primary)
+            self.current(primary, 0)
+            self.bootstate(trying=primary, bad="B A")
+            self.marker(target)
+            before = (self.p1 / "autoboot.txt").read_bytes()
+            self.run_backend("set-primary", target)
+            self.assertEqual((self.p1 / "autoboot.txt").read_bytes(), before)
+            self.assertEqual((self.state / "bootstate").read_text(),
+                             f"format=1\ntrying={target}\nbad={primary}\n")
+            self.unchanged("set-primary", target)
+
+    def test_bad_refuses_current_and_committed_primary(self):
+        self.current("B", 1)
+        for target in ("A", "B"):
+            self.unchanged("set-state", target, "bad", success=False)
+            self.unchanged("set-primary", target, success=False)
+
+    def test_bad_clears_trying_and_is_idempotent(self):
+        self.bootstate(trying="B", bad="A")
+        self.run_backend("set-state", "B", "bad")
+        self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=A B\n")
+        self.unchanged("set-state", "B", "bad")
+
+    def test_good_requires_trial_current_pending_and_firmware_target(self):
+        for current, trial, trying in (("A", 0, "B"), ("B", 0, "B"),
+                                       ("A", 1, "B"), ("B", 1, ""), ("B", 1, "A")):
+            self.current(current, trial)
+            self.bootstate(trying=trying)
+            self.unchanged("set-state", "B", "good", success=False)
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.autoboot("B")
+        self.unchanged("set-state", "B", "good", success=False)
+
+    def test_good_commits_then_is_write_free_after_normal_reboot(self):
+        self.bootstate(trying="B", bad="B")
+        self.current("B", 1)
+        self.run_backend("set-state", "B", "good")
+        self.assertEqual(self.unchanged("get-primary"), "B\n")
+        self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+        calls = (self.logs / "fsync").read_text().splitlines()
+        self.assertEqual(calls[:2], [str(self.p1 / "autoboot.txt.new"), str(self.p1)])
+        self.assertTrue(calls[2].startswith(str(self.state / ".bootstate.")))
+        self.assertEqual(calls[3:], [str(self.state)])
+        self.current("B", 0)
+        self.unchanged("set-state", "B", "good")
+        self.assertEqual((self.logs / "fsync").read_text().splitlines(), calls)
+
+    def test_normal_primary_good_does_not_create_state_directory(self):
+        self.unchanged("set-state", "A", "good")
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.logs / "mkdir").exists())
+
+    def test_power_cut_after_autoboot_replacement_needs_no_get_reconcile(self):
+        old_state = self.bootstate(trying="B", bad="B")
+        self.current("B", 1)
+        self.env["MSD_RAUC_TEST_FAIL"] = "state-file"
+        self.run_backend("set-state", "B", "good", success=False)
+        self.assertEqual((self.state / "bootstate").read_text(), old_state)
+        for trial in (1, 0):
+            self.current("B", trial)
+            self.assertEqual(self.unchanged("get-primary"), "B\n")
+            self.assertEqual(self.unchanged("get-state", "B"), "good\n")
+            self.assertEqual(self.unchanged("get-state", "A"), "good\n")
+        self.unchanged("set-state", "B", "good")
+        self.assertEqual((self.state / "bootstate").read_text(), old_state)
+        self.env.pop("MSD_RAUC_TEST_FAIL")
+        self.marker("A")
+        self.run_backend("set-primary", "A")
+        self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=A\nbad=B\n")
+
+    def test_state_fsync_failure_preserves_old_file(self):
+        old_state = self.bootstate()
+        self.env["MSD_RAUC_TEST_FAIL"] = "state-file"
+        self.run_backend("set-state", "B", "bad", success=False)
+        self.assertEqual((self.state / "bootstate").read_text(), old_state)
+        self.assertEqual(sorted(p.name for p in self.state.iterdir()), ["bootstate"])
+
+    def test_autoboot_fsync_failure_preserves_both_old_files(self):
+        old_state = self.bootstate(trying="B")
+        old_autoboot = (self.p1 / "autoboot.txt").read_bytes()
+        self.current("B", 1)
+        self.env["MSD_RAUC_TEST_FAIL"] = "autoboot-file"
+        self.run_backend("set-state", "B", "good", success=False)
+        self.assertEqual((self.p1 / "autoboot.txt").read_bytes(), old_autoboot)
+        self.assertEqual((self.state / "bootstate").read_text(), old_state)
+
+    def test_unwritable_state_directory_preserves_old_file(self):
+        old = self.bootstate()
+        self.state.chmod(0o555)
+        self.addCleanup(self.state.chmod, 0o755)
+        result = self.run_backend("set-state", "B", "bad", success=False, unprivileged=True)
+        self.assertIn("cannot create state temporary file", result.stderr)
+        self.assertEqual((self.state / "bootstate").read_text(), old)
+
+    def test_unwritable_p1_preserves_old_autoboot(self):
+        self.bootstate(trying="B")
+        self.current("B", 1)
+        old = (self.p1 / "autoboot.txt").read_bytes()
+        self.p1.chmod(0o555)
+        self.addCleanup(self.p1.chmod, 0o755)
+        result = self.run_backend("set-state", "B", "good", success=False, unprivileged=True)
+        self.assertIn("cannot write autoboot", result.stderr)
+        self.assertEqual((self.p1 / "autoboot.txt").read_bytes(), old)
+
+    def test_unknown_commands_and_wrong_arguments_do_not_write(self):
+        for args in ((), ("get-current",), ("unknown",), ("get-primary", "A"), ("get-state",),
+                     ("get-state", "C"), ("set-primary",), ("set-primary", "B", "extra"),
+                     ("set-state", "B"), ("set-state", "B", "unknown")):
+            self.unchanged(*args, success=False)
+        self.assertFalse(self.state.exists())
+
+    def test_non_override_reads_mount_read_only_with_ram_mountpoint(self):
+        self.env.pop("MSD_RAUC_P1_DIR")
+        self.env["MSD_RAUC_P1_MOUNTPOINT"] = str(self.p1)
+        self.write_shim("mount", '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MSD_RAUC_TEST_LOG/mount"\n')
+        self.write_shim("umount", '#!/bin/sh\nprintf "%s\\n" "$*" >> "$MSD_RAUC_TEST_LOG/umount"\n')
+        self.assertEqual(self.unchanged("get-primary"), "A\n")
+        self.assertIn("-t vfat -o ro /dev/mmcblk0p1", (self.logs / "mount").read_text())
+        self.assertEqual((self.logs / "umount").read_text().strip(), str(self.p1))
+        self.assertEqual((self.logs / "mkdir").read_text().strip(), "-p " + str(self.p1))
+        self.env["MSD_RAUC_P1_MOUNTPOINT"] = str(self.root / "missing-mountpoint")
+        self.unchanged("get-primary", success=False)
+        self.assertTrue((self.root / "missing-mountpoint").is_dir())
+        self.env["MSD_RAUC_P1_MOUNTPOINT"] = "/"
+        self.unchanged("get-primary", success=False)
+        self.assertFalse(self.state.exists())
+
+    def test_new_state_directory_syncs_parent_then_file_then_directory(self):
+        self.run_backend("set-state", "B", "bad")
+        calls = (self.logs / "fsync").read_text().splitlines()
+        self.assertEqual(calls[0], str(self.state) + "/..")
+        self.assertTrue(calls[1].startswith(str(self.state / ".bootstate.")))
+        self.assertEqual(calls[2:], [str(self.state)])
+
+    def test_cmdlines_supply_rauc_slot_without_changing_root_mapping(self):
+        for slot, partition in (("a", 5), ("b", 6)):
+            text = (ROOT / f"board/cardputerzero/cmdline_rootfs_{slot}.txt").read_text().split()
+            self.assertEqual([x for x in text if x.startswith("rauc.slot=")], [f"rauc.slot={slot.upper()}"])
+            self.assertIn(f"root=/dev/mmcblk0p{partition}", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
