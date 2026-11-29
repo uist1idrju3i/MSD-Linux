@@ -109,6 +109,12 @@ def expires_soon(openssl, path, days):
     return result.returncode == 1
 
 
+def issued_by(openssl, ca, leaf):
+    result = subprocess.run([str(openssl), "verify", "-CAfile", str(ca), "-no-CApath", "-no-CAstore",
+                             str(leaf)], capture_output=True)
+    return result.returncode == 0
+
+
 def provision(openssl, base, target):
     dev = base / "msd-rauc-dev"
     ca = os.environ.get("MSD_RAUC_CA_CERT")
@@ -142,7 +148,8 @@ def provision(openssl, base, target):
             root_ca(openssl, dev)
             issue(openssl, dev, dev)
             print("RAUC: development CA renewed; rebuild previous development bundles")
-        elif expires_soon(openssl, dev / "release.pem", 30):
+        elif (expires_soon(openssl, dev / "release.pem", 30)
+              or not issued_by(openssl, dev / "ca.pem", dev / "release.pem")):
             issue(openssl, dev, dev)
             print("RAUC: development release certificate renewed")
         origin, source = "dev", dev / "ca.pem"

@@ -119,6 +119,27 @@ class Build(Fixture):
                 self.assertEqual((self.target / "usr/lib/rauc/ca.pem").read_bytes(), (dev / "ca.pem").read_bytes())
                 PKI.run("openssl", "verify", "-CAfile", dev / "ca.pem", dev / "release.pem")
 
+    def test_interrupted_ca_renewal_reissues_old_ca_leaf(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        old_leaf = (dev / "release.pem").read_bytes()
+        short = PKI.run("openssl", "x509", "-in", dev / "ca.pem", "-signkey", dev / "ca.key", "-days", "0")
+        (dev / "ca.pem").write_bytes(short)
+        with mock.patch.object(PKI, "issue", side_effect=InterruptedError):
+            with self.assertRaises(InterruptedError):
+                self.provision()
+        current_ca = {name: (dev / name).read_bytes() for name in ("ca.key", "ca.pem")}
+        self.assertNotEqual(current_ca["ca.pem"], short)
+        self.assertEqual((dev / "release.pem").read_bytes(), old_leaf)
+        self.assertFalse(PKI.expires_soon("openssl", dev / "release.pem", 30))
+        self.assertFalse(PKI.issued_by("openssl", dev / "ca.pem", dev / "release.pem"))
+        self.provision()
+        self.assertNotEqual((dev / "release.pem").read_bytes(), old_leaf)
+        for name, value in current_ca.items():
+            self.assertEqual((dev / name).read_bytes(), value)
+        self.assertTrue(PKI.issued_by("openssl", dev / "ca.pem", dev / "release.pem"))
+        self.assertEqual((self.target / "usr/lib/rauc/ca.pem").read_bytes(), current_ca["ca.pem"])
+
     def test_incomplete_or_invalid_dev_pki_is_not_silently_replaced(self):
         self.provision()
         dev = self.root / "msd-rauc-dev"
