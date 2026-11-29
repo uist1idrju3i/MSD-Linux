@@ -242,6 +242,35 @@ root CA漏洩時はrelease鍵だけの交換では足りず、新CAへの信頼�
 次の④cでRAUCを唯一のwriterにし、msd-update本体・旧公開鍵・S99の旧経路をまとめて削除する。
 writerの排他・永続下限と復旧経路も④cで試す。④bで端末側だけを先に削除しない。
 
+### 将来計画: ML-DSA-87への移行
+
+利用者の決定により、RAUC・OpenSSL・Buildrootの固定版がML-DSA-87のCMS署名・検証とX.509の発行に対応し、
+製品のhost/targetの組合せでも利用可能と確認できた時点で移行する。
+root CAを含む鍵・証明書を新しく作り直し、digestも同時に最新化する。
+digestの具体的な算法と対象範囲（CMSのcontent digest、imageのhash等）、移行時期は未決定である。
+ML-DSA内部のhashと、CMS等のdigestは区別して選ぶ。現行のP-256・SHA-256は、この計画の記録だけでは変更しない。
+
+2026-11-29時点の一次資料による確認は次のとおり。実行試験ではなく、製品の移行可能判定でもない。
+
+| 固定対象 | 確認済み | 未確認 |
+|---|---|---|
+| RAUC 1.15.2 | [署名実装](https://github.com/rauc/rauc/blob/v1.15.2/src/signature.c)は`CMS_add1_signer`と`CMS_verify`でOpenSSLを使う | ML-DSA-87のbundle作成・検証・install、codeSigning用途検査を含む組合せ動作 |
+| OpenSSL 3.5.9 | [製品override](../../board/cardputerzero/package-overrides.mk)の固定値。[署名API](https://github.com/openssl/openssl/blob/openssl-3.5.9/doc/man7/EVP_SIGNATURE-ML-DSA.pod)はML-DSA-87対応。[変更履歴](https://github.com/openssl/openssl/blob/openssl-3.5.9/CHANGES.md)にML-DSA等のCMS対応を明記。[CMS試験](https://github.com/openssl/openssl/blob/openssl-3.5.9/test/recipes/80-test_cms.t)はML-DSA-44の署名・検証、[発行試験](https://github.com/openssl/openssl/blob/openssl-3.5.9/test/recipes/25-test_req.t)はML-DSAの自己署名証明書と87のCSRを定義 | ML-DSA-87でのroot CAからrelease証明書の発行・chain検証・CMS署名検証を通した製品での実行 |
+| Buildroot 2026.08.2 | 固定commitは`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`。[Makefile](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/Makefile)で版、[recipe](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/libopenssl/libopenssl.mk)でOpenSSL 3.6.5を確認。ただし製品は上記3.5.9へoverrideする | 製品のbuild option・providerを含めたhost/target双方のML-DSA-87対応と、更新・回復までの動作 |
+
+OpenSSL単体の対応記述だけで、3部品を組み合わせた移行条件を満たしたとは扱わない。
+RAUCの署名は`CMS_sign`系の経路で、CMSの既定のdigestに頼る。一方、OpenSSLのML-DSAのCMS試験は`-md sha512`を明示している。このため、RAUCの署名経路で既定のdigestがML-DSA-87の鍵に使えるかどうかを、移行前に確かめる。使えない場合は、RAUCでdigestを指定する手段を、変更点の確認またはupstreamへの提案で用意する。
+端末の信頼切替えでは、次を検討し、方式を決めてから実装する。
+
+- 現在信頼する旧CAで検証可能なbundleに、新CAの公開部分と対応する検証runtimeを同梱する案を検討する。どのbundleで届けるかは未決定。新CAだけで署名したbundleは、新CAをまだ信頼しない端末への切替えの起点にはできない。
+- 両CAの併置期間、旧CAを外す時機、A/Bの切戻し・中断回復・版下限との整合は未決定である。
+- 旧Ed25519版の端末をSD imageの焼き直しで移行する既定方針は変えない。RAUCをwriterとして使う端末の将来のCA切替えも焼き直しにするか、上記の段階的なbundle更新にするかは未決定である。
+
+[固定版の更新確認](../../.github/workflows/pins-check.yml)は、[check-pins.py](../../.github/scripts/check-pins.py)で版・保守期限の表を生成する。
+機能要件を登録する確認一覧はないため、今回はworkflowや自動判定を追加しない。
+RAUC・OpenSSL・Buildrootの固定版を更新する際は、上表の未確認項目、CMSとX.509の対応、digestの制約を一次資料で再確認し、
+host/targetの正負対照を含む検証計画を更新する。版番号の更新だけで移行可としない。
+
 ### 採用決定: 署名時刻と単調版
 
 時計は案3を採用する。`use-bundle-signing-time=true`でbundleの署名時刻を基準に証明書を評価する。
