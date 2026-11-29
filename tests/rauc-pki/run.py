@@ -160,17 +160,17 @@ class Build(Fixture):
         with self.assertRaises(ValueError):
             self.provision()
 
+        self.assertFalse((self.root / "msd-rauc-dev").exists())
+        os.environ["MSD_RAUC_RELEASE_CERT"] = "missing"
+        with self.assertRaises(ValueError):
+            self.provision()
+
     def test_explicit_missing_host_rauc_fails_instead_of_skipping(self):
         with mock.patch.dict(os.environ, {"MSD_RAUC_HOST_BIN": str(self.root / "missing-rauc")}):
             result = unittest.TestResult()
             CMS("test_valid_and_tampered_bundle").run(result)
         self.assertEqual(len(result.failures), 1)
         self.assertEqual(result.skipped, [])
-
-        self.assertFalse((self.root / "msd-rauc-dev").exists())
-        os.environ["MSD_RAUC_RELEASE_CERT"] = "missing"
-        with self.assertRaises(ValueError):
-            self.provision()
 
     def test_public_ca_only_removes_stale_bundle_and_audits_images(self):
         ca = PKI.new_directory(self.root / "offline")
