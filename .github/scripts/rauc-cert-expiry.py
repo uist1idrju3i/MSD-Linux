@@ -56,7 +56,7 @@ def monitor(certificate, repository, now=None):
     if existing(repository, title):
         return "同じ期限のIssueは作成済みです。重複作成しません。"
     body = (f"release証明書の期限は{ends.isoformat()}です。残り30日以内、または期限切れです。\n\n"
-            "docs/RAUC-PKI.mdに従い、offlineのCAで新しいrelease証明書を発行し、"
+            "`docs/RAUC-PKI.md`に従い、offlineのCAで新しいrelease証明書を発行し、"
             "公開証明書とrelease用Secretを更新してください。root CAの秘密鍵はGitHubへ渡しません。")
     gh("issue", "create", "--repo", repository, "--title", title, "--body-file", "-", body=body)
     return "証明書の更新Issueを作成しました。"

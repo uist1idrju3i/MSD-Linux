@@ -320,6 +320,7 @@ class Monitor(unittest.TestCase):
                      mock.patch.object(EXPIRY, "gh", side_effect=["[]", "https://github.com/o/r/issues/1"]) as gh:
                     self.assertIn("作成しました", EXPIRY.monitor(path, "o/r", now))
                     self.assertEqual(gh.call_count, 2)
+                    self.assertIn("`docs/RAUC-PKI.md`", gh.call_args.kwargs["body"])
                     title = gh.call_args_list[1].args[5]
                 with mock.patch.object(EXPIRY, "expiry", return_value=now + remaining), \
                      mock.patch.object(EXPIRY, "gh", return_value=json.dumps([{"title": title, "state": "closed"}])) as gh:
