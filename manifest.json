@@ -1,0 +1,154 @@
+{
+  "host-info/explicit-conf.log": {
+    "bytes": 786,
+    "sha256": "7af8111a819eb9f7ce9afe7856eb3768346c3d6dedfe931dc7b0e83ae97e6167"
+  },
+  "host-info/ram-override.log": {
+    "bytes": 793,
+    "sha256": "0b3d675373078e4b48444ff44f4f2ffa6f78759b011e188c9270d9e9eaa13d88"
+  },
+  "logs/output-rauc-backend-build-01-default-download-path.log": {
+    "bytes": 51829,
+    "sha256": "7f8fe293a925734251918e2ae6c66decfa8a152c2d1906d097d57b6b70df996d"
+  },
+  "logs/output-rauc-backend-build-02.log": {
+    "bytes": 8788156,
+    "sha256": "7a63caa22ea650a4c6648d7816e2a75a2d37bdb6ef2575a2458cdb81e53aee01"
+  },
+  "logs/rauc-backend-run-01-driver.log": {
+    "bytes": 4487,
+    "sha256": "5827ea569bcf3e343e01b8b45caf4c8fe61af65cbdff38b3baba791498b00d2e"
+  },
+  "metadata/buildroot-commit.txt": {
+    "bytes": 41,
+    "sha256": "b29176d22a85b9eedf552d91663b5fb13ca0964b01aa11ab4ae937a6d71aaf17"
+  },
+  "metadata/buildroot.config": {
+    "bytes": 135686,
+    "sha256": "2b21deaa5589d9ef456132d4cb11875b71af44e70c66729f4d1bf873b807fda2"
+  },
+  "metadata/busybox.config": {
+    "bytes": 33105,
+    "sha256": "7c306e95ee435c8a6fa8494414525fce08b71fb4a86e4bd440d1be513d6bb1f9"
+  },
+  "metadata/ccache-after-effective-2G.txt": {
+    "bytes": 393,
+    "sha256": "2e703c89e2b9c9c9310c701d420dbd8c36c484b76cbf45d271861c674a2f4c54"
+  },
+  "metadata/ccache-after.txt": {
+    "bytes": 402,
+    "sha256": "fe0c3a1f916317f0df7a0e38f2da7482ae78ea7ccbf0bc7f7cfacc960e4b8df8"
+  },
+  "metadata/compiler.txt": {
+    "bytes": 273,
+    "sha256": "01c9229d9e492c7f448cd3bfead53b560e5d7fdfb322d0dc5ddecca79713dc13"
+  },
+  "metadata/docker-image.txt": {
+    "bytes": 72,
+    "sha256": "1d97f568c4a1230c3975081170195247c3dda38e696b9b427b86ec16a064b5f0"
+  },
+  "metadata/head.txt": {
+    "bytes": 41,
+    "sha256": "1fdb307cd648af3b27deff4f8932924a914829a14ce3d819ff6adaacbfa1a6d6"
+  },
+  "metadata/host-os-release.txt": {
+    "bytes": 410,
+    "sha256": "cf72627ff81aef345d0a9f3807eb80f1035e0f80fe2932d12d94efc02fd68104"
+  },
+  "metadata/host-tests.log": {
+    "bytes": 142,
+    "sha256": "ac0315b251aa9ade8177eb9005f44e13fadff793343c471ff553791154afad6c"
+  },
+  "metadata/host-uname.txt": {
+    "bytes": 110,
+    "sha256": "e92cdd9407e924a50f0d64179885a5736c72c2ae91dd26199ff13fa55d9ccbed"
+  },
+  "metadata/linux.config": {
+    "bytes": 229333,
+    "sha256": "bf785f82835a3d139349735ab36a8b6c2901bc820bcacab88f5045cd2aabbdb2"
+  },
+  "metadata/measurement-binaries.txt": {
+    "bytes": 330,
+    "sha256": "4a8262309722e1483b202262fef1fc440ede75775c8acfaaffa89e83d8caca4f"
+  },
+  "metadata/measurement-extra.patch": {
+    "bytes": 3566,
+    "sha256": "c66db67b6b6851bf282b6de895a3665e2a114585f689b4cd4712cce5c9d34f18"
+  },
+  "metadata/native-originals.txt": {
+    "bytes": 370,
+    "sha256": "c26f831dcdea3195b3b9df1515916b13b3065fe60b785d10e49c425c64e7bf66"
+  },
+  "metadata/primary-after-failure.txt": {
+    "bytes": 64,
+    "sha256": "f336517a23145fee59fde8867db2f4b1ec5f62feee9a2276a5fe2f0c43ed9f2a"
+  },
+  "metadata/primary-after-good.txt": {
+    "bytes": 64,
+    "sha256": "b2ae2c89ebcd309fa6ff1fc01d70b7f92466deadb6bf37e593ecdc6df34b2bc6"
+  },
+  "metadata/qemu-version.txt": {
+    "bytes": 101,
+    "sha256": "4d3f6aed38d7ef3fdadbf8d5fe081e9ff0e88fd9e7faa3f3d65025103380d84c"
+  },
+  "metadata/shellcheck.log": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "metadata/show-info.json": {
+    "bytes": 95425,
+    "sha256": "12b4ff483d21f06533d27014c0ec3f90c6c7a069858aabd6450457a1c9167a94"
+  },
+  "metadata/target-elf.txt": {
+    "bytes": 386,
+    "sha256": "4219360cc298cd49585ae460615a99d1f6d9a7ca2830dcb70d8765a1ba3b2e5a"
+  },
+  "metadata/target-hashes.txt": {
+    "bytes": 232,
+    "sha256": "d4ff0442f0a0e3acf66d592552755b4a62805d8ee0a1e843eb4e3260638fa17b"
+  },
+  "qemu/A-0.dtb": {
+    "bytes": 33806,
+    "sha256": "747e2407ed9786408ad77843b45592b896dbd0f55bd26d6c389c093cdb763851"
+  },
+  "qemu/A-normal.log": {
+    "bytes": 60230,
+    "sha256": "e04740436f8b3249e8574aecf61e2497cbc090cd972c346ae91dbc3ef4eaa1ea"
+  },
+  "qemu/A-normal.process.json": {
+    "bytes": 108,
+    "sha256": "0d313414760ab4b3c5049bfa008891c0de7d746424e37a3dac0b051a8f67d639"
+  },
+  "qemu/B-0.dtb": {
+    "bytes": 33806,
+    "sha256": "59433a0cae79d1087c0449517186324aa911c3bffc56ea410a546d0b4cb68a2f"
+  },
+  "qemu/B-1.dtb": {
+    "bytes": 33806,
+    "sha256": "e52a0b8463c9bf08c9356555ad29ff4d17e7ca672da85f07735f03cfd5d73fce"
+  },
+  "qemu/B-health-failure.log": {
+    "bytes": 37132,
+    "sha256": "50b88e27de7405c08b52c72c52b34f451c2dfb8908663a860eab2ec0c3c05daf"
+  },
+  "qemu/B-normal.log": {
+    "bytes": 23808,
+    "sha256": "d54d19c8bc6f391a6b1ee40effa5add1214326c94eb88fc170b8008ef9d05933"
+  },
+  "qemu/B-normal.process.json": {
+    "bytes": 108,
+    "sha256": "717b2ee5527dd857e5985cd1be937c68f65dcfe29b0601f70ea9d786bef4660c"
+  },
+  "qemu/B-tryboot.log": {
+    "bytes": 24876,
+    "sha256": "391e8700654e7a4998977b5a5fbc2958561ed439f58c3177b0faa8bf18a11781"
+  },
+  "qemu/B-tryboot.process.json": {
+    "bytes": 108,
+    "sha256": "280129926c40ee082f386d5102a2e800d5c3ff64c7726c861c0b814c756a464c"
+  },
+  "qemu/result.json": {
+    "bytes": 83162,
+    "sha256": "c70de6eab9dfce7b6381bcb7b18d235f78b4b6a53a0c073449c93eb91618f4d3"
+  }
+}
