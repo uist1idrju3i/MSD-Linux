@@ -28,6 +28,8 @@ def load(name, path):
 
 PKI = load("pki", ROOT / "board/cardputerzero/tools/rauc-pki.py")
 EXPIRY = load("expiry", ROOT / ".github/scripts/rauc-cert-expiry.py")
+RELEASE_SCRIPT = ROOT / ".github/scripts/rauc-release.py"
+RELEASE = load("release", RELEASE_SCRIPT)
 
 
 class Fixture(unittest.TestCase):
@@ -391,6 +393,113 @@ class CMS(Fixture):
         self.info(ok=False)
         signing_time(self.bundle, self.dev / "release.key", "231201000000Z")
         self.info(ok=False)
+
+
+class Release(Fixture):
+    def setUp(self):
+        super().setUp()
+        rauc = Path(os.environ.get("MSD_RAUC_HOST_BIN", ROOT / "output/host/bin/rauc"))
+        if not rauc.is_file():
+            if "MSD_RAUC_HOST_BIN" in os.environ:
+                self.fail("explicit host RAUC is unavailable")
+            self.skipTest("host RAUC unavailable; set MSD_RAUC_HOST_BIN")
+        self.credentials = PKI.new_directory(self.root / "credentials")
+        PKI.root_ca("openssl", self.credentials)
+        PKI.issue("openssl", self.credentials, self.credentials)
+        self.ca = self.credentials / "ca.pem"
+        self.certificate = self.credentials / "release.pem"
+        self.private = self.credentials / "release.key"
+        self.expected_leaf = self.root / "committed-release.pem"
+        shutil.copyfile(self.certificate, self.expected_leaf)
+        self.base = self.root / "build"
+        self.base.mkdir()
+        self.target = self.base / "target"
+        self.target.mkdir()
+        os.environ["MSD_RAUC_CA_CERT"] = str(self.ca)
+        PKI.provision("openssl", self.base, self.target)
+        shutil.copyfile(ROOT / "board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf",
+                        self.target / "usr/lib/rauc/system.conf")
+        version = self.target / "usr/share/msd-update/version"
+        version.parent.mkdir(parents=True)
+        version.write_bytes(subprocess.check_output(["git", "-C", str(ROOT), "show", "-s", "--format=%ct", "HEAD"]))
+        (self.base / "images").mkdir()
+        for name in RELEASE.IMAGES:
+            (self.base / "images" / name).write_bytes(os.urandom(8192))
+        (self.base / "host").symlink_to(rauc.resolve().parent.parent)
+        self.commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+        self.payload = self.root / "payload"
+        prepared = self.command("prepare", "--base", self.base, "--destination", self.payload,
+                                "--commit", self.commit, "--ca", self.ca)
+        self.digest = prepared.stdout.decode().strip()
+        self.destination = self.root / "signed"
+
+    def command(self, *args, ok=True):
+        result = subprocess.run(["python3", str(RELEASE_SCRIPT), *map(str, args)], capture_output=True)
+        self.assertEqual(result.returncode == 0, ok, result.stderr.decode(errors="replace"))
+        return result
+
+    def sign(self, *, private=None, certificate=None, digest=None, commit=None, ok=True):
+        return self.command("sign", "--payload", self.payload, "--destination", self.destination,
+                            "--private", private or self.private, "--certificate", certificate or self.certificate,
+                            "--expected-digest", digest or self.digest, "--commit", commit or self.commit,
+                            "--ca", self.ca, "--committed-release", self.expected_leaf, ok=ok)
+
+    def test_relocated_runtime_signs_only_rauc_and_verifies(self):
+        for path in (self.payload / "runtime/bin").iterdir():
+            path.chmod(0o644)
+        self.sign()
+        self.assertEqual(set(RELEASE.files(self.destination)), {"msd-update.raucb", "COMMIT", "SHA256SUMS"})
+        PKI.no_private_keys(self.destination)
+        config = PKI.host_config(self.root, self.ca)
+        info = subprocess.check_output([str(self.payload / "runtime/bin/rauc"), f"--conf={config}",
+                                        "info", "--output-format=json", str(self.destination / "msd-update.raucb")])
+        metadata = json.loads(info)
+        self.assertEqual(metadata["compatible"], "msd_cardputerzero")
+        self.assertEqual(next(row["boot"]["type"] for row in metadata["images"] if "boot" in row), "raw")
+
+    def test_missing_empty_mismatched_key_and_certificate_are_rejected(self):
+        other = PKI.new_directory(self.root / "other")
+        PKI.root_ca("openssl", other)
+        PKI.issue("openssl", other, other)
+        empty = self.root / "empty.pem"
+        empty.write_bytes(b"")
+        for private in (self.root / "missing.pem", empty, other / "release.key"):
+            self.sign(private=private, ok=False)
+            self.assertFalse(self.destination.exists())
+        for certificate in (empty, other / "release.pem"):
+            self.sign(certificate=certificate, ok=False)
+            self.assertFalse(self.destination.exists())
+
+    def test_tampered_payload_evidence_and_commit_are_rejected(self):
+        self.sign(digest="0" * 64, ok=False)
+        self.sign(commit="f" * 40, ok=False)
+        (self.payload / "images/boot.vfat").write_bytes(b"tampered")
+        self.sign(ok=False)
+        self.assertFalse(self.destination.exists())
+
+    def test_prepare_rejects_dev_trust_and_private_material(self):
+        origin = self.target / "usr/lib/rauc/key-origin"
+        origin.write_text("dev\n")
+        self.command("prepare", "--base", self.base, "--destination", self.root / "bad",
+                     "--commit", self.commit, "--ca", self.ca, ok=False)
+        origin.write_text("release\n")
+        shutil.copyfile(self.private, self.target / "leak")
+        self.command("prepare", "--base", self.base, "--destination", self.root / "bad",
+                     "--commit", self.commit, "--ca", self.ca, ok=False)
+        self.assertFalse((self.root / "bad").exists())
+
+
+class PublicTrust(unittest.TestCase):
+    def test_committed_public_certificates_and_expiry(self):
+        expected = {RELEASE.CA: "05bfb6baf26d0699e9c37979b419fbe78b33e56057e8d4bcecceff9defbe8665",
+                    RELEASE.LEAF: "8ab7e53a9eaa127786ba7a6007ee149bc1ed4e554b00b470b8e3103ce7b442c2"}
+        for path, fingerprint in expected.items():
+            PKI.certificate("openssl", path)
+            der = PKI.run("openssl", "x509", "-in", path, "-outform", "DER")
+            self.assertEqual(hashlib.sha256(der).hexdigest(), fingerprint)
+        PKI.run("openssl", "verify", "-CAfile", RELEASE.CA, RELEASE.LEAF)
+        with mock.patch.object(EXPIRY, "gh", side_effect=AssertionError("no GitHub calls expected")):
+            self.assertIn("残り30日超", EXPIRY.monitor(RELEASE.LEAF, None))
 
 
 class Records(unittest.TestCase):
