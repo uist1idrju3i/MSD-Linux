@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -30,6 +31,23 @@ PKI = load("pki", ROOT / "board/cardputerzero/tools/rauc-pki.py")
 EXPIRY = load("expiry", ROOT / ".github/scripts/rauc-cert-expiry.py")
 RELEASE_SCRIPT = ROOT / ".github/scripts/rauc-release.py"
 RELEASE = load("release", RELEASE_SCRIPT)
+
+
+def verify_runtime_dependencies(output, allowed):
+    allowed = [Path(path).resolve() for path in allowed]
+    found = False
+    for line in output.splitlines():
+        value = line.split("=>", 1)[-1].strip()
+        if value == "not found":
+            raise ValueError("unresolved runtime dependency")
+        if not value.startswith("/"):
+            continue
+        library = Path(re.sub(r"\s+\(0x[0-9a-fA-F]+\)$", "", value)).resolve()
+        if not any(library.is_relative_to(path) for path in allowed):
+            raise ValueError(f"runtime dependency outside allowed directories: {value}")
+        found = True
+    if not found:
+        raise ValueError("no runtime dependencies reported")
 
 
 class Fixture(unittest.TestCase):
@@ -459,11 +477,7 @@ class Release(Fixture):
             for name in ("rauc.real", "mksquashfs"):
                 dependencies = subprocess.check_output(["ldd", str(runtime / "bin" / name)], text=True,
                                                       env=dict(os.environ, LD_LIBRARY_PATH=str(runtime / "lib")))
-                self.assertNotIn("not found", dependencies)
-                for line in dependencies.splitlines():
-                    if "=>" in line:
-                        library = Path(line.split("=>", 1)[1].split()[0]).resolve()
-                        self.assertTrue(any(library.is_relative_to(path) for path in allowed), line)
+                verify_runtime_dependencies(dependencies, allowed)
 
         check_dependencies()
         library = runtime / "lib/libcrypto.so.3"
@@ -471,7 +485,7 @@ class Release(Fixture):
         library.rename(saved)
         try:
             library.symlink_to(self.root / "hidden-host/lib/libcrypto.so.3")
-            with self.assertRaises(AssertionError):
+            with self.assertRaisesRegex(ValueError, "outside allowed directories"):
                 check_dependencies()
         finally:
             library.unlink()
@@ -518,6 +532,36 @@ class Release(Fixture):
         self.command("prepare", "--base", self.base, "--destination", self.root / "bad",
                      "--commit", self.commit, "--ca", self.ca, ok=False)
         self.assertFalse((self.root / "bad").exists())
+
+
+class RuntimeDependencies(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="runtime dependencies-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.runtime = self.root / "runtime/lib"
+        self.system = self.root / "system/lib"
+        self.allowed = (self.runtime, self.system)
+
+    def test_accepts_both_absolute_path_formats(self):
+        output = (f"linux-vdso.so.1 (0x1)\n"
+                  f"libcrypto.so.3 => {self.runtime}/libcrypto.so.3 (0x2)\n"
+                  f"  {self.system}/ld-linux-x86-64.so.2 (0x3)\n")
+        verify_runtime_dependencies(output, self.allowed)
+
+    def test_rejects_original_build_paths_in_both_formats(self):
+        original = self.root / "build/host/lib"
+        for line in (f"libcrypto.so.3 => {original}/libcrypto.so.3 (0x1)",
+                     f"  {original}/ld-linux-x86-64.so.2 (0x2)"):
+            with self.subTest(line=line):
+                with self.assertRaisesRegex(ValueError, "outside allowed directories"):
+                    verify_runtime_dependencies(line, self.allowed)
+
+    def test_rejects_empty_or_unresolved_dependencies(self):
+        for output in ("", "linux-vdso.so.1 (0x1)\n", "libcrypto.so.3 => not found\n"):
+            with self.subTest(output=output):
+                with self.assertRaises(ValueError):
+                    verify_runtime_dependencies(output, self.allowed)
 
 
 class PublicTrust(unittest.TestCase):
