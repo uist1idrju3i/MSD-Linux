@@ -2,6 +2,7 @@
 """Host controls for the RAUC custom backend's persistent-state boundaries."""
 
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -671,6 +673,60 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         for option in ("CONFIG_STAT=y", "CONFIG_FEATURE_STAT_FORMAT=y"):
             self.assertIn(option, fragment)
             self.assertIn(option, post_build)
+
+
+class Measurement(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = ROOT / "board/cardputerzero/tools/bench/rauc-backend-qemu.py"
+        spec = importlib.util.spec_from_file_location("backend_measurement", path)
+        cls.measure = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.measure)
+
+    def test_environment_overrides_inherited_image_root_and_arguments(self):
+        with mock.patch.dict(os.environ, QEMU_DRIVE_FILE="/foreign.img", QEMU_EXTRA_ARGS="-drive foreign",
+                             QEMU_EXTRA_APPEND="root=/foreign rauc.slot=A", ROOT_DEVICE="/foreign",
+                             DTB_IMAGE="/foreign.dtb", KERNEL_IMAGE="/foreign.kernel"):
+            env = self.measure.environment(Path("/private.img"), Path("/build"), Path("/private.dtb"), "B")
+        self.assertEqual(env["QEMU_DRIVE_FILE"], "/private.img")
+        self.assertEqual(env["QEMU_DRIVE_FORMAT"], "raw")
+        self.assertEqual(env["ROOT_DEVICE"], "/dev/mmcblk0p6")
+        self.assertEqual(env["QEMU_EXTRA_ARGS"], "")
+        self.assertEqual(env["QEMU_EXTRA_APPEND"], "rauc.slot=B")
+        self.assertEqual(env["DTB_IMAGE"], "/private.dtb")
+        self.assertEqual(env["KERNEL_IMAGE"], "/build/images/Image")
+        failure = self.measure.environment(Path("/private.img"), Path("/build"), Path("/private.dtb"), "B", True)
+        self.assertEqual(failure["QEMU_WATCHDOG"], "1")
+        self.assertIn("msd.measure-health-fail=1", failure["QEMU_EXTRA_APPEND"])
+
+    def test_socket_paths_remain_short_with_an_inherited_long_tmpdir(self):
+        with mock.patch.dict(os.environ, TMPDIR="/" + "long-path" * 30):
+            with self.measure.short_sockets() as directory:
+                self.assertEqual(Path(directory).parent, Path("/tmp"))
+                self.assertLess(len(str(Path(directory) / "serial.sock").encode()), 104)
+
+    def test_s99_counter_rejects_missing_duplicate_failed_and_decreasing_values(self):
+        self.assertEqual(self.measure.health_writes("MSD_HEALTH_BEFORE=1\nMSD_HEALTH_AFTER=1\nMSD_HEALTH_RC=0\n"), 0)
+        self.assertEqual(self.measure.health_writes("MSD_HEALTH_BEFORE=1\nMSD_HEALTH_AFTER=3\nMSD_HEALTH_RC=0\n"), 1024)
+        for text in ("", "MSD_HEALTH_BEFORE=2\nMSD_HEALTH_AFTER=1\nMSD_HEALTH_RC=0\n",
+                     "MSD_HEALTH_BEFORE=1\nMSD_HEALTH_AFTER=1\nMSD_HEALTH_RC=1\n",
+                     "MSD_HEALTH_BEFORE=1\nMSD_HEALTH_BEFORE=1\nMSD_HEALTH_AFTER=1\nMSD_HEALTH_RC=0\n"):
+            with self.assertRaises(ValueError):
+                self.measure.health_writes(text)
+
+    def test_image_preparation_writes_only_its_own_copy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            source, output, squashfs = (directory / name for name in ("source.img", "private.img", "root.squashfs"))
+            source.write_bytes(b"s" * 16384)
+            squashfs.write_bytes(b"ROOTFS")
+            entries = [{"node": str(output) + str(n), "start": n, "size": 1} for n in (5, 6)]
+            with mock.patch.object(self.measure.subprocess, "check_output",
+                                   return_value=json.dumps({"partitiontable": {"partitions": entries}}).encode()):
+                self.measure.prepare_disk(source, output, squashfs)
+            self.assertEqual(source.read_bytes(), b"s" * 16384)
+            for n in (5, 6):
+                self.assertEqual(output.read_bytes()[n * 512:n * 512 + 6], b"ROOTFS")
 
 
 if __name__ == "__main__":
