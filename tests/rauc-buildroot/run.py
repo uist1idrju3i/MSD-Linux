@@ -7,6 +7,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,43 @@ class Measurements(unittest.TestCase):
         self.assertEqual(output.read_text(), "keep this evidence")
 
 
+class ProbeSockets(unittest.TestCase):
+    def test_short_sockets_with_normal_long_and_failed_output(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            image = root / "input.img"
+            image.write_bytes(b"fixture")
+            for label, status in (("short", 0), ("long" * 40, 0), ("failed" * 25, 1)):
+                with self.subTest(label=label):
+                    output = root / label
+                    sockets = []
+
+                    def supervise(log, qmp, command, timeout, grace, environment, inspector):
+                        self.assertEqual(log, output / "serial.log")
+                        self.assertEqual(inspector.disk, output / "disk.img")
+                        self.assertEqual(environment["QEMU_DRIVE_FILE"], str(inspector.disk))
+                        self.assertEqual(command[-1], str(inspector.disk))
+                        for path in (qmp, qmp.with_name("serial.sock")):
+                            with socket.socket(socket.AF_UNIX) as connection:
+                                connection.bind(str(path))
+                            sockets.append(path)
+                        log.write_text("fixture serial")
+                        return status, 1
+
+                    boot = SimpleNamespace(supervise=supervise, check_boot_log=lambda *_: True)
+                    spec = SimpleNamespace(loader=SimpleNamespace(exec_module=lambda _: None))
+                    with patch.object(PROBE.importlib.util, "spec_from_file_location", return_value=spec), \
+                         patch.object(PROBE.importlib.util, "module_from_spec", return_value=boot), \
+                         patch.object(sys, "argv", ["probe", "--image", str(image),
+                                                    "--output-dir", str(output)]):
+                        self.assertEqual(PROBE.main(), status)
+                    self.assertEqual(len(sockets), 2)
+                    self.assertTrue(all(not p.parent.exists() for p in sockets))
+                    self.assertEqual((output / "serial.log").read_text(), "fixture serial")
+                    self.assertEqual(json.loads((output / "result.json").read_text())["exit_code"], status)
+                    self.assertEqual(image.read_bytes(), b"fixture")
+
+
 class WriteMeter(unittest.TestCase):
     def test_guest_stat_counter(self):
         self.assertEqual(PROBE.guest_counter("MSD_SD_SECTORS=12\r\n")["wr_bytes"], 6144)
@@ -193,7 +231,7 @@ class WriteMeter(unittest.TestCase):
 
         for working in (True, False):
             with self.subTest(qmp_working=working):
-                probe = PROBE.GuestProbe(1)
+                probe = PROBE.GuestProbe(1, Path("/disk.img"))
                 counts = iter((0, 10) if working else (0, 10, 10, 20, 20, 20, 20, 20))
                 probe.command = lambda _session, command, expected=0: (
                     f"MSD_SD_SECTORS={next(counts)}\n" if command.startswith("awk '{print") else "")
@@ -208,7 +246,7 @@ class WriteMeter(unittest.TestCase):
                 self.assertEqual([row["write_bytes"] for row in probe.receipt["writes"]["idle"]], [0, 0])
 
     def test_direct_write_not_reaching_sd_cannot_select_idle_meter(self):
-        probe = PROBE.GuestProbe(1)
+        probe = PROBE.GuestProbe(1, Path("/disk.img"))
         probe.command = lambda _session, command, expected=0: "MSD_SD_SECTORS=0\n"
         snapshot = {"nodes": [{"node-name": "disk", "image": {"filename": "/disk.img"}}],
                     "node_stats": [{"node-name": "disk", "stats": {"wr_bytes": 0}}]}
@@ -294,7 +332,7 @@ class WriteMeter(unittest.TestCase):
             def receive(self, marker, timeout):
                 self.text += b"MSD_RAUC_0_STATUS=1\r\n" + marker
 
-        probe = PROBE.GuestProbe(60)
+        probe = PROBE.GuestProbe(60, Path("/disk.img"))
         with self.assertRaisesRegex(ValueError, "expected status"):
             probe.command(Session(), "false")
         self.assertEqual(len(probe.receipt["commands"]), 1)
@@ -307,7 +345,7 @@ class ConfigurationProbe(unittest.TestCase):
         for text, valid in ((config + missing, True), ("", False), (config, False), (missing, False),
                             (config + "No such file: /run/other.raucb\n", False)):
             with self.subTest(text=text):
-                probe = PROBE.GuestProbe(1)
+                probe = PROBE.GuestProbe(1, Path("/disk.img"))
                 probe.command = lambda _session, command, expected=0: (
                     "rauc 1.15.2\n" if command == "rauc --version" else text)
                 with patch.object(PROBE.GuestProbe, "measure_writes") as meter:

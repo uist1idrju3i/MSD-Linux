@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import socket
+import tempfile
 import time
 
 
@@ -136,8 +137,9 @@ def idle_windows(sample, control, pause, seconds, receipt=None):
 
 
 class GuestProbe:
-    def __init__(self, seconds):
+    def __init__(self, seconds, disk):
         self.seconds = seconds
+        self.disk = disk
         self.receipt = {"commands": [], "status": "not-started"}
 
     def command(self, session, command, expected=0):
@@ -211,7 +213,7 @@ class GuestProbe:
         control()
         diagnostic["guest_after"] = sample_guest()
         diagnostic["qmp_after"] = qmp_snapshot(qmp_path)
-        disk = qmp_path.with_name("disk.img")
+        disk = self.disk
         before = sd_node_counters(diagnostic["qmp_before"], disk)
         after = sd_node_counters(diagnostic["qmp_after"], disk)
         if before.keys() != after.keys():
@@ -262,12 +264,13 @@ def main():
     with disk.open("r+b") as stream:
         stream.truncate(1 << max(0, size - 1).bit_length())
     environment = probe_environment(disk)
-    probe = GuestProbe(args.idle_seconds)
+    probe = GuestProbe(args.idle_seconds, disk)
     probe.receipt["input_image_sha256"] = digest(args.image)
     probe.receipt["padded_disk_before_sha256"] = digest(disk)
-    status, elapsed = boot.supervise(args.output_dir / "serial.log", disk.with_name("qmp.sock"),
-                                    [str(BOOT.parent / "run-qemu.sh"), str(disk)],
-                                    args.boot_timeout, 5, environment, inspector=probe)
+    with tempfile.TemporaryDirectory(prefix="rauc-qemu-", dir="/tmp") as temporary:
+        status, elapsed = boot.supervise(args.output_dir / "serial.log", Path(temporary) / "qmp.sock",
+                                        [str(BOOT.parent / "run-qemu.sh"), str(disk)],
+                                        args.boot_timeout, 5, environment, inspector=probe)
     if status == 0 and not boot.check_boot_log(args.output_dir / "serial.log", "/dev/mmcblk0p5", ""):
         status = 1
     probe.receipt.update(seconds=elapsed, exit_code=status, probe_status=probe.receipt["status"],
