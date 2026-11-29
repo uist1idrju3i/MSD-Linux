@@ -185,6 +185,12 @@ MSD_DEV_IMAGE=msd-dev:work-rauc docker/msd-dev sh -ec '
 make -C vendor/buildroot BR2_EXTERNAL="$PWD" O="$PWD/output" msd_cardputerzero_defconfig
 make -C output -j2
 make -C output legal-info
+make -s --no-print-directory -C output show-info > output/images/buildroot-show-info.json
+mkdir -p output/rauc-integration-evidence
+python3 board/cardputerzero/tools/bench/rauc-buildroot.py snapshot \
+  --build-dir output --output output/rauc-integration-evidence/rauc-snapshot-new.json
+python3 board/cardputerzero/tools/bench/rauc-buildroot.py options \
+  --build-dir output --output output/rauc-integration-evidence/meson-options-new.json
 '
 MSD_DEV_IMAGE=msd-dev:work-rauc docker/msd-dev sh -ec '
 export QEMU_BOOT_TIMEOUT=1800
@@ -195,6 +201,14 @@ python3 board/cardputerzero/tools/bench/rauc-buildroot-qemu.py \
   --output-dir output/rauc-integration-evidence/qemu-rauc-new --idle-seconds 60
 '
 ```
+
+snapshotは`images/{Image,rootfs.squashfs,sdcard.img,buildroot-show-info.json}`、
+`target/`と`build/linux-custom/include/config/kernel.release`を読む。
+先にfull buildとshow-infoの保存を完了する。imageだけを別directoryへ移しても入力はそろわない。
+optionsはtarget/hostの`build/*rauc-*/buildroot-build/meson-info/intro-buildoptions.json`を読む。
+mainとの比較では基準commitの別checkoutで同じdefconfig・full build・show-info保存を実行し、
+snapshotの出力名を`main-snapshot-new.json`へ替える。RAUCを含まない基準側ではoptionsは実行しない。
+既存の出力JSONは上書きしないため、再実行時は未使用の出力名を選ぶ。
 
 rawはarchive内の`evidence/`以下に置いた。
 `main-build-01.log`と`rauc-build-01.log`がfull build、`*-snapshot.json`が容量・package、
