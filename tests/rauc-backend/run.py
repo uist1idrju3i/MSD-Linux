@@ -1010,6 +1010,136 @@ class Measurement(unittest.TestCase):
             self.assertEqual(receipt["status"], "interrupted")
             self.assertEqual(receipt["failure"]["interrupted"], signal.SIGTERM)
 
+    def exercise_main_phase(self, phase=None, number=None):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            build, output = directory / "build", directory / "measurement"
+            images = build / "images"
+            images.mkdir(parents=True)
+            for name in ("sdcard.img", "Image", "rootfs.squashfs", "bcm2710-rpi-cm0.dtb"):
+                (images / name).write_bytes(b"fixture")
+            hashes = 0
+
+            def interrupt_at(stage):
+                if phase == stage:
+                    if number is None:
+                        raise ValueError("ordinary failure")
+                    os.kill(os.getpid(), number)
+
+            def digest(path):
+                nonlocal hashes
+                if path == images / "sdcard.img":
+                    hashes += 1
+                    interrupt_at("input-hash" if hashes == 1 else "final-hash")
+                return "fixture-hash"
+
+            def instrument(*args):
+                interrupt_at("instrument")
+                return directory / "squashfs"
+
+            def prepare(source, disk, squashfs):
+                interrupt_at("prepare")
+                disk.write_bytes(b"fixture")
+                return [{"start": 0, "size": 1}]
+
+            def supervise(log, *args, **kwargs):
+                if phase == log.stem:
+                    if number is not None:
+                        kwargs["on_interrupt"](number)
+                    return 1, 0
+                return 0, 0
+
+            failure = {"reboot_requested": True, "kernel_restart": True, "guest_restarted": True,
+                       "qmp_quit": True, "returncode": 0, "error": None, "interrupted": None}
+            if phase == "failure-run":
+                failure.update(interrupted=number, error="interrupted" if number is not None else "ordinary failure")
+            handlers = {n: signal.getsignal(n) for n in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)}
+            error = None
+            with mock.patch.object(sys, "argv", ["measure", "--build", str(build), "--output-dir", str(output)]), \
+                 mock.patch.object(self.measure.PRIOR, "digest", side_effect=digest), \
+                 mock.patch.object(self.measure, "instrument", side_effect=instrument), \
+                 mock.patch.object(self.measure, "prepare_disk", side_effect=prepare), \
+                 mock.patch.object(self.measure, "dtb_for", return_value=images / "bcm2710-rpi-cm0.dtb"), \
+                 mock.patch.object(self.measure.BOOT, "supervise", side_effect=supervise), \
+                 mock.patch.object(self.measure, "failure_run", return_value=failure):
+                try:
+                    self.measure.main()
+                except Exception as caught:
+                    error = caught
+            self.assertEqual({n: signal.getsignal(n) for n in handlers}, handlers)
+            return json.loads((output / "result.json").read_text()), error
+
+    def test_main_records_interruption_in_every_phase(self):
+        for phase in ("input-hash", "instrument", "prepare", "A-normal", "B-tryboot", "B-normal",
+                      "failure-run", "final-hash"):
+            for number in (signal.SIGINT, signal.SIGTERM):
+                with self.subTest(phase=phase, signal=number):
+                    receipt, error = self.exercise_main_phase(phase, number)
+                    self.assertIsInstance(error, self.measure.MeasurementInterrupted)
+                    self.assertEqual(receipt["status"], "interrupted")
+                    self.assertEqual(receipt["interrupted"], number)
+
+    def test_main_distinguishes_success_from_ordinary_failure(self):
+        receipt, error = self.exercise_main_phase()
+        self.assertIsNone(error)
+        self.assertEqual(receipt["status"], "passed")
+        self.assertTrue(receipt["input_unchanged"])
+        for phase in ("input-hash", "instrument", "prepare", "A-normal", "B-tryboot", "B-normal", "failure-run"):
+            with self.subTest(phase=phase):
+                receipt, error = self.exercise_main_phase(phase)
+                self.assertIsInstance(error, ValueError)
+                self.assertEqual(receipt["status"], "failed")
+                self.assertNotIn("interrupted", receipt)
+
+    def test_boot_supervisor_reports_interruption_and_cleans_up(self):
+        boot = self.measure.BOOT
+        for stage in ("spawn", "session", "receive", "cleanup"):
+            for number in (signal.SIGINT, signal.SIGTERM):
+                with self.subTest(stage=stage, signal=number), tempfile.TemporaryDirectory() as temporary:
+                    directory = Path(temporary)
+                    process = mock.Mock(pid=123, returncode=None)
+                    process.poll.side_effect = lambda: process.returncode
+                    shared, serial = mock.Mock(), mock.Mock()
+                    session = serial.Session.return_value
+                    session.text, session.auth = b"MSD/Linux ready", 1
+                    observed = []
+
+                    def interrupt_at(where):
+                        if stage == where:
+                            os.kill(os.getpid(), number)
+
+                    def start(*args, **kwargs):
+                        interrupt_at("spawn")
+                        return process
+
+                    def connect(*args, **kwargs):
+                        interrupt_at("session")
+                        return session
+
+                    def reap(*args):
+                        if process.returncode is None:
+                            process.returncode = 0
+                        return process.returncode
+
+                    serial.Session.side_effect = connect
+                    session.receive.side_effect = lambda *args: interrupt_at("receive")
+                    session.drain.side_effect = lambda: interrupt_at("cleanup")
+                    shared.reap.side_effect = reap
+                    shared.signal_group.side_effect = lambda _, n: setattr(process, "returncode", -n)
+                    with mock.patch.object(boot.subprocess, "Popen", side_effect=start), \
+                         mock.patch.object(boot, "helpers", return_value=shared), \
+                         mock.patch.object(boot, "serial_helpers", return_value=serial), \
+                         mock.patch.object(boot, "inspect_data"):
+                        code, _ = boot.supervise(directory / "serial.log", directory / "qmp.sock", ["fake"],
+                                                 1, 0.1, {}, credentials=object(), fresh=False,
+                                                 on_interrupt=observed.append)
+                    self.assertNotEqual(code, 0)
+                    self.assertEqual(observed, [number])
+                    self.assertIsNotNone(process.returncode)
+                    receipt = json.loads((directory / "serial.process.json").read_text())
+                    self.assertEqual(receipt["interrupted"], number)
+                    self.assertTrue(receipt["reaped"])
+
     def test_instrumentation_measures_s99_after_sync_without_idle_delay(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

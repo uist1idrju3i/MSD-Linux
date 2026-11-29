@@ -75,18 +75,23 @@ def inspect_powerfail_data(session, timeout):
 
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
-              credentials=None, fresh=True, gpio=False, inspector=None):
+              credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None):
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
-    result = dict(qmp_quit=False, returncode=None, reaped=False, fallback=[], error=None)
+    result = dict(qmp_quit=False, returncode=None, reaped=False, fallback=[], error=None, interrupted=None)
     process = None
     session = None
+    spawning = cleaning = False
     status = 1
     started = time.monotonic()
 
     def interrupt(number, _frame):
-        raise ValueError("harness interrupted")
+        result["interrupted"] = number
+        if on_interrupt is not None:
+            on_interrupt(number)
+        if not spawning and not cleaning:
+            raise ValueError("harness interrupted")
 
     signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
     handlers = {number: signal.signal(number, interrupt) for number in signals}
@@ -97,10 +102,16 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                 path.unlink()
             except FileNotFoundError:
                 pass
-        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        spawning = True
+        try:
+            process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        env=dict(environment, QEMU_QMP_SOCKET=str(socket_path),
                                                 QEMU_SERIAL_SOCKET=str(serial_path)),
                                        start_new_session=True)
+        finally:
+            spawning = False
+        if result["interrupted"] is not None:
+            raise ValueError("harness interrupted")
         session = serial.Session(process, serial_path, credentials, fresh)
         result["pid"] = process.pid
         try:
@@ -139,8 +150,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = type(error).__name__
     finally:
-        for number in signals:
-            signal.signal(number, signal.SIG_IGN)
+        cleaning = True
         try:
             if process is not None:
                 for number in (signal.SIGTERM, signal.SIGKILL):
@@ -168,7 +178,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                 signal.signal(number, handler)
     log_path.with_suffix(".process.json").write_text(json.dumps(result, indent=2) + "\n")
     print("QEMU process result: " + json.dumps(result), flush=True)
-    if (result["fallback"] or not result["reaped"] or not result["qmp_quit"]
+    if (result["interrupted"] is not None or result["fallback"] or not result["reaped"] or not result["qmp_quit"]
             or result["returncode"] != 0 or result["error"] is not None):
         status = 124 if status == 124 else 1
     return status, int(time.monotonic() - started)

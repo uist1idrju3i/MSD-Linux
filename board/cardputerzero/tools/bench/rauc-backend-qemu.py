@@ -304,12 +304,26 @@ def main():
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
     source = build / "images/sdcard.img"
-    original_hash = PRIOR.digest(source)
-    receipt = {"input_image_sha256": original_hash, "phases": [], "status": "running",
-               "inputs": {name: PRIOR.digest(build / "images" / name)
-                          for name in ("Image", "rootfs.squashfs", "bcm2710-rpi-cm0.dtb")}}
-    credentials = BOOT.serial_helpers().Credentials()
+    receipt = {"phases": [], "status": "running"}
+    original_hash = interrupted = None
+    finalizing = False
+
+    def record_interruption(number):
+        nonlocal interrupted
+        interrupted = number
+
+    def interrupt(number, _frame):
+        record_interruption(number)
+        if not finalizing:
+            raise MeasurementInterrupted(f"harness interrupted by signal {number}")
+
+    handlers = {number: signal.signal(number, interrupt) for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)}
     try:
+        original_hash = PRIOR.digest(source)
+        receipt.update(input_image_sha256=original_hash,
+                       inputs={name: PRIOR.digest(build / "images" / name)
+                               for name in ("Image", "rootfs.squashfs", "bcm2710-rpi-cm0.dtb")})
+        credentials = BOOT.serial_helpers().Credentials()
         squashfs = instrument(build, output)
         receipt["instrumented_squashfs_sha256"] = PRIOR.digest(squashfs)
         disk = output / "disk.img"
@@ -322,9 +336,12 @@ def main():
             with short_sockets() as temporary:
                 status, elapsed = BOOT.supervise(output / f"{phase}.log", Path(temporary) / "qmp.sock",
                     [str(BOOT.HERE / "run-qemu.sh"), str(disk)], args.boot_timeout, 5,
-                    environment(disk, build, dtb, slot), credentials, phase == "A-normal", inspector=probe)
+                    environment(disk, build, dtb, slot), credentials, phase == "A-normal", inspector=probe,
+                    on_interrupt=record_interruption)
             receipt["phases"].append(dict(phase=phase, status=status, seconds=elapsed, probe=probe.receipt))
             (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+            if interrupted is not None:
+                raise MeasurementInterrupted(f"{phase} interrupted by signal {interrupted}")
             if status:
                 raise ValueError(f"{phase} failed")
         failure_disk = output / "failure-seed.img"
@@ -342,15 +359,37 @@ def main():
                        p1_after_sha256=hashlib.sha256(after).hexdigest())
         receipt["failure"] = failure
         if failure["interrupted"] is not None:
-            receipt["status"] = "interrupted"
+            record_interruption(failure["interrupted"])
             raise MeasurementInterrupted(failure["error"])
         if (not all(failure[key] for key in ("reboot_requested", "kernel_restart", "guest_restarted", "qmp_quit", "p1_unchanged"))
                 or failure["returncode"] != 0 or failure["error"] is not None):
             raise ValueError("health failure did not reboot with unchanged p1")
         receipt["status"] = "passed"
+    except (MeasurementInterrupted, KeyboardInterrupt) as error:
+        if interrupted is None:
+            record_interruption(signal.SIGINT)
+        receipt.update(status="interrupted", error=repr(error))
+        raise
+    except Exception as error:
+        receipt.update(status="failed", error=repr(error))
+        raise
     finally:
-        receipt["input_unchanged"] = PRIOR.digest(source) == original_hash
-        (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        finalizing = True
+        try:
+            receipt["input_unchanged"] = (PRIOR.digest(source) == original_hash
+                                          if original_hash is not None and interrupted is None else None)
+            if interrupted is not None:
+                receipt.update(status="interrupted", interrupted=interrupted)
+            recorded_status = receipt["status"]
+            (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+            if interrupted is not None and recorded_status != "interrupted":
+                receipt.update(status="interrupted", interrupted=interrupted)
+                (output / "result.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        finally:
+            for number, handler in handlers.items():
+                signal.signal(number, handler)
+    if interrupted is not None:
+        raise MeasurementInterrupted(f"harness interrupted by signal {interrupted}")
     return 0
 
 
