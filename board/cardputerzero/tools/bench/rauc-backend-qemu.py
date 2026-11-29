@@ -138,41 +138,67 @@ def failure_run(output, disk, build, dtb, credentials, timeout):
     serial = BOOT.serial_helpers()
     result = {"reboot_requested": False, "kernel_restart": False, "guest_restarted": False, "qmp_quit": False,
               "returncode": None, "error": None}
-    with short_sockets() as temporary:
-        qmp = Path(temporary) / "qmp.sock"
-        address = Path(temporary) / "serial.sock"
-        env = environment(disk, build, dtb, "B", failure=True)
-        env.update(QEMU_QMP_SOCKET=str(qmp), QEMU_SERIAL_SOCKET=str(address))
-        process = subprocess.Popen([str(BOOT.HERE / "run-qemu.sh"), str(disk)],
-                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   start_new_session=True)
-        session = serial.Session(process, address, credentials, fresh=False)
-        try:
-            session.receive(b"MSD_HEALTH_REBOOT_REQUESTED\r\n", timeout)
-            result["reboot_requested"] = True
-            session.receive(b"reboot: Restarting system", 60)
-            result["kernel_restart"] = True
-            session.receive(b"Enter PIN:", 300)
-            result["guest_restarted"] = True
-        except (OSError, ValueError, TimeoutError) as error:
-            result["error"] = repr(error)
-        finally:
+    process = session = None
+    spawning = False
+    interrupted = None
+
+    def interrupt(number, _frame):
+        nonlocal interrupted
+        interrupted = number
+        if not spawning:
+            raise InterruptedError(f"harness interrupted by signal {number}")
+
+    signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+    handlers = {number: signal.signal(number, interrupt) for number in signals}
+    try:
+        with short_sockets() as temporary:
+            qmp = Path(temporary) / "qmp.sock"
+            address = Path(temporary) / "serial.sock"
+            env = environment(disk, build, dtb, "B", failure=True)
+            env.update(QEMU_QMP_SOCKET=str(qmp), QEMU_SERIAL_SOCKET=str(address))
             try:
-                shared.qmp_quit(qmp, 5)
-                result["qmp_quit"] = True
-                shared.reap(process, 5)
-            except (OSError, ValueError, TimeoutError):
-                pass
-            if process.poll() is None:
-                shared.signal_group(process, signal.SIGTERM)
-                shared.reap(process, 5)
-            if process.poll() is None:
-                shared.signal_group(process, signal.SIGKILL)
-                shared.reap(process, 5)
-            result["returncode"] = process.returncode
-            session.drain()
-            session.save(output / "B-health-failure.log")
-            session.close()
+                spawning = True
+                try:
+                    process = subprocess.Popen([str(BOOT.HERE / "run-qemu.sh"), str(disk)],
+                                               env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                               start_new_session=True)
+                finally:
+                    spawning = False
+                if interrupted is not None:
+                    raise InterruptedError(f"harness interrupted by signal {interrupted}")
+                session = serial.Session(process, address, credentials, fresh=False)
+                session.receive(b"MSD_HEALTH_REBOOT_REQUESTED\r\n", timeout)
+                result["reboot_requested"] = True
+                session.receive(b"reboot: Restarting system", 60)
+                result["kernel_restart"] = True
+                session.receive(b"Enter PIN:", 300)
+                result["guest_restarted"] = True
+            except (OSError, ValueError, TimeoutError) as error:
+                result["error"] = repr(error)
+            finally:
+                for number in signals:
+                    signal.signal(number, signal.SIG_IGN)
+                if process is not None:
+                    try:
+                        shared.qmp_quit(qmp, 5)
+                        result["qmp_quit"] = True
+                        shared.reap(process, 5)
+                    except (OSError, ValueError, TimeoutError):
+                        pass
+                    for number in (signal.SIGTERM, signal.SIGKILL):
+                        if process.poll() is None:
+                            shared.signal_group(process, number)
+                            shared.reap(process, 5)
+                    result["returncode"] = process.returncode
+                if session is not None:
+                    try:
+                        session.drain()
+                        session.save(output / "B-health-failure.log")
+                    finally:
+                        session.close()
+    finally:
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
     return result
 
 

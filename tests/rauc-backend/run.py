@@ -7,8 +7,10 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -759,6 +761,91 @@ class Measurement(unittest.TestCase):
             self.assertEqual(source.read_bytes(), b"s" * 16384)
             for n in (5, 6):
                 self.assertEqual(output.read_bytes()[n * 512:n * 512 + 6], b"ROOTFS")
+
+    def test_failure_run_signals_reap_separate_session_even_during_spawn(self):
+        popen = subprocess.Popen
+        shared = self.measure.BOOT.helpers()
+        for number in (signal.SIGTERM, signal.SIGINT):
+            for stage in ("spawn", "session", "receive"):
+                with self.subTest(signal=number, stage=stage), tempfile.TemporaryDirectory() as temporary:
+                    directory = Path(temporary)
+                    children = []
+                    handlers = {n: signal.getsignal(n) for n in
+                                (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)}
+                    serial = mock.Mock()
+
+                    def interrupt():
+                        self.assertIsNot(signal.getsignal(number), handlers[number])
+                        os.kill(os.getpid(), number)
+
+                    def start(*args, **kwargs):
+                        child = popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                                      start_new_session=True)
+                        children.append(child)
+                        if stage == "spawn":
+                            interrupt()
+                        return child
+
+                    def session(*args, **kwargs):
+                        if stage == "session":
+                            interrupt()
+                        serial.receive.side_effect = lambda *args: interrupt()
+                        return serial
+
+                    def quit_unavailable(*args):
+                        self.assertEqual(signal.getsignal(number), signal.SIG_IGN)
+                        os.kill(os.getpid(), number)
+                        raise OSError("no QMP connection")
+
+                    try:
+                        with mock.patch.object(self.measure.subprocess, "Popen", side_effect=start), \
+                             mock.patch.object(self.measure.BOOT, "helpers", return_value=shared), \
+                             mock.patch.object(shared, "qmp_quit", side_effect=quit_unavailable), \
+                             mock.patch.object(self.measure.BOOT, "serial_helpers",
+                                               return_value=mock.Mock(Session=session)):
+                            result = self.measure.failure_run(directory, directory / "disk", directory,
+                                                              directory / "dtb", None, 1)
+                        self.assertIn("InterruptedError", result["error"])
+                        self.assertFalse(result["qmp_quit"])
+                        self.assertEqual(result["returncode"], -signal.SIGTERM)
+                        self.assertIsNotNone(children[0].poll())
+                        for n, handler in handlers.items():
+                            self.assertEqual(signal.getsignal(n), handler)
+                        if stage == "receive":
+                            serial.close.assert_called_once()
+                    finally:
+                        for child in children:
+                            if child.poll() is None:
+                                os.killpg(child.pid, signal.SIGKILL)
+                            child.wait(timeout=5)
+
+    def test_failure_run_success_and_spawn_error_restore_handlers(self):
+        handlers = {n: signal.getsignal(n) for n in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)}
+        for fails in (False, True):
+            with self.subTest(spawn_error=fails), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                shared, serial = mock.Mock(), mock.Mock()
+                process = mock.Mock(returncode=0)
+                process.poll.return_value = 0
+                with mock.patch.object(self.measure.subprocess, "Popen", return_value=process,
+                                       side_effect=OSError("spawn failed") if fails else None), \
+                     mock.patch.object(self.measure.BOOT, "helpers", return_value=shared), \
+                     mock.patch.object(self.measure.BOOT, "serial_helpers", return_value=serial):
+                    result = self.measure.failure_run(directory, directory / "disk", directory,
+                                                      directory / "dtb", None, 1)
+                for n, handler in handlers.items():
+                    self.assertEqual(signal.getsignal(n), handler)
+                if fails:
+                    self.assertIn("spawn failed", result["error"])
+                    self.assertIsNone(result["returncode"])
+                    shared.qmp_quit.assert_not_called()
+                    serial.Session.assert_not_called()
+                else:
+                    self.assertIsNone(result["error"])
+                    self.assertTrue(all(result[key] for key in
+                                        ("reboot_requested", "kernel_restart", "guest_restarted", "qmp_quit")))
+                    self.assertEqual(result["returncode"], 0)
+                    serial.Session.return_value.close.assert_called_once()
 
 
 if __name__ == "__main__":
