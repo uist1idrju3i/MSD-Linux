@@ -17,7 +17,7 @@ meson,project,htmldocs,HTML生成,false,あり,最新stableも1.15.2・差なし
 meson,project,manpages,man生成,false,あり,最新stableも1.15.2・差なし,false,不採用,製品の操作文書は別に提供する,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L83
 meson,project,tests,上流test suite,true,あり,最新stableも1.15.2・差なし,製品false / 検証用別build,採用,recipeはfalse。②でhost試験を別途実行する,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L88
 meson,project,fuzzing,fuzz test,false,あり,最新stableも1.15.2・差なし,false,不採用,製品binaryに試験機能を含めない,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L93
-system.conf,system,compatible,機種識別,必須,あり,最新stableも1.15.2・差なし,MSD/Linux CardputerZero専用値,採用,異機種bundleをslot write前に拒否する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L66
+system.conf,system,compatible,機種識別,必須,あり,最新stableも1.15.2・差なし,msd_cardputerzero,採用,②で利用者が承認。後の値変更はbundle互換性を失う,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L66
 system.conf,system,min-bundle-version,bundle下限SemVer,なし,あり,最新stableも1.15.2・差なし,未指定,不採用,内部版の永続下限は署名済みtag commitの%ctをwrapperで比較・保存する。SemVer比較で代用しない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L72
 system.conf,system,bootloader,boot選択backend,必須,あり,最新stableも1.15.2・差なし,custom,採用,trybootを専用backendで扱う,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L97
 system.conf,system,bundle-formats,許可するbundle形式,plain verity crypt,あり,最新stableも1.15.2・差なし,verity,採用,plainとcryptを暗黙に受け入れない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L104
@@ -38,9 +38,9 @@ system.conf,system,variant-file,fileによるvariant,なし,あり,最新stable�
 system.conf,system,variant-dtb,DT compatibleをvariant化,false,あり,最新stableも1.15.2・差なし,false,不採用,DTによる実boot照合とbundle variantは別にする,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L233
 system.conf,system,perform-pre-check,bundle全体の事前読取り検査,false,あり,最新stableも1.15.2・差なし,false,不採用,streamingの部分取得を維持する。入力verityと書込後read-backを別に検査する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L241
 system.conf,system,prevent-late-fallback,good後に旧slotをbad化,false,あり,最新stableも1.15.2・差なし,false,不採用,旧slotの自動無効化を持ち込まない。旧版bundleは署名済み内部版と永続下限で拒否する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L255
-system.conf,keyring,path,CMS信頼CA file,なし,あり,最新stableも1.15.2・差なし,RO rootの専用CA PEM,採用,TLS CAとは分離し端末には公開CAだけを置く,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L274
+system.conf,keyring,path,CMS信頼CA file,なし,あり,最新stableも1.15.2・差なし,/usr/lib/rauc/ca.pem（②は予約のみ）,採用,TLS CAとは分離し端末には公開CAだけを④で置く,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L274
 system.conf,keyring,directory,hash形式のCA directory,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,単一の管理されたCA fileに統一する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L278
-system.conf,keyring,use-bundle-signing-time,検証時計を署名時刻へ変更,false,あり,最新stableも1.15.2・差なし,true（採用計画・未実装）,採用,利用者が案3を採用。署名時刻で証明書を評価しreplay・rollbackは署名済み内部版と永続下限で拒否する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L288
+system.conf,keyring,use-bundle-signing-time,検証時計を署名時刻へ変更,false,あり,最新stableも1.15.2・差なし,true（設定を②で配置・受入試験は④）,採用,利用者が案3を採用。署名時刻で証明書を評価しreplay・rollbackは署名済み内部版と永続下限で拒否する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L288
 system.conf,keyring,allow-partial-chain,中間CAをtrust anchor化,false,あり,最新stableも1.15.2・差なし,false,不採用,offline rootまでのchainを検証する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L294
 system.conf,keyring,allowed-signer-cns,署名者CN制限,なし,あり,最新stableも1.15.2・差なし,OPEN,保留,PKI責任者と命名・rotation手順を④で決める。compatible検査は残す,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L305
 system.conf,keyring,check-crl,CRL検証,false,あり,最新stableも1.15.2・差なし,OPEN（決定までfalse）,保留,CRL自身の期限と配布・clock問題があり運用判断を要する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L322
@@ -60,7 +60,7 @@ system.conf,autoinstall,path,service起動時の自動install,なし,あり,最�
 system.conf,handlers,system-info,機種情報handler,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,compatibleをRO設定に固定し任意scriptを増やさない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L479
 system.conf,handlers,pre-install,全体の前処理handler,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,入力検査とslot照合は製品wrapperで実装する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L513
 system.conf,handlers,post-install,全体の後処理handler,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,read-backとactivateの順序は③で明示的に制御する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L518
-system.conf,handlers,bootloader-custom-backend,custom handler,custom時必須,あり,最新stableも1.15.2・差なし,RO rootの専用backend,採用,get操作を無書込みにしhealth後だけ確定する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L523
+system.conf,handlers,bootloader-custom-backend,custom handler,custom時必須,あり,最新stableも1.15.2・差なし,/usr/libexec/msd/rauc-bootloader（②は予約のみ）,採用,実装は③。get操作を無書込みにしhealth後だけ確定する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L523
 system.conf,slot.<slot-class>.<idx>,device,対象block device,必須,あり,最新stableも1.15.2・差なし,rootfs=p5/p6、boot=p2/p3,採用,p1とp7をinstall対象に含めない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L545
 system.conf,slot.<slot-class>.<idx>,type,slot書込み形式,raw,あり,最新stableも1.15.2・差なし,raw,採用,FATもSquashFSも完成したimageをblockへ書きadaptiveを適用する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L548
 system.conf,slot.<slot-class>.<idx>,extra-mkfs-opts,mkfs追加引数,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,raw imageを使いinstall時にformatしない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L556

@@ -75,7 +75,7 @@ def inspect_powerfail_data(session, timeout):
 
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
-              credentials=None, fresh=True, gpio=False):
+              credentials=None, fresh=True, gpio=False, inspector=None):
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
@@ -112,8 +112,10 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise ValueError("login before readiness")
         if session.auth != (3 if fresh else 1):
             raise ValueError("readiness without authentication")
-        if not fresh:
+        if not fresh or inspector is not None:
             inspect_data(session, timeout)
+        if inspector is not None:
+            inspector(session, socket_path)
         if gpio:
             cursor = session.cursor
             subprocess.run([sys.executable, str(HERE / "qmp-set-gpio.py"),

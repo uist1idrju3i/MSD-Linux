@@ -7,10 +7,12 @@
 
 PR #282の[配信・adaptive調査](../alternatives/update-delta.md)を引き継ぐ。
 比較本文は複製せず、本書は全optionと採否、導入契約は製品の不変条件と後続PRを扱う。
-基準mainは`82c72840215a287c06bf62828d8159d1aab78f6e`、
+PR①の調査基準mainは`82c72840215a287c06bf62828d8159d1aab78f6e`、
 Buildroot gitlinkと実checkoutはともに`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`。
 [recipe](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/rauc/rauc.mk)はRAUC 1.15.2を固定している。
-製品への導入・build・性能測定は本PRでは行っていない。
+②ではmain `3777cd895adbe06cc8215fb8808a73b25eab6938`を基準に製品へ導入した。
+最終Meson値、依存、サイズ、license/SBOMとQEMUの範囲は
+[統合の実験記録](../../experiments/2026-11-28-rauc-buildroot.md)に分けた。性能比較は行っていない。
 
 上流tag `v1.15.2`のcommitは`4fb7c798d6ae412344fb8f8d310d773046af3441`。
 2026-11-23の[latest release API](https://api.github.com/repos/rauc/rauc/releases/latest)応答は
@@ -33,7 +35,9 @@ Buildroot gitlinkと実checkoutはともに`bbbdab36565d4941b6b0449a0eedb5aac8a1
 
 全295行の[採否表CSV](rauc-options.csv)に、面・scope・option token・意味・既定値・
 固定版での利用可否・最新stableとの差・計画値・採否・理由・一次資料の行を記載した。
-採用109、不採用181、保留5である。署名時刻と内部版の採用決定を反映した計画であり、製品への適用は未実施。
+採用109、不採用181、保留5である。署名時刻と内部版の採用決定を反映した計画を含む。
+②でMeson全18項目、Buildrootの7 symbol、必要kernel設定、RO設定の配置を反映した。
+CLI・backend・PKI・manifest・更新処理の採用行をすべて実装した意味ではない。
 「採用」は計画上の使用又は明示的な制限値の維持であり、製品設定への反映済みを意味しない。
 targetで使わず署名hostだけで使う項目も、理由欄で区別した。
 

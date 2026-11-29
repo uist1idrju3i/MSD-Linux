@@ -522,6 +522,10 @@ def openssl_table(rows):
 
 def fake_fetch(url):
     fetch_calls.append(url)
+    if url.endswith('/package/rauc/rauc.mk'):
+        return 'RAUC_VERSION = 1.15.2\n'
+    if '/repos/rauc/rauc/releases?' in url:
+        return '[{"tag_name":"v1.15.2"}]'
     if url.endswith('/package/cryptsetup/cryptsetup.mk'):
         return 'CRYPTSETUP_VERSION_MAJOR = 2.8\nCRYPTSETUP_VERSION = $(CRYPTSETUP_VERSION_MAJOR).7\n'
     if url == 'https://www.kernel.org/pub/linux/utils/cryptsetup/v2.8/':
@@ -806,6 +810,30 @@ crypt_override.unlink()
 with patch.object(module, 'fetch', fake_fetch):
     assert module.cryptsetup_rows(crypt_root)[0][1] == '2.8.7'
 print('ok - cryptsetup override, stable-series updates, retirement and missing/error inputs')
+
+def rauc_fetch(url, recipe='RAUC_VERSION = 1.15.2\n', releases='[{"tag_name":"v1.15.2"}]'):
+    return recipe if url.endswith('/rauc.mk') else releases
+
+
+with patch.object(module, 'buildroot_gitlink_sha', return_value='b' * 40):
+    with patch.object(module, 'fetch', rauc_fetch):
+        assert module.rauc_rows(crypt_root)[0][1:4] == ('1.15.2', '1.15.2', '最新')
+    with patch.object(module, 'fetch', lambda url: rauc_fetch(
+            url, releases='[{"tag_name":"v1.16"},{"tag_name":"v1.17-rc1","prerelease":true}]')):
+        assert module.rauc_rows(crypt_root)[0][1:4] == ('1.15.2', '1.16', '更新あり')
+    for recipe in ('', 'RAUC_VERSION = invalid\n', 'RAUC_VERSION = 1.15.2\n' * 2,
+                   'RAUC_VERSION = 1.15.2\nRAUC_VERSION = invalid\n'):
+        with patch.object(module, 'fetch', lambda url: rauc_fetch(url, recipe=recipe)):
+            assert module.rauc_rows(crypt_root)[0][3] == '確認できず'
+    for releases in ('[]', '{}', 'null', '[{"tag_name":"v1.16-rc1","prerelease":true}]'):
+        with patch.object(module, 'fetch', lambda url: rauc_fetch(url, releases=releases)):
+            assert module.rauc_rows(crypt_root)[0][3] == '確認できず'
+    with patch.object(module, 'fetch', side_effect=OSError('offline')):
+        assert module.upstream_summary(module.rauc_rows(crypt_root)) == '監視失敗（未確認）'
+with patch.object(module, 'buildroot_gitlink_sha', return_value=''):
+    with patch.object(module, 'fetch', rauc_fetch):
+        assert module.rauc_rows(crypt_root)[0][3] == '確認できず'
+print('ok - RAUC recipe pin, stable update, empty/ambiguous recipes, prerelease and offline inputs')
 
 qemu_update = fixture()
 dockerfile = qemu_update / "docker/msd-dev.Dockerfile"
