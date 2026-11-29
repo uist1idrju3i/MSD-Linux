@@ -1,0 +1,16 @@
+{
+  "source_branch": "devin/1795909664-rauc-buildroot",
+  "source_commit": "0fdc4c53b766181b9a2815c3ac341cf2d64fe7b6",
+  "remote_source_commit_verified": "0fdc4c53b766181b9a2815c3ac341cf2d64fe7b6",
+  "initial_push_exit_code": 1,
+  "initial_error": "missing necessary objects",
+  "git_fsck_connectivity_exit_code": 0,
+  "normal_retry_exit_code": 0,
+  "force_push_used": false,
+  "amend_used": false,
+  "files": {
+    "source-push-01.log": "56705417ff8a3cc4420b971eda077ff141692feb90457d51f727c49fd8d70e70",
+    "source-push-02.log": "6e7838526641306f65f7b03277b4327ff75e10150ec751d9d2536a65156f3063",
+    "source-object-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
