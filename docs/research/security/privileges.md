@@ -14,7 +14,7 @@
 | [keyboard helper](../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/cardputer-keyboard) | tca8418cの名前を確認し、内蔵keyboardのsymlinkを管理 | input eventは現行root:root 0640のrule。一般アプリへ全input deviceの読み書きをまとめて与えない。読取りでも他の入力の観測、書込みやioctlでは操作の注入等を考慮し、必要nodeと操作を限定する |
 | [S01msd-watchdog](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S01msd-watchdog)、[powerfail helper](../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/powerfail-notify) | watchdog deviceへの定期通知、powerfail時のlogとsync | watchdogはopenしたdevice FDと必要な操作へ限定する案。rootでしかできないかはdeviceのmode・driverごとに確認する。restartとFD closeがrebootを起こす条件も試験する |
 | [msd-hwinfo](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-hwinfo)、[S97](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S97msd-hwinfo) | sysfs等を読んで状態を出力 | 表示だけなら書き込み権限・network・block deviceを不要にする。取得失敗で他userへ権限を増やさない。read-only診断と設定変更を分ける |
-| [msd-update](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update) | archive一覧・展開、署名・hash・version検査、inactive slot書き込み、read-back、try/commit | 解析・認証・書き込みの分離候補。現行は一つの処理であり、署名前のtar解析も同じ権限で行う。特権writerへ任意path・コマンド・環境設定を渡さない |
+| [msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec) | archive一覧・展開、署名・hash・version検査、inactive slot書き込み、read-back、try/commit | 解析・認証・書き込みの分離候補。現行は一つの処理であり、署名前のtar解析も同じ権限で行う。特権writerへ任意path・コマンド・環境設定を渡さない |
 | [S98ready](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S98msd-ready)、[S99health](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health) | ready marker、試験用module load、SquashFS/data mountとmarkerの確認後にcommit | readyの存在だけをsandbox・networkの健全性にしない。試験用起動引数も信頼入力。製品で必須のpolicyをhealth条件に追加する時は、失敗時のrollbackも試験する |
 
 ## 将来serviceの権限表
@@ -34,7 +34,7 @@
 
 ## 書けるetcは読み取り専用rootfsの外側にある
 
-[S03](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay)のlowerdirは`/data/etc:/etc`で、upper/workは`/run`です。このためrootfs内に配置したfileでも、可変層の同名fileで隠せることがあります。更新公開鍵は[post-build](../../../board/cardputerzero/post-build.sh)でetc配下へ配置され、[updater](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)は実行時の設定・環境からpathを受け取ります。
+[S03](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay)のlowerdirは`/data/etc:/etc`で、upper/workは`/run`です。このためrootfs内に配置したfileでも、可変層の同名fileで隠せることがあります。更新公開鍵は[post-build](../../../board/cardputerzero/post-build.sh)でetc配下へ配置され、[updater](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)は実行時の設定・環境からpathを受け取ります。
 
 これはrootfs全体のRO化が無効という意味でも、未確認の非特権攻撃が成立したという意味でもありません。**誰が可変層を書けるか、鍵・policyの正本をどこから読むか**を別途保証する必要があるという設計上の境界です。
 

@@ -84,8 +84,6 @@ etc/inittab 970
 etc/issue 980
 etc/mdev.conf 990
 etc/mke2fs.conf 1000
-usr/share/msd-update/key-origin 1010
-usr/share/msd-update/update-key.pem 1020
 usr/lib/msd/version 1021
 usr/libexec/msd/rauc-version 1022
 usr/libexec/msd/msd-boot-info 1023
@@ -141,7 +139,7 @@ usr/sbin/delpart 1530
 usr/sbin/ldattach 1540
 usr/sbin/msd-data-grow 1550
 usr/sbin/msd-hwinfo 1560
-usr/sbin/msd-update 1570
+usr/sbin/msd-rauc-update 1570
 usr/sbin/readprofile 1580
 usr/sbin/resizepart 1590
 sbin/mkswap 1600

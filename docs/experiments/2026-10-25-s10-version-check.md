@@ -3,7 +3,7 @@
 - 状態: 完了（QEMU とホスト。実機未確認）
 - 日付: 2026-10-25
 - 担当: Devin
-- 関連: [S10 の最初の記録](2026-10-25-s10-update-rejection.md)、[power-and-updates.md の 7.8](../research/storage/ab-design-history.md#78-bundle-の検証と巻き戻しs10)、[tests/msd-update/run.sh](../../tests/msd-update/run.sh)
+- 関連: [S10 の最初の記録](2026-10-25-s10-update-rejection.md)、[power-and-updates.md の 7.8](../research/storage/ab-design-history.md#78-bundle-の検証と巻き戻しs10)、[tests/msd-update/run.sh](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-f8496476baa012e20f25ba9699323f834dbb053330d782065bb7d44213a01fd3)
 
 ## 目的と仮説
 

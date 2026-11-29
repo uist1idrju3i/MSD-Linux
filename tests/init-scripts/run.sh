@@ -33,14 +33,17 @@ printf '%s\n' \
 	'sleep) exec /bin/sleep 60 ;;' \
 	'cat) exec /bin/cat "$@" ;;' \
 	'awk) exit 0 ;;' \
-	'msd-update) if [ "${1:-}" = status ]; then printf "tryboot=%s\n" "${INIT_SCRIPT_TRYBOOT:-0}"; else exit "${INIT_SCRIPT_COMMIT_STATUS:-0}"; fi ;;' \
+	'msd-boot-info) printf "slot=A\ntryboot=%s\n" "${INIT_SCRIPT_TRYBOOT:-0}" ;;' \
+	'rauc-bootloader) [ "$1" != get-pending ] || printf "A\n" ;;' \
+	'rauc-version) case "$*" in "reconcile --check") exit 1 ;; esac ;;' \
+	'rauc) exit "${INIT_SCRIPT_COMMIT_STATUS:-0}" ;;' \
 	'esac' \
 	'exit 0' > "$STUB_DIR/stub"
 chmod +x "$STUB_DIR/stub"
 
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
-	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-update reboot rauc-bootloader \
+	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-boot-info reboot rauc-bootloader rauc-version rauc flock \
 	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io; do
 	ln -s stub "$STUB_DIR/$command"
 done
@@ -81,8 +84,9 @@ do
 		-e "s|/usr/sbin/msd-syncfs|${STUB_DIR}/msd-syncfs|g" \
 		-e "s|/usr/libexec/msd/early-io|${STUB_DIR}/early-io|g" \
 		-e "s|/usr/libexec/msd/rauc-bootloader|${STUB_DIR}/rauc-bootloader|g" \
+		-e "s|/usr/libexec/msd|${STUB_DIR}|g" \
+		-e "s|/usr/lib/msd/version|${TEST_DIR}/version|g" \
 		-e "s|/data/etc|${TEST_DIR}/data/etc|g" \
-		-e "s|/data/msd-update|${TEST_DIR}/data/msd-update|g" \
 		-e "s|/usr/sbin/msd-hwinfo|${STUB_DIR}/msd-hwinfo|g" \
 		"$source" > "$copy"
 	for action in stop restart; do
@@ -139,6 +143,8 @@ fi
 printf 'ok - S02 selects fixed product/qemu mode and waits on gate/state/coordinator failure\n'
 
 health_init="${TEST_DIR}/S99msd-health"
+mkdir -p "$TEST_DIR/rauc-run"
+printf '1\n' > "$TEST_DIR/version"
 for fault in none mount ready commit; do
 	: >"$STUB_LOG"
 	touch "$TEST_DIR/ready"
@@ -149,27 +155,31 @@ for fault in none mount ready commit; do
 	[ "$fault" != ready ] || rm "$TEST_DIR/ready"
 	set +e
 	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
+		MSD_RAUC_RUN_DIR="$TEST_DIR/rauc-run" \
 		INIT_SCRIPT_TRYBOOT=1 INIT_SCRIPT_HEALTH_STATUS="$health_status" \
 		INIT_SCRIPT_COMMIT_STATUS="$commit_status" /bin/sh "$health_init"
 	status=$?
 	set -e
 	if [ "$fault" = none ]; then
 		[ "$status" -eq 0 ] || fail 'valid health was rejected'
-		grep -Fq 'msd-update <commit>' "$STUB_LOG" || fail 'valid health did not commit'
+		grep -Fq 'rauc <--conf=/usr/lib/rauc/system.conf> <status> <mark-good> <booted>' "$STUB_LOG" ||
+			fail 'valid health did not mark good'
+		grep -Fq 'rauc-version <raise> <1>' "$STUB_LOG" || fail 'valid health did not raise floor'
 	else
 		[ "$status" -eq 1 ] || fail "health $fault failure accepted"
 		grep -Fq reboot "$STUB_LOG" || fail "health $fault failure did not reboot"
-		if [ "$fault" != commit ] && grep -Fq 'msd-update <commit>' "$STUB_LOG"; then
+		if [ "$fault" != commit ] && grep -Fq '<mark-good>' "$STUB_LOG"; then
 			fail "health $fault failure reached commit"
 		fi
 	fi
 done
 : >"$STUB_LOG"
 PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" /bin/sh "$health_init"
-if grep -Eq 'msd-data-boot|commit|reboot' "$STUB_LOG"; then
+if grep -Eq 'msd-data-boot|mark-good|<raise>|reboot' "$STUB_LOG"; then
 	fail 'normal boot performed tryboot commit checks'
 fi
-printf 'ok - health gates tryboot commit on mapper/Btrfs and ready, and rejects commit errors\n'
+grep -Fq 'rauc-version <reconcile> <--check>' "$STUB_LOG" || fail 'normal boot did not check recovery'
+printf 'ok - health gates RAUC mark-good and floor raise; normal boot only checks recovery\n'
 
 "${CC:-cc}" -Wall -Wextra -Werror \
 	"$REPO_ROOT/package/msd-syncfs/msd-syncfs.c" \
@@ -201,4 +211,5 @@ fi
 printf 'ok - syncfs helper validates input and reports writeback errors\n'
 
 python3 "$REPO_ROOT/tests/init-scripts/data-image.py"
+python3 "$REPO_ROOT/tests/msd-ready/run.py"
 printf 'All init-script host tests passed.\n'

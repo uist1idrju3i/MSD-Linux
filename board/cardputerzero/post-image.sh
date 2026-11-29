@@ -9,8 +9,7 @@ trap 'rm -rf "$STAGE_DIR" "$GENIMAGE_TMP" "$ROOTPATH_TMP"' EXIT
 
 BOOTSEL_DIR="${STAGE_DIR}/bootsel"
 BOOT_DIR="${STAGE_DIR}/boot"
-UPDATE_DIR="${STAGE_DIR}/update"
-mkdir -p "$BOOTSEL_DIR" "$BOOT_DIR/overlays" "$UPDATE_DIR"
+mkdir -p "$BOOTSEL_DIR" "$BOOT_DIR/overlays"
 rm -f "${BINARIES_DIR}/msd-update-bundle.tar" \
 	"${BINARIES_DIR}/msd-update-bundle.unsigned.tar" \
 	"${BINARIES_DIR}/msd-update.raucb"
@@ -51,35 +50,6 @@ genimage \
 	--config "${STAGE_DIR}/genimage.cfg"
 
 "${BOARD_DIR}/check-image-layout.sh" "${BINARIES_DIR}/sdcard.img"
-
-cp "${BINARIES_DIR}/rootfs.squashfs" "${BINARIES_DIR}/boot.vfat" "$UPDATE_DIR/"
-(
-	cd "$UPDATE_DIR"
-	update_version="$(cat "${TARGET_DIR:?Buildroot must pass TARGET_DIR}/usr/share/msd-update/version")"
-	{
-		printf 'version %s\n' "$update_version"
-		sha256sum rootfs.squashfs boot.vfat
-	} > manifest
-	if [ -n "${MSD_UPDATE_PUBLIC_KEY:-}" ] && [ -z "${MSD_UPDATE_SIGNING_KEY:-}" ]; then
-		tar -cf "${BINARIES_DIR}/msd-update-bundle.unsigned.tar" \
-			rootfs.squashfs boot.vfat manifest
-		exit 0
-	fi
-	host_openssl="${HOST_DIR:-}/bin/openssl"
-	if [ ! -x "$host_openssl" ]; then
-		printf 'Required Buildroot host OpenSSL binary is missing: %s\n' "$host_openssl" >&2
-		exit 1
-	fi
-	signing_key="${MSD_UPDATE_SIGNING_KEY:-${BASE_DIR:?Buildroot must pass BASE_DIR}/msd-update-dev-key.pem}"
-	if [ ! -r "$signing_key" ]; then
-		printf 'Update signing key is missing or unreadable: %s\n' "$signing_key" >&2
-		exit 1
-	fi
-	"$host_openssl" pkeyutl -sign -rawin -inkey "$signing_key" \
-		-in manifest -out manifest.sig
-	tar -cf "${BINARIES_DIR}/msd-update-bundle.tar" \
-		rootfs.squashfs boot.vfat manifest manifest.sig
-)
 
 python3 "${BOARD_DIR}/tools/rauc-pki.py" --openssl "${HOST_DIR}/bin/openssl" bundle \
 	--base "${BASE_DIR}" --target "${TARGET_DIR}" --images "${BINARIES_DIR}" \

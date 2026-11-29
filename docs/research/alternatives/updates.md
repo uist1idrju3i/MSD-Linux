@@ -14,7 +14,7 @@
 
 ## 現行処理を比較の基準にする
 
-[msd-update](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)は4 memberのtar bundle、raw Ed25519のmanifest署名、imageのSHA-256、十進数の版比較、inactive rootfs・bootへの書込み、tryboot・commitを扱います。永続状態は`/data/msd-update`、selectorは共通boot領域です。[署名・鍵の比較](signing.md)に入力形式と異常系をまとめました。
+[msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)は4 memberのtar bundle、raw Ed25519のmanifest署名、imageのSHA-256、十進数の版比較、inactive rootfs・bootへの書込み、tryboot・commitを扱います。永続状態は`/data/msd-update`、selectorは共通boot領域です。[署名・鍵の比較](signing.md)に入力形式と異常系をまとめました。
 
 | 現行を保つ利点 | 追加で設計・検証する責務 |
 |---|---|

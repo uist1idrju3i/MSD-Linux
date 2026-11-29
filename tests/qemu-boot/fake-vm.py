@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import socket
 import sys
+import subprocess
 import time
 
 
@@ -16,6 +17,12 @@ if "--version" in sys.argv:
 
 mode = os.environ.get("FAKE_VM_MODE", "normal")
 if mode == "inspect":
+    dtb = sys.argv[sys.argv.index("-dtb") + 1]
+    append = sys.argv[sys.argv.index("-append") + 1]
+    for name in (("partition", "tryboot") if "rauc.slot=" in append else ()):
+        value = subprocess.check_output(["fdtget", "-t", "x", dtb,
+                                         "/chosen/bootloader", name], text=True).strip()
+        print(f"DT {name}={value}")
     print(json.dumps(sys.argv[1:]))
     sys.exit(0)
 
@@ -27,7 +34,7 @@ if mode not in ("no-server", "exit-before", "exit-after-marker"):
     server.bind(address)
     if mode != "refused":
         server.listen(1)
-state = dict(pid=os.getpid(), socket=address)
+state = dict(pid=os.getpid(), socket=address, dtb=sys.argv[sys.argv.index("-dtb") + 1])
 if mode == "cryptsetup":
     image = Path(sys.argv[sys.argv.index("-drive") + 1].split(",")[0].removeprefix("file="))
     state["image"] = str(image)

@@ -7,8 +7,8 @@
 ④bからrelease workflowが署名・配布する更新bundleはRAUCの`.raucb`だけです。
 Ed25519署名、旧msd-updateのtar、旧署名Secretの参照はworkflowから外しました。
 旧版の端末はSD imageを焼き直します。旧方式による橋渡しreleaseは作りません。
-端末側のmsd-update本体、Ed25519公開鍵file、S99の旧経路は④bでは残し、次の④cでRAUCへのwriter切替えと一緒に削除します。
-④bは端末のRAUC更新入口を接続する段階ではありません。.raucbをmsd-updateへ渡してもinstallできません。
+⑤bで端末もRAUCだけのwriterへ切り替え、旧command・旧公開鍵・S99の旧経路を撤去しました。
+更新の入口は`msd-rauc-update install <file.raucb>`です。[端末の更新手順](UPDATE.md)を使います。
 
 本番秘密鍵はEnvironment `production`のSecretだけから、承認後のsign jobへ渡します。
 build job、cache、artifact、repositoryへ秘密鍵を渡しません。root CA秘密鍵はofflineだけに置きます。
@@ -53,7 +53,7 @@ RCの署名に失敗した場合もtagを削除・付け替え・公開せず、
 productionの承認後、署名直前にもtag・台帳・Environmentの保護を再検査します。
 
 build jobはcommit済みの公開CAを渡し、dev鍵がなく、targetのCAと由来releaseが一致することを確認します。
-端末の旧client用公開鍵の配置だけは当面保持しますが、Ed25519の秘密鍵や署名をrelease workflowで使うことはありません。
+同時に、targetに旧commandと旧trust directoryが無いことを検査します。Ed25519の公開鍵配置・秘密鍵・署名は使いません。
 raw FATとSquashFS、機種・versionのmetadata、固定版host RAUCのruntimeを同一runのartifactでsign jobへ渡します。
 受渡しのhash、権限分離、runtimeを選んだ理由は[PKIの手順](RAUC-PKI.md#sign-jobのhost-rauc)を参照してください。
 
@@ -87,7 +87,7 @@ GitHubが自動生成するsource archiveはasset検証の対象外です。GitH
 
 同じ署名scriptをdev鍵で実行する試験は[rauc-pki](../tests/rauc-pki/run.py)、
 tagの制限、後始末と残留検査は[release-signing](../tests/release-signing/run.py)で再実行します。
-本番Secretの値、liveの保護設定、実tagによるproduction job、RAUCの実install、writer切替え、実機での復旧は未確認です。
+writer切替えとdev署名の実installの受入範囲は[⑤bの記録](experiments/2026-11-29-rauc-writer-switch.md)を参照します。本番Secretの値、liveの保護設定、実tagによるproduction job、実機での復旧は未確認です。
 過去の[Ed25519のQEMU受入試験](experiments/2026-11-13-release-signing-qemu.md)は旧方式の記録であり、RAUCの受入れや署名jobの実行実績へ読み替えません。
 
 漏洩時は署名と公開を止め、productionの該当Secretを削除し、workflow・run・公開物を調べます。

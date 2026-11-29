@@ -39,12 +39,12 @@ raise AssertionError(args)
 
 def filter_script(workflow):
     block = workflow.split('name: Check whether the build is needed\n', 1)[1]
-    block = block.split('        run: |\n', 1)[1].split('\n  msd-update-tests:', 1)[0]
+    block = block.split('        run: |\n', 1)[1].split('\n  host-tests:', 1)[0]
     return textwrap.dedent(block)
 
 
 def signing_enabled(workflow):
-    job = workflow.split('\n  msd-update-tests:\n', 1)[1].split('\n  build:\n', 1)[0]
+    job = workflow.split('\n  host-tests:\n', 1)[1].split('\n  build:\n', 1)[0]
     return (
         not re.search(r'^    (?:if|needs):', job, re.M)
         and f'docker/msd-dev python3 {SIGNING_PATH} --output-dir ' in job
@@ -84,8 +84,8 @@ class BuildScope(unittest.TestCase):
                 self.assertFalse(classify(WORKFLOW, paths)[0])
 
     def test_product_and_unknown_paths(self):
-        for path in ('.github/workflows/build.yml', 'package/msd-update/msd-update',
-                     'tests/msd-update/run.sh', 'tests/rauc-pki/run.py', 'configs/msd_cardputerzero_defconfig',
+        for path in ('.github/workflows/build.yml', 'board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update',
+                     'tests/rauc-update/run.sh', 'tests/rauc-pki/run.py', 'configs/msd_cardputerzero_defconfig',
                      'docker/msd-dev.Dockerfile', 'unknown path\nwith newline',
                      'tests/release-signing-key/new-file.py'):
             with self.subTest(path=path):
@@ -126,13 +126,13 @@ class BuildScope(unittest.TestCase):
         no_call = WORKFLOW.replace(f'docker/msd-dev python3 {SIGNING_PATH}', 'disabled')
         self.assertNotEqual(no_call, WORKFLOW)
         self.assertFalse(signing_enabled(no_call))
-        gated = WORKFLOW.replace('  msd-update-tests:\n', '  msd-update-tests:\n    needs: changes\n')
+        gated = WORKFLOW.replace('  host-tests:\n', '  host-tests:\n    needs: changes\n')
         self.assertFalse(signing_enabled(gated))
         no_exemption = WORKFLOW.replace(f'|{SIGNING_PATH}|', '|')
         self.assertNotEqual(no_exemption, WORKFLOW)
         self.assertTrue(classify(no_exemption, [SIGNING_PATH])[0])
         ignore_products = WORKFLOW.replace('tests/check-*/*', 'tests/*')
-        self.assertFalse(classify(ignore_products, ['tests/msd-update/run.sh'])[0])
+        self.assertFalse(classify(ignore_products, ['tests/rauc-update/run.sh'])[0])
         ignore_workflow = WORKFLOW.replace('.github/workflows/*|', '')
         self.assertNotEqual(ignore_workflow, WORKFLOW)
         self.assertFalse(classify(ignore_workflow, ['.github/workflows/build.yml'])[0])

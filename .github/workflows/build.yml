@@ -95,7 +95,7 @@ jobs:
           done < "$RUNNER_TEMP/changed-files"
           echo "build=$build" >> "$GITHUB_OUTPUT"
 
-  msd-update-tests:
+  host-tests:
     name: MSD tests in development image
     runs-on: ubuntu-26.04
     timeout-minutes: 10

@@ -38,7 +38,7 @@ no-fuzz-afl no-afalgeng no-engine zlib-dynamic
 
 | 利用者 | 現在／予定と必要機能 | 削減時の条件 |
 |---|---|---|
-| [msd-update](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update) | 現在。`openssl pkeyutl -verify -pubin -rawin`でEd25519署名を検証。payloadのSHA-256はBusyBoxの`sha256sum`を呼び、OpenSSL CLIのSHA-256ではない。標準frameworkへの移行後は公開commandを廃止する方針 | 存続中はCLI、PEM/DER鍵読取、Ed25519と内部SHA-512を残す。`no-ec`も`no-ecx`もEdDSA実装を落とす。移行後の必要機能はframeworkと全consumerから再判定する |
+| [msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec) | 現在。`openssl pkeyutl -verify -pubin -rawin`でEd25519署名を検証。payloadのSHA-256はBusyBoxの`sha256sum`を呼び、OpenSSL CLIのSHA-256ではない。標準frameworkへの移行後は公開commandを廃止する方針 | 存続中はCLI、PEM/DER鍵読取、Ed25519と内部SHA-512を残す。`no-ec`も`no-ecx`もEdDSA実装を落とす。移行後の必要機能はframeworkと全consumerから再判定する |
 | kmod 34.2 | 現在。libkmodがlibcryptoをリンク。`libkmod-signature.c`の`d2i_PKCS7_bio`、X509、ASN1、OID等はmodule署名情報の解析・表示に使う | **kernelによるmodule署名検証とは別**。raw Ed25519だけを理由にPKCS7/X509を削除しない。CMSとPKCS7も同一APIではない |
 | openssl CLI | 現在。libcryptoとlibsslをリンク。恒久的な利用者ではなく、`msd-update`が存在する間の維持対象 | 更新処理がTLSを呼ばないことだけでは、現在のCLIからlibsslを外せない。framework移行後に`no-apps`を再検討する |
 | wpa_supplicant 2.12 | 現在未選択。固定recipeはOpenSSLがあれば`CONFIG_TLS=openssl`を選ぶ。WPA3 optionはSAE、SAE_PK、OWE、DPP、SuiteB等を一括enable | SAEはEC／必要ならFFC-DH、SHA/HMAC/HKDF等。EAP-TLSはX509、RSA/ECDSA、ECDH、AES等。全SAE group・全EAP methodの実装監査／接続試験は未実施 |

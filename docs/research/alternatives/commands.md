@@ -16,7 +16,7 @@ BusyBoxは単なるcoreutilsではありません。現行ではshell、PID 1、
 
 | 現行の利用箇所 | 失ってはいけない契約 | 置換時の注意 |
 |---|---|---|
-| [更新処理](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update) | `dd iflag=count_bytes`、`dd conv=fsync`、`sha256sum -c`、fileとdirectoryへの`fsync`、rename、mount/umount | 同名コマンドでも引数・終了値・永続化の意味が違えば置換できない。coreutilsだけで`fsync`・tar・awk・shell等が全てそろうわけではない |
+| [更新処理](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec) | `dd iflag=count_bytes`、`dd conv=fsync`、`sha256sum -c`、fileとdirectoryへの`fsync`、rename、mount/umount | 同名コマンドでも引数・終了値・永続化の意味が違えば置換できない。coreutilsだけで`fsync`・tar・awk・shell等が全てそろうわけではない |
 | 同じ更新処理のbundle検査 | tar一覧の型・member検査、awk、grep、sed、hash照合 | locale、空白・改行を含む名前、symlink、path traversal、重複member、途中失敗時の出力を含める。検査と展開の別解釈を防ぐ |
 | [data初期化](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S02msd-data) | blank領域だけの初期化、magic確認、fsckの終了値、mount option | `dd`・`cmp -n`・`od`等を省くと、未知の非空領域を拒否する条件が変わり得る。e2fsprogsの代替比較とは分ける |
 | [device初期化](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S10mdev) | mdev daemon、sysfsのcoldplug、NUL区切り、modprobe | `find`・`xargs`・`sort`・`tr`の引数とパイプラインを調べる。device管理自体は[initの比較](init.md)で扱う |
@@ -61,7 +61,7 @@ BusyBoxの固定recipeは`GPL-2.0`と内包bzip2部分の`bzip2-1.0.6`を記録�
 以下は未実施です。候補ごとに同じtoolchain・libc・kernel・機能集合を使い、変えた要素を記録します。
 
 1. scriptとinittabの静的な呼出し一覧に、通常・失敗・更新・rollback・保守の動的traceを加えます。shell builtin、絶対path、PATH探索、symlinkの行先、optional appletを区別します。
-2. 引数だけでなく、stdout/stderr・終了値・locale・signal・timeout・partial I/O・rename・file/directoryのfsyncを比較します。一般利用者とrootで同じ失敗条件を与え、既存の[更新回帰試験](../../../tests/msd-update/run.sh)と拒否試験をtargetでも実施します。
+2. 引数だけでなく、stdout/stderr・終了値・locale・signal・timeout・partial I/O・rename・file/directoryのfsyncを比較します。一般利用者とrootで同じ失敗条件を与え、既存の[更新回帰試験](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-f8496476baa012e20f25ba9699323f834dbb053330d782065bb7d44213a01fd3)と拒否試験をtargetでも実施します。
 3. duplicate commandのinstall順、古いsymlink、呼び分け、fallbackを検査します。GNU系でhost testが通っても、targetのBusyBox/Toyboxで通ったことにはしません。
 4. image/ELFのbytes、依存、最大RAM、起動・停止、build時間、反復コマンドのCPU時間を5回以上記録します。失った機能・初回・失敗も残し、同じ機能で比較します。
 5. A/Bの両slot、署名・hash拒否、readback、rollback、電源断、復旧console、周辺deviceのsmokeを確認します。更新途中で代替コマンドが欠ける構成は採用しません。

@@ -16,7 +16,7 @@ Raspberry Pi の secure-boot ガイドは Pi 4 以降の手順を説明してい
 
 ## 現行の対策と不足
 
-更新処理は `manifest.sig` を公開鍵で検証し、SHA-256 マニフェスト検査と書込み後の read-back を行います。公開鍵は post-build で `/usr/share/msd-update/update-key.pem` に配置され、`/etc` overlay の対象外です。ただしカード全体を交換できる攻撃者への信頼の起点にはならず、署名鍵のリリース運用・更新・失効は別途管理が必要です。【一次】[更新処理](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)／[post-build](../../../board/cardputerzero/post-build.sh)
+更新処理は `manifest.sig` を公開鍵で検証し、SHA-256 マニフェスト検査と書込み後の read-back を行います。公開鍵は post-build で `/usr/share/msd-update/update-key.pem` に配置され、`/etc` overlay の対象外です。ただしカード全体を交換できる攻撃者への信頼の起点にはならず、署名鍵のリリース運用・更新・失効は別途管理が必要です。【一次】[更新処理](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)／[post-build](../../../board/cardputerzero/post-build.sh)
 
 rootfs は読み取り専用の SquashFS として構成されています。`/data` の ext4 マウントには `nodev` と `nosuid` が指定済みで、`noexec` は未指定です。`noexec` は更新処理や利用者が意図する実行ファイルを妨げる可能性があるため、利用方法を確認してから採否を決めます。QEMU では、`noexec` を足しても起動と `/data` の準備は変わらず、`/data` 上のファイルの直接実行だけが拒否されました。`sh` に渡す実行と、`/data/etc` を lowerdir にした `/etc` の overlay 経由の実行は防げません（[2026-10-21-qemu-data-noexec](../../experiments/2026-10-21-qemu-data-noexec.md)）。【一次】[現行 fstab](../../../board/cardputerzero/rootfs-overlay/etc/fstab)／[イメージ構成](../../../board/cardputerzero/genimage.cfg)
 
@@ -51,7 +51,7 @@ KSPP の推奨設定を出発点に、CM0 の機能・起動時間・RAM との�
 
 採用前に最終 `.config`、起動ログ、全周辺機能、更新・復旧試験を確認します。
 
-署名鍵を read-only rootfs に置く設計は、更新バンドルの真正性を検査する用途です。CM0 の起動時に rootfs 自体を認証する独立した信頼点がないため、攻撃者がカード全体を交換できる場合は、鍵と検証処理も差し替えられます。したがって署名更新を「secure boot」と呼ばず、A/B の read-back と健全性確認も残します。【推測】[Raspberry Pi secure-boot ガイド](https://github.com/raspberrypi/usbboot/blob/0fd2663f869b7f325f4481049c60d6394855260e/docs/secure-boot.md)／[更新処理](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)
+署名鍵を read-only rootfs に置く設計は、更新バンドルの真正性を検査する用途です。CM0 の起動時に rootfs 自体を認証する独立した信頼点がないため、攻撃者がカード全体を交換できる場合は、鍵と検証処理も差し替えられます。したがって署名更新を「secure boot」と呼ばず、A/B の read-back と健全性確認も残します。【推測】[Raspberry Pi secure-boot ガイド](https://github.com/raspberrypi/usbboot/blob/0fd2663f869b7f325f4481049c60d6394855260e/docs/secure-boot.md)／[更新処理](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)
 
 ## dm-verity と BCM2837 の暗号機能
 
@@ -70,7 +70,7 @@ USB hub、USB-A、host／device 切替、SR9900A Ethernet の実際の USB ID �
 | 項目 | 確認方法 |
 |---|---|
 | CM0 の secure-boot／鍵登録経路 | Raspberry Pi の公開ガイドは Pi 4 以降を対象としています。BCM2837 の別経路があると推測せず、対象SoC・ファームウェアの公開仕様を確認します。【未確認】[secure-boot ガイド](https://github.com/raspberrypi/usbboot/blob/0fd2663f869b7f325f4481049c60d6394855260e/docs/secure-boot.md) |
-| 署名形式、鍵更新・失効、緊急復旧 | 現行はOpenSSLのraw Ed25519署名とPEM公開鍵を使う実装で、既存host試験もあります。署名付きA/B全体を未実装とはしません。配布鍵の更新・失効、緊急復旧、可変etcが鍵を隠す境界は未解決です。【一次】【未確認】[更新処理](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)／[host試験](../../../tests/msd-update/run.sh)／[鍵と可変設定](privileges.md) |
+| 署名形式、鍵更新・失効、緊急復旧 | 現行はOpenSSLのraw Ed25519署名とPEM公開鍵を使う実装で、既存host試験もあります。署名付きA/B全体を未実装とはしません。配布鍵の更新・失効、緊急復旧、可変etcが鍵を隠す境界は未解決です。【一次】【未確認】[更新処理](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)／[host試験](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-f8496476baa012e20f25ba9699323f834dbb053330d782065bb7d44213a01fd3)／[鍵と可変設定](privileges.md) |
 | `/data` の `noexec`、USB gadget、無線の実効設定 | 最終 Buildroot 設定、マウント一覧、起動サービス、稼働中モジュールを確認し、機能回帰試験を行います。【未確認】 |
 | SSP／RELRO／PIE と BCM2837 の crypto HWCAP | 最終 ELF／kernel config と実機の CPU feature を確認します。【未確認】[Arm Cortex-A53 TRM](https://developer.arm.com/documentation/ddi0501/latest/) |
 | 攻撃者が持つ物理アクセスと復旧要件 | 製品要件として脅威境界を決めます。【未確認】 |
@@ -79,7 +79,7 @@ USB hub、USB-A、host／device 切替、SR9900A Ethernet の実際の USB ID �
 - 【一次】[Raspberry Pi secure-boot ガイド](https://github.com/raspberrypi/usbboot/blob/0fd2663f869b7f325f4481049c60d6394855260e/docs/secure-boot.md) — “how secure-boot works on a Raspberry Pi 4 (or newer)”
 - 【一次】[dm-verity 文書](https://docs.kernel.org/admin-guide/device-mapper/verity.html) — dm-verity の設定、root digest、検証動作。
 - 【一次】[Arm Cortex-A53 TRM](https://developer.arm.com/documentation/ddi0501/latest/) — 暗号拡張の構成は SoC 依存であり、対象 CM0 の実装確認は別途必要。
-- 【一次】[現行更新処理](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)、[fstab](../../../board/cardputerzero/rootfs-overlay/etc/fstab)、[Buildroot defconfig](../../../configs/msd_cardputerzero_defconfig)、[kernel fragment](../../../board/cardputerzero/linux.fragment)。
+- 【一次】[現行更新処理](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)、[fstab](../../../board/cardputerzero/rootfs-overlay/etc/fstab)、[Buildroot defconfig](../../../configs/msd_cardputerzero_defconfig)、[kernel fragment](../../../board/cardputerzero/linux.fragment)。
 
 ## 出典と短い抜粋
 
@@ -87,7 +87,7 @@ USB hub、USB-A、host／device 切替、SR9900A Ethernet の実際の USB ID �
 |---|---|---|---|
 | Raspberry Pi の secure-boot 手順対象 | [Raspberry Pi secure-boot guide](https://github.com/raspberrypi/usbboot/blob/0fd2663f869b7f325f4481049c60d6394855260e/docs/secure-boot.md) | “how secure-boot works on a Raspberry Pi 4 (or newer)” | 【一次】 |
 | BCM2837 legacy boot が SD の bootcode から始まる | [Raspberry Pi legacy boot flow](https://github.com/raspberrypi/documentation/blob/ddea98e98dafe9419feb4fd82710c2fbdef7dc44/documentation/asciidoc/computers/raspberry-pi/bootflow-legacy.adoc) | “check primary SD for `bootcode.bin`” | 【一次】 |
-| 更新処理の署名検証と SHA-256 | [現在の updater](https://github.com/uist1idrju3i/MSD-Linux/blob/main/board/cardputerzero/rootfs-overlay/usr/sbin/msd-update) | `openssl pkeyutl -verify` / `sha256sum -c manifest` | 【一次】 |
+| 更新処理の署名検証と SHA-256 | [現在の updater](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec) | `openssl pkeyutl -verify` / `sha256sum -c manifest` | 【一次】 |
 | `/data` mount options | [現行 fstab](https://github.com/uist1idrju3i/MSD-Linux/blob/main/board/cardputerzero/rootfs-overlay/etc/fstab) | `/dev/mmcblk0p7 /data ext4 noauto,noatime,data=journal,errors=remount-ro 0 2` | 【一次】 |
 | dm-verity root digest の trust 要件 | [Linux dm-verity documentation](https://docs.kernel.org/admin-guide/device-mapper/verity.html) | “This hash should be trusted as there is no other authenticity beyond this point.” | 【一次】 |
 | Buildroot FORTIFY 設定 | [board defconfig](https://github.com/uist1idrju3i/MSD-Linux/blob/main/configs/msd_cardputerzero_defconfig) | `BR2_FORTIFY_SOURCE_3=y` | 【一次】 |

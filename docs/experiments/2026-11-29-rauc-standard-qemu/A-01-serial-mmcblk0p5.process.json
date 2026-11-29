@@ -1,0 +1,9 @@
+{
+  "qmp_quit": true,
+  "returncode": 0,
+  "reaped": true,
+  "fallback": [],
+  "error": null,
+  "interrupted": null,
+  "pid": 46
+}

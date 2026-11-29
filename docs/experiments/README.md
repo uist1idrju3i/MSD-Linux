@@ -10,6 +10,9 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [RAUC標準QEMUの追補](2026-11-29-rauc-standard-qemu.md) | なし | 2026-11-29 | 標準A/B起動済み | slot情報と既存harnessの互換性を修正。通常起動・再起動のloginと29 host suiteを確認。実機DTとS99の照合失敗時の扱いは別途確認が必要 |
+| [RAUC前段progress追補](2026-11-29-rauc-preflight-progress.md) | なし | 2026-11-29 | QEMU受入済み | 前段の英日表示を補い、修正imageでA→B→Aと版・異CA拒否を再検証 |
+| [RAUC唯一writer](2026-11-29-rauc-writer-switch.md) | なし | 2026-11-29 | QEMU受入済み | A→B→A、healthと版下限、旧版・同版・異CAのslot無書込み拒否 |
 | [RAUCのBuildroot統合](2026-11-28-rauc-buildroot.md) | [CSV](2026-11-28-rauc-buildroot.csv) | 2026-11-28 | ②のbuild・設定・非常駐の受入 | Meson全18項目一致、rootfs +2,613,248 bytes。A/B・GPIO6成功。guest SD statの正の対照602,112 bytes、idle 60秒2窓とも0。競合負荷と失敗試行は本文で区別 |
 | [RAUC backendとhealth](2026-11-29-rauc-backend.md) | [CSV](2026-11-29-rauc-backend.csv) | 2026-11-29 | ③のtarget・通常起動・確定・health失敗 | 新規build成功、SquashFS 26,669,056 bytes。DTB代用のA/Bとhealth失敗時のrebootを確認。通常S99/getはSD増分0、確定349,184 bytes。実firmware・実SD電断は未確認 |
 | [RAUCのP-256と公開CA](2026-11-29-rauc-pki.md) | [CSV](2026-11-29-rauc-pki.csv) | 2026-11-29 | ④aのhost署名・検証とtarget info | host 17件成功。QEMUで2020年の時計でも署名時刻による受理と破損拒否を確認。rootfs差0、新規bundle約36 MB。実機とinstallは対象外 |

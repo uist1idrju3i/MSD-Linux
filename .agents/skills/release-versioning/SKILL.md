@@ -16,7 +16,7 @@ description: MSD-Linux のCHANGELOG、公開版、Release台帳を準備・検�
 
 公開版はSemVer 2.0.0です。tagは `vMAJOR.MINOR.PATCH` または `vMAJOR.MINOR.PATCH-rc.N` とし、build metadataは付けません。最初の公開版は `v0.1.0` です。`v0.0.0` は開発用pre-releaseです。
 
-内部更新番号はtag commitのcommit時刻（`%ct`）です。Release buildでは `MSD_UPDATE_VERSION` を設定せず、手動の番号ファイルを追加しません。開発buildもcommit時刻を使いますが、開発用鍵で署名します。immutabilityは過去のReleaseへ遡って適用されません。
+内部更新番号はtag commitのcommit時刻（`%ct`）です。Release buildでは `MSD_UPDATE_VERSION` を設定せず、手動の番号ファイルを追加しません。開発buildもcommit時刻を使いますが、開発用鍵で署名します。内部版はROの`/usr/lib/msd/version`、確定済みの永続下限は`/data/rauc/min-version`です。RAUC入口は署名済みの版が実行中以下、又は下限未満なら拒否します。同版も拒否し、downgrade optionはありません。旧writer・旧公開鍵の端末はSD imageを焼き直します。immutabilityは過去のReleaseへ遡って適用されません。
 
 ## 手順
 

@@ -30,7 +30,7 @@ application、library、依存、toolchainを更新するときは、対象の�
 
 ## 更新手順
 
-1. 作業ブランチで、更新前の基準を記録します。CI の build/QEMU 結果、`tests/msd-update/run.sh`、成果物のサイズ、カーネル設定、legal-info、SBOM/VEX の CVE 件数を残します。
+1. 作業ブランチで、更新前の基準を記録します。CI の build/QEMU 結果、`tests/rauc-update/run.sh`と`tests/rauc-backend/run.sh`、成果物のサイズ、カーネル設定、legal-info、SBOM/VEX の CVE 件数を残します。
 2. 更新する版の間にある変更履歴をすべて読みます。履歴が shallow clone に含まれない場合は必要な範囲を fetch するか、upstream の compare/release ページで補います。`.gitmodules` の `shallow = true` は維持します。
 3. 変更点を次の四つに分けて記録します。新機能、新しいoption・設定項目、既定値の変更は採否と理由を判断します。役立つものは同じ変更で採用し、見送る場合は理由と再確認の条件を記録します。新しいoptionは「component-options」スキルの表にも反映します。
    - 破壊的な変更と、こちらで必要な対応
@@ -43,7 +43,7 @@ application、library、依存、toolchainを更新するときは、対象の�
    - 確認した新 source の原文から SHA-256 を算出し、対応する license hash と出典 commit のコメントを更新します。本文が不変なら hash は維持し、照合した結果を記録します。archive hash の更新だけで済ませず、license hash の削除や検査の回避で不一致を隠しません。vendor 内の原文は編集しません。
 5. 更新後に回帰テストを行い、更新前の基準と比較します。
    - CI の Buildroot build と QEMU の `test-boot.sh`、`test-ab.sh`
-   - `tests/msd-update/run.sh`
+   - `tests/rauc-update/run.sh`と`tests/rauc-backend/run.sh`
    - `output/images/Image`、`rootfs.squashfs`、`sdcard.img` のサイズ
    - QEMU 起動から ready marker までの時間
    - kernel の正規化後の最終 `.config` 全体の差分。fragment で要求していない項目も確認し、設定の削除・依存による無効化・重複した指定を説明する

@@ -37,22 +37,16 @@ while [ -n "$remaining_modules" ]; do
 done
 slot='?'
 trial=
-status="$(msd-update status 2>/dev/null)" || status=
+status="$("${MSD_READY_BOOT_INFO:-/usr/libexec/msd/msd-boot-info}" 2>/dev/null)" || status=
 case "$status" in
-	'slot=A partition=2 tryboot=0') slot=A ;;
-	'slot=B partition=3 tryboot=0') slot=B ;;
-	'slot=A partition=2 tryboot=1') slot=A; trial=' (try)' ;;
-	'slot=B partition=3 tryboot=1') slot=B; trial=' (try)' ;;
-	*)
-		root_device="$(printf '%s\n' "$cmdline" | awk '{
-			for (i = 1; i <= NF; i++)
-				if ($i ~ /^root=/) root = substr($i, 6)
-		} END { print root }')"
-		case "$root_device" in
-			/dev/mmcblk0p5) slot=A ;;
-			/dev/mmcblk0p6) slot=B ;;
-		esac
-		;;
+	'slot=A
+tryboot=0') slot=A ;;
+	'slot=B
+tryboot=0') slot=B ;;
+	'slot=A
+tryboot=1') slot=A; trial=' (try)' ;;
+	'slot=B
+tryboot=1') slot=B; trial=' (try)' ;;
 esac
 banner="Boot from slot $slot$trial"
 case " $cmdline " in

@@ -5,40 +5,112 @@ case "${1:-start}" in
 	*) exit 0 ;;
 esac
 
-status="$(msd-update status 2>/dev/null)" || exit 0
-case "$status" in
-	*'tryboot=1'*) ;;
-	*) exit 0 ;;
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
+trial=0
+TICK_PID=
+
+stop_progress() {
+	if [ -n "$TICK_PID" ]; then
+		kill "$TICK_PID" 2>/dev/null || :
+		wait "$TICK_PID" 2>/dev/null || :
+		TICK_PID=
+	fi
+}
+
+cleanup() {
+	result=$?
+	trap - 0
+	stop_progress
+	exit "$result"
+}
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
+
+fail() {
+	printf 'Boot finalization failed: %s\n' "$*" >&2
+	if [ "$trial" = 1 ]; then reboot; fi
+	exit 1
+}
+
+run_stage() {
+	label=$1
+	shift
+	printf '%s: 0%%. Do not interrupt or power off.\n' "$label"
+	(
+		exec 9>&-
+		sleeper=
+		trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
+		elapsed=0
+		while :; do
+			sleep 1 &
+			sleeper=$!
+			wait "$sleeper" || exit 1
+			sleeper=
+			elapsed=$((elapsed+1))
+			printf '%s: elapsed=%ss. Do not interrupt or power off.\n' "$label" "$elapsed"
+		done
+	) &
+	TICK_PID=$!
+	code=0
+	"$@" >> "$RUN_DIR/health.log" 2>&1 || code=$?
+	stop_progress
+	[ "$code" -eq 0 ] || fail "$label (see RAM health.log)"
+	printf '%s: 100%%.\n' "$label"
+}
+
+boot=$("$LIBEXEC_DIR/msd-boot-info" 2>/dev/null) || {
+	trial=$(
+		die() { exit 1; }
+		# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+		. "$LIBEXEC_DIR/rauc-common.sh" || exit 1
+		read_be32 "$DT_DIR/tryboot"
+	) 2>/dev/null || trial=0
+	case "$trial" in 1) ;; *) trial=0 ;; esac
+	fail "running slot validation"
+}
+case "$boot" in
+	'slot=A
+tryboot=0'|'slot=B
+tryboot=0') ;;
+	'slot=A
+tryboot=1') trial=1; slot=A ;;
+	'slot=B
+tryboot=1') trial=1; slot=B ;;
+	*) fail "invalid boot information" ;;
 esac
 
-pending=
-if [ ! -f "${MSD_UPDATE_STATE_DIR:-/data/msd-update}/installed" ]; then
-	pending="$("${MSD_HEALTH_RAUC_BACKEND:-/usr/libexec/msd/rauc-bootloader}" get-pending)" || {
-		reboot
-		exit 1
-	}
+if [ "$trial" = 0 ]; then
+	if "$LIBEXEC_DIR/rauc-version" reconcile --check >/dev/null 2>&1; then
+		:
+	else
+		case "$?" in
+			1) exit 0 ;;
+			*) fail "version-floor recovery check" ;;
+		esac
+	fi
 fi
-case "$pending" in
-	''|A|B) ;;
-	*) reboot; exit 1 ;;
-esac
 
+umask 077
+mkdir -p "$RUN_DIR" || fail "RAM work directory"
+exec 9>"$RUN_DIR/update.lock"
+flock -n 9 || fail "update lock is busy"
+
+if [ "$trial" = 0 ]; then
+	run_stage "Recovering version floor" "$LIBEXEC_DIR/rauc-version" reconcile
+	exit 0
+fi
+
+pending=$("$LIBEXEC_DIR/rauc-bootloader" get-pending 2>/dev/null) ||
+	fail "pending slot validation"
+[ "$pending" = "$slot" ] || fail "trial slot is not pending"
 if ! awk '$2 == "/" && $3 == "squashfs" { found = 1 } END { exit !found }' /proc/mounts ||
 	! /usr/sbin/msd-data-boot health ||
 	[ ! -f /run/msd-ready ]; then
-	reboot
-	exit 1
+	fail "root filesystem, data, or readiness health"
 fi
-
-if [ -n "$pending" ]; then
-	if rauc --conf=/usr/lib/rauc/system.conf status mark-good booted; then
-		exit 0
-	fi
-	reboot
-	exit 1
-fi
-
-if ! msd-update commit; then
-	reboot
-	exit 1
-fi
+run_stage "Finalizing trial slot" \
+	rauc --conf=/usr/lib/rauc/system.conf status mark-good booted
+version=$(cat "${MSD_RAUC_VERSION_PATH:-/usr/lib/msd/version}") ||
+	fail "running image version"
+run_stage "Raising version floor" "$LIBEXEC_DIR/rauc-version" raise "$version"

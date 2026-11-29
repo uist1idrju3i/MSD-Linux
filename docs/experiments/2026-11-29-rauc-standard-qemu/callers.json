@@ -1,0 +1,272 @@
+[
+  {
+    "path": "board/cardputerzero/qemu/boot-test.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": true
+  },
+  {
+    "path": "board/cardputerzero/qemu/test-powerfail.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/qemu/test-watchdog.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/cryptsetup-version.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/data-boot-acceptance/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/data-noexec/run-probe.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/dm-verity-fec/followup.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/dm-verity-fec/run-v3.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/fs-compare-v2/fs-compare.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/fs-compare-v2/preflight.py",
+    "role": "reference-only",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/fs-compare-v2/storage.py",
+    "role": "reference-only",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/fs-compare.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/kbd.py",
+    "role": "reference-only",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/lynis/run-lynis.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/openssl-cnf/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/openssl-features/probe.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/pqc-groups/qemu.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/raid6-pq/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/rauc-backend-qemu.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/rauc-buildroot-qemu.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/rauc-pki-qemu.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/rauc-writer-qemu.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/release-signing-qemu/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/s10-update-rejection.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/s17-blkdebug.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/s17-dm-log-writes.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/seedrng-zram/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/ssh-client-compare/runtime.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/sysctl-ramoops/run-panic.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/tty-count/run-tty-count.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/tuning/dump-tunables.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/write-inventory/run-timed.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/write-inventory/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/yocto-compare/run-compare.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/zram/run-zram.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/qemu-bisect/build-qemu.sh",
+    "role": "reference-only",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/tools/qemu-bisect/step.sh",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "docs/experiments/2026-11-15-zram-builtin-vs-module-check-swap.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "tests/fs-compare-v2/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "tests/qemu-boot/run.py",
+    "role": "launcher-caller",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "tests/qemu-log-check/run.sh",
+    "role": "reference-only",
+    "syntax": "passed",
+    "native_rerun": false
+  },
+  {
+    "path": "board/cardputerzero/qemu/test-boot.sh",
+    "role": "indirect-wrapper",
+    "syntax": "passed",
+    "native_rerun": true
+  },
+  {
+    "path": "board/cardputerzero/qemu/test-ab.sh",
+    "role": "indirect-wrapper",
+    "syntax": "passed",
+    "native_rerun": true
+  },
+  {
+    "path": "board/cardputerzero/qemu/test-qemu.sh",
+    "role": "indirect-wrapper",
+    "syntax": "passed",
+    "native_rerun": true
+  },
+  {
+    "path": "board/cardputerzero/tools/bench/yocto-compare/run-all.sh",
+    "role": "indirect-wrapper",
+    "syntax": "passed",
+    "native_rerun": false
+  }
+]

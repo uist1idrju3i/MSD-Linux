@@ -58,7 +58,7 @@ LUKS2 volumeはRAM上の64 MiB file。Argon2idはmemory上限65,536 KiB、parall
 
 ## CA/CSRとprovider
 
-製品scriptで確認した署名consumerは[msd-update](../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)のpkeyutlで、[post-image](../../board/cardputerzero/post-image.sh)もbuild時にpkeyutlを呼ぶ。これらはCA database/serialを使わない。ただし対話CLIや将来consumerまで未使用とは証明できないので、`ca`、`CA_default`、`req`、extension等の節は全て残した。今回のTLS証明書生成はreqを実際に使う。
+製品scriptで確認した署名consumerは[msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)のpkeyutlで、[post-image](../../board/cardputerzero/post-image.sh)もbuild時にpkeyutlを呼ぶ。これらはCA database/serialを使わない。ただし対話CLIや将来consumerまで未使用とは証明できないので、`ca`、`CA_default`、`req`、extension等の節は全て残した。今回のTLS証明書生成はreqを実際に使う。
 
 cryptsetup 2.8.7の`lib/crypto_backend/crypto_openssl.c`は専用library contextへdefaultとlegacyをtry-loadする。debugの`[default][legacy][threads][argon2]`をformat/open両方で照合する。一方、CLIのprovider一覧にlegacyがないことも確認する。legacyを全applicationへ自動有効化した実験ではなく、旧式暗号の全互換性を検証したものでもない。
 

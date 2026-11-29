@@ -79,6 +79,8 @@ class Build(Fixture):
 
     def test_dev_keys_are_reusable_private_and_outside_target(self):
         self.provision()
+        self.assertFalse((self.target / "usr/share/msd-update").exists())
+        self.assertFalse((self.target / "usr/sbin/msd-update").exists())
         dev = self.root / "msd-rauc-dev"
         before = {name: (dev / name).read_bytes() for name in ("ca.key", "release.key", "ca.pem", "release.pem")}
         self.provision()

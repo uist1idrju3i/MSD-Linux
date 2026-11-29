@@ -10,10 +10,10 @@
       "content": "vendor/ 配下（vendor/buildroot、vendor/m5stack-linux-dtoverlays、vendor/yomiyasu）は shallow submodule で取り込んだ外部コードです。内部を詳しく説明する必要はありません。MSD/Linux がどのファイルやどの仕組みを使っているかだけを、リポジトリ側の設定（configs/、board/cardputerzero/、external.mk、Config.in、.gitmodules）から説明してください。"
     },
     {
-      "content": "確認済みの事実と未確認事項を区別してください。CI（.github/workflows/build.yml）は Buildroot のフルビルド、tests/msd-update/run.sh、QEMU raspi3b での A/B 両スロットの起動確認（board/cardputerzero/qemu/test-boot.sh、test-ab.sh）を実行しています。GPU firmware の tryboot、LCD、キーボード、M5 の I2C デバイス、実機での電源断は QEMU で再現できず、実機では未確認です。RESEARCH.md と docs/research/ にある実機の数値や推奨案を、確認済みのように書かないでください。"
+      "content": "確認済みの事実と未確認事項を区別してください。CI（.github/workflows/build.yml）は Buildroot のフルビルド、tests/rauc-update/run.shとtests/rauc-backend/run.sh、QEMU raspi3b での A/B 両スロットの起動確認（board/cardputerzero/qemu/test-boot.sh、test-ab.sh）を実行しています。GPU firmware の tryboot、LCD、キーボード、M5 の I2C デバイス、実機での電源断は QEMU で再現できず、実機では未確認です。RESEARCH.md と docs/research/ にある実機の数値や推奨案を、確認済みのように書かないでください。"
     },
     {
-      "content": "主要なデータの流れです。configs/msd_cardputerzero_defconfig → Buildroot → board/cardputerzero/post-build.sh（rootfs の調整）→ board/cardputerzero/post-image.sh（kernel8.img と genimage）→ board/cardputerzero/genimage.cfg が sdcard.img を作ります。パーティションは MBR です。p1 bootsel（autoboot.txt、bootcode.bin）、p2/p3 boot-a/boot-b（FAT、config.txt と cmdline）、拡張パーティション p4 内の論理パーティション p5/p6 rootfs-a/b（SquashFS）、p7 data（ext4）の順に並びます。起動後は rootfs-overlay/etc/init.d/S01〜S99 の BusyBox init スクリプトが順に実行され、S99msd-health が tryboot 中のヘルスチェックと msd-update commit を担当します。"
+      "content": "主要なデータの流れです。configs/msd_cardputerzero_defconfig → Buildroot → board/cardputerzero/post-build.sh（rootfs の調整）→ board/cardputerzero/post-image.sh（kernel8.img と genimage）→ board/cardputerzero/genimage.cfg が sdcard.img を作ります。パーティションは MBR です。p1 bootsel（autoboot.txt、bootcode.bin）、p2/p3 boot-a/boot-b（FAT、config.txt と cmdline）、拡張パーティション p4 内の論理パーティション p5/p6 rootfs-a/b（SquashFS）、p7 data（初期512 MiBのzero領域。初回設定でLUKS2とBtrfs）の順に並びます。起動後は rootfs-overlay/etc/init.d/S01〜S99 の BusyBox init スクリプトが順に実行され、S98はmsd-boot-infoでslotを照合します。S99はtryboot中のhealthとRAUC mark-good、その後の版下限raiseを担当し、通常起動では必要時だけreconcileします。"
     },
     {
       "content": "現行のビルド基盤は Buildroot です。Yocto は比較調査後に移行を見送っています。根拠は docs/research/yocto-migration/README.md と docs/research/yocto-migration/summary-2026-11.md です。"
@@ -101,7 +101,7 @@
       "purpose": "SquashFS rootfs、tmpfs、ext4 の /data、/etc の overlay、初回の data 初期化と fsck を説明する",
       "page_notes": [
         {
-          "content": "board/cardputerzero/rootfs-overlay/etc/fstab、board/cardputerzero/rootfs-overlay/etc/init.d/S02msd-data、board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay、board/cardputerzero/rootfs-overlay/usr/sbin/msd-data-grow、board/cardputerzero/rootfs-overlay/usr/sbin/msd-update、board/cardputerzero/post-build.sh、docs/UPDATE.md を根拠にしてください。更新鍵・key-origin・最低更新番号は /usr/share/msd-update/ にあり、/etc overlay の対象外です。docs/research/storage/write-policy-and-s3.md の read-only 書き込み窓は未実装の案です。filesystem-candidates.md の K/P 系列は filesystem-sources.md の共通出典を参照し、定性的比較や他OSの事例を製品の実測値にしないでください。"
+          "content": "board/cardputerzero/rootfs-overlay/etc/fstab、board/cardputerzero/rootfs-overlay/etc/init.d/S02msd-data、board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay、board/cardputerzero/rootfs-overlay/usr/sbin/msd-data-partition-grow、board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update、board/cardputerzero/post-build.sh、docs/UPDATE.md を根拠にしてください。公開CA・key-originはROの/usr/lib/rauc/、内部版は/usr/lib/msd/version、永続下限は/data/rauc/min-versionです。初回のboot coordinatorがprogress中だけinitを呼びます。旧writer・旧公開鍵・旧tarは撤去済みです。docs/research/storage/write-policy-and-s3.md の read-only 書き込み窓は未実装の案です。filesystem-candidates.md の K/P 系列は filesystem-sources.md の共通出典を参照し、定性的比較や他OSの事例を製品の実測値にしないでください。"
         }
       ]
     },
@@ -117,20 +117,20 @@
     },
     {
       "title": "A/B 更新と自動復帰",
-      "purpose": "msd-update の install、tryboot、commit の流れ、S99msd-health のヘルスチェック、失敗時に前のスロットへ戻る仕組みと制約を説明する",
+      "purpose": "唯一の入口msd-rauc-update install、全長readback、tryboot、RAUC mark-goodと版下限の流れ、S99msd-health のヘルスチェック、失敗時に前のスロットへ戻る仕組みと制約を説明する",
       "page_notes": [
         {
-          "content": "board/cardputerzero/rootfs-overlay/usr/sbin/msd-update、S98msd-ready、S99msd-health、docs/UPDATE.md、RESEARCH.md の「A/B 更新」を根拠にしてください。"
+          "content": "board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update、S98msd-ready、S99msd-health、docs/UPDATE.md、RESEARCH.md の「A/B 更新」を根拠にしてください。"
         }
       ]
     },
     {
       "title": "ホストテスト",
-      "purpose": "tests/ のホストテストを、更新・data・hwinfo・init（tests/msd-update/、tests/msd-data-grow/、tests/msd-hwinfo/、tests/init-scripts/）、各checker（tests/check-doc-size/、tests/check-firmware-config/、tests/check-jisx0213/、tests/check-kernel-fragment/、tests/check-links/、tests/check-pins/、tests/check-site/、tests/check-skills/）、CI範囲（tests/check-build-scope/、tests/check-ci-cache/、tests/check-ci-scope/、tests/check-dev-image-scope/）、SBOM/CVE/Trivy/署名鍵（tests/check-sbom/、tests/check-cve-monitor/、tests/trivy-gate/、tests/release-signing-key/）、起動時間とQEMU/電源断ログ（tests/boottime/、tests/qemu-log-check/、tests/powerfail-log/）、開発用image（tests/msd-dev/）、Yocto比較（tests/yocto-compare/）に分け、各実装やCI範囲の回帰を説明する",
+      "purpose": "tests/ のホストテストを、更新・data・hwinfo・init（tests/rauc-update/・tests/rauc-backend/、tests/msd-data-grow/、tests/msd-hwinfo/、tests/init-scripts/）、各checker（tests/check-doc-size/、tests/check-firmware-config/、tests/check-jisx0213/、tests/check-kernel-fragment/、tests/check-links/、tests/check-pins/、tests/check-site/、tests/check-skills/）、CI範囲（tests/check-build-scope/、tests/check-ci-cache/、tests/check-ci-scope/、tests/check-dev-image-scope/）、SBOM/CVE/Trivy/署名鍵（tests/check-sbom/、tests/check-cve-monitor/、tests/trivy-gate/、tests/release-signing-key/）、起動時間とQEMU/電源断ログ（tests/boottime/、tests/qemu-log-check/、tests/powerfail-log/）、開発用image（tests/msd-dev/）、Yocto比較（tests/yocto-compare/）に分け、各実装やCI範囲の回帰を説明する",
       "parent": "A/B 更新と自動復帰",
       "page_notes": [
         {
-          "content": "tests/msd-update/run.sh、tests/msd-data-grow/run.sh、tests/msd-hwinfo/run.sh を根拠にしてください。origin/main の tests/ 配下にある全テストを対象にします。"
+          "content": "tests/rauc-update/run.shとtests/rauc-backend/run.sh、tests/msd-data-grow/run.sh、tests/msd-hwinfo/run.sh を根拠にしてください。origin/main の tests/ 配下にある全テストを対象にします。"
         }
       ]
     },
@@ -163,7 +163,7 @@
     },
     {
       "title": "CI/CD とサプライチェーン",
-      "purpose": ".github/workflows/agent-docs.yml の check（指示・skills・links・JIS・site検査）、.github/workflows/build.yml の changes・msd-update-tests・build（Buildroot、QEMU、SBOM）、.github/workflows/dev-image-scan.yml の scan（週次TrivyとIssue）、.github/workflows/lint.yml の lint・zizmor・dockerfile-lint、.github/workflows/pins-check.yml の check、.github/workflows/publish-dev-image.yml の plan・build・gate（dev-image gate）・publish、.github/workflows/security.yml の scan（product CVE scan、2時間ごとの監視とPR差分gate）・report（Issue更新）を、docs/CI.md とともに説明する",
+      "purpose": ".github/workflows/agent-docs.yml の check（指示・skills・links・JIS・site検査）、.github/workflows/build.yml の changes・host-tests・build（Buildroot、QEMU、SBOM）、.github/workflows/dev-image-scan.yml の scan（週次TrivyとIssue）、.github/workflows/lint.yml の lint・zizmor・dockerfile-lint、.github/workflows/pins-check.yml の check、.github/workflows/publish-dev-image.yml の plan・build・gate（dev-image gate）・publish、.github/workflows/security.yml の scan（product CVE scan、2時間ごとの監視とPR差分gate）・report（Issue更新）を、docs/CI.md とともに説明する",
       "page_notes": [
         {
           "content": "docs/CI.md、.github/workflows/、.github/zizmor-requirements.txt を根拠にしてください。"

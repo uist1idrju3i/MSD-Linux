@@ -1,0 +1,20 @@
+# Serial transcript excerpt
+# Complete transcript SHA-256: 40e1477147e8a28021a99913ff9729c9212c463ebc6df36ccd7085cccd757471
+# UTF-8 text; CR/LF boundaries normalized to LF; trailing whitespace omitted.
+# Logical line numbers use Python str.splitlines() on the complete transcript.
+# Login prompt observed: True
+# Slot-validation failure lines in complete transcript: 0
+
+L000025: [    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rauc.slot=A rootwait ro rootfstype=squashfs initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219
+L000242: [    6.703764] VFS: Mounted root (squashfs filesystem) readonly on device 179:5.
+L000277: msd-data: /data btrfs noatime,nodev,nosuid,compress=zstd:3
+L000291: MSD/Linux ready
+L000296: msd login: root
+L000400: run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094
+L000401: run-qemu: version=QEMU emulator version 11.1.3
+L000402: run-qemu: machine=raspi3ap memory=512M icount=off
+L000403: run-qemu: sha256 82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04  /usr/local/bin/qemu-system-aarch64
+L000404: run-qemu: sha256 294d44469724ec3589c4ea3271a3ae442c67c7c4c27a95dc00c6d2457ca666ef  /work/output-rauc-backend/images/Image
+L000405: run-qemu: sha256 f74c77dd83941a1f15e0fbb62d943b14e508942bc6c0eba7b2fd632c3b56798f  /tmp/qemu-boot-ene4e0as/qemu-dtb.xrHBIF/qemu.dtb
+L000406: run-qemu: sha256 d9a2f42568ddca396d7b4d805824c2244f872aad087c7ab92b0839f8e2758e8e  /tmp/qemu-boot-ene4e0as/disk.img
+L000409: harness: secret leakage check passed

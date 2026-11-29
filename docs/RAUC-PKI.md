@@ -5,8 +5,8 @@
 
 ④aのdev署名に続き、④bでは公開CA・release証明書とproductionのSecretをrelease workflowへ接続する。
 release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
-端末のmsd-update本体、Ed25519公開鍵、S99の旧経路は残す。正式なwriterのRAUCへの切替えと旧経路の削除は次の④cで行う。
-④bだけでは.raucbをmsd-updateからinstallできるようにはならず、端末側の更新入口は未接続である。
+⑤bではRAUCを唯一のwriterとし、`msd-rauc-update install <file.raucb>`を有効にした。
+旧writer・Ed25519公開鍵・S99の旧確定経路・旧tar生成は撤去した。[端末の更新手順](UPDATE.md)を参照する。
 
 将来は固定版の対応と製品での検証を条件に、root CAを含めML-DSA-87へ移行し、digestも最新化する。
 対応の確認範囲、公開CAを届けるbundleとSD image焼き直しの未決事項は、[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)を参照する。
@@ -22,7 +22,7 @@ release workflowが署名・配布する更新物はRAUCの.raucbだけとし、
 
 本番用の鍵とdev鍵を流用しない。通常のbuildはdevであり、本番用のtrustを表さない。
 RAUCの由来はtargetの`/usr/lib/rauc/key-origin`へ`dev`または`release`として記録する。
-旧Ed25519の`/usr/share/msd-update/key-origin`とは別の記録である。
+旧Ed25519のtrust directoryと旧version pathは配置しない。
 
 ## offlineでの発行
 
@@ -54,7 +54,7 @@ post-imageはbootとrootfsを含むverity形式の`images/msd-update.raucb`を�
 compatibleは`msd_cardputerzero`、versionは旧方式と同じ内部更新番号である。
 両imageに`adaptive=block-hash-index`を指定するが、adaptive installの動作確認とは別である。
 完成したboot.vfatはbundle内だけboot.imgという名前で格納する。RAUC 1.15.2は拡張子からimage typeを決めるため、契約どおりrawになる。
-FAT imageのbyte列は変えず、旧tarのboot.vfatという名前も変えない。
+FAT imageのbyte列とbuild成果物の`boot.vfat`という名前は変えない。旧tarは生成しない。
 
 本番用CAを使う場合は、container内で参照できる公開fileを指定する。
 
@@ -138,7 +138,7 @@ release鍵の漏洩が疑われたら署名と配信を停止し、Environment `
 GitHubの操作履歴と配布物を調べ、offlineで新しいrelease鍵と証明書を発行し、Secretは同じEnvironmentにだけ登録する。
 新証明書の発行やasset削除だけでは、保存済みの旧署名を拒否できない。漏洩鍵では過去の署名時刻も作れるため、期限検査だけでは防げない。
 ④aはCRL配布・失効・旧leafだけの拒否を実装していない。漏洩時は新CAへの切替えを含むtrust更新と、信頼できる既存の復旧経路によるimage交換を管理者が判断する。
-その切替えの実装と実機復旧の検証は、今回の合格範囲には含めない。writerがmsd-updateであることを、将来のRAUC失効機構が完成した意味に読み替えない。
+その切替えの実装と実機復旧の検証は、今回の合格範囲には含めない。writerをRAUCへ切り替えたことを、将来の失効機構が完成した意味に読み替えない。
 
 root秘密鍵の漏洩は同じCA配下のrelease鍵の交換では回復できない。旧CAを廃止し、新CAをofflineで作り、安全な復旧経路から信頼設定を交換する。
 root鍵やpassphraseを紛失したら、検証済みのoffline backupから復旧する。backupもなければ新CAへの切替えが必要である。

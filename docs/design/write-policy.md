@@ -58,7 +58,7 @@ mount後の遅延transaction、idle、shutdownの書込みは未確認で、表�
 
 次の表はPR C段1より前のext4経路の記録を含みます。
 S02のext4 format・fsck・resize・毎起動mkdirは廃止し、現在の接続は上の表に示します。
-共通の更新・powerfail処理と過去の測定値は残します。
+過去の更新処理と測定値は残します。旧writerは⑤bで撤去し、現行の更新・下限のwriteは下のRAUC表に示します。powerfailは共通処理です。
 
 2026-11-12に基準commit `d7d9d622eae2f5f78dc0b891203f3641f334123b` の外部tree、生成rootfs、BusyBox・kernelの生成configとsourceを棚卸ししました。[今回の実験](../experiments/2026-11-12-write-inventory.md)ではQEMUの起動後idleにもp7への書き込みがあり、規則への適合は未達です。実機、shutdown、tryboot、障害回復の量は未測定です。
 
@@ -69,7 +69,7 @@ S02のext4 format・fsck・resize・毎起動mkdirは廃止し、現在の接続
 | S02msd-data の `mkdir -p` | `/data/etc`、`/data/msd-update` を、起動のたびに作ります（既にあれば書き込まない見込み、推測）。seed用directoryの作成は削除しました | なし | 未確認 | 残るdirectory作成の寄与は未分離です |
 | [旧msd-data-grow](https://github.com/uist1idrju3i/MSD-Linux/blob/73b7f3d6db239186c617c713b36bad53494cb96b/board/cardputerzero/rootfs-overlay/usr/sbin/msd-data-grow) | 初回起動でpartition tableを書き換え、`resize2fs` で `/data` を広げます。S02の `noinit_itable` mountにより新規inode tableをgrow中に同期初期化します | なし（未対応） | 未対応 | 待ち時間と書き込みをgrow内へ移しましたが、利用者の操作やprogressはまだありません。初期暗号化と同じ処理で表示します |
 | seedrngの自動保存（旧`S05seedrng`） | post-buildでS01・S05のseed initと既定設定を除去し、S02の`/data/seedrng`作成も削除しました。起動・停止・reloadからseedrngを呼びません | なし | 対応済み | [QEMU記録](../experiments/2026-11-13-seedrng-zram.md)で新規imageのdirectory・init・設定の不在を確認しました。内蔵hwrngは維持しますが品質は未確認です。既存SDの古いseedは自動消去しません |
-| [msd-update](../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update) の `install` | 利用者が実行した時に、待機中のslot（p2/p3、p5/p6）へ `dd ... conv=fsync` で書き、`/data/msd-update` に状態を書きます | なし | 未対応 | RAUCかSWUpdateへ移る時に、progressを表示します。利用者の操作で始まる点は規則に合います |
+| [msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec) の `install` | 利用者が実行した時に、待機中のslot（p2/p3、p5/p6）へ `dd ... conv=fsync` で書き、`/data/msd-update` に状態を書きます | なし | 未対応 | RAUCかSWUpdateへ移る時に、progressを表示します。利用者の操作で始まる点は規則に合います |
 | [S99msd-health](../../board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health) からの `msd-update commit` | 試し起動（tryboot）の時だけ、`/data/msd-update` とFATの `autoboot.txt` を書きます | なし | 未対応 | 利用者が始めた更新の続きです。例外にする案で、起動の画面に更新中であることを表示します |
 | ext4のjournal commit | 書き込みがある時に、既定で5秒ごとにcommitします。書き込みがなければ動かない見込みです（推測） | 対象外 | 未確認 | QEMUの記録で確かめます |
 | ext4の `lazy_itable_init` | 通常imageはgenimage、fallback formatはS02が `lazy_itable_init=0,lazy_journal_init=0` を指定します。S02とfstabの `noinit_itable` はbackground初期化を抑止します | なし（未対応） | 未対応 | [固定版sourceの調査](../research/storage/data-inode-initialization.md)を参照。既存SDの `INODE_UNINIT` を伴う未zero tableは未zeroのまま残ります。zero完了の判定は別flagの `ITABLE_ZEROED` です。既存tableの完了処理は未対応で、後日init_itable付きmountをすると書き込みが再開し得ます |
@@ -100,35 +100,28 @@ Btrfsの遅延transactionやidle、shutdownのwrite量は未確認です。表�
 
 ## RAUC導入で追加する計画
 
-[導入契約](rauc-update-contract.md)の後続PR②〜⑦で実装する予定の台帳である。
-②で非常駐のpackageとRO設定を配置した。②ではboot・health・shutdown・msd-updateにRAUCの呼出しを追加しなかった。
-[②の観測](../experiments/2026-11-28-rauc-buildroot.md)は通常idleとversion/infoの範囲であり、
-install・status・adaptiveの書込み量や実SDのFTLを保証しない。
-ただし、配置済みの`rauc status`自体は既にwriteを起こし得る。
-RAUC 1.15.2のsourceではservice=falseかつ`--conf`なしでも必須設定modeを通り、
-書込み可能な`/data`に`/data/rauc`がなければstatus処理の前に作成する。
-これは利用者が始めるcommandであり、通常bootやidleの自動writeではない。
-statusの無書込み化やprogress管理はまだ実装していない。③で呼出し方と`data-directory`の扱いを決める。
-③手順1でcustom backendの状態保存と確定処理を実装した。③手順2ではread-back helperとhealth経路を接続した。
-helperは署名検証したbundleのJSONからsize・SHA-256を取得し、inactiveの両imageの全長を再読取りする。印・JSON・計数用の一時fileとpipeはRAM上だけに置き、不一致・読取り失敗時には古い印も消す。単体helperのprogress表示は未対応である。
-helperの`--conf=... info`が欠損した`/data/rauc`を作る副作用は、手順3で修正した。`--confopt`でこのinfo実行のdata-directoryだけをRAM上の作業directoryに固定する。固定confのkeyring等は変えない。fake argvとhost上の実RAUCで、永続directoryを作らずRAM側だけを作ることを検査する。
-healthはtryboot中のtryingが起動中slotと一致するときだけRAUCを呼ぶ。通常起動ではRAUCを呼ばず、`/data`にも書かない。旧msd-update経路は残す。
-backendのget操作は状態を修復せず、p1・slot・`/data`にmkdirも行わない。mount用の専用directoryはRAM上の`/run/msd-rauc/p1`に作る。永続storageへの書込みは三者照合を通過したset操作に限る。
-host testでhash・mtime・同期呼出しと失敗時の旧file保持を検査する。実SDの書込み量とprogress表示は未確認である。
-以下の表では配置済みstatus、backend・helper・healthと計画行を分ける。未実装と記した計画行は、
-現行の未対応を解消した記録や、測定済みの例外ではない。
+[導入契約](rauc-update-contract.md)に従い、配置済みの処理と後続の計画を分けて記録する。
+②の[観測](../experiments/2026-11-28-rauc-buildroot.md)はidleとversion/infoだけで、install・status・indexや実SDを保証しない。
+RAUC 1.15.2のstatusはservice=false・conf未指定でも必須設定modeとなり、処理前に欠損した`/data/rauc`を作り得る。手動statusを無書込みとは扱わない。
+backendのgetは修復せず、p1・slot・/dataにmkdirしない。mount用directoryだけをRAMの`/run/msd-rauc/p1`へ置く。setの保存前には三者照合と条件検査を行う。
+readbackは署名済みの長さ・SHA-256から両imageを全長照合する。印・JSON・計数用file・pipeとinfoのdata-directoryはRAMだけに置く。infoに固定confを渡すだけでは永続directoryが作られるため、data-directoryを明示的に上書きする。
+⑤bではRAUCを唯一のwriterとし、旧command・旧公開鍵・旧version path・旧tar生成を撤去した。
+入口は同意後にRAMへbundleをコピーし、署名・版下限の検査、install、両imageの全長readback、trying保存、tryboot要求を同じRAM lock内で行う。
+各段に英日併記の開始・完了・経過秒と中断可否を表示する。画像別のbyte率やstreamingのcancelは未対応である。
+通常起動のS99は必要性の読取りだけを行い、必要な回復時だけlock・progressの下で保存する。
+単体helperの呼出しを製品の更新入口として案内しない。fake argv・実host RAUC・hostの保存失敗と無書込みを検査し、QEMUの受入は[⑤bの記録](../experiments/2026-11-29-rauc-writer-switch.md)に分ける。実SDの電断は未確認である。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
 
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
 |---|---|---|---|
-| RAUC install | 同意・署名検証後だけinactive p2/p3・p5/p6へwrite。量はimage長を上限の基準としてfull/adaptiveで別測定 | 取得・write・read-backのbytes/割合・経過とcancel可否を英日表示 | 計画。悪署名時はp1・全slot・p7のwrite 0を⑥で検査 |
+| RAUC install | 同意・署名・版下限の検査後だけinactiveのboot・rootfsへwrite。status/indexも操作中に保存 | 段階・経過秒・開始0%と完了100%、中断・電源断不可を英日表示 | ⑤bで接続。RAM lock、拒否時のslot無書込み、失敗時非activateをhost試験。full/adaptiveの量比較は⑥ |
 | 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばず、S99はtrying確認後のmark-goodに限る |
-| read-backのRAUC info | data-directoryをRAMの作業directoryへ上書きし、欠損した永続directoryを作らない | 単体helperのprogress表示は未対応 | 副作用を修正済み。fake argv・実host RAUC・実targetの初期化を検査。targetのSD増分0 bytes |
+| read-backのRAUC info | data-directoryをRAMへ上書きし、永続directoryを作らない。全長・hashを照合 | ⑤bの入口が英日progressと中断不可を表示 | fake argv・実host RAUC・targetのRAM配置を検査。単体helperは表示しない |
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
 | custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
-| health後の自動mark-good | 試し起動のS99成功後だけp1とp7を確定。QEMUのSD合計349,184 bytes、bootstateは23→22 bytes、新規fileなし。通常起動のS99・get操作は0 bytes | 起動画面とconsoleで確定中・電源断不可を英語だけで表示する計画。2秒以上のprogressを含め、表示との接続は未対応 | [③の実測](../experiments/2026-11-29-rauc-backend.md)。install履歴なしの状態であり、将来のstatus/index量とは別。自動writeは更新の完結に必要。p1と/dataの原子性は仮定しない。実SD電断は未実施 |
-| 内部版の永続下限 | 初回/data初期化時に`/data/rauc/min-version`を実行中の版で作る。以後はhealth・mark-good成功後、完了表示前だけ引き上げる。`format=1`と`version=<正整数>`の2行。FSを含むwrite量は未測定 | 初期化・確定のprogress内。boot中は英語だけ、起動後のcommandは英日併記 | ⑤aで未接続helperとhost試験を追加。欠損・破損はcheck拒否。initは破損を上書きせず、raiseは下げない。同値再書込みなし。一時file・fsync・rename・directory同期。呼出し・表示は⑤b、実SD電断は未確認 |
-| 起動時reconcile | 実行中の版が下限より大きく、三者照合が一致し、p1の確定primaryで、試し起動中でない時だけ引き上げる。`reconcile --check`は必要0・不要1・不正2で無書込み。回復write量は未測定 | mark-goodと下限保存間の中断後、次の更新前にprogressと電源断不可を表示。boot中は英語だけ | ⑤aのhelperは未接続。既存mountpointへp1をRO mountし、directoryを作らない。通常get内の修復は禁止。⑤bで呼出し・表示を接続。実SD電断は未確認 |
+| health後の自動mark-good | tryingと実slotが一致しhealth成功後だけp1とp7を確定 | ⑤bで段階・経過秒と中断・電源断不可を英語表示 | 更新を完結する自動write。[③の実測](../experiments/2026-11-29-rauc-backend.md)は349,184 bytes、bootstate 23→22 bytes、新規fileなし。install履歴なしの値でstatus/index量とは別。実SD電断は未実施 |
+| 内部版の永続下限 | 初回/data初期化中に`min-version`を実行中の版で作り、mark-good後に引上げる。`format=1`と`version=<正整数>`の2行 | 初期化・確定のprogress内。boot中は英語、起動後は英日 | ⑤bでboot coordinatorのinitとS99のraiseを接続。同値は無書込み、欠損・破損はcheck拒否。initは破損を上書きせず、raiseは下げない。一時file・fsync・rename・directory同期。実SD電断は未確認 |
+| 起動時reconcile | 実行中の版が下限を超え、三者照合・p1 primaryが一致し、trybootでないときだけ引上げ | 同じRAM lock内の回復progressと電源断不可を英語表示 | ⑤bで接続。`--check`は必要0・不要1・不正2、既存/mntへp1をRO mountし、directoryを作らない。不要なら下限・RAM logとも無書込み。実SD電断は未確認 |
 
 RAUCのevent log・download buffer・lock・一時fileはRAMへ置く。
 ④aの公開CAと由来はbuild時にRO rootへ配置する。dev秘密鍵とbundle生成の作業fileはhostのoutputだけに置く。通常起動の処理は追加しない。手動info検証はdata-directoryをRAMへ上書きする。
@@ -151,7 +144,7 @@ LCDにまだ表示できない間はconsole出力だけです。実機画面のp
 S02の末尾同期の成功・失敗表示も案Cに従って英語だけにします。実機LCDでの見え方は未確認です。
 boot中の日本語fontの選定は行いません。この言語の決定はprogressの未対応を解消するものではありません。
 
-2026-11-15のslot表示追加は、[03914の最終判断](../research/verification/session-decisions-2026-11-15.md#03914の判断と最終slot表示)に従います。`S98msd-ready`が`MSD/Linux ready`直前の別行に`Boot from slot A`/`Boot from slot B`、試し起動は` (try)`付き、不明は`Boot from slot ?`を表示します。この行の英語のみは当時、利用者が承認した限定例外でした。現在は上記の案Cとしてboot中の画面全体へ適用し、起動完了後の対話toolの画面は英日併記を維持します。既存のserial出力経路と利用可能な`/dev/tty1`へ表示し、tty1がなければ作成せずskipします。`msd-update status`はDTを読むだけで、失敗時のcmdline fallbackも読取りだけです。追加の保存先はなく、既存の`/run/msd-ready`はRAMのまま、`/etc/issue`と永続storageは変更しません。LCD/firmware trybootは実機待ちです。
+2026-11-15のslot表示追加は、[03914の最終判断](../research/verification/session-decisions-2026-11-15.md#03914の判断と最終slot表示)に従います。`S98msd-ready`が`MSD/Linux ready`直前の別行に`Boot from slot A`/`Boot from slot B`、試し起動は` (try)`付き、不明は`Boot from slot ?`を表示します。この行の英語のみは当時、利用者が承認した限定例外でした。現在は上記の案Cとしてboot中の画面全体へ適用し、起動完了後の対話toolの画面は英日併記を維持します。既存のserial出力経路と利用可能な`/dev/tty1`へ表示し、tty1がなければ作成せずskipします。⑤bから読取り専用`msd-boot-info`でcmdline・DT・実rootを照合し、失敗時のfallbackはしません。追加の保存先はなく、既存の`/run/msd-ready`はRAMのまま、`/etc/issue`と永続storageは変更しません。LCD/firmware trybootは実機待ちです。
 
 | 対象 | 置き場所 | 根拠 |
 |---|---|---|
@@ -163,7 +156,7 @@ boot中の日本語fontの選定は行いません。この言語の決定はpro
 | `/dev`、`/dev/log`、inputのsymlink | devtmpfs上のnode・socket | mdev、syslogd、cardputer-keyboard。SD上のdevice fileではありません |
 | hwinfo、ready、keyboard処理 | `/run/msd/hardware`、`/run/msd-ready`、`/dev/input` | S97msd-hwinfo、S98msd-ready、cardputer-keyboard |
 | watchdog、sysctl、keymap、module load | device・kernelの状態。pidや診断logは `/run`・`/tmp` | S01msd-watchdog、S02sysctl、S04msd-keymap、S10mdev、S11modules。SDへの保存処理ではありません |
-| 更新bundleの展開・検証 | `${TMPDIR:-/tmp}/msd-update.*` | msd-update。既定はRAMで、利用者がTMPDIRを変えた場合は別です |
+| 更新bundleのコピー・検証 | `/run/msd-rauc/.update.*` | msd-rauc-update。RAMのprivateな写しで署名検証・install・readbackを行い、終了時に削除する |
 
 tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、memory pressure時にRAMのpageを圧縮して保持します。tmpfsの配置は変えません。[今回の記録](../experiments/2026-11-13-seedrng-zram.md)と[過去のQEMU実験](../experiments/2026-10-21-qemu-zram.md)を分けて参照します。
 
