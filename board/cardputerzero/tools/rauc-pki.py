@@ -100,6 +100,15 @@ def dev_keys(directory):
     return any(path.is_file() and PRIVATE.search(path.read_bytes()) for path in directory.rglob("*"))
 
 
+def expires_soon(openssl, path, days):
+    certificate(openssl, path)
+    result = subprocess.run([str(openssl), "x509", "-in", str(path), "-noout",
+                             "-checkend", str(days * 86400)], capture_output=True)
+    if result.returncode not in (0, 1):
+        result.check_returncode()
+    return result.returncode == 1
+
+
 def provision(openssl, base, target):
     dev = base / "msd-rauc-dev"
     ca = os.environ.get("MSD_RAUC_CA_CERT")
@@ -114,18 +123,28 @@ def provision(openssl, base, target):
     else:
         if signing or leaf:
             raise ValueError("release signing inputs require MSD_RAUC_CA_CERT")
+        if dev.is_symlink():
+            raise ValueError("development key directory must not be a symlink")
         if not dev.exists():
             if base.is_relative_to(ROOT):
                 subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", str(dev)], check=True)
             new_directory(dev)
             root_ca(openssl, dev)
             issue(openssl, dev, dev)
-        for name in ("ca.key", "release.key"):
+        for name in ("ca.key", "release.key", "ca.pem", "release.pem"):
             path = dev / name
             if path.is_symlink() or not path.is_file():
                 raise ValueError("incomplete or symlinked development PKI; use a clean output")
-            path.chmod(0o600)
+            if name.endswith(".key"):
+                path.chmod(0o600)
         dev.chmod(0o700)
+        if expires_soon(openssl, dev / "ca.pem", 365 + 30):
+            root_ca(openssl, dev)
+            issue(openssl, dev, dev)
+            print("RAUC: development CA renewed; rebuild previous development bundles")
+        elif expires_soon(openssl, dev / "release.pem", 30):
+            issue(openssl, dev, dev)
+            print("RAUC: development release certificate renewed")
         origin, source = "dev", dev / "ca.pem"
     public = certificate(openssl, source)
     description = run(openssl, "x509", "-in", source, "-text", "-noout")

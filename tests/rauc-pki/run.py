@@ -84,6 +84,52 @@ class Build(Fixture):
         self.assertEqual((self.target / "usr/lib/rauc/key-origin").read_text(), "release\n")
         self.assertEqual((self.target / "usr/lib/rauc/ca.pem").read_bytes(), (ca / "ca.pem").read_bytes())
 
+    def test_dev_release_renewal_preserves_ca(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        before = {name: (dev / name).read_bytes() for name in ("ca.key", "ca.pem")}
+        for days in (0, 7):
+            with self.subTest(days=days):
+                short = PKI.run("openssl", "x509", "-in", dev / "release.pem", "-CA", dev / "ca.pem",
+                                "-CAkey", dev / "ca.key", "-set_serial", "100", "-days", str(days))
+                (dev / "release.pem").write_bytes(short)
+                self.provision()
+                self.assertNotEqual((dev / "release.pem").read_bytes(), short)
+                self.assertFalse(PKI.expires_soon("openssl", dev / "release.pem", 364))
+                for name, value in before.items():
+                    self.assertEqual((dev / name).read_bytes(), value)
+                PKI.run("openssl", "verify", "-CAfile", dev / "ca.pem", dev / "release.pem")
+
+    def test_dev_ca_renewal_rotates_trust_and_leaf(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        for days in (0, 7, 365):
+            with self.subTest(days=days):
+                before = {name: (dev / name).read_bytes() for name in ("ca.key", "release.key")}
+                short = PKI.run("openssl", "x509", "-in", dev / "ca.pem", "-signkey", dev / "ca.key",
+                                "-days", str(days))
+                (dev / "ca.pem").write_bytes(short)
+                self.provision()
+                for name, value in before.items():
+                    self.assertNotEqual((dev / name).read_bytes(), value)
+                self.assertFalse(PKI.expires_soon("openssl", dev / "ca.pem", 365 + 30))
+                self.assertFalse(PKI.expires_soon("openssl", dev / "release.pem", 364))
+                self.assertEqual((self.target / "usr/lib/rauc/ca.pem").read_bytes(), (dev / "ca.pem").read_bytes())
+                PKI.run("openssl", "verify", "-CAfile", dev / "ca.pem", dev / "release.pem")
+
+    def test_incomplete_or_invalid_dev_pki_is_not_silently_replaced(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        key = (dev / "ca.key").read_bytes()
+        (dev / "release.pem").write_bytes(b"")
+        with self.assertRaises(ValueError):
+            self.provision()
+        self.assertEqual((dev / "ca.key").read_bytes(), key)
+        (dev / "release.key").unlink()
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            self.provision()
+        self.assertEqual((dev / "ca.key").read_bytes(), key)
+
     def test_release_refuses_remaining_dev_keys(self):
         self.provision()
         os.environ["MSD_RAUC_CA_CERT"] = str(self.root / "msd-rauc-dev/ca.pem")
