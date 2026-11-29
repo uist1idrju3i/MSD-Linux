@@ -27,7 +27,8 @@ R = load("accept_run_test", HERE / "run.py")
 
 class Acceptance(unittest.TestCase):
     def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
-        for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD"):
+        for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD",
+                     b"Finalizing trial slot: 100%."):
             guest = MagicMock(elapsed=1)
             guest.session.text = b"MSD_ACCEPT_REBOOT"
             def command(value, expected=0):
@@ -73,7 +74,7 @@ class Acceptance(unittest.TestCase):
                     self.other = True
                 status = int(text.startswith(("blockdev --rereadpt", "rm /run/msd-ready")))
                 if "touch /run/msd-ready" in text:
-                    self.session.text += b" MSD_ACCEPT_MARK_GOOD Raising version floor: 100%."
+                    self.session.text += b" Finalizing trial slot: 100%. Raising version floor: 100%."
                 if "msd-data-boot health" in text:
                     status = int(self.other)
                     if text == "msd-data-boot health" and self.other:
