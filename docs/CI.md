@@ -5,7 +5,7 @@
 | ワークフロー | 実行条件 | 内容と扱い |
 |---|---|---|
 | `build.yml` | PR、`main` への push、毎週月曜 03:47 UTC、手動実行 | PR と `main` への push は変更箇所で Buildroot ビルドを絞り、週次と手動実行は常にビルドします。テスト、Buildroot ビルド、QEMU 起動確認は開発用イメージ内で実行し、ビルドと起動確認はゲートです。キャッシュと成果物の受け渡しは runner で行います。 |
-| `release-sign.yml` | `vX.Y.Z` または `vX.Y.Z-rc.N` の push | 公開鍵だけで構築し、同じcommitとtar hashを確認したEnvironment `production`の別jobでmanifestに署名します。tag・Releaseは作成しません。 |
+| `release-sign.yml` | `vX.Y.Z` または `vX.Y.Z-rc.N` の push | 公開CAを使い秘密鍵なしで構築し、同じcommit・署名入力・host runtimeのhashを照合したEnvironment `production`の別jobでRAUCの.raucbを署名・検証します。旧tarは配布せず、tag・Releaseは作成しません。 |
 | `publish-dev-image.yml` | PR（常時）、入力変更を含む `main` push、手動 | PRでは常に`dev-image gate`を実行し、入力差分があれば両archを読取専用jobでbuild・検査します。公開ゲートは修正可能なHIGH/CRITICAL脆弱性とHIGH/CRITICALの秘密情報・設定不備が対象です。push・attestationはmain限定の別jobで実行します。手動の`dry_run`とmain以外の実行は公開しません。 |
 | `dev-image-scan.yml` | 開発用OCIの入力変更を含む `main` push、毎週月曜 07:31 UTC、手動実行 | `latest`のindex digestを一度だけ解決し、amd64とarm64を検査します。arch別の選別済みJSONとimage・検査器の情報を保存し、mainでは一つのIssueへ集約します。検出事項では失敗しませんが、片方でも検査失敗・資料欠落なら未確認として失敗します。 |
 | `agent-docs.yml` | PR、`main` への push | エージェント指示ファイルとスキルのシンボリックリンク、および追跡テキストの文字範囲と検査テストを確認するゲートです。 |
@@ -40,7 +40,7 @@ merge後にmaintainerが`product CVE scan`をmain rulesetへ追加できます�
 
 ローカル開発とCI/CDは、[開発用Docker image](../docker/README.md)と`docker/msd-dev`を共用します。開発hostやrunnerのOS標準版とは独立して、構築・テストに必要なツールの版とパッチを管理するためです。Buildrootが使うtarget用のBootlin toolchainもコンテナー内で取得・使用します。checkout・差分判定・cache管理等はrunner上で行いますが、runner側のcompilerで製品を構築しません。
 
-`build.yml`と`lint.yml`、`release-sign.yml`のbuild jobは共通の開発image準備actionを使います。GHCRに対応する入力タグが公開済みなら、毎回pullとattestation検証を行います。未公開の場合だけ、OS・runner arch・入力タグ・形式版が完全一致するcacheを復元し、archiveのmetadata・サイズ・SHA-256・platformと、load後のimage IDを確認します。認証・通信・pull・検証のエラーを、cacheやローカルbuildへの切替で隠しません。
+`build.yml`と`lint.yml`、`release-sign.yml`のbuild・sign両jobは共通の開発image準備actionを使います。GHCRに対応する入力タグが公開済みなら、毎回pullとattestation検証を行います。未公開の場合だけ、OS・runner arch・入力タグ・形式版が完全一致するcacheを復元し、archiveのmetadata・サイズ・SHA-256・platformと、load後のimage IDを確認します。認証・通信・pull・検証のエラーを、cacheやローカルbuildへの切替で隠しません。
 
 cacheがなければ同じDockerfileをbuildし、512 MiB以下のarchiveを保存します。初回の独立jobはそれぞれbuildする場合があり、全jobで一回の構築だけを共有する設計ではありません。開発imageのcacheは破損検出を伴う再利用であり、署名やbit単位の再現性の証明ではありません。秘密情報やraw scanは保存せず、PRからmainへのcache移送も行いません。
 
@@ -55,7 +55,7 @@ Buildroot の post-build は、rootfs-overlay の実行スクリプトが使う�
 
 ## 製品buildの起動条件
 
-`release-sign.yml`はリリースタグの push で起動します。公開鍵だけで構築する`build`と、Environment `production`で承認後にmanifestへ署名する`sign`を分けます。通常の`build.yml`へ本番秘密鍵は渡しません。artifact名、fingerprint、公開前の確認は[署名手順](RELEASE-SIGNING.md)を参照してください。tag・Releaseの自動作成は行いません。
+`release-sign.yml`はリリースタグの push で起動します。公開CAを指定して秘密鍵なしで構築する`build`と、Environment `production`で承認後にRAUCの.raucbを署名する`sign`を分けます。signはSecretの証明書がcommit済みの公開証明書と一致することと、Secretの秘密鍵がその証明書に対応することを検査します。署名後はcommit済みCAでrauc infoを通します。秘密鍵の一時fileはalwaysの後始末で削除し、入力・出力の秘密鍵残留も検査します。通常の`build.yml`へ本番秘密鍵は渡しません。旧tarの署名・配布は行わず、旧版の端末はSD imageを焼き直します。artifact名、fingerprint、公開前の確認は[署名手順](RELEASE-SIGNING.md)を参照してください。tag・Releaseの自動作成は行いません。
 
 `changes` jobはPR全体の累積差分を調べます。改名は削除と追加として扱い、製品入力を文書側へ移す変更も見落としません。製品directory内のMarkdownは拡張子で除外せず、未知のpath、base/head取得失敗、fetch・diff失敗ではbuildします。週次・手動は常にbuildします。
 

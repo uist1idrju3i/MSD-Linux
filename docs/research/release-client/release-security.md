@@ -2,6 +2,10 @@
 
 [RESEARCH](../../../RESEARCH.md) / [管理者の設定手順](../../RELEASE-SIGNING.md) / [権限設計](../security/README.md)
 
+この文書は2026年11月の調査と追記を保存した履歴資料です。本文の「現在」やEnvironment名は各記録時点の状態であり、現行の署名手順ではありません。
+④b以降のrelease workflowはEnvironment productionでRAUCの.raucbだけを署名し、旧tarを配布しません。旧版の端末はSD imageを焼き直します。
+現在の運用は[RAUCの署名手順](../../RELEASE-SIGNING.md)を参照してください。以下の当時の値・観測・未確認事項は書き換えていません。
+
 ## 対象と結論
 
 端末がReleaseを取得する際のmetadata認証、TUF実装、時刻・復旧は[自己更新の設計](README.md)へ分けました。この文書では、Releaseと署名鍵を管理する側の防御を扱います。

@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Prepare and sign the same-run RAUC release payload without build-job secrets."""
+
+import argparse
+import hashlib
+import importlib.util
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = importlib.util.spec_from_file_location("rauc_pki", ROOT / "board/cardputerzero/tools/rauc-pki.py")
+PKI = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(PKI)
+CA = ROOT / "board/cardputerzero/keys/rauc-ca.pem"
+LEAF = ROOT / "board/cardputerzero/keys/rauc-release.pem"
+TARGET_FILES = ("usr/lib/rauc/ca.pem", "usr/lib/rauc/key-origin", "usr/lib/rauc/system.conf",
+                "usr/share/msd-update/version")
+IMAGES = ("boot.vfat", "rootfs.squashfs")
+WRAPPER = """#!/bin/sh
+set -eu
+runtime=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export LD_LIBRARY_PATH="$runtime/lib"
+export PATH="$runtime/bin:$PATH"
+exec "$runtime/bin/rauc.real" "$@"
+"""
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def files(directory):
+    found = {}
+    for path in directory.rglob("*"):
+        if path.is_symlink():
+            raise ValueError("symlink in release payload")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("non-regular release payload")
+        found[path.relative_to(directory).as_posix()] = path
+    return found
+
+
+def runtime(host, destination):
+    binary, libraries = destination / "bin", destination / "lib"
+    binary.mkdir(parents=True)
+    libraries.mkdir()
+    for name in ("rauc", "mksquashfs"):
+        source = host / "bin" / name
+        if name == "mksquashfs" and source.read_bytes().startswith(b"#!"):
+            source = source.with_name("mksquashfs.orig")
+        if source.read_bytes()[:4] != b"\x7fELF":
+            raise ValueError("host RAUC runtime must contain ELF tools")
+        shutil.copyfile(source, binary / ("rauc.real" if name == "rauc" else name))
+        (binary / ("rauc.real" if name == "rauc" else name)).chmod(0o755)
+        dependencies = subprocess.check_output(["ldd", str(source)], text=True)
+        if "not found" in dependencies:
+            raise ValueError("missing host RAUC runtime dependency")
+        for line in dependencies.splitlines():
+            match = re.match(r"\s*(\S+) => (\S+) \(", line)
+            if match and Path(match[2]).resolve().is_relative_to(host.resolve()):
+                shutil.copyfile(match[2], libraries / match[1])
+    (binary / "rauc").write_text(WRAPPER)
+    (binary / "rauc").chmod(0o755)
+
+
+def validate_target(target, ca, openssl):
+    if (target / "usr/lib/rauc/key-origin").read_text() != "release\n":
+        raise ValueError("release build must not use development trust")
+    if PKI.certificate(openssl, target / "usr/lib/rauc/ca.pem") != PKI.certificate(openssl, ca):
+        raise ValueError("release trust differs from committed CA")
+    config = ROOT / "board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf"
+    if (target / "usr/lib/rauc/system.conf").read_bytes() != config.read_bytes():
+        raise ValueError("unexpected RAUC system policy")
+
+
+def prepare(base, destination, commit, ca=CA, openssl="openssl"):
+    target = base / "target"
+    validate_target(target, ca, openssl)
+    if PKI.dev_keys(base / "msd-rauc-dev"):
+        raise ValueError("development private keys in release build")
+    PKI.no_private_keys(target)
+    destination.mkdir(mode=0o700)
+    for name in TARGET_FILES:
+        output = destination / "target" / name
+        output.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(target / name, output)
+    (destination / "images").mkdir()
+    for name in IMAGES:
+        shutil.copyfile(base / "images" / name, destination / "images" / name)
+    runtime(base / "host", destination / "runtime")
+    (destination / "COMMIT").write_text(commit + "\n")
+    PKI.no_private_keys(destination)
+    sums = "".join(f"{digest(path)}  {name}\n" for name, path in sorted(files(destination).items()))
+    (destination / "SHA256SUMS").write_text(sums)
+    return digest(destination / "SHA256SUMS")
+
+
+def verify_payload(payload, expected_digest, commit):
+    if not re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", commit):
+        raise ValueError("invalid release commit")
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_digest) or digest(payload / "SHA256SUMS") != expected_digest:
+        raise ValueError("release evidence digest mismatch")
+    recorded = {}
+    for line in (payload / "SHA256SUMS").read_text().splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9_./+-]+)", line)
+        if not match or match[2] in recorded:
+            raise ValueError("invalid release evidence")
+        recorded[match[2]] = match[1]
+    actual = files(payload)
+    if set(actual) != set(recorded) | {"SHA256SUMS"}:
+        raise ValueError("unexpected release payload members")
+    for name, expected in recorded.items():
+        if digest(actual[name]) != expected:
+            raise ValueError("release payload hash mismatch")
+    required = {"COMMIT", "runtime/bin/rauc", "runtime/bin/rauc.real", "runtime/bin/mksquashfs"}
+    required |= {"target/" + name for name in TARGET_FILES} | {"images/" + name for name in IMAGES}
+    if not required.issubset(recorded):
+        raise ValueError("incomplete release payload")
+    if (payload / "runtime/bin/rauc").read_text() != WRAPPER:
+        raise ValueError("unexpected host RAUC launcher")
+    if (payload / "COMMIT").read_text() != commit + "\n":
+        raise ValueError("release commit mismatch")
+    version = subprocess.check_output(["git", "-C", str(ROOT), "show", "-s", "--format=%ct", commit]).strip()
+    if (payload / "target/usr/share/msd-update/version").read_bytes().strip() != version:
+        raise ValueError("release version differs from tag commit time")
+    PKI.no_private_keys(payload)
+
+
+def sign(payload, destination, private, certificate, expected_digest, commit, ca=CA, leaf=LEAF, openssl="openssl"):
+    verify_payload(payload, expected_digest, commit)
+    validate_target(payload / "target", ca, openssl)
+    if PKI.certificate(openssl, certificate) != PKI.certificate(openssl, leaf):
+        raise ValueError("secret release certificate differs from committed certificate")
+    public = PKI.run(openssl, "x509", "-in", certificate, "-pubkey", "-noout")
+    derived = PKI.run(openssl, "pkey", "-in", private, "-passin", "pass:", "-pubout")
+    if public != derived:
+        raise ValueError("release private key does not match certificate")
+    for name in ("rauc", "rauc.real", "mksquashfs"):
+        (payload / "runtime/bin" / name).chmod(0o755)
+    rauc = payload / "runtime/bin/rauc"
+    version = subprocess.check_output([str(rauc), "--version"], text=True).strip()
+    if version != "rauc 1.15.2":
+        raise ValueError("release requires RAUC 1.15.2")
+    environment = {"MSD_RAUC_CA_CERT": str(ca), "MSD_RAUC_SIGNING_KEY": str(private),
+                   "MSD_RAUC_RELEASE_CERT": str(certificate)}
+    previous = {key: os.environ.get(key) for key in environment}
+    try:
+        os.environ.update(environment)
+        with tempfile.TemporaryDirectory(prefix="rauc-sign-", dir=destination.parent) as temporary:
+            work = Path(temporary)
+            images = work / "images"
+            images.mkdir()
+            for name in IMAGES:
+                shutil.copyfile(payload / "images" / name, images / name)
+            PKI.bundle(openssl, work, payload / "target", images, rauc)
+            PKI.no_private_keys(images)
+            destination.mkdir(mode=0o700)
+            shutil.copyfile(images / "msd-update.raucb", destination / "msd-update.raucb")
+            (destination / "COMMIT").write_text(commit + "\n")
+            sums = "".join(f"{digest(path)}  {name}\n" for name, path in sorted(files(destination).items()))
+            (destination / "SHA256SUMS").write_text(sums)
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    scan = commands.add_parser("scan")
+    scan.add_argument("directories", type=Path, nargs="+")
+    build = commands.add_parser("prepare")
+    build.add_argument("--base", type=Path, required=True)
+    for subparser in (build, commands.add_parser("sign")):
+        subparser.add_argument("--destination", type=Path, required=True)
+        subparser.add_argument("--commit", required=True)
+        subparser.add_argument("--ca", type=Path, default=CA)
+    signing = commands.choices["sign"]
+    signing.add_argument("--payload", type=Path, required=True)
+    signing.add_argument("--private", type=Path, required=True)
+    signing.add_argument("--certificate", type=Path, required=True)
+    signing.add_argument("--expected-digest", required=True)
+    signing.add_argument("--committed-release", type=Path, default=LEAF)
+    args = parser.parse_args()
+    if args.command == "scan":
+        for directory in args.directories:
+            if directory.exists():
+                files(directory)
+                PKI.no_private_keys(directory)
+    elif args.command == "prepare":
+        print(prepare(args.base.resolve(), args.destination.resolve(), args.commit, ca=args.ca.resolve()))
+    else:
+        sign(args.payload.resolve(), args.destination.resolve(), args.private.resolve(), args.certificate.resolve(),
+             args.expected_digest, args.commit, ca=args.ca.resolve(), leaf=args.committed_release.resolve())
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"RAUC release: {error}") from error

@@ -16,7 +16,7 @@
 |---|---|---|
 | 構築・成果物・QEMU 起動 | [BUILD.md](BUILD.md) | 現在の実装と実行手順 |
 | 実機での確認 | [VERIFY.md](VERIFY.md) | 実機試験の手順。収録済みなのはカメラで、他の試験が済んだという意味ではない |
-| Releaseと署名鍵の管理 | [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | 管理者の設定手順。Secret登録と、未実装の署名jobを区別する |
+| Releaseと署名鍵の管理 | [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | RAUCのproduction署名、Secret管理、旧版からのSD焼き直し |
 | RAUCのCAとrelease証明書 | [RAUC-PKI.md](RAUC-PKI.md) | offline発行、dev/releaseの分離、年次更新と漏洩時の対応 |
 | CI・開発用イメージ・品質検査 | [CI.md](CI.md) | workflow の構成と成果物 |
 | 永続storageへの書き込みとprogressの規則 | [書き込みの台帳](design/write-policy.md) | AGENTS.md §10の例外と、規則に合わない現行の箇所 |
