@@ -847,6 +847,26 @@ class Measurement(unittest.TestCase):
                     self.assertEqual(result["returncode"], 0)
                     serial.Session.return_value.close.assert_called_once()
 
+    def test_instrumentation_measures_s99_after_sync_without_idle_delay(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            build, output = directory / "build", directory / "measurement"
+            output.mkdir()
+            for name in ("usr/bin/rauc", "usr/libexec/msd/rauc-bootloader", "etc/init.d/S99msd-health"):
+                path = build / "target" / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("#!/bin/sh\nexit 0\n")
+            reboot = build / "target/sbin/reboot"
+            reboot.parent.mkdir()
+            reboot.symlink_to("../bin/busybox")
+            with mock.patch.object(self.measure.subprocess, "run") as run:
+                self.measure.instrument(build, output)
+            run.assert_called_once()
+            wrapper = (output / "root/etc/init.d/S99msd-health").read_text()
+            self.assertIn("sync\nprintf 'MSD_HEALTH_BEFORE='\n", wrapper)
+            self.assertIn("rc=$?\nsync\nprintf 'MSD_HEALTH_AFTER='\n", wrapper)
+            self.assertNotIn("sleep", wrapper)
+
 
 if __name__ == "__main__":
     unittest.main()

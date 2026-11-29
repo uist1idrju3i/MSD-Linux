@@ -111,7 +111,9 @@ guestの`stat -c '%d' /`と`/bin/busybox stat -c '%d' /`はともに成功し、
 
 ### 計測器
 
-採用したのはguestの`mmcblk0/stat`第7欄の差×512である。S99の直前にsyncと3秒待機、終了後にもsyncと3秒待機を置き、その間の増分を取った。
+採用したのはguestの`mmcblk0/stat`第7欄の差×512である。S99の直前にsync、終了後にもsyncを置き、それぞれの直後に計数した。S99の前後には3秒の待機を入れていない。
+初稿の「S99の前後にsyncと3秒待機」は誤記だった。保存した証拠の`metadata/measurement-binaries.txt`にあるrunnerのSHA-256は`f7163314e13674f9562d8402e8e01dd8a9684c97f165c36cbcf337bd2661a3d3`で、commit `21502fa`のrunnerと一致する。同じ証拠の`metadata/head.txt`と`metadata/measurement-extra.patch`でも、測定時のS99 wrapperにsleepがないことを確認した。
+3秒の待機を入れたのは正の対照と手動get・infoの計数である。S99の値は3秒静置後の増分ではなく、sync直後までの増分として扱う。測定値・CSV・保存した証拠は変更していない。
 同じguestで64 KiBのdirect write・fsync・削除・syncを正の対照とし、A/B各段階で0より大きいことを要求した。
 QMPでは接続先imageに対応するfile/rawの2 nodeを特定できたが、正の対照でも両方のwr_bytes増分が0だった。そのためQMPの0を無書込みの証拠に使わない。
 guestの値はSD全体の合計である。0なら同じcard上のp1と/dataを含む全partitionの増分も0だが、正の値をpartition別やFS metadata別には分解できない。
