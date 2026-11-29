@@ -5,6 +5,7 @@ import configparser
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -38,6 +39,24 @@ class Measurements(unittest.TestCase):
         path.unlink()
         with self.assertRaises(FileNotFoundError):
             PROBE.digest(path)
+
+    def test_probe_environment_overrides_inherited_storage_and_boot_arguments(self):
+        disk = self.root / "measurement.img"
+        inherited = {"QEMU_DRIVE_FILE": "/other/bootable.img", "QEMU_DRIVE_FORMAT": "qcow2",
+                     "QEMU_COPY_IMAGE": "1", "QEMU_EXTRA_ARGS": "-drive file=/other/data.img",
+                     "QEMU_EXTRA_APPEND": "root=/dev/other", "ROOT_DEVICE": "/dev/other",
+                     "ROOT_FSTYPE": "ext4", "PATH": "/test/bin"}
+        for values in ({}, inherited):
+            with self.subTest(values=values), patch.dict(os.environ, values, clear=True):
+                environment = PROBE.probe_environment(disk)
+                self.assertEqual(environment["QEMU_DRIVE_FILE"], str(disk))
+                self.assertEqual(environment["QEMU_DRIVE_FORMAT"], "raw")
+                self.assertEqual(environment["QEMU_COPY_IMAGE"], "0")
+                self.assertEqual(environment["QEMU_EXTRA_ARGS"], "")
+                self.assertEqual(environment["QEMU_EXTRA_APPEND"], "")
+                self.assertEqual(environment["ROOT_DEVICE"], "/dev/mmcblk0p5")
+                self.assertEqual(environment["ROOT_FSTYPE"], "squashfs")
+                self.assertEqual(dict(os.environ), values)
 
     def options(self):
         paths = {}

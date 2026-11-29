@@ -236,6 +236,12 @@ class GuestProbe:
                      receipt=self.receipt["writes"])
 
 
+def probe_environment(disk):
+    return dict(os.environ, ROOT_DEVICE="/dev/mmcblk0p5", ROOT_FSTYPE="squashfs",
+                QEMU_COPY_IMAGE="0", QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
+                QEMU_EXTRA_ARGS="", QEMU_EXTRA_APPEND="")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", type=Path, default=ROOT / "output/images/sdcard.img")
@@ -255,8 +261,7 @@ def main():
     size = disk.stat().st_size
     with disk.open("r+b") as stream:
         stream.truncate(1 << max(0, size - 1).bit_length())
-    environment = dict(os.environ, ROOT_DEVICE="/dev/mmcblk0p5", ROOT_FSTYPE="squashfs",
-                       QEMU_COPY_IMAGE="0")
+    environment = probe_environment(disk)
     probe = GuestProbe(args.idle_seconds)
     probe.receipt["input_image_sha256"] = digest(args.image)
     probe.receipt["padded_disk_before_sha256"] = digest(disk)
