@@ -122,6 +122,7 @@ int __wrap_execv(const char *path, char *const argv[])
 		!strcmp(scenario, "mkfs-fail") ? "mkfs.btrfs" :
 		!strcmp(scenario, "mount-fail") ? "/bin/mount" :
 		!strcmp(scenario, "mkdir-fail") ? "/bin/mkdir" :
+		!strcmp(scenario, "version-fail") ? "rauc-version" :
 		!strcmp(scenario, "sync-fail") ? "msd-syncfs" : NULL;
 	if (strstr(path, "mkfs.btrfs"))
 		assert(!strcmp(argv[1], "-d") && !strcmp(argv[2], "dup") &&
@@ -196,7 +197,8 @@ int main(int argc, char **argv)
 		assert(!log[0]);
 	} else if (!strcmp(scenario, "ready") || !strcmp(scenario, "ready-restore-fail")) {
 		assert(strstr(log, "helper unlock") && strstr(log, "/bin/mount") &&
-		       !strstr(log, "grow") && !strstr(log, "mkfs") && !strstr(log, "mkdir"));
+		       !strstr(log, "grow") && !strstr(log, "mkfs") && !strstr(log, "mkdir") &&
+		       !strstr(log, "rauc-version"));
 	} else if (!strcmp(scenario, "unlock-fail")) {
 		assert(!strcmp(log, "helper unlock\n"));
 	} else {
@@ -207,10 +209,13 @@ int main(int argc, char **argv)
 			char *mkfs = strstr(log, "mkfs.btrfs");
 			char *mount = strstr(log, "/bin/mount");
 			char *dirs = strstr(log, "/bin/mkdir");
+			char *version = strstr(log, "/usr/libexec/msd/rauc-version init");
 			char *sync = strstr(log, "msd-syncfs");
 			char *synced = strstr(log, "ack synced");
-			assert(grow && grown && mkfs && mount && dirs && sync && synced &&
-			       grow < grown && grown < mkfs && mkfs < mount && mount < dirs && dirs < sync && sync < synced);
+			assert(grow && grown && mkfs && mount && dirs && version && sync && synced &&
+			       grow < grown && grown < mkfs && mkfs < mount && mount < dirs &&
+			       dirs < version && version < sync && sync < synced);
+			assert(!strstr(log, "/data/msd-update"));
 		} else if (strcmp(scenario, "post-synced-fail")) {
 			assert(!strstr(log, "ack synced"));
 			if (!strcmp(scenario, "grow-fail"))
@@ -220,6 +225,8 @@ int main(int argc, char **argv)
 			if (!strcmp(scenario, "mount-fail"))
 				assert(!strstr(log, "mkdir"));
 			if (!strcmp(scenario, "mkdir-fail"))
+				assert(!strstr(log, "rauc-version"));
+			if (!strcmp(scenario, "mkdir-fail") || !strcmp(scenario, "version-fail"))
 				assert(!strstr(log, "msd-syncfs"));
 		} else {
 			assert(strstr(log, "ack synced"));

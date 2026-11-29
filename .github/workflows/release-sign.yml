@@ -45,9 +45,7 @@ jobs:
         uses: ./.github/actions/setup-dev-image # zizmor: ignore[self-repository] -- use the commit-pinned checkout, including vendor skill symlinks
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Build with the committed public key
-        env:
-          MSD_UPDATE_PUBLIC_KEY: /work/board/cardputerzero/keys/release-1-public.pem
+      - name: Build with the committed RAUC CA
         run: |
           # shellcheck disable=SC2016
           docker/msd-dev bash -c '
@@ -56,11 +54,10 @@ jobs:
             make -C vendor/buildroot BR2_EXTERNAL=/work O=/work/output msd_cardputerzero_defconfig
             make -C output -j"$(nproc)"
             make -C output legal-info
-            test ! -e output/msd-update-dev-key.pem
             test ! -e output/msd-rauc-dev
             test ! -e output/images/msd-update.raucb
-            cmp board/cardputerzero/keys/release-1-public.pem output/target/usr/share/msd-update/update-key.pem
-            test "$(cat output/target/usr/share/msd-update/key-origin)" = release
+            test ! -e output/target/usr/sbin/msd-update
+            test ! -e output/target/usr/share/msd-update
             cmp board/cardputerzero/keys/rauc-ca.pem output/target/usr/lib/rauc/ca.pem
             test "$(cat output/target/usr/lib/rauc/key-origin)" = release
             board/cardputerzero/check-image-layout.sh output/images/sdcard.img

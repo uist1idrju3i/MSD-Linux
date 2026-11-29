@@ -22,7 +22,6 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SIGN = ROOT / ".github/scripts/sign-update-bundle.sh"
 BOARD = ROOT / "board/cardputerzero"
 _firmware_spec = importlib.util.spec_from_file_location("sdio_firmware", BOARD / "tools/prune-sdio-firmware.py")
 FIRMWARE = importlib.util.module_from_spec(_firmware_spec)
@@ -59,104 +58,11 @@ class ReleaseSigning(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.work = Path(self.temporary.name)
         self.private = self.work / "private.pem"
-        self.public = self.work / "public.pem"
-        self.other = self.work / "other.pem"
-        self.rsa = self.work / "rsa.pem"
-        for key in (self.private, self.other):
-            command("openssl", "genpkey", "-algorithm", "Ed25519", "-out", key)
-        command("openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt",
-                "rsa_keygen_bits:2048", "-out", self.rsa)
-        command("openssl", "pkey", "-in", self.private, "-pubout", "-out", self.public)
-        self.fingerprint = hashlib.sha256(command(
-            "openssl", "pkey", "-pubin", "-in", self.public, "-outform", "DER")).hexdigest()
-        self.members = {"rootfs.squashfs": b"rootfs fixture\n", "boot.vfat": b"boot fixture\n"}
-        self.members["manifest"] = ("version 2\n" + "".join(
-            f"{hashlib.sha256(data).hexdigest()}  {name}\n"
-            for name, data in self.members.items())).encode()
-        self.archive = self.work / "unsigned.tar"
-        self.output = self.work / "signed.tar"
-        self.pack()
+        command("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt",
+                "ec_paramgen_curve:P-256", "-out", self.private)
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith("MSD_UPDATE_")}
 
-    def pack(self, members=None, special=None):
-        with tarfile.open(self.archive, "w") as archive:
-            for name, data in (self.members if members is None else members).items():
-                member = tarfile.TarInfo(name)
-                member.size = len(data)
-                archive.addfile(member, io.BytesIO(data))
-            if special:
-                archive.addfile(special)
-
-    def sign(self, *, private=None, fingerprint=None, tar_hash=None, ok=True):
-        command("bash", SIGN, self.archive, private or self.private, self.public,
-                fingerprint or self.fingerprint, tar_hash or digest(self.archive),
-                self.output, ok=ok)
-        self.assertEqual(self.output.exists(), ok)
-
-    def test_good_and_device_verification(self):
-        self.sign()
-        with tarfile.open(self.output) as archive:
-            self.assertEqual(archive.getnames(),
-                             ["rootfs.squashfs", "boot.vfat", "manifest", "manifest.sig"])
-        dt = self.work / "dt"
-        put(dt / "partition", (2).to_bytes(4, "big"))
-        put(dt / "tryboot", bytes(4))
-        put(self.work / "version", "1\n")
-        for number in (3, 6):
-            put(self.work / f"partition{number}", b"")
-        put(self.work / "bin/fsync", "#!/bin/sh\nexit 0\n", True)
-        env = dict(self.env, PATH=f"{self.work}/bin:{self.env['PATH']}",
-                   MSD_UPDATE_DT_DIR=str(dt), MSD_UPDATE_KEY_PATH=str(self.public),
-                   MSD_UPDATE_VERSION_PATH=str(self.work / "version"),
-                   MSD_UPDATE_STATE_DIR=str(self.work / "state"),
-                   MSD_UPDATE_PARTITION_PREFIX=str(self.work / "partition"))
-        output = command("sh", BOARD / "rootfs-overlay/usr/sbin/msd-update",
-                         "install", self.output, env=env)
-        self.assertIn(b"Installed slot B", output)
-        self.assertEqual((self.work / "partition6").read_bytes(), self.members["rootfs.squashfs"])
-        self.assertEqual((self.work / "partition3").read_bytes(), self.members["boot.vfat"])
-
-    def test_key_and_hash_failures(self):
-        for key in (self.work / "missing.pem", self.rsa, self.other):
-            with self.subTest(key=key.name):
-                self.sign(private=key, ok=False)
-        self.sign(fingerprint="0" * 64, ok=False)
-        self.sign(tar_hash="0" * 64, ok=False)
-        put(self.work / "empty.pem", "")
-        self.sign(private=self.work / "empty.pem", ok=False)
-
-    def test_tampered_files_and_manifest(self):
-        for name in self.members:
-            with self.subTest(member=name):
-                changed = dict(self.members)
-                changed[name] += b"tampered\n"
-                self.pack(changed)
-                self.sign(ok=False)
-        for version in ("", "-1", "01", "1e3", "1" * 19):
-            changed = dict(self.members)
-            changed["manifest"] = self.members["manifest"].replace(b"version 2", f"version {version}".encode())
-            self.pack(changed)
-            self.sign(ok=False)
-
-    def test_archive_members(self):
-        for members in ({}, {k: v for k, v in self.members.items() if k != "boot.vfat"},
-                        {**self.members, "extra": b"unexpected"}):
-            self.pack(members)
-            self.sign(ok=False)
-        for name, kind in (("boot.vfat", tarfile.SYMTYPE), ("rootfs.squashfs", tarfile.LNKTYPE),
-                           ("directory", tarfile.DIRTYPE), ("../escape", tarfile.REGTYPE),
-                           ("/absolute", tarfile.REGTYPE), ("manifest", tarfile.REGTYPE)):
-            special = tarfile.TarInfo(name)
-            special.type = kind
-            special.linkname = "/etc/passwd" if kind in (tarfile.SYMTYPE, tarfile.LNKTYPE) else ""
-            members = dict(self.members)
-            if kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
-                members.pop(name)
-            self.pack(members, special=special)
-            self.sign(ok=False)
-        self.archive.write_bytes(b"not a tar archive")
-        self.sign(ok=False)
 
     def fixture(self):
         base = self.work / "build-output"
@@ -195,7 +101,7 @@ class ReleaseSigning(unittest.TestCase):
                 "-keyout", self.work / "rauc-ca.key", "-out", ca)
         self.base, self.target, self.host = base, target, host
         self.build_env = dict(self.env, BASE_DIR=str(base), HOST_DIR=str(host),
-                              TARGET_DIR=str(target), MSD_UPDATE_PUBLIC_KEY=str(self.public),
+                              TARGET_DIR=str(target),
                               MSD_RAUC_CA_CERT=str(ca))
 
     def post_build(self, ok=True):
@@ -210,14 +116,14 @@ class ReleaseSigning(unittest.TestCase):
                                         env=self.build_env, capture_output=True)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(b"positive decimal integer", result.stderr)
-                for path in ("usr/lib/msd/version", "usr/share/msd-update/version"):
+                for path in ("usr/lib/msd/version",):
                     self.assertFalse((self.target / path).exists())
 
     def test_post_build_accepts_positive_version_override(self):
         self.fixture()
         self.build_env["MSD_UPDATE_VERSION"] = "1"
         self.post_build()
-        for path in ("usr/lib/msd/version", "usr/share/msd-update/version"):
+        for path in ("usr/lib/msd/version",):
             self.assertEqual((self.target / path).read_bytes(), b"1\n")
 
     def test_post_build_requires_stat_and_format(self):
@@ -587,42 +493,22 @@ class ReleaseSigning(unittest.TestCase):
         command("sh", BOARD / "tools/prune-module-indexes.sh", self.target, ok=False)
         self.assertEqual(index.read_text(), "preserve")
 
-    def test_post_build_public_and_both_keys(self):
+    def test_post_build_has_only_rauc_trust_and_cleans_stale_legacy_writer(self):
         self.fixture()
+        put(self.target / "usr/sbin/msd-update", "stale writer")
+        put(self.target / "usr/share/msd-update/update-key.pem", "stale public key")
+        put(self.target / "usr/share/msd-update/version", "1\n")
         self.post_build()
         self.assertIn("MinProtocol = TLSv1.2", (self.target / "etc/ssl/openssl.cnf").read_text())
-        trust = self.target / "usr/share/msd-update"
         self.assertEqual((self.target / "usr/lib/msd/version").read_bytes(),
-                         (trust / "version").read_bytes())
-        self.assertEqual((trust / "version").read_bytes(),
                          command("git", "-C", ROOT, "show", "-s", "--format=%ct", "HEAD"))
-        self.assertEqual((trust / "update-key.pem").read_bytes(), self.public.read_bytes())
-        self.assertEqual((trust / "key-origin").read_text(), "release\n")
+        self.assertFalse((self.target / "usr/sbin/msd-update").exists())
+        self.assertFalse((self.target / "usr/share/msd-update").exists())
+        self.assertTrue((self.target / "usr/lib/rauc/ca.pem").is_file())
         self.assertFalse((self.base / "msd-update-dev-key.pem").exists())
-        self.build_env["MSD_UPDATE_SIGNING_KEY"] = str(self.other)
-        self.post_build(ok=False)
-        self.build_env["MSD_UPDATE_SIGNING_KEY"] = str(self.private)
-        self.post_build()
-        self.build_env["MSD_UPDATE_PUBLIC_KEY"] = str(self.work / "missing-public.pem")
-        self.post_build(ok=False)
-        self.build_env["MSD_UPDATE_PUBLIC_KEY"] = str(self.rsa)
-        self.post_build(ok=False)
-        self.build_env["MSD_UPDATE_PUBLIC_KEY"] = str(self.private)
-        self.post_build(ok=False)
 
-    def test_development_and_private_compatibility(self):
-        self.fixture()
-        self.build_env.pop("MSD_UPDATE_PUBLIC_KEY")
-        self.post_build()
-        self.assertTrue((self.base / "msd-update-dev-key.pem").is_file())
-        self.assertEqual((self.target / "usr/share/msd-update/key-origin").read_text(), "development\n")
-        self.build_env["MSD_UPDATE_SIGNING_KEY"] = str(self.private)
-        self.post_build()
-        self.assertEqual((self.target / "usr/share/msd-update/update-key.pem").read_bytes(),
-                         self.public.read_bytes())
-        self.assertEqual((self.target / "usr/share/msd-update/key-origin").read_text(), "release\n")
 
-    def test_post_image_unsigned_only_and_signed_compatibility(self):
+    def test_post_image_never_emits_legacy_tar(self):
         self.fixture()
         self.post_build()
         images = self.base / "images"
@@ -656,10 +542,10 @@ class ReleaseSigning(unittest.TestCase):
         env = dict(self.build_env, BINARIES_DIR=str(images),
                    PATH=f"{self.host}/bin:{self.env['PATH']}")
         put(images / "msd-update-bundle.tar", "stale signed artifact")
+        put(images / "msd-update-bundle.unsigned.tar", "stale unsigned artifact")
         command("bash", BOARD / "post-image.sh", env=env)
         self.assertFalse((images / "msd-update-bundle.tar").exists())
-        with tarfile.open(images / "msd-update-bundle.unsigned.tar") as archive:
-            self.assertEqual(archive.getnames(), ["rootfs.squashfs", "boot.vfat", "manifest"])
+        self.assertFalse((images / "msd-update-bundle.unsigned.tar").exists())
         for path in images.rglob("*"):
             if path.is_file():
                 with path.open("rb") as stream:
@@ -668,22 +554,10 @@ class ReleaseSigning(unittest.TestCase):
                         self.assertNotIn(b"PRIVATE KEY", tail + chunk)
                         tail = chunk[-11:]
                 self.assertNotEqual(path.suffix, ".pem")
-        env["MSD_UPDATE_SIGNING_KEY"] = str(self.private)
-        command("bash", BOARD / "post-image.sh", env=env)
-        self.assertFalse((images / "msd-update-bundle.unsigned.tar").exists())
-        with tarfile.open(images / "msd-update-bundle.tar") as archive:
-            self.assertEqual(archive.getnames(),
-                             ["rootfs.squashfs", "boot.vfat", "manifest", "manifest.sig"])
 
     def test_committed_fingerprint_and_workflow_guards(self):
-        public = BOARD / "keys/release-1-public.pem"
-        expected = "ec181b24375d93e884e05888d8348900fd1bc6405e225696716dc9feeb7f1f42"
-        actual = hashlib.sha256(command("openssl", "pkey", "-pubin", "-in", public,
-                                        "-outform", "DER")).hexdigest()
-        self.assertEqual(actual, expected)
-        command("bash", SIGN, self.archive, self.private, public, expected,
-                digest(self.archive), self.output, ok=False)
-        self.assertFalse(self.output.exists())
+        self.assertFalse((BOARD / "keys/release-1-public.pem").exists())
+        self.assertFalse((ROOT / ".github/scripts/sign-update-bundle.sh").exists())
         workflow = (ROOT / ".github/workflows/release-sign.yml").read_text()
         build, sign = workflow.split("\n  sign:\n")
         self.assertIn('push:\n    tags: ["v[0-9]+.[0-9]+.[0-9]+", '
@@ -706,20 +580,20 @@ class ReleaseSigning(unittest.TestCase):
         self.assertIn("if: always()\n        run: rm -f", sign)
         self.assertIn(".github/scripts/rauc-release.py scan", sign)
 
-    def test_docker_forwards_only_the_public_key_input(self):
+    def test_docker_does_not_forward_legacy_key_inputs(self):
         put(self.work / "bin/docker",
             "#!/usr/bin/env python3\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n", True)
         env = dict(self.env, PATH=f"{self.work}/bin:{self.env['PATH']}",
                    MSD_DEV_ROOTLESS="1", MSD_UPDATE_PUBLIC_KEY="/work/public.pem",
                    MSD_UPDATE_SIGNING_KEY="/private-key-must-not-be-forwarded.pem")
         output = command("bash", ROOT / "docker/msd-dev", "true", env=env)
-        self.assertIn(b"MSD_UPDATE_PUBLIC_KEY=/work/public.pem", output)
+        self.assertNotIn(b"MSD_UPDATE_PUBLIC_KEY", output)
         self.assertNotIn(b"MSD_UPDATE_SIGNING_KEY", output)
         self.assertNotIn(b"private-key-must-not-be-forwarded", output)
 
     def test_workflow_build_fails_closed(self):
         workflow = (ROOT / ".github/workflows/release-sign.yml").read_text()
-        build = workflow.split("      - name: Build with the committed public key\n", 1)[1]
+        build = workflow.split("      - name: Build with the committed RAUC CA\n", 1)[1]
         build = build.split("\n      - ", 1)[0]
         inner = build.split("docker/msd-dev bash -c '", 1)[1].rsplit("'", 1)[0]
         self.assertIn("set -euo pipefail", inner)

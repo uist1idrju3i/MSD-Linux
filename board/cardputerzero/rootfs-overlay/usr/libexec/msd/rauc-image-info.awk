@@ -80,6 +80,9 @@ function object(role, depth,    id, key, child, count, c) {
 			if (substr(input, pos++, 1) != ":") fail()
 			child=""
 			if (role == "root" && key == "images") { child="images"; images++ }
+			if (role == "root" && key == "version" && output == "version") {
+				child="version"; versions++
+			}
 			if (role == "entry") {
 				if (key != "boot" && key != "rootfs") fail()
 				child=key
@@ -145,6 +148,10 @@ function value(role, depth,    c, tail, name, limit) {
 		if (kind != "string" || length(scalar) != 64 || scalar ~ /[^0-9a-fA-F]/) fail()
 		hashes[name]=tolower(scalar)
 	}
+	if (role == "version") {
+		if (kind != "string" || scalar !~ /^[1-9][0-9]*$/) fail()
+		version=scalar
+	}
 }
 BEGIN { for (i=0; i<256; i++) ordinal[sprintf("%c", i)]=i }
 { input=input $0 "\n" }
@@ -155,6 +162,11 @@ END {
 	space()
 	if (pos <= length(input) || images != 1 || classes["boot"] != 1 || classes["rootfs"] != 1 ||
 	    sizes["boot"] == "" || sizes["rootfs"] == "" || hashes["boot"] == "" || hashes["rootfs"] == "") fail()
-	print "boot", sizes["boot"], hashes["boot"]
-	print "rootfs", sizes["rootfs"], hashes["rootfs"]
+	if (output == "version") {
+		if (versions != 1 || version == "") fail()
+		print version
+	} else {
+		print "boot", sizes["boot"], hashes["boot"]
+		print "rootfs", sizes["rootfs"], hashes["rootfs"]
+	}
 }

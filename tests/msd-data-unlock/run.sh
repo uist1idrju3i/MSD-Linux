@@ -53,7 +53,7 @@ if [ -f "$include/libcryptsetup.h" ]; then
 		-Wl,--wrap=crypt_set_log_callback,--wrap=crypt_free,--wrap=stat,--wrap=fopen \
 		-Wl,--wrap=access,--wrap=execv,--wrap=execl,--wrap=tcsetattr -lcryptsetup -lutil -o "$work/boot-driver"
 	for scenario in empty pending ready unknown probe-error tty-missing unlock-fail \
-		helper-eof helper-bad grow-fail mkfs-fail mount-fail mkdir-fail sync-fail post-synced-fail \
+		helper-eof helper-bad grow-fail mkfs-fail mount-fail mkdir-fail version-fail sync-fail post-synced-fail \
 		ready-restore-fail prepare-restore-fail; do
 		"$work/boot-driver" "$scenario"
 	done

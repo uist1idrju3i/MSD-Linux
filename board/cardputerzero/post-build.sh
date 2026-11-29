@@ -11,8 +11,10 @@ awk
 basename
 cat
 cmp
+cp
 dd
 find
+flock
 fsync
 grep
 ir-ctl
@@ -31,7 +33,7 @@ msd-data-partition-grow
 msd-console
 msd-hwinfo
 msd-syncfs
-msd-update
+msd-rauc-update
 mktemp
 mv
 od
@@ -198,66 +200,14 @@ if [ ! -x "$host_openssl" ]; then
 	exit 1
 fi
 
-if [ -n "${MSD_UPDATE_PUBLIC_KEY:-}" ]; then
-	key_origin=release
-	test "$(sed -n '1p' "$MSD_UPDATE_PUBLIC_KEY")" = '-----BEGIN PUBLIC KEY-----'
-	if grep -q 'PRIVATE KEY' "$MSD_UPDATE_PUBLIC_KEY"; then
-		printf '%s\n' 'Public-key input must not contain a private key.' >&2
-		exit 1
-	fi
-	"$host_openssl" pkey -pubin -in "$MSD_UPDATE_PUBLIC_KEY" -text -noout |
-		grep -q '^ED25519 Public-Key:'
-	public_key="$("$host_openssl" pkey -pubin -in "$MSD_UPDATE_PUBLIC_KEY" -pubout)"
-	if [ -n "${MSD_UPDATE_SIGNING_KEY:-}" ]; then
-		private_public="$("$host_openssl" pkey -in "$MSD_UPDATE_SIGNING_KEY" -passin pass: -pubout)"
-		if [ "$public_key" != "$private_public" ]; then
-			printf '%s\n' 'Update public and private keys do not match.' >&2
-			exit 1
-		fi
-	fi
-elif [ -n "${MSD_UPDATE_SIGNING_KEY:-}" ]; then
-	signing_key="$MSD_UPDATE_SIGNING_KEY"
-	key_origin=release
-else
-	signing_key="$base_dir/msd-update-dev-key.pem"
-	key_origin=development
-	if [ ! -f "$signing_key" ]; then
-		printf '%s\n' 'WARNING: generating a development update-signing key; use MSD_UPDATE_SIGNING_KEY for releases.' >&2
-		(
-			umask 077
-			"$host_openssl" genpkey -algorithm Ed25519 -out "$signing_key"
-		)
-	else
-		printf '%s\n' 'WARNING: using the development update-signing key; do not ship this key for releases.' >&2
-	fi
-	chmod 0600 "$signing_key"
-fi
-if [ -z "${MSD_UPDATE_PUBLIC_KEY:-}" ]; then
-	test -r "$signing_key"
-fi
-
-legacy_update_dir="$target_dir/etc/msd-update"
-if [ -d "$legacy_update_dir" ]; then
-	rm -f "$legacy_update_dir/update-key.pem" \
-		"$legacy_update_dir/version" \
-		"$legacy_update_dir/key-origin"
-	rmdir "$legacy_update_dir"
-fi
-update_trust_dir="$target_dir/usr/share/msd-update"
-mkdir -p "$update_trust_dir"
-if [ -n "${MSD_UPDATE_PUBLIC_KEY:-}" ]; then
-	"$host_openssl" pkey -pubin -in "$MSD_UPDATE_PUBLIC_KEY" -pubout \
-		-out "$update_trust_dir/update-key.pem"
-else
-	"$host_openssl" pkey -in "$signing_key" -pubout \
-		-out "$update_trust_dir/update-key.pem"
-fi
-printf '%s\n' "$key_origin" > "$update_trust_dir/key-origin"
+rm -f "$target_dir/usr/sbin/msd-update"
+rm -rf "$target_dir/etc/msd-update" "$target_dir/usr/share/msd-update"
+test ! -e "$target_dir/usr/sbin/msd-update"
+test ! -e "$target_dir/usr/share/msd-update"
 
 python3 "$(dirname "$0")/tools/rauc-pki.py" --openssl "$host_openssl" provision \
 	--base "$base_dir" --target "$target_dir"
 
-# msd-update refuses bundles older than this number unless --allow-downgrade is given.
 update_version="${MSD_UPDATE_VERSION:-}"
 if [ -z "$update_version" ]; then
 	update_version="$(git -C "$(dirname "$0")" log -1 --format=%ct HEAD 2>/dev/null || true)"
@@ -273,7 +223,6 @@ if [ "${#update_version}" -gt 18 ]; then
 	printf 'MSD_UPDATE_VERSION must have at most 18 digits: %s\n' "$update_version" >&2
 	exit 1
 fi
-printf '%s\n' "$update_version" > "$update_trust_dir/version"
 mkdir -p "$target_dir/usr/lib/msd"
 printf '%s\n' "$update_version" > "$target_dir/usr/lib/msd/version"
 

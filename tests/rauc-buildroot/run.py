@@ -379,7 +379,7 @@ class ProductConfiguration(unittest.TestCase):
             self.assertEqual(dict(config[f"slot.boot.{index}"]), {
                 "device": f"/dev/mmcblk0p{boot}", "type": "raw", "parent": f"rootfs.{index}"})
 
-    def test_backend_and_health_are_installed_without_ca_or_install_activation(self):
+    def test_rauc_only_writer_and_boot_helpers_are_installed(self):
         overlay = ROOT / "board/cardputerzero/rootfs-overlay"
         backend = overlay / "usr/libexec/msd/rauc-bootloader"
         self.assertTrue(backend.is_file())
@@ -388,17 +388,19 @@ class ProductConfiguration(unittest.TestCase):
             helper = backend.with_name(name)
             self.assertTrue(helper.is_file())
             self.assertTrue(helper.stat().st_mode & 0o111)
-            for path in (overlay / "etc/init.d").iterdir():
-                if path.is_file():
-                    self.assertNotIn(name.encode(), path.read_bytes(), str(path))
         for path in ("usr/lib/rauc/ca.pem", "etc/rauc/system.conf"):
             self.assertFalse((overlay / path).exists(), path)
-        self.assertTrue((overlay / "usr/sbin/msd-update").is_file())
+        self.assertFalse((overlay / "usr/sbin/msd-update").exists())
+        self.assertFalse((ROOT / "board/cardputerzero/keys/release-1-public.pem").exists())
+        entry = overlay / "usr/sbin/msd-rauc-update"
+        self.assertTrue(entry.is_file())
+        self.assertTrue(entry.stat().st_mode & 0o111)
+        self.assertIn(b"msd-boot-info", (overlay / "etc/init.d/S98msd-ready").read_bytes())
         for path in (overlay / "etc/init.d").iterdir():
             if path.is_file():
                 if path.name == "S99msd-health":
                     self.assertIn(b"rauc --conf=/usr/lib/rauc/system.conf status mark-good booted", path.read_bytes())
-                else:
+                elif path.name != "S98msd-ready":
                     self.assertNotIn(b"rauc", path.read_bytes().lower(), str(path))
 
 

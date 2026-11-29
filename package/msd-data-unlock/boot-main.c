@@ -197,13 +197,16 @@ static int filesystem(void *ctx)
 	struct boot *b = ctx;
 	char *mkfs[] = {"mkfs.btrfs", "-d", "dup", "-m", "dup",
 		"--csum", "xxhash", "/dev/mapper/msd-data", NULL};
-	char *dirs[] = {"/bin/mkdir", "-p", "/data/etc", "/data/msd-update", NULL};
+	char *dirs[] = {"/bin/mkdir", "-p", "/data/etc", NULL};
+	char *version[] = {"/usr/libexec/msd/rauc-version", "init", NULL};
 	char *sync[] = {"/usr/sbin/msd-syncfs", "/data", NULL};
 	int r = command(b, "Creating Btrfs filesystem", mkfs);
 	if (r >= 0)
 		r = mount_data(b);
 	if (r >= 0)
 		r = command(b, "Creating data directories", dirs);
+	if (r >= 0)
+		r = command(b, "Initializing version floor", version);
 	if (r >= 0)
 		r = command(b, "Synchronizing data filesystem", sync);
 	return r;

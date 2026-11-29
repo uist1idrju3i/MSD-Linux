@@ -38,7 +38,7 @@ raise AssertionError(args)
 
 def filter_script(workflow: str) -> str:
     block = workflow.split("name: Check whether the build is needed\n", 1)[1]
-    block = block.split("        run: |\n", 1)[1].split("\n  msd-update-tests:", 1)[0]
+    block = block.split("        run: |\n", 1)[1].split("\n  host-tests:", 1)[0]
     return textwrap.dedent(block)
 
 
@@ -77,7 +77,7 @@ class BuildScope(unittest.TestCase):
         for path in ("board/cardputerzero/firmware.txt", "board/README.md", "configs/README.md",
                      "package/example/input.md", "docker/README.md", "patches/README.md",
                      "vendor/buildroot", "vendor/kernel/README.md", "external.mk", "Config.in",
-                     "Makefile", ".gitmodules", "unknown file\nsecond line", "tests/msd-update/run.sh",
+                     "Makefile", ".gitmodules", "unknown file\nsecond line", "tests/rauc-update/run.sh",
                      str(Path("docs") / "product.config"), str(Path("docs") / "input.dts"),
                      str(Path("docs") / "unknown-input.py"),
                      ".github/workflows/build.yml", ".github/workflows/lint.yml", ".github/workflows/new.yml",
@@ -147,7 +147,7 @@ class BuildScope(unittest.TestCase):
             self.assertEqual(output.read_text().strip(), "build=false")
 
     def test_required_jobs_and_negative_controls(self) -> None:
-        job = WORKFLOW.split("\n  msd-update-tests:", 1)[1].split("\n  build:", 1)[0]
+        job = WORKFLOW.split("\n  host-tests:", 1)[1].split("\n  build:", 1)[0]
         self.assertNotRegex(job, r"(?m)^    (if|needs):")
         self.assertIn("if: needs.changes.outputs.build == 'true'", WORKFLOW)
         self.assertNotIn("paths-ignore:", WORKFLOW)
@@ -155,7 +155,7 @@ class BuildScope(unittest.TestCase):
         # A broadened exemption must wrongly exclude product inputs.
         mutated = WORKFLOW.replace("tests/check-*/*", "tests/*")
         self.assertNotEqual(mutated, WORKFLOW)
-        self.assertFalse(classify(["tests/msd-update/run.sh"], workflow=mutated)[0])
+        self.assertFalse(classify(["tests/rauc-update/run.sh"], workflow=mutated)[0])
         no_workflow_rule = WORKFLOW.replace(".github/workflows/*|", "")
         self.assertNotEqual(no_workflow_rule, WORKFLOW)
         self.assertFalse(classify([".github/workflows/build.yml"], workflow=no_workflow_rule)[0])
@@ -178,7 +178,7 @@ class ParallelRunner(unittest.TestCase):
             self.assertEqual(os.environ["MSD_TEST_REQUIRE_CRYPTSETUP"], "1")
 
     def test_suites_are_preserved_and_outputs_do_not_overlap(self) -> None:
-        self.assertEqual(set(runner.SUITES), {"msd-update", "version-info", "init-scripts", "early-io", "msd-hwinfo",
+        self.assertEqual(set(runner.SUITES), {"rauc-update", "version-info", "init-scripts", "early-io", "msd-hwinfo",
                                              "msd-data-grow", "qemu-log-check", "qemu-boot", "qemu-serial", "qemu-acceptance", "powerfail-log", "msd-dev",
                                              "release-signing", "legal-info-supplement", "fs-compare-v2", "msd-data-unlock", "rauc-buildroot", "rauc-backend", "rauc-pki"})
         self.assertIn("--jobs 2 --output-dir", WORKFLOW)

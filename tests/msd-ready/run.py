@@ -9,12 +9,12 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 READY = ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S98msd-ready"
-UPDATER = ROOT / "board/cardputerzero/rootfs-overlay/usr/sbin/msd-update"
+BOOT_INFO = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/msd-boot-info"
 
 
 class ReadyTests(unittest.TestCase):
     def run_ready(self, slot, partition=None, trial=None, cmdline="", sweep=False,
-                  lcd=True, action="start"):
+                  lcd=True, action="start", root_partition=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             dt = root / "dt"
@@ -24,15 +24,26 @@ class ReadyTests(unittest.TestCase):
                     (dt / name).write_bytes(
                         value if isinstance(value, bytes) else struct.pack(">I", value)
                     )
-            (root / "msd-update").symlink_to(UPDATER)
+            if not cmdline and partition in (2, 3):
+                cmdline = f"rauc.slot={'A' if partition == 2 else 'B'}"
             (root / "cmdline").write_text(cmdline)
+            sys_block = root / "sys"
+            for number in (5, 6):
+                device = sys_block / f"mmcblk0p{number}"
+                device.mkdir(parents=True)
+                (device / "dev").write_text(f"179:{number}\n")
             for name in ("console", "kmsg", "tty1"):
                 if name != "tty1" or lcd:
                     (root / name).touch()
             env = os.environ.copy()
             env.update({
                 "PATH": str(root) + os.pathsep + env["PATH"],
-                "MSD_UPDATE_DT_DIR": str(dt),
+                "MSD_READY_BOOT_INFO": str(BOOT_INFO),
+                "MSD_RAUC_LIBEXEC_DIR": str(BOOT_INFO.parent),
+                "MSD_RAUC_DT_DIR": str(dt),
+                "MSD_RAUC_CMDLINE_PATH": str(root / "cmdline"),
+                "MSD_RAUC_SYS_BLOCK_DIR": str(sys_block),
+                "MSD_RAUC_ROOT_DEV": str(os.makedev(179, root_partition or (6 if partition == 3 else 5))),
                 "MSD_READY_CMDLINE": str(root / "cmdline"),
                 "MSD_READY_RUN_DIR": str(root),
                 "MSD_READY_CONSOLE": str(root / "console"),
@@ -59,17 +70,17 @@ class ReadyTests(unittest.TestCase):
             else:
                 self.assertFalse((root / "tty1").exists())
 
-    def test_dt_slots_and_trials_override_cmdline(self):
+    def test_three_way_slots_and_trials_ignore_misleading_root_token(self):
         for partition, slot in ((2, "A"), (3, "B")):
             for trial in (0, 1):
                 with self.subTest(partition=partition, trial=trial):
                     self.run_ready(slot + (" (try)" if trial else ""),
-                                   partition, trial, "root=/dev/mmcblk0p5")
+                                   partition, trial, f"root=/dev/mmcblk0p5 rauc.slot={slot}")
 
-    def test_cmdline_fallback(self):
+    def test_cmdline_alone_cannot_claim_a_slot(self):
         for partition, slot in ((5, "A"), (6, "B")):
             with self.subTest(partition=partition):
-                self.run_ready(slot, cmdline=f"quiet root=/dev/mmcblk0p{partition} ro")
+                self.run_ready("?", cmdline=f"quiet root=/dev/mmcblk0p{partition} rauc.slot={slot} ro")
 
     def test_unknown_and_token_boundaries(self):
         for cmdline in ("", "root=/dev/mmcblk0p7", "root=PARTUUID=abc",
@@ -78,13 +89,17 @@ class ReadyTests(unittest.TestCase):
             with self.subTest(cmdline=cmdline):
                 self.run_ready("?", cmdline=cmdline)
 
-    def test_malformed_or_incomplete_dt_falls_back(self):
+    def test_malformed_or_incomplete_dt_does_not_fall_back(self):
         for partition, trial in ((b"", 0), (b"\x02", 1),
                                  (b"\x00\x00\x00\x02\x00", 0),
                                  (0x02000000, 0), (4, 1), (2, 2),
                                  (2, b"bad"), (2, None), (None, 1)):
             with self.subTest(partition=partition, trial=trial):
-                self.run_ready("B", partition, trial, "root=/dev/mmcblk0p6")
+                self.run_ready("?", partition, trial, "root=/dev/mmcblk0p6 rauc.slot=B")
+
+    def test_three_way_disagreements_do_not_claim_a_slot(self):
+        self.run_ready("?", 2, 0, "rauc.slot=B", root_partition=5)
+        self.run_ready("?", 2, 0, "rauc.slot=A", root_partition=6)
 
     def test_unknown_does_not_claim_trial(self):
         self.run_ready("?", partition=4, trial=1)
@@ -93,7 +108,7 @@ class ReadyTests(unittest.TestCase):
         self.run_ready("A", 2, 0, lcd=False)
 
     def test_sweep_preserves_kmsg_ready_path(self):
-        self.run_ready("B (try)", 3, 1, "msd.sweep=1", sweep=True)
+        self.run_ready("B (try)", 3, 1, "msd.sweep=1 rauc.slot=B", sweep=True)
 
     def test_stop_does_not_emit_or_mark_ready(self):
         self.run_ready("?", action="stop")

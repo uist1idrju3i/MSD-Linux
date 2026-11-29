@@ -1,0 +1,129 @@
+#!/bin/sh
+set -eu
+umask 077
+export LC_ALL=C
+
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
+WORK_DIR=
+TICK_PID=
+
+die() {
+	printf 'msd-rauc-update: %s / %s\n' "$1" "$2" >&2
+	exit 1
+}
+
+stop_progress() {
+	if [ -n "$TICK_PID" ]; then
+		kill "$TICK_PID" 2>/dev/null || :
+		wait "$TICK_PID" 2>/dev/null || :
+		TICK_PID=
+	fi
+}
+
+cleanup() {
+	result=$?
+	trap - 0
+	stop_progress
+	if [ -n "$WORK_DIR" ]; then rm -rf "$WORK_DIR" || result=1; fi
+	exit "$result"
+}
+trap cleanup 0
+trap 'die "Update interrupted" "更新を中断しました"' HUP INT TERM
+
+run_stage() {
+	english=$1
+	japanese=$2
+	safety=$3
+	shift 3
+	printf '%s / %s: 0%%; %s\n' "$english" "$japanese" "$safety"
+	(
+		exec 9>&-
+		sleeper=
+		trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
+		elapsed=0
+		while :; do
+			sleep 1 &
+			sleeper=$!
+			wait "$sleeper" || exit 1
+			sleeper=
+			elapsed=$((elapsed+1))
+			printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
+				"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
+		done
+	) &
+	TICK_PID=$!
+	code=0
+	"$@" || code=$?
+	stop_progress
+	[ "$code" -eq 0 ] || die "$english failed" "${japanese}に失敗しました"
+	printf '%s / %s: 100%%; %s\n' "$english" "$japanese" "$safety"
+}
+
+confirmed=0
+case "$#:${1:-}:${2:-}" in
+	2:install:*) bundle=$2 ;;
+	3:install:--test-confirm) confirmed=1; bundle=$3 ;;
+	*) die "Usage: msd-rauc-update install <file.raucb>" \
+		"使用方法: msd-rauc-update install <file.raucb>" ;;
+esac
+case "$bundle" in
+	*://*) die "URLs are not accepted" "URLは指定できません" ;;
+	*.raucb) ;;
+	*) die "Only local .raucb files are accepted" "ローカルの.raucb fileだけを指定してください" ;;
+esac
+[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
+	die "Bundle must be a readable regular file, not a symlink" \
+		"bundleは読取り可能な通常fileを指定してください。symlinkは拒否します"
+mkdir -p "$RUN_DIR" || die "Cannot create RAM work directory" "RAM作業directoryを作れません"
+exec 9>"$RUN_DIR/update.lock"
+flock -n 9 || die "Another update or finalization is running" "ほかの更新または確定が実行中です"
+boot=$("$LIBEXEC_DIR/msd-boot-info") ||
+	die "Cannot validate the running slot" "実行中のslotを照合できません"
+case "$boot" in
+	'slot=A
+tryboot=0') target=B ;;
+	'slot=B
+tryboot=0') target=A ;;
+	*) die "Updates require a confirmed non-trial boot" "試し起動中または不正なboot状態では更新できません" ;;
+esac
+if [ "$confirmed" -eq 0 ]; then
+	[ -t 0 ] && [ -t 1 ] ||
+		die "Interactive confirmation is required" "対話端末での同意が必要です"
+	printf 'Install this update and reboot? [y/N] / 更新して再起動しますか? [y/N] '
+	IFS= read -r answer || die "No confirmation received" "同意を読み取れません"
+	case "$answer" in
+		y|Y) ;;
+		*) die "Update not authorized" "更新に同意されませんでした" ;;
+	esac
+fi
+
+WORK_DIR=$(mktemp -d "$RUN_DIR/.update.XXXXXX") ||
+	die "Cannot create private RAM workspace" "専用のRAM作業directoryを作れません"
+safe='Safe to cancel / 中断できます'
+unsafe='Do not interrupt or power off / 中断・電源断をしないでください'
+run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
+	cp -- "$bundle" "$WORK_DIR/bundle.raucb"
+bundle=$WORK_DIR/bundle.raucb
+
+bundle_info() {
+	rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem \
+		--confopt="system:data-directory=$WORK_DIR/rauc" \
+		info --output-format=json "$bundle" > "$WORK_DIR/info.json"
+}
+run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" bundle_info
+[ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] ||
+	die "Bundle metadata is too large" "bundleの情報が大きすぎます"
+version=$(awk -v output=version -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json") ||
+	die "Invalid signed bundle metadata or version" "署名済みbundleの情報または版が不正です"
+run_stage "Checking version floor" "版の下限の検査" "$safe" \
+	"$LIBEXEC_DIR/rauc-version" check "$version"
+run_stage "Installing inactive slot" "非実行slotへの書込み" "$unsafe" \
+	rauc --conf=/usr/lib/rauc/system.conf install "$bundle"
+run_stage "Reading back both images" "両imageの全長再読取り" "$unsafe" \
+	"$LIBEXEC_DIR/rauc-readback" "$target" "$bundle"
+run_stage "Saving trial slot" "試し起動slotの保存" "$unsafe" \
+	"$LIBEXEC_DIR/rauc-bootloader" set-primary "$target"
+printf 'Update verified; rebooting into trial slot %s / 更新を検証しました。slot %sを試し起動します\n' \
+	"$target" "$target"
+reboot '0 tryboot' || die "Cannot request tryboot" "試し起動を要求できません"
