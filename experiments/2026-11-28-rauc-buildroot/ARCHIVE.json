@@ -1,0 +1,10 @@
+{
+  "base_commit": "3777cd895adbe06cc8215fb8808a73b25eab6938",
+  "archive": "integration-evidence.tar.gz",
+  "sha256": "650e21f11f75307fb26fe5aa74fc5f505f5b32c1f24eeb6f8946b47733690e8b",
+  "bytes": 3139708,
+  "members": 531,
+  "all_members_read_back_and_verified": true,
+  "raw_disk_images_included": false,
+  "private_keys_included": false
+}
