@@ -1,0 +1,11 @@
+{
+  "commit": "0fdc4c53b766181b9a2815c3ac341cf2d64fe7b6",
+  "tree": "0e3bc805f16d7754367a0c926da4ee29ad0e950e",
+  "archive": "final-checks.tar.gz",
+  "bytes": 3406474,
+  "members": 573,
+  "sha256": "453f5b58eb733284d26c47f01442d521acc26ba600f54b693fc6ea86141d59dc",
+  "all_members_read_back_and_verified": true,
+  "initial_CSV_CRLF_failure_preserved": true,
+  "subsequent_LF_fix_and_targeted_checks_preserved": true
+}
