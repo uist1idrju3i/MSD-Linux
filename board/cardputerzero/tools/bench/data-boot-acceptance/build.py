@@ -109,12 +109,24 @@ esac
 exec "$0.real" "$@"
 """
 
-HEALTH_UPDATE = """#!/bin/sh
-case "${1:-}" in
-    status) printf '%s\\n' tryboot=1 ;;
-    commit) printf '%s\\n' MSD_ACCEPT_COMMIT ;;
-    *) exit 2 ;;
-esac
+HEALTH_RAUC = """#!/bin/sh
+[ "$*" = "--conf=/usr/lib/rauc/system.conf status mark-good booted" ] || exit 2
+printf '%s\\n' MSD_ACCEPT_MARK_GOOD
+"""
+
+HEALTH_BOOT_INFO = """#!/bin/sh
+printf '%s\\n' slot=A tryboot=1
+"""
+
+HEALTH_BACKEND = """#!/bin/sh
+[ "$*" = get-pending ] || exit 2
+printf '%s\\n' A
+"""
+
+HEALTH_VERSION = """#!/bin/sh
+MSD_RAUC_LIBEXEC_DIR=/usr/libexec/msd
+export MSD_RAUC_LIBEXEC_DIR
+exec /usr/libexec/msd/rauc-version "$@"
 """
 
 HEALTH_REBOOT = """#!/bin/sh
@@ -194,7 +206,9 @@ def build(destination, output, diagnostic=False):
         raise ValueError("inittab has another mdev startup")
     shims = tree / "usr/libexec/msd-accept-bin"
     shims.mkdir()
-    for name, contents in (("msd-update", HEALTH_UPDATE), ("reboot", HEALTH_REBOOT)):
+    for name, contents in (("rauc", HEALTH_RAUC), ("msd-boot-info", HEALTH_BOOT_INFO),
+                           ("rauc-bootloader", HEALTH_BACKEND), ("rauc-version", HEALTH_VERSION),
+                           ("reboot", HEALTH_REBOOT)):
         path = shims / name
         path.write_text(contents)
         path.chmod(0o755)

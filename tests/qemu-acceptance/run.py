@@ -5,6 +5,7 @@ import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -25,6 +26,31 @@ R = load("accept_run_test", HERE / "run.py")
 
 
 class Acceptance(unittest.TestCase):
+    def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
+        for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD"):
+            guest = MagicMock(elapsed=1)
+            guest.session.text = b"MSD_ACCEPT_REBOOT"
+            def command(value, expected=0):
+                if value.startswith("touch /run/msd-ready"):
+                    guest.session.text += text
+            guest.command.side_effect = command
+            context = MagicMock()
+            context.__enter__.return_value = guest
+            with self.subTest(text=text), patch.object(R, "Guest", return_value=context), \
+                    patch.object(R, "copy_disk"), patch.object(R, "initialized", return_value=1), \
+                    self.assertRaises(R.AcceptanceError):
+                R.health_case(Path("fixture"), Path("destination"))
+
+    def test_health_rauc_stub_accepts_only_mark_good(self):
+        for command, success in (
+                ("--conf=/usr/lib/rauc/system.conf status mark-good booted", True),
+                ("status", False), ("commit", False), ("", False)):
+            with self.subTest(command=command):
+                result = subprocess.run(["sh", "-c", B.HEALTH_RAUC, "rauc", *command.split()],
+                                        capture_output=True)
+                self.assertEqual(result.returncode, 0 if success else 2)
+                self.assertEqual(b"MSD_ACCEPT_MARK_GOOD" in result.stdout, success)
+
     def test_health_mounts_are_independent_and_required(self):
         class Guest:
             elapsed = 1
@@ -47,7 +73,7 @@ class Acceptance(unittest.TestCase):
                     self.other = True
                 status = int(text.startswith(("blockdev --rereadpt", "rm /run/msd-ready")))
                 if "touch /run/msd-ready" in text:
-                    self.session.text += b" MSD_ACCEPT_COMMIT"
+                    self.session.text += b" MSD_ACCEPT_MARK_GOOD Raising version floor: 100%."
                 if "msd-data-boot health" in text:
                     status = int(self.other)
                     if text == "msd-data-boot health" and self.other:

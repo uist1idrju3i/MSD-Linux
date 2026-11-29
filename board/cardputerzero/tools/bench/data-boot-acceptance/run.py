@@ -503,13 +503,16 @@ def health_case(fixture, directory):
                       "$(cat /sys/class/block/mmcblk0p7/size)))\" = "
                       "\"$(cat /sys/class/block/mmcblk0/size)\"")
         guest.command("umount /data && mount -t btrfs -o noatime,nodev,nosuid,compress=zstd:3 /dev/dm-0 /data && msd-data-boot health")
-        guest.command("rm /run/msd-ready && PATH=/usr/libexec/msd-accept-bin:$PATH "
+        guest.command("rm /run/msd-ready && MSD_RAUC_LIBEXEC_DIR=/usr/libexec/msd-accept-bin "
+                      "PATH=/usr/libexec/msd-accept-bin:$PATH "
                       "/etc/init.d/S99msd-health start", expected=1)
         require(b"MSD_ACCEPT_REBOOT" in guest.session.text and
-                b"MSD_ACCEPT_COMMIT" not in guest.session.text, "missing marker allowed commit")
-        guest.command("touch /run/msd-ready && PATH=/usr/libexec/msd-accept-bin:$PATH "
+                b"MSD_ACCEPT_MARK_GOOD" not in guest.session.text, "missing marker allowed mark-good")
+        guest.command("touch /run/msd-ready && MSD_RAUC_LIBEXEC_DIR=/usr/libexec/msd-accept-bin "
+                      "PATH=/usr/libexec/msd-accept-bin:$PATH "
                       "/etc/init.d/S99msd-health start")
-        require(b"MSD_ACCEPT_COMMIT" in guest.session.text, "healthy mapper rejected")
+        require(b"MSD_ACCEPT_MARK_GOOD" in guest.session.text and
+                b"Raising version floor: 100%." in guest.session.text, "healthy mapper rejected")
         guest.command("modprobe loop && truncate -s 256M /run/other.img && losetup /dev/loop0 /run/other.img && mkfs.btrfs -f /dev/loop0")
         guest.command("umount /data && mount -t btrfs /dev/loop0 /data")
         guest.command("msd-data-boot health", expected=1)
