@@ -122,11 +122,11 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
 |---|---|---|---|
 | RAUC install | 同意・署名検証後だけinactive p2/p3・p5/p6へwrite。量はimage長を上限の基準としてfull/adaptiveで別測定 | 取得・write・read-backのbytes/割合・経過とcancel可否を英日表示 | 計画。悪署名時はp1・全slot・p7のwrite 0を⑥で検査 |
-| 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばない。③で設定と呼出し方を決める |
-| read-backのRAUC info | data-directoryをRAMの作業directoryへ上書きし、欠損した永続directoryを作らない | 単体helperのprogress表示は未対応 | 手順3で副作用を修正。fake argvと実host RAUCを回帰試験に追加。ARM targetのwrite量は未測定 |
+| 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばず、S99はtrying確認後のmark-goodに限る |
+| read-backのRAUC info | data-directoryをRAMの作業directoryへ上書きし、欠損した永続directoryを作らない | 単体helperのprogress表示は未対応 | 副作用を修正済み。fake argv・実host RAUC・実targetの初期化を検査。targetのSD増分0 bytes |
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
 | custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
-| health後の自動mark-good | 試し起動の`S99msd-health`成功後だけ、p1の`autoboot.txt`とp7のbootstate/statusを書いて確定。通常起動では同じ状態を書き直さない。FAT cluster・FS metadataを含む量は未測定 | 起動画面とconsoleで確定中・電源断不可を英語だけで表示する計画。2秒以上のprogressを含め、表示との接続は未対応 | healthからの呼出しを実装し、host testで成功・health失敗・mark-good失敗を検査。自動writeは更新の完結に必要。p1と/dataの原子性は仮定しない。実SDの電断試験は未実施 |
+| health後の自動mark-good | 試し起動のS99成功後だけp1とp7を確定。QEMUのSD合計349,184 bytes、bootstateは23→22 bytes、新規fileなし。通常起動のS99・get操作は0 bytes | 起動画面とconsoleで確定中・電源断不可を英語だけで表示する計画。2秒以上のprogressを含め、表示との接続は未対応 | [③の実測](../experiments/2026-11-29-rauc-backend.md)。install履歴なしの状態であり、将来のstatus/index量とは別。自動writeは更新の完結に必要。p1と/dataの原子性は仮定しない。実SD電断は未実施 |
 | 内部版の永続下限 | health・mark-good成功後、完了表示前に`/data/rauc`の下限を署名済みtag commitの`%ct`へ引き上げる。小さい状態fileだがFS metadata・journalを含むwrite量は未測定 | 更新確定中のprogressと電源断不可表示に含める。boot中は英語だけで表示 | 計画・未実装。replay/rollback拒否に必要。一時file・fsync・rename・directory同期を使い、失敗時は完了としない。通常起動の同値再書込みなし。中断後の回復writeも表示し、③④⑥で境界を検証 |
 | 起動時reconcile | 前回の更新・確定が途切れた時だけp1・p7・実bootを照合。読取りは無書込み。回復writeが必要な場合の量は未測定 | 不整合と回復内容を英語だけで表示し、progress付き回復処理とする | 計画。get操作内の修復は禁止。③で冪等性を試験し、実SD電断は実機で確認 |
 
