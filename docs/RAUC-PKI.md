@@ -89,19 +89,21 @@ repositoryへ置く公開情報の予定pathは`board/cardputerzero/keys/rauc-ca
 未登録・workflow停止・GitHub障害時は通知されないため、offlineの管理台帳にも期限と担当者を記録する。
 
 ④bで利用者が行う登録は、署名管理用のonline機で次の二つだけとする。④aのworkflowはまだ使用しない。
+今のEd25519と同じくEnvironment `production`に限定し、repositoryやOrganizationのSecretには登録しない。
 
 ```sh
-gh secret set MSD_RAUC_SIGNING_KEY --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.key"
-gh secret set MSD_RAUC_RELEASE_CERT --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.pem"
+gh secret set MSD_RAUC_SIGNING_KEY --env production --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.key"
+gh secret set MSD_RAUC_RELEASE_CERT --env production --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.pem"
 ```
 
-期限の1か月前にoffline機で新しいrelease鍵と365日証明書を発行し、公開証明書と二つのSecretを更新する。
+期限の1か月前にoffline機で新しいrelease鍵と365日証明書を発行し、公開証明書とEnvironment `production`の二つのSecretを更新する。
 新bundleのhost検証とtarget検証が完了するまで旧署名環境を破棄しない。root CAが同じならCAを入れ替える必要はない。
 `use-bundle-signing-time=true`により、期限後も有効期間中の署名は受理できる。期限到来だけで既存bundleを失効させる運用ではない。
 
 ## 漏洩・紛失と復旧
 
-release鍵の漏洩が疑われたら署名と配信を停止し、該当Secretを削除する。GitHubの操作履歴と配布物を調べ、offlineで新しいrelease鍵と証明書を発行する。
+release鍵の漏洩が疑われたら署名と配信を停止し、Environment `production`の該当Secretを削除する。
+GitHubの操作履歴と配布物を調べ、offlineで新しいrelease鍵と証明書を発行し、Secretは同じEnvironmentにだけ登録する。
 新証明書の発行やasset削除だけでは、保存済みの旧署名を拒否できない。漏洩鍵では過去の署名時刻も作れるため、期限検査だけでは防げない。
 ④aはCRL配布・失効・旧leafだけの拒否を実装していない。漏洩時は新CAへの切替えを含むtrust更新と、信頼できる既存の復旧経路によるimage交換を管理者が判断する。
 その切替えの実装と実機復旧の検証は、今回の合格範囲には含めない。writerがmsd-updateであることを、将来のRAUC失効機構が完成した意味に読み替えない。
