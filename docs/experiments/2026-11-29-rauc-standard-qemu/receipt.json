@@ -1,10 +1,13 @@
 {
-  "harness_commit": "6dc55ed",
+  "initial_harness_commit": "未確認",
+  "initial_harness_source_note": "Exact per-process source snapshots or script hashes were not retained for the initial runs; a commit cannot be inferred from their cmdline alone.",
+  "final_harness_commit": "6dc55edd21884bb1f68d82f342c0e98d4f4c0ea9",
   "product_input_commit": "a28836c",
   "records": [
     {
       "case": "A-01",
       "process": "A-01-serial-mmcblk0p5-fresh.process.json",
+      "harness_commit": "未確認",
       "serial_sha256": "ca76a3d153c3c46fb7a00ff97959d366b6b7d67a82a4806abbf05db83502dc0f",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -23,6 +26,7 @@
     {
       "case": "A-01",
       "process": "A-01-serial-mmcblk0p5.process.json",
+      "harness_commit": "未確認",
       "serial_sha256": "40e1477147e8a28021a99913ff9729c9212c463ebc6df36ccd7085cccd757471",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -41,6 +45,7 @@
     {
       "case": "B-01",
       "process": "B-01-serial-mmcblk0p6-fresh.process.json",
+      "harness_commit": "未確認",
       "serial_sha256": "a4f3e5cd10db976fc758d7617d474592abe0c00a6f943627b861fcd7c0d3a036",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -59,6 +64,7 @@
     {
       "case": "A-02",
       "process": "A-02-serial-mmcblk0p5-fresh.process.json",
+      "harness_commit": "6dc55edd21884bb1f68d82f342c0e98d4f4c0ea9",
       "serial_sha256": "a6a3830e5e00c2de054e3dded02f88ea21f314fecaa1ef6900b70dabc13bcfc7",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -77,6 +83,7 @@
     {
       "case": "A-02",
       "process": "A-02-serial-mmcblk0p5.process.json",
+      "harness_commit": "6dc55edd21884bb1f68d82f342c0e98d4f4c0ea9",
       "serial_sha256": "0d16b6ae18e80a76a982228cf6ce32c8111f7f82f941bdd2279cbbe9fd83160b",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -95,6 +102,7 @@
     {
       "case": "B-02",
       "process": "B-02-serial-mmcblk0p6-fresh.process.json",
+      "harness_commit": "6dc55edd21884bb1f68d82f342c0e98d4f4c0ea9",
       "serial_sha256": "d216a6b58663a53ddb6dc0a5b54037e48dccc827b9595aa37e0aca9b85e46900",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
@@ -113,6 +121,7 @@
     {
       "case": "B-02",
       "process": "B-02-serial-mmcblk0p6.process.json",
+      "harness_commit": "6dc55edd21884bb1f68d82f342c0e98d4f4c0ea9",
       "serial_sha256": "2cdd19a7708665b3ac2235818dcb460d69ea80ae384891df20323f54cda0a71b",
       "provenance": [
         "run-qemu: dtb bluetooth=disabled base_sha256=f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
