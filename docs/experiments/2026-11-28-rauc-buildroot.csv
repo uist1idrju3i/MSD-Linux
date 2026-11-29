@@ -1,0 +1,76 @@
+metric,scope,main,candidate,delta,status
+Image.bytes,image,19286528,19286528,0,observed
+Image.allocated_bytes,image,19148800,19148800,0,observed
+rootfs.squashfs.bytes,image,24047616,26660864,2613248,observed
+rootfs.squashfs.allocated_bytes,image,24047616,26660864,2613248,observed
+sdcard.img.bytes,image,1241513984,1241513984,0,observed
+sdcard.img.allocated_bytes,image,69087232,74313728,5226496,observed
+target_regular_bytes,target,45694304,53300684,7606380,observed
+target_regular_files,target,1442,1488,46,observed
+host-json-glib,package,not selected,1.10.8,,selected
+host-libglib2,package,not selected,2.88.4,,selected
+host-pcre2,package,not selected,10.49,,selected
+host-rauc,package,not selected,1.15.2,,selected
+json-glib,package,not selected,1.10.8,,selected
+libcurl,package,not selected,8.23.0,,selected
+libffi,package,not selected,3.8.0,,selected
+libglib2,package,not selected,2.88.4,,selected
+libnl,package,not selected,3.12.0,,selected
+pcre2,package,not selected,10.49,,selected
+rauc,package,not selected,1.15.2,,selected
+squashfs,package,not selected,4.7.5,,selected
+composefs,target-meson,not installed,"""disabled""",,matches-adoption
+create,target-meson,not installed,false,,matches-adoption
+dbusinterfacesdir,target-meson,not installed,"""""",,matches-adoption
+dbuspolicydir,target-meson,not installed,"""""",,matches-adoption
+dbussystemservicedir,target-meson,not installed,"""""",,matches-adoption
+fuzzing,target-meson,not installed,false,,matches-adoption
+gpt,target-meson,not installed,"""disabled""",,matches-adoption
+htmldocs,target-meson,not installed,false,,matches-adoption
+json,target-meson,not installed,"""enabled""",,matches-adoption
+manpages,target-meson,not installed,false,,matches-adoption
+network,target-meson,not installed,true,,matches-adoption
+pkcs11_engine,target-meson,not installed,false,,matches-adoption
+service,target-meson,not installed,false,,matches-adoption
+streaming,target-meson,not installed,true,,matches-adoption
+streaming_user,target-meson,not installed,"""nobody""",,matches-adoption
+systemdcatalogdir,target-meson,not installed,"""""",,matches-adoption
+systemdunitdir,target-meson,not installed,"""""",,matches-adoption
+tests,target-meson,not installed,false,,matches-adoption
+composefs,host-meson,not installed,"""disabled""",,matches-adoption
+create,host-meson,not installed,true,,matches-adoption
+dbusinterfacesdir,host-meson,not installed,"""""",,matches-adoption
+dbuspolicydir,host-meson,not installed,"""""",,matches-adoption
+dbussystemservicedir,host-meson,not installed,"""""",,matches-adoption
+fuzzing,host-meson,not installed,false,,matches-adoption
+gpt,host-meson,not installed,"""disabled""",,matches-adoption
+htmldocs,host-meson,not installed,false,,matches-adoption
+json,host-meson,not installed,"""enabled""",,matches-adoption
+manpages,host-meson,not installed,false,,matches-adoption
+network,host-meson,not installed,false,,matches-adoption
+pkcs11_engine,host-meson,not installed,false,,matches-adoption
+service,host-meson,not installed,false,,matches-adoption
+streaming,host-meson,not installed,false,,matches-adoption
+streaming_user,host-meson,not installed,"""nobody""",,matches-adoption
+systemdcatalogdir,host-meson,not installed,"""""",,matches-adoption
+systemdunitdir,host-meson,not installed,"""""",,matches-adoption
+tests,host-meson,not installed,false,,matches-adoption
+seconds,qemu-rauc-01,,409,,failed
+seconds,qemu-rauc-02,,421,,failed
+seconds,qemu-rauc-03,,553,,passed
+fresh_seconds,qemu-boot-a-01,,413,,passed
+restart_seconds,qemu-boot-a-01,,45,,passed
+fresh_seconds,qemu-boot-b-01,,419,,passed
+restart_seconds,qemu-boot-b-01,,48,,passed
+restart_status,qemu-gpio6-01,,event-timeout: missing DT overlay,,failed-fixture
+invocation_status,qemu-gpio6-02,,cancelled-before-vm,,cancelled
+node_wr_bytes_delta,qmp-file-#block049,,0,,rejected-meter
+node_wr_bytes_delta,qmp-raw-#block107,,0,,rejected-meter
+guest_wr_bytes_delta,direct-control-diagnostic,,602112,,passed
+guest_wr_bytes_delta,direct-control-adopted-meter,,602112,,passed
+guest_wr_bytes_delta,idle-window-1-60s,,0,,passed
+guest_wr_bytes_delta,idle-window-2-60s,,0,,passed
+fresh_seconds,qemu-gpio6-01,,412,,passed-step-failed-fixture
+fresh_seconds,qemu-gpio6-03,,406,,passed
+restart_seconds,qemu-gpio6-03,,48,,passed
+data_read_only_and_write_rejected,qemu-gpio6-03,,1,,passed

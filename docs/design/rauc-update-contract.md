@@ -7,13 +7,16 @@
 ## 範囲と状態
 
 利用者が承認したRAUC導入計画を、後続PR②〜⑦の受入条件として固定する。
-PR①で固定した契約に観測結果と利用者判断を追記した文書であり、
-製品のpackage、kernel、boot処理、署名、更新形式は変更しない。
+PR①で固定した契約に観測結果と利用者判断を追記した文書である。
+②ではRAUCとhost-rauc、必要なkernel設定、RO設定の配置を実装した。
+現行のmsd-updateをwriterとして維持し、boot・health・shutdownからRAUCを呼ばない。
+backend、PKI、実証明書、streaming UI、旧方式の撤去は③〜⑦に残す。
 固定対象はBuildrootが収録するRAUC 1.15.2である。
 既存の[framework比較](../research/alternatives/updates.md)、
 [配信比較](../research/alternatives/update-delivery.md)、
 [adaptive調査](../research/alternatives/update-delta.md)を根拠として再利用する。
-ここにある計画を、build・QEMU・実機で合格した結果とは扱わない。
+②の検証条件と結果は[Buildroot統合の記録](../experiments/2026-11-28-rauc-buildroot.md)を参照する。
+それ以外の計画を、build・QEMU・実機で合格した結果とは扱わない。
 
 ## slotとRO設定
 
@@ -27,11 +30,20 @@ manifestのimage typeはbootが`raw`、rootfsが`squashfs`。
 二つのimageを同じbundleに含め、active group、mount中のslot、容量超過は拒否する。
 p1・p7のslot宣言やimage sectionは作らない。p7へのstatus保存まで禁止する意味ではない。
 
-`system.conf`はRO rootの`/usr/lib/rauc/system.conf`に置く計画とし、
-wrapperから`--conf`で固定して読む。可変な`/etc` overlayによるpolicyの隠蔽を避ける。
+`system.conf`はRO rootの`/usr/lib/rauc/system.conf`に配置した。
+③以降のwrapperから`--conf`で固定して読む。可変な`/etc` overlayによるpolicyの隠蔽を避ける。
 設定は`bootloader=custom`、`bundle-formats=verity`、
 `data-directory=/data/rauc`、`activate-installed=false`、
-一時mount点は`mountprefix=/run/rauc`、`[keyring]`は`use-bundle-signing-time=true`とする計画である。
+一時mount点は`mountprefix=/run/rauc`、`[keyring]`は`use-bundle-signing-time=true`として配置した。
+利用者が承認した機種識別値は`compatible=msd_cardputerzero`とする。
+後でこの値を変えるとbundleの互換性が失われるため、単なる表示名として変更しない。
+公開CAは`/usr/lib/rauc/ca.pem`、custom backendは`/usr/libexec/msd/rauc-bootloader`を予約した。
+②では両fileの実体を配置せず、起動時にも参照させない。
+custom時に必要なhandler pathを設定しただけであり、③のbackend実装や④の証明書を先取りしない。
+非常駐のRAUCを手動で実行するまで設定は読み込まれず、通常bootでCA/backendの欠損によるerrorやwriteを起こさない。
+検査用の`rauc info`は既定探索でこの設定を読む。
+明示的な`--conf`等で必須設定modeにすると`data-directory`を作り得るため、
+一般のRAUC command全体が無書込みであるとは扱わない。③以降で操作・progress区間を管理する。
 rootfsの`bootname`に対応してkernel cmdlineへ`rauc.slot=A`又は`rauc.slot=B`を渡す。
 cmdline、firmwareのDT情報、実際にmountしたroot partitionを照合し、
 不一致・欠落・曖昧な場合は永続書込みとactivateの前に拒否する。

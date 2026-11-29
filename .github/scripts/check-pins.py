@@ -344,6 +344,30 @@ def cryptsetup_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return rows
 
 
+def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    source = "https://github.com/rauc/rauc/releases"
+    pin, latest, state = "未設定", "確認できず", "確認できず"
+    try:
+        sha = buildroot_gitlink_sha(root)
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("Missing Buildroot gitlink")
+        recipe = fetch("https://raw.githubusercontent.com/buildroot/buildroot/"
+                       f"{sha}/package/rauc/rauc.mk")
+        versions = re.findall(r"^RAUC_VERSION\s*=\s*(.*?)\s*$", recipe, re.M)
+        if len(versions) != 1 or not re.fullmatch(r"\d+(?:\.\d+){1,2}", versions[0]):
+            raise ValueError("Missing or ambiguous RAUC recipe version")
+        pin = versions[0]
+    except (OSError, URLError, ValueError) as exc:
+        print(f"RAUC recipe: unavailable: {exc}", file=sys.stderr)
+    try:
+        latest = latest_github_version("rauc/rauc").lstrip("v")
+        if pin != "未設定":
+            state = "最新" if pin == latest else "更新あり"
+    except (OSError, URLError, ValueError) as exc:
+        print(f"RAUC releases: unavailable: {exc}", file=sys.stderr)
+    return [("RAUC (Buildroot target/host)", pin, latest, state, source)]
+
+
 def branch_key(name: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", name))
 
@@ -643,6 +667,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows: list[tuple[str, str, str, str, str]] = []
     rows.extend(openssl_rows(root, today or date.today()))
     rows.extend(cryptsetup_rows(root))
+    rows.extend(rauc_rows(root))
     fixed = "unknown"
     definition = (root / "configs/msd_cardputerzero_defconfig").read_text()
     match = re.search(r"linux-([0-9a-f]{40})\.tar\.gz", definition)

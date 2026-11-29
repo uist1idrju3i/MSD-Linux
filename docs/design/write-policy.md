@@ -101,7 +101,10 @@ Btrfsの遅延transactionやidle、shutdownのwrite量は未確認です。表�
 ## RAUC導入で追加する計画
 
 [導入契約](rauc-update-contract.md)の後続PR②〜⑦で実装する予定の台帳である。
-以下は**計画・未実装**であり、現行の未対応を解消した記録や、測定済みの例外ではない。
+②で非常駐のpackageとRO設定を配置した。boot・health・shutdown・msd-updateにRAUCの呼出しは追加していない。
+[②の観測](../experiments/2026-11-28-rauc-buildroot.md)は通常idleとversion/infoの範囲であり、
+install・status・adaptiveの書込み量や実SDのFTLを保証しない。
+以下の更新処理は**計画・未実装**であり、現行の未対応を解消した記録や、測定済みの例外ではない。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
 
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
