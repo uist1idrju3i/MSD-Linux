@@ -499,7 +499,8 @@ class PublicTrust(unittest.TestCase):
             self.assertEqual(hashlib.sha256(der).hexdigest(), fingerprint)
         PKI.run("openssl", "verify", "-CAfile", RELEASE.CA, RELEASE.LEAF)
         with mock.patch.object(EXPIRY, "gh", side_effect=AssertionError("no GitHub calls expected")):
-            self.assertIn("残り30日超", EXPIRY.monitor(RELEASE.LEAF, None))
+            now = EXPIRY.expiry(RELEASE.LEAF) - timedelta(days=31)
+            self.assertIn("残り30日超", EXPIRY.monitor(RELEASE.LEAF, None, now=now))
 
 
 class Records(unittest.TestCase):
