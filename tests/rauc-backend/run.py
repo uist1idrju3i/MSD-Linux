@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import selectors
 import shutil
 import signal
 import struct
@@ -793,7 +794,7 @@ class Measurement(unittest.TestCase):
                         return serial
 
                     def quit_unavailable(*args):
-                        self.assertEqual(signal.getsignal(number), signal.SIG_IGN)
+                        self.assertIsNot(signal.getsignal(number), handlers[number])
                         os.kill(os.getpid(), number)
                         raise OSError("no QMP connection")
 
@@ -805,7 +806,8 @@ class Measurement(unittest.TestCase):
                                                return_value=mock.Mock(Session=session)):
                             result = self.measure.failure_run(directory, directory / "disk", directory,
                                                               directory / "dtb", None, 1)
-                        self.assertIn("InterruptedError", result["error"])
+                        self.assertIn("MeasurementInterrupted", result["error"])
+                        self.assertEqual(result["interrupted"], number)
                         self.assertFalse(result["qmp_quit"])
                         self.assertEqual(result["returncode"], -signal.SIGTERM)
                         self.assertIsNotNone(children[0].poll())
@@ -846,6 +848,105 @@ class Measurement(unittest.TestCase):
                                         ("reboot_requested", "kernel_restart", "guest_restarted", "qmp_quit")))
                     self.assertEqual(result["returncode"], 0)
                     serial.Session.return_value.close.assert_called_once()
+
+    def test_signal_escapes_real_serial_receive_selector(self):
+        popen = subprocess.Popen
+        shared = self.measure.BOOT.helpers()
+        serial = self.measure.BOOT.serial_helpers()
+        selector = selectors.SelectSelector
+        session_class = serial.Session
+        for number in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=number), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                children, selects = [], []
+
+                def start(*args, **kwargs):
+                    child = popen([sys.executable, "-c", "import time; time.sleep(60)"],
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+                    children.append(child)
+                    return child
+
+                def session(*args, **kwargs):
+                    instance = session_class(*args, **kwargs)
+                    select = instance.selector._select
+
+                    def blocked_select(readers, writers, errors, timeout):
+                        if timeout:
+                            selects.append(timeout)
+                            if len(selects) > 1:
+                                raise ValueError("selector swallowed interruption")
+                            os.kill(os.getpid(), number)
+                        return select(readers, writers, errors, timeout)
+
+                    instance.selector._select = blocked_select
+                    return instance
+
+                try:
+                    with mock.patch.object(self.measure.subprocess, "Popen", side_effect=start), \
+                         mock.patch.object(self.measure.BOOT, "helpers", return_value=shared), \
+                         mock.patch.object(shared, "qmp_quit", side_effect=OSError("no QMP connection")), \
+                         mock.patch.object(self.measure.BOOT, "serial_helpers", return_value=serial), \
+                         mock.patch.object(serial.selectors, "DefaultSelector", selector), \
+                         mock.patch.object(serial, "Session", side_effect=session):
+                        result = self.measure.failure_run(directory, directory / "disk", directory,
+                                                          directory / "dtb", serial.Credentials(), 1)
+                    self.assertEqual(len(selects), 1)
+                    self.assertEqual(result["interrupted"], number)
+                    self.assertIn("MeasurementInterrupted", result["error"])
+                    self.assertFalse(result["reboot_requested"])
+                    self.assertIsNotNone(children[0].poll())
+                finally:
+                    for child in children:
+                        if child.poll() is None:
+                            os.killpg(child.pid, signal.SIGKILL)
+                        child.wait(timeout=5)
+
+    def test_cleanup_interruption_cannot_record_success(self):
+        for number in (signal.SIGTERM, signal.SIGINT):
+            with self.subTest(signal=number), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                shared, serial = mock.Mock(), mock.Mock()
+                process = mock.Mock(returncode=0)
+                process.poll.return_value = 0
+                shared.qmp_quit.side_effect = lambda *args: os.kill(os.getpid(), number)
+                with mock.patch.object(self.measure.subprocess, "Popen", return_value=process), \
+                     mock.patch.object(self.measure.BOOT, "helpers", return_value=shared), \
+                     mock.patch.object(self.measure.BOOT, "serial_helpers", return_value=serial):
+                    result = self.measure.failure_run(directory, directory / "disk", directory,
+                                                      directory / "dtb", None, 1)
+                self.assertTrue(result["guest_restarted"])
+                self.assertTrue(result["qmp_quit"])
+                self.assertEqual(result["returncode"], 0)
+                self.assertEqual(result["interrupted"], number)
+                self.assertIn("MeasurementInterrupted", result["error"])
+
+    def test_main_records_interruption_and_fails_even_after_guest_success(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            build, output = directory / "build", directory / "measurement"
+            images = build / "images"
+            images.mkdir(parents=True)
+            for name in ("sdcard.img", "Image", "rootfs.squashfs", "bcm2710-rpi-cm0.dtb"):
+                (images / name).write_bytes(b"fixture")
+
+            def prepare(source, disk, squashfs):
+                disk.write_bytes(b"fixture")
+                return [{"start": 0, "size": 1}]
+
+            failure = {"reboot_requested": True, "kernel_restart": True, "guest_restarted": True,
+                       "qmp_quit": True, "returncode": 0, "error": "interrupted", "interrupted": signal.SIGTERM}
+            with mock.patch.object(sys, "argv", ["measure", "--build", str(build), "--output-dir", str(output)]), \
+                 mock.patch.object(self.measure, "instrument", return_value=directory / "squashfs"), \
+                 mock.patch.object(self.measure.PRIOR, "digest", return_value="fixture-hash"), \
+                 mock.patch.object(self.measure, "prepare_disk", side_effect=prepare), \
+                 mock.patch.object(self.measure, "dtb_for", return_value=images / "bcm2710-rpi-cm0.dtb"), \
+                 mock.patch.object(self.measure.BOOT, "supervise", return_value=(0, 0)), \
+                 mock.patch.object(self.measure, "failure_run", return_value=failure):
+                with self.assertRaises(self.measure.MeasurementInterrupted):
+                    self.measure.main()
+            receipt = json.loads((output / "result.json").read_text())
+            self.assertEqual(receipt["status"], "interrupted")
+            self.assertEqual(receipt["failure"]["interrupted"], signal.SIGTERM)
 
     def test_instrumentation_measures_s99_after_sync_without_idle_delay(self):
         with tempfile.TemporaryDirectory() as temporary:

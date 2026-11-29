@@ -29,6 +29,10 @@ BOOT = load("backend_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
 BACKEND = "/usr/libexec/msd/rauc-bootloader"
 
 
+class MeasurementInterrupted(Exception):
+    pass
+
+
 def environment(disk, build, dtb, slot, failure=False):
     result = PRIOR.probe_environment(disk)
     result.update(OUTPUT_DIR=str(build), KERNEL_IMAGE=str(build / "images/Image"),
@@ -137,16 +141,17 @@ def failure_run(output, disk, build, dtb, credentials, timeout):
     shared = BOOT.helpers()
     serial = BOOT.serial_helpers()
     result = {"reboot_requested": False, "kernel_restart": False, "guest_restarted": False, "qmp_quit": False,
-              "returncode": None, "error": None}
+              "returncode": None, "error": None, "interrupted": None}
     process = session = None
     spawning = False
+    cleaning = False
     interrupted = None
 
     def interrupt(number, _frame):
         nonlocal interrupted
         interrupted = number
-        if not spawning:
-            raise InterruptedError(f"harness interrupted by signal {number}")
+        if not spawning and not cleaning:
+            raise MeasurementInterrupted(f"harness interrupted by signal {number}")
 
     signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
     handlers = {number: signal.signal(number, interrupt) for number in signals}
@@ -165,7 +170,7 @@ def failure_run(output, disk, build, dtb, credentials, timeout):
                 finally:
                     spawning = False
                 if interrupted is not None:
-                    raise InterruptedError(f"harness interrupted by signal {interrupted}")
+                    raise MeasurementInterrupted(f"harness interrupted by signal {interrupted}")
                 session = serial.Session(process, address, credentials, fresh=False)
                 session.receive(b"MSD_HEALTH_REBOOT_REQUESTED\r\n", timeout)
                 result["reboot_requested"] = True
@@ -173,11 +178,10 @@ def failure_run(output, disk, build, dtb, credentials, timeout):
                 result["kernel_restart"] = True
                 session.receive(b"Enter PIN:", 300)
                 result["guest_restarted"] = True
-            except (OSError, ValueError, TimeoutError) as error:
+            except (OSError, ValueError, TimeoutError, MeasurementInterrupted) as error:
                 result["error"] = repr(error)
             finally:
-                for number in signals:
-                    signal.signal(number, signal.SIG_IGN)
+                cleaning = True
                 if process is not None:
                     try:
                         shared.qmp_quit(qmp, 5)
@@ -199,6 +203,9 @@ def failure_run(output, disk, build, dtb, credentials, timeout):
     finally:
         for number, handler in handlers.items():
             signal.signal(number, handler)
+    if interrupted is not None:
+        result["interrupted"] = interrupted
+        result["error"] = repr(MeasurementInterrupted(f"harness interrupted by signal {interrupted}"))
     return result
 
 
@@ -334,6 +341,9 @@ def main():
         failure.update(p1_unchanged=after == before, p1_before_sha256=hashlib.sha256(before).hexdigest(),
                        p1_after_sha256=hashlib.sha256(after).hexdigest())
         receipt["failure"] = failure
+        if failure["interrupted"] is not None:
+            receipt["status"] = "interrupted"
+            raise MeasurementInterrupted(failure["error"])
         if (not all(failure[key] for key in ("reboot_requested", "kernel_restart", "guest_restarted", "qmp_quit", "p1_unchanged"))
                 or failure["returncode"] != 0 or failure["error"] is not None):
             raise ValueError("health failure did not reboot with unchanged p1")
