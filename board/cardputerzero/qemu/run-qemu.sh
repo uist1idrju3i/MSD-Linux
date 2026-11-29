@@ -65,33 +65,33 @@ esac
 
 prepare_dtb() {
 	[ -z "${DTB_DIR:-}" ] || return 0
-fdtput="${OUTPUT_DIR:-${REPO_ROOT}/output}/host/bin/fdtput"
-[ -x "$fdtput" ] || fdtput="$(command -v fdtput || true)"
-if [ -z "$fdtput" ]; then
-	printf 'fdtput is required for the QEMU DTB\n' >&2
-	exit 1
-fi
-DTB_DIR="$(mktemp -d "$(dirname -- "$QEMU_IMAGE")/qemu-dtb.XXXXXX")"
-# shellcheck disable=SC2064
-trap "rm -rf '${WORK_DIR:-}' '${DTB_DIR}'" EXIT
-base_dtb_sha=$(sha256sum -- "$DTB" | cut -d ' ' -f 1)
-cp "$DTB" "${DTB_DIR}/qemu.dtb"
-DTB="${DTB_DIR}/qemu.dtb"
+	fdtput="${OUTPUT_DIR:-${REPO_ROOT}/output}/host/bin/fdtput"
+	[ -x "$fdtput" ] || fdtput="$(command -v fdtput || true)"
+	if [ -z "$fdtput" ]; then
+		printf 'fdtput is required for the QEMU DTB\n' >&2
+		exit 1
+	fi
+	DTB_DIR="$(mktemp -d -t qemu-dtb.XXXXXX)"
+	# shellcheck disable=SC2064
+	trap "rm -rf '${WORK_DIR:-}' '${DTB_DIR}'" EXIT
+	base_dtb_sha=$(sha256sum -- "$DTB" | cut -d ' ' -f 1)
+	cp "$DTB" "${DTB_DIR}/qemu.dtb"
+	DTB="${DTB_DIR}/qemu.dtb"
 }
 
 if [ -n "$boot_slot" ]; then
-prepare_dtb
-fdtget="${OUTPUT_DIR:-${REPO_ROOT}/output}/host/bin/fdtget"
-[ -x "$fdtget" ] || fdtget="$(command -v fdtget || true)"
-if [ -z "$fdtput" ] || [ -z "$fdtget" ]; then
-	printf 'fdtput and fdtget are required for QEMU boot metadata\n' >&2
-	exit 1
-fi
-trial=$("$fdtget" -t x "$DTB" /chosen/bootloader tryboot 2>/dev/null || printf '0')
-case "$trial" in 0|1) ;; *) printf 'Invalid DT tryboot value: %s\n' "$trial" >&2; exit 2 ;; esac
-"$fdtput" -p -c "$DTB" /chosen/bootloader
-"$fdtput" -t x "$DTB" /chosen/bootloader partition "$boot_partition"
-"$fdtput" -t x "$DTB" /chosen/bootloader tryboot "$trial"
+	prepare_dtb
+	fdtget="${OUTPUT_DIR:-${REPO_ROOT}/output}/host/bin/fdtget"
+	[ -x "$fdtget" ] || fdtget="$(command -v fdtget || true)"
+	if [ -z "$fdtget" ]; then
+		printf 'fdtget is required for QEMU boot metadata\n' >&2
+		exit 1
+	fi
+	trial=$("$fdtget" -t x "$DTB" /chosen/bootloader tryboot 2>/dev/null || printf '0')
+	case "$trial" in 0|1) ;; *) printf 'Invalid DT tryboot value: %s\n' "$trial" >&2; exit 2 ;; esac
+	"$fdtput" -p -c "$DTB" /chosen/bootloader
+	"$fdtput" -t x "$DTB" /chosen/bootloader partition "$boot_partition"
+	"$fdtput" -t x "$DTB" /chosen/bootloader tryboot "$trial"
 fi
 
 # The CM0 and Pi 3 DTBs give the PL011 to a Bluetooth serdev child, but QEMU

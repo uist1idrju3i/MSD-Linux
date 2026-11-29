@@ -81,6 +81,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
     credentials = credentials or serial.Credentials()
     result = dict(qmp_quit=False, returncode=None, reaped=False, fallback=[], error=None, interrupted=None)
     process = None
+    launch_temp = None
     session = None
     spawning = cleaning = False
     status = 1
@@ -104,9 +105,11 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                 pass
         spawning = True
         try:
+            launch_temp = tempfile.TemporaryDirectory(prefix="qemu-launch-")
             process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        env=dict(environment, QEMU_QMP_SOCKET=str(socket_path),
-                                                QEMU_SERIAL_SOCKET=str(serial_path)),
+                                                QEMU_SERIAL_SOCKET=str(serial_path),
+                                                TMPDIR=launch_temp.name),
                                        start_new_session=True)
         finally:
             spawning = False
@@ -174,6 +177,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             elif not log_path.exists():
                 log_path.write_text("harness: QEMU did not start\n")
         finally:
+            if launch_temp is not None:
+                launch_temp.cleanup()
             for number, handler in handlers.items():
                 signal.signal(number, handler)
     log_path.with_suffix(".process.json").write_text(json.dumps(result, indent=2) + "\n")

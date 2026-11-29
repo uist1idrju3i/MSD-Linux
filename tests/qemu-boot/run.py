@@ -57,7 +57,7 @@ class BootTest(unittest.TestCase):
             state_path = directory / "vm.json"
             environment = {key: value for key, value in os.environ.items()
                            if not key.startswith("QEMU_")}
-            environment.update(QEMU_SYSTEM_AARCH64=str(HERE / "fake-vm.py"),
+            environment.update(TMPDIR=str(directory), QEMU_SYSTEM_AARCH64=str(HERE / "fake-vm.py"),
                                KERNEL_IMAGE=str(image), DTB_IMAGE=str(dtb),
                                QEMU_DTB_BLUETOOTH="1", QEMU_COPY_IMAGE="0",
                                QEMU_HASH_IMAGE="0", QEMU_BOOT_TIMEOUT="3",
@@ -90,6 +90,8 @@ class BootTest(unittest.TestCase):
                        if line.startswith("QEMU process result: ")]
             record = json.loads(records[-1]) if records else None
             if record:
+                if state_path.exists():
+                    self.assertFalse(Path(json.loads(state_path.read_text())["dtb"]).exists())
                 self.assertTrue(record["reaped"], output)
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"

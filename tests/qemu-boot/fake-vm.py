@@ -34,7 +34,7 @@ if mode not in ("no-server", "exit-before", "exit-after-marker"):
     server.bind(address)
     if mode != "refused":
         server.listen(1)
-state = dict(pid=os.getpid(), socket=address)
+state = dict(pid=os.getpid(), socket=address, dtb=sys.argv[sys.argv.index("-dtb") + 1])
 if mode == "cryptsetup":
     image = Path(sys.argv[sys.argv.index("-drive") + 1].split(",")[0].removeprefix("file="))
     state["image"] = str(image)
