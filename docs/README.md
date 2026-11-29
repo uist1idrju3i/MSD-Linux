@@ -17,10 +17,11 @@
 | 構築・成果物・QEMU 起動 | [BUILD.md](BUILD.md) | 現在の実装と実行手順 |
 | 実機での確認 | [VERIFY.md](VERIFY.md) | 実機試験の手順。収録済みなのはカメラで、他の試験が済んだという意味ではない |
 | Releaseと署名鍵の管理 | [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | 管理者の設定手順。Secret登録と、未実装の署名jobを区別する |
+| RAUCのCAとrelease証明書 | [RAUC-PKI.md](RAUC-PKI.md) | offline発行、dev/releaseの分離、年次更新と漏洩時の対応 |
 | CI・開発用イメージ・品質検査 | [CI.md](CI.md) | workflow の構成と成果物 |
 | 永続storageへの書き込みとprogressの規則 | [書き込みの台帳](design/write-policy.md) | AGENTS.md §10の例外と、規則に合わない現行の箇所 |
 | 利用者が決めた製品の方針 | [方針の記録](design/product-decisions.md) | 方針と実装状況 |
-| RAUC導入の承認済み契約 | [slot・tryboot・PKI・PR分割](design/rauc-update-contract.md) | 文書のみ。製品統合・実機確認は未実施 |
+| RAUC導入の承認済み契約 | [slot・tryboot・PKI・PR分割](design/rauc-update-contract.md) | ②③④aの実装境界と、残るwriter移行・実機確認 |
 
 ## 調べる人
 

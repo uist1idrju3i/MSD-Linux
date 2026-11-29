@@ -1,0 +1,61 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+post-image-before-1,post-image-before,1,elapsed_seconds,27.845307039,s,true,same CA-bearing inputs; alternating order
+post-image-before-1,post-image-before,1,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-before-1,post-image-before,1,bundle_bytes,,bytes,false,same CA-bearing inputs; alternating order
+post-image-after-1,post-image-after,1,elapsed_seconds,32.663148708,s,true,same CA-bearing inputs; alternating order
+post-image-after-1,post-image-after,1,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-after-1,post-image-after,1,bundle_bytes,36066618,bytes,true,same CA-bearing inputs; alternating order
+post-image-after-2,post-image-after,2,elapsed_seconds,31.161418369,s,true,same CA-bearing inputs; alternating order
+post-image-after-2,post-image-after,2,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-after-2,post-image-after,2,bundle_bytes,36066617,bytes,true,same CA-bearing inputs; alternating order
+post-image-before-2,post-image-before,2,elapsed_seconds,27.990235266,s,true,same CA-bearing inputs; alternating order
+post-image-before-2,post-image-before,2,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-before-2,post-image-before,2,bundle_bytes,,bytes,false,same CA-bearing inputs; alternating order
+post-image-before-3,post-image-before,3,elapsed_seconds,28.507775436,s,true,same CA-bearing inputs; alternating order
+post-image-before-3,post-image-before,3,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-before-3,post-image-before,3,bundle_bytes,,bytes,false,same CA-bearing inputs; alternating order
+post-image-after-3,post-image-after,3,elapsed_seconds,31.462438269,s,true,same CA-bearing inputs; alternating order
+post-image-after-3,post-image-after,3,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-after-3,post-image-after,3,bundle_bytes,36066619,bytes,true,same CA-bearing inputs; alternating order
+post-image-after-4,post-image-after,4,elapsed_seconds,31.524127472,s,true,same CA-bearing inputs; alternating order
+post-image-after-4,post-image-after,4,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-after-4,post-image-after,4,bundle_bytes,36066619,bytes,true,same CA-bearing inputs; alternating order
+post-image-before-4,post-image-before,4,elapsed_seconds,27.856028485,s,true,same CA-bearing inputs; alternating order
+post-image-before-4,post-image-before,4,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-before-4,post-image-before,4,bundle_bytes,,bytes,false,same CA-bearing inputs; alternating order
+post-image-before-5,post-image-before,5,elapsed_seconds,28.027140993,s,true,same CA-bearing inputs; alternating order
+post-image-before-5,post-image-before,5,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-before-5,post-image-before,5,bundle_bytes,,bytes,false,same CA-bearing inputs; alternating order
+post-image-after-5,post-image-after,5,elapsed_seconds,31.401039785,s,true,same CA-bearing inputs; alternating order
+post-image-after-5,post-image-after,5,exit_status,0,status,true,same CA-bearing inputs; alternating order
+post-image-after-5,post-image-after,5,bundle_bytes,36066618,bytes,true,same CA-bearing inputs; alternating order
+provision-reuse-1,provision-reuse,1,elapsed_seconds,0.212204466,s,true,existing dev keys; target scan included
+provision-reuse-1,provision-reuse,1,exit_status,0,status,true,existing dev keys; target scan included
+provision-reuse-1,provision-reuse,1,bundle_bytes,,bytes,false,existing dev keys; target scan included
+provision-reuse-2,provision-reuse,2,elapsed_seconds,0.215643477,s,true,existing dev keys; target scan included
+provision-reuse-2,provision-reuse,2,exit_status,0,status,true,existing dev keys; target scan included
+provision-reuse-2,provision-reuse,2,bundle_bytes,,bytes,false,existing dev keys; target scan included
+provision-reuse-3,provision-reuse,3,elapsed_seconds,0.214061079,s,true,existing dev keys; target scan included
+provision-reuse-3,provision-reuse,3,exit_status,0,status,true,existing dev keys; target scan included
+provision-reuse-3,provision-reuse,3,bundle_bytes,,bytes,false,existing dev keys; target scan included
+provision-reuse-4,provision-reuse,4,elapsed_seconds,0.210883473,s,true,existing dev keys; target scan included
+provision-reuse-4,provision-reuse,4,exit_status,0,status,true,existing dev keys; target scan included
+provision-reuse-4,provision-reuse,4,bundle_bytes,,bytes,false,existing dev keys; target scan included
+provision-reuse-5,provision-reuse,5,elapsed_seconds,0.221952929,s,true,existing dev keys; target scan included
+provision-reuse-5,provision-reuse,5,exit_status,0,status,true,existing dev keys; target scan included
+provision-reuse-5,provision-reuse,5,bundle_bytes,,bytes,false,existing dev keys; target scan included
+build-warm-1,build-warm,1,elapsed_seconds,60.916910095,s,false,warm make; failures retained
+build-warm-1,build-warm,1,exit_status,2,status,false,warm make; failures retained
+build-warm-1,build-warm,1,bundle_bytes,,bytes,false,warm make; failures retained
+build-warm-02-1,build-warm-02,1,elapsed_seconds,55.283913558,s,false,warm make; failures retained
+build-warm-02-1,build-warm-02,1,exit_status,2,status,false,warm make; failures retained
+build-warm-02-1,build-warm-02,1,bundle_bytes,,bytes,false,warm make; failures retained
+build-warm-03-1,build-warm-03,1,elapsed_seconds,60.154694676,s,true,warm make; failures retained
+build-warm-03-1,build-warm-03,1,exit_status,0,status,true,warm make; failures retained
+build-warm-03-1,build-warm-03,1,bundle_bytes,,bytes,false,warm make; failures retained
+qemu-info-1,qemu-info,1,elapsed_seconds,423,s,true,full fresh boot to quit; not crypto-only timing
+qemu-info-1,qemu-info,1,exit_status,0,status,true,full fresh boot to quit; not crypto-only timing
+qemu-info-1,qemu-info,1,bundle_bytes,36066618,bytes,true,full fresh boot to quit; not crypto-only timing
+qemu-01-unsquashfs-1,qemu-01-unsquashfs,1,elapsed_seconds,,s,false,QEMU未起動・準備中の子command終了値・時間未採取
+qemu-01-unsquashfs-1,qemu-01-unsquashfs,1,exit_status,2,status,false,QEMU未起動・準備中の子command終了値・時間未採取
+qemu-01-unsquashfs-1,qemu-01-unsquashfs,1,bundle_bytes,,bytes,false,QEMU未起動・準備中の子command終了値・時間未採取

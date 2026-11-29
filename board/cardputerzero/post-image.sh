@@ -12,7 +12,8 @@ BOOT_DIR="${STAGE_DIR}/boot"
 UPDATE_DIR="${STAGE_DIR}/update"
 mkdir -p "$BOOTSEL_DIR" "$BOOT_DIR/overlays" "$UPDATE_DIR"
 rm -f "${BINARIES_DIR}/msd-update-bundle.tar" \
-	"${BINARIES_DIR}/msd-update-bundle.unsigned.tar"
+	"${BINARIES_DIR}/msd-update-bundle.unsigned.tar" \
+	"${BINARIES_DIR}/msd-update.raucb"
 
 gzip -9n -c "${BINARIES_DIR}/Image" > "${STAGE_DIR}/kernel-gzip-9.img"
 pigz -11 -n -c "${BINARIES_DIR}/Image" > "${BINARIES_DIR}/kernel8.img"
@@ -79,3 +80,7 @@ cp "${BINARIES_DIR}/rootfs.squashfs" "${BINARIES_DIR}/boot.vfat" "$UPDATE_DIR/"
 	tar -cf "${BINARIES_DIR}/msd-update-bundle.tar" \
 		rootfs.squashfs boot.vfat manifest manifest.sig
 )
+
+python3 "${BOARD_DIR}/tools/rauc-pki.py" --openssl "${HOST_DIR}/bin/openssl" bundle \
+	--base "${BASE_DIR}" --target "${TARGET_DIR}" --images "${BINARIES_DIR}" \
+	--rauc "${HOST_DIR}/bin/rauc"

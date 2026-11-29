@@ -85,7 +85,7 @@ class BuildScope(unittest.TestCase):
 
     def test_product_and_unknown_paths(self):
         for path in ('.github/workflows/build.yml', 'package/msd-update/msd-update',
-                     'tests/msd-update/run.sh', 'configs/msd_cardputerzero_defconfig',
+                     'tests/msd-update/run.sh', 'tests/rauc-pki/run.py', 'configs/msd_cardputerzero_defconfig',
                      'docker/msd-dev.Dockerfile', 'unknown path\nwith newline',
                      'tests/release-signing-key/new-file.py'):
             with self.subTest(path=path):
@@ -112,6 +112,15 @@ class BuildScope(unittest.TestCase):
 
     def test_signing_regression_is_always_on(self):
         self.assertTrue(signing_enabled(WORKFLOW))
+
+    def test_rauc_cms_uses_host_rauc_after_build(self):
+        job = WORKFLOW.split('\n  build:\n', 1)[1]
+        build = job.index('make -C output -j')
+        verification = job.index('name: Verify RAUC CMS with the built host RAUC')
+        self.assertGreater(verification, build)
+        step = job[verification:].split('\n      - name:', 1)[0]
+        self.assertIn('MSD_RAUC_HOST_BIN=/work/output/host/bin/rauc', step)
+        self.assertIn('python3 tests/rauc-pki/run.py', step)
 
     def test_mutations_are_detected(self):
         no_call = WORKFLOW.replace(f'docker/msd-dev python3 {SIGNING_PATH}', 'disabled')

@@ -1,0 +1,29 @@
+name: RAUC release証明書の期限確認
+
+on:
+  schedule:
+    - cron: "41 5 * * 2"
+  workflow_dispatch:
+
+concurrency:
+  group: rauc-cert-expiry
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 公開証明書の期限を確認
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/rauc-cert-expiry.py

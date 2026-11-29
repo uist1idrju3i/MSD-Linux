@@ -188,9 +188,15 @@ class ReleaseSigning(unittest.TestCase):
         (target / "sbin/modprobe").symlink_to("../bin/busybox")
         (host / "bin").mkdir(parents=True)
         (host / "bin/openssl").symlink_to(shutil.which("openssl"))
+        ca = self.work / "rauc-ca.pem"
+        command("openssl", "req", "-new", "-x509", "-newkey", "ec", "-pkeyopt",
+                "ec_paramgen_curve:P-256", "-noenc", "-subj", "/CN=Fixture RAUC CA",
+                "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign",
+                "-keyout", self.work / "rauc-ca.key", "-out", ca)
         self.base, self.target, self.host = base, target, host
         self.build_env = dict(self.env, BASE_DIR=str(base), HOST_DIR=str(host),
-                              TARGET_DIR=str(target), MSD_UPDATE_PUBLIC_KEY=str(self.public))
+                              TARGET_DIR=str(target), MSD_UPDATE_PUBLIC_KEY=str(self.public),
+                              MSD_RAUC_CA_CERT=str(ca))
 
     def post_build(self, ok=True):
         command("sh", BOARD / "post-build.sh", self.target, env=self.build_env, ok=ok)
