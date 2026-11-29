@@ -7,6 +7,7 @@ LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
 RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
 WORK_DIR=
 TICK_PID=
+safe='Safe to cancel / 中断できます'
 
 die() {
 	printf 'msd-rauc-update: %s / %s\n' "$1" "$2" >&2
@@ -75,9 +76,12 @@ esac
 [ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
 	die "Bundle must be a readable regular file, not a symlink" \
 		"bundleは読取り可能な通常fileを指定してください。symlinkは拒否します"
+printf 'Acquiring update lock / 更新lockの取得: 0%%; %s\n' "$safe"
 mkdir -p "$RUN_DIR" || die "Cannot create RAM work directory" "RAM作業directoryを作れません"
 exec 9>"$RUN_DIR/update.lock"
 flock -n 9 || die "Another update or finalization is running" "ほかの更新または確定が実行中です"
+printf 'Acquiring update lock / 更新lockの取得: 100%%; %s\n' "$safe"
+printf 'Validating running slot / 実行slotの照合: 0%%; %s\n' "$safe"
 boot=$("$LIBEXEC_DIR/msd-boot-info") ||
 	die "Cannot validate the running slot" "実行中のslotを照合できません"
 case "$boot" in
@@ -87,6 +91,8 @@ tryboot=0') target=B ;;
 tryboot=0') target=A ;;
 	*) die "Updates require a confirmed non-trial boot" "試し起動中または不正なboot状態では更新できません" ;;
 esac
+printf 'Validating running slot / 実行slotの照合: 100%%; %s\n' "$safe"
+printf 'Confirming user consent / 利用者の同意確認: 0%%; %s\n' "$safe"
 if [ "$confirmed" -eq 0 ]; then
 	[ -t 0 ] && [ -t 1 ] ||
 		die "Interactive confirmation is required" "対話端末での同意が必要です"
@@ -97,10 +103,10 @@ if [ "$confirmed" -eq 0 ]; then
 		*) die "Update not authorized" "更新に同意されませんでした" ;;
 	esac
 fi
+printf 'Confirming user consent / 利用者の同意確認: 100%%; %s\n' "$safe"
 
 WORK_DIR=$(mktemp -d "$RUN_DIR/.update.XXXXXX") ||
 	die "Cannot create private RAM workspace" "専用のRAM作業directoryを作れません"
-safe='Safe to cancel / 中断できます'
 unsafe='Do not interrupt or power off / 中断・電源断をしないでください'
 run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
 	cp -- "$bundle" "$WORK_DIR/bundle.raucb"

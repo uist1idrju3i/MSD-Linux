@@ -37,9 +37,20 @@ Buildrootがtarget用のBootlin toolchainを取得し、コンテナー内で製
 
 PRは累積差分、`main`へのpushは対象差分から製品buildの要否を判定します。文書だけなら省略し、製品入力・未知のpath・判定失敗ではbuildします。週次・手動は常にbuildします。正確な除外範囲とcacheの扱いは[CIの説明](CI.md)を参照してください。
 
-成果物は `output/images/sdcard.img` と更新用の `output/images/msd-update-bundle.tar` です。構成は MBR と拡張パーティションを使い、p1 に起動選択用 FAT、p2/p3 に同一内容の FAT ブート領域、p5/p6 に同一内容の SquashFS rootfs、p7 に ext4 の `/data` を置きます。p5/p6 は各 256 MiB、p7 は初期 64 MiB で、初回起動時にパーティション末尾まで拡張し、ext4 をオンライン拡張する実装です。`msd-data-grow` は `/sys/class/block/mmcblk0/size` からディスク容量を読み取るため、fstab で `/sys` を sysfs としてマウントします。容量を読み取れない場合は明示的に失敗します。`/var/run`、`/var/lock`、`/var/log` などの書き込み先は `/run` または `/tmp` への symlink なので、`/var` 自体には tmpfs を重ねません。A/B 両スロットには同じ `boot.vfat` を配置します。`config.txt` の `[boot_partition=2]` / `[boot_partition=3]` 条件が、それぞれ `cmdline_rootfs_a.txt` / `cmdline_rootfs_b.txt` を選ぶ構成です。CM0 実機での partition selector、tryboot、p7 拡張は未確認です。
+成果物は`output/images/sdcard.img`と更新用の`output/images/msd-update.raucb`です。
+開発buildは`output/msd-rauc-dev/`の開発CA・鍵を生成・再利用します。公開CAだけを渡すRelease buildは署名前の材料だけを作り、署名済みbundleを出しません。
+保護された署名jobが同一runの材料からCMS署名付きverity bundleを作ります。[PKI](RAUC-PKI.md)と[署名job](RELEASE-SIGNING.md)を参照してください。
+旧tar・Ed25519 trust path・旧writerは生成・配置しません。古いbuild出力を再利用した場合も、post-buildは旧writerと旧trust directoryを取り除きます。
 
-各ブート領域には `kernel8.img` を配置します。元データは未圧縮の `Image` です。post-image スクリプトは `pigz -11 -n` で圧縮し、展開結果と元データの一致を確認します。比較用の `gzip -9n` と `pigz -11` のサイズはビルドログに記録する仕様です。QEMU 用の未圧縮 `Image` は `output/images/` に残ります。更新 bundle は `rootfs.squashfs`、共通の `boot.vfat`、SHA-256 の `manifest`、Ed25519 署名 `manifest.sig` の4ファイルです。端末は書き込み前に `/usr/share/msd-update/update-key.pem` で署名を検証します。最低更新番号は `/usr/share/msd-update/version`、鍵の由来は `/usr/share/msd-update/key-origin` に記録します。これらは `/etc` overlay の対象外です。target には検証用の `openssl` コマンドも含めます。`MSD_UPDATE_SIGNING_KEY=/path/to/private.pem` を指定するとリリース鍵を使います。未指定時は `$BASE_DIR/msd-update-dev-key.pem` を生成・再利用し、開発用鍵である旨を警告します。秘密鍵は成果物に含めず、開発用鍵をリリースに使わないでください。ビルド成果物の署名は実機未検証です。
+MBRと拡張partitionを使い、p1は起動選択、p2/p3は同じFAT boot image、p5/p6は各256 MiBのSquashFS用、p7は初期512 MiBのzero領域です。
+初回設定のprogress中だけp4/p7を拡張し、LUKS2とBtrfs、`/data/etc`、`/data/rauc/min-version`を初期化します。通常起動ではgrow・format・下限initを行いません。
+A/B共通の`config.txt`が`[boot_partition=2]`と`[boot_partition=3]`でcmdlineを選びます。CM0実機のselector・tryboot・p7拡張、署名検証と更新中の電断は未確認です。
+
+各bootには`kernel8.img`を配置します。post-imageは未圧縮の`Image`を`pigz -11 -n`で圧縮し、展開結果との一致を検査します。
+QEMU用の未圧縮`Image`は残します。RAUC bundleには共通のraw FATとSquashFSを入れ、署名済みmanifestの長さとSHA-256で全長readbackします。
+公開CAと由来はROの`/usr/lib/rauc/`、内部版は`/usr/lib/msd/version`、永続下限は`/data/rauc/min-version`です。旧version pathはありません。
+内部版は既定でHEADの`%ct`を使い、0や曖昧な数値はbuild時に拒否します。Release buildでは`MSD_UPDATE_VERSION`を上書きしません。
+秘密鍵をtarget・images・配布物へ含めず、開発CAを本番配布へ流用しないでください。
 
 post-buildは `/etc/issue` と `/usr/lib/os-release` に版とcommit情報を記録します。`/etc/os-release` は後者へのsymlinkです。
 

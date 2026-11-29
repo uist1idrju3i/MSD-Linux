@@ -8,6 +8,7 @@
 
 | 決めた日 | 方針 | 状態 | 関連 |
 |---|---|---|---|
+| 2026-11-29 | RAUC⑤bでローカルfileだけの`msd-rauc-update install`を有効にし、旧msd-update・旧公開鍵・tar生成を同時に撤去する。S98の三者照合、初回の下限init、S99のmark-good後のraiseと必要時のreconcileを接続する。 | host試験とprogressを実装。dev署名のQEMU受入範囲は別記し、streaming・⑥の比較と実機tryboot・電断は未確認。旧版はSD焼き直し | [契約](rauc-update-contract.md)、[受入記録](../experiments/2026-11-29-rauc-writer-switch.md) |
 | 2026-11-26 | `/data`はLUKS2+Btrfs、data・metadataともDUP、xxhash64、zstd圧縮。cryptsetup 2.8.9、p7初期512 MiB以上。正式release前なのでext4移行はしない。初回起動でPINを2回入力し、共通の初期PINとpasswordなしを廃止する。 | 設計決定・未実装（PR A） | [現行設計](data-unlock.md) |
 | 2026-11-26 | PINは空白を含む印字可能ASCIIの4〜64文字、1文字ごとに`*`。6文字未満かblocklist一致はoffline総当たりへの弱さを警告するが拒否しない。連続誤入力は1起動10回、counterはRAMだけで再投入時0。10回でslot 0（PIN）だけを消し、slot 1（recovery）を残す案Aを採用する。SD抜取り時にはcounterが効かないリスクを許容する。 | 設計決定・未実装。NIST全体への適合を主張しない | [入力と復旧・NISTの位置付け](data-unlock.md) |
 | 2026-11-26 | 端末が160 bitのrecovery key（base32英数字32文字、4文字×8組）を生成し、SD外への保管を求める。1回入力して照合し、skip時は写し間違いで復旧できない旨の警告後に再確認する。空Enterでrecovery利用の確認、10回誤入力後は自動でrecoveryへ移る。復旧後の新PIN2回入力を必須とする。PIN変更はkeyslotだけを入れ替え、volume key再暗号化は後回しにする。 | 設計決定・未実装。2026-11-03のvolume key交換方針を置換 | [初期化とPIN再設定](data-unlock.md) |

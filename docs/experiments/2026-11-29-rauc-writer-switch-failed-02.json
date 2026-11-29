@@ -1,0 +1,135 @@
+{
+  "status": "failed",
+  "phases": [
+    {
+      "phase": "A-normal",
+      "status": 1,
+      "seconds": 713,
+      "probe": {
+        "commands": [
+          {
+            "command": "test ! -e /usr/sbin/msd-update && test ! -e /usr/share/msd-update && test ! -e /etc/msd-update && test -x /usr/sbin/msd-rauc-update && test \"$(cat /usr/lib/msd/version)\" = 100 && grep -qx 'version=100' /data/rauc/min-version && grep -qx 'format=1' /data/rauc/min-version && test \"$(/usr/libexec/msd/rauc-bootloader get-primary)\" = A",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "[  372.614468] zram0: detected capacity change from 0 to 429736\r\n[  373.017270] Adding 214864k swap on /dev/zram0.  Priority:100 extents:1 across:214864k SS\r\n\r\nMSD_WRITER_0_STATUS=0\r\nMSD_WRITER_0_END\r\n# "
+          },
+          {
+            "command": "cat /data/rauc/min-version; cat /data/rauc/bootstate 2>/dev/null; /usr/libexec/msd/msd-boot-info; uname -a; rauc --version; cat /run/msd-rauc/health.log 2>/dev/null; true",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "format=1\r\nversion=100\r\nslot=A\r\ntryboot=0\r\nLinux msd 6.18.64-v8 #1 SMP PREEMPT_RT Sun Nov 29 11:11:02 UTC 2026 aarch64 GNU/Linux\r\nrauc 1.15.2\r\n\r\nMSD_WRITER_1_STATUS=0\r\nMSD_WRITER_1_END\r\n# "
+          },
+          {
+            "command": "printf 'Preparing test bundles / \u8a66\u9a13bundle\u3092\u6e96\u5099\\n'; mkdir -p /data/rauc-writer-inputs && cp /usr/share/rauc-writer-inputs/* /data/rauc-writer-inputs/ && sync",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "Preparing test bundles / \u8a66\u9a13bundle\u3092\u6e96\u5099\r\n\r\nMSD_WRITER_2_STATUS=0\r\nMSD_WRITER_2_END\r\n# "
+          },
+          {
+            "command": "for p in 2 3 5 6; do awk -v p=\"$p\" '{print \"MSD_PART_\" p \"=\" $7}' /sys/class/block/mmcblk0p$p/stat; done",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "MSD_PART_2=0\r\nMSD_PART_3=0\r\nMSD_PART_5=0\r\nMSD_PART_6=0\r\n\r\nMSD_WRITER_3_STATUS=0\r\nMSD_WRITER_3_END\r\n"
+          },
+          {
+            "command": "printf 'Meter control write / \u8a08\u6e2c\u5668\u306e\u5bfe\u7167\u66f8\u8fbc\u307f\\n'; dd if=/dev/mmcblk0p3 of=/run/writer-sector bs=512 count=1 && dd if=/run/writer-sector of=/dev/mmcblk0p3 bs=512 count=1 conv=fsync",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "# Meter control write / \u8a08\u6e2c\u5668\u306e\u5bfe\u7167\u66f8\u8fbc\u307f\r\n1+0 records in\r\n1+0 records out\r\n1+0 records in\r\n1+0 records out\r\n\r\nMSD_WRITER_4_STATUS=0\r\nMSD_WRITER_4_END\r\n"
+          },
+          {
+            "command": "for p in 2 3 5 6; do awk -v p=\"$p\" '{print \"MSD_PART_\" p \"=\" $7}' /sys/class/block/mmcblk0p$p/stat; done",
+            "expected_status": 0,
+            "actual_status": [
+              "0"
+            ],
+            "output": "# MSD_PART_2=0\r\nMSD_PART_3=8\r\nMSD_PART_5=0\r\nMSD_PART_6=0\r\n\r\nMSD_WRITER_5_STATUS=0\r\nMSD_WRITER_5_END\r\n# "
+          }
+        ],
+        "status": "running",
+        "health_write_bytes": 0
+      }
+    }
+  ],
+  "implementation": "0e8dc74b499d767528fc31199fbab3c2aa2b1cd8",
+  "input_sha256": "9e44a461b4121dfba39458e3b9ebd8afaff390d5ae6899bbaeed95dea96410a7",
+  "runner_sha256": "92713f16d86a8104677747dd9ca974a3d1f1506db6a9d06a0bc4fa23a9be74de",
+  "tools": {
+    "qemu": "QEMU emulator version 11.1.3",
+    "rauc": "rauc 1.15.2",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "gcc": "aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0"
+  },
+  "binaries": {
+    "qemu": "82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04",
+    "kernel": "294d44469724ec3589c4ea3271a3ae442c67c7c4c27a95dc00c6d2457ca666ef",
+    "rootfs": "be793ea0d6c343e411393d106e40892d8352d10c4a57e9f19673bcc46e849385",
+    "boot-helper": "3e59018a894280625421167258b2cd3925acd5b98bdeefc85b5f94c6427ec376",
+    "entry": "817127641ba0258476c94e408732e9f1ab9a0b138a5240d47fbfa89080056e97",
+    "health": "9d16ef48bc841d7fa4c1c90affdb094bddd1400e9449463f8ca4b490086752eb"
+  },
+  "bundles": {
+    "300.raucb": "48fcb8aace36d40725a161ce1346da65b10a92715a11305588a306834026f10a",
+    "200.raucb": "67be8fae1b4a89ca1c32e64a28f070cd0cc4bc7e5cb785dca4d2623b3c437399",
+    "100.raucb": "57ed5ef11c41799219d2921bc252f76cf2e62835a2561024bb12d75b8d3bce7f",
+    "99.raucb": "9daec4fdb1e3f89a3e448819dad24dc7a6c730c97ab6f32f9c18e27c1e623f01",
+    "201.raucb": "13e2ed6210a4eed9d7a15bcd8f82f676a4bf85afcba7d7f7524b30d532f76e1d"
+  },
+  "partitions": [
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img1",
+      "start": 8192,
+      "size": 32768,
+      "type": "c",
+      "bootable": true
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img2",
+      "start": 40960,
+      "size": 131072,
+      "type": "c"
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img3",
+      "start": 172032,
+      "size": 131072,
+      "type": "c"
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img4",
+      "start": 303104,
+      "size": 2121728,
+      "type": "f"
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img5",
+      "start": 311296,
+      "size": 524288,
+      "type": "83"
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img6",
+      "start": 843776,
+      "size": 524288,
+      "type": "83"
+    },
+    {
+      "node": "/work/output/rauc-writer-qemu-02/disk.img7",
+      "start": 1376256,
+      "size": 1048576,
+      "type": "83"
+    }
+  ],
+  "error": "ValueError: A-normal failed",
+  "input_unchanged": true
+}

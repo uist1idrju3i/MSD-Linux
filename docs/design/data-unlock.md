@@ -86,7 +86,7 @@ headerの初回書込み自体が切れ、LUKS2や`pending`として認識でき
 6. mapping `msd-data`をopenする。
 7. mapper上に所定のDUP・xxhash64でBtrfsを作る。
 8. 所定のoptionで`/data`へmountする。
-9. `/data/etc`と`/data/msd-update`など必要なdirectoryを作る。未導入RAUCの状態を実装済みとは扱わない。
+9. `/data/etc`を作り、同じ初期化progressの中で`/usr/libexec/msd/rauc-version init`を呼ぶ。ROの`/usr/lib/msd/version`から`/data/rauc/min-version`の初期値を作る。旧`/data/msd-update`は作らない。init失敗は停止し、readyへ進まない。通常の解錠起動ではinitしない。
 10. filesystemの変更を同期する。
 11. slot構成と各処理の成功を確認し、LUKS2のlabelを`ready`へ更新して、その永続化の成功を確認する。
 

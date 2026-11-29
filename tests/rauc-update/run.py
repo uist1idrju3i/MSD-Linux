@@ -2,14 +2,17 @@
 """Exercise the only product update entry point with bounded local fixtures."""
 
 import fcntl
+import importlib.util
 import json
 import os
 from pathlib import Path
 import pty
 import select
+import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -130,6 +133,12 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 self.assertIn("Do not interrupt or power off", result.stdout)
                 self.assertIn("中断・電源断をしないでください", result.stdout)
                 self.assertIn("100%", result.stdout)
+                for label in ("Acquiring update lock / 更新lockの取得",
+                              "Validating running slot / 実行slotの照合",
+                              "Confirming user consent / 利用者の同意確認"):
+                    for percent in (0, 100):
+                        self.assertIn(f"{label}: {percent}%; Safe to cancel / 中断できます",
+                                      result.stdout)
                 self.assertFalse(list(self.run.glob(".update.*")))
 
     def test_lock_rejection_precedes_boot_checks(self):
@@ -257,6 +266,106 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
         self.env["TEST_DELAY"] = "2"
         result = self.invoke(success=True)
         self.assertIn("elapsed=1s / 経過=1秒", result.stdout)
+
+
+class QemuHarnessTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "writer_measure", ROOT / "board/cardputerzero/tools/bench/rauc-writer-qemu.py")
+        cls.measure = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.measure)
+
+    def test_partition_counter_and_byte_delta(self):
+        before = self.measure.partition_counters(
+            "\n".join(f"MSD_PART_{p}={p}" for p in (2, 3, 5, 6)))
+        after = dict(before, **{})
+        after[3] += 1
+        self.assertEqual(self.measure.deltas(before, after), {2: 0, 3: 512, 5: 0, 6: 0})
+
+    def test_missing_duplicate_and_negative_counters_fail_closed(self):
+        valid = "\n".join(f"MSD_PART_{p}=1" for p in (2, 3, 5, 6))
+        for text in ("", "MSD_PART_2=1", valid + "\nMSD_PART_2=1", valid.replace("2=1", "2=-1")):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                self.measure.partition_counters(text)
+        with self.assertRaises(ValueError):
+            self.measure.deltas({p: 1 for p in (2, 3, 5, 6)}, {p: 0 for p in (2, 3, 5, 6)})
+        with self.assertRaises(ValueError):
+            self.measure.deltas({}, {})
+
+    def test_command_separates_prompt_from_counter_lines(self):
+        class Session:
+            text = b"# "
+
+            def send(self, value):
+                self.sent = value
+
+            def receive(self, _marker, _timeout):
+                self.text += (b"\r\nMSD_WRITER_0_BEGIN\r\n"
+                              b"MSD_PART_2=0\r\nMSD_PART_3=8\r\n"
+                              b"MSD_PART_5=0\r\nMSD_PART_6=0\r\n"
+                              b"MSD_WRITER_0_STATUS=0\r\nMSD_WRITER_0_END\r\n# ")
+
+        session = Session()
+        probe = self.measure.Probe("test", 100, "A", None, [], 1)
+        reply = probe.command(session, "counter command")
+        self.assertTrue(session.sent.startswith(b"printf '\\nMSD_WRITER_0_BEGIN\\n'; "))
+        self.assertEqual(self.measure.partition_counters(reply), {2: 0, 3: 8, 5: 0, 6: 0})
+
+    def test_failed_preflight_is_preserved_without_starting_qemu(self):
+        m = self.measure
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "build/images").mkdir(parents=True)
+            (root / "build/images/sdcard.img").write_bytes(b"source image")
+            args = m.argparse.Namespace(build=root / "build", output_dir=root / "out", boot_timeout=1)
+            with mock.patch.object(m.argparse.ArgumentParser, "parse_args", return_value=args), \
+                    mock.patch.object(m.subprocess, "check_output",
+                                      side_effect=["fixture\n", FileNotFoundError("compiler")]), \
+                    mock.patch.object(m.BOOT, "supervise") as supervise:
+                with self.assertRaises(FileNotFoundError):
+                    m.main()
+            supervise.assert_not_called()
+            result = json.loads((root / "out/result.json").read_text())
+            self.assertEqual(result["status"], "failed")
+            self.assertIn("FileNotFoundError", result["error"])
+            self.assertTrue(result["input_unchanged"])
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("mcopy", "mformat", "mtype")),
+                         "mtools are needed for real FAT fixtures")
+    def test_boot_fixtures_are_distinct_and_leave_source_unchanged(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "base.fat"
+            with source.open("wb") as stream:
+                stream.truncate(1440 * 1024)
+            subprocess.run(["mformat", "-i", str(source), "-f", "1440", "::"], check=True)
+            before = source.read_bytes()
+            results = []
+            for version in (200, 300):
+                folder = root / str(version)
+                folder.mkdir()
+                image = folder / "boot.img"
+                self.measure.boot_fixture(source, image, version)
+                self.assertEqual(subprocess.check_output([
+                    "mtype", "-i", str(image), "::/msd-writer-fixture-version.txt"]),
+                    f"format=1\nversion={version}\n".encode())
+                self.assertEqual(list(folder.iterdir()), [image])
+                results.append(image.read_bytes())
+            self.assertNotEqual(*results)
+            self.assertEqual(source.read_bytes(), before)
+
+    def test_boot_fixture_copy_error_aborts_without_modifying_source(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "base.fat"
+            source.write_bytes(b"original FAT image")
+            with mock.patch.object(self.measure.subprocess, "run",
+                                   side_effect=subprocess.CalledProcessError(1, "mcopy")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    self.measure.boot_fixture(source, root / "boot.img", 200)
+            self.assertEqual(source.read_bytes(), b"original FAT image")
+            self.assertEqual({p.name for p in root.iterdir()}, {"base.fat", "boot.img"})
 
 
 if __name__ == "__main__":

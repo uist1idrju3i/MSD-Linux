@@ -24,8 +24,8 @@ CardputerZero を、電源を入れたらすぐに使えて、乱暴に扱って
 | 柱 | 方針 | 主な手段 |
 |---|---|---|
 | すぐ使える | 電源を入れてからキーボード入力を受け付けるまでの時間を短くします。終点の定義と測定方法は RESEARCH に従い、改善は実測で確かめます。 | firmware とカーネルの設定の最適化、起動に不要なドライバの遅延ロード、軽量な init |
-| 電源断で壊れない | 電池切れやケーブルの抜けでいつ電源が落ちても、次の起動で同じ状態に戻れるようにします。 | 読み取り専用の SquashFS rootfs、書き込みを ext4 の `/data` に限定、microSD の消去単位を考慮したパーティション配置 |
-| 更新に失敗しても戻れる | 新しいイメージは試験起動し、ヘルスチェックに合格したときだけ確定します。起動できなければ、前のスロットへ自動で戻ります。 | A/B の 2 スロット、Raspberry Pi firmware の `tryboot` と `autoboot.txt`、`msd-update` |
+| 電源断で壊れない | 電池切れやケーブルの抜けでいつ電源が落ちても、次の起動で同じ状態に戻れるようにします。 | 読み取り専用の SquashFS rootfs、書き込みを LUKS2上のBtrfs `/data` に限定、microSD の消去単位を考慮したパーティション配置 |
+| 更新に失敗しても戻れる | 新しいイメージは試験起動し、ヘルスチェックに合格したときだけ確定します。起動できなければ、前のスロットへ自動で戻ります。 | A/B の 2 スロット、Raspberry Pi firmware の `tryboot` と `autoboot.txt`、RAUCと`msd-rauc-update` |
 | ハードウェアをすべて使える | 速さや軽さのために機能を削りません。LCD、キーボード、音声、センサー、RTC、電池、IR、カメラ、無線、USB、Ethernet、HDMI、拡張端子を利用できる状態に保ちます。 | 起動に必須のものだけ組み込み、ほかはモジュールとして必要時に読み込む |
 | 費用に見合うセキュリティ | OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを設計の基本にします。取り外せるmicroSDと、独立した起動時の信頼点を確認できていないBCM2837を前提に脅威を分け、効果・起動時間・メモリ・保守費用を測って採用します。 | 署名更新、module署名、RO rootfsとmount保護を基礎に、serviceごとのUID・device・書込み・通信の最小化と、通信開始前のpolicy強制を設計。実装・未実装の区別は[権限設計](docs/research/security/README.md) |
 | 検証できる | QEMU で確認できることと、実機でしか確認できないことを分けて記録します。確認していないことを確認済みとは書きません。 | CI での Buildroot ビルドと QEMU 起動確認、実機での測定手順 |
@@ -69,38 +69,42 @@ MSD/Linuxは、ローカル開発とCI/CDで同じ開発環境を使うため、
 4. 起動できた場合は端末で次を確認します。操作できなければ成功とせず、[実機確認](docs/VERIFY.md) の記録を残します。Wi-Fiの接続管理とGitHubからの自動取得は未実装です。
 
    ```sh
-   msd-update status
-   cat /usr/share/msd-update/key-origin
-   cat /usr/share/msd-update/version
+   /usr/libexec/msd/msd-boot-info
+   cat /usr/lib/rauc/key-origin
+   cat /usr/lib/msd/version
    df -h /data
    ```
 
-書くのはSD全体用の `sdcard.img` です。`Image`、`kernel8.img`、`boot.vfat`、更新用tarを単独でSDへ書いてもインストールにはなりません。出所の確認、容量、初回起動、再導入時のデータ消去は [導入手順](docs/INSTALL.md) を参照してください。
+書くのはSD全体用の `sdcard.img` です。`Image`、`kernel8.img`、`boot.vfat`、更新用`msd-update.raucb`を単独でSDへ書いてもインストールにはなりません。出所の確認、容量、初回起動、再導入時のデータ消去は [導入手順](docs/INSTALL.md) を参照してください。
 
 ## A/Bアップデート
 
 **以下は現行実装の操作手順であり、実機のtryboot・自動復帰を確認したものではありません。SD全体の再書き込みはA/B更新ではなく、`/data` も失います。**
 
-1. `/data` のバックアップと安定した電源を用意します。端末が信頼する公開鍵に対応した `msd-update-bundle.tar` を準備し、手元で `/data/update.tar` に配置します。現行CIのSD image用artifactにはこのtarは含まれません。秘密鍵は端末へ置かず、署名エラー時に検証を無効にしないでください。
-2. 端末の管理権限で次を一行ずつ実行します。`install` が失敗したら止め、`try` は実行しません。
+1. `/data`を別媒体へ退避し、安定した電源を用意します。信頼するCAで署名した`msd-update.raucb`を`/data/update.raucb`へ配置してください。旧writerの端末はSD imageを焼き直します。秘密鍵は端末へ置きません。
+2. 管理用consoleで実行し、確認に`y`で同意します。ローカルの通常fileだけが対象です。URL・stdin・旧tar・downgrade optionは受け付けません。
 
    ```sh
-   msd-update status
-   df -h /data /tmp
-   msd-update install /data/update.tar
-   msd-update try
+   /usr/libexec/msd/msd-boot-info
+   df -h /data /run
+   msd-rauc-update install /data/update.raucb
    ```
 
-3. `install` は非稼働スロットへ書き、`try` は再起動します。試験起動後は `S99msd-health` がrootfs・`/data`・ready markerを確認し、合格すると **自動でcommit** します。利用者が周辺機能を確認するまで待つ仕組みではありません。
-4. 起動後に次を確認し、`committed` の番号が表示中の `partition` と一致し、保留中の `installed` がないことを確かめます。commit後もその起動中は `tryboot=1` のままです。その後、通常の `reboot` を行い、同じ新スロット・`tryboot=0` で起動するか確認します。
+3. 入口はlock、三者照合、同意、署名・版下限の検査、inactiveへのinstall、両imageの全長readbackを順に行います。成功したときだけ試し起動を要求します。書込み中は中断・電源断をしないでください。bundle全体をRAMへコピーする空きも必要です。
+4. 試し起動後、`S99msd-health`はrootfs・`/data`・readyを検査し、RAUCのmark-goodで自動確定してから版下限を引き上げます。利用者の周辺機能の確認を待ちません。確定・回復の表示は英語、起動後の更新commandは英日併記です。
 
    ```sh
-   msd-update status
-   cat /data/msd-update/committed
-   test ! -e /data/msd-update/installed
+   /usr/libexec/msd/msd-boot-info
+   /usr/libexec/msd/rauc-bootloader get-primary
+   cat /data/rauc/bootstate
+   cat /data/rauc/min-version
+   cat /usr/lib/msd/version
    ```
 
-失敗時の復帰、鍵の照合、空き領域と更新番号の制限は [A/B更新の詳細](docs/UPDATE.md#更新する前に) を参照してください。古い番号や署名不一致の拒否を、通常手順で回避しません。公開バージョンはSemVerで運用する方針ですが、現行manifestの番号は整数であり、SemVer文字列をそのまま渡せません。
+primaryと実行中のslotの一致、空のtrying、下限と実行中の版の一致を確かめます。
+通常の`reboot`後も新slot・`tryboot=0`になることを確認してください。
+同版・旧版・下限未満・署名不一致の拒否を迂回しません。欠損・破損した下限を勝手に作り直しません。
+詳細、RAM容量の制限、失敗時の復旧は[A/B更新](docs/UPDATE.md#更新する前に)を参照してください。
 
 ## 文書
 

@@ -89,6 +89,8 @@ Devin / Codex / Claude Code など、このリポジトリで作業するすべ�
 - `0.y.z` の互換性を壊す変更はMINORを上げます。
 - 詳細は [`release-versioning` スキル](.agents/skills/release-versioning/SKILL.md) を参照してください。
 
+製品の唯一の更新入口は`msd-rauc-update install <file.raucb>`です。旧writer・旧tar・旧公開鍵・旧version pathは復活させません。S99の確定・版下限の回復と初回initは[RAUC契約](docs/design/rauc-update-contract.md)に従い、通常起動に不要なwriteを足しません。
+
 ## 9. 確認コマンド
 
 ```sh
@@ -96,7 +98,8 @@ git submodule update --init             # submodule の取得
 docker/msd-dev build                    # 開発用イメージの作成
 docker/msd-dev <command>                # 固定ツール環境でコマンドを実行
 make -C vendor/buildroot BR2_EXTERNAL="$PWD" O="$PWD/output" msd_cardputerzero_defconfig && make -C output  # defconfig とビルド
-tests/msd-update/run.sh                  # 更新処理のホストテスト
+tests/rauc-update/run.sh                 # RAUC更新入口のホストテスト
+tests/rauc-backend/run.sh                # slot・health・版下限のホストテスト
 board/cardputerzero/qemu/test-boot.sh    # A スロットの QEMU 起動確認
 board/cardputerzero/qemu/test-ab.sh      # B スロットの QEMU 起動確認
 python3 .agents/skills/yomiyasu/scripts/yomiyasu_lint.py <file>  # 日本語文書の候補検査
@@ -119,5 +122,5 @@ docker/msd-dev zizmor --offline --format=github .github/workflows/
 
 - 利用者が操作していない時や、progressを表示していない時には、永続storage（SDカード）へ書き込みません。log、cache、一時fileはRAMに置きます。例外は、理由と時機を付けて [書き込みの台帳](docs/design/write-policy.md) に登録します。
 - 2秒以上かかり得る処理（format、暗号化、再暗号化、更新、破損の検査など）では、進み具合と、中断してよいかどうかを画面に表示します。
-- 製品の画面に出す利用者向けの文言は、英語と日本語を併記します。
+- 製品の画面に出す利用者向けの文言は、英語と日本語を併記します。boot中だけは[台帳の案C](docs/design/write-policy.md#boot中の画面の文言案c)に従って英語で表示し、起動後の更新commandは英日併記を維持します。
 - 設計・実装・確認の手順は「product-io-policy」スキルに従います。規則に合わない現行の箇所は台帳に記録し、直すまで「未対応」と書きます。

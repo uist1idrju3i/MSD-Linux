@@ -14,7 +14,7 @@
 |---|---|---|
 | host鍵 | [post-build](../../../board/cardputerzero/post-build.sh)が指定鍵、または自動生成する開発用Ed25519鍵から公開鍵を作り、`/usr/share/msd-update/update-key.pem`へ入れる。`key-origin`も同じ場所に記録する（`/etc` overlayの対象外） | 指定されたrelease鍵の算法・保管・権限・環境の承認、開発鍵でのRelease公開禁止 |
 | host署名 | [post-image](../../../board/cardputerzero/post-image.sh)がversion行と2 imageのSHA-256をmanifestに書き、host OpenSSLの`pkeyutl -sign -rawin`で署名する | 自動的な鍵rotation、threshold署名、metadata期限、役割別の委任 |
-| bundle検査 | [msd-update](../../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-update)がtarのmember名・通常file・4件という構成を調べ、作業領域へ展開する | archive parserの安全性や資源上限の完全な証明。署名が有効でも、展開前の処理がすべて安全になるわけではない |
+| bundle検査 | [msd-update](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)がtarのmember名・通常file・4件という構成を調べ、作業領域へ展開する | archive parserの安全性や資源上限の完全な証明。署名が有効でも、展開前の処理がすべて安全になるわけではない |
 | target署名検証 | 展開後のmanifestと署名を、固定公開鍵で`pkeyutl -verify -pubin -rawin`に渡す | 正しいimageが正しいboard向けか、metadataの鮮度、改ざん可能な起動媒体に対するverified boot |
 | image照合 | manifestの2 hashを検査し、`sha256sum -c`でimageを照合する | hashだけによる発行者の認証。攻撃者も置換imageのhashを計算できる |
 | 版比較 | 実行中の版とbundleの十進数の版を比較し、古い版や版のないbundleは原則拒否する。明示した`--allow-downgrade`では許可する | SemVerの比較、永続的な最高到達番号、媒体を戻す攻撃に対するrollback防止。実行中と同じ番号も禁止する設計ではない |
@@ -66,7 +66,7 @@ GitHub Secretsへ入れる秘密値は、チャット・文書・repository・ar
 
 ## 採用前に行う試験
 
-これは事前の判定条件であり、実行済みの成績表ではありません。[現行のhost test](../../../tests/msd-update/run.sh)も残し、候補がその場の正例だけを通す実装にならないようにします。
+これは事前の判定条件であり、実行済みの成績表ではありません。[現行のhost test](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-f8496476baa012e20f25ba9699323f834dbb053330d782065bb7d44213a01fd3)も残し、候補がその場の正例だけを通す実装にならないようにします。
 
 1. 固定した現行host OpenSSLと候補verifierで、同じ公開鍵・manifest・signatureを相互照合します。必要なら逆方向の署名も照合します。RFC 8032等の既知のvector、空メッセージ、末尾改行、上限長も含めます。
 2. 誤鍵、誤algorithm、1 byteの改変、0／短い／長い署名、異常な鍵・点・scalar、余分なbytes、壊れたPEM/DER、読み取り失敗を拒否することを確認します。APIの結果を無視する変異も検出します。
