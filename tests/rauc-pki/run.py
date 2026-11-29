@@ -220,6 +220,21 @@ class CMS(Fixture):
         self.config = PKI.host_config(self.root, other / "ca.pem")
         self.info(ok=False)
 
+    def test_payload_tampering_rejected_by_extract(self):
+        def extract(destination):
+            return subprocess.run([str(self.rauc), f"--conf={self.config}", "extract",
+                                   str(self.bundle), str(destination)], capture_output=True)
+        valid = extract(self.root / "valid-extraction")
+        self.assertEqual(valid.returncode, 0, valid.stderr.decode(errors="replace"))
+        with self.bundle.open("r+b") as stream:
+            stream.seek(4096)
+            byte = stream.read(1)
+            stream.seek(-1, 1)
+            stream.write(bytes([byte[0] ^ 1]))
+        invalid = extract(self.root / "invalid-extraction")
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertIn(b"bundle payload is corrupted", invalid.stderr.lower())
+
     def test_wrong_purpose_rejected(self):
         extensions = self.dev / "wrong.ext"
         extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
