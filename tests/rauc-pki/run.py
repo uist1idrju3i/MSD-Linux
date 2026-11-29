@@ -2,6 +2,7 @@
 """P-256 build custody, real CMS verification, and certificate monitoring."""
 
 from datetime import datetime, timedelta, timezone
+import csv
 import hashlib
 import importlib.util
 import json
@@ -365,6 +366,37 @@ class CMS(Fixture):
         self.info(ok=False)
         signing_time(self.bundle, self.dev / "release.key", "231201000000Z")
         self.info(ok=False)
+
+
+class Records(unittest.TestCase):
+    def test_common_schema_preserves_all_original_values(self):
+        template = ROOT / ".agents/skills/experiment-record/assets/results-template.csv"
+        path = ROOT / "docs/experiments/2026-11-29-rauc-pki.csv"
+        with template.open() as stream:
+            expected = next(csv.reader(stream))
+        with path.open() as stream:
+            reader = csv.DictReader(stream)
+            self.assertEqual(reader.fieldnames, expected)
+            rows = list(reader)
+        self.assertEqual(len(rows), 60)
+        self.assertEqual(len({(row["run_id"], row["metric"]) for row in rows}), 60)
+        fields = {"elapsed_seconds": ("seconds", "s"), "exit_status": ("returncode", "status"),
+                  "bundle_bytes": ("bundle_bytes", "bytes")}
+        original = {}
+        for row in rows:
+            field, unit = fields[row["metric"]]
+            self.assertEqual(row["unit"], unit)
+            identity = {"case": row["variant"], "run": row["repeat"], "notes": row["note"]}
+            group = original.setdefault(row["run_id"], dict(identity))
+            for key, value in identity.items():
+                self.assertEqual(group[key], value)
+            group[field] = row["value"]
+        self.assertEqual(len(original), 20)
+        digest = hashlib.sha256(json.dumps(list(original.values()), sort_keys=True).encode()).hexdigest()
+        self.assertEqual(digest, "1db9b41281f017c3170af3e69868d730b567f1c6de5e133692f9cf4ab886ad8b")
+        for row in rows:
+            valid = original[row["run_id"]]["returncode"] == "0" and row["value"] != ""
+            self.assertEqual(row["valid"], str(valid).lower())
 
 
 class Monitor(unittest.TestCase):
