@@ -263,8 +263,8 @@ if [ -z "$update_version" ]; then
 	update_version="$(git -C "$(dirname "$0")" log -1 --format=%ct HEAD 2>/dev/null || true)"
 fi
 case "$update_version" in
-	'' | *[!0-9]* | 0?*)
-		printf 'Cannot determine the update version (%s); set MSD_UPDATE_VERSION to a decimal integer\n' \
+	'' | *[!0-9]* | 0*)
+		printf 'Cannot determine the update version (%s); set MSD_UPDATE_VERSION to a positive decimal integer\n' \
 			"$update_version" >&2
 		exit 1
 		;;

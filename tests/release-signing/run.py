@@ -201,6 +201,25 @@ class ReleaseSigning(unittest.TestCase):
     def post_build(self, ok=True):
         command("sh", BOARD / "post-build.sh", self.target, env=self.build_env, ok=ok)
 
+    def test_post_build_rejects_nonpositive_or_ambiguous_versions(self):
+        self.fixture()
+        for value in ("0", "00", "01", "-1", "+1", " 1", "1 ", "abc", "1.5"):
+            with self.subTest(value=value):
+                self.build_env["MSD_UPDATE_VERSION"] = value
+                result = subprocess.run(["sh", str(BOARD / "post-build.sh"), str(self.target)],
+                                        env=self.build_env, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"positive decimal integer", result.stderr)
+                for path in ("usr/lib/msd/version", "usr/share/msd-update/version"):
+                    self.assertFalse((self.target / path).exists())
+
+    def test_post_build_accepts_positive_version_override(self):
+        self.fixture()
+        self.build_env["MSD_UPDATE_VERSION"] = "1"
+        self.post_build()
+        for path in ("usr/lib/msd/version", "usr/share/msd-update/version"):
+            self.assertEqual((self.target / path).read_bytes(), b"1\n")
+
     def test_post_build_requires_stat_and_format(self):
         self.fixture()
         config = self.base / "build/busybox-fixture/.config"
@@ -575,6 +594,8 @@ class ReleaseSigning(unittest.TestCase):
         trust = self.target / "usr/share/msd-update"
         self.assertEqual((self.target / "usr/lib/msd/version").read_bytes(),
                          (trust / "version").read_bytes())
+        self.assertEqual((trust / "version").read_bytes(),
+                         command("git", "-C", ROOT, "show", "-s", "--format=%ct", "HEAD"))
         self.assertEqual((trust / "update-key.pem").read_bytes(), self.public.read_bytes())
         self.assertEqual((trust / "key-origin").read_text(), "release\n")
         self.assertFalse((self.base / "msd-update-dev-key.pem").exists())
