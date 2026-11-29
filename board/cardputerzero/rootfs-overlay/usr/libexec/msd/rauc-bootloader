@@ -48,36 +48,6 @@ mount_p1() {
 	P1_MOUNTED=1
 }
 
-read_autoboot() {
-	[ -f "$P1_MOUNT/autoboot.txt" ] || die "missing autoboot.txt"
-	pair=$(awk '
-		BEGIN { section="all" }
-		{ sub(/\r$/, ""); gsub(/^[ \t]+|[ \t]+$/, "") }
-		/^($|#)/ { next }
-		/^\[all\]$/ { section="all"; next }
-		/^\[tryboot\]$/ { section="tryboot"; next }
-		{
-			n=split($0, field, "=")
-			if (n != 2) exit 1
-			if (field[1] == "tryboot_a_b" && section == "all") {
-				if (++enabled != 1 || field[2] != "1") exit 1
-			} else if (field[1] == "boot_partition" && section == "all") {
-				if (++defaults != 1) exit 1
-				primary=field[2]
-			} else if (field[1] == "boot_partition" && section == "tryboot") {
-				if (++trials != 1) exit 1
-				trial=field[2]
-			} else exit 1
-		}
-		END {
-			if (enabled != 1 || defaults != 1 || trials != 1 ||
-			    !((primary == "2" && trial == "3") || (primary == "3" && trial == "2"))) exit 1
-			print primary ":" trial
-		}' "$P1_MOUNT/autoboot.txt") || die "invalid autoboot.txt"
-	DEFAULT_PARTITION=${pair%:*}
-	TRYBOOT_PARTITION=${pair#*:}
-	case "$DEFAULT_PARTITION" in 2) PRIMARY=A ;; 3) PRIMARY=B ;; *) die "invalid primary" ;; esac
-}
 
 read_state() {
 	TRYING=

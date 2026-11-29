@@ -86,6 +86,9 @@ etc/mdev.conf 990
 etc/mke2fs.conf 1000
 usr/share/msd-update/key-origin 1010
 usr/share/msd-update/update-key.pem 1020
+usr/lib/msd/version 1021
+usr/libexec/msd/rauc-version 1022
+usr/libexec/msd/msd-boot-info 1023
 etc/network/if-pre-up.d/wait_iface 1030
 etc/network/interfaces 1040
 etc/network/nfs_check 1050

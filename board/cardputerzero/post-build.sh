@@ -274,6 +274,8 @@ if [ "${#update_version}" -gt 18 ]; then
 	exit 1
 fi
 printf '%s\n' "$update_version" > "$update_trust_dir/version"
+mkdir -p "$target_dir/usr/lib/msd"
+printf '%s\n' "$update_version" > "$target_dir/usr/lib/msd/version"
 
 "$(dirname "$0")/tools/write-version-info.sh" "$target_dir" "$(dirname "$0")"
 

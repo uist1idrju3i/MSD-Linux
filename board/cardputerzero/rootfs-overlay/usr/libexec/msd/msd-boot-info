@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+. "$LIBEXEC_DIR/rauc-common.sh"
+
+die() {
+	printf 'msd-boot-info: %s / 失敗\n' "$*" >&2
+	exit 1
+}
+
+[ "$#" -eq 0 ] || die "unexpected arguments"
+validate_current
+printf 'slot=%s\ntryboot=%s\n' "$CURRENT" "$TRYBOOT"

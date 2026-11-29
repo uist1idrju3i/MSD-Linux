@@ -1161,5 +1161,266 @@ class Measurement(unittest.TestCase):
             self.assertNotIn("sleep", wrapper)
 
 
+class VersionFloor(unittest.TestCase):
+    setUp = Backend.setUp
+    write_shim = Backend.write_shim
+    autoboot = Backend.autoboot
+    current = Backend.current
+    snapshot = Backend.snapshot
+
+    def run_helper(self, *args, code=0, boot_info=False, unprivileged=False):
+        helper = BACKEND.with_name("msd-boot-info" if boot_info else "rauc-version")
+        version = self.root / "target/usr/lib/msd/version"
+        if "MSD_RAUC_VERSION_PATH" not in self.env:
+            version.parent.mkdir(parents=True)
+            version.write_text("100\n")
+            self.env["MSD_RAUC_VERSION_PATH"] = str(version)
+        options = {}
+        if unprivileged and os.geteuid() == 0:
+            caps = int(next(line.split()[1] for line in Path("/proc/self/status").read_text().splitlines()
+                            if line.startswith("CapEff:")), 16)
+            if caps & (1 << 1):
+                self.assertEqual(caps & ((1 << 6) | (1 << 7)), (1 << 6) | (1 << 7))
+                def drop():
+                    os.setgroups([])
+                    os.setgid(65534)
+                    os.setuid(65534)
+                options["preexec_fn"] = drop
+        result = subprocess.run(["/bin/sh", str(helper), *args], env=self.env,
+                                text=True, capture_output=True, **options)
+        self.assertEqual(result.returncode, code, result.stderr)
+        return result
+
+    def floor(self, version):
+        self.state.mkdir(exist_ok=True)
+        (self.state / "min-version").write_text(f"format=1\nversion={version}\n")
+
+    def image_version(self, value):
+        path = self.root / "target/usr/lib/msd/version"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(value)
+        self.env["MSD_RAUC_VERSION_PATH"] = str(path)
+
+    def test_init_and_raise_are_monotonic_and_idempotent(self):
+        self.run_helper("init")
+        floor = self.state / "min-version"
+        self.assertEqual(floor.read_bytes(), b"format=1\nversion=100\n")
+        before = self.snapshot()
+        self.run_helper("init")
+        self.run_helper("raise", "100")
+        self.run_helper("raise", "99", code=2)
+        self.assertEqual(before, self.snapshot())
+        self.run_helper("raise", "101")
+        self.assertEqual(floor.read_bytes(), b"format=1\nversion=101\n")
+        self.assertEqual(floor.stat().st_mode & 0o777, 0o600)
+        calls = (self.logs / "fsync").read_text().splitlines()
+        self.assertEqual(calls[0], str(self.state / ".."))
+        self.assertIn("/.min-version.", calls[1])
+        self.assertEqual(calls[2], str(self.state))
+        self.assertEqual(len(calls), 5)
+
+    def test_check_uses_new_image_path_and_accepts_floor_equality(self):
+        self.floor("102")
+        legacy = self.root / "target/usr/share/msd-update/version"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("999\n")
+        before = self.snapshot()
+        self.run_helper("check", "102")
+        self.run_helper("check", "103")
+        for value in ("99", "100", "101"):
+            self.run_helper("check", value, code=2)
+        self.assertEqual(before, self.snapshot())
+        source = BACKEND.with_name("rauc-version").read_text()
+        self.assertIn("MSD_RAUC_VERSION_PATH:-/usr/lib/msd/version", source)
+        self.assertNotIn("/usr/share/msd-update", source)
+
+    def test_missing_floor_queries_do_not_create_anything(self):
+        self.image_version("100\n")
+        before = self.snapshot()
+        for args in (("check", "101"), ("raise", "101"), ("reconcile", "--check"),
+                     ("reconcile",)):
+            self.run_helper(*args, code=2)
+            self.assertEqual(before, self.snapshot())
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+
+    def test_invalid_versions_and_floor_bytes_are_rejected_without_writes(self):
+        invalid = ("", "0", "00", "01", "-1", "+1", " 1", "1 ", "1\t",
+                   "1.0", "1\n2", "1\r", "1\x00")
+        self.floor("100")
+        for value in invalid:
+            for command in ("check", "raise"):
+                if "\x00" not in value:
+                    before = self.snapshot()
+                    self.run_helper(command, value, code=2)
+                    self.assertEqual(before, self.snapshot())
+            self.floor(value)
+            before = self.snapshot()
+            for args in (("init",), ("check", "200"), ("raise", "200"),
+                         ("reconcile",), ("reconcile", "--check")):
+                self.run_helper(*args, code=2)
+                self.assertEqual(before, self.snapshot())
+        for raw in (b"", b"format=2\nversion=100\n", b"version=100\nformat=1\n",
+                    b"format=1\nversion=100", b"format=1\nversion=100\n\n",
+                    b"format=1\nversion=100\nextra", b"format=1\nversion=100\nversion=100\n"):
+            (self.state / "min-version").write_bytes(raw)
+            before = self.snapshot()
+            self.run_helper("init", code=2)
+            self.assertEqual(before, self.snapshot())
+
+    def test_invalid_image_version_is_rejected(self):
+        self.floor("99")
+        for value in ("0\n", "01\n", "100", " 100\n", "100 \n", "100\n\n",
+                      "", "100\x00\n"):
+            self.image_version(value)
+            before = self.snapshot()
+            for args in (("check", "101"), ("reconcile", "--check")):
+                self.run_helper(*args, code=2)
+                self.assertEqual(before, self.snapshot())
+            self.run_helper("init")
+            self.assertEqual(before, self.snapshot())
+            (self.state / "min-version").unlink()
+            self.run_helper("init", code=2)
+            self.assertFalse((self.state / "min-version").exists())
+            self.floor("99")
+
+    def test_unreadable_and_symlink_floor_is_not_overwritten(self):
+        self.floor("100")
+        floor = self.state / "min-version"
+        floor.chmod(0)
+        self.run_helper("check", "101", code=2, unprivileged=True)
+        floor.chmod(0o600)
+        floor.unlink()
+        floor.symlink_to(self.root / "missing")
+        self.run_helper("init", code=2)
+        self.assertTrue(floor.is_symlink())
+        self.assertFalse((self.root / "missing").exists())
+
+    def test_large_integer_comparison_is_exact(self):
+        self.image_version("99999999999999999999999999999999999990\n")
+        self.floor("99999999999999999999999999999999999991")
+        self.run_helper("check", "99999999999999999999999999999999999991")
+        self.run_helper("check", "99999999999999999999999999999999999990", code=2)
+        self.run_helper("raise", "99999999999999999999999999999999999992")
+        self.run_helper("raise", "99999999999999999999999999999999999991", code=2)
+        self.run_helper("raise", "100000000000000000000000000000000000000")
+
+    def test_reconcile_checks_committed_primary_and_trial_without_writes(self):
+        self.image_version("100\n")
+        self.floor("99")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check")
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+        self.current("A", 1)
+        self.run_helper("reconcile", "--check", code=1)
+        self.run_helper("reconcile")
+        self.assertEqual(before, self.snapshot())
+        self.current("A", 0)
+        self.autoboot("B")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=1)
+        self.run_helper("reconcile")
+        self.assertEqual(before, self.snapshot())
+        self.current("B", 0)
+        self.run_helper("reconcile", "--check")
+        self.run_helper("reconcile")
+        self.assertEqual((self.state / "min-version").read_text(), "format=1\nversion=100\n")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=1)
+        self.run_helper("reconcile")
+        self.image_version("99\n")
+        self.run_helper("reconcile", "--check", code=1)
+        self.run_helper("reconcile")
+        self.assertEqual(before, self.snapshot())
+
+    def test_reconcile_refuses_bad_primary_and_slot(self):
+        self.floor("99")
+        self.cmdline.write_text("rauc.slot=B\n")
+        self.run_helper("reconcile", "--check", code=2)
+        self.current("A", 0)
+        (self.p1 / "autoboot.txt").write_text("boot_partition=2\n")
+        self.run_helper("reconcile", "--check", code=2)
+        del self.env["MSD_RAUC_ROOT_DEV"]
+        self.env["MSD_RAUC_ROOT_PATH"] = str(self.root / "missing-root")
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertFalse((self.logs / "mkdir").exists())
+
+    def test_boot_info_all_slots_and_rejects_disagreement_without_writes(self):
+        self.image_version("100\n")
+        for slot in ("A", "B"):
+            for trial in (0, 1):
+                self.current(slot, trial)
+                before = self.snapshot()
+                result = self.run_helper(boot_info=True)
+                self.assertEqual(result.stdout, f"slot={slot}\ntryboot={trial}\n")
+                self.assertEqual(before, self.snapshot())
+        self.current("A", 0)
+        self.cmdline.write_text("rauc.slot=B\n")
+        self.run_helper(boot_info=True, code=1)
+        self.current("A", 2)
+        self.run_helper(boot_info=True, code=1)
+        self.current("A", 0)
+        self.env["MSD_RAUC_ROOT_DEV"] = str(os.makedev(179, 6))
+        self.run_helper(boot_info=True, code=1)
+        self.assertFalse(self.state.exists())
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+
+    def test_interruption_leaves_old_or_new_complete_floor(self):
+        self.image_version("100\n")
+        for boundary in ("file", "rename", "directory"):
+            self.floor("100")
+            self.write_shim("fsync", '''#!/bin/sh
+case "$MSD_RAUC_TEST_BOUNDARY:$1" in
+file:*/.min-version.*|directory:*/state) kill -KILL "$PPID"; exit 1 ;;
+esac
+exit 0
+''')
+            self.write_shim("mv", f'''#!/bin/sh
+if [ "$MSD_RAUC_TEST_BOUNDARY" = rename ]; then kill -KILL "$PPID"; exit 1; fi
+exec "{shutil.which("mv")}" "$@"
+''')
+            self.env["MSD_RAUC_TEST_BOUNDARY"] = boundary
+            self.run_helper("raise", "101", code=-signal.SIGKILL)
+            expected = "101" if boundary == "directory" else "100"
+            self.assertEqual((self.state / "min-version").read_text(),
+                             f"format=1\nversion={expected}\n")
+            before = self.snapshot()
+            self.run_helper("check", "102")
+            self.assertEqual(before, self.snapshot())
+        self.assertTrue(list(self.state.glob(".min-version.*")))
+
+    def test_invalid_commands_do_not_create_state(self):
+        for args in ((), ("init", "extra"), ("check",), ("raise",),
+                     ("reconcile", "bad"), ("unknown",)):
+            self.run_helper(*args, code=2)
+        self.assertFalse(self.state.exists())
+
+    def test_read_only_helpers_never_invoke_file_mutators(self):
+        self.image_version("100\n")
+        self.floor("99")
+        for name in ("mkdir", "mktemp", "mv", "rm", "touch", "logger", "fsync"):
+            self.write_shim(name, "#!/bin/sh\nprintf 'unexpected mutation\\n' >&2\nexit 97\n")
+        before = {str(p.relative_to(self.root)): (p.lstat().st_ino, p.lstat().st_mtime_ns)
+                  for p in self.root.rglob("*")}
+        self.run_helper("check", "101")
+        self.run_helper("reconcile", "--check")
+        self.run_helper(boot_info=True)
+        after = {str(p.relative_to(self.root)): (p.lstat().st_ino, p.lstat().st_mtime_ns)
+                 for p in self.root.rglob("*")}
+        self.assertEqual(before, after)
+
+    def test_reconcile_missing_real_mountpoint_does_not_create_it(self):
+        self.floor("99")
+        del self.env["MSD_RAUC_P1_DIR"]
+        mountpoint = self.root / "absent-mountpoint"
+        self.env["MSD_RAUC_P1_MOUNTPOINT"] = str(mountpoint)
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertFalse(mountpoint.exists())
+        self.assertFalse((self.logs / "mkdir").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

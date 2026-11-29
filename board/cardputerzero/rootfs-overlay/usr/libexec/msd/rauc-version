@@ -1,0 +1,154 @@
+#!/bin/sh
+set -eu
+umask 077
+export LC_ALL=C
+
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+. "$LIBEXEC_DIR/rauc-common.sh"
+STATE_DIR=${MSD_RAUC_STATE_DIR:-/data/rauc}
+VERSION_PATH=${MSD_RAUC_VERSION_PATH:-/usr/lib/msd/version}
+P1_DEVICE=${MSD_RAUC_P1_DEVICE:-/dev/mmcblk0p1}
+P1_MOUNT=${MSD_RAUC_P1_DIR:-${MSD_RAUC_P1_MOUNTPOINT:-/mnt}}
+P1_MOUNTED=0
+TEMP_FILE=
+
+die() {
+	printf 'rauc-version: %s / 失敗\n' "$*" >&2
+	exit 2
+}
+
+cleanup() {
+	result=$?
+	trap - 0
+	if [ -n "$TEMP_FILE" ]; then
+		rm -f "$TEMP_FILE" || result=2
+	fi
+	if [ "$P1_MOUNTED" -eq 1 ]; then
+		umount "$P1_MOUNT" || result=2
+	fi
+	exit "$result"
+}
+trap cleanup 0
+trap 'exit 2' HUP INT TERM
+
+valid_version() {
+	case "$1" in ''|0*|*[!0-9]*) die "invalid version" ;; esac
+}
+
+greater() {
+	awk -v a="$1" -v b="$2" 'BEGIN {
+		exit !(length(a) > length(b) ||
+			(length(a) == length(b) && ("x" a) > ("x" b)))
+	}'
+}
+
+read_current_version() {
+	[ -f "$VERSION_PATH" ] && [ -r "$VERSION_PATH" ] && [ ! -L "$VERSION_PATH" ] ||
+		die "invalid image version file"
+	{
+		IFS= read -r IMAGE_VERSION || die "missing image version"
+		extra=
+		if IFS= read -r extra || [ -n "$extra" ]; then die "extra image version data"; fi
+	} < "$VERSION_PATH"
+	valid_version "$IMAGE_VERSION"
+	[ "$(wc -c < "$VERSION_PATH")" -eq "$((${#IMAGE_VERSION} + 1))" ] ||
+		die "invalid image version bytes"
+}
+
+read_floor() {
+	floor=$STATE_DIR/min-version
+	[ -f "$floor" ] && [ -r "$floor" ] && [ ! -L "$floor" ] ||
+		die "missing or invalid version floor"
+	{
+		IFS= read -r header && [ "$header" = format=1 ] || die "invalid floor format"
+		IFS= read -r value || die "missing floor version"
+		case "$value" in version=*) FLOOR_VERSION=${value#version=} ;; *) die "invalid floor version";; esac
+		extra=
+		if IFS= read -r extra || [ -n "$extra" ]; then die "extra floor data"; fi
+	} < "$floor"
+	valid_version "$FLOOR_VERSION"
+	[ "$(wc -c < "$floor")" -eq "$((${#FLOOR_VERSION} + 18))" ] ||
+		die "invalid floor bytes"
+}
+
+save_floor() {
+	new_dir=0
+	[ -d "$STATE_DIR" ] || new_dir=1
+	mkdir -p "$STATE_DIR" || die "cannot create state directory"
+	if [ "$new_dir" -eq 1 ]; then
+		fsync "$STATE_DIR/.." || die "cannot sync state parent"
+	fi
+	TEMP_FILE=$(mktemp "$STATE_DIR/.min-version.XXXXXX") || die "cannot create temporary floor"
+	printf 'format=1\nversion=%s\n' "$1" > "$TEMP_FILE" || die "cannot write floor"
+	fsync "$TEMP_FILE" || die "cannot sync floor"
+	mv -f "$TEMP_FILE" "$STATE_DIR/min-version" || die "cannot replace floor"
+	TEMP_FILE=
+	fsync "$STATE_DIR" || die "cannot sync state directory"
+}
+
+read_primary() {
+	[ -d "$P1_MOUNT" ] || die "missing existing p1 mountpoint"
+	if [ -z "${MSD_RAUC_P1_DIR:-}" ]; then
+		if awk -v path="$P1_MOUNT" '$5 == path { found=1 } END { exit !found }' /proc/self/mountinfo; then
+			die "p1 mountpoint is already mounted"
+		fi
+		[ -z "$(ls -A "$P1_MOUNT")" ] || die "p1 mountpoint is not empty"
+		mount -t vfat -o ro "$P1_DEVICE" "$P1_MOUNT" || die "cannot mount p1 read-only"
+		P1_MOUNTED=1
+	fi
+	read_autoboot
+}
+
+command=${1:-}
+case "$command:$#" in
+	check:2|raise:2) valid_version "$2" ;;
+	init:1|reconcile:1) ;;
+	reconcile:2) [ "$2" = --check ] || die "invalid reconcile option" ;;
+	*) die "invalid command or arguments" ;;
+esac
+
+case "$command" in
+	check)
+		read_current_version
+		read_floor
+		greater "$2" "$IMAGE_VERSION" || die "bundle does not exceed image version"
+		! greater "$FLOOR_VERSION" "$2" || die "bundle is below version floor"
+		;;
+	init)
+		if [ -e "$STATE_DIR/min-version" ] || [ -L "$STATE_DIR/min-version" ]; then
+			read_floor
+		else
+			read_current_version
+			save_floor "$IMAGE_VERSION"
+		fi
+		;;
+	raise)
+		read_floor
+		if greater "$2" "$FLOOR_VERSION"; then
+			save_floor "$2"
+		elif [ "$2" != "$FLOOR_VERSION" ]; then
+			die "cannot lower version floor"
+		fi
+		;;
+	reconcile)
+		read_current_version
+		read_floor
+		if ! greater "$IMAGE_VERSION" "$FLOOR_VERSION"; then
+			[ "$#" -eq 1 ] && exit 0
+			exit 1
+		fi
+		validate_current
+		if [ "$TRYBOOT" != 0 ]; then
+			[ "$#" -eq 1 ] && exit 0
+			exit 1
+		fi
+		read_primary
+		if [ "$CURRENT" != "$PRIMARY" ]; then
+			[ "$#" -eq 1 ] && exit 0
+			exit 1
+		fi
+		[ "$#" -eq 1 ] || exit 0
+		save_floor "$IMAGE_VERSION"
+		;;
+esac

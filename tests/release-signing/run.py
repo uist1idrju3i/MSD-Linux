@@ -573,6 +573,8 @@ class ReleaseSigning(unittest.TestCase):
         self.post_build()
         self.assertIn("MinProtocol = TLSv1.2", (self.target / "etc/ssl/openssl.cnf").read_text())
         trust = self.target / "usr/share/msd-update"
+        self.assertEqual((self.target / "usr/lib/msd/version").read_bytes(),
+                         (trust / "version").read_bytes())
         self.assertEqual((trust / "update-key.pem").read_bytes(), self.public.read_bytes())
         self.assertEqual((trust / "key-origin").read_text(), "release\n")
         self.assertFalse((self.base / "msd-update-dev-key.pem").exists())
