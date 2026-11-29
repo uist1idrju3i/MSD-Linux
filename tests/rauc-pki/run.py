@@ -158,6 +158,13 @@ class Build(Fixture):
         with self.assertRaises(ValueError):
             self.provision()
 
+    def test_explicit_missing_host_rauc_fails_instead_of_skipping(self):
+        with mock.patch.dict(os.environ, {"MSD_RAUC_HOST_BIN": str(self.root / "missing-rauc")}):
+            result = unittest.TestResult()
+            CMS("test_valid_and_tampered_bundle").run(result)
+        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(result.skipped, [])
+
         self.assertFalse((self.root / "msd-rauc-dev").exists())
         os.environ["MSD_RAUC_RELEASE_CERT"] = "missing"
         with self.assertRaises(ValueError):
@@ -238,6 +245,8 @@ class CMS(Fixture):
         super().setUp()
         self.rauc = Path(os.environ.get("MSD_RAUC_HOST_BIN", ROOT / "output/host/bin/rauc"))
         if not self.rauc.is_file():
+            if "MSD_RAUC_HOST_BIN" in os.environ:
+                self.fail(f"explicit host RAUC is unavailable: {self.rauc}")
             self.skipTest("host RAUC unavailable; set MSD_RAUC_HOST_BIN")
         self.provision()
         self.dev = self.root / "msd-rauc-dev"

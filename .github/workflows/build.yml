@@ -264,6 +264,11 @@ jobs:
             python3 .github/scripts/legal-info-supplement.py --output output
           '
 
+      - name: Verify RAUC CMS with the built host RAUC
+        run: |
+          docker/msd-dev env MSD_RAUC_HOST_BIN=/work/output/host/bin/rauc \
+            python3 tests/rauc-pki/run.py
+
       - name: Check module dependency index
         run: docker/msd-dev board/cardputerzero/tools/check-modules-dep.sh output/target
 
