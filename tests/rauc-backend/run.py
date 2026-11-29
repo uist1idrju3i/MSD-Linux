@@ -1421,6 +1421,118 @@ exec "{shutil.which("mv")}" "$@"
         self.assertFalse(mountpoint.exists())
         self.assertFalse((self.logs / "mkdir").exists())
 
+    def mount_stubs(self):
+        del self.env["MSD_RAUC_P1_DIR"]
+        self.env.pop("MSD_RAUC_P1_DEVICE", None)
+        self.env["MSD_RAUC_P1_MOUNTPOINT"] = str(self.p1)
+        self.env["MSD_RAUC_TEST_MOUNTPOINT"] = str(self.p1)
+        self.env["MSD_RAUC_TEST_MOUNT_CASE"] = "success"
+        mountinfo = self.root / "mountinfo"
+        mountinfo.write_text("29 23 179:1 / /elsewhere ro - vfat /dev/mmcblk0p1 ro\n")
+        self.env["MSD_RAUC_TEST_MOUNTINFO"] = str(mountinfo)
+        self.write_shim("awk", f'''#!/bin/sh
+if [ "$#" -eq 4 ] && [ "$4" = /proc/self/mountinfo ]; then
+    exec "{shutil.which("awk")}" "$1" "$2" "$3" "$MSD_RAUC_TEST_MOUNTINFO"
+fi
+exec "{shutil.which("awk")}" "$@"
+''')
+        self.write_shim("ls", f'''#!/bin/sh
+if [ "$#" -eq 2 ] && [ "$1" = -A ] && [ "$2" = "$MSD_RAUC_TEST_MOUNTPOINT" ]; then
+    if [ "$MSD_RAUC_TEST_MOUNT_CASE" = nonempty ]; then printf 'occupied\n'; fi
+    exit 0
+fi
+exec "{shutil.which("ls")}" "$@"
+''')
+        self.write_shim("mount", '''#!/bin/sh
+printf '%s\n' "$@" > "$MSD_RAUC_TEST_LOG/mount"
+printf 'mount\n' >> "$MSD_RAUC_TEST_LOG/mount-events"
+[ "$MSD_RAUC_TEST_MOUNT_CASE" != mount-failure ]
+''')
+        self.write_shim("umount", '''#!/bin/sh
+printf '%s\n' "$@" > "$MSD_RAUC_TEST_LOG/umount"
+printf 'umount\n' >> "$MSD_RAUC_TEST_LOG/mount-events"
+[ "$MSD_RAUC_TEST_MOUNT_CASE" != umount-failure ]
+''')
+        return mountinfo
+
+    def test_reconcile_mounts_read_only_and_unmounts_for_check_and_raise(self):
+        self.mount_stubs()
+        for args in (("reconcile", "--check"), ("reconcile",)):
+            with self.subTest(args=args):
+                self.floor("99")
+                (self.logs / "mount-events").unlink(missing_ok=True)
+                before = (self.state / "min-version").stat()
+                self.run_helper(*args)
+                self.assertEqual((self.logs / "mount").read_text().splitlines(),
+                                 ["-t", "vfat", "-o", "ro", "/dev/mmcblk0p1", str(self.p1)])
+                self.assertEqual((self.logs / "umount").read_text().splitlines(), [str(self.p1)])
+                self.assertEqual((self.logs / "mount-events").read_text().splitlines(),
+                                 ["mount", "umount"])
+                floor = self.state / "min-version"
+                if len(args) == 2:
+                    self.assertEqual(floor.read_text(), "format=1\nversion=99\n")
+                    self.assertEqual((floor.stat().st_ino, floor.stat().st_mtime_ns),
+                                     (before.st_ino, before.st_mtime_ns))
+                    self.assertFalse((self.logs / "fsync").exists())
+                else:
+                    self.assertEqual(floor.read_text(), "format=1\nversion=100\n")
+
+    def test_reconcile_default_mount_arguments_and_failed_mount_cleanup(self):
+        self.mount_stubs()
+        del self.env["MSD_RAUC_P1_MOUNTPOINT"]
+        self.env["MSD_RAUC_TEST_MOUNTPOINT"] = "/mnt"
+        self.env["MSD_RAUC_TEST_MOUNT_CASE"] = "mount-failure"
+        self.floor("99")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertEqual((self.logs / "mount").read_text().splitlines(),
+                         ["-t", "vfat", "-o", "ro", "/dev/mmcblk0p1", "/mnt"])
+        self.assertFalse((self.logs / "umount").exists())
+        self.assertEqual(before, self.snapshot())
+
+    def test_reconcile_unmounts_after_invalid_primary_and_save_failure(self):
+        self.mount_stubs()
+        self.floor("99")
+        (self.p1 / "autoboot.txt").write_text("boot_partition=2\n")
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertEqual((self.logs / "umount").read_text().splitlines(), [str(self.p1)])
+        self.assertEqual((self.logs / "mount-events").read_text().splitlines(),
+                         ["mount", "umount"])
+        self.autoboot("A")
+        (self.logs / "mount-events").unlink()
+        self.write_shim("fsync", "#!/bin/sh\nexit 1\n")
+        self.run_helper("reconcile", code=2)
+        self.assertEqual((self.logs / "mount-events").read_text().splitlines(),
+                         ["mount", "umount"])
+        self.assertEqual((self.state / "min-version").read_text(), "format=1\nversion=99\n")
+
+    def test_reconcile_reports_unmount_failure(self):
+        self.mount_stubs()
+        self.env["MSD_RAUC_TEST_MOUNT_CASE"] = "umount-failure"
+        self.floor("99")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertEqual((self.logs / "mount-events").read_text().splitlines(),
+                         ["mount", "umount"])
+        self.assertEqual(before, self.snapshot())
+
+    def test_reconcile_rejects_mounted_or_nonempty_mountpoint(self):
+        mountinfo = self.mount_stubs()
+        self.floor("99")
+        mountinfo.write_text(f"29 23 179:1 / {self.p1} ro - vfat /dev/mmcblk0p1 ro\n")
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse((self.logs / "mount").exists())
+        self.assertFalse((self.logs / "umount").exists())
+        mountinfo.write_text("")
+        self.env["MSD_RAUC_TEST_MOUNT_CASE"] = "nonempty"
+        before = self.snapshot()
+        self.run_helper("reconcile", "--check", code=2)
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse((self.logs / "mount").exists())
+        self.assertFalse((self.logs / "umount").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
