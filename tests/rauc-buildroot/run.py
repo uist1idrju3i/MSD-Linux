@@ -379,7 +379,7 @@ class ProductConfiguration(unittest.TestCase):
             self.assertEqual(dict(config[f"slot.boot.{index}"]), {
                 "device": f"/dev/mmcblk0p{boot}", "type": "raw", "parent": f"rootfs.{index}"})
 
-    def test_backend_is_installed_without_ca_or_boot_activation(self):
+    def test_backend_and_health_are_installed_without_ca_or_install_activation(self):
         overlay = ROOT / "board/cardputerzero/rootfs-overlay"
         backend = overlay / "usr/libexec/msd/rauc-bootloader"
         self.assertTrue(backend.is_file())
@@ -389,7 +389,10 @@ class ProductConfiguration(unittest.TestCase):
         self.assertTrue((overlay / "usr/sbin/msd-update").is_file())
         for path in (overlay / "etc/init.d").iterdir():
             if path.is_file():
-                self.assertNotIn(b"rauc", path.read_bytes().lower(), str(path))
+                if path.name == "S99msd-health":
+                    self.assertIn(b"rauc --conf=/usr/lib/rauc/system.conf status mark-good booted", path.read_bytes())
+                else:
+                    self.assertNotIn(b"rauc", path.read_bytes().lower(), str(path))
 
 
 class GuestInspector(unittest.TestCase):

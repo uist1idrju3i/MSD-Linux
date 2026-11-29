@@ -1,0 +1,91 @@
+#!/bin/sh
+set -eu
+umask 077
+export LC_ALL=C
+
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+READBACK_DIR=${MSD_RAUC_READBACK_DIR:-/run/msd-rauc}
+PARTITION_PREFIX=${MSD_RAUC_PARTITION_PREFIX:-/dev/mmcblk0p}
+WORK_DIR=
+TEMP_MARKER=
+MARKER=
+HASH_PID=
+
+die() {
+	printf 'rauc-readback: %s / 失敗\n' "$*" >&2
+	exit 1
+}
+
+cleanup() {
+	result=$?
+	trap - 0
+	if [ -n "$HASH_PID" ]; then
+		kill "$HASH_PID" 2>/dev/null || true
+		wait "$HASH_PID" 2>/dev/null || true
+	fi
+	if [ "$result" -ne 0 ] && [ -n "$MARKER" ]; then
+		rm -f "$MARKER" || result=1
+	fi
+	if [ -n "$TEMP_MARKER" ]; then rm -f "$TEMP_MARKER" || result=1; fi
+	if [ -n "$WORK_DIR" ]; then rm -rf "$WORK_DIR" || result=1; fi
+	exit "$result"
+}
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
+
+TARGET=${1:-}
+case "$TARGET" in A|B) MARKER=$READBACK_DIR/readback-ok-$TARGET ;; *) die "invalid target slot" ;; esac
+rm -f "$MARKER" || die "cannot clear old marker"
+[ "$#" -eq 2 ] || die "usage: rauc-readback <A|B> <verified-bundle>"
+[ -f "$2" ] || die "missing bundle"
+# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+. "$LIBEXEC_DIR/rauc-common.sh"
+validate_current
+[ "$TARGET" != "$CURRENT" ] || die "cannot verify the running slot"
+mkdir -p "$READBACK_DIR" || die "cannot create RAM directory"
+WORK_DIR=$(mktemp -d "$READBACK_DIR/.readback.XXXXXX") || die "cannot create RAM work directory"
+rauc --conf=/usr/lib/rauc/system.conf info --output-format=json "$2" > "$WORK_DIR/info.json" ||
+	die "cannot read verified bundle information"
+[ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] || die "bundle information is too large"
+awk -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json" > "$WORK_DIR/images" ||
+	die "cannot parse image information"
+
+verify_image() {
+	device=$1
+	size=$2
+	expected=$3
+	rm -f "$WORK_DIR/read-status"
+	mkfifo "$WORK_DIR/hash-input" || die "cannot create RAM pipe"
+	sha256sum < "$WORK_DIR/hash-input" > "$WORK_DIR/hash" &
+	HASH_PID=$!
+	{
+		if dd if="$device" bs=4M iflag=count_bytes count="$size"; then
+			printf '0\n' > "$WORK_DIR/read-status"
+		else
+			printf '1\n' > "$WORK_DIR/read-status"
+		fi
+	} | tee "$WORK_DIR/hash-input" | wc -c > "$WORK_DIR/count" || die "cannot count read-back"
+	if wait "$HASH_PID"; then HASH_PID=; else HASH_PID=; die "cannot hash read-back"; fi
+	[ "$(cat "$WORK_DIR/read-status")" = 0 ] || die "partition read failed"
+	[ "$(cat "$WORK_DIR/count")" -eq "$size" ] || die "short partition read"
+	read -r actual _ < "$WORK_DIR/hash" || die "missing read-back digest"
+	[ "$actual" = "$expected" ] || die "read-back digest mismatch"
+	rm "$WORK_DIR/hash-input"
+}
+
+case "$TARGET" in A) boot=2; rootfs=5 ;; B) boot=3; rootfs=6 ;; esac
+verified=0
+while read -r class size checksum; do
+	case "$class" in
+		boot) device=$PARTITION_PREFIX$boot ;;
+		rootfs) device=$PARTITION_PREFIX$rootfs ;;
+		*) die "unsupported image class" ;;
+	esac
+	verify_image "$device" "$size" "$checksum"
+	verified=$((verified+1))
+done < "$WORK_DIR/images"
+[ "$verified" -eq 2 ] || die "missing images"
+TEMP_MARKER=$(mktemp "$READBACK_DIR/.readback-ok-$TARGET.XXXXXX") || die "cannot create temporary marker"
+printf 'format=1\nslot=%s\n' "$TARGET" > "$TEMP_MARKER" || die "cannot write marker"
+mv -f "$TEMP_MARKER" "$MARKER" || die "cannot replace marker"
+TEMP_MARKER=

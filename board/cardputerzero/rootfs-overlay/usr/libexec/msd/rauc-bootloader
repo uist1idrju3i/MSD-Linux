@@ -2,14 +2,13 @@
 set -eu
 umask 077
 
-DT_DIR=${MSD_RAUC_DT_DIR:-/proc/device-tree/chosen/bootloader}
+LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
+# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
+. "$LIBEXEC_DIR/rauc-common.sh"
 P1_DEVICE=${MSD_RAUC_P1_DEVICE:-/dev/mmcblk0p1}
 P1_MOUNTPOINT=${MSD_RAUC_P1_MOUNTPOINT:-/run/msd-rauc/p1}
 P1_DIR_OVERRIDE=${MSD_RAUC_P1_DIR:-}
 STATE_DIR=${MSD_RAUC_STATE_DIR:-/data/rauc}
-CMDLINE_PATH=${MSD_RAUC_CMDLINE_PATH:-/proc/cmdline}
-ROOT_PATH=${MSD_RAUC_ROOT_PATH:-/}
-SYS_BLOCK_DIR=${MSD_RAUC_SYS_BLOCK_DIR:-/sys/class/block}
 READBACK_DIR=${MSD_RAUC_READBACK_DIR:-/run/msd-rauc}
 P1_MOUNT=
 P1_MOUNTED=0
@@ -33,14 +32,6 @@ cleanup() {
 }
 trap cleanup 0
 trap 'exit 1' HUP INT TERM
-
-read_be32() {
-	[ -r "$1" ] || die "cannot read $1"
-	hex=$(od -An -v -t x1 "$1" | tr -d '[:space:]') || die "cannot decode $1"
-	[ "${#hex}" -eq 8 ] || die "invalid 32-bit property"
-	case "$hex" in *[!0123456789abcdefABCDEF]*) die "invalid property" ;; esac
-	printf '%d\n' "0x$hex"
-}
 
 mount_p1() {
 	if [ -n "$P1_DIR_OVERRIDE" ]; then
@@ -124,31 +115,6 @@ read_state() {
 	STATE_VALID=1
 }
 
-validate_current() {
-	CURRENT=$(awk '
-		{ for (i=1; i<=NF; i++) if ($i ~ /^rauc[.]slot=/) {
-			count++; slot=substr($i, 11)
-		} }
-		END { if (count != 1 || slot !~ /^(A|B)$/) exit 1; print slot }
-		' "$CMDLINE_PATH") || die "missing or ambiguous rauc.slot"
-	partition=$(read_be32 "$DT_DIR/partition")
-	TRYBOOT=$(read_be32 "$DT_DIR/tryboot")
-	case "$TRYBOOT" in 0|1) ;; *) die "invalid tryboot property" ;; esac
-	case "$CURRENT:$partition" in A:2|B:3) ;; *) die "cmdline and DT disagree" ;; esac
-	root_dev=${MSD_RAUC_ROOT_DEV:-$(stat -c '%d' "$ROOT_PATH")}
-	case "$root_dev" in ''|*[!0123456789]*) die "invalid root st_dev" ;; esac
-	[ "${#root_dev}" -le 18 ] || die "root st_dev is too large"
-	major=$(( ((root_dev >> 8) & 4095) | ((root_dev >> 32) & 4294963200) ))
-	minor=$(( (root_dev & 255) | ((root_dev >> 12) & 4294967040) ))
-	dev_a=$(cat "$SYS_BLOCK_DIR/mmcblk0p5/dev") || die "missing root A device"
-	dev_b=$(cat "$SYS_BLOCK_DIR/mmcblk0p6/dev") || die "missing root B device"
-	[ "$dev_a" != "$dev_b" ] || die "ambiguous root devices"
-	case "$CURRENT:$major:$minor" in
-		"A:$dev_a"|"B:$dev_b") ;;
-		*) die "running root device disagrees with slot" ;;
-	esac
-}
-
 save_state() {
 	new_dir=0
 	[ -d "$STATE_DIR" ] || new_dir=1
@@ -206,7 +172,7 @@ commit_primary() {
 
 command=${1:-}
 case "$command:$#" in
-	get-primary:1) ;;
+	get-primary:1|get-pending:1) ;;
 	get-state:2|set-primary:2|set-state:3)
 		TARGET=$2
 		case "$TARGET" in A|B) ;; *) die "invalid bootname" ;; esac
@@ -216,6 +182,15 @@ case "$command:$#" in
 		;;
 	*) die "invalid command or arguments" ;;
 esac
+if [ "$command" = get-pending ]; then
+	read_state
+	[ -n "$TRYING" ] || exit 0
+	validate_current
+	if [ "$TRYBOOT" = 1 ] && [ "$TRYING" = "$CURRENT" ]; then
+		printf '%s\n' "$CURRENT"
+	fi
+	exit 0
+fi
 mount_p1 ro
 read_autoboot
 if [ "$command" = get-primary ]; then

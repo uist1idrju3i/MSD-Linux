@@ -2,6 +2,7 @@
 """Host controls for the RAUC custom backend's persistent-state boundaries."""
 
 import hashlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -37,6 +38,7 @@ class Backend(unittest.TestCase):
             (path / "dev").write_text(f"179:{part}\n")
         self.cmdline = self.root / "cmdline"
         self.env = dict(os.environ, MSD_RAUC_DT_DIR=str(self.dt), MSD_RAUC_P1_DIR=str(self.p1),
+                        MSD_RAUC_LIBEXEC_DIR=str(BACKEND.parent),
                         MSD_RAUC_STATE_DIR=str(self.state), MSD_RAUC_READBACK_DIR=str(self.markers),
                         MSD_RAUC_SYS_BLOCK_DIR=str(self.sys), MSD_RAUC_CMDLINE_PATH=str(self.cmdline),
                         MSD_RAUC_ROOT_PATH=str(self.root), PATH=str(self.bin) + ":" + os.environ["PATH"],
@@ -142,6 +144,9 @@ exit 0
                                 expected = ("bad\n" if slot == values["trying"] or
                                             slot in values["bad"].split() else "good\n")
                             self.assertEqual(self.unchanged("get-state", slot), expected)
+                        pending = (current + "\n" if text and trial == 1 and
+                                   dict(line.split("=", 1) for line in text.splitlines())["trying"] == current else "")
+                        self.assertEqual(self.unchanged("get-pending"), pending)
         self.assertFalse((self.logs / "mkdir").exists())
         self.assertFalse((self.logs / "fsync").exists())
 
@@ -166,6 +171,7 @@ exit 0
                 self.assertEqual(self.unchanged("get-primary"), "A\n")
                 for slot in ("A", "B"):
                     self.unchanged("get-state", slot, success=False)
+                self.unchanged("get-pending", success=False)
                 self.unchanged("set-state", "B", "bad", success=False)
         self.assertFalse((self.logs / "mkdir").exists())
 
@@ -341,6 +347,7 @@ exit 0
 
     def test_unknown_commands_and_wrong_arguments_do_not_write(self):
         for args in ((), ("get-current",), ("unknown",), ("get-primary", "A"), ("get-state",),
+                     ("get-pending", "extra"),
                      ("get-state", "C"), ("set-primary",), ("set-primary", "B", "extra"),
                      ("set-state", "B"), ("set-state", "B", "unknown")):
             self.unchanged(*args, success=False)
@@ -374,6 +381,267 @@ exit 0
             text = (ROOT / f"board/cardputerzero/cmdline_rootfs_{slot}.txt").read_text().split()
             self.assertEqual([x for x in text if x.startswith("rauc.slot=")], [f"rauc.slot={slot.upper()}"])
             self.assertIn(f"root=/dev/mmcblk0p{partition}", text)
+
+    def prepare_readback(self, target="B"):
+        self.current("A" if target == "B" else "B", 0)
+        self.prefix = self.root / "partition"
+        self.env["MSD_RAUC_PARTITION_PREFIX"] = str(self.prefix)
+        self.bundle = self.root / "bundle.raucb"
+        self.bundle.write_bytes(b"verified bundle fixture")
+        self.info = self.root / "info.json"
+        self.env["MSD_RAUC_TEST_JSON"] = str(self.info)
+        self.metadata = {"compatible": "msd_cardputerzero", "images": []}
+        for part in (2, 3, 5, 6):
+            Path(str(self.prefix) + str(part)).write_bytes(b"untouched partition")
+        for name, part in (("rootfs", 6 if target == "B" else 5), ("boot", 3 if target == "B" else 2)):
+            data = (name + "-" + target).encode()
+            Path(str(self.prefix) + str(part)).write_bytes(data + b"unused partition tail")
+            self.metadata["images"].append({name: {
+                "filename": name + ' "image".bin', "size": len(data),
+                "checksum": hashlib.sha256(data).hexdigest()}})
+        self.info.write_text(json.dumps(self.metadata))
+        self.write_shim("rauc", '''#!/bin/sh
+printf '%s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/rauc"
+[ "${MSD_RAUC_TEST_INFO_STATUS:-0}" = 0 ] || exit 1
+cat "$MSD_RAUC_TEST_JSON"
+''')
+
+    def readback(self, target="B", success=True, bundle=None):
+        before = self.snapshot()
+        partitions = {path: (path.stat().st_mtime_ns, path.read_bytes())
+                      for path in self.root.glob("partition*")}
+        result = subprocess.run(["/bin/sh", str(BACKEND.parent / "rauc-readback"), target,
+                                 str(bundle or self.bundle)], env=self.env, text=True,
+                                capture_output=True, timeout=20)
+        self.assertEqual(before, self.snapshot(), result.stderr)
+        self.assertEqual(partitions, {path: (path.stat().st_mtime_ns, path.read_bytes())
+                                     for path in self.root.glob("partition*")})
+        marker = self.markers / f"readback-ok-{target}"
+        if success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(marker.read_text(), f"format=1\nslot={target}\n")
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertFalse(marker.exists())
+        self.assertFalse(list(self.markers.glob(".readback*")))
+        return result
+
+    def test_readback_matches_both_slot_mappings_and_ignores_partition_tails(self):
+        for target in ("A", "B"):
+            self.prepare_readback(target)
+            self.readback(target)
+        self.assertEqual((self.logs / "rauc").read_text().splitlines(),
+                         [f"--conf=/usr/lib/rauc/system.conf info --output-format=json {self.bundle}"] * 2)
+
+    def test_readback_mismatch_and_short_read_clear_old_marker(self):
+        for part, content in ((3, b"corrupt-content"), (6, b"corrupt-content"), (3, b"x"), (6, b"x")):
+            self.prepare_readback()
+            self.marker("B")
+            Path(str(self.prefix) + str(part)).write_bytes(content)
+            self.readback(success=False)
+
+    def test_readback_rejects_short_read_even_if_prefix_hash_matches(self):
+        self.prepare_readback()
+        data = b"short"
+        Path(str(self.prefix) + "3").write_bytes(data)
+        boot = self.metadata["images"][1]["boot"]
+        boot["size"] = len(data) + 1
+        boot["checksum"] = hashlib.sha256(data).hexdigest()
+        self.info.write_text(json.dumps(self.metadata))
+        self.marker("B")
+        self.assertIn("short partition read", self.readback(success=False).stderr)
+
+    def test_readback_propagates_dd_error_even_when_all_bytes_match(self):
+        self.prepare_readback()
+        self.write_shim("dd", f'#!/bin/sh\n"{shutil.which("dd")}" "$@"\nexit 1\n')
+        self.marker("B")
+        self.assertIn("partition read failed", self.readback(success=False).stderr)
+
+    def test_readback_propagates_hash_failure(self):
+        self.prepare_readback()
+        self.write_shim("sha256sum", "#!/bin/sh\nexit 1\n")
+        self.marker("B")
+        self.readback(success=False)
+
+    def test_readback_rejects_current_slot_identity_errors_and_missing_inputs(self):
+        self.prepare_readback()
+        self.marker("A")
+        self.readback("A", success=False)
+        self.readback("C", success=False)
+        (self.dt / "partition").write_bytes(struct.pack(">I", 3))
+        self.marker("B")
+        self.readback(success=False)
+        self.current("A", 0)
+        self.marker("B")
+        self.readback(success=False, bundle=self.root / "absent")
+        self.assertFalse((self.logs / "rauc").exists())
+        self.env["MSD_RAUC_TEST_INFO_STATUS"] = "1"
+        self.marker("B")
+        self.readback(success=False)
+        self.env.pop("MSD_RAUC_TEST_INFO_STATUS")
+        Path(str(self.prefix) + "3").unlink()
+        self.marker("B")
+        self.readback(success=False)
+
+    def test_readback_rejects_invalid_json_missing_images_and_ambiguous_fields(self):
+        self.prepare_readback()
+        valid = json.dumps(self.metadata)
+        invalid = ["", "{", valid + " garbage", "[]", '{"images":null}', '{"images":[]}',
+                   '{"images":' + json.dumps(self.metadata["images"][:1]) + "}",
+                   valid.replace('"boot":', '"boot.0":'),
+                   valid.replace('"size": 6', '"size": 0'),
+                   valid.replace('"size": 6', '"size": -1'),
+                   valid.replace('"size": 6', '"size": 6.0'),
+                   valid.replace('"size": 6', '"size": "6"'),
+                   valid.replace('"size": 6', '"size": 67108865'),
+                   valid.replace('"size": 6', '"size": 6, "size": 6'),
+                   valid.replace('"checksum":', '"missing-checksum":'),
+                   valid.replace('"images":', '"images": [], "images":'),
+                   valid.replace('"size": 6', '"size": 6, "s\\u0069ze": 6'),
+                   valid.replace('"filename":', '"filename": "\\uD800", "other":')]
+        boot_hash = self.metadata["images"][1]["boot"]["checksum"]
+        invalid += [valid.replace(boot_hash, "f" * 63), valid.replace(boot_hash, "g" * 64)]
+        for text in invalid:
+            with self.subTest(json=text):
+                self.info.write_text(text)
+                self.marker("B")
+                self.readback(success=False)
+
+    def test_readback_accepts_pretty_json_escapes_and_reordered_fields(self):
+        self.prepare_readback()
+        self.metadata["description"] = '日本語 "quote" \\ slash / \n \t'
+        self.info.write_text(json.dumps(self.metadata, indent=2).replace('"size"', '"s\\u0069ze"'))
+        self.readback()
+        self.info.write_text(json.dumps(self.metadata, ensure_ascii=False))
+        self.readback()
+
+    def test_readback_rejects_invalid_utf8_and_oversized_json(self):
+        self.prepare_readback()
+        valid = json.dumps(self.metadata).encode()
+        invalid = [valid[:-1] + b',"description":"' + value + b'"}'
+                   for value in (b"\xff", b"\xc0\xaf", b"\xed\xa0\x80")]
+        for text in (*invalid, valid + b" " * 1048577):
+            self.info.write_bytes(text)
+            self.marker("B")
+            self.readback(success=False)
+
+    def prepare_health(self):
+        self.health = self.root / "S99msd-health"
+        mounts = self.root / "mounts"
+        mounts.write_text("/dev/mmcblk0p6 / squashfs ro 0 0\n")
+        self.ready = self.root / "ready"
+        self.ready.touch()
+        source = (ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health").read_text()
+        self.health.write_text(source.replace("/proc/mounts", str(mounts))
+                               .replace("/run/msd-ready", str(self.ready))
+                               .replace("/usr/sbin/msd-data-boot", str(self.bin / "msd-data-boot")))
+        self.env.update(MSD_HEALTH_RAUC_BACKEND=str(BACKEND), MSD_RAUC_TEST_BACKEND=str(BACKEND))
+        self.write_shim("msd-update", '''#!/bin/sh
+printf 'msd-update %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+if [ "$1" = status ]; then
+    printf 'tryboot=%s\\n' "${MSD_RAUC_TEST_TRYBOOT:-0}"
+else
+    exit "${MSD_RAUC_TEST_COMMIT_STATUS:-0}"
+fi
+''')
+        self.write_shim("msd-data-boot", '''#!/bin/sh
+printf 'data-health %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+exit "${MSD_RAUC_TEST_HEALTH_STATUS:-0}"
+''')
+        self.write_shim("rauc", '''#!/bin/sh
+printf 'rauc %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
+[ "${MSD_RAUC_TEST_MARK_STATUS:-0}" = 0 ] || exit 1
+exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
+''')
+        self.write_shim("reboot", '#!/bin/sh\nprintf "reboot\\n" >> "$MSD_RAUC_TEST_LOG/health"\n')
+
+    def health_run(self, success=True):
+        result = subprocess.run(["/bin/sh", str(self.health)], env=self.env, text=True, capture_output=True)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+        return (self.logs / "health").read_text()
+
+    def test_health_rauc_success_reaches_backend_commit(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        log = self.health_run()
+        self.assertIn("rauc --conf=/usr/lib/rauc/system.conf status mark-good booted", log)
+        self.assertNotIn("msd-update commit", log)
+        self.assertNotIn("reboot", log)
+        self.assertEqual(self.unchanged("get-primary"), "B\n")
+        self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+
+    def test_health_rauc_failures_reboot_without_legacy_commit(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        for fault in ("root", "data", "ready", "mark", "state", "identity"):
+            self.bootstate(trying="B")
+            self.current("B", 1)
+            self.ready.touch()
+            (self.root / "mounts").write_text("/dev/mmcblk0p6 / squashfs ro 0 0\n")
+            self.env["MSD_RAUC_TEST_HEALTH_STATUS"] = "1" if fault == "data" else "0"
+            self.env["MSD_RAUC_TEST_MARK_STATUS"] = "1" if fault == "mark" else "0"
+            if fault == "root":
+                (self.root / "mounts").write_text("/dev/mmcblk0p6 / ext4 ro 0 0\n")
+            if fault == "ready":
+                self.ready.unlink()
+            if fault == "state":
+                (self.state / "bootstate").write_text("format=2\ntrying=B\nbad=\n")
+            if fault == "identity":
+                self.env["MSD_RAUC_ROOT_DEV"] = str(os.makedev(179, 5))
+            before = self.snapshot()
+            log = self.health_run(success=False)
+            self.assertIn("reboot", log)
+            self.assertNotIn("msd-update commit", log)
+            if fault != "mark":
+                self.assertNotIn("rauc ", log)
+            self.assertEqual(before, self.snapshot())
+            (self.logs / "health").unlink()
+
+    def test_health_preserves_legacy_path_and_normal_boot_is_write_free(self):
+        self.prepare_health()
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        log = self.health_run()
+        self.assertIn("msd-update commit", log)
+        self.assertNotIn("rauc ", log)
+        (self.logs / "health").unlink()
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "0"
+        before = self.snapshot()
+        log = self.health_run()
+        self.assertEqual(log, "msd-update status\n")
+        self.assertEqual(before, self.snapshot())
+        self.assertFalse(self.state.exists())
+
+    def test_pending_query_never_mounts_or_creates_directories(self):
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        shutil.rmtree(self.p1)
+        self.env.pop("MSD_RAUC_P1_DIR")
+        self.assertEqual(self.unchanged("get-pending"), "B\n")
+        self.assertFalse((self.logs / "mkdir").exists())
+        self.assertFalse((self.logs / "fsync").exists())
+
+    def test_normal_health_skips_stale_and_corrupt_pending_state_without_writes(self):
+        self.prepare_health()
+        for text in ("format=1\ntrying=A\nbad=\n", "format=2\ntrying=A\nbad=\n"):
+            self.bootstate()
+            (self.state / "bootstate").write_text(text)
+            before = self.snapshot()
+            self.assertEqual(self.health_run(), "msd-update status\n")
+            self.assertEqual(before, self.snapshot())
+            (self.logs / "health").unlink()
+
+    def test_stat_format_is_enabled_and_checked_for_target(self):
+        fragment = (ROOT / "board/cardputerzero/busybox.fragment").read_text().splitlines()
+        post_build = (ROOT / "board/cardputerzero/post-build.sh").read_text()
+        for option in ("CONFIG_STAT=y", "CONFIG_FEATURE_STAT_FORMAT=y"):
+            self.assertIn(option, fragment)
+            self.assertIn(option, post_build)
 
 
 if __name__ == "__main__":

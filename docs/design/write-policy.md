@@ -101,7 +101,7 @@ Btrfsの遅延transactionやidle、shutdownのwrite量は未確認です。表�
 ## RAUC導入で追加する計画
 
 [導入契約](rauc-update-contract.md)の後続PR②〜⑦で実装する予定の台帳である。
-②で非常駐のpackageとRO設定を配置した。boot・health・shutdown・msd-updateにRAUCの呼出しは追加していない。
+②で非常駐のpackageとRO設定を配置した。②ではboot・health・shutdown・msd-updateにRAUCの呼出しを追加しなかった。
 [②の観測](../experiments/2026-11-28-rauc-buildroot.md)は通常idleとversion/infoの範囲であり、
 install・status・adaptiveの書込み量や実SDのFTLを保証しない。
 ただし、配置済みの`rauc status`自体は既にwriteを起こし得る。
@@ -109,20 +109,22 @@ RAUC 1.15.2のsourceではservice=falseかつ`--conf`なしでも必須設定mod
 書込み可能な`/data`に`/data/rauc`がなければstatus処理の前に作成する。
 これは利用者が始めるcommandであり、通常bootやidleの自動writeではない。
 statusの無書込み化やprogress管理はまだ実装していない。③で呼出し方と`data-directory`の扱いを決める。
-③手順1でcustom backendの状態保存と確定処理を実装した。boot・healthにはまだ接続していない。
+③手順1でcustom backendの状態保存と確定処理を実装した。③手順2ではread-back helperとhealth経路を接続した。
+helperは署名検証したbundleのJSONからsize・SHA-256を取得し、inactiveの両imageの全長を再読取りする。印・JSON・計数用の一時fileとpipeはRAM上だけに置き、不一致・読取り失敗時には古い印も消す。単体helperのprogress表示は未対応である。
+healthはtryboot中のtryingが起動中slotと一致するときだけRAUCを呼ぶ。通常起動ではRAUCを呼ばず、`/data`にも書かない。旧msd-update経路は残す。
 backendのget操作は状態を修復せず、p1・slot・`/data`にmkdirも行わない。mount用の専用directoryはRAM上の`/run/msd-rauc/p1`に作る。永続storageへの書込みは三者照合を通過したset操作に限る。
 host testでhash・mtime・同期呼出しと失敗時の旧file保持を検査する。実SDの書込み量とprogress表示は未確認である。
-以下の表では配置済みstatus、backend単体と計画行を分ける。backend以外の計画行は**未実装**であり、
+以下の表では配置済みstatus、backend・helper・healthと計画行を分ける。未実装と記した計画行は、
 現行の未対応を解消した記録や、測定済みの例外ではない。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
 
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
 |---|---|---|---|
 | RAUC install | 同意・署名検証後だけinactive p2/p3・p5/p6へwrite。量はimage長を上限の基準としてfull/adaptiveで別測定 | 取得・write・read-backのbytes/割合・経過とcancel可否を英日表示 | 計画。悪署名時はp1・全slot・p7のwrite 0を⑥で検査 |
-| 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。bootからは呼ばない。③で設定と呼出し方を決める |
+| 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばない。③で設定と呼出し方を決める |
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
-| custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backend単体を実装。read-back印の作成helperは未実装。`set-primary`ではp1の確定primaryを書かない。get-primary/get-stateはwrite 0 |
-| health後の自動mark-good | 試し起動の`S99msd-health`成功後だけ、p1の`autoboot.txt`とp7のbootstate/statusを書いて確定。通常起動では同じ状態を書き直さない。FAT cluster・FS metadataを含む量は未測定 | 起動画面とconsoleで確定中・電源断不可を英語だけで表示。2秒以上は進捗又は経過時間も表示 | 計画・自動writeの登録。更新の完結に必要。p1と/dataの原子性は仮定せず、各境界で電断後の整合を試す |
+| custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
+| health後の自動mark-good | 試し起動の`S99msd-health`成功後だけ、p1の`autoboot.txt`とp7のbootstate/statusを書いて確定。通常起動では同じ状態を書き直さない。FAT cluster・FS metadataを含む量は未測定 | 起動画面とconsoleで確定中・電源断不可を英語だけで表示する計画。2秒以上のprogressを含め、表示との接続は未対応 | healthからの呼出しを実装し、host testで成功・health失敗・mark-good失敗を検査。自動writeは更新の完結に必要。p1と/dataの原子性は仮定しない。実SDの電断試験は未実施 |
 | 内部版の永続下限 | health・mark-good成功後、完了表示前に`/data/rauc`の下限を署名済みtag commitの`%ct`へ引き上げる。小さい状態fileだがFS metadata・journalを含むwrite量は未測定 | 更新確定中のprogressと電源断不可表示に含める。boot中は英語だけで表示 | 計画・未実装。replay/rollback拒否に必要。一時file・fsync・rename・directory同期を使い、失敗時は完了としない。通常起動の同値再書込みなし。中断後の回復writeも表示し、③④⑥で境界を検証 |
 | 起動時reconcile | 前回の更新・確定が途切れた時だけp1・p7・実bootを照合。読取りは無書込み。回復writeが必要な場合の量は未測定 | 不整合と回復内容を英語だけで表示し、progress付き回復処理とする | 計画。get操作内の修復は禁止。③で冪等性を試験し、実SD電断は実機で確認 |
 

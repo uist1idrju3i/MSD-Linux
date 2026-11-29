@@ -40,7 +40,7 @@ chmod +x "$STUB_DIR/stub"
 
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
-	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-update reboot \
+	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-update reboot rauc-bootloader \
 	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io; do
 	ln -s stub "$STUB_DIR/$command"
 done
@@ -80,6 +80,7 @@ do
 		-e "s|/run/msd-ready|${TEST_DIR}/ready|g" \
 		-e "s|/usr/sbin/msd-syncfs|${STUB_DIR}/msd-syncfs|g" \
 		-e "s|/usr/libexec/msd/early-io|${STUB_DIR}/early-io|g" \
+		-e "s|/usr/libexec/msd/rauc-bootloader|${STUB_DIR}/rauc-bootloader|g" \
 		-e "s|/data/etc|${TEST_DIR}/data/etc|g" \
 		-e "s|/data/msd-update|${TEST_DIR}/data/msd-update|g" \
 		-e "s|/usr/sbin/msd-hwinfo|${STUB_DIR}/msd-hwinfo|g" \
