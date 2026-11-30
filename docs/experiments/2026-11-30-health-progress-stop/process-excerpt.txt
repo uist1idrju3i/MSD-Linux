@@ -1,0 +1,36 @@
+Source: output-pr327-health-stress-200/trial-007-snapshot-01.json
+Sample: 15 seconds; same trial timed out after 180.215166 seconds.
+
+PID 2306 PPid 1: /bin/sh tests/init-scripts/run.sh
+  wchan: do_wait
+  syscall: 61 (wait4 on x86_64)
+PID 2913 PPid 2306: /bin/sh /tmp/tmp.2GVoFhmhgD/S99msd-health
+  wchan: sigsuspend.isra.0
+  syscall: 130 (rt_sigsuspend on x86_64)
+  fd 2: /dev/null
+  fd 9: /tmp/tmp.2GVoFhmhgD/rauc-run/update.lock
+  fd 11: /work/output-pr327-health-stress-200/trial-007.log
+PID 2958 PPid 2913: /bin/sh /tmp/tmp.2GVoFhmhgD/S99msd-health
+  wchan: sigsuspend.isra.0
+  syscall: 130 (rt_sigsuspend on x86_64)
+  fd 9: absent
+PID 2960 PPid 2958: /bin/sleep 60
+  wchan: hrtimer_nanosleep
+  syscall: 230 (clock_nanosleep on x86_64)
+  fd 9: absent
+stack for every PID: PermissionError: [Errno 13] Permission denied
+
+Fixture log excerpt (unchanged interleaving):
+rauc <--conf=/usr/lib/rauc/system.conf> <status> <mark-good> <booted>sleep
+ <1>
+cat </tmp/tmp.2GVoFhmhgD/version>
+rauc-version <raise> <1>
+sleep <1>
+
+Intervention, output-pr327-health-trace/probe-08.json:
+  timer 3007 received another SIGTERM; test returned 0 within 5 seconds.
+Intervention, output-pr327-health-trace/probe-15.json:
+  parent 8099 initially waited on timer 8106 with child sleep 8108.
+  another SIGTERM removed timer 8106.
+  after-term snapshot: same parent 8099 waited on new timer 11040, sleep 11042.
+  The second observation is a new stage's timer, not the original timer surviving TERM.

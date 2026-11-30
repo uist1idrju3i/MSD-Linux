@@ -1,0 +1,106 @@
+# healthのprogress停止待ちを負荷下で再現する
+
+## 目的と条件
+
+PR #327の[job 142059754761](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/46478633189/job/142059754761)では、`init-scripts`が次の表示の後に180秒で打ち切られた。単なる実行時間の揺れとは扱わず、progress停止と`rauc-version raise`を切り分ける。
+
+```text
+Raising version floor: elapsed=2s. Do not interrupt or power off.
+Host test suite timed out.
+=host-test=	init-scripts	timeout	124	180.001166
+```
+
+- 修正前のsource: `22a5e138406b84bc12856fe62b460b0ca5a68193`。healthと`tests/init-scripts/run.sh`はmain `3e276db1a1ac2022109d59b55e652dfaec024dfb`と同一である。
+- 修正: mainから別branch `devin/1796064293-health-progress-stop`を作成。製品と回帰試験は`b38d38204dbc8bec50df59dd77294f6c44053a77`、stubのlog書込みは`39e67e6c13c7aba7e8e8db02d74acd70a3645ac7`。修正後200回は後者のHEADに追跡fileの差分がない状態で実行した。
+- image: `msd-dev:local`、ID `sha256:d36ae25cd56a7fd4e1354a22fa5c38b3eaacc15f317a97e2065936d265c62e74`。前回の調査から変更していない。host kernelは`7.0.0-44-generic`、containerの`/bin/sh`はdashである。元のCIのhost kernelとの一致は未確認。
+- 全子processのCPU affinityを0・1に限定。Pythonの`while True: pass`を2本常時動かし、init試験を4本ずつ並行して実行する。build・ccache・QEMUは使わない。
+- 初期の期限は180秒、15秒ごとにprocessを保存する。8回の180秒期限切れを得た後、調査を切り替えるため実行中の4回を中断した。原票は残し、別の出力先で200回を最初から実行した。こちらの期限は15秒とし、停止前に同じprocess情報を保存する。
+- 観測器の負の対照: 親Pythonと子sleepを意図的に待機させ、親子関係、`wchan`、syscall、fdが保存されることを確認した。`stack`の読取りは権限で拒否され、そのエラーも保存した。
+
+## 生の値と停止の記録
+
+| sourceと期限 | 開始 | 成功 | 検査失敗 | 期限切れ | 調査切替で中断 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 修正前、予備180秒 | 29 | 16 | 1 | 8 | 4 |
+| 修正前、15秒 | 200 | 68 | 1 | 131 | 0 |
+| 修正後、15秒 | 200 | 200 | 0 | 0 | 0 |
+
+原票は[予備29回](2026-11-30-health-progress-stop/preliminary.csv)、[修正前200回](2026-11-30-health-progress-stop/before.csv)、[修正後200回](2026-11-30-health-progress-stop/after.csv)。失敗も打切りも削除していない。
+
+成功した試行だけの壁時間は、修正前が中央値3.9816675秒、最小3.473378秒、最大6.182928秒、修正後が中央値4.3814195秒、最小4.036967秒、最大4.678503秒だった。打切り時間はこの集計に入れない。修正前の一部には下記のtrace・介入試験も併走しており、負荷の実行履歴までそろえた性能比較や発生率の推定には使わない。
+
+検査失敗は予備の23回目と200回の41回目で、いずれも`not ok - valid health did not raise floor`だった。healthの100%表示は出ていたが、fixtureのcommands.logは試験の後片付けで消えており、この2回のgrep不一致の原因は未確定である。別のsnapshotでは複数processのstub出力が一行へ混ざる例を保存した。修正branchではstubの一行を組み立ててから一度に書くようにした。
+
+## processから分かったこと
+
+[processの抜粋](2026-11-30-health-progress-stop/process-excerpt.txt)は予備7回目の15秒時点である。同じ試行は180秒まで戻らなかった。
+
+```text
+2306 tests/init-scripts/run.sh       do_wait
+ 2913 S99msd-health                 sigsuspend.isra.0  fd9=update.lock
+  2958 S99msd-health (timer)         sigsuspend.isra.0  fd9なし
+   2960 /bin/sleep 60               hrtimer_nanosleep
+```
+
+15秒で打ち切った131回にも、fd 9を保持したhealth親の`sigsuspend`をすべて記録した。親のstderrは`/dev/null`へ退避中で、sourceの`stop_progress`の`wait "$TICK_PID" 2>/dev/null`と対応する。timerとsleepは生き続け、`rauc-version`のprocessは残っていなかった。
+
+このhost試験はhealthの`LIBEXEC_DIR`をfixtureへ書き換え、`rauc-version`をstubに置き換える。`raise 1`はlogを出して0で終了するだけで、実際の版下限ファイルは操作しない。stubの`sleep 1`は意図的に`/bin/sleep 60`へ置き換わるため、timerが停止しなければ60秒ごとにelapsedが増える。この表示を、実際の版下限処理が60秒かかっている証拠とは扱わない。
+
+仮説を確かめるため、別の20回はhealthのshell traceを有効にしたが再現しなかった。さらに通常sourceの20回では2回再現し、待機中のtimerだけに再びTERMを送った。8回目は試験全体が0で終了した。15回目は最初のtimerが消え、同じhealth親の下に別PIDのtimerが現れ、次の段階で再び待った。再TERMが全く効かなかったわけではない。
+
+以上から、再現したhangは一度のTERMの後にtimerを無期限に待つ停止処理である。最初のTERMが効かなかったdash内部の順序までは特定していない。また、元のCIのprocess記録はないため、元の180秒timeoutも同じ競合だったとは断定しない。
+
+`/proc/<pid>/stack`は`PermissionError: [Errno 13] Permission denied`となった。kernel stackを取得できたとは扱わない。代わりに`status`、`stat`、`wchan`、syscall番号、fdの参照先と`fdinfo`を保存した。元のCIのstackを後から取得したものでもない。
+
+## 修正と回帰試験
+
+表示専用timerを`setsid`で独立したprocess groupへ移し、停止時はそのgroupをKILLして親が待つ。session作成前ならPIDを停止し、groupも再確認してから回収する。lockのfd 9は起動前とtimer入口で閉じる。RAUCや版下限処理はこのgroupに入れず、既存の順序でforeground実行する。通常起動に永続writeを加えず、bootの英語表示も変えない。
+
+追加した回帰試験は、TERMが無視される状態と、session作成前でlauncherが停止した状態を模擬する。前者を旧healthへ適用した負の対照は5秒で期限切れとなった。修正後は両方とも終了し、sleepの残存やlock fdの継承も検査する。
+
+```text
+# 旧healthへ新しい試験を適用した負の対照
+subprocess.TimeoutExpired: ... timed out after 5 seconds
+Ran 1 test in 5.020s
+FAILED (errors=1)
+
+# 修正sourceと追加2件を含むbackend試験
+Ran 77 tests in 7.416s
+OK (skipped=1)
+
+# init試験
+Ran 1 test in 0.563s
+OK
+Ran 9 tests in 0.337s
+OK
+All init-script host tests passed.
+```
+
+backendの77件は`b38d382`へcommitしたものと同じsourceをcommit直前に試験した。修正後の200回は`39e67e6`で実行し、全200回が0、snapshotと期限切れは0となった。実機や別shellでも競合しないことの証明とはしない。
+
+## 原票と再実行
+
+原票と実行scriptはrepo内の`output-pr327-health-stress-200/`、`output-pr327-health-stress-200-short/`、`output-pr327-health-stress-fixed-200/`、`output-pr327-health-trace/`に保存した。大きなlogとsnapshotはcommitせず、[全文のSHA-256](2026-11-30-health-progress-stop/logs.sha256)と抜粋を収録する。これらはQEMU matrixの原票とは別である。
+
+再実行では比較したいcommitを別worktreeへ展開し、同じimageの中で、CPU affinityを2個に限定した親からbusy loop 2本とinit試験4本を起動する。200回すべての終了値と壁時間を記録し、15秒を超えたら停止前に次の情報を採る。180秒の再現を調べる場合は、採取を15秒ごとに繰り返し、180秒で停止する。再試行は新しい出力先で行う。
+
+```python
+os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:2])
+loads = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(2)]
+# ThreadPoolExecutor(max_workers=4)でrange(200)を処理する。
+process = subprocess.Popen(["tests/init-scripts/run.sh"], start_new_session=True,
+                           stdout=log, stderr=subprocess.STDOUT)
+try:
+    code = process.wait(timeout=15)
+except subprocess.TimeoutExpired:
+    # /proc/*/statのPPidから、このPID以下のprocessの木を選ぶ。
+    # 各PIDのstatus/stat/stack/wchan/syscall、fdとfdinfoを保存する。
+    os.killpg(process.pid, signal.SIGKILL)
+    process.wait()
+    code = 124
+# 全試行後、loadsの各processをterminateしwaitする。
+```
+
+これは競合を再現する手順であり、将来のrunで同じ回数の期限切れや同じPIDが得られる保証ではない。kernel stackの取得権限がない場合は、そのエラーも残す。
+
+追加の製品build、QEMU、実機のtryboot、実SDの電源断、LCD、実GitHub signed URLの試験は行っていない。#327には製品修正を入れず、調査の追記だけを入れる。
