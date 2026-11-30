@@ -3,10 +3,13 @@
 
 import importlib.util
 import csv
+from contextlib import nullcontext
 from http.client import IncompleteRead
 import json
 import os
 import queue
+import selectors
+import signal
 from pathlib import Path
 import ssl
 import socketserver
@@ -78,6 +81,346 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_complete_worker_messages_include_empty_and_large_bundle_payloads(self):
+        for size in (0, 1024 * 1024):
+            with self.subTest(size=size):
+                self.assertEqual(M.bounded_call(time.monotonic() + 5, bytes, size), bytes(size))
+
+    def test_run_keeps_primary_error_and_records_secondary_verification_errors(self):
+        cases = ((None, None, 0), (None, M.MeasurementTimeout("verification deadline"), 124),
+                 (M.QemuShutdownError("quit grace"), M.MeasurementTimeout("verification deadline"), 1),
+                 (M.QemuShutdownError("quit grace"), OSError("verification read"), 1),
+                 (M.QemuShutdownError("quit grace"), "changed", 1),
+                 (M.MeasurementTimeout("update deadline"), OSError("verification read"), 124))
+        for primary, verification, status in cases:
+            with self.subTest(primary=primary, verification=verification), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                source, fixtures, output = root / "disk.img", root / "fixtures", root / "trial"
+                fixtures.mkdir()
+                source.write_bytes(b"source")
+                (root / "pin").write_bytes(b"1234")
+                (fixtures / "full.raucb").write_bytes(b"bundle")
+                server = SimpleNamespace(lock=threading.Lock(), events=[], fault_counts={}, server_port=12345)
+                session = MagicMock(text=b"")
+                session.receive.side_effect = lambda *_args: setattr(session, "text", transcript().encode())
+                hashes = 0
+
+                def digest(path):
+                    nonlocal hashes
+                    if path == source:
+                        hashes += 1
+                        if hashes == 2 and verification is not None:
+                            if isinstance(verification, BaseException):
+                                raise verification
+                            return verification
+                    return "original"
+
+                def boot(*args):
+                    if primary is not None:
+                        raise primary
+                    args[4](session, None)
+                    return 1
+
+                def action():
+                    M.run(ROOT, fixtures, source, output, "full", 5)
+                    return 0
+
+                with patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                        patch.object(M, "command"), patch.object(M.PRIOR, "digest", side_effect=digest), \
+                        patch.object(M.HTTPS, "serving", return_value=nullcontext(server)), \
+                        patch.object(M, "boot", side_effect=boot), patch.object(M, "network"), \
+                        patch.object(M, "guest", return_value="p7_write_sectors=1\n"), \
+                        patch.object(M, "precondition", return_value="ready"), \
+                        patch.object(M, "receive_any", side_effect=lambda _session, markers, _timeout: markers[0]), \
+                        patch.object(M, "main", side_effect=action):
+                    self.assertEqual(M.cli(), status)
+                result = json.loads((output / "result.json").read_text())
+                self.assertTrue((output / "http.json").exists())
+                expected = primary or verification
+                self.assertEqual(result["status"], "failed" if expected else "passed")
+                if expected:
+                    self.assertEqual(result["error"], f"{type(expected).__name__}: {expected}")
+                else:
+                    self.assertNotIn("error", result)
+                if primary is not None and verification is not None:
+                    secondary = result["secondary_errors"]
+                    self.assertEqual(len(secondary), 1)
+                    self.assertEqual(secondary[0]["stage"], "source-verification")
+                    self.assertIn("source snapshot changed" if verification == "changed" else str(verification),
+                                  secondary[0]["error"])
+                else:
+                    self.assertNotIn("secondary_errors", result)
+
+    def test_partial_worker_message_can_be_cancelled_and_deadline_bounded(self):
+        script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
+        code = f"""import importlib.util,multiprocessing.connection,os,signal,struct,sys,time,threading
+spec=importlib.util.spec_from_file_location('meter', {str(script)!r})
+meter=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(meter)
+original=multiprocessing.connection.Connection.recv
+def receiving(connection):
+    print('RECEIVING', flush=True)
+    return original(connection)
+multiprocessing.connection.Connection.recv=receiving
+def partial(connection, function, args):
+    os.setsid()
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    os.write(connection.fileno(), struct.pack('!i', 65536)+b'partial')
+    print('WORKER='+str(os.getpid()), flush=True)
+    time.sleep(30)
+meter.stage_worker=partial
+try:
+    meter.bounded_call(time.monotonic()+float(sys.argv[1]), len, [])
+except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
+    print('THREADS='+str(threading.active_count()), flush=True)
+    sys.exit(130 if isinstance(error, KeyboardInterrupt) else 124)
+"""
+        for number in (signal.SIGTERM, None):
+            with self.subTest(signal=number):
+                process = subprocess.Popen([sys.executable, "-c", code, "30" if number else "1"],
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                worker = None
+                try:
+                    ready = b""
+                    until = time.monotonic() + 5
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(process.stdout, selectors.EVENT_READ)
+                        while b"RECEIVING\n" not in ready or b"WORKER=" not in ready:
+                            self.assertTrue(selector.select(max(0, until - time.monotonic())))
+                            chunk = os.read(process.stdout.fileno(), 4096)
+                            self.assertTrue(chunk, "owner exited before receiving a partial message")
+                            ready += chunk
+                    worker = int(next(line.split(b"=")[1] for line in ready.splitlines()
+                                      if line.startswith(b"WORKER=")))
+                    if number is not None:
+                        process.send_signal(number)
+                    output, error = process.communicate(timeout=4)
+                    self.assertEqual(process.returncode, 130 if number else 124, error.decode())
+                    self.assertIn(b"THREADS=1", output)
+                    self.assertFalse(Path(f"/proc/{worker}").exists())
+                finally:
+                    if worker is not None:
+                        try:
+                            os.killpg(worker, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    try:
+                        process.communicate(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.communicate(timeout=2)
+
+    def test_cleanup_defers_but_does_not_drop_a_termination_signal(self):
+        receiver, sender, process = MagicMock(), MagicMock(), MagicMock(pid=999999)
+        receiver.recv.return_value = (True, None)
+        process.join.side_effect = lambda *_args: os.kill(os.getpid(), signal.SIGTERM)
+        context = SimpleNamespace(Pipe=lambda **_kwargs: (receiver, sender), Process=lambda **_kwargs: process)
+        with patch.object(M.multiprocessing, "get_context", return_value=context), patch.object(M.os, "killpg"):
+            with self.assertRaises(KeyboardInterrupt):
+                M.bounded_call(time.monotonic() + 2, len, [])
+        self.assertEqual(process.join.call_count, 3)
+        receiver.close.assert_called_once()
+
+    def test_cleanup_defers_a_signal_delivered_to_another_thread(self):
+        receiver, sender, process = MagicMock(), MagicMock(), MagicMock(pid=999999)
+        receiver.recv.return_value = (True, None)
+        gate = threading.Event()
+
+        def send_signal():
+            gate.wait()
+            signal.pthread_kill(threading.get_ident(), signal.SIGTERM)
+
+        thread = threading.Thread(target=send_signal)
+        thread.start()
+
+        def joined(*_args):
+            gate.set()
+            thread.join()
+
+        process.join.side_effect = joined
+        context = SimpleNamespace(Pipe=lambda **_kwargs: (receiver, sender), Process=lambda **_kwargs: process)
+        try:
+            with patch.object(M.multiprocessing, "get_context", return_value=context), patch.object(M.os, "killpg"):
+                with self.assertRaises(KeyboardInterrupt):
+                    M.bounded_call(time.monotonic() + 2, len, [])
+        finally:
+            gate.set()
+            thread.join()
+        self.assertEqual(process.join.call_count, 3)
+
+    def test_stage_interrupts_reap_worker_and_stop_its_process_group(self):
+        self.check_stage_interrupts()
+
+    def check_stage_interrupts(self, cert=None, key=None):
+        script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
+        child = ("import os,signal,sys,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                 "print(f'WORKER={os.getppid()} CHILD={os.getpid()} THREADS={sys.argv[1]} PORT={sys.argv[2]}', flush=True); "
+                 "time.sleep(30)")
+        code = f"""import importlib.util,signal,subprocess,sys,time,threading
+from contextlib import nullcontext
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('meter', {str(script)!r})
+meter=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(meter)
+def work():
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    subprocess.run([sys.executable, '-c', {child!r}, str(threads), str(port)], check=True)
+previous=signal.getsignal(signal.SIGTERM)
+server=None
+try:
+    with meter.interruption_signals():
+        context=(meter.HTTPS.serving(b'thread-live', Path({str(cert)!r}), Path({str(key)!r}))
+                 if {cert is not None!r} else nullcontext())
+        with context as server:
+            threads=threading.active_count()
+            port=server.server_address[1] if server else 0
+            meter.bounded_call(time.monotonic()+float(sys.argv[1]), work)
+except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
+    print('RESTORED='+str(signal.getsignal(signal.SIGTERM)==previous), flush=True)
+    print('CLOSED='+str(server is None or server.socket.fileno()==-1), flush=True)
+    sys.exit(130 if isinstance(error, KeyboardInterrupt) else 124)
+"""
+        for number in (signal.SIGINT, signal.SIGTERM, None):
+            with self.subTest(number=number):
+                process = subprocess.Popen([sys.executable, "-c", code, "2" if number is None else "30"],
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                worker = None
+                try:
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(process.stdout, selectors.EVENT_READ)
+                        self.assertTrue(selector.select(5), "worker did not start")
+                        ready = os.read(process.stdout.fileno(), 4096).decode()
+                    fields = dict(item.split("=") for item in ready.split())
+                    worker, child_pid = int(fields["WORKER"]), int(fields["CHILD"])
+                    if cert is not None:
+                        self.assertGreater(int(fields["THREADS"]), 1)
+                        opener = build_opener(ProxyHandler({}), HTTPSHandler(context=ssl.create_default_context(cafile=cert)))
+                        url = (f"https://127.0.0.1:{fields['PORT']}/uist1idrju3i/MSD-Linux/"
+                               "releases/download/fixture/update.raucb")
+                        with opener.open(Request(url, headers={"Range": "bytes=0-10"}), timeout=2) as response:
+                            self.assertEqual(response.read(), b"thread-live")
+                    if number is not None:
+                        process.send_signal(number)
+                    output, error = process.communicate(timeout=5)
+                    self.assertEqual(process.returncode, 124 if number is None else 130, error.decode())
+                    self.assertIn(b"RESTORED=True", output)
+                    self.assertIn(b"CLOSED=True", output)
+                    self.assertFalse(Path(f"/proc/{worker}").exists())
+                    state = Path(f"/proc/{child_pid}/stat")
+                    if state.exists():
+                        self.assertEqual(state.read_text().split()[2], "Z")
+                finally:
+                    if worker is not None:
+                        try:
+                            os.killpg(worker, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    if process.poll() is None:
+                        process.kill()
+                    process.communicate(timeout=5)
+
+    def test_boot_deadline_uses_dedicated_exception_not_generic_failure(self):
+        for status, error in ((124, None), (1, "TimeoutError"), (1, None)):
+            with self.subTest(status=status, error=error), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+
+                def supervise(*_args, **_kwargs):
+                    (root / "serial.process.json").write_text(json.dumps(dict(error=error, interrupted=None)))
+                    return status, 0
+
+                with patch.object(M.BACKEND, "dtb_for"), patch.object(M.BACKEND, "environment", return_value={}), \
+                        patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                        patch.object(M.BOOT, "supervise", side_effect=supervise):
+                    with self.assertRaises(M.MeasurementTimeout if error or status == 124 else ValueError):
+                        M.boot(ROOT, ROOT, root / "disk", root, None, False, 2, object())
+
+    def test_supervisor_shutdown_grace_is_not_a_measurement_deadline(self):
+        shared = M.BOOT.helpers()
+
+        def session(process, *_args):
+            value = MagicMock(text=b"MSD/Linux ready\n", auth=1)
+            value.save.side_effect = lambda path: path.write_text("host-only shutdown fixture\n")
+            value.close.side_effect = lambda: (process.stdout.close(), process.stderr.close())
+            return value
+
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=session)), \
+                    patch.object(M.BOOT, "inspect_data"), patch.object(M.BOOT, "helpers", return_value=shared), \
+                    patch.object(shared, "qmp_quit"):
+                status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
+                    [sys.executable, "-c", "import time; time.sleep(30)"], 10, 0.05, dict(os.environ),
+                    credentials=object(), fresh=False, deadline=time.monotonic() + 10)
+            self.assertEqual(status, 1)
+            result = json.loads((directory / "serial.process.json").read_text())
+            self.assertEqual(result["error"], "TimeoutError")
+            self.assertEqual(result["failure_phase"], "shutdown")
+            self.assertTrue(result["reaped"])
+            with patch.object(M.BACKEND, "dtb_for", return_value=directory / "fake.dtb"), \
+                    patch.object(M.BACKEND, "environment", return_value={}), \
+                    patch.object(M.BOOT, "supervise", return_value=(status, 0)):
+                with self.assertRaises(M.QemuShutdownError):
+                    M.boot(ROOT, ROOT, directory / "disk", directory, None, False, 10, object())
+
+    def test_cli_uses_different_exit_codes_for_deadline_and_shutdown_failure(self):
+        for error, status in ((M.MeasurementTimeout("deadline"), 124), (M.QemuShutdownError("shutdown"), 1)):
+            with self.subTest(error=error), patch.object(M, "main", side_effect=error):
+                self.assertEqual(M.cli(), status)
+
+    def test_copy_is_inside_seed_and_trial_deadlines(self):
+        for action in ("seed", "run"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                marker = root / "copy-started"
+
+                def copy(*_args):
+                    marker.write_text("copy entered")
+                    time.sleep(30)
+
+                began = time.monotonic()
+                with patch.object(M.BACKEND, "prepare_disk", side_effect=copy), \
+                        patch.object(M, "command", side_effect=copy), patch.object(M, "boot") as boot:
+                    with self.assertRaises(TimeoutError):
+                        if action == "seed":
+                            M.seed(ROOT, ROOT, root / "seed", 0.2)
+                        else:
+                            M.run(ROOT, ROOT, root / "source.img", root / "trial", "full", 0.2)
+                    boot.assert_not_called()
+                self.assertTrue(marker.exists())
+                self.assertLess(time.monotonic() - began, 3)
+
+    def test_bounded_stage_terminates_a_stalled_external_command(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "started"
+            code = "import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+            began = time.monotonic()
+            with self.assertRaises(TimeoutError):
+                M.bounded_call(began + 0.2, M.command, sys.executable, "-c", code, marker)
+            self.assertTrue(marker.exists())
+            self.assertLess(time.monotonic() - began, 3)
+            state = Path(f"/proc/{marker.read_text()}/stat")
+            if state.exists():
+                self.assertEqual(state.read_text().split()[2], "Z")
+        self.assertEqual(M.bounded_call(time.monotonic() + 2, len, [1, 2]), 2)
+        with self.assertRaises(ValueError):
+            M.bounded_call(time.monotonic() + 2, int, "invalid")
+        with self.assertRaises(TimeoutError):
+            M.bounded_call(time.monotonic() - 1, len, [])
+
+    def test_boot_propagates_supervisor_interrupt_after_cleanup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+
+            def supervise(*_args, **_kwargs):
+                (root / "serial.process.json").write_text(json.dumps(dict(interrupted=2, reaped=True)))
+                return 1, 0
+
+            with patch.object(M.BACKEND, "dtb_for"), patch.object(M.BACKEND, "environment", return_value={}), \
+                    patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                    patch.object(M.BOOT, "supervise", side_effect=supervise):
+                with self.assertRaises(KeyboardInterrupt):
+                    M.boot(ROOT, ROOT, root / "disk", root, None, False, 2, object())
+
     def test_retry_body_transfer_time_does_not_change_three_second_wait_verdict(self):
         text = network_transcript("429")
         for body_seconds in (0, 120):
@@ -154,7 +497,7 @@ class MeterTests(unittest.TestCase):
                         return "" if mode == "no-capability" else "MSD_CAPABILITY=adaptive-log-v1\n"
                     return "MSD_IDLE_AFTER\nsd_write_sectors=20\n"
 
-                with patch.object(M.BACKEND, "prepare_disk"), patch.object(M, "boot", side_effect=boot), \
+                with patch.object(M.BACKEND, "prepare_disk", return_value=None), patch.object(M, "boot", side_effect=boot), \
                         patch.object(M, "guest", side_effect=guest), \
                         patch.object(M, "samples", return_value=({"p3_write_sectors": 10},
                                      {"p3_write_sectors": 20, "sd_write_sectors": 20})), \
@@ -536,6 +879,30 @@ class FixtureTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.temporary.cleanup()
 
+    def test_stage_signals_and_deadline_with_live_https_thread(self):
+        MeterTests.check_stage_interrupts(self, self.root / "cert", self.root / "key")
+
+    def test_https_cleanup_defers_termination_until_socket_and_thread_close(self):
+        shutdown = M.HTTPS.Server.shutdown
+        threads_before = set(threading.enumerate())
+
+        def interrupted_shutdown(server):
+            os.kill(os.getpid(), signal.SIGTERM)
+            return shutdown(server)
+
+        server = None
+        try:
+            with patch.object(M.HTTPS.Server, "shutdown", interrupted_shutdown):
+                with self.assertRaises(KeyboardInterrupt), M.interruption_signals():
+                    with M.HTTPS.serving(b"thread-live", self.root / "cert", self.root / "key") as server:
+                        self.assertGreater(len(set(threading.enumerate()) - threads_before), 0)
+            self.assertEqual(server.socket.fileno(), -1)
+            self.assertEqual(set(threading.enumerate()), threads_before)
+        finally:
+            if server is not None and server.socket.fileno() != -1:
+                shutdown(server)
+                server.server_close()
+
     def test_429_client_closing_before_body_remains_eligible(self):
         context = ssl.create_default_context(cafile=self.root / "cert")
         opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
@@ -689,6 +1056,44 @@ class FixtureTests(unittest.TestCase):
             directory = Path(temporary)
             with self.assertRaises(FileExistsError):
                 M.prepare(directory, directory)
+
+
+class ReadbackReaderTests(unittest.TestCase):
+    def check_reader(self, *, count="2097152", fifo=True, device="/dev/mmcblk0p3", io=True):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            reader = root / "proc/123/fd"
+            reader.mkdir(parents=True)
+            (reader / "0").symlink_to(device)
+            (reader.parent / "cmdline").write_bytes(b"/bin/busybox\0dd\0")
+            if io:
+                (reader.parent / "io").write_text(f"rchar: {count}\n")
+            marker = root / "run/.readback.test/hash-input"
+            marker.parent.mkdir(parents=True)
+            if fifo:
+                os.mkfifo(marker)
+            return subprocess.run(["sh", str(ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu-guest.sh"),
+                                   "readback-reader", str(root / "proc"), str(root / "run")],
+                                  capture_output=True, text=True, timeout=5)
+
+    def test_reader_does_not_depend_on_argv_spelling(self):
+        result = self.check_reader()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("rchar=2097152; fd=", result.stdout)
+
+    def test_no_readback_or_insufficient_read_is_not_a_match(self):
+        for options in ({"fifo": False}, {"device": "/dev/mmcblk0p6"}, {"count": "1048576"}):
+            with self.subTest(options=options):
+                result = self.check_reader(**options)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_missing_or_invalid_io_is_not_a_match(self):
+        for options in ({"io": False}, {"count": "invalid"}):
+            with self.subTest(options=options):
+                result = self.check_reader(**options)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
 
 
 if __name__ == "__main__":

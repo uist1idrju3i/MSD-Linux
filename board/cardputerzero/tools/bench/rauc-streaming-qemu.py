@@ -3,17 +3,23 @@
 
 import argparse
 import csv
+from collections import deque
+from contextlib import contextmanager
 import hashlib
 import json
 import math
+import multiprocessing
 import os
 from pathlib import Path
 import re
 import shlex
 import shutil
+import signal
 import statistics
 import subprocess
+import sys
 import tempfile
+import threading
 import time
 
 from importlib.util import module_from_spec, spec_from_file_location
@@ -38,10 +44,113 @@ WRITER = load("streaming_writer", HERE / "rauc-writer-qemu.py")
 BACKEND, PKI = WRITER.BACKEND, WRITER.PKI
 BOOT, PRIOR = BACKEND.BOOT, BACKEND.PRIOR
 HTTPS = load("streaming_https", HERE / "rauc-streaming-https.py")
+PENDING_SIGNALS = deque(maxlen=1)
 
 
 def command(*args, **kwargs):
     return subprocess.run(list(map(str, args)), check=True, **kwargs)
+
+
+class MeasurementTimeout(TimeoutError):
+    pass
+
+
+class QemuShutdownError(RuntimeError):
+    pass
+
+
+def check_interruption():
+    try:
+        number = PENDING_SIGNALS.popleft()
+    except IndexError:
+        return
+    raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
+
+
+@contextmanager
+def interruption_signals():
+    def interrupted(number, _frame):
+        PENDING_SIGNALS.append(number)
+
+    handlers = {number: signal.signal(number, interrupted) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield
+    finally:
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
+        check_interruption()
+
+
+def stage_worker(connection, function, args):
+    os.setsid()
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    try:
+        connection.send((True, function(*args)))
+    except BaseException as error:
+        connection.send((False, error))
+    finally:
+        connection.close()
+
+
+def bounded_call(deadline, function, *args):
+    with interruption_signals():
+        return bounded_stage(deadline, function, *args)
+
+
+def receive_stage(connection, result, ready):
+    try:
+        result.append(connection.recv())
+    except EOFError:
+        result.append((False, RuntimeError("stage worker exited without a result")))
+    except BaseException as error:
+        result.append((False, error))
+    finally:
+        ready.set()
+
+
+def bounded_stage(deadline, function, *args):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise MeasurementTimeout("whole-stage deadline reached")
+    context = multiprocessing.get_context("fork")
+    receiver, sender = context.Pipe(duplex=False)
+    process = context.Process(target=stage_worker, args=(sender, function, args))
+    result, ready = [], threading.Event()
+    reader = None
+    try:
+        check_interruption()
+        process.start()
+        sender.close()
+        reader = threading.Thread(target=receive_stage, args=(receiver, result, ready), daemon=True)
+        reader.start()
+        while not ready.wait(min(0.1, max(0, deadline - time.monotonic()))):
+            check_interruption()
+            if time.monotonic() >= deadline:
+                raise MeasurementTimeout("whole-stage deadline reached")
+        check_interruption()
+        success, value = result[0]
+        if time.monotonic() >= deadline:
+            raise MeasurementTimeout("whole-stage deadline reached")
+        if not success:
+            raise value
+        return value
+    finally:
+        try:
+            if process.pid is not None:
+                for number in (signal.SIGTERM, signal.SIGKILL):
+                    try:
+                        os.killpg(process.pid, number)
+                    except ProcessLookupError:
+                        if process.is_alive():
+                            process.terminate() if number == signal.SIGTERM else process.kill()
+                    process.join(0.5)
+                process.join()
+        finally:
+            sender.close()
+            if reader is not None and reader.ident is not None:
+                reader.join()
+            receiver.close()
 
 
 def record(path, value):
@@ -178,7 +287,7 @@ def evidence_directory(output):
 
 def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, port=None):
     deadline = time.monotonic() + timeout
-    dtb = BACKEND.dtb_for(build, output, "A", 0)
+    dtb = bounded_call(deadline, BACKEND.dtb_for, build, output, "A", 0)
     environment = BACKEND.environment(disk, build, dtb, "A")
     with BACKEND.short_sockets() as temporary:
         if port is not None:
@@ -193,16 +302,24 @@ def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, 
             [str(BOOT.HERE / "run-qemu.sh"), str(disk)], timeout, 5, environment,
             credentials, fresh, inspector=inspector, deadline=deadline)
     record(output / "boot.json", dict(status=status, seconds=seconds))
+    process_file = output / "serial.process.json"
+    process_info = json.loads(process_file.read_text()) if process_file.exists() else {}
+    if process_info.get("interrupted") is not None:
+        raise KeyboardInterrupt("QEMU supervision interrupted")
+    if status and process_info.get("failure_phase") == "shutdown":
+        raise QemuShutdownError(f"QEMU shutdown failed: {status}")
+    if status == 124 or process_info.get("error") in ("TimeoutError", "MeasurementTimeout"):
+        raise MeasurementTimeout(f"QEMU supervision deadline reached: {status}")
     if status:
         raise ValueError(f"QEMU supervision failed: {status}")
     return seconds
 
 
 def seed(build, fixtures, output, timeout):
+    deadline = time.monotonic() + timeout
     output.mkdir(parents=True, exist_ok=False)
     disk = output / "disk.img"
-    BACKEND.prepare_disk(build / "images/sdcard.img", disk, fixtures / "initial.squashfs")
-    deadline = time.monotonic() + timeout
+    bounded_call(deadline, BACKEND.prepare_disk, build / "images/sdcard.img", disk, fixtures / "initial.squashfs")
 
     def remaining():
         return BOOT.remaining_timeout(timeout, deadline)
@@ -229,7 +346,7 @@ def seed(build, fixtures, output, timeout):
     with os.fdopen(os.open(output / "pin", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
         stream.write(credentials.pin)
     seconds = boot(build, fixtures, disk, output, inspect, True, remaining(), credentials)
-    disk_hash = PRIOR.digest(disk)
+    disk_hash = bounded_call(deadline, PRIOR.digest, disk)
     remaining()
     record(output / "seed.json", dict(seconds=seconds, disk_sha256=disk_hash,
                                       capabilities=[CAPTURE_CAPABILITY]))
@@ -452,12 +569,13 @@ def validate(text, variant, fault_counts=None, http_events=()):
 
 
 def run(build, fixtures, source, output, variant, timeout):
+    deadline = time.monotonic() + timeout
     evidence = evidence_directory(output)
-    require_seed_capture(source, variant)
+    bounded_call(deadline, require_seed_capture, source, variant)
     output.mkdir(parents=True, exist_ok=False)
     disk = output / "disk.img"
-    command("cp", "--reflink=auto", "--sparse=always", source, disk)
-    source_hash = PRIOR.digest(source)
+    bounded_call(deadline, command, "cp", "--reflink=auto", "--sparse=always", source, disk)
+    source_hash = bounded_call(deadline, PRIOR.digest, source)
     info = dict(variant=variant, status="running", seed_sha256=source_hash,
                 scripts={path.name: PRIOR.digest(path) for path in Path(__file__).parent.glob("rauc-streaming-*")
                          if path.is_file()})
@@ -467,8 +585,8 @@ def run(build, fixtures, source, output, variant, timeout):
             (fixtures / "indexes.json").read_text())["seed_sha256"] != source_hash:
         raise ValueError("index fixtures belong to a different initial disk")
     bundle = fixtures / ("adaptive.raucb" if variant in ("cold", "warm", "corrupt") else "full.raucb")
-    with HTTPS.serving(bundle.read_bytes(), fixtures / "tls/server.pem", fixtures / "tls/server.key") as server:
-        deadline = time.monotonic() + timeout
+    content = bounded_call(deadline, bundle.read_bytes)
+    with HTTPS.serving(content, fixtures / "tls/server.pem", fixtures / "tls/server.key") as server:
 
         def remaining():
             seconds = deadline - time.monotonic()
@@ -517,25 +635,42 @@ def run(build, fixtures, source, output, variant, timeout):
             info["status"] = "passed"
             info["evidence_dir"] = evidence
 
+        primary_error = None
         try:
             info["boot_and_probe_seconds"] = boot(
                 build, fixtures, disk, output, inspect, False, remaining(), credentials, server.server_port)
             if info["status"] != "passed":
                 raise ValueError("probe did not complete")
         except BaseException as error:
-            info.update(status="failed", error=f"{type(error).__name__}: {error}")
+            primary_error = error
+            info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+                        error=f"{type(error).__name__}: {error}")
             raise
         finally:
             with server.lock:
                 info["fault_counts"] = dict(server.fault_counts)
-            info["seed_unchanged"] = PRIOR.digest(source) == source_hash
+            verification_error = None
+            info["seed_unchanged"] = None
+            if info["status"] != "interrupted":
+                try:
+                    info["seed_unchanged"] = bounded_call(deadline, PRIOR.digest, source) == source_hash
+                    if not info["seed_unchanged"]:
+                        raise ValueError("source snapshot changed")
+                except BaseException as error:
+                    verification_error = error
+                    detail = f"{type(error).__name__}: {error}"
+                    if primary_error is None:
+                        info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+                                    error=detail)
+                    else:
+                        info.setdefault("secondary_errors", []).append(dict(stage="source-verification", error=detail))
             info["http_body_bytes"] = sum(event["body_bytes"] for event in server.events)
             info["http_requests"] = len(server.events)
             info["http_statuses"] = [event["status"] for event in server.events]
             record(output / "http.json", server.events)
             record(output / "result.json", info)
-    if not info["seed_unchanged"]:
-        raise ValueError("source snapshot changed")
+            if verification_error is not None and primary_error is None:
+                raise verification_error
     return info
 
 
@@ -681,5 +816,13 @@ def main():
     return 0
 
 
+def cli():
+    try:
+        return main()
+    except (TimeoutError, QemuShutdownError) as error:
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        return 124 if isinstance(error, TimeoutError) else 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())
