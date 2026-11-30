@@ -98,15 +98,17 @@ PR #328のReviewでは、終了直後のsleepを残存と誤判定する問題�
 
 並列実行とprocess採取を行ったscriptを[run.py](2026-11-30-health-progress-stop/run.py)へ収録した。原票採取時のscriptをCLI化し、上記のsupervisorでの回収とsignalによる中断を加えたもので、当時のscriptと同一のhashではない。当時のscriptのhashは既存の`logs.sha256`に残す。この追補では200回の負荷試験をやり直さず、生の値と集計も変更していない。
 
-修正branchのrepo rootで、未使用の出力先を指定する。
+修正branchのrepo rootで、未使用の出力先を指定する。使用するimageを手元に用意し、`MSD_DEV_IMAGE`で選んだimageのIDを調べ、そのIDを固定して起動する。未指定なら`msd-dev:local`を使う。imageがなければ試行前に停止する。
 
 ```sh
-docker/msd-dev python3 docs/experiments/2026-11-30-health-progress-stop/run.py \
+image="${MSD_DEV_IMAGE:-msd-dev:local}"
+image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+MSD_DEV_IMAGE="$image_id" docker/msd-dev python3 docs/experiments/2026-11-30-health-progress-stop/run.py \
   --output-dir output/health-stress-replay-01 \
   --count 200 --jobs 4 --busy-loops 2 --cpus 2 \
   --deadline 15 --snapshot-interval 15 \
   --source-head "$(git rev-parse HEAD)" \
-  --image-id "$(docker image inspect msd-dev:local --format '{{.Id}}')"
+  --image-id "$image_id"
 ```
 
 180秒の観測にする場合は`--deadline 180`へ変え、新しい出力先を使う。別commitのfixtureを調べる場合は、そのworktreeをcontainerへmountしたうえで`--root`を指定し、`--source-head`にもそのcommitを指定する。runnerとsupervisorは修正branchのものを使い、試験対象の3ファイルのSHA-256もmetadataに残す。
