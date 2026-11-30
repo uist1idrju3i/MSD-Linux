@@ -1,0 +1,40 @@
+# RAUC更新入口の契約
+
+公開HTTPS入口・同意・中断を扱う。slot・health・版下限の契約は[RAUC更新契約](rauc-update-contract.md)を参照する。
+
+## 入力と処理順序
+
+⑥aの入口は`/usr/sbin/msd-rauc-update install <local .raucb | https URL>`で、別名は作らない。
+URLは`https://github.com/uist1idrju3i/MSD-Linux/releases/download/<tag>/<name>.raucb`だけを受け付ける。
+tagとasset名は英数字・ピリオド・下線・ハイフンに限り、空のtag、`.`、`..`、`latest`、空のasset名は拒否する。
+token、query、fragment、percent escape、private release、最新版検索、stdin、旧tar、`--allow-downgrade`は扱わない。
+順序はRAM lock、三者照合とtrial拒否、通信前の同意、TLSとCMSを検証する`rauc info`、
+署名済み版・size・checksum・manifest hashのRAM保存、版下限検査、署名済み版を示した書込み同意、
+`rauc install --require-manifest-hash=<hash>`、両imageの全長readback、trying保存、tryboot要求とする。
+同意はローカルでも2回で、非対話は拒否する。`--test-confirm`は試験に限り両方を承認する。
+ローカルbundleだけはprivateなRAM directoryへ全体をコピーする。URLを全量downloadしてからRAUCへ渡す経路は作らない。
+readbackはRAMに保存した検証済みmetadataを使い、URLへ再接続しない。
+manifestの差替えはRAUCがslotのwriteより前に拒否する。
+通信・署名・版・install・readbackの失敗ではtryingとtrybootへ進まず、英日で再実行を案内して非0で終える。
+書込み前のSIGINT/SIGTERMは子processの停止を待って終了する。
+install・readback中は中断を保留して英日表示し、実行中の段が終わったら非0で終了する。tryingは保存しない。
+保留要求がないことを確認後、trying保存開始からtryboot要求までは取消を受け付けない。
+この区間は`Finalizing; cancellation unavailable / 確定処理中・中断不可`と表示し、SIGINT/SIGTERMで止めない。
+同じ境界をローカルとHTTPSへ適用する。電源断の安全性を、このsignal制御で保証するものではない。
+conf・CMS keyringは固定し、infoのdata-directoryだけをRAMへ切り替える。installの作業メモリまでは予約しない。
+各段の0%・100%・経過秒と、RAUC callbackの段階・割合を英日併記し、中断可否を表示する。
+callbackの割合はRAUC内部の進捗であり、networkの受信率でも転送bytesでもない。
+詳細は[更新手順](../UPDATE.md)を参照する。
+
+## 通信と再試行
+
+TLSは`/etc/ssl/certs/ca-certificates.crt`、CMSは`/usr/lib/rauc/ca.pem`を使う。
+接続済みnetworkと正しい時計を前提にし、接続設定・NTP・proxy対応は追加しない。proxy環境変数は入口で消す。
+`use-bundle-signing-time`はCMSだけに作用し、TLSの時計検証を緩めない。
+製品patchはredirect先をHTTPSに限り、netrcとredirect先への認証情報転送を無効にする。
+Rangeの200と403は直ちに失敗し、全量downloadへfallbackしない。
+429はlibcurlで秒数・HTTP-dateのRetry-Afterを読み、最低1秒待つ。指定が30秒を超えれば短縮せず失敗する。
+各要求は従来どおり最大5回retryする。失敗後は元のtag URLから手動で再実行し、signed URLを保存・再利用しない。
+
+⑥aのhost試験とbuild・容量の根拠は[実験記録](../experiments/2026-11-29-rauc-streaming-entry.md)にまとめる。
+⑥bのQEMU install・故障注入・測定は利用者の確認後に別PRとする。実機のfirmware tryboot・電断・LCD表示は未確認である。

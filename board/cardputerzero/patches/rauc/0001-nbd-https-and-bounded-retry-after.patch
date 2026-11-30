@@ -1,0 +1,72 @@
+Subject: [PATCH] nbd: restrict redirects and honor bounded Retry-After
+
+Public release assets do not need redirected credentials or netrc. Never
+downgrade redirects to HTTP. Range reads require 206, with no full download
+fallback. Make 403 terminal. Honor delta-seconds and HTTP-date Retry-After
+through libcurl, preserving five retries. Fail instead of retrying early when
+the required wait exceeds 30 seconds.
+
+Upstream-Status: Pending
+Upstream master c396e8fb4eb13121ff3d1eb5ad518ef2d46ea4e6 still has a fixed
+one-second retry and HTTP redirects. PR #2038 addresses stalls, not this
+policy; issue #2035 tracks credential forwarding. No upstream write made.
+---
+--- a/src/nbd.c
++++ b/src/nbd.c
+@@ -487,12 +487,12 @@
+ 
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_FOLLOWLOCATION, 1L);
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_MAXREDIRS, 8L);
+-	code |= curl_easy_setopt(xfer->easy, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+-	code |= curl_easy_setopt(xfer->easy, CURLOPT_UNRESTRICTED_AUTH, 1L); /* send authentication to redirect targets as well */
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_UNRESTRICTED_AUTH, 0L);
+ 
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_NOSIGNAL, 1L); /* avoid signals for threading */
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_FAILONERROR, 1L);
+-	code |= curl_easy_setopt(xfer->easy, CURLOPT_NETRC, CURL_NETRC_OPTIONAL);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_NETRC, CURL_NETRC_IGNORED);
+ 
+ 	/* use a shorter timeout instead of the 5 minute default */
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_CONNECTTIMEOUT, 20L);
+@@ -964,6 +964,7 @@
+ 		while (1) {
+ 			CURLcode code = 0;
+ 			long response_code = 0;
++			curl_off_t retry_after = 0;
+ 			int msgs_in_queue = 0;
+ 			struct RaucNBDTransfer *xfer = NULL;
+ 			struct CURLMsg *msg = curl_multi_info_read(ctx.multi, &msgs_in_queue);
+@@ -982,12 +983,20 @@
+ 			if (code != CURLE_OK)
+ 				g_error("unexpected error from curl_easy_getinfo in %s", G_STRFUNC);
+ 
+-			if (msg->data.result == CURLE_OK) {
++			if (response_code == 429) {
++				code = curl_easy_getinfo(msg->easy_handle, CURLINFO_RETRY_AFTER, &retry_after);
++				if (code != CURLE_OK)
++					retry_after = 31;
++			}
++
++			if (msg->data.result == CURLE_OK && response_code == 206) {
+ 				g_debug("request done");
+ 				xfer->reply.error = 0;
+ 				xfer->done = TRUE;
+-			} else if (response_code == 404) {
+-				g_message("request failed (not found)");
++			} else if (response_code == 200 || response_code == 403 ||
++					response_code == 404 || retry_after > 30) {
++				g_message("request failed (HTTP %ld, Retry-After %"G_GOFFSET_FORMAT", limit 30s)",
++						response_code, (goffset)retry_after);
+ 				xfer->reply.error = GUINT32_TO_BE(5); /* NBD_EIO */
+ 				xfer->done = TRUE;
+ 			} else if (xfer->errors >= 5) {
+@@ -1013,7 +1022,7 @@
+ 				free_transfer(xfer);
+ 			} else {
+ 				/* retry */
+-				sleep(1);
++				sleep((unsigned int)MAX((curl_off_t)1, retry_after));
+ 				start_request(&ctx, xfer);
+ 			}
+ 		}

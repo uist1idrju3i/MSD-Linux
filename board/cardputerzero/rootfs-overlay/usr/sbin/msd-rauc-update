@@ -7,6 +7,10 @@ LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
 RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
 WORK_DIR=
 TICK_PID=
+CHILD_PID=
+DEFER=0
+CANCELLED=0
+SPAWNING=0
 safe='Safe to cancel / 中断できます'
 
 die() {
@@ -16,7 +20,7 @@ die() {
 
 stop_progress() {
 	if [ -n "$TICK_PID" ]; then
-		kill "$TICK_PID" 2>/dev/null || :
+		kill -s KILL -- "-$TICK_PID" 2>/dev/null || kill -s KILL "$TICK_PID" 2>/dev/null || :
 		wait "$TICK_PID" 2>/dev/null || :
 		TICK_PID=
 	fi
@@ -25,12 +29,31 @@ stop_progress() {
 cleanup() {
 	result=$?
 	trap - 0
+	trap '' HUP INT TERM
+	if [ -n "$CHILD_PID" ]; then
+		kill -s TERM -- "-$CHILD_PID" 2>/dev/null || :
+		wait "$CHILD_PID" 2>/dev/null || :
+	fi
 	stop_progress
+	if [ "$result" -ne 0 ] && [ -n "${target:-}" ]; then
+		rm -f "$RUN_DIR/readback-ok-$target" || result=1
+	fi
 	if [ -n "$WORK_DIR" ]; then rm -rf "$WORK_DIR" || result=1; fi
+	if [ "$CANCELLED" -eq 1 ]; then
+		printf 'Update interrupted; candidate not activated / 更新を中断しました。候補は起動しません\n' >&2
+	fi
 	exit "$result"
 }
 trap cleanup 0
-trap 'die "Update interrupted" "更新を中断しました"' HUP INT TERM
+interrupt() {
+	CANCELLED=1
+	if [ "$DEFER" -eq 1 ]; then
+		printf 'Cancellation pending; waiting for a safe boundary / 中断要求を保留し、安全な区切りを待っています\n'
+	elif [ "$SPAWNING" -eq 0 ]; then
+		exit 1
+	fi
+}
+trap interrupt HUP INT TERM
 
 run_stage() {
 	english=$1
@@ -38,26 +61,32 @@ run_stage() {
 	safety=$3
 	shift 3
 	printf '%s / %s: 0%%; %s\n' "$english" "$japanese" "$safety"
-	(
-		exec 9>&-
-		sleeper=
-		trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
-		elapsed=0
-		while :; do
-			sleep 1 &
-			sleeper=$!
-			wait "$sleeper" || exit 1
-			sleeper=
-			elapsed=$((elapsed+1))
-			printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
-				"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
-		done
-	) &
+	: > "$WORK_DIR/stage.out"
+	SPAWNING=1
+	setsid "$@" > "$WORK_DIR/stage.out" 2> "$WORK_DIR/stage.err" &
+	CHILD_PID=$!
+	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/stage.out" \
+		"$english" "$japanese" "$safety" "${CALLBACK:-0}" "$LIBEXEC_DIR" &
 	TICK_PID=$!
-	code=0
-	"$@" || code=$?
+	SPAWNING=0
+	if [ "$CANCELLED" -eq 1 ] && [ "$DEFER" -eq 0 ]; then exit 1; fi
+	while :; do
+		code=0
+		wait "$CHILD_PID" || code=$?
+		kill -0 "$CHILD_PID" 2>/dev/null || break
+	done
+	CHILD_PID=
 	stop_progress
-	[ "$code" -eq 0 ] || die "$english failed" "${japanese}に失敗しました"
+	if [ "${CALLBACK:-0}" -eq 1 ]; then
+		awk -v safety="$safety" -f "$LIBEXEC_DIR/rauc-progress.awk" "$WORK_DIR/stage.out"
+	fi
+	[ "$CANCELLED" -eq 0 ] ||
+		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
+	if [ "$code" -ne 0 ]; then
+		cat "$WORK_DIR/stage.err" >&2
+		die "$english failed; check network, TLS CA and clock for HTTPS; retry explicitly" \
+			"${japanese}に失敗しました。HTTPSではnetwork・TLSのCA・時計を確認し、明示的に再実行してください"
+	fi
 	printf '%s / %s: 100%%; %s\n' "$english" "$japanese" "$safety"
 }
 
@@ -65,17 +94,39 @@ confirmed=0
 case "$#:${1:-}:${2:-}" in
 	2:install:*) bundle=$2 ;;
 	3:install:--test-confirm) confirmed=1; bundle=$3 ;;
-	*) die "Usage: msd-rauc-update install <file.raucb>" \
-		"使用方法: msd-rauc-update install <file.raucb>" ;;
+	*) die "Usage: msd-rauc-update install <file.raucb | https URL>" \
+		"使用方法: msd-rauc-update install <file.raucb | https URL>" ;;
 esac
+remote=0
 case "$bundle" in
+	https://github.com/uist1idrju3i/MSD-Linux/releases/download/*)
+		path=${bundle#https://github.com/uist1idrju3i/MSD-Linux/releases/download/}
+		case "$path" in
+			*/*) tag=${path%%/*}; name=${path#*/} ;;
+			*) die "Missing tag or asset" "tagまたはassetがありません" ;;
+		esac
+		case "$tag" in
+			''|.|..|latest|*[!A-Za-z0-9._-]*) die "Invalid explicit release tag" "明示したRelease tagが不正です" ;;
+		esac
+		case "$name" in
+			*.raucb) ;;
+			*) die "Only .raucb assets are accepted" ".raucb assetだけを指定してください" ;;
+		esac
+		case "$name" in
+			.raucb|*[!A-Za-z0-9._-]*) die "Invalid asset name" "asset名が不正です" ;;
+		esac
+		remote=1 ;;
 	*://*) die "URLs are not accepted" "URLは指定できません" ;;
 	*.raucb) ;;
 	*) die "Only local .raucb files are accepted" "ローカルの.raucb fileだけを指定してください" ;;
 esac
-[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
+if [ "$remote" -eq 0 ]; then
+	[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
 	die "Bundle must be a readable regular file, not a symlink" \
 		"bundleは読取り可能な通常fileを指定してください。symlinkは拒否します"
+fi
+unset http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
+unset RAUC_CURL_VERBOSE RAUC_TEST_NBD_SERVER
 printf 'Acquiring update lock / 更新lockの取得: 0%%; %s\n' "$safe"
 mkdir -p "$RUN_DIR" || die "Cannot create RAM work directory" "RAM作業directoryを作れません"
 exec 9>"$RUN_DIR/update.lock"
@@ -92,11 +143,14 @@ tryboot=0') target=A ;;
 	*) die "Updates require a confirmed non-trial boot" "試し起動中または不正なboot状態では更新できません" ;;
 esac
 printf 'Validating running slot / 実行slotの照合: 100%%; %s\n' "$safe"
+consent() {
+	prompt_en=$1
+	prompt_ja=$2
 printf 'Confirming user consent / 利用者の同意確認: 0%%; %s\n' "$safe"
 if [ "$confirmed" -eq 0 ]; then
 	[ -t 0 ] && [ -t 1 ] ||
 		die "Interactive confirmation is required" "対話端末での同意が必要です"
-	printf 'Install this update and reboot? [y/N] / 更新して再起動しますか? [y/N] '
+	printf '%s [y/N] / %s [y/N] ' "$prompt_en" "$prompt_ja"
 	IFS= read -r answer || die "No confirmation received" "同意を読み取れません"
 	case "$answer" in
 		y|Y) ;;
@@ -104,30 +158,41 @@ if [ "$confirmed" -eq 0 ]; then
 	esac
 fi
 printf 'Confirming user consent / 利用者の同意確認: 100%%; %s\n' "$safe"
+}
+consent "Verify this bundle (HTTPS uses the network)?" "bundleを検証しますか（HTTPSでは通信します）?"
 
 WORK_DIR=$(mktemp -d "$RUN_DIR/.update.XXXXXX") ||
 	die "Cannot create private RAM workspace" "専用のRAM作業directoryを作れません"
 unsafe='Do not interrupt or power off / 中断・電源断をしないでください'
-run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
-	cp -- "$bundle" "$WORK_DIR/bundle.raucb"
-bundle=$WORK_DIR/bundle.raucb
-
-bundle_info() {
+if [ "$remote" -eq 0 ]; then
+	run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
+		cp -- "$bundle" "$WORK_DIR/bundle.raucb"
+	bundle=$WORK_DIR/bundle.raucb
+fi
+run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" \
 	rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem \
 		--confopt="system:data-directory=$WORK_DIR/rauc" \
-		info --output-format=json "$bundle" > "$WORK_DIR/info.json"
-}
-run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" bundle_info
+		info --output-format=json "$bundle"
+mv "$WORK_DIR/stage.out" "$WORK_DIR/info.json"
 [ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] ||
 	die "Bundle metadata is too large" "bundleの情報が大きすぎます"
 version=$(awk -v output=version -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json") ||
 	die "Invalid signed bundle metadata or version" "署名済みbundleの情報または版が不正です"
+manifest=$(awk -v output=manifest-hash -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json") ||
+	die "Invalid signed manifest hash" "署名済みmanifest hashが不正です"
 run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
+consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
+DEFER=1
+CALLBACK=1
 run_stage "Installing inactive slot" "非実行slotへの書込み" "$unsafe" \
-	rauc --conf=/usr/lib/rauc/system.conf install "$bundle"
+	rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash="$manifest" "$bundle"
+CALLBACK=0
 run_stage "Reading back both images" "両imageの全長再読取り" "$unsafe" \
-	"$LIBEXEC_DIR/rauc-readback" "$target" "$bundle"
+	"$LIBEXEC_DIR/rauc-readback" "$target" --verified-metadata "$WORK_DIR/info.json"
+trap '' HUP INT TERM
+[ "$CANCELLED" -eq 0 ] || die "Update cancelled; not activated" "更新を中断しました。候補は起動しません"
+printf 'Finalizing; cancellation unavailable / 確定処理中・中断不可\n'
 run_stage "Saving trial slot" "試し起動slotの保存" "$unsafe" \
 	"$LIBEXEC_DIR/rauc-bootloader" set-primary "$target"
 printf 'Update verified; rebooting into trial slot %s / 更新を検証しました。slot %sを試し起動します\n' \

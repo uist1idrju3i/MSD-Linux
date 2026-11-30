@@ -45,7 +45,8 @@ boot_partition=3
 通常起動では初期化しません。下限が無い・壊れている場合に、利用者が値を作って拒否を迂回する手順は案内しません。
 
 - `/data`の重要なデータを退避し、安定した電源と復旧用のPC・カードを用意します。A/Bは共有データや設定まで巻き戻しません。
-- 信頼する発行者の`msd-update.raucb`を用意します。ローカルの通常fileだけを受け付け、stdin・URL・旧tar・別名command・`--allow-downgrade`はありません。端末からReleaseを自動取得するclientも未実装です。
+- 信頼する発行者の通常fileの`.raucb`、または本repoの公開Release assetのtag指定URLを用意します。token・private release・最新版検索・stdin・旧tar・別名command・`--allow-downgrade`は扱いません。
+- HTTPSは接続済みnetwork、DNS、正しい時計を必要とします。自動のnetwork設定・時刻補正・proxy対応はありません。TLS CAとCMS署名CAは別です。CMSの署名時刻設定でTLSの時計検証を省略しません。
 - `cat /usr/lib/rauc/key-origin`を確認します。`dev`は開発用CAで、本番配布の認証ではありません。別のbuild出力では開発CAが異なる場合があり、対応しないbundleは拒否されます。
 - [CAの照合手順](RAUC-PKI.md)に従い、ROの`/usr/lib/rauc/ca.pem`と信頼する公開CAを照合します。秘密鍵を端末へ置かず、署名エラー時にCAをbundle側のものへ差し替えません。
 - bundleを`/data/update.raucb`などに配置し、`df -h /data /run`を確認します。検証からinstallまで同じ内容を使うため、入口はbundleをprivateなRAM directoryへコピーします。コピー失敗時はslotへ進みません。ただし、その後のRAUCの作業メモリを予約する仕組みはなく、install中にも資源不足で失敗し得ます。512 MiB機で最大slot相当のbundleを扱える保証ではありません。
@@ -55,7 +56,7 @@ Release buildで`MSD_UPDATE_VERSION`を上書きせず、SemVer文字列も渡�
 
 ## 更新の流れ
 
-管理用consoleで次を実行し、確認に`y`で同意します。非対話の呼出しは拒否します。
+管理用consoleで次を実行し、通信前と署名済み版を表示した書込み前の2回、`y`で同意します。ローカルでも2回です。非対話の呼出しは拒否します。
 `--test-confirm`は明示的なhost/QEMU試験用optionで、通常の操作には使いません。
 
 ```sh
@@ -66,16 +67,31 @@ df -h /data /run
 msd-rauc-update install /data/update.raucb
 ```
 
+HTTPSでは最後のcommandを次へ替えます。`v0.1.0`は明示tagの例で、公開済みassetの存在を保証するものではありません。
+
+```sh
+msd-rauc-update install https://github.com/uist1idrju3i/MSD-Linux/releases/download/v0.1.0/msd-update.raucb
+```
+
+tagとasset名は英数字・ピリオド・下線・ハイフンに限ります。query・fragment・percent escape、`latest`は拒否します。
+URLのbundle全体をRAMへdownloadする経路や、Range失敗時の全量fallbackはありません。
+
 入口は`/run/msd-rauc/update.lock`を単独で取得し、cmdline・DT・実rootの三者照合を行います。
 試し起動中なら拒否します。署名と版の検査は固定のconf・keyringを使い、infoの作業先もRAMへ切り替えます。
 `rauc-version check`は、実行中の版以下、または永続下限より小さい版を拒否します。
 同じ版も拒否し、下限と同じでも実行中より大きければ受け付けます。下限の欠損・破損・読取り失敗も拒否します。
 
-検査後はRAUCがinactiveのbootとrootfsを書き込み、`rauc-readback`が署名済みmetadataの長さとSHA-256で両imageを全長照合します。
+検査済みmanifestのhashをinstallへ固定し、差替えならslotのwrite前に拒否します。
+RAUCがinactiveのbootとrootfsを書いた後、`rauc-readback`が保存済みmetadataの長さとSHA-256で全長照合します。URLは再取得しません。
 成功したときだけbackendがtryingを保存し、`reboot '0 tryboot'`を要求します。独立した`try`操作はありません。
-各段の前後には英日併記のprogressと中断の可否を表示します。書込み中は中断・電源断をしないでください。
-失敗したら再試行や検証の無効化をせず、英日併記の理由、console、`/run/msd-rauc`のRAM logを保存してください。
-RAM logは再起動で失われます。失敗したinstallやreadbackからtrybootへ進むことはありません。
+各段とRAUC callbackの段階・割合、経過時間、中断可否を英日表示します。割合はnetwork受信率ではありません。
+書込み前のSIGINT/SIGTERMは中断します。install・readback中は要求を保留し、その段の終了後、非0・非activateで終えます。
+trying保存からtryboot要求は「確定処理中・中断不可」と表示し、ローカルでもHTTPSでも取消を受け付けません。電源は切らないでください。
+403・Range不可の200などの通信失敗ではactivateしません。429のRetry-Afterは最低1秒、最大30秒まで待ち、30秒超は短縮せず失敗します。各要求のretryは最大5回です。
+失敗したらconsoleの英日表示を保存し、network・時計・版・署名・空き容量を確認して元のtag URLから再実行してください。TLS・署名検証は無効にしません。
+RAMの一時metadataとlogは終了時に削除します。失敗したinstallやreadbackからtrybootへ進むことはありません。
+
+⑥aはhost試験と製品buildの段階です。⑥bのQEMU install・故障注入・測定は利用者の確認後、別PRで行います。実機の電断・firmware tryboot・LCD表示は未確認です。
 
 ## 試し起動と確定
 

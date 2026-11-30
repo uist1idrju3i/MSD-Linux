@@ -8,9 +8,11 @@ import os
 from pathlib import Path
 import pty
 import select
+import signal
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -38,7 +40,7 @@ class UpdateTests(unittest.TestCase):
         self.log = self.root / "calls"
         self.log.touch()
         self.info = self.root / "info.json"
-        self.metadata = {"version": "101", "images": [
+        self.metadata = {"version": "101", "hash": "c" * 64, "images": [
             {"boot": {"size": 8, "checksum": "a" * 64}},
             {"rootfs": {"size": 8, "checksum": "b" * 64}}]}
         self.write_info()
@@ -52,7 +54,8 @@ class UpdateTests(unittest.TestCase):
                         MSD_RAUC_VERSION_PATH=str(self.version), MSD_RAUC_STATE_DIR=str(self.floor),
                         TEST_LOG=str(self.log), TEST_INFO=str(self.info),
                         TEST_PARTITION=str(self.partition), TEST_SOURCE=str(self.bundle))
-        for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk"):
+        for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk",
+                     "rauc-stage-progress", "rauc-progress.awk"):
             (self.lib / name).symlink_to(LIBEXEC / name)
         self.shim(self.lib / "msd-boot-info", """
 printf 'boot-info\\n' >> "$TEST_LOG"
@@ -62,6 +65,11 @@ printf 'slot=%s\\ntryboot=%s\\n' "${TEST_SLOT:-A}" "${TEST_TRIAL:-0}"
         for name, operation in (("rauc-readback", "readback"), ("rauc-bootloader", "primary")):
             self.shim(self.lib / name, f"""
 printf '{operation} %s\\n' "$*" >> "$TEST_LOG"
+if [ "${{TEST_SLOW_STAGE:-}}" = {operation} ]; then
+    printf '{operation}-start\\n' >> "$TEST_LOG"
+    sleep 2
+    printf '{operation}-finish\\n' >> "$TEST_LOG"
+fi
 [ "${{TEST_FAIL:-}}" != {operation} ] || exit 13
 """)
         self.shim(self.bin / "rauc", """
@@ -80,7 +88,19 @@ case "$operation" in
         cat "$TEST_INFO"
         ;;
     install)
+        hash=
+        for arg do
+            case "$arg" in --require-manifest-hash=*) hash=${arg#*=} ;; esac
+        done
+        [ "$hash" = "${TEST_ACTUAL_HASH:-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc}" ] || exit 31
+        if [ "${TEST_SLOW_STAGE:-}" = install ]; then
+            printf 'install-start\\n' >> "$TEST_LOG"
+            sleep 2
+            printf 'install-finish\\n' >> "$TEST_LOG"
+        fi
+        printf ' 50%% Updating slots\\n'
         for arg do bundle=$arg; done
+        case "$bundle" in https:*) bundle=$TEST_SOURCE ;; esac
         cp "$bundle" "$TEST_PARTITION"
         ;;
     *) exit 15 ;;
@@ -124,7 +144,7 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 log = self.log.read_text()
                 self.assertIn("rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem ", log)
                 self.assertIn(f"--confopt=system:data-directory={self.run}/.update.", log)
-                self.assertIn("rauc --conf=/usr/lib/rauc/system.conf install ", log)
+                self.assertIn("rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash=" + "c" * 64, log)
                 self.assertIn(f"readback {target} ", log)
                 self.assertIn(f"primary set-primary {target}", log)
                 self.assertIn("reboot 0 tryboot", log)
@@ -133,6 +153,8 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 self.assertIn("Do not interrupt or power off", result.stdout)
                 self.assertIn("中断・電源断をしないでください", result.stdout)
                 self.assertIn("100%", result.stdout)
+                self.assertIn("Updating slots: 50% / 非実行slotの更新: 50%", result.stdout)
+                self.assertIn("確定処理中・中断不可", result.stdout)
                 for label in ("Acquiring update lock / 更新lockの取得",
                               "Validating running slot / 実行slotの照合",
                               "Confirming user consent / 利用者の同意確認"):
@@ -167,7 +189,7 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                     while b"[y/N] " not in transcript:
                         self.assertTrue(select.select([master], [], [], 10)[0])
                         transcript += os.read(master, 8192)
-                    os.write(master, (answer + "\n").encode())
+                    os.write(master, (answer + "\ny\n").encode())
                     self.assertEqual(process.wait(timeout=20) == 0, answer == "y")
                 finally:
                     os.close(master)
@@ -266,6 +288,135 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
         self.env["TEST_DELAY"] = "2"
         result = self.invoke(success=True)
         self.assertIn("elapsed=1s / 経過=1秒", result.stdout)
+
+    def test_public_explicit_asset_url_and_no_local_copy(self):
+        url = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v0.1.0/msd-update.raucb"
+        result = self.invoke(url, success=True)
+        log = self.log.read_text()
+        self.assertEqual(log.count(" info "), 1)
+        self.assertIn(" info --output-format=json " + url, log)
+        self.assertIn("readback B --verified-metadata ", log)
+        self.assertNotIn("Copying local", result.stdout)
+
+    def test_url_policy_rejects_credentials_queries_escapes_and_moving_tags(self):
+        prefix = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/"
+        urls = [prefix + tail for tail in (
+            "v1/x.raucb?token=x", "v1/x.raucb#fragment", "latest/x.raucb",
+            "../x.raucb", "%76/v.raucb", "v1/sub/x.raucb", "v1/.raucb",
+            "v1/x.tar", "/x.raucb", "v1/x.raucb\n", "v1/x%20y.raucb")]
+        urls += [prefix.replace("https:", "http:") + "v1/x.raucb",
+                 prefix.replace("github.com", "token@github.com") + "v1/x.raucb",
+                 prefix.replace("MSD-Linux", "other") + "v1/x.raucb",
+                 prefix.replace("github.com", "github.com.evil") + "v1/x.raucb",
+                 "https://github.com/uist1idrju3i/MSD-Linux/releases/latest/download/x.raucb"]
+        for url in urls:
+            with self.subTest(url=url):
+                self.invoke(url)
+                self.assert_not_installed()
+        self.assertEqual(self.log.read_text(), "")
+
+    def test_missing_bad_and_changed_manifest_hash_prevent_slot_writes(self):
+        for value in (None, "", "x" * 64, "a" * 63, 123):
+            with self.subTest(value=value):
+                self.metadata["hash"] = value
+                self.write_info()
+                self.invoke()
+                self.assert_not_installed()
+        self.metadata["hash"] = "c" * 64
+        self.write_info()
+        self.env["TEST_ACTUAL_HASH"] = "d" * 64
+        self.invoke()
+        self.assertEqual(self.partition.read_text(), "old inactive slot")
+        self.assertNotIn("readback ", self.log.read_text())
+        self.assertNotIn("primary ", self.log.read_text())
+
+    def test_second_confirmation_rejection_prevents_install(self):
+        master, slave = pty.openpty()
+        process = subprocess.Popen(["sh", str(ENTRY), "install", str(self.bundle)],
+                                   env=self.env, stdin=slave, stdout=slave, stderr=slave)
+        os.close(slave)
+        try:
+            transcript = b""
+            while transcript.count(b"[y/N] ") < 2:
+                self.assertTrue(select.select([master], [], [], 10)[0])
+                transcript += os.read(master, 8192)
+            os.write(master, b"y\n")
+            while "署名済みの版101".encode() not in transcript:
+                self.assertTrue(select.select([master], [], [], 10)[0])
+                transcript += os.read(master, 8192)
+            os.write(master, b"n\n")
+            self.assertNotEqual(process.wait(timeout=10), 0)
+            self.assertEqual(self.log.read_text().count(" info "), 1)
+            self.assert_not_installed()
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            os.close(master)
+
+    def signal_stage(self, stage, sig, success=False, bundle=None):
+        self.env["TEST_SLOW_STAGE"] = stage
+        self.log.write_text("")
+        process = subprocess.Popen(["sh", str(ENTRY), "install", "--test-confirm",
+                                    str(bundle or self.bundle)], env=self.env, text=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while stage + "-start" not in self.log.read_text():
+                self.assertIsNone(process.poll())
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.01)
+            os.kill(process.pid, sig)
+            time.sleep(0.1)
+            self.assertIsNone(process.poll())
+            stdout, stderr = process.communicate(timeout=10)
+            self.assertEqual(process.returncode == 0, success, stdout + stderr)
+            self.assertIn(stage + "-finish", self.log.read_text())
+            if success:
+                self.assertIn("reboot ", self.log.read_text())
+            else:
+                self.assertIn("中断要求を保留", stdout)
+                self.assertNotIn("primary ", self.log.read_text())
+                self.assertNotIn("reboot ", self.log.read_text())
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    def test_install_and_readback_cancellation_are_deferred(self):
+        for stage in ("install", "readback"):
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                with self.subTest(stage=stage, signal=sig):
+                    self.signal_stage(stage, sig)
+
+    def test_finalization_ignores_cancellation_and_completes(self):
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(signal=sig):
+                self.signal_stage("primary", sig, success=True)
+
+    def test_https_cancellation_uses_the_same_safe_boundary(self):
+        self.signal_stage("install", signal.SIGTERM, bundle=
+                          "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/msd.raucb")
+
+    def test_prewrite_cancellation_stops_before_install(self):
+        self.env["TEST_DELAY"] = "10"
+        process = subprocess.Popen(["sh", str(ENTRY), "install", "--test-confirm",
+                                    str(self.bundle)], env=self.env,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while " info " not in self.log.read_text():
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.01)
+            os.kill(process.pid, signal.SIGTERM)
+            _, stderr = process.communicate(timeout=3)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn("中断", stderr.decode())
+            self.assert_not_installed()
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
 
 
 class QemuHarnessTests(unittest.TestCase):

@@ -1,0 +1,312 @@
+test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) ... ok
+test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) ... 
+  test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='403') ... ERROR
+  test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='200') ... ERROR
+test_429_retry_count_and_excessive_wait_fail_closed (__main__.TransportTests.test_429_retry_count_and_excessive_wait_fail_closed) ... ERROR
+test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) ... 
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='2') ... ERROR
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=<function TransportTests.test_429_seconds_date_empty_and_invalid_retry_after.<locals>.<lambda> at 0x7c355dedf740>) ... ERROR
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=None) ... ERROR
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='bad') ... ERROR
+test_http_redirect_is_rejected (__main__.TransportTests.test_http_redirect_is_rejected) ... ERROR
+test_range_and_https_redirect (__main__.TransportTests.test_range_and_https_redirect) ... ERROR
+test_tls_wrong_ca_and_manifest_substitution_do_not_write (__main__.TransportTests.test_tls_wrong_ca_and_manifest_substitution_do_not_write) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39886)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39894)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39910)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39922)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39932)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 39934)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ERROR
+
+======================================================================
+ERROR: test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='403')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 183, in test_403_and_range_200_are_terminal_without_fallback
+    self.receipt(mode, events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='200')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 183, in test_403_and_range_200_are_terminal_without_fallback
+    self.receipt(mode, events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_429_retry_count_and_excessive_wait_fail_closed (__main__.TransportTests.test_429_retry_count_and_excessive_wait_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 202, in test_429_retry_count_and_excessive_wait_fail_closed
+    self.receipt("429-exhausted", events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 194, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.receipt("429-once-" + ("date" if callable(header) else str(header)), events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=<function TransportTests.test_429_seconds_date_empty_and_invalid_retry_after.<locals>.<lambda> at 0x7c355dedf740>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 194, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.receipt("429-once-" + ("date" if callable(header) else str(header)), events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 194, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.receipt("429-once-" + ("date" if callable(header) else str(header)), events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='bad')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 194, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.receipt("429-once-" + ("date" if callable(header) else str(header)), events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_http_redirect_is_rejected (__main__.TransportTests.test_http_redirect_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 175, in test_http_redirect_is_rejected
+    self.receipt("http-redirect-rejected", events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_range_and_https_redirect (__main__.TransportTests.test_range_and_https_redirect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 166, in test_range_and_https_redirect
+    self.receipt("https-redirect", target_events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+======================================================================
+ERROR: test_tls_wrong_ca_and_manifest_substitution_do_not_write (__main__.TransportTests.test_tls_wrong_ca_and_manifest_substitution_do_not_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 218, in test_tls_wrong_ca_and_manifest_substitution_do_not_write
+    self.receipt("manifest-substitution", events)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 154, in receipt
+    with open(path, "a") as stream:
+         ~~~~^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/work/output/rauc-streaming-entry/transport-events-03.jsonl'
+
+----------------------------------------------------------------------
+Ran 7 tests in 28.598s
+
+FAILED (errors=10)

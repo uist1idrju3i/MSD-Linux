@@ -1,0 +1,6 @@
+QEMU process result: {"qmp_quit": true, "returncode": 0, "reaped": true, "fallback": [], "error": null, "interrupted": null, "pid": 12}
+QEMU fresh reached ready after 419 seconds.
+QEMU boot marker and login prompt found for root /dev/mmcblk0p5.
+QEMU process result: {"qmp_quit": true, "returncode": 0, "reaped": true, "fallback": [], "error": null, "interrupted": null, "pid": 45}
+QEMU ready restart reached ready after 50 seconds.
+QEMU boot marker and login prompt found for root /dev/mmcblk0p5.

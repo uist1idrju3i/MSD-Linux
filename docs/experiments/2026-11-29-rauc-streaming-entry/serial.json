@@ -1,0 +1,16 @@
+[
+  {
+    "source_relative_path": "output/rauc-streaming-entry/boot/serial-mmcblk0p5-fresh.log",
+    "sha256": "a530591dc763329a5a444ce8ee9784602fac2d902805243b6015b31abae6ff2c",
+    "bytes": 55313,
+    "excerpt": "serial-mmcblk0p5-fresh.excerpt.txt",
+    "excerpt_sha256": "b8cab09509f4bd8ed5f05339af365c19c48e93d90eb566acfe891696486cbd81"
+  },
+  {
+    "source_relative_path": "output/rauc-streaming-entry/boot/serial-mmcblk0p5.log",
+    "sha256": "9bdcec4a1981e07b5a12e92c749b6680fa0d1493650952ac61fb09b2fce624d8",
+    "bytes": 22760,
+    "excerpt": "serial-mmcblk0p5.excerpt.txt",
+    "excerpt_sha256": "d329d4177b60339002bb2651cf3c764880ef3931d2428af3ee8335dbf8a3bddb"
+  }
+]

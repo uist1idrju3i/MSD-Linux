@@ -365,7 +365,11 @@ class ProductConfiguration(unittest.TestCase):
         config = configparser.ConfigParser()
         config.read(overlay / "usr/lib/rauc/system.conf")
         self.assertEqual(set(config.sections()), {"system", "keyring", "handlers",
-                         "slot.rootfs.0", "slot.rootfs.1", "slot.boot.0", "slot.boot.1"})
+                         "streaming", "slot.rootfs.0", "slot.rootfs.1", "slot.boot.0", "slot.boot.1"})
+        self.assertEqual(dict(config["streaming"]), {
+            "tls-ca": "/etc/ssl/certs/ca-certificates.crt"})
+        defconfig = (ROOT / "configs/msd_cardputerzero_defconfig").read_text()
+        self.assertIn("BR2_PACKAGE_CA_CERTIFICATES=y\n", defconfig)
         self.assertEqual(dict(config["system"]), {
             "compatible": "msd_cardputerzero", "bootloader": "custom", "bundle-formats": "verity",
             "data-directory": "/data/rauc", "activate-installed": "false", "mountprefix": "/run/rauc"})

@@ -1,0 +1,99 @@
+Linux b1ad322b4203 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64 GNU/Linux
+aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+rauc v0.0.0-145-gd0a794b+
+mksquashfs version 4.7.5 (2026/03/01)
+copyright (C) 2026 Phillip Lougher <phillip@squashfs.org.uk>
+
+This program is free software; you can redistribute it and/or
+modify it under the terms of the GNU General Public License
+as published by the Free Software Foundation; either version 2,
+or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+QEMU emulator version 11.1.3
+Copyright (c) 2003-2026 Fabrice Bellard and the QEMU Project developers
+82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04  /usr/local/bin/qemu-system-aarch64
+f014f1843cb47747c8d494b81bae2de034366785e1dea62643e226f95261cc17  output-rauc-backend/host/bin/mksquashfs.orig
+544437554b01dff0f06d773075e3d3bfaae5af24dc0278e8bf3e07828cbce390  output-rauc-backend/build/squashfs-sort.resolved
+
+OLD ELF sections
+There are 26 section headers, starting at offset 0x56d88:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000000238 000238 00001b 00   A  0   0  1
+  [ 2] .note.ABI-tag     NOTE            0000000000000254 000254 000020 00   A  0   0  4
+  [ 3] .hash             HASH            0000000000000278 000278 001748 04   A  5   0  8
+  [ 4] .gnu.hash         GNU_HASH        00000000000019c0 0019c0 00001c 00   A  5   0  8
+  [ 5] .dynsym           DYNSYM          00000000000019e0 0019e0 003168 18   A  6   3  8
+  [ 6] .dynstr           STRTAB          0000000000004b48 004b48 002530 00   A  0   0  1
+  [ 7] .gnu.version      VERSYM          0000000000007078 007078 00041e 02   A  5   0  2
+  [ 8] .gnu.version_r    VERNEED         0000000000007498 007498 0000f0 00   A  6   6  8
+  [ 9] .rela.dyn         RELA            0000000000007588 007588 002310 18   A  5   0  8
+  [10] .rela.plt         RELA            0000000000009898 009898 003048 18  AI  5  22  8
+  [11] .init             PROGBITS        000000000000c8e0 00c8e0 000018 00  AX  0   0  4
+  [12] .plt              PROGBITS        000000000000c900 00c900 002050 00  AX  0   0 16
+  [13] .text             PROGBITS        000000000000e980 00e980 0304c0 00  AX  0   0 64
+  [14] .fini             PROGBITS        000000000003ee40 03ee40 000014 00  AX  0   0  4
+  [15] .rodata           PROGBITS        000000000003ee60 03ee60 00fc42 00   A  0   0 16
+  [16] .eh_frame_hdr     PROGBITS        000000000004eaa4 04eaa4 000da4 00   A  0   0  4
+  [17] .eh_frame         PROGBITS        000000000004f848 04f848 004d70 00   A  0   0  8
+  [18] .init_array       INIT_ARRAY      00000000000559e8 0549e8 000008 08  WA  0   0  8
+  [19] .fini_array       FINI_ARRAY      00000000000559f0 0549f0 000008 08  WA  0   0  8
+  [20] .data.rel.ro      PROGBITS        00000000000559f8 0549f8 000250 00  WA  0   0  8
+  [21] .dynamic          DYNAMIC         0000000000055c48 054c48 000290 10  WA  6   0  8
+  [22] .got              PROGBITS        0000000000055ed8 054ed8 001128 08  WA  0   0  8
+  [23] .data             PROGBITS        0000000000057000 056000 000ca8 00  WA  0   0  8
+  [24] .bss              NOBITS          0000000000057ca8 056ca8 000740 00  WA  0   0  8
+  [25] .shstrtab         STRTAB          0000000000000000 056ca8 0000db 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)
+
+NEW ELF sections
+There are 26 section headers, starting at offset 0x56d88:
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .interp           PROGBITS        0000000000000238 000238 00001b 00   A  0   0  1
+  [ 2] .note.ABI-tag     NOTE            0000000000000254 000254 000020 00   A  0   0  4
+  [ 3] .hash             HASH            0000000000000278 000278 001748 04   A  5   0  8
+  [ 4] .gnu.hash         GNU_HASH        00000000000019c0 0019c0 00001c 00   A  5   0  8
+  [ 5] .dynsym           DYNSYM          00000000000019e0 0019e0 003168 18   A  6   3  8
+  [ 6] .dynstr           STRTAB          0000000000004b48 004b48 002530 00   A  0   0  1
+  [ 7] .gnu.version      VERSYM          0000000000007078 007078 00041e 02   A  5   0  2
+  [ 8] .gnu.version_r    VERNEED         0000000000007498 007498 0000f0 00   A  6   6  8
+  [ 9] .rela.dyn         RELA            0000000000007588 007588 002310 18   A  5   0  8
+  [10] .rela.plt         RELA            0000000000009898 009898 003048 18  AI  5  22  8
+  [11] .init             PROGBITS        000000000000c8e0 00c8e0 000018 00  AX  0   0  4
+  [12] .plt              PROGBITS        000000000000c900 00c900 002050 00  AX  0   0 16
+  [13] .text             PROGBITS        000000000000e980 00e980 030530 00  AX  0   0 64
+  [14] .fini             PROGBITS        000000000003eeb0 03eeb0 000014 00  AX  0   0  4
+  [15] .rodata           PROGBITS        000000000003eed0 03eed0 00fc52 00   A  0   0 16
+  [16] .eh_frame_hdr     PROGBITS        000000000004eb24 04eb24 000da4 00   A  0   0  4
+  [17] .eh_frame         PROGBITS        000000000004f8c8 04f8c8 004d70 00   A  0   0  8
+  [18] .init_array       INIT_ARRAY      00000000000559e8 0549e8 000008 08  WA  0   0  8
+  [19] .fini_array       FINI_ARRAY      00000000000559f0 0549f0 000008 08  WA  0   0  8
+  [20] .data.rel.ro      PROGBITS        00000000000559f8 0549f8 000250 00  WA  0   0  8
+  [21] .dynamic          DYNAMIC         0000000000055c48 054c48 000290 10  WA  6   0  8
+  [22] .got              PROGBITS        0000000000055ed8 054ed8 001128 08  WA  0   0  8
+  [23] .data             PROGBITS        0000000000057000 056000 000ca8 00  WA  0   0  8
+  [24] .bss              NOBITS          0000000000057ca8 056ca8 000740 00  WA  0   0  8
+  [25] .shstrtab         STRTAB          0000000000000000 056ca8 0000db 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  D (mbind), p (processor specific)

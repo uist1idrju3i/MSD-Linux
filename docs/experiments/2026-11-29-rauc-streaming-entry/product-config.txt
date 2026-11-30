@@ -1,0 +1,4 @@
+  GEN     /work/output-rauc-backend/Makefile
+#
+# configuration written to /work/output-rauc-backend/.config
+#

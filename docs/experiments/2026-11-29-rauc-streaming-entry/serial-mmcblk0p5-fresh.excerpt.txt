@@ -1,0 +1,9 @@
+[    0.000000] Kernel command line: msd.early_io=qemu earlycon=pl011,mmio32,0x3f201000 console=ttyAMA1,115200 root=/dev/mmcblk0p5 rootwait ro rootfstype=squashfs rauc.slot=A initcall_blacklist=bcm2835_wdt_driver_init msd.module-test=usbnet,bcm2835-unicam,imx219
+[    5.734630] VFS: Mounted root (squashfs filesystem) readonly on device 179:5.
+Boot from slot A
+MSD/Linux ready
+msd login: 
+run-qemu: sha256 82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04  /usr/local/bin/qemu-system-aarch64
+run-qemu: sha256 294d44469724ec3589c4ea3271a3ae442c67c7c4c27a95dc00c6d2457ca666ef  /work/output-rauc-backend/images/Image
+run-qemu: sha256 f74c77dd83941a1f15e0fbb62d943b14e508942bc6c0eba7b2fd632c3b56798f  /tmp/qemu-launch-yzpn7ye5/qemu-dtb.lfuYu5/qemu.dtb
+run-qemu: sha256 98154840a1c7282d30cdd9b36d3fe782445f60ffde2ffffe6d1aae99406afb06  /tmp/qemu-boot-j47p9txg/disk.img

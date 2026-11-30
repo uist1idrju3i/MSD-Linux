@@ -411,11 +411,12 @@ printf '%s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/rauc"
 cat "$MSD_RAUC_TEST_JSON"
 ''')
 
-    def readback(self, target="B", success=True, bundle=None):
+    def readback(self, target="B", success=True, bundle=None, metadata=False):
         before = self.snapshot()
         partitions = {path: (path.stat().st_mtime_ns, path.read_bytes())
                       for path in self.root.glob("partition*")}
         result = subprocess.run(["/bin/sh", str(BACKEND.parent / "rauc-readback"), target,
+                                 *(["--verified-metadata"] if metadata else []),
                                  str(bundle or self.bundle)], env=self.env, text=True,
                                 capture_output=True, timeout=20)
         self.assertEqual(before, self.snapshot(), result.stderr)
@@ -447,6 +448,18 @@ cat "$MSD_RAUC_TEST_JSON"
             self.assertTrue(directory.parent.name.startswith(".readback."))
             self.assertEqual(directory.name, "rauc")
             self.assertEqual(args[2:], ["info", "--output-format=json", str(self.bundle)])
+
+    def test_readback_saved_metadata_never_calls_rauc(self):
+        self.prepare_readback()
+        self.metadata["hash"] = "c" * 64
+        self.info.write_text(json.dumps(self.metadata))
+        self.env["MSD_RAUC_TEST_INFO_STATUS"] = "1"
+        self.readback(bundle=self.info, metadata=True)
+        self.assertFalse((self.logs / "rauc").exists())
+        for value in ("", "z" * 64, None):
+            self.metadata["hash"] = value
+            self.info.write_text(json.dumps(self.metadata))
+            self.readback(bundle=self.info, metadata=True, success=False)
 
     def test_real_host_info_override_does_not_create_persistent_directory(self):
         rauc = Path(os.environ.get("MSD_RAUC_HOST_BIN", ROOT / "output/host/bin/rauc"))

@@ -83,6 +83,9 @@ function object(role, depth,    id, key, child, count, c) {
 			if (role == "root" && key == "version" && output == "version") {
 				child="version"; versions++
 			}
+			if (role == "root" && key == "hash" && output == "manifest-hash") {
+				child="manifest-hash"; manifests++
+			}
 			if (role == "entry") {
 				if (key != "boot" && key != "rootfs") fail()
 				child=key
@@ -152,6 +155,10 @@ function value(role, depth,    c, tail, name, limit) {
 		if (kind != "string" || scalar !~ /^[1-9][0-9]*$/) fail()
 		version=scalar
 	}
+	if (role == "manifest-hash") {
+		if (kind != "string" || length(scalar) != 64 || scalar ~ /[^0-9a-f]/) fail()
+		manifest=scalar
+	}
 }
 BEGIN { for (i=0; i<256; i++) ordinal[sprintf("%c", i)]=i }
 { input=input $0 "\n" }
@@ -165,6 +172,9 @@ END {
 	if (output == "version") {
 		if (versions != 1 || version == "") fail()
 		print version
+	} else if (output == "manifest-hash") {
+		if (manifests != 1 || manifest == "") fail()
+		print manifest
 	} else {
 		print "boot", sizes["boot"], hashes["boot"]
 		print "rootfs", sizes["rootfs"], hashes["rootfs"]

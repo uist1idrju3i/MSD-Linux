@@ -1,0 +1,43 @@
+{
+  "base_commit": "d0a794babd5fa2ac1d1cd0beffc759499e80abef",
+  "branch": "devin/1795995006-rauc-streaming-entry",
+  "buildroot": "bbbdab36565d4941b6b0449a0eedb5aac8a10c2e",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "artifacts": {
+    "output-rauc-backend/host/bin/mksquashfs.orig": {
+      "sha256": "f014f1843cb47747c8d494b81bae2de034366785e1dea62643e226f95261cc17",
+      "bytes": 436976
+    },
+    "output-rauc-backend/host/bin/unsquashfs": {
+      "sha256": "04c50bb9263ff430f022a08c82cc8f12092b33d2910ddce1c4f89fe860182d04",
+      "bytes": 205320
+    },
+    "output-rauc-backend/host/bin/aarch64-linux-gcc": {
+      "sha256": "7e18bea581210afdd3de5b62f34d5b93c8fd468dfb79091296296997946b601d",
+      "bytes": 14768
+    },
+    "output/rauc-streaming-entry/network-host/rauc": {
+      "sha256": "2e626aef0ce69cca172f9d22f7b4dbfedf23212cd16afd804ed553177b25991d",
+      "bytes": 1366104
+    },
+    "output-rauc-backend/images/sdcard.img": {
+      "sha256": "b8d12c450fd1fcfd546f141de1541565ef45c5e01fb4005b3378192318dddf15",
+      "bytes": 1241513984
+    },
+    "output-rauc-backend/images/msd-update.raucb": {
+      "sha256": "a28ed3b4a6343c600150cacea4b23c08ed26dfc025acda332ef133a982a56110",
+      "bytes": 36287801
+    },
+    "output-rauc-backend/build/rauc-1.15.2/src/nbd.c": {
+      "sha256": "cff9a110401fd4550deceb8f42ec3a0a932aa7e3b1662d825c04d3349f933f83",
+      "bytes": 43457
+    },
+    "output-rauc-backend/build/host-rauc-1.15.2/src/nbd.c": {
+      "sha256": "cff9a110401fd4550deceb8f42ec3a0a932aa7e3b1662d825c04d3349f933f83",
+      "bytes": 43457
+    }
+  },
+  "product_build_count": 1,
+  "capacity_repetitions": "one per variant plus A/A",
+  "fixture_inputs": "throwaway CMS/TLS keys and fixtures removed after test; see deterministic fixture generator"
+}

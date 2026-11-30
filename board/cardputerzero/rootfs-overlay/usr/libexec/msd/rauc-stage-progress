@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+exec 9>&-
+file=$1
+english=$2
+japanese=$3
+safety=$4
+callback=$5
+lib=$6
+seen=0
+elapsed=0
+sleeper=
+trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
+while :; do
+	sleep 1 &
+	sleeper=$!
+	wait "$sleeper" || exit 0
+	sleeper=
+	elapsed=$((elapsed+1))
+	if [ "$callback" = 1 ]; then
+		awk -v seen="$seen" -v safety="$safety" -f "$lib/rauc-progress.awk" "$file"
+		seen=$(wc -l < "$file")
+	fi
+	printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
+		"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
+done
