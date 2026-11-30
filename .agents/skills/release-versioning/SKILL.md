@@ -20,6 +20,9 @@ description: MSD-Linux のCHANGELOG、公開版、Release台帳を準備・検�
 
 ## 手順
 
+端末の更新入口は`msd-rauc-update install <local .raucb | https URL>`です。
+URLの制限・同意・通信・中断は[更新入口の契約](../../../docs/design/rauc-update-entry.md)に従います。
+
 1. release-prep PRで `CHANGELOG.md` の `[Unreleased]` の項目を `## [x.y.z] - YYYY-MM-DD` へ移します。
 2. merge後、利用者がmerge commitの `%ct` が台帳の最後の `update_number` より大きいことを確認します。
 3. 利用者がそのコミットに署名なしの正式版タグ `vX.Y.Z` または RC タグ `vX.Y.Z-rc.N` を作成し、push します。署名ワークフローは `MSD_UPDATE_VERSION` を上書きせずに構築し、`production` の承認後に署名します。正式版は RC と同じコミットを使わず、内部更新番号が大きいコミットから構築します。

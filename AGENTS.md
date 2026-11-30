@@ -89,7 +89,7 @@ Devin / Codex / Claude Code など、このリポジトリで作業するすべ�
 - `0.y.z` の互換性を壊す変更はMINORを上げます。
 - 詳細は [`release-versioning` スキル](.agents/skills/release-versioning/SKILL.md) を参照してください。
 
-製品の唯一の更新入口は`msd-rauc-update install <file.raucb>`です。旧writer・旧tar・旧公開鍵・旧version pathは復活させません。S99の確定・版下限の回復と初回initは[RAUC契約](docs/design/rauc-update-contract.md)に従い、通常起動に不要なwriteを足しません。
+製品の唯一の更新入口は`msd-rauc-update install <local .raucb | https URL>`です。URLの制限・同意・通信・中断は[更新入口の契約](docs/design/rauc-update-entry.md)に従います。旧writer・旧tar・旧公開鍵・旧version pathは復活させません。S99の確定・版下限の回復と初回initは[RAUC契約](docs/design/rauc-update-contract.md)に従い、通常起動に不要なwriteを足しません。
 
 ## 9. 確認コマンド
 

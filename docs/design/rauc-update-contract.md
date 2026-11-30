@@ -13,9 +13,11 @@ PR①で固定した契約に観測結果と利用者判断を追記した文書
 ④aではP-256のoffline発行script、dev/releaseのCA配置、dev署名bundleと週次の期限通知を実装した。
 ④bで公開証明書とproductionのSecretを接続し、release workflowをRAUC署名だけにした。旧版の端末はSD imageを焼き直す。
 ⑤aで内部版・永続下限・読取り専用boot情報のhelperとhost試験を追加した。
-⑤bでローカルfileだけの`msd-rauc-update install <file.raucb>`を有効にし、RAUCを唯一のwriterとした。
+⑤bでローカルbundle用の更新入口を有効にし、RAUCを唯一のwriterとした。
 旧msd-update・Ed25519公開鍵・旧version path・tar生成・S99旧経路は撤去した。
-S98、S99、初回/data初期化の下限initも接続した。⑥aで公開Release assetのHTTPS入口を追加する。性能・故障注入の行列は⑥bで利用者の確認後に別PRとする。
+S98、S99、初回/data初期化の下限initも接続した。⑥aで公開Release assetのHTTPS入口を追加した。性能・故障注入の行列は⑥bで利用者の確認後に別PRとする。
+現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
+入力の制限・同意・通信・中断は[更新入口の契約](rauc-update-entry.md)に従う。
 ⑤bのdev署名による受入範囲は[writer切替えの記録](../experiments/2026-11-29-rauc-writer-switch.md)を参照する。
 固定対象はBuildrootが収録するRAUC 1.15.2である。
 既存の[framework比較](../research/alternatives/updates.md)、
@@ -376,7 +378,7 @@ service=false構成にはCLIの`--progress`がないため、
 | ④a PKIの準備 | offline CAの手動発行、P-256評価、dev署名bundle、公開CA配置と週次期限通知 | hostの正負対照とtarget info、容量・生成時間を検証。本番鍵は未登録、writerは旧方式のまま |
 | ④b release署名 | 公開証明書・productionのSecretとRAUCだけの署名workflow。旧版はSD焼き直し | root秘密鍵を渡さず、公開CAとleafの対応、秘密鍵の保管境界を検証。端末の旧経路は残す |
 | ⑤a 版下限の部品と試験 | RO内部版の新path、永続下限とboot情報のhelper、host試験 | S02・S98・S99・boot coordinator・更新入口には未接続。msd-updateと旧公開鍵を残す。無書込み照会・単調な下限・中断境界をhost試験 |
-| ⑤b ローカル更新入口と旧経路の撤去 | ローカルfileだけの`msd-rauc-update install <file.raucb>`、RAUCだけのwriter、排他・下限・回復・表示の接続。旧command・公開鍵・S99旧経路と残るtar・CI経路・操作文書を整理 | 旧版・同版・旧入力の拒否、中断と復旧、RAUCだけがwriterであることを検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
+| ⑤b ローカル更新入口と旧経路の撤去 | ローカルbundle用の更新入口、RAUCだけのwriter、排他・下限・回復・表示の接続。旧command・公開鍵・S99旧経路と残るtar・CI経路・操作文書を整理 | 旧版・同版・旧入力の拒否、中断と復旧、RAUCだけがwriterであることを検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
 | ⑥a HTTPS入口・streaming・表示 | Phase Aに続く公開assetのRange取得、二段階同意、manifest固定、英日progress/cancel。製品buildと容量比較 | hostでHTTP異常と非activateを検証。無断fallbackなし。QEMUはtest-bootだけとし、installの受入とLCDは未確認 |
 | ⑥b QEMU測定 | 利用者の確認後、別PRで下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
 
