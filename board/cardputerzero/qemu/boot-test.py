@@ -94,6 +94,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
     session = None
     spawning = cleaning = False
     status = 1
+    phase = "measurement"
     started = time.monotonic()
 
     def interrupt(number, _frame):
@@ -158,16 +159,19 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             inspect_powerfail_data(session, 30)
         if process.poll() is not None:
             raise ValueError("QEMU exited before quit")
+        phase = "shutdown"
         shared.qmp_quit(socket_path, grace)
         result["qmp_quit"] = True
         if shared.reap(process, grace) is None:
             raise TimeoutError("QEMU did not exit after QMP quit")
         if process.returncode != 0:
             raise ValueError("QEMU exited with nonzero status")
+        phase = "measurement"
         remaining_timeout(timeout, deadline)
         status = 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = type(error).__name__
+        result["failure_phase"] = phase
     finally:
         cleaning = True
         try:

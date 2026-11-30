@@ -35,6 +35,7 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
     stopped = None
     try:
         for number, (variant, repeat) in enumerate(plan):
+            M.check_interruption()
             remaining = deadline - clock()
             projected = projected_remaining(rows, plan[number:])
             M.record(output / "progress.json", dict(completed=len(rows), next=f"{variant}-{repeat}",
@@ -50,6 +51,7 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
             began = clock()
             try:
                 item = M.run(build, fixtures, source, run_dir, variant, min(timeout, int(remaining - 60)))
+                M.check_interruption()
             except (Exception, KeyboardInterrupt) as error:
                 result = run_dir / "result.json"
                 item = json.loads(result.read_text()) if result.exists() else dict(
@@ -125,7 +127,12 @@ def run_session(args, build, output, started, deadline):
         M.record(output / "preparation.json", dict(seconds=time.monotonic() - started))
         rows = execute(build, fixtures, seed / "disk.img", output / "matrix", deadline, args.timeout)
         completion = json.loads((output / "matrix/completion.json").read_text())
+        M.check_interruption()
         return exit_status(rows, len(PLAN), completion["stopped"])
+    except M.QemuShutdownError as error:
+        M.record(output / "termination.json", dict(status="qemu-shutdown-failed", error=str(error),
+                 stopped_epoch=time.time(), remaining_seconds=deadline - time.monotonic()))
+        return 1
     except (KeyboardInterrupt, TimeoutError) as error:
         M.record(output / "termination.json", dict(status="interrupted" if isinstance(error, KeyboardInterrupt)
                  else "timeout", error=str(error), stopped_epoch=time.time(),

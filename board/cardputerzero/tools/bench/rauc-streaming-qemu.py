@@ -16,6 +16,7 @@ import shutil
 import signal
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -41,6 +42,7 @@ WRITER = load("streaming_writer", HERE / "rauc-writer-qemu.py")
 BACKEND, PKI = WRITER.BACKEND, WRITER.PKI
 BOOT, PRIOR = BACKEND.BOOT, BACKEND.PRIOR
 HTTPS = load("streaming_https", HERE / "rauc-streaming-https.py")
+PENDING_SIGNAL = None
 
 
 def command(*args, **kwargs):
@@ -51,10 +53,22 @@ class MeasurementTimeout(TimeoutError):
     pass
 
 
+class QemuShutdownError(RuntimeError):
+    pass
+
+
+def check_interruption():
+    global PENDING_SIGNAL
+    number, PENDING_SIGNAL = PENDING_SIGNAL, None
+    if number is not None:
+        raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
+
+
 @contextmanager
 def interruption_signals():
     def interrupted(number, _frame):
-        raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
+        global PENDING_SIGNAL
+        PENDING_SIGNAL = number
 
     handlers = {number: signal.signal(number, interrupted) for number in (signal.SIGINT, signal.SIGTERM)}
     try:
@@ -62,6 +76,7 @@ def interruption_signals():
     finally:
         for number, handler in handlers.items():
             signal.signal(number, handler)
+        check_interruption()
 
 
 def stage_worker(connection, function, args):
@@ -89,10 +104,14 @@ def bounded_stage(deadline, function, *args):
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=stage_worker, args=(sender, function, args))
     try:
+        check_interruption()
         process.start()
         sender.close()
-        if not receiver.poll(max(0, deadline - time.monotonic())):
-            raise MeasurementTimeout("whole-stage deadline reached")
+        while not receiver.poll(min(0.1, max(0, deadline - time.monotonic()))):
+            check_interruption()
+            if time.monotonic() >= deadline:
+                raise MeasurementTimeout("whole-stage deadline reached")
+        check_interruption()
         try:
             success, value = receiver.recv()
         except EOFError as error:
@@ -103,7 +122,6 @@ def bounded_stage(deadline, function, *args):
             raise value
         return value
     finally:
-        mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT})
         try:
             if process.pid is not None:
                 for number in (signal.SIGTERM, signal.SIGKILL):
@@ -117,7 +135,6 @@ def bounded_stage(deadline, function, *args):
         finally:
             sender.close()
             receiver.close()
-            signal.pthread_sigmask(signal.SIG_SETMASK, mask)
 
 
 def record(path, value):
@@ -273,6 +290,8 @@ def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, 
     process_info = json.loads(process_file.read_text()) if process_file.exists() else {}
     if process_info.get("interrupted") is not None:
         raise KeyboardInterrupt("QEMU supervision interrupted")
+    if status and process_info.get("failure_phase") == "shutdown":
+        raise QemuShutdownError(f"QEMU shutdown failed: {status}")
     if status == 124 or process_info.get("error") in ("TimeoutError", "MeasurementTimeout"):
         raise MeasurementTimeout(f"QEMU supervision deadline reached: {status}")
     if status:
@@ -617,9 +636,10 @@ def run(build, fixtures, source, output, variant, timeout):
             if info["status"] != "interrupted":
                 try:
                     info["seed_unchanged"] = bounded_call(deadline, PRIOR.digest, source) == source_hash
-                except TimeoutError as error:
+                except (TimeoutError, KeyboardInterrupt) as error:
                     verification_error = error
-                    info.update(status="failed", error=f"{type(error).__name__}: {error}")
+                    info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+                                error=f"{type(error).__name__}: {error}")
             info["http_body_bytes"] = sum(event["body_bytes"] for event in server.events)
             info["http_requests"] = len(server.events)
             info["http_statuses"] = [event["status"] for event in server.events]
@@ -774,5 +794,13 @@ def main():
     return 0
 
 
+def cli():
+    try:
+        return main()
+    except (TimeoutError, QemuShutdownError) as error:
+        print(f"{type(error).__name__}: {error}", file=sys.stderr)
+        return 124 if isinstance(error, TimeoutError) else 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())

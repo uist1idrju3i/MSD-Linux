@@ -137,6 +137,19 @@ class MatrixTests(unittest.TestCase):
             self.assertEqual(termination["error"], "seed boot deadline")
             self.assertGreater(termination["stopped_epoch"], 0)
 
+    def test_seed_shutdown_failure_is_not_reported_as_measurement_timeout(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            output = Path(directory) / "output"
+            with patch("sys.argv", ["matrix", "--build", str(ROOT), "--build-source", "test",
+                       "--output-dir", str(output)]), patch.object(M.M, "prepare"), \
+                    patch.object(M.M.BACKEND, "prepare_disk", return_value=None), \
+                    patch.object(M.M, "boot", side_effect=M.M.QemuShutdownError("QMP exit grace expired")):
+                self.assertEqual(M.main(), 1)
+            termination = json.loads((output / "termination.json").read_text())
+            self.assertEqual(termination["status"], "qemu-shutdown-failed")
+            self.assertIn("grace", termination["error"])
+            self.assertGreater(termination["stopped_epoch"], 0)
+
     def test_preparation_sigterm_records_interruption_and_nonzero_exit(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as directory:
             output = Path(directory) / "output"

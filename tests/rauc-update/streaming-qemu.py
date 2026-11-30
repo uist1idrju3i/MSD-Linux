@@ -91,26 +91,69 @@ class MeterTests(unittest.TestCase):
         self.assertEqual(process.join.call_count, 3)
         receiver.close.assert_called_once()
 
+    def test_cleanup_defers_a_signal_delivered_to_another_thread(self):
+        receiver, sender, process = MagicMock(), MagicMock(), MagicMock(pid=999999)
+        receiver.recv.return_value = (True, None)
+        gate = threading.Event()
+
+        def send_signal():
+            gate.wait()
+            signal.pthread_kill(threading.get_ident(), signal.SIGTERM)
+
+        thread = threading.Thread(target=send_signal)
+        thread.start()
+
+        def joined(*_args):
+            gate.set()
+            thread.join()
+
+        process.join.side_effect = joined
+        context = SimpleNamespace(Pipe=lambda **_kwargs: (receiver, sender), Process=lambda **_kwargs: process)
+        try:
+            with patch.object(M.multiprocessing, "get_context", return_value=context), patch.object(M.os, "killpg"):
+                with self.assertRaises(KeyboardInterrupt):
+                    M.bounded_call(time.monotonic() + 2, len, [])
+        finally:
+            gate.set()
+            thread.join()
+        self.assertEqual(process.join.call_count, 3)
+
     def test_stage_interrupts_reap_worker_and_stop_its_process_group(self):
+        self.check_stage_interrupts()
+
+    def check_stage_interrupts(self, cert=None, key=None):
         script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
-        child = ("import os,signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
-                 "print(f'WORKER={os.getppid()} CHILD={os.getpid()}', flush=True); time.sleep(30)")
-        code = f"""import importlib.util,signal,subprocess,sys,time
+        child = ("import os,signal,sys,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                 "print(f'WORKER={os.getppid()} CHILD={os.getpid()} THREADS={sys.argv[1]} PORT={sys.argv[2]}', flush=True); "
+                 "time.sleep(30)")
+        code = f"""import importlib.util,signal,subprocess,sys,time,threading
+from contextlib import nullcontext
+from pathlib import Path
 spec=importlib.util.spec_from_file_location('meter', {str(script)!r})
 meter=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(meter)
 def work():
-    subprocess.run([sys.executable, '-c', {child!r}], check=True)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    subprocess.run([sys.executable, '-c', {child!r}, str(threads), str(port)], check=True)
 previous=signal.getsignal(signal.SIGTERM)
+server=None
 try:
-    meter.bounded_call(time.monotonic()+30, work)
-except KeyboardInterrupt:
+    with meter.interruption_signals():
+        context=(meter.HTTPS.serving(b'thread-live', Path({str(cert)!r}), Path({str(key)!r}))
+                 if {cert is not None!r} else nullcontext())
+        with context as server:
+            threads=threading.active_count()
+            port=server.server_address[1] if server else 0
+            meter.bounded_call(time.monotonic()+float(sys.argv[1]), work)
+except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
     print('RESTORED='+str(signal.getsignal(signal.SIGTERM)==previous), flush=True)
-    sys.exit(130)
+    print('CLOSED='+str(server is None or server.socket.fileno()==-1), flush=True)
+    sys.exit(130 if isinstance(error, KeyboardInterrupt) else 124)
 """
-        for number in (signal.SIGINT, signal.SIGTERM):
+        for number in (signal.SIGINT, signal.SIGTERM, None):
             with self.subTest(number=number):
-                process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                process = subprocess.Popen([sys.executable, "-c", code, "2" if number is None else "30"],
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                 worker = None
                 try:
                     with selectors.DefaultSelector() as selector:
@@ -119,10 +162,19 @@ except KeyboardInterrupt:
                         ready = os.read(process.stdout.fileno(), 4096).decode()
                     fields = dict(item.split("=") for item in ready.split())
                     worker, child_pid = int(fields["WORKER"]), int(fields["CHILD"])
-                    process.send_signal(number)
+                    if cert is not None:
+                        self.assertGreater(int(fields["THREADS"]), 1)
+                        opener = build_opener(ProxyHandler({}), HTTPSHandler(context=ssl.create_default_context(cafile=cert)))
+                        url = (f"https://127.0.0.1:{fields['PORT']}/uist1idrju3i/MSD-Linux/"
+                               "releases/download/fixture/update.raucb")
+                        with opener.open(url, timeout=2) as response:
+                            self.assertEqual(response.read(), b"thread-live")
+                    if number is not None:
+                        process.send_signal(number)
                     output, error = process.communicate(timeout=5)
-                    self.assertEqual(process.returncode, 130, error.decode())
+                    self.assertEqual(process.returncode, 124 if number is None else 130, error.decode())
                     self.assertIn(b"RESTORED=True", output)
+                    self.assertIn(b"CLOSED=True", output)
                     self.assertFalse(Path(f"/proc/{worker}").exists())
                     state = Path(f"/proc/{child_pid}/stat")
                     if state.exists():
@@ -151,6 +203,39 @@ except KeyboardInterrupt:
                         patch.object(M.BOOT, "supervise", side_effect=supervise):
                     with self.assertRaises(M.MeasurementTimeout if error or status == 124 else ValueError):
                         M.boot(ROOT, ROOT, root / "disk", root, None, False, 2, object())
+
+    def test_supervisor_shutdown_grace_is_not_a_measurement_deadline(self):
+        shared = M.BOOT.helpers()
+
+        def session(process, *_args):
+            value = MagicMock(text=b"MSD/Linux ready\n", auth=1)
+            value.save.side_effect = lambda path: path.write_text("host-only shutdown fixture\n")
+            value.close.side_effect = lambda: (process.stdout.close(), process.stderr.close())
+            return value
+
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=session)), \
+                    patch.object(M.BOOT, "inspect_data"), patch.object(M.BOOT, "helpers", return_value=shared), \
+                    patch.object(shared, "qmp_quit"):
+                status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
+                    [sys.executable, "-c", "import time; time.sleep(30)"], 10, 0.05, dict(os.environ),
+                    credentials=object(), fresh=False, deadline=time.monotonic() + 10)
+            self.assertEqual(status, 1)
+            result = json.loads((directory / "serial.process.json").read_text())
+            self.assertEqual(result["error"], "TimeoutError")
+            self.assertEqual(result["failure_phase"], "shutdown")
+            self.assertTrue(result["reaped"])
+            with patch.object(M.BACKEND, "dtb_for", return_value=directory / "fake.dtb"), \
+                    patch.object(M.BACKEND, "environment", return_value={}), \
+                    patch.object(M.BOOT, "supervise", return_value=(status, 0)):
+                with self.assertRaises(M.QemuShutdownError):
+                    M.boot(ROOT, ROOT, directory / "disk", directory, None, False, 10, object())
+
+    def test_cli_uses_different_exit_codes_for_deadline_and_shutdown_failure(self):
+        for error, status in ((M.MeasurementTimeout("deadline"), 124), (M.QemuShutdownError("shutdown"), 1)):
+            with self.subTest(error=error), patch.object(M, "main", side_effect=error):
+                self.assertEqual(M.cli(), status)
 
     def test_copy_is_inside_seed_and_trial_deadlines(self):
         for action in ("seed", "run"):
@@ -663,6 +748,30 @@ class FixtureTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
+
+    def test_stage_signals_and_deadline_with_live_https_thread(self):
+        MeterTests.check_stage_interrupts(self, self.root / "cert", self.root / "key")
+
+    def test_https_cleanup_defers_termination_until_socket_and_thread_close(self):
+        shutdown = M.HTTPS.Server.shutdown
+        threads_before = set(threading.enumerate())
+
+        def interrupted_shutdown(server):
+            os.kill(os.getpid(), signal.SIGTERM)
+            return shutdown(server)
+
+        server = None
+        try:
+            with patch.object(M.HTTPS.Server, "shutdown", interrupted_shutdown):
+                with self.assertRaises(KeyboardInterrupt), M.interruption_signals():
+                    with M.HTTPS.serving(b"thread-live", self.root / "cert", self.root / "key") as server:
+                        self.assertGreater(len(set(threading.enumerate()) - threads_before), 0)
+            self.assertEqual(server.socket.fileno(), -1)
+            self.assertEqual(set(threading.enumerate()), threads_before)
+        finally:
+            if server is not None and server.socket.fileno() != -1:
+                shutdown(server)
+                server.server_close()
 
     def test_429_client_closing_before_body_remains_eligible(self):
         context = ssl.create_default_context(cafile=self.root / "cert")
