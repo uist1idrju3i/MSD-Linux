@@ -5,8 +5,10 @@
 
 ④aのdev署名に続き、④bでは公開CA・release証明書とproductionのSecretをrelease workflowへ接続する。
 release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
-⑤bではRAUCを唯一のwriterとし、`msd-rauc-update install <file.raucb>`を有効にした。
+⑤bではRAUCを唯一のwriterとし、ローカルbundle用の更新入口を有効にした。
 旧writer・Ed25519公開鍵・S99の旧確定経路・旧tar生成は撤去した。[端末の更新手順](UPDATE.md)を参照する。
+⑥aの現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
+URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)に従う。
 
 将来は固定版の対応と製品での検証を条件に、root CAを含めML-DSA-87へ移行し、digestも最新化する。
 対応の確認範囲、公開CAを届けるbundleとSD image焼き直しの未決事項は、[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)を参照する。

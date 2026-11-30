@@ -1,4 +1,6 @@
 surface,scope,option,meaning_ja,upstream_default,available_1_15_2,latest_change,msd_value,decision,reason_ja,source
+local-patch,nbd,redirect-protocols,redirect先のprotocol,HTTPとHTTPS,製品patchで制限,調査時masterに同等変更なし,HTTPSだけ,採用,公開assetに限定し認証header転送とnetrcも無効にする,../../../board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch
+local-patch,nbd,retry-after,429再試行の待ち,固定1秒,製品patchで追加,調査時masterに同等変更なし,最低1秒・上限30秒・最大5回retry,採用,秒数とHTTP-dateを読み上限超は短縮せず失敗。全量fallbackなし,../../../board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch
 meson,project,service,D-Bus常駐service,true,あり,最新stableも1.15.2・差なし,false,不採用,BusyBox initで操作時だけ起動し、service起動時のboot ID保存を避ける,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L2
 meson,project,create,bundle作成と変更command,true,あり,最新stableも1.15.2・差なし,target=false / host=true,採用,buildと署名を分離し、端末に作成機能を持ち込まない,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L7
 meson,project,network,libcurlによるnetwork取得,true,あり,最新stableも1.15.2・差なし,true,採用,GitHub ReleasesのHTTPS取得に必要,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L12
@@ -48,7 +50,7 @@ system.conf,keyring,check-purpose,証明書の用途検査,未設定（OpenSSL�
 system.conf,streaming,sandbox-user,取得helperのuser,nobody,あり,最新stableも1.15.2・差なし,nobody,採用,書込みworkerとは権限を分ける,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L353
 system.conf,streaming,tls-cert,TLS client証明書,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,公開Release取得に相互TLSは不要,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L360
 system.conf,streaming,tls-key,TLS client秘密鍵,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,端末に署名用・TLS client秘密鍵を置かない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L364
-system.conf,streaming,tls-ca,HTTPS信頼CA,system trust store,あり,最新stableも1.15.2・差なし,TLS用CA store,採用,bundle署名CAをHTTPS認証に流用しない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L368
+system.conf,streaming,tls-ca,HTTPS信頼CA,system trust store,あり,最新stableも1.15.2・差なし,/etc/ssl/certs/ca-certificates.crt,採用,⑥aでca-certificatesを追加。CMS keyringとは分離し時計の検証も省略しない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L368
 system.conf,streaming,send-headers,端末情報のHTTP送信,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,公開asset取得に端末識別子を送らない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L374
 system.conf,encryption,key,crypt復号鍵,crypt使用時必須,あり,最新stableも1.15.2・差なし,未設定,不採用,bundleはverityのみで端末秘密鍵を不要にする,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L411
 system.conf,encryption,cert,crypt復号証明書,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,bundle暗号化は今回の範囲外,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L414
@@ -127,7 +129,7 @@ buildroot,package,BR2_PACKAGE_HOST_RAUC,host作成tool,n,あり,最新stableも1
 cli,install,--ignore-compatible,機種検査の省略,false,あり,最新stableも1.15.2・差なし,指定しない,不採用,製品経路では入力検査・実boot照合・RO policyを迂回させない,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2572
 cli,install,--ignore-version-limit,版下限検査の省略,false,あり,最新stableも1.15.2・差なし,指定しない,不採用,製品経路では入力検査・実boot照合・RO policyを迂回させない,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2573
 cli,install,--transaction-id,取引識別,なし,あり,最新stableも1.15.2・差なし,操作・試験時だけ指定,採用,対象更新と状態を明示し、結果をRAMの表示・記録へ送る,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2574
-cli,install,--require-manifest-hash,manifest hash固定,なし,あり,最新stableも1.15.2・差なし,操作・試験時だけ指定,採用,対象更新と状態を明示し、結果をRAMの表示・記録へ送る,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2575
+cli,install,--require-manifest-hash,manifest hash固定,なし,あり,最新stableも1.15.2・差なし,入口が必須指定,採用,署名済みinfoのhashへ固定し差替えをslotのwrite前に拒否する,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2575
 cli,install,--progress,進行bar,false,あり,最新stableも1.15.2・差なし,指定しない,不採用,service=true専用。採用するservice=falseではwrapperが進捗callback出力を英日表示する,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2577
 cli,install,--handler-args,置換handler追加引数,なし,あり,最新stableも1.15.2・差なし,指定しない,不採用,採用しない取得・暗号化・変換・任意handlerの機能を公開しない,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2579
 cli,install,--keyring,署名用CA指定,なし,あり,最新stableも1.15.2・差なし,専用RO keyring,採用,製品は固定CAだけを使い、任意CAへの差替えは公開しない,https://github.com/rauc/rauc/blob/v1.15.2/src/main.c#L2580

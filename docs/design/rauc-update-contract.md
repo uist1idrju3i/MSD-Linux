@@ -13,9 +13,11 @@ PR①で固定した契約に観測結果と利用者判断を追記した文書
 ④aではP-256のoffline発行script、dev/releaseのCA配置、dev署名bundleと週次の期限通知を実装した。
 ④bで公開証明書とproductionのSecretを接続し、release workflowをRAUC署名だけにした。旧版の端末はSD imageを焼き直す。
 ⑤aで内部版・永続下限・読取り専用boot情報のhelperとhost試験を追加した。
-⑤bでローカルfileだけの`msd-rauc-update install <file.raucb>`を有効にし、RAUCを唯一のwriterとした。
+⑤bでローカルbundle用の更新入口を有効にし、RAUCを唯一のwriterとした。
 旧msd-update・Ed25519公開鍵・旧version path・tar生成・S99旧経路は撤去した。
-S98、S99、初回/data初期化の下限initも接続した。streaming UIと後続の性能・故障注入の行列は未完了である。
+S98、S99、初回/data初期化の下限initも接続した。⑥aで公開Release assetのHTTPS入口を追加した。性能・故障注入の行列は⑥bで利用者の確認後に別PRとする。
+現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
+入力の制限・同意・通信・中断は[更新入口の契約](rauc-update-entry.md)に従う。
 ⑤bのdev署名による受入範囲は[writer切替えの記録](../experiments/2026-11-29-rauc-writer-switch.md)を参照する。
 固定対象はBuildrootが収録するRAUC 1.15.2である。
 既存の[framework比較](../research/alternatives/updates.md)、
@@ -167,24 +169,16 @@ p1が新primaryでbootstateに古いtryingが残る場合、backendのgetはprim
 自動確定・回復の理由・時機・量・表示は[台帳](write-policy.md#rauc導入で追加する計画)に登録する。
 QEMUで置いたDTのtryboot情報はfirmwareの一回限りの実trybootではなく、実機確認を代用しない。
 
-## ローカルfile更新の入口
+## ローカルfile・HTTPS更新の入口
 
-⑤bの入口は`/usr/sbin/msd-rauc-update install <file.raucb>`だけで、別名は作らない。
-ローカルの通常file以外、stdin・URL・旧tar・`--allow-downgrade`は拒否する。
-順序は単独のRAM lock、三者照合とtryboot拒否、consoleのy/N同意、署名検証と版下限の検査、RAUC install、両imageの全長readback、trying保存、tryboot要求である。
-非対話は拒否する。明示的な`--test-confirm`はhost/QEMU試験だけで使う。
-検証後の入力差替えを防ぐため、同意後にprivateなRAM directoryへbundle全体をコピーし、以後はその写しだけを使う。
-コピー又はinfoの失敗、版の拒否からslotのwriteへ進まず、readback失敗からtrying・trybootへ進まない。
-confとkeyringは固定し、infoのdata-directoryだけをRAMへ切り替える。
-各段の開始0%・完了100%と経過秒を英日併記し、中断可否を表示する。
-install・readback・trying保存は中断・電源断不可とし、失敗時は英日併記の理由と非0の終了値を返す。
-rawのRAUC出力もconsoleへ流すが、段ごとのbyte率とは扱わない。RAMへのコピー失敗ではslotに書かない。install中の作業メモリまでは予約しない。
-詳細は[更新手順](../UPDATE.md)を参照する。
+⑥aは二段階同意、署名済みmanifestへのinstall固定、保存済みmetadataのreadbackを共通RAM lock内で行う。
+入力制限、処理順序、TLS・retryと中断境界は[更新入口の契約](rauc-update-entry.md)にまとめる。
+trying保存開始からtryboot要求までは、ローカルでもHTTPSでも取消を受け付けず、英日で「確定処理中・中断不可」と表示する。
 
 ## 配信・adaptive・Phase A
 
 GitHub Releasesへbootとrootfsを含むfull `.raucb`を置き、
-後続ではRAUC自身のstreamingで必要部分を取得する。⑤bはローカルfileだけで、HTTP取得やstreamingの合格を主張しない。
+⑥aではRAUC自身のstreamingで必要部分を取得する。targetのinstall・adaptive再利用の受入は⑥bに残す。
 RAUCへ渡す前にcurlで全量downloadする構成を、streamingの合格と数えない。
 署名CAとHTTPSのTLS CAを分け、redirect先へ認証情報を漏らさない。
 
@@ -360,7 +354,8 @@ SDの複製・巻戻しに耐えるhardware単調counterはない。実SDの電�
 | 段階 | 表示の例 | 中断条件 |
 |---|---|---|
 | 取得・認証 | `Verifying update / こうしんを けんしょうちゅう` | cancelを受け付け、非activateで終了する。streamingはwriteと重なるため段階名を正確に出す |
-| slot書込み・read-back | `Writing inactive slot / たいきスロットに かきこみちゅう` | cancelは処理の停止確認後に完了表示する。部分更新slotは不良として扱う |
+| slot書込み・read-back | `Writing inactive slot / たいきスロットに かきこみちゅう` | SIGINT/SIGTERMは実行中の段の終了まで保留。その後は非0・非activateで終える |
+| trying保存〜tryboot要求 | `Finalizing; cancellation unavailable / 確定処理中・中断不可` | 取消を受け付けず最後まで進める。ローカル・HTTPS共通 |
 | 状態同期・mark-good | `Do not power off / でんげんを きらないでください` | 原子的でないp1と/dataの更新が完了するまで通常cancelを遅延し、電源断後はreconcileする |
 | 失敗 | `Update failed / こうしん しっぱい` | 原因、使用可能な旧slot、次の操作を表示。失敗を完了成功へ変更しない |
 
@@ -369,7 +364,7 @@ SDの複製・巻戻しに耐えるhardware単調counterはない。実SDの電�
 
 LCDと日本語fontの可読性は実機未確認である。
 service=false構成にはCLIの`--progress`がないため、
-⑤bのローカル入口は段階・経過秒を併記する。streamingのbyte進捗・cancel境界の確認は後続に残す。
+⑥aではCLIのcallbackと経過秒を英日表示する。割合をnetwork受信率と呼ばない。targetの境界注入は⑥bに残す。
 表示が取れない場合を無表示で許容せず、⑤の受入条件未達として止める。
 
 ## PR②〜⑦の範囲と受入条件
@@ -383,9 +378,9 @@ service=false構成にはCLIの`--progress`がないため、
 | ④a PKIの準備 | offline CAの手動発行、P-256評価、dev署名bundle、公開CA配置と週次期限通知 | hostの正負対照とtarget info、容量・生成時間を検証。本番鍵は未登録、writerは旧方式のまま |
 | ④b release署名 | 公開証明書・productionのSecretとRAUCだけの署名workflow。旧版はSD焼き直し | root秘密鍵を渡さず、公開CAとleafの対応、秘密鍵の保管境界を検証。端末の旧経路は残す |
 | ⑤a 版下限の部品と試験 | RO内部版の新path、永続下限とboot情報のhelper、host試験 | S02・S98・S99・boot coordinator・更新入口には未接続。msd-updateと旧公開鍵を残す。無書込み照会・単調な下限・中断境界をhost試験 |
-| ⑤b ローカル更新入口と旧経路の撤去 | ローカルfileだけの`msd-rauc-update install <file.raucb>`、RAUCだけのwriter、排他・下限・回復・表示の接続。旧command・公開鍵・S99旧経路と残るtar・CI経路・操作文書を整理 | 旧版・同版・旧入力の拒否、中断と復旧、RAUCだけがwriterであることを検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
-| ⑤の後続 streaming・adaptive・表示 | Phase Aを先行、full asset取得、index、英日progress/cancel。⑤bのローカル更新とは分ける | RAUC自身でHTTP異常を検証。Range拒否の既定失敗、無断fallbackなし、indexのbackground writeなし、cancel失敗を成功表示しない。LCDは実機待ち |
-| ⑥ QEMU測定 | 下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
+| ⑤b ローカル更新入口と旧経路の撤去 | ローカルbundle用の更新入口、RAUCだけのwriter、排他・下限・回復・表示の接続。旧command・公開鍵・S99旧経路と残るtar・CI経路・操作文書を整理 | 旧版・同版・旧入力の拒否、中断と復旧、RAUCだけがwriterであることを検査。旧版はSD焼き直し。tryboot・実SD電断の実機証拠をQEMU結果で代用しない |
+| ⑥a HTTPS入口・streaming・表示 | Phase Aに続く公開assetのRange取得、二段階同意、manifest固定、英日progress/cancel。製品buildと容量比較 | hostでHTTP異常と非activateを検証。無断fallbackなし。QEMUはtest-bootだけとし、installの受入とLCDは未確認 |
+| ⑥b QEMU測定 | 利用者の確認後、別PRで下表の比較と故障注入、証拠保存 | baselineと候補の同条件・各5回・A/A、生値と失敗を実験記録へ保存。容量・RAM・時間・取得量・write量を比較し、未測定を埋めず利用者へ報告 |
 
 ### QEMU測定の試験行列
 

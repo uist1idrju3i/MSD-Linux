@@ -1,0 +1,16 @@
+[original line 4] >>> rauc 1.15.2 Extracting
+[original line 6] >>> rauc 1.15.2 Patching
+[original line 8] Applying 0001-nbd-https-and-bounded-retry-after.patch using patch: 
+[original line 10] >>> rauc 1.15.2 Configuring
+[original line 20] Project name: rauc
+[original line 21] Project version: 1.15.2
+[original line 124] >>> rauc 1.15.2 Building
+[original line 6647] >>> rauc 1.15.2 Installing to target
+[original line 6655] >>> host-rauc 1.15.2 Extracting
+[original line 6657] >>> host-rauc 1.15.2 Patching
+[original line 6659] Applying 0001-nbd-https-and-bounded-retry-after.patch using patch: 
+[original line 6661] >>> host-rauc 1.15.2 Configuring
+[original line 6670] Project name: rauc
+[original line 6671] Project version: 1.15.2
+[original line 6763] >>> host-rauc 1.15.2 Building
+[original line 6813] >>> host-rauc 1.15.2 Installing to host directory

@@ -4,13 +4,19 @@
 import fcntl
 import importlib.util
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import pty
+import re
 import select
+import signal
 import shutil
+import stat
 import subprocess
+import threading
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -19,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
 ENTRY = OVERLAY / "usr/sbin/msd-rauc-update"
 LIBEXEC = OVERLAY / "usr/libexec/msd"
+RETRY_EN = "Check the error above and retry explicitly"
+RETRY_JA = "上記のエラーを確認し、明示的に再実行してください"
 
 
 class UpdateTests(unittest.TestCase):
@@ -38,7 +46,7 @@ class UpdateTests(unittest.TestCase):
         self.log = self.root / "calls"
         self.log.touch()
         self.info = self.root / "info.json"
-        self.metadata = {"version": "101", "images": [
+        self.metadata = {"version": "101", "hash": "c" * 64, "images": [
             {"boot": {"size": 8, "checksum": "a" * 64}},
             {"rootfs": {"size": 8, "checksum": "b" * 64}}]}
         self.write_info()
@@ -52,7 +60,16 @@ class UpdateTests(unittest.TestCase):
                         MSD_RAUC_VERSION_PATH=str(self.version), MSD_RAUC_STATE_DIR=str(self.floor),
                         TEST_LOG=str(self.log), TEST_INFO=str(self.info),
                         TEST_PARTITION=str(self.partition), TEST_SOURCE=str(self.bundle))
-        for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk"):
+        self.resource_sys = self.root / "sys"
+        self.resource_sys.mkdir()
+        self.mountinfo = self.root / "mountinfo"
+        self.mountinfo.touch()
+        self.env.update(MSD_RAUC_TEST_NETWORK_GRACE="1",
+                        MSD_RAUC_TEST_RESOURCE_SYS=str(self.resource_sys),
+                        MSD_RAUC_TEST_RESOURCE_MOUNTS=str(self.mountinfo))
+        for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk",
+                     "rauc-stage-progress", "rauc-progress.awk", "rauc-network-timeout",
+                     "rauc-resource-cleanup"):
             (self.lib / name).symlink_to(LIBEXEC / name)
         self.shim(self.lib / "msd-boot-info", """
 printf 'boot-info\\n' >> "$TEST_LOG"
@@ -62,6 +79,11 @@ printf 'slot=%s\\ntryboot=%s\\n' "${TEST_SLOT:-A}" "${TEST_TRIAL:-0}"
         for name, operation in (("rauc-readback", "readback"), ("rauc-bootloader", "primary")):
             self.shim(self.lib / name, f"""
 printf '{operation} %s\\n' "$*" >> "$TEST_LOG"
+if [ "${{TEST_SLOW_STAGE:-}}" = {operation} ]; then
+    printf '{operation}-start\\n' >> "$TEST_LOG"
+    sleep 2
+    printf '{operation}-finish\\n' >> "$TEST_LOG"
+fi
 [ "${{TEST_FAIL:-}}" != {operation} ] || exit 13
 """)
         self.shim(self.bin / "rauc", """
@@ -80,7 +102,42 @@ case "$operation" in
         cat "$TEST_INFO"
         ;;
     install)
+        if [ "${TEST_MOUNTED_STALL:-0}" = 1 ]; then
+            printf '17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n' > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"
+            printf 'partial inactive slot' > "$TEST_PARTITION"
+            printf 'mounted-stall\n' >> "$TEST_LOG"
+            if [ "${TEST_GRACEFUL:-0}" = 1 ]; then
+                trap 'sleep 0.2; : > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"; rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/dm-0" "$MSD_RAUC_TEST_RESOURCE_SYS/nbd0"; printf "grace-cleaned\n" >> "$TEST_LOG"; kill "$sleeper"; exit 1' TERM
+            else
+                trap '' TERM
+            fi
+            sleep 60 &
+            sleeper=$!
+            wait "$sleeper"
+            exit 1
+        fi
+        if [ -n "${TEST_STALL_URL:-}" ]; then
+            exec /usr/bin/python3 -c 'import urllib.request,sys; urllib.request.urlopen(sys.argv[1]).read()' "$TEST_STALL_URL"
+        fi
+        hash=
+        for arg do
+            case "$arg" in --require-manifest-hash=*) hash=${arg#*=} ;; esac
+        done
+        [ "$hash" = "${TEST_ACTUAL_HASH:-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc}" ] || exit 31
+        if [ "${TEST_SLOW_STAGE:-}" = install ]; then
+            printf 'install-start\\n' >> "$TEST_LOG"
+            if [ "${TEST_PROGRESS:-0}" = 1 ]; then
+                printf ' 25%% Updating slots\\n 50%% Updating slots\\n'
+            fi
+            sleep 2
+            if [ "${TEST_PROGRESS:-0}" = 1 ]; then
+                printf ' 75%% Updating slots\\n'
+            fi
+            printf 'install-finish\\n' >> "$TEST_LOG"
+        fi
+        printf ' 50%% Updating slots\\n'
         for arg do bundle=$arg; done
+        case "$bundle" in https:*) bundle=$TEST_SOURCE ;; esac
         cp "$bundle" "$TEST_PARTITION"
         ;;
     *) exit 15 ;;
@@ -106,7 +163,355 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
         command.extend(str(arg) for arg in (args or (self.bundle,)))
         result = subprocess.run(command, env=self.env, text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        if success:
+            self.assertNotIn(RETRY_EN, result.stderr)
+            self.assertNotIn(RETRY_JA, result.stderr)
+        else:
+            self.assert_retry_guidance(result.stderr)
         return result
+
+    def assert_retry_guidance(self, stderr):
+        self.assertEqual(stderr.count(RETRY_EN), 1, stderr)
+        self.assertEqual(stderr.count(RETRY_JA), 1, stderr)
+
+    def test_empty_and_invalid_commands_offer_retry(self):
+        for arguments in ([], ["install"], ["install", "--allow-downgrade", str(self.bundle)]):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(["sh", str(ENTRY), *arguments], env=self.env,
+                                        text=True, capture_output=True, timeout=5)
+                self.assertNotEqual(result.returncode, 0)
+                self.assert_retry_guidance(result.stderr)
+                self.assert_not_installed()
+
+    def test_stalled_refetch_is_bounded_and_unlocks(self):
+        connected = threading.Event()
+        release = threading.Event()
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                connected.set()
+                release.wait(15)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.daemon_threads = True
+        thread = threading.Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            self.env["TEST_STALL_URL"] = f"http://127.0.0.1:{server.server_port}/"
+            self.env["MSD_RAUC_TEST_NETWORK_LIMIT"] = "2"
+            started = time.monotonic()
+            result = self.invoke(
+                "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+            self.assertTrue(connected.is_set())
+            self.assertLess(time.monotonic() - started, 12)
+            self.assertIn("HTTPS stage time limit reached", result.stderr)
+            self.assertEqual(self.partition.read_text(), "old inactive slot")
+            self.assertNotIn("primary ", self.log.read_text())
+            self.assertNotIn("reboot ", self.log.read_text())
+            with (self.run / "update.lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            release.set()
+            server.shutdown()
+            thread.join()
+            server.server_close()
+
+    def test_invalid_test_deadlines_are_rejected(self):
+        for value in ("0", "00", "-1", "1801", "invalid"):
+            with self.subTest(value=value):
+                self.env["MSD_RAUC_TEST_NETWORK_LIMIT"] = value
+                self.invoke()
+                self.assert_not_installed()
+
+    def mounted_stall(self, lower="nbd0", graceful=False, fail=False):
+        for device, number in (("dm-0", "253:0"), (lower, "43:0"),
+                               ("loop9", "7:9")):
+            directory = self.resource_sys / device
+            directory.mkdir()
+            (directory / "dev").write_text(number)
+        dm = self.resource_sys / "dm-0"
+        (dm / "dm").mkdir()
+        (dm / "dm/name").write_text("rauc-verity-bundle")
+        (dm / "dm/uuid").write_text("owned-uuid")
+        (dm / "slaves").mkdir()
+        (dm / "slaves" / lower).symlink_to(self.resource_sys / lower)
+        if lower.startswith("nbd"):
+            (self.resource_sys / lower / "size").write_text("100")
+            (self.resource_sys / lower / "pid").write_text("111")
+        else:
+            (self.resource_sys / lower / "loop").mkdir()
+            (self.resource_sys / lower / "loop/backing_file").write_text("/run/owned-bundle")
+        unrelated = self.resource_sys / "loop9/loop"
+        unrelated.mkdir()
+        (unrelated / "backing_file").write_text("/unrelated/file")
+        self.env.update(MSD_RAUC_TEST_NETWORK_LIMIT="2", TEST_MOUNTED_STALL="1",
+                        TEST_GRACEFUL=str(int(graceful)),
+                        TEST_CLEANUP_FAIL=str(int(fail)))
+        self.shim(self.bin / "umount", """
+printf 'cleanup umount %s\\n' "$*" >> "$TEST_LOG"
+[ "$TEST_CLEANUP_FAIL" = 0 ] || exit 1
+: > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"
+""")
+        for name in ("dmsetup", "losetup", "nbd-client"):
+            self.shim(self.bin / name, f"""
+printf 'cleanup {name} %s\\n' "$*" >> "$TEST_LOG"
+[ "$TEST_CLEANUP_FAIL" = 0 ] || exit 1
+for arg do device=${{arg##*/}}; done
+case "$device" in rauc-verity-bundle) device=dm-0 ;; esac
+rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/$device"
+""")
+
+    def test_mounted_timeout_allows_graceful_cleanup(self):
+        self.mounted_stall(graceful=True)
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertIn("grace-cleaned", self.log.read_text())
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertNotIn("Reboot required", result.stderr)
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_mounted_timeout_detaches_only_owned_nbd_stack(self):
+        self.mounted_stall()
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertEqual(self.mountinfo.read_text(), "")
+        self.assertFalse((self.resource_sys / "dm-0").exists())
+        self.assertFalse((self.resource_sys / "nbd0").exists())
+        self.assertTrue((self.resource_sys / "loop9").exists())
+        log = self.log.read_text()
+        self.assertLess(log.index("cleanup umount"), log.index("cleanup dmsetup"))
+        self.assertLess(log.index("cleanup dmsetup"), log.index("cleanup nbd-client"))
+        self.assertNotIn("primary ", log)
+        self.assertNotIn("reboot ", log)
+        self.assertEqual(self.partition.read_text(), "partial inactive slot")
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_remove_error_followed_by_async_deletion_unlocks(self):
+        self.mounted_stall()
+        self.shim(self.bin / "dmsetup", """
+printf 'cleanup dmsetup racing removal\\n' >> "$TEST_LOG"
+(sleep 0.2; rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/dm-0") > /dev/null 2>&1 &
+exit 1
+""")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertIn("racing removal", self.log.read_text())
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertFalse((self.resource_sys / "dm-0").exists())
+        self.assertFalse((self.run / "reboot-required").exists())
+        self.assertNotIn("primary ", self.log.read_text())
+        self.assertNotIn("reboot ", self.log.read_text())
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_signature_timeout_stops_cancellable_progress_before_cleanup(self):
+        self.env.update(TEST_DELAY="10", MSD_RAUC_TEST_NETWORK_LIMIT="1",
+                        MSD_RAUC_TEST_NETWORK_GRACE="3")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        banner = "Cleaning timed-out update; do not interrupt"
+        self.assertIn(banner, result.stdout)
+        self.assertIn("後片付け中・中断不可", result.stdout)
+        remaining = result.stdout.split(banner, 1)[1]
+        self.assertNotIn("Safe to cancel", remaining)
+        self.assertNotIn("中断できます", remaining)
+        self.assert_cleanup_elapsed(remaining, minimum=1)
+        self.assert_not_installed()
+
+    def assert_cleanup_elapsed(self, output, minimum):
+        lines = [line for line in output.splitlines()
+                 if line.startswith("Cleaning timed-out update /") and "elapsed=" in line]
+        values = [int(line.split("elapsed=", 1)[1].split("s", 1)[0]) for line in lines]
+        self.assertTrue(values, output)
+        self.assertGreaterEqual(max(values), minimum)
+        self.assertEqual(values, sorted(values))
+        for line, value in zip(lines, values):
+            self.assertIn(f"経過={value}秒; Cancellation unavailable / 中断不可", line)
+
+    def test_mounted_timeout_detaches_owned_loop(self):
+        self.mounted_stall(lower="loop0")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertIn("cleanup losetup -d /dev/loop0", self.log.read_text())
+        self.assertTrue((self.resource_sys / "loop9").exists())
+
+    def test_failed_cleanup_holds_lock_until_reboot(self):
+        self.mounted_stall(fail=True)
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        holder = int((self.run / "lock-holder.pid").read_text())
+        try:
+            self.assert_cleanup_elapsed(result.stdout, minimum=4)
+            self.assertIn("Reboot required", result.stderr)
+            self.assertIn("再起動が必要", result.stderr)
+            self.assertTrue((self.run / "reboot-required").exists())
+            self.assertTrue(list(self.run.glob(".update.*")))
+            with (self.run / "update.lock").open("w") as lock:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            old = self.log.read_text()
+            again = self.invoke()
+            self.assertIn("Reboot required", again.stderr)
+            self.assertEqual(old, self.log.read_text())
+            self.assertNotIn("primary ", old)
+            self.assertNotIn("reboot ", old)
+        finally:
+            os.killpg(holder, signal.SIGKILL)
+
+    def resource_action(self, mode, state):
+        return subprocess.run(
+            ["sh", str(LIBEXEC / "rauc-resource-cleanup"), mode, str(state),
+             str(self.resource_sys), str(self.mountinfo), "/run/rauc",
+             str(self.root / "private")],
+            env=self.env, capture_output=True, text=True, timeout=5)
+
+    def test_foreign_device_under_mount_prefix_is_not_detached(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        (self.resource_sys / "dm-0/dm/name").write_text("unrelated-device")
+        result = self.resource_action("release", self.root / "resources")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertTrue((self.resource_sys / "nbd0").exists())
+
+    def test_cleanup_uses_dependency_order_across_snapshots(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        state = self.root / "resources"
+        self.assertEqual(self.resource_action("snapshot", state).returncode, 0)
+        (state / "devices").write_text("nbd0\ndm-0\n")
+        result = self.resource_action("release", state)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        log = self.log.read_text()
+        self.assertLess(log.index("cleanup dmsetup"), log.index("cleanup nbd-client"))
+
+    def test_reused_device_identity_is_not_detached(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        state = self.root / "resources"
+        self.assertEqual(self.resource_action("snapshot", state).returncode, 0)
+        (self.resource_sys / "dm-0/dm/uuid").write_text("different-owner")
+        result = self.resource_action("release", state)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertTrue((self.resource_sys / "nbd0").exists())
+
+    @unittest.skipUnless(os.environ.get("MSD_RAUC_TEST_KERNEL_RESOURCES") == "1",
+                         "requires an isolated privileged mount namespace")
+    def test_kernel_mount_after_timeout_is_released(self):
+        image = self.root / "native-fat.img"
+        with image.open("wb") as stream:
+            stream.truncate(1474560)
+        subprocess.run(["mformat", "-i", str(image), "::"], check=True,
+                       capture_output=True)
+        try:
+            with Path("/dev/loop-control").open("rb+") as control:
+                number = fcntl.ioctl(control.fileno(), 0x4C82)
+        except PermissionError as error:
+            self.skipTest(f"raw loop device access unavailable: {error}")
+        device = Path(f"/dev/loop{number}")
+        if not device.exists():
+            os.mknod(device, stat.S_IFBLK | 0o600, os.makedev(7, number))
+        subprocess.run(["losetup", "--read-only", str(device), str(image)],
+                       check=True, capture_output=True)
+        self.addCleanup(self.detach_kernel_loop, device, image)
+        prefix = self.root / "mount-prefix"
+        point = prefix / "bundle"
+        point.mkdir(parents=True)
+        receipt = self.root / "mounted-source"
+        self.env.update(MSD_RAUC_TEST_NETWORK_LIMIT="2",
+                        MSD_RAUC_TEST_RESOURCE_SYS="/sys/class/block",
+                        MSD_RAUC_TEST_RESOURCE_MOUNTS="/proc/self/mountinfo",
+                        MSD_RAUC_TEST_RESOURCE_PREFIX=str(prefix),
+                        TEST_NATIVE_DEVICE=str(device), TEST_NATIVE_POINT=str(point),
+                        TEST_NATIVE_RECEIPT=str(receipt))
+        self.shim(self.bin / "rauc", """
+for arg do
+    case "$arg" in info|install) operation=$arg ;; esac
+done
+if [ "$operation" = info ]; then cat "$TEST_INFO"; exit 0; fi
+mount -t vfat -o ro "$TEST_NATIVE_DEVICE" "$TEST_NATIVE_POINT"
+awk -v point="$TEST_NATIVE_POINT" '$5 == point { print $3 }' /proc/self/mountinfo > "$TEST_NATIVE_RECEIPT"
+trap '' TERM
+sleep 60 &
+wait
+""")
+        try:
+            result = self.invoke(
+                "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+            self.assertTrue(receipt.exists(), result.stdout + result.stderr)
+            self.assertTrue(receipt.read_text().strip())
+            self.assertNotIn("Reboot required", result.stderr)
+            self.assertIn("HTTPS stage time limit reached", result.stderr)
+            points = [line.split()[4] for line in Path("/proc/self/mountinfo").read_text().splitlines()]
+            self.assertNotIn(str(point), points)
+            for block in Path("/sys/class/block").glob("loop*/loop/backing_file"):
+                self.assertNotEqual(block.read_text().strip(), str(image))
+            with (self.run / "update.lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            print("Kernel timeout cleanup: mounted read-only FAT loop, then unmounted and detached")
+        finally:
+            subprocess.run(["umount", str(point)], capture_output=True)
+            self.detach_kernel_loop(device, image)
+            holder = self.run / "lock-holder.pid"
+            if holder.exists():
+                os.killpg(int(holder.read_text()), signal.SIGKILL)
+
+    @staticmethod
+    def detach_kernel_loop(device, image):
+        backing = Path(f"/sys/class/block/{device.name}/loop/backing_file")
+        if backing.exists() and backing.read_text().strip() == str(image):
+            subprocess.run(["losetup", "-d", str(device)], capture_output=True)
+
+    def test_callback_output_is_monotonic_and_not_replayed(self):
+        self.env.update(TEST_SLOW_STAGE="install", TEST_PROGRESS="1")
+        result = self.invoke(success=True)
+        values = re.findall(r"Updating slots: ([0-9]+)%", result.stdout)
+        self.assertEqual(values, ["25", "50", "75"])
+
+    def test_callback_appended_between_read_and_done_is_drained(self):
+        output = self.root / "stage.out"
+        output.write_text(" 25% Updating slots\n")
+        self.env["TEST_PROGRESS_FILE"] = str(output)
+        self.shim(self.bin / "awk", """
+/usr/bin/awk "$@"
+if [ ! -e "$TEST_PROGRESS_FILE.injected" ]; then
+    : > "$TEST_PROGRESS_FILE.injected"
+    printf ' 100%% Updating slots\\n' >> "$TEST_PROGRESS_FILE"
+    : > "${TEST_PROGRESS_FILE%/*}/stage.done"
+fi
+""")
+        result = subprocess.run(
+            ["sh", str(LIBEXEC / "rauc-stage-progress"), str(output),
+             "Installing", "書込み", "unsafe", "1", str(LIBEXEC)],
+            env=self.env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(re.findall(r"Updating slots: ([0-9]+)%", result.stdout),
+                         ["25", "100"])
+
+    def test_unhandled_command_failure_offers_retry_and_preserves_status(self):
+        self.shim(self.bin / "mv", "printf 'metadata move failed\\n' >&2\nexit 23\n")
+        result = self.invoke()
+        self.assertEqual(result.returncode, 23)
+        self.assert_not_installed()
+
+    def test_cleanup_failure_also_offers_retry(self):
+        self.shim(self.bin / "rm", """
+case "$1" in -rf) printf 'cleanup failed\\n' >&2; exit 24 ;; esac
+exec /bin/rm "$@"
+""")
+        self.invoke()
+        self.assertIn("reboot 0 tryboot", self.log.read_text())
 
     def assert_not_installed(self):
         self.assertEqual(self.partition.read_text(), "old inactive slot")
@@ -124,7 +529,7 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 log = self.log.read_text()
                 self.assertIn("rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem ", log)
                 self.assertIn(f"--confopt=system:data-directory={self.run}/.update.", log)
-                self.assertIn("rauc --conf=/usr/lib/rauc/system.conf install ", log)
+                self.assertIn("rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash=" + "c" * 64, log)
                 self.assertIn(f"readback {target} ", log)
                 self.assertIn(f"primary set-primary {target}", log)
                 self.assertIn("reboot 0 tryboot", log)
@@ -133,6 +538,8 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 self.assertIn("Do not interrupt or power off", result.stdout)
                 self.assertIn("中断・電源断をしないでください", result.stdout)
                 self.assertIn("100%", result.stdout)
+                self.assertIn("Updating slots: 50% / 非実行slotの更新: 50%", result.stdout)
+                self.assertIn("確定処理中・中断不可", result.stdout)
                 for label in ("Acquiring update lock / 更新lockの取得",
                               "Validating running slot / 実行slotの照合",
                               "Confirming user consent / 利用者の同意確認"):
@@ -167,7 +574,7 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                     while b"[y/N] " not in transcript:
                         self.assertTrue(select.select([master], [], [], 10)[0])
                         transcript += os.read(master, 8192)
-                    os.write(master, (answer + "\n").encode())
+                    os.write(master, (answer + "\ny\n").encode())
                     self.assertEqual(process.wait(timeout=20) == 0, answer == "y")
                 finally:
                     os.close(master)
@@ -266,6 +673,139 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
         self.env["TEST_DELAY"] = "2"
         result = self.invoke(success=True)
         self.assertIn("elapsed=1s / 経過=1秒", result.stdout)
+
+    def test_public_explicit_asset_url_and_no_local_copy(self):
+        url = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v0.1.0/msd-update.raucb"
+        result = self.invoke(url, success=True)
+        log = self.log.read_text()
+        self.assertEqual(log.count(" info "), 1)
+        self.assertIn(" info --output-format=json " + url, log)
+        self.assertIn("readback B --verified-metadata ", log)
+        self.assertNotIn("Copying local", result.stdout)
+
+    def test_url_policy_rejects_credentials_queries_escapes_and_moving_tags(self):
+        prefix = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/"
+        urls = [prefix + tail for tail in (
+            "v1/x.raucb?token=x", "v1/x.raucb#fragment", "latest/x.raucb",
+            "../x.raucb", "%76/v.raucb", "v1/sub/x.raucb", "v1/.raucb",
+            "v1/x.tar", "/x.raucb", "v1/x.raucb\n", "v1/x%20y.raucb")]
+        urls += [prefix.replace("https:", "http:") + "v1/x.raucb",
+                 prefix.replace("github.com", "token@github.com") + "v1/x.raucb",
+                 prefix.replace("MSD-Linux", "other") + "v1/x.raucb",
+                 prefix.replace("github.com", "github.com.evil") + "v1/x.raucb",
+                 "https://github.com/uist1idrju3i/MSD-Linux/releases/latest/download/x.raucb"]
+        for url in urls:
+            with self.subTest(url=url):
+                self.invoke(url)
+                self.assert_not_installed()
+        self.assertEqual(self.log.read_text(), "")
+
+    def test_missing_bad_and_changed_manifest_hash_prevent_slot_writes(self):
+        for value in (None, "", "x" * 64, "a" * 63, 123):
+            with self.subTest(value=value):
+                self.metadata["hash"] = value
+                self.write_info()
+                self.invoke()
+                self.assert_not_installed()
+        self.metadata["hash"] = "c" * 64
+        self.write_info()
+        self.env["TEST_ACTUAL_HASH"] = "d" * 64
+        self.invoke()
+        self.assertEqual(self.partition.read_text(), "old inactive slot")
+        self.assertNotIn("readback ", self.log.read_text())
+        self.assertNotIn("primary ", self.log.read_text())
+
+    def test_second_confirmation_rejection_prevents_install(self):
+        master, slave = pty.openpty()
+        process = subprocess.Popen(["sh", str(ENTRY), "install", str(self.bundle)],
+                                   env=self.env, stdin=slave, stdout=slave, stderr=slave)
+        os.close(slave)
+        try:
+            transcript = b""
+            while transcript.count(b"[y/N] ") < 2:
+                self.assertTrue(select.select([master], [], [], 10)[0])
+                transcript += os.read(master, 8192)
+            os.write(master, b"y\n")
+            while "署名済みの版101".encode() not in transcript:
+                self.assertTrue(select.select([master], [], [], 10)[0])
+                transcript += os.read(master, 8192)
+            os.write(master, b"n\n")
+            self.assertNotEqual(process.wait(timeout=10), 0)
+            self.assertEqual(self.log.read_text().count(" info "), 1)
+            self.assert_not_installed()
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            os.close(master)
+
+    def signal_stage(self, stage, sig, success=False, bundle=None):
+        self.env["TEST_SLOW_STAGE"] = stage
+        self.log.write_text("")
+        process = subprocess.Popen(["sh", str(ENTRY), "install", "--test-confirm",
+                                    str(bundle or self.bundle)], env=self.env, text=True,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while stage + "-start" not in self.log.read_text():
+                self.assertIsNone(process.poll())
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.01)
+            os.kill(process.pid, sig)
+            time.sleep(0.1)
+            self.assertIsNone(process.poll())
+            stdout, stderr = process.communicate(timeout=10)
+            self.assertEqual(process.returncode == 0, success, stdout + stderr)
+            self.assertIn(stage + "-finish", self.log.read_text())
+            if success:
+                self.assertIn("reboot ", self.log.read_text())
+                self.assertNotIn(RETRY_EN, stderr)
+                self.assertNotIn(RETRY_JA, stderr)
+            else:
+                self.assert_retry_guidance(stderr)
+                self.assertIn("中断要求を保留", stdout)
+                self.assertNotIn("primary ", self.log.read_text())
+                self.assertNotIn("reboot ", self.log.read_text())
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
+
+    def test_install_and_readback_cancellation_are_deferred(self):
+        for stage in ("install", "readback"):
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                with self.subTest(stage=stage, signal=sig):
+                    self.signal_stage(stage, sig)
+
+    def test_finalization_ignores_cancellation_and_completes(self):
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(signal=sig):
+                self.signal_stage("primary", sig, success=True)
+
+    def test_https_cancellation_uses_the_same_safe_boundary(self):
+        self.signal_stage("install", signal.SIGTERM, bundle=
+                          "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/msd.raucb")
+
+    def test_prewrite_cancellation_stops_before_install(self):
+        self.env["TEST_DELAY"] = "10"
+        process = subprocess.Popen(["sh", str(ENTRY), "install", "--test-confirm",
+                                    str(self.bundle)], env=self.env,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            deadline = time.monotonic() + 10
+            while " info " not in self.log.read_text():
+                self.assertLess(time.monotonic(), deadline)
+                time.sleep(0.01)
+            os.kill(process.pid, signal.SIGTERM)
+            _, stderr = process.communicate(timeout=3)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn("中断", stderr.decode())
+            self.assert_retry_guidance(stderr.decode())
+            self.assert_not_installed()
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate()
 
 
 class QemuHarnessTests(unittest.TestCase):

@@ -36,17 +36,31 @@ trap 'exit 1' HUP INT TERM
 TARGET=${1:-}
 case "$TARGET" in A|B) MARKER=$READBACK_DIR/readback-ok-$TARGET ;; *) die "invalid target slot" ;; esac
 rm -f "$MARKER" || die "cannot clear old marker"
-[ "$#" -eq 2 ] || die "usage: rauc-readback <A|B> <verified-bundle>"
-[ -f "$2" ] || die "missing bundle"
+metadata=0
+if [ "$#" -eq 3 ] && [ "$2" = --verified-metadata ]; then
+	metadata=1
+	source=$3
+elif [ "$#" -eq 2 ]; then
+	source=$2
+else
+	die "usage: rauc-readback <A|B> [--verified-metadata] <file>"
+fi
+[ -f "$source" ] && [ -r "$source" ] && [ ! -L "$source" ] || die "missing regular input file"
 # shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-common.sh
 . "$LIBEXEC_DIR/rauc-common.sh"
 validate_current
 [ "$TARGET" != "$CURRENT" ] || die "cannot verify the running slot"
 mkdir -p "$READBACK_DIR" || die "cannot create RAM directory"
 WORK_DIR=$(mktemp -d "$READBACK_DIR/.readback.XXXXXX") || die "cannot create RAM work directory"
-rauc --conf=/usr/lib/rauc/system.conf --confopt="system:data-directory=$WORK_DIR/rauc" \
-	info --output-format=json "$2" > "$WORK_DIR/info.json" ||
-	die "cannot read verified bundle information"
+if [ "$metadata" -eq 1 ]; then
+	cp -- "$source" "$WORK_DIR/info.json" || die "cannot copy verified metadata"
+	awk -v output=manifest-hash -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json" >/dev/null ||
+		die "invalid verified manifest hash"
+else
+	rauc --conf=/usr/lib/rauc/system.conf --confopt="system:data-directory=$WORK_DIR/rauc" \
+		info --output-format=json "$source" > "$WORK_DIR/info.json" ||
+		die "cannot read verified bundle information"
+fi
 [ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] || die "bundle information is too large"
 awk -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json" > "$WORK_DIR/images" ||
 	die "cannot parse image information"

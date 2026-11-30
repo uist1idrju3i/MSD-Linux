@@ -114,9 +114,9 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 
 | 対象 | 書込み先・時機・量の目安 | progressと見え方 | 状態・受入条件 |
 |---|---|---|---|
-| RAUC install | 同意・署名・版下限の検査後だけinactiveのboot・rootfsへwrite。status/indexも操作中に保存 | 段階・経過秒・開始0%と完了100%、中断・電源断不可を英日表示 | ⑤bで接続。RAM lock、拒否時のslot無書込み、失敗時非activateをhost試験。full/adaptiveの量比較は⑥ |
+| RAUC install | 通信前と署名済み版を示した書込み前の2回同意し、署名・版下限・manifest hashを固定した後だけinactiveのboot・rootfsへwrite。status/indexも操作中に保存 | callbackの段階・割合と経過秒を英日表示。割合はnetwork受信率ではない。SIGINT/SIGTERMはinstall終了まで保留し、その後は非0・非activate | ⑥aでHTTPS入口を追加。全量fallbackなし。target install・full/adaptiveの量比較は利用者確認後の別PR⑥b |
 | 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばず、S99はtrying確認後のmark-goodに限る |
-| read-backのRAUC info | data-directoryをRAMへ上書きし、永続directoryを作らない。全長・hashを照合 | ⑤bの入口が英日progressと中断不可を表示 | fake argv・実host RAUC・targetのRAM配置を検査。単体helperは表示しない |
+| read-back | 入口がRAMへ保存した検証済みmetadataで両imageの全長・hashを照合。URLは再取得しない。単体の旧file入力はRAMのdata-directoryでinfoする | 英日progressを表示。SIGINT/SIGTERMはreadback終了まで保留し、その後は非0・非activate | metadata・lock・log・読取り済みmarkerはRAMだけ。readback失敗からtryingへ進まない |
 | status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
 | custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
 | health後の自動mark-good | tryingと実slotが一致しhealth成功後だけp1とp7を確定 | ⑤bで段階・経過秒と中断・電源断不可を英語表示 | 更新を完結する自動write。[③の実測](../experiments/2026-11-29-rauc-backend.md)は349,184 bytes、bootstate 23→22 bytes、新規fileなし。install履歴なしの値でstatus/index量とは別。実SD電断は未実施 |
@@ -124,6 +124,10 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 | 起動時reconcile | 実行中の版が下限を超え、三者照合・p1 primaryが一致し、trybootでないときだけ引上げ | 同じRAM lock内の回復progressと電源断不可を英語表示 | ⑤bで接続。`--check`は必要0・不要1・不正2、既存/mntへp1をRO mountし、directoryを作らない。不要なら下限・RAM logとも無書込み。実SD電断は未確認 |
 
 RAUCのevent log・download buffer・lock・一時fileはRAMへ置く。
+ローカルとHTTPSの中断境界は共通とする。書込み前は中断し、install・readback中は実行中の段の終了まで保留する。
+取消要求がなければtrying保存開始からtryboot要求まで受付を止め、「確定処理中・中断不可」と英日表示して最後まで進める。
+TLS CAはROの公開CA store、CMS keyringは別fileである。HTTPS失敗から検証の無効化や全量downloadへ切り替えない。
+index生成をbackgroundへ移す変更はない。実SD電断・idle writeとLCDの見え方は⑥aでは未確認である。
 ④aの公開CAと由来はbuild時にRO rootへ配置する。dev秘密鍵とbundle生成の作業fileはhostのoutputだけに置く。通常起動の処理は追加しない。手動info検証はdata-directoryをRAMへ上書きする。
 非常駐の構成を計画し、service起動時のboot ID保存を持ち込まない。
 LCD、起動完了後の対話toolの日本語fontと実SDのFTL writeは未確認で、QEMUの0件をその保証にしない。

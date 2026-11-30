@@ -1,4 +1,7 @@
 #!/bin/sh
+# shellcheck disable=SC2317,SC2329
+printf '%s\n' 'Historical tool only; incompatible with current images / 履歴用です。現行imageでは動きません' >&2
+exit 1
 set -eu
 
 base=/run/openssl-features

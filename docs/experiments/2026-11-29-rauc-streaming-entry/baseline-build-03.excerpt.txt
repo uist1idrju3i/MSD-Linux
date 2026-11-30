@@ -1,0 +1,10 @@
+[original line 8] >>> rauc 1.15.2 Configuring
+[original line 18] Project name: rauc
+[original line 19] Project version: 1.15.2
+[original line 122] >>> rauc 1.15.2 Building
+[original line 6645] >>> rauc 1.15.2 Installing to target
+[original line 6659] >>> host-rauc 1.15.2 Configuring
+[original line 6668] Project name: rauc
+[original line 6669] Project version: 1.15.2
+[original line 6761] >>> host-rauc 1.15.2 Building
+[original line 6811] >>> host-rauc 1.15.2 Installing to host directory

@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+exec 9>&-
+child=$1
+limit=$2
+marker=$3
+grace=$4
+lib=$5
+sys=$6
+mounts=$7
+prefix=$8
+private=$9
+sleeper=
+cleanup() {
+	[ ! -e "$marker" ] || return 0
+	[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null || :
+	exit 0
+}
+trap cleanup HUP INT TERM
+sleep "$limit" &
+sleeper=$!
+wait "$sleeper" || exit 0
+sleeper=
+: > "$marker"
+trap '' HUP INT TERM
+sh "$lib/rauc-resource-cleanup" snapshot "$marker.resources" \
+	"$sys" "$mounts" "$prefix" "$private" "$child" || : > "$marker.unclean"
+kill -s TERM "$child" 2>/dev/null || :
+sleep "$grace" &
+sleeper=$!
+wait "$sleeper" || :
+sh "$lib/rauc-resource-cleanup" snapshot "$marker.resources" \
+	"$sys" "$mounts" "$prefix" "$private" || : > "$marker.unclean"
+kill -s TERM -- "-$child" 2>/dev/null || :
+kill -s KILL -- "-$child" 2>/dev/null || :

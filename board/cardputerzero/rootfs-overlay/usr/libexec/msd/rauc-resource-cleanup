@@ -1,0 +1,168 @@
+#!/bin/sh
+set -eu
+umask 077
+mode=$1
+if [ "$mode" = hold-lock ]; then
+	trap '' HUP INT TERM
+	while :; do sleep 3600; done
+fi
+state=$2
+sys=$3
+mounts=$4
+prefix=$5
+private=$6
+child=${7:-0}
+mkdir -p "$state/identity"
+touch "$state/mounts" "$state/devices"
+
+identity() {
+	cat "$sys/$1/dev" || return 1
+	case "$1" in
+		dm-*) cat "$sys/$1/dm/uuid" ;;
+		loop*) cat "$sys/$1/loop/backing_file" ;;
+		nbd*) cat "$sys/$1/pid" ;;
+	esac
+}
+
+collect() {
+	[ "$2" -lt 16 ] || { touch "$state/uncertain"; return 1; }
+	case "$1" in
+		dm-*) number=${1#dm-} ;;
+		loop*) number=${1#loop} ;;
+		nbd*) number=${1#nbd} ;;
+		*) touch "$state/uncertain"; return 1 ;;
+	esac
+	case "$number" in ''|*[!0-9]*) touch "$state/uncertain"; return 1 ;; esac
+	connected "$1" || return 0
+	case "$1" in
+		dm-*)
+			case "$(cat "$sys/$1/dm/name")" in
+				rauc-verity-bundle) ;;
+				*) touch "$state/uncertain"; return 1 ;;
+			esac ;;
+	esac
+	if ! identity "$1" > "$state/current"; then
+		touch "$state/uncertain"
+		return 1
+	fi
+	if [ -e "$state/identity/$1" ]; then
+		cmp -s "$state/current" "$state/identity/$1" ||
+			{ touch "$state/uncertain"; return 1; }
+	else
+		cp "$state/current" "$state/identity/$1" || return 1
+		printf '%s\n' "$1" >> "$state/devices" || return 1
+	fi
+	for slave in "$sys/$1/slaves/"*; do
+		[ -e "$slave" ] || continue
+		collect "${slave##*/}" "$(($2+1))" || return 1
+	done
+}
+
+snapshot() {
+	awk -v prefix="$prefix" -v private="$private" '
+		index($5, prefix "/") == 1 || index($5, "/data/rauc/") == 1 ||
+		index($5, private "/") == 1 { print $3, $5 }
+	' "$mounts" > "$state/current-mounts"
+	while read -r major point; do
+		case "$point" in *\\*) touch "$state/uncertain"; continue ;; esac
+		found=0
+		for block in "$sys/"*; do
+			[ -f "$block/dev" ] || continue
+			[ "$(cat "$block/dev")" = "$major" ] || continue
+			if collect "${block##*/}" 0 && [ -f "$state/identity/${block##*/}" ]; then
+				printf '%s %s %s\n' "$point" "${block##*/}" "$major" >> "$state/mounts"
+				found=1
+			fi
+		done
+		[ "$found" -eq 1 ] || touch "$state/uncertain"
+	done < "$state/current-mounts"
+	for block in "$sys"/dm-*; do
+		[ -f "$block/dm/name" ] || continue
+		case "$(cat "$block/dm/name")" in
+			rauc-verity-bundle)
+				collect "${block##*/}" 0 || touch "$state/uncertain" ;;
+		esac
+	done
+	if [ "$child" -ne 0 ]; then
+		for fd in "/proc/$child/fd/"*; do
+			device=$(readlink "$fd") || continue
+			case "$device" in
+				/dev/dm-*|/dev/loop*|/dev/nbd*)
+					collect "${device##*/}" 0 || touch "$state/uncertain" ;;
+			esac
+		done
+	fi
+}
+
+connected() {
+	[ -e "$sys/$1/dev" ] || return 1
+	case "$1" in
+		loop*)
+			[ -e "$sys/$1/loop/backing_file" ] || return 1
+			backing=$(cat "$sys/$1/loop/backing_file") || return 0
+			[ -n "$backing" ] ;;
+		nbd*) [ "$(cat "$sys/$1/size")" != 0 ] ;;
+		*) return 0 ;;
+	esac
+}
+
+all_clear() {
+	while IFS= read -r device; do
+		if connected "$device"; then return 1; fi
+	done < "$state/devices"
+	awk -v prefix="$prefix" -v private="$private" '
+		index($5, prefix "/") == 1 || index($5, "/data/rauc/") == 1 ||
+		index($5, private "/") == 1 { found=1 }
+		END { exit found }
+	' "$mounts"
+}
+
+case "$mode" in
+	snapshot) snapshot; exit 0 ;;
+	release) ;;
+	*) exit 1 ;;
+esac
+snapshot
+failed=0
+[ ! -e "$state/uncertain" ] || exit 1
+sort -ru "$state/mounts" > "$state/ordered-mounts"
+while read -r point device major; do
+	if awk -v point="$point" '$5 == point { found=1 } END { exit !found }' "$mounts"; then
+		if awk -v point="$point" -v major="$major" '
+			$5 == point && $3 == major { found=1 } END { exit !found }
+		' "$mounts" && identity "$device" > "$state/current" &&
+			cmp -s "$state/current" "$state/identity/$device"; then
+			timeout -k 2 5 umount "$point" || :
+		fi
+	fi
+done < "$state/ordered-mounts"
+awk '/^dm-/ { print }' "$state/devices" > "$state/ordered-devices"
+awk '/^loop/ { print }' "$state/devices" >> "$state/ordered-devices"
+awk '/^nbd/ { print }' "$state/devices" >> "$state/ordered-devices"
+while IFS= read -r device; do
+	connected "$device" || continue
+	if ! identity "$device" > "$state/current" ||
+		! cmp -s "$state/current" "$state/identity/$device"; then
+		continue
+	fi
+	case "$device" in
+		dm-*)
+			case "$(cat "$sys/$device/dm/name")" in
+				rauc-verity-bundle)
+					timeout -k 2 5 dmsetup remove "$(cat "$sys/$device/dm/name")" || : ;;
+				*) : ;;
+			esac ;;
+		loop*) timeout -k 2 5 losetup -d "/dev/$device" || : ;;
+		nbd*)
+			if command -v nbd-client >/dev/null 2>&1; then
+				timeout -k 2 5 nbd-client -d "/dev/$device" || :
+			fi ;;
+	esac
+done < "$state/ordered-devices"
+attempt=0
+until all_clear; do
+	if [ "$attempt" -ge 5 ]; then failed=1; break; fi
+	sleep 1
+	attempt=$((attempt+1))
+done
+[ "$failed" -eq 0 ]

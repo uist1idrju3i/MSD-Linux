@@ -1,0 +1,208 @@
+test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) ... ok
+test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) ... EVENTS {"scenario": "403", "events": [{"at": 40955.085706786, "range": "bytes=0-3", "status": 403, "bytes": 0}], "gaps_seconds": []}
+403: requests=1; statuses=[403]; min_gap=None
+EVENTS {"scenario": "200", "events": [{"at": 40955.604551673, "range": "bytes=0-3", "status": 200, "bytes": 808843}], "gaps_seconds": []}
+200: requests=1; statuses=[200]; min_gap=None
+ok
+test_429_retry_count_and_excessive_wait_fail_closed (__main__.TransportTests.test_429_retry_count_and_excessive_wait_fail_closed) ... EVENTS {"scenario": "429-exhausted", "events": [{"at": 40956.167059903, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40957.168358008, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40958.169913573, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40959.171226034, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40960.172744291, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40961.174098847, "range": "bytes=0-3", "status": 429, "bytes": 0}], "gaps_seconds": [1.0012981050022063, 1.0015555650024908, 1.001312460997724, 1.0015182569986791, 1.0013545559995691]}
+429-exhausted: requests=6; statuses=[429, 429, 429, 429, 429, 429]; min_gap=1.0012981050022063
+EVENTS {"scenario": "429-over-cap", "events": [{"at": 40961.693093218, "range": "bytes=0-3", "status": 429, "bytes": 0}], "gaps_seconds": []}
+429-over-cap: requests=1; statuses=[429]; min_gap=None
+ok
+test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) ... EVENTS {"scenario": "429-once-2", "events": [{"at": 40962.255410927, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40964.256624404, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40964.258219188, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40964.259264073, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [2.0012134770004195, 0.001594784000189975, 0.0010448850007378496]}
+429-once-2: requests=4; statuses=[429, 206, 206, 206]; min_gap=0.0010448850007378496
+EVENTS {"scenario": "429-once-date", "events": [{"at": 40964.778551271, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40967.779811476, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40967.78132327, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40967.782109683, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [3.0012602049973793, 0.0015117939983610995, 0.0007864130020607263]}
+429-once-date: requests=4; statuses=[429, 206, 206, 206]; min_gap=0.0007864130020607263
+EVENTS {"scenario": "429-once-None", "events": [{"at": 40968.302224326, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40969.303358903, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40969.304614035, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40969.305466735, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [1.0011345770035405, 0.001255131996003911, 0.0008527000027243048]}
+429-once-None: requests=4; statuses=[429, 206, 206, 206]; min_gap=0.0008527000027243048
+EVENTS {"scenario": "429-once-bad", "events": [{"at": 40969.82592122, "range": "bytes=0-3", "status": 429, "bytes": 0}, {"at": 40970.827050718, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40970.828467612, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40970.829620631, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [1.0011294979995, 0.0014168940033414401, 0.001153018994955346]}
+429-once-bad: requests=4; statuses=[429, 206, 206, 206]; min_gap=0.001153018994955346
+ok
+test_http_redirect_is_rejected (__main__.TransportTests.test_http_redirect_is_rejected) ... EVENTS {"scenario": "http-redirect-rejected", "events": [{"at": 40971.406703362, "range": "bytes=0-3", "status": 302, "bytes": 0}, {"at": 40972.411373793, "range": "bytes=0-3", "status": 302, "bytes": 0}, {"at": 40973.416648383, "range": "bytes=0-3", "status": 302, "bytes": 0}, {"at": 40974.422681307, "range": "bytes=0-3", "status": 302, "bytes": 0}, {"at": 40975.4281961, "range": "bytes=0-3", "status": 302, "bytes": 0}, {"at": 40976.434790007, "range": "bytes=0-3", "status": 302, "bytes": 0}], "gaps_seconds": [1.0046704310007044, 1.005274589995679, 1.0060329240004648, 1.0055147930033854, 1.0065939069972956]}
+http-redirect-rejected: requests=6; statuses=[302, 302, 302, 302, 302, 302]; min_gap=1.0046704310007044
+ok
+test_range_and_https_redirect (__main__.TransportTests.test_range_and_https_redirect) ... EVENTS {"scenario": "https-redirect", "events": [{"at": 40977.457586667, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40977.460652039, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40977.463435506, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [0.003065372002311051, 0.0027834669963340275]}
+https-redirect: requests=3; statuses=[206, 206, 206]; min_gap=0.0027834669963340275
+ok
+test_tls_wrong_ca_and_manifest_substitution_do_not_write (__main__.TransportTests.test_tls_wrong_ca_and_manifest_substitution_do_not_write) ... ----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56504)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56512)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56528)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56540)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56546)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 41378)
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 436, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/http/server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+EVENTS {"scenario": "manifest-substitution", "events": [{"at": 40983.095134192, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40983.098269697, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40983.100975487, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}, {"at": 40983.130220789, "range": "bytes=0-3", "status": 206, "bytes": 4}, {"at": 40983.134693798, "range": "bytes=808835-808842", "status": 206, "bytes": 8}, {"at": 40983.13895862, "range": "bytes=806912-808834", "status": 206, "bytes": 1923}], "gaps_seconds": [0.0031355050014099106, 0.0027057900006184354, 0.029245301993796602, 0.004473009001230821, 0.004264822004188318]}
+manifest-substitution: requests=6; statuses=[206, 206, 206, 206, 206, 206]; min_gap=0.0027057900006184354
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 29.219s
+
+OK

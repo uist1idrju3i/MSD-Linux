@@ -9,6 +9,9 @@ AGENTS.md §10 の規則を、設計と実装のたびに確かめる手順で�
 
 ## 1. 対象
 
+端末の更新入口は`msd-rauc-update install <local .raucb | https URL>`です。
+URLの制限・同意・通信・中断は[更新入口の契約](../../../docs/design/rauc-update-entry.md)に従います。
+
 - 製品のimageに入るもの：init script、daemon、`/usr/sbin` のtool、kernelとfile systemの設定、更新framework、暗号化、対話型ツール。
 - 対象外：開発用OCI、CI、ホストのtest、`board/cardputerzero/tools/bench/` などの測定用のscript。ただし、測定用のhookを製品のimageに残さないことは確かめます。
 

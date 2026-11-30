@@ -1,0 +1,45 @@
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_installed
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_staging_installed
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_target_installed
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_images_installed
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_host_installed
+rm -f /work/output-rauc-backend/build/rauc-1.15.2/.stamp_built
+>>> rauc 1.15.2 Building
+GIT_DIR=. PATH="/work/output-rauc-backend/host/bin:/work/output-rauc-backend/host/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"  PYTHONNOUSERSITE=y /work/output-rauc-backend/host/bin/ninja   -C /work/output-rauc-backend/build/rauc-1.15.2//buildroot-build
+ninja: Entering directory `/work/output-rauc-backend/build/rauc-1.15.2//buildroot-build'
+[1/39] Generating version.h with a custom command
+[2/2] Linking target rauc
+>>> rauc 1.15.2 Installing to target
+GIT_DIR=. PATH="/work/output-rauc-backend/host/bin:/work/output-rauc-backend/host/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"  DESTDIR=/work/output-rauc-backend/target PYTHONNOUSERSITE=y /work/output-rauc-backend/host/bin/ninja  -C /work/output-rauc-backend/build/rauc-1.15.2//buildroot-build install
+ninja: Entering directory `/work/output-rauc-backend/build/rauc-1.15.2//buildroot-build'
+[1/40] Generating version.h with a custom command
+[1/2] Installing files
+Installing rauc to /work/output-rauc-backend/target/usr/bin
+Installing /work/output-rauc-backend/build/rauc-1.15.2/src/de.pengutronix.rauc.Installer.xml to /work/output-rauc-backend/target/usr/share/dbus-1/interfaces
+comm: /work/output-rauc-backend/build/rauc-1.15.2/.files-list.before: No such file or directory
+comm: /work/output-rauc-backend/build/rauc-1.15.2/.files-list-staging.before: No such file or directory
+comm: /work/output-rauc-backend/build/rauc-1.15.2/.files-list-images.before: No such file or directory
+comm: /work/output-rauc-backend/build/rauc-1.15.2/.files-list-host.before: No such file or directory
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_installed
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_staging_installed
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_target_installed
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_images_installed
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_host_installed
+rm -f /work/output-rauc-backend/build/host-rauc-1.15.2/.stamp_built
+>>> host-rauc 1.15.2 Building
+GIT_DIR=. PATH="/work/output-rauc-backend/host/bin:/work/output-rauc-backend/host/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" PKG_CONFIG="/work/output-rauc-backend/host/bin/pkg-config" PKG_CONFIG_SYSROOT_DIR="/" PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 PKG_CONFIG_LIBDIR="/work/output-rauc-backend/host/lib/pkgconfig:/work/output-rauc-backend/host/share/pkgconfig"  PYTHONNOUSERSITE=y /work/output-rauc-backend/host/bin/ninja   -C /work/output-rauc-backend/build/host-rauc-1.15.2//buildroot-build
+ninja: Entering directory `/work/output-rauc-backend/build/host-rauc-1.15.2//buildroot-build'
+[1/2] Generating version.h with a custom command
+[2/2] Linking target rauc
+>>> host-rauc 1.15.2 Installing to host directory
+GIT_DIR=. PATH="/work/output-rauc-backend/host/bin:/work/output-rauc-backend/host/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" PKG_CONFIG="/work/output-rauc-backend/host/bin/pkg-config" PKG_CONFIG_SYSROOT_DIR="/" PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 PKG_CONFIG_LIBDIR="/work/output-rauc-backend/host/lib/pkgconfig:/work/output-rauc-backend/host/share/pkgconfig"  PYTHONNOUSERSITE=y /work/output-rauc-backend/host/bin/ninja  -C /work/output-rauc-backend/build/host-rauc-1.15.2//buildroot-build install
+ninja: Entering directory `/work/output-rauc-backend/build/host-rauc-1.15.2//buildroot-build'
+[1/2] Generating version.h with a custom command
+[1/2] Installing files
+Installing rauc to /work/output-rauc-backend/host/bin
+Stripping target 'rauc'.
+Installing /work/output-rauc-backend/build/host-rauc-1.15.2/src/de.pengutronix.rauc.Installer.xml to /work/output-rauc-backend/host/share/dbus-1/interfaces
+comm: /work/output-rauc-backend/build/host-rauc-1.15.2/.files-list.before: No such file or directory
+comm: /work/output-rauc-backend/build/host-rauc-1.15.2/.files-list-staging.before: No such file or directory
+comm: /work/output-rauc-backend/build/host-rauc-1.15.2/.files-list-images.before: No such file or directory
+comm: /work/output-rauc-backend/build/host-rauc-1.15.2/.files-list-host.before: No such file or directory

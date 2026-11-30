@@ -7,6 +7,13 @@ LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
 RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
 WORK_DIR=
 TICK_PID=
+WATCH_PID=
+CHILD_PID=
+DEFER=0
+CANCELLED=0
+SPAWNING=0
+REBOOT_REQUIRED=0
+CLEANUP_PROGRESS=0
 safe='Safe to cancel / 中断できます'
 
 die() {
@@ -16,48 +23,153 @@ die() {
 
 stop_progress() {
 	if [ -n "$TICK_PID" ]; then
-		kill "$TICK_PID" 2>/dev/null || :
+		kill -s KILL -- "-$TICK_PID" 2>/dev/null || kill -s KILL "$TICK_PID" 2>/dev/null || :
 		wait "$TICK_PID" 2>/dev/null || :
 		TICK_PID=
+	fi
+}
+
+stop_watchdog() {
+	if [ -n "$WATCH_PID" ]; then
+		start_cleanup_progress
+		if [ ! -e "$WORK_DIR/stage.timeout" ]; then
+			kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
+		fi
+		while :; do
+			wait "$WATCH_PID" 2>/dev/null || :
+			kill -0 "$WATCH_PID" 2>/dev/null || break
+		done
+		WATCH_PID=
+	fi
+}
+
+start_cleanup_progress() {
+	if [ "$CLEANUP_PROGRESS" -eq 0 ] && [ -n "$WORK_DIR" ] &&
+		[ -e "$WORK_DIR/stage.timeout" ] && [ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
+		stop_progress
+		CLEANUP_PROGRESS=1
+		mkdir -p "$WORK_DIR/cleanup-progress"
+		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
+		setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/cleanup-progress/output" \
+			"Cleaning timed-out update" "期限切れ更新の後片付け" \
+			"Cancellation unavailable / 中断不可" 0 "$LIBEXEC_DIR" &
+		TICK_PID=$!
+	fi
+}
+
+finish_timeout() {
+	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ] &&
+		[ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
+		start_cleanup_progress
+		if [ -e "$WORK_DIR/stage.timeout.unclean" ] ||
+			! setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" release "$WORK_DIR/stage.timeout.resources" \
+				"$resource_sys" "$resource_mounts" "$resource_prefix" "$WORK_DIR/rauc"; then
+			REBOOT_REQUIRED=1
+		fi
+		: > "$WORK_DIR/stage.cleanup.done" || REBOOT_REQUIRED=1
 	fi
 }
 
 cleanup() {
 	result=$?
 	trap - 0
+	trap '' HUP INT TERM
+	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ]; then
+		stop_watchdog
+	fi
+	if [ -n "$CHILD_PID" ]; then
+		kill -s TERM -- "-$CHILD_PID" 2>/dev/null || :
+		kill -s KILL -- "-$CHILD_PID" 2>/dev/null || :
+		wait "$CHILD_PID" 2>/dev/null || :
+	fi
+	stop_watchdog
+	finish_timeout
 	stop_progress
-	if [ -n "$WORK_DIR" ]; then rm -rf "$WORK_DIR" || result=1; fi
+	if [ "$result" -ne 0 ] && [ -n "${target:-}" ]; then
+		rm -f "$RUN_DIR/readback-ok-$target" || result=1
+	fi
+	if [ "$REBOOT_REQUIRED" -eq 1 ]; then
+		: > "$RUN_DIR/reboot-required"
+		setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" hold-lock \
+			< /dev/null > /dev/null 2>&1 &
+		printf '%s\n' "$!" > "$RUN_DIR/lock-holder.pid"
+		printf 'Reboot required; updates remain locked / 再起動が必要です。更新はlock中です\n' >&2
+	elif [ -n "$WORK_DIR" ]; then
+		rm -rf "$WORK_DIR" || result=1
+	fi
+	if [ "$CANCELLED" -eq 1 ]; then
+		printf 'Update interrupted; candidate not activated / 更新を中断しました。候補は起動しません\n' >&2
+	fi
+	if [ "$result" -ne 0 ]; then
+		printf 'Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください\n' >&2 || :
+	fi
 	exit "$result"
 }
 trap cleanup 0
-trap 'die "Update interrupted" "更新を中断しました"' HUP INT TERM
+interrupt() {
+	CANCELLED=1
+	if [ "$DEFER" -eq 1 ] ||
+		{ [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ]; }; then
+		printf 'Cancellation pending; waiting for a safe boundary / 中断要求を保留し、安全な区切りを待っています\n'
+	elif [ "$SPAWNING" -eq 0 ]; then
+		exit 1
+	fi
+}
+trap interrupt HUP INT TERM
 
 run_stage() {
 	english=$1
 	japanese=$2
 	safety=$3
 	shift 3
+	limit=0
+	if [ "${NETWORK_STAGE:-0}" -eq 1 ]; then limit=$network_limit; fi
 	printf '%s / %s: 0%%; %s\n' "$english" "$japanese" "$safety"
-	(
-		exec 9>&-
-		sleeper=
-		trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
-		elapsed=0
-		while :; do
-			sleep 1 &
-			sleeper=$!
-			wait "$sleeper" || exit 1
-			sleeper=
-			elapsed=$((elapsed+1))
-			printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
-				"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
-		done
-	) &
+	rm -f "$WORK_DIR/stage.done" "$WORK_DIR/stage.timeout"
+	: > "$WORK_DIR/stage.out"
+	SPAWNING=1
+	setsid "$@" > "$WORK_DIR/stage.out" 2> "$WORK_DIR/stage.err" &
+	CHILD_PID=$!
+	if [ "$limit" -gt 0 ]; then
+		setsid sh "$LIBEXEC_DIR/rauc-network-timeout" "$CHILD_PID" "$limit" "$WORK_DIR/stage.timeout" \
+			"$network_grace" "$LIBEXEC_DIR" "$resource_sys" "$resource_mounts" \
+			"$resource_prefix" "$WORK_DIR/rauc" &
+		WATCH_PID=$!
+	fi
+	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/stage.out" \
+		"$english" "$japanese" "$safety" "${CALLBACK:-0}" "$LIBEXEC_DIR" &
 	TICK_PID=$!
-	code=0
-	"$@" || code=$?
-	stop_progress
-	[ "$code" -eq 0 ] || die "$english failed" "${japanese}に失敗しました"
+	SPAWNING=0
+	if [ "$CANCELLED" -eq 1 ] && [ "$DEFER" -eq 0 ]; then exit 1; fi
+	while :; do
+		code=0
+		wait "$CHILD_PID" || code=$?
+		kill -0 "$CHILD_PID" 2>/dev/null || break
+	done
+	CHILD_PID=
+	start_cleanup_progress
+	stop_watchdog
+	finish_timeout
+	if [ "$CLEANUP_PROGRESS" -eq 1 ]; then stop_progress; fi
+	: > "$WORK_DIR/stage.done"
+	if [ "${CALLBACK:-0}" -eq 1 ] && [ -n "$TICK_PID" ]; then
+		while :; do
+			wait "$TICK_PID" || :
+			kill -0 "$TICK_PID" 2>/dev/null || break
+		done
+	else
+		stop_progress
+	fi
+	TICK_PID=
+	[ ! -e "$WORK_DIR/stage.timeout" ] ||
+		die "HTTPS stage time limit reached; not activated" "HTTPS処理の制限時間に達しました。候補は起動しません"
+	[ "$CANCELLED" -eq 0 ] ||
+		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
+	if [ "$code" -ne 0 ]; then
+		cat "$WORK_DIR/stage.err" >&2
+		die "$english failed; check network, TLS CA and clock for HTTPS" \
+			"${japanese}に失敗しました。HTTPSではnetwork・TLSのCA・時計を確認してください"
+	fi
 	printf '%s / %s: 100%%; %s\n' "$english" "$japanese" "$safety"
 }
 
@@ -65,19 +177,64 @@ confirmed=0
 case "$#:${1:-}:${2:-}" in
 	2:install:*) bundle=$2 ;;
 	3:install:--test-confirm) confirmed=1; bundle=$3 ;;
-	*) die "Usage: msd-rauc-update install <file.raucb>" \
-		"使用方法: msd-rauc-update install <file.raucb>" ;;
+	*) die "Usage: msd-rauc-update install <file.raucb | https URL>" \
+		"使用方法: msd-rauc-update install <file.raucb | https URL>" ;;
 esac
+network_limit=1800
+network_grace=10
+resource_sys=/sys/class/block
+resource_mounts=/proc/self/mountinfo
+resource_prefix=/run/rauc
+if [ "$confirmed" -eq 1 ]; then
+	network_limit=${MSD_RAUC_TEST_NETWORK_LIMIT:-1800}
+	case "$network_limit" in
+		''|0|*[!0-9]*) die "Invalid test time limit" "試験用の制限時間が不正です" ;;
+	esac
+	[ "$network_limit" -ge 1 ] && [ "$network_limit" -le 1800 ] ||
+		die "Test time limit must be 1 to 1800s" "試験用の制限時間は1〜1800秒です"
+	network_grace=${MSD_RAUC_TEST_NETWORK_GRACE:-10}
+	case "$network_grace" in
+		1|2|3|4|5|6|7|8|9|10) ;;
+		*) die "Invalid test grace period" "試験用の猶予時間が不正です" ;;
+	esac
+	resource_sys=${MSD_RAUC_TEST_RESOURCE_SYS:-/sys/class/block}
+	resource_mounts=${MSD_RAUC_TEST_RESOURCE_MOUNTS:-/proc/self/mountinfo}
+	resource_prefix=${MSD_RAUC_TEST_RESOURCE_PREFIX:-/run/rauc}
+fi
+remote=0
 case "$bundle" in
+	https://github.com/uist1idrju3i/MSD-Linux/releases/download/*)
+		path=${bundle#https://github.com/uist1idrju3i/MSD-Linux/releases/download/}
+		case "$path" in
+			*/*) tag=${path%%/*}; name=${path#*/} ;;
+			*) die "Missing tag or asset" "tagまたはassetがありません" ;;
+		esac
+		case "$tag" in
+			''|.|..|latest|*[!A-Za-z0-9._-]*) die "Invalid explicit release tag" "明示したRelease tagが不正です" ;;
+		esac
+		case "$name" in
+			*.raucb) ;;
+			*) die "Only .raucb assets are accepted" ".raucb assetだけを指定してください" ;;
+		esac
+		case "$name" in
+			.raucb|*[!A-Za-z0-9._-]*) die "Invalid asset name" "asset名が不正です" ;;
+		esac
+		remote=1 ;;
 	*://*) die "URLs are not accepted" "URLは指定できません" ;;
 	*.raucb) ;;
 	*) die "Only local .raucb files are accepted" "ローカルの.raucb fileだけを指定してください" ;;
 esac
-[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
+if [ "$remote" -eq 0 ]; then
+	[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
 	die "Bundle must be a readable regular file, not a symlink" \
 		"bundleは読取り可能な通常fileを指定してください。symlinkは拒否します"
+fi
+unset http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
+unset RAUC_CURL_VERBOSE RAUC_TEST_NBD_SERVER
 printf 'Acquiring update lock / 更新lockの取得: 0%%; %s\n' "$safe"
 mkdir -p "$RUN_DIR" || die "Cannot create RAM work directory" "RAM作業directoryを作れません"
+[ ! -e "$RUN_DIR/reboot-required" ] ||
+	die "Reboot required; updates remain locked" "再起動が必要です。更新はlock中です"
 exec 9>"$RUN_DIR/update.lock"
 flock -n 9 || die "Another update or finalization is running" "ほかの更新または確定が実行中です"
 printf 'Acquiring update lock / 更新lockの取得: 100%%; %s\n' "$safe"
@@ -92,11 +249,14 @@ tryboot=0') target=A ;;
 	*) die "Updates require a confirmed non-trial boot" "試し起動中または不正なboot状態では更新できません" ;;
 esac
 printf 'Validating running slot / 実行slotの照合: 100%%; %s\n' "$safe"
+consent() {
+	prompt_en=$1
+	prompt_ja=$2
 printf 'Confirming user consent / 利用者の同意確認: 0%%; %s\n' "$safe"
 if [ "$confirmed" -eq 0 ]; then
 	[ -t 0 ] && [ -t 1 ] ||
 		die "Interactive confirmation is required" "対話端末での同意が必要です"
-	printf 'Install this update and reboot? [y/N] / 更新して再起動しますか? [y/N] '
+	printf '%s [y/N] / %s [y/N] ' "$prompt_en" "$prompt_ja"
 	IFS= read -r answer || die "No confirmation received" "同意を読み取れません"
 	case "$answer" in
 		y|Y) ;;
@@ -104,30 +264,45 @@ if [ "$confirmed" -eq 0 ]; then
 	esac
 fi
 printf 'Confirming user consent / 利用者の同意確認: 100%%; %s\n' "$safe"
+}
+consent "Verify this bundle (HTTPS uses the network)?" "bundleを検証しますか（HTTPSでは通信します）?"
 
 WORK_DIR=$(mktemp -d "$RUN_DIR/.update.XXXXXX") ||
 	die "Cannot create private RAM workspace" "専用のRAM作業directoryを作れません"
 unsafe='Do not interrupt or power off / 中断・電源断をしないでください'
-run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
-	cp -- "$bundle" "$WORK_DIR/bundle.raucb"
-bundle=$WORK_DIR/bundle.raucb
-
-bundle_info() {
+if [ "$remote" -eq 0 ]; then
+	run_stage "Copying local bundle to RAM" "ローカルbundleのRAMへのコピー" "$safe" \
+		cp -- "$bundle" "$WORK_DIR/bundle.raucb"
+	bundle=$WORK_DIR/bundle.raucb
+fi
+NETWORK_STAGE=$remote
+run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" \
 	rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem \
 		--confopt="system:data-directory=$WORK_DIR/rauc" \
-		info --output-format=json "$bundle" > "$WORK_DIR/info.json"
-}
-run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" bundle_info
+		info --output-format=json "$bundle"
+NETWORK_STAGE=0
+mv "$WORK_DIR/stage.out" "$WORK_DIR/info.json"
 [ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] ||
 	die "Bundle metadata is too large" "bundleの情報が大きすぎます"
 version=$(awk -v output=version -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json") ||
 	die "Invalid signed bundle metadata or version" "署名済みbundleの情報または版が不正です"
+manifest=$(awk -v output=manifest-hash -f "$LIBEXEC_DIR/rauc-image-info.awk" "$WORK_DIR/info.json") ||
+	die "Invalid signed manifest hash" "署名済みmanifest hashが不正です"
 run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
+consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
+DEFER=1
+CALLBACK=1
+NETWORK_STAGE=$remote
 run_stage "Installing inactive slot" "非実行slotへの書込み" "$unsafe" \
-	rauc --conf=/usr/lib/rauc/system.conf install "$bundle"
+	rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash="$manifest" "$bundle"
+NETWORK_STAGE=0
+CALLBACK=0
 run_stage "Reading back both images" "両imageの全長再読取り" "$unsafe" \
-	"$LIBEXEC_DIR/rauc-readback" "$target" "$bundle"
+	"$LIBEXEC_DIR/rauc-readback" "$target" --verified-metadata "$WORK_DIR/info.json"
+trap '' HUP INT TERM
+[ "$CANCELLED" -eq 0 ] || die "Update cancelled; not activated" "更新を中断しました。候補は起動しません"
+printf 'Finalizing; cancellation unavailable / 確定処理中・中断不可\n'
 run_stage "Saving trial slot" "試し起動slotの保存" "$unsafe" \
 	"$LIBEXEC_DIR/rauc-bootloader" set-primary "$target"
 printf 'Update verified; rebooting into trial slot %s / 更新を検証しました。slot %sを試し起動します\n' \

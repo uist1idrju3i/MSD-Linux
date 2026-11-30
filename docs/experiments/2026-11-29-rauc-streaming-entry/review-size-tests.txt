@@ -1,0 +1,15 @@
+{"variant": "neither", "ca": false, "patch": false, "regular_bytes": 4, "squashfs_bytes": 16, "sha256": "4d2b4ef99c8e03527372fa11585508700dae76e7d49ecf0a5be1df7404e922c2"}
+{"variant": "patch", "ca": false, "patch": true, "regular_bytes": 7, "squashfs_bytes": 16, "sha256": "4d2b4ef99c8e03527372fa11585508700dae76e7d49ecf0a5be1df7404e922c2"}
+{"variant": "ca", "ca": true, "patch": false, "regular_bytes": 11, "squashfs_bytes": 16, "sha256": "4d2b4ef99c8e03527372fa11585508700dae76e7d49ecf0a5be1df7404e922c2"}
+{"variant": "both", "ca": true, "patch": true, "regular_bytes": 14, "squashfs_bytes": 16, "sha256": "4d2b4ef99c8e03527372fa11585508700dae76e7d49ecf0a5be1df7404e922c2"}
+{"variant": "both-aa", "ca": true, "patch": true, "regular_bytes": 14, "squashfs_bytes": 16, "sha256": "4d2b4ef99c8e03527372fa11585508700dae76e7d49ecf0a5be1df7404e922c2"}
+A/A repack: byte-identical
+.usage: size.py [-h] --rootfs ROOTFS --baseline-rauc BASELINE_RAUC --host HOST
+               --ca-file-list CA_FILE_LIST --output OUTPUT
+               --mksquashfs MKSQUASHFS --sort-file SORT_FILE
+size.py: error: the following arguments are required: --rootfs, --baseline-rauc, --host, --ca-file-list, --output, --mksquashfs, --sort-file
+.
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK

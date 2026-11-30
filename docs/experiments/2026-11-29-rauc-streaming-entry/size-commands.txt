@@ -1,0 +1,427 @@
+Parallel unsquashfs: Using 6 processors
+2314 inodes (1873 blocks) to write
+
+[=============================================================|] 4187/4187 100%
+
+created 1616 files
+created 333 directories
+created 698 symlinks
+created 0 devices
+created 0 fifos
+created 0 sockets
+created 0 hardlinks
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/arch/arm64/lib/xor-neon.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/blake2b_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/crc32c-cryptoapi.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/default/seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/init.d/S05seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/rc_maps.cfg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/msd-data-grow"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/lib/libz.so.1.3.2"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/bin/ivtv-ctl"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/v4l2-dbg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/lz4/lz4_compress.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/raid6/raid6_pq.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/essiv.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xor.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xxhash_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/zstd.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/block/zram/zram.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-tx.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on output/rauc-streaming-entry/sizes/neither.squashfs, block size 131072.
+[=============================================================\] 1843/1843 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 26043.49 Kbytes (25.43 Mbytes)
+	49.87% of uncompressed filesystem size (52221.60 Kbytes)
+Inode table size 17753 bytes (17.34 Kbytes)
+	23.01% of uncompressed inode table size (77152 bytes)
+Directory table size 22942 bytes (22.40 Kbytes)
+	46.40% of uncompressed directory table size (49449 bytes)
+Number of duplicate files found 2
+Number of inodes 2284
+Number of files 1495
+Number of fragments 149
+Number of symbolic links 458
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 331
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/arch/arm64/lib/xor-neon.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/blake2b_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/crc32c-cryptoapi.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/default/seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/init.d/S05seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/rc_maps.cfg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/msd-data-grow"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/lib/libz.so.1.3.2"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/bin/ivtv-ctl"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/v4l2-dbg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/lz4/lz4_compress.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/raid6/raid6_pq.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/essiv.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xor.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xxhash_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/zstd.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/block/zram/zram.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-tx.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on output/rauc-streaming-entry/sizes/patch.squashfs, block size 131072.
+[=============================================================\] 1843/1843 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 26043.65 Kbytes (25.43 Mbytes)
+	49.87% of uncompressed filesystem size (52221.60 Kbytes)
+Inode table size 17751 bytes (17.33 Kbytes)
+	23.01% of uncompressed inode table size (77152 bytes)
+Directory table size 22941 bytes (22.40 Kbytes)
+	46.39% of uncompressed directory table size (49449 bytes)
+Number of duplicate files found 2
+Number of inodes 2284
+Number of files 1495
+Number of fragments 149
+Number of symbolic links 458
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 331
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/arch/arm64/lib/xor-neon.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/blake2b_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/crc32c-cryptoapi.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/default/seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/init.d/S05seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/rc_maps.cfg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/msd-data-grow"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/lib/libz.so.1.3.2"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/bin/ivtv-ctl"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/v4l2-dbg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/lz4/lz4_compress.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/raid6/raid6_pq.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/essiv.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xor.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xxhash_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/zstd.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/block/zram/zram.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-tx.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on output/rauc-streaming-entry/sizes/ca.squashfs, block size 131072.
+[=============================================================|] 1971/1971 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 26253.82 Kbytes (25.64 Mbytes)
+	49.90% of uncompressed filesystem size (52610.49 Kbytes)
+Inode table size 22271 bytes (21.75 Kbytes)
+	22.41% of uncompressed inode table size (99386 bytes)
+Directory table size 28096 bytes (27.44 Kbytes)
+	46.03% of uncompressed directory table size (61032 bytes)
+Number of duplicate files found 2
+Number of inodes 2647
+Number of files 1616
+Number of fragments 150
+Number of symbolic links 698
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 333
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/arch/arm64/lib/xor-neon.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/blake2b_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/crc32c-cryptoapi.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/default/seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/init.d/S05seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/rc_maps.cfg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/msd-data-grow"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/lib/libz.so.1.3.2"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/bin/ivtv-ctl"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/v4l2-dbg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/lz4/lz4_compress.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/raid6/raid6_pq.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/essiv.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xor.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xxhash_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/zstd.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/block/zram/zram.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-tx.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on output/rauc-streaming-entry/sizes/both.squashfs, block size 131072.
+[=============================================================|] 1971/1971 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 26253.98 Kbytes (25.64 Mbytes)
+	49.90% of uncompressed filesystem size (52610.49 Kbytes)
+Inode table size 22276 bytes (21.75 Kbytes)
+	22.41% of uncompressed inode table size (99386 bytes)
+Directory table size 28103 bytes (27.44 Kbytes)
+	46.05% of uncompressed directory table size (61032 bytes)
+Number of duplicate files found 2
+Number of inodes 2647
+Number of files 1616
+Number of fragments 150
+Number of symbolic links 698
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 333
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/arch/arm64/lib/xor-neon.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/blake2b_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/crc32c-cryptoapi.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/default/seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/init.d/S05seedrng"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "etc/rc_maps.cfg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/msd-data-grow"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/lib/libz.so.1.3.2"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/bin/ivtv-ctl"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "usr/sbin/v4l2-dbg"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/lz4/lz4_compress.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/lib/raid6/raid6_pq.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/essiv.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xor.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/xxhash_generic.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/crypto/zstd.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/block/zram/zram.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Cannot stat sortlist entry "lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-tx.ko.xz"
+This is probably because you're using the wrong file
+path relative to the source directories.  Ignoring
+Parallel mksquashfs: Using 2 processors
+Creating 4.0 filesystem on output/rauc-streaming-entry/sizes/both-aa.squashfs, block size 131072.
+[=============================================================\] 1971/1971 100%
+
+Exportable Squashfs 4.0 filesystem, zstd compressed, data block size 131072
+	compressed data, compressed metadata, compressed fragments,
+	compressed xattrs, compressed ids
+	duplicates are removed
+Filesystem size 26253.98 Kbytes (25.64 Mbytes)
+	49.90% of uncompressed filesystem size (52610.49 Kbytes)
+Inode table size 22276 bytes (21.75 Kbytes)
+	22.41% of uncompressed inode table size (99386 bytes)
+Directory table size 28103 bytes (27.44 Kbytes)
+	46.05% of uncompressed directory table size (61032 bytes)
+Number of duplicate files found 2
+Number of inodes 2647
+Number of files 1616
+Number of fragments 150
+Number of symbolic links 698
+Number of device nodes 0
+Number of fifo nodes 0
+Number of socket nodes 0
+Number of directories 333
+Number of hard-links 0
+Number of ids (unique uids + gids) 1
+Number of uids 1
+	root (0)
+Number of gids 1
+	root (0)

@@ -1,0 +1,266 @@
+test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) ... 
+  test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='openssl-cnf/guest.sh') ... ERROR
+  test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='openssl-features/guest.sh') ... ERROR
+  test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='release-signing-qemu/guest.sh') ... ERROR
+  test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='S97zz-s10test') ... ERROR
+test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) ... 
+  test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='403') ... FAIL
+  test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='200') ... FAIL
+test_429_retry_count_and_excessive_wait_fail_closed (__main__.TransportTests.test_429_retry_count_and_excessive_wait_fail_closed) ... FAIL
+test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) ... 
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='2') ... FAIL
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=<function TransportTests.test_429_seconds_date_empty_and_invalid_retry_after.<locals>.<lambda> at 0x7c297f26fb00>) ... FAIL
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=None) ... FAIL
+  test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='bad') ... FAIL
+test_http_redirect_is_rejected (__main__.TransportTests.test_http_redirect_is_rejected) ... http-redirect-rejected: requests=0; statuses=[]; min_gap=None
+ok
+test_range_and_https_redirect (__main__.TransportTests.test_range_and_https_redirect) ... FAIL
+test_tls_wrong_ca_and_manifest_substitution_do_not_write (__main__.TransportTests.test_tls_wrong_ca_and_manifest_substitution_do_not_write) ... FAIL
+
+======================================================================
+ERROR: test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='openssl-cnf/guest.sh')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 30, in test_legacy_tools_stop_before_old_writer
+    result = subprocess.run(["sh", str(path)], capture_output=True, text=True,
+                            timeout=3, env={"PATH": "/nonexistent"})
+  File "/usr/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'sh'
+
+======================================================================
+ERROR: test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='openssl-features/guest.sh')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 30, in test_legacy_tools_stop_before_old_writer
+    result = subprocess.run(["sh", str(path)], capture_output=True, text=True,
+                            timeout=3, env={"PATH": "/nonexistent"})
+  File "/usr/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'sh'
+
+======================================================================
+ERROR: test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='release-signing-qemu/guest.sh')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 30, in test_legacy_tools_stop_before_old_writer
+    result = subprocess.run(["sh", str(path)], capture_output=True, text=True,
+                            timeout=3, env={"PATH": "/nonexistent"})
+  File "/usr/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'sh'
+
+======================================================================
+ERROR: test_legacy_tools_stop_before_old_writer (__main__.PolicyTests.test_legacy_tools_stop_before_old_writer) (path='S97zz-s10test')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 30, in test_legacy_tools_stop_before_old_writer
+    result = subprocess.run(["sh", str(path)], capture_output=True, text=True,
+                            timeout=3, env={"PATH": "/nonexistent"})
+  File "/usr/lib/python3.13/subprocess.py", line 554, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1039, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 1972, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'sh'
+
+======================================================================
+FAIL: test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='403')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 178, in test_403_and_range_200_are_terminal_without_fallback
+    self.assertEqual(len(events), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_403_and_range_200_are_terminal_without_fallback (__main__.TransportTests.test_403_and_range_200_are_terminal_without_fallback) (mode='200')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 178, in test_403_and_range_200_are_terminal_without_fallback
+    self.assertEqual(len(events), 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_429_retry_count_and_excessive_wait_fail_closed (__main__.TransportTests.test_429_retry_count_and_excessive_wait_fail_closed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 196, in test_429_retry_count_and_excessive_wait_fail_closed
+    self.assertEqual(len(events), 6)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 0 != 6
+
+======================================================================
+FAIL: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 186, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:53:58.431: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:53:58.432: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:53:58.432: Failed to load system status: No such file or directory
+rauc-Message: 23:53:58.435: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:53:58.435: starting the nbd server
+rauc-nbd-Message: 23:53:58.438: sending config request to nbd server: {'url': <'http://127.0.0.1:33845/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:56): rauc-nbd-ERROR **: 23:53:58.438: failed to send nbd config request header
+
+
+======================================================================
+FAIL: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=<function TransportTests.test_429_seconds_date_empty_and_invalid_retry_after.<locals>.<lambda> at 0x7c297f26fb00>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 186, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:53:58.934: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:53:58.934: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:53:58.934: Failed to load system status: No such file or directory
+rauc-Message: 23:53:58.937: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:53:58.937: starting the nbd server
+rauc-nbd-Message: 23:53:58.939: sending config request to nbd server: {'url': <'http://127.0.0.1:38537/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:62): rauc-nbd-ERROR **: 23:53:58.939: failed to send nbd config request header
+
+
+======================================================================
+FAIL: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 186, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:53:59.438: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:53:59.438: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:53:59.438: Failed to load system status: No such file or directory
+rauc-Message: 23:53:59.441: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:53:59.441: starting the nbd server
+rauc-nbd-Message: 23:53:59.444: sending config request to nbd server: {'url': <'http://127.0.0.1:42301/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:68): rauc-nbd-ERROR **: 23:53:59.444: failed to send nbd config request header
+
+
+======================================================================
+FAIL: test_429_seconds_date_empty_and_invalid_retry_after (__main__.TransportTests.test_429_seconds_date_empty_and_invalid_retry_after) (header='bad')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 186, in test_429_seconds_date_empty_and_invalid_retry_after
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:53:59.939: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:53:59.939: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:53:59.939: Failed to load system status: No such file or directory
+rauc-Message: 23:53:59.943: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:53:59.943: starting the nbd server
+rauc-nbd-Message: 23:53:59.945: sending config request to nbd server: {'url': <'http://127.0.0.1:38719/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:74): rauc-nbd-ERROR **: 23:53:59.945: failed to send nbd config request header
+
+
+======================================================================
+FAIL: test_range_and_https_redirect (__main__.TransportTests.test_range_and_https_redirect)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 162, in test_range_and_https_redirect
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:54:01.538: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:54:01.538: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:54:01.538: Failed to load system status: No such file or directory
+rauc-Message: 23:54:01.540: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:54:01.540: starting the nbd server
+rauc-nbd-Message: 23:54:01.542: sending config request to nbd server: {'url': <'https://127.0.0.1:46785/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:88): rauc-nbd-ERROR **: 23:54:01.542: failed to send nbd config request header
+
+
+======================================================================
+FAIL: test_tls_wrong_ca_and_manifest_substitution_do_not_write (__main__.TransportTests.test_tls_wrong_ca_and_manifest_substitution_do_not_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/transport.py", line 211, in test_tls_wrong_ca_and_manifest_substitution_do_not_write
+    self.invoke(url, True)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/work/tests/rauc-update/transport.py", line 143, in invoke
+    self.assertEqual(result.returncode == 0, success, result.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False != True : rauc-Message: 23:54:02.601: Using central status file /tmp/tmpj8djffao/data/central.raucs
+rauc-Message: 23:54:02.601: Using system config file /tmp/tmpj8djffao/system.conf
+rauc-Message: 23:54:02.601: Failed to load system status: No such file or directory
+rauc-Message: 23:54:02.603: Remote URI detected, streaming bundle...
+rauc-nbd-Message: 23:54:02.603: starting the nbd server
+rauc-nbd-Message: 23:54:02.605: sending config request to nbd server: {'url': <'https://127.0.0.1:41521/bundle'>, 'info-headers': <@as []>, 'ca': <'/tmp/tmpj8djffao/tls.pem'>}
+
+(rauc:99): rauc-nbd-ERROR **: 23:54:02.605: failed to send nbd config request header
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.789s
+
+FAILED (failures=9, errors=4)

@@ -1,0 +1,13 @@
+...........................................QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 2}
+QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 15}
+QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 2}
+QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 15}
+QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 2, "pid": 123}
+QEMU process result: {"qmp_quit": false, "returncode": -15, "reaped": true, "fallback": ["SIGTERM"], "error": "ValueError", "interrupted": 15, "pid": 123}
+QEMU process result: {"qmp_quit": true, "returncode": 0, "reaped": true, "fallback": [], "error": null, "interrupted": 2, "pid": 123}
+QEMU process result: {"qmp_quit": true, "returncode": 0, "reaped": true, "fallback": [], "error": null, "interrupted": 15, "pid": 123}
+................................
+----------------------------------------------------------------------
+Ran 75 tests in 15.598s
+
+OK

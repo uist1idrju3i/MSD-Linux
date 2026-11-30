@@ -1,0 +1,2 @@
+3cf34ca3cbf72226d6510cd0a2a27c3a830e069884bddb92db6242340d83baa0  board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update
+dcf42dad98d2e3249f3e2ca3919b3bf20e7acb0a6e2c16fbff69c4bb482a3b3d  tests/rauc-update/run.py
