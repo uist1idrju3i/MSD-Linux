@@ -13,12 +13,44 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-bootloader"
+
+
+def wait_process_stopped(pid, timeout=2):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except (FileNotFoundError, ProcessLookupError):
+            return True
+        if state == "Z":
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.01)
+
+
+class ProcessWait(unittest.TestCase):
+    def test_waits_for_zombie(self):
+        with mock.patch.object(Path, "read_text", side_effect=["1 (sleep) R 0", "1 (sleep) Z 0"]), \
+                mock.patch.object(time, "sleep") as pause:
+            self.assertTrue(wait_process_stopped(1))
+            pause.assert_called_once()
+
+    def test_disappearance_is_stopped(self):
+        for error in (FileNotFoundError(), ProcessLookupError()):
+            with self.subTest(error=error), mock.patch.object(Path, "read_text", side_effect=error):
+                self.assertTrue(wait_process_stopped(1))
+
+    def test_live_process_reaches_deadline(self):
+        with mock.patch.object(Path, "read_text", return_value="1 (sleep) R 0"):
+            self.assertFalse(wait_process_stopped(1, timeout=0))
 
 
 class Backend(unittest.TestCase):
@@ -658,12 +690,12 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
             path = self.logs / "sleep-pids"
             if path.exists():
                 for pid in path.read_text().splitlines():
-                    stat = Path(f"/proc/{pid}/stat")
-                    if stat.exists():
-                        state = stat.read_text().rsplit(")", 1)[1].split()[0]
-                        if state != "Z":
+                    if not wait_process_stopped(int(pid)):
+                        try:
                             os.kill(int(pid), signal.SIGKILL)
-                            self.fail(f"progress sleeper {pid} survived cleanup")
+                        except ProcessLookupError:
+                            continue
+                        self.fail(f"progress sleeper {pid} survived cleanup")
 
     def test_health_stops_progress_before_session_setup(self):
         self.prepare_health()
