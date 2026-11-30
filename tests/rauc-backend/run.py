@@ -702,6 +702,28 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
                         except ProcessLookupError:
                             continue
                         self.fail(f"progress sleeper {pid} survived cleanup")
+                forced = json.loads((self.logs / "process-scope.json").read_text())["forced"]
+                self.assertFalse(set(map(int, path.read_text().split())) & set(forced),
+                                 "progress sleeper needed supervisor cleanup")
+
+    def test_health_detector_rejects_supervisor_masked_leak(self):
+        prepare = Backend.prepare_health
+
+        def omit_stage_cleanup(test):
+            prepare(test)
+            source = test.health.read_text()
+            calls = [line for line in source.splitlines(keepends=True) if line.strip() == "stop_progress"]
+            self.assertTrue(calls)
+            for line in set(calls):
+                source = source.replace(line, line.replace("stop_progress", ":"))
+            test.health.write_text(source)
+
+        result = unittest.TestResult()
+        with mock.patch.object(Backend, "prepare_health", omit_stage_cleanup):
+            Backend("test_health_stops_progress_when_term_is_ignored").run(result)
+        self.assertEqual(len(result.errors), 0, result.errors)
+        self.assertEqual(len(result.failures), 1, result.failures)
+        self.assertIn("progress sleeper needed supervisor cleanup", result.failures[0][1])
 
     def test_health_stops_progress_before_session_setup(self):
         self.prepare_health()

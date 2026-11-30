@@ -59,6 +59,8 @@ class Scopes(unittest.TestCase):
                 with ProcessScope(self.command(code), report=self.report) as scope:
                     self.assertEqual(scope.process.wait(timeout=5), code)
                 self.assert_reaped()
+                self.assertTrue(set(map(int, self.pids.read_text().split())) <=
+                                set(json.loads(self.report.read_text())["forced"]))
                 self.pids.unlink()
 
     def test_timeout_stops_detached_group_and_reaps_it(self):

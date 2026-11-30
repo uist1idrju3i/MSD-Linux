@@ -27,7 +27,7 @@ def process_tree(root):
             continue
         try:
             fields = (path / "stat").read_text().rsplit(")", 1)[1].split()
-            processes[int(path.name)] = {"ppid": int(fields[1]), "pgid": int(fields[2])}
+            processes[int(path.name)] = {"ppid": int(fields[1]), "pgid": int(fields[2]), "state": fields[0]}
         except (FileNotFoundError, ProcessLookupError):
             pass
     selected = {root}
@@ -88,7 +88,7 @@ class ProcessScope:
         if self.owner_fd is not None:
             os.close(self.owner_fd)
             self.owner_fd = None
-        self.process.wait(timeout=7)
+        self.process.wait(timeout=9)
         for stream in (self.process.stdout, self.process.stderr):
             if stream is not None:
                 stream.close()
@@ -137,6 +137,13 @@ def supervise(command, owner_fd, report):
     except OSError as error:
         print(f"Could not start scoped command: {error}", file=sys.stderr)
     finally:
+        settle_deadline = time.monotonic() + (2 if reason == "complete" else 0)
+        while True:
+            forced = [pid for pid, row in process_tree(os.getpid()).items()
+                      if pid != os.getpid() and row["state"] != "Z"]
+            if not forced or time.monotonic() >= settle_deadline:
+                break
+            time.sleep(0.01)
         try:
             cleanup(groups, reaped)
             cleaned = True
@@ -145,7 +152,7 @@ def supervise(command, owner_fd, report):
             code = 125
         if report is not None:
             report.write_text(json.dumps({"pgids": sorted(groups), "reaped": reaped,
-                                          "reason": reason, "cleanup_ok": cleaned}) + "\n")
+                                          "forced": forced, "reason": reason, "cleanup_ok": cleaned}) + "\n")
     return code
 
 

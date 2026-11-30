@@ -86,7 +86,9 @@ backendの77件は`b38d382`へcommitしたものと同じsourceをcommit直前�
 
 以前の抜粋は`killpg(process.pid)`だけで後片付けしていた。この方法では、別sessionへ移ったtimerは停止・回収できない。以後の試験では[ProcessScope](../../tests/process_scope.py)のsupervisorを介して起動する。supervisorはLinuxのsubreaperとなり、子孫のPGIDを調べてgroupを停止し、孤児になった子孫も`waitpid`で回収する。通常終了、失敗、期限切れのいずれでもこの処理を行う。
 
-試験本体の親が消えた場合も、専用pipeのEOFで後片付けを始める。backendのhealth試験と、CIの`run_suite`で動かす`init-scripts`・`rauc-backend`に適用した。PGIDと回収したPIDはJSONに残す。回収は5秒を上限とし、回収できなければ125で失敗する。supervisor自身を外部からKILLした場合の保証ではない。
+試験本体の親が消えた場合も、専用pipeのEOFで後片付けを始める。backendのhealth試験と、CIの`run_suite`で動かす`init-scripts`・`rauc-backend`に適用した。PGIDと回収したPIDはJSONに残す。通常終了時には最大2秒の自然終了待ちを設け、残るPIDを`forced`に記録する。その後の強制回収は5秒を上限とし、回収できなければsupervisorは125で失敗する。supervisor自身を外部からKILLした場合の保証ではない。
+
+healthの停止試験では、強制回収が必要だったsleepも残存として拒否する。supervisorが停止漏れを隠していないかを確かめるため、fixtureだけでstageの停止処理を省いた負の対照も加えた。子孫は回収しつつ、停止試験では漏れを検出する。
 
 PR #328のReviewでは、終了直後のsleepを残存と誤判定する問題も指摘された。`684abdc`で、消滅またはzombieになるのを最大2秒待ち、`ProcessLookupError`も消滅として扱うようにした。修正直後の対象試験30回は`Ran 30 tests in 2.365s`、`OK`、`repetitions=30 failures=0 errors=0`だった。これらは試験側の補正であり、製品codeは変えていない。
 
