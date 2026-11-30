@@ -419,9 +419,9 @@ def validate(text, variant, fault_counts=None, http_events=()):
                                      f"interval={interval}s minus baseline_max={baseline_max}s "
                                      f"is less than {HTTPS.RETRY_AFTER_SECONDS}s")
                 retry_intervals.append(interval)
-            ended = event.get("response_end_seconds")
-            if not event.get("complete") or not isinstance(ended, (int, float)) or not math.isfinite(ended):
-                raise ValueError("Retry-After indistinguishable / 区別できない: missing complete response end")
+            ended = event.get("response_headers_end_seconds")
+            if not isinstance(ended, (int, float)) or not math.isfinite(ended):
+                raise ValueError("Retry-After indistinguishable / 区別できない: missing flushed response headers")
             previous[key] = ended
         if not retry_intervals:
             raise ValueError("no observed Retry-After retry interval")

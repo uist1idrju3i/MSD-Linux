@@ -74,7 +74,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(key, value)
             self.send_header("Connection", "close")
             self.end_headers()
-            event["response_seconds"] = time.monotonic() - server.started
+            self.wfile.flush()
+            event["response_headers_end_seconds"] = time.monotonic() - server.started
             event["retry_after"] = RETRY_AFTER_SECONDS if status == 429 else None
             if bundle_request and ((status in (403, 429) and mode == str(status)) or (
                     status == 200 and mode == "200" and event["range"] is not None)):

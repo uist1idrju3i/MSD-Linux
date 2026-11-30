@@ -6,6 +6,7 @@ import csv
 from http.client import IncompleteRead
 import json
 import os
+import queue
 from pathlib import Path
 import ssl
 import socketserver
@@ -68,11 +69,11 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
                  fault_applied=True, retry_after=3, complete=True)
     normal = dict(event, mode="range", status=206, fault_applied=False, retry_after=None)
     origin = body_seconds * 2 + baseline
-    return [dict(normal, seconds=0, response_seconds=0, response_end_seconds=body_seconds),
-            dict(normal, seconds=body_seconds + baseline, response_seconds=body_seconds + baseline,
+    return [dict(normal, seconds=0, response_headers_end_seconds=0, response_end_seconds=body_seconds),
+            dict(normal, seconds=body_seconds + baseline, response_headers_end_seconds=body_seconds + baseline,
                  response_end_seconds=origin),
-            dict(event, seconds=origin + 0.1, response_seconds=origin + 0.1, response_end_seconds=origin + 0.2),
-            dict(event, seconds=origin + 0.2 + interval, response_seconds=origin + 0.2 + interval,
+            dict(event, seconds=origin + 0.1, response_headers_end_seconds=origin + 0.2, response_end_seconds=origin + 0.2),
+            dict(event, seconds=origin + 0.2 + interval, response_headers_end_seconds=origin + 0.3 + interval,
                  response_end_seconds=origin + 0.3 + interval)]
 
 
@@ -92,7 +93,7 @@ class MeterTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             M.validate(text, "429", {"429": 2}, events)
         events = retry_events()
-        events[2]["complete"] = False
+        del events[2]["response_headers_end_seconds"]
         with self.assertRaises(ValueError):
             M.validate(text, "429", {"429": 2}, events)
 
@@ -123,10 +124,10 @@ class MeterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "indistinguishable"):
                 M.validate(text, "429", {"429": 2}, events)
         events = retry_events(interval=4, baseline=1)
-        events.insert(2, dict(events[1], seconds=2.5, response_seconds=2.5, response_end_seconds=2.5))
+        events.insert(2, dict(events[1], seconds=2.5, response_headers_end_seconds=2.5, response_end_seconds=2.5))
         for event in events[3:]:
             event["seconds"] += 1.5
-            event["response_seconds"] += 1.5
+            event["response_headers_end_seconds"] += 1.5
             event["response_end_seconds"] += 1.5
         with self.assertRaisesRegex(ValueError, "baseline_max=1.5"):
             M.validate(text, "429", {"429": 2}, events)
@@ -535,6 +536,66 @@ class FixtureTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.temporary.cleanup()
 
+    def test_429_client_closing_before_body_remains_eligible(self):
+        context = ssl.create_default_context(cafile=self.root / "cert")
+        opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
+        completed, closed = queue.Queue(), queue.Queue()
+        original_get = M.HTTPS.Handler.do_GET
+        original_headers = M.HTTPS.Handler.end_headers
+
+        def track_request(handler):
+            try:
+                original_get(handler)
+            finally:
+                completed.put(True)
+
+        def headers_then_closed_body(handler):
+            if handler.server.mode != "429":
+                return original_headers(handler)
+            gate = threading.Event()
+            closed.put(gate)
+            original_headers(handler)
+            writer = handler.wfile
+
+            class ClosedBody:
+                def __getattr__(self, name):
+                    return getattr(writer, name)
+
+                def write(self, _data):
+                    if not gate.wait(5):
+                        raise TimeoutError("header-only client did not close")
+                    raise BrokenPipeError("client closed before response body")
+
+            handler.wfile = ClosedBody()
+
+        with M.HTTPS.serving(b"payload", self.root / "cert", self.root / "key") as server:
+            url = (f"https://127.0.0.1:{server.server_port}"
+                   "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb")
+            with patch.object(M.HTTPS.Handler, "do_GET", track_request), \
+                    patch.object(M.HTTPS.Handler, "end_headers", headers_then_closed_body):
+                for _ in range(2):
+                    with opener.open(Request(url, headers={"Range": "bytes=0-3"}), timeout=5) as reply:
+                        reply.read()
+                    completed.get(timeout=5)
+                baseline = server.events[1]["seconds"] - server.events[0]["response_end_seconds"]
+                server.mode = "429"
+                for attempt in range(2):
+                    if attempt:
+                        time.sleep(M.HTTPS.RETRY_AFTER_SECONDS + baseline + 0.1)
+                    with self.assertRaises(HTTPError) as caught:
+                        opener.open(Request(url, headers={"Range": "bytes=0-3"}), timeout=5)
+                    self.assertEqual(caught.exception.code, 429)
+                    caught.exception.close()
+                    closed.get(timeout=5).set()
+                    completed.get(timeout=5)
+            for event in server.events[2:]:
+                self.assertFalse(event["complete"])
+                self.assertEqual(event["body_bytes"], 0)
+                self.assertEqual(event["error"], "BrokenPipeError")
+                self.assertIn("response_headers_end_seconds", event)
+            result = M.validate(network_transcript("429"), "429", server.fault_counts, server.events)
+            self.assertGreaterEqual(result["retry_after_margin_seconds"], 3)
+
     def test_range_policy_faults_and_tls_are_real(self):
         path = "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
         payload = b"fixture" * 3000
@@ -566,7 +627,7 @@ class FixtureTests(unittest.TestCase):
         self.assertEqual(server.fault_counts, {"403": 1, "429": 1, "200": 1})
         for event in server.events[:2]:
             self.assertTrue(event["complete"])
-            self.assertGreaterEqual(event["response_end_seconds"], event["response_seconds"])
+            self.assertGreaterEqual(event["response_end_seconds"], event["response_headers_end_seconds"])
 
     def test_truncated_connection_and_invalid_range(self):
         path = "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
