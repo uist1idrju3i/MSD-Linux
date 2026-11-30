@@ -625,6 +625,74 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertEqual(self.unchanged("get-primary"), "B\n")
         self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
 
+    def test_health_stops_progress_when_term_is_ignored(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.write_shim("sleep", '''#!/bin/sh
+printf '%s\\n' "$$" >> "$MSD_RAUC_TEST_LOG/sleep-pids"
+: > "$MSD_RAUC_TEST_LOG/timer-ready"
+exec /bin/sleep 60
+''')
+        self.write_shim("rauc", '''#!/bin/sh
+while [ ! -f "$MSD_RAUC_TEST_LOG/timer-ready" ]; do /bin/sleep 0.01; done
+exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
+''')
+        process = subprocess.Popen(
+            ["/bin/sh", str(self.health)], env=self.env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            preexec_fn=lambda: signal.signal(signal.SIGTERM, signal.SIG_IGN))
+        try:
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertIn("Raising version floor: 100%.", stdout)
+            self.assertTrue((self.logs / "sleep-pids").read_text().strip())
+            self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+            path = self.logs / "sleep-pids"
+            if path.exists():
+                for pid in path.read_text().splitlines():
+                    stat = Path(f"/proc/{pid}/stat")
+                    if stat.exists():
+                        state = stat.read_text().rsplit(")", 1)[1].split()[0]
+                        if state != "Z":
+                            os.kill(int(pid), signal.SIGKILL)
+                            self.fail(f"progress sleeper {pid} survived cleanup")
+
+    def test_health_stops_progress_before_session_setup(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.write_shim("setsid", '''#!/bin/sh
+[ ! -e "/proc/$$/fd/9" ] || exit 1
+printf '%s\\n' "$$" > "$MSD_RAUC_TEST_LOG/timer-pid"
+exec /bin/sleep 60
+''')
+        self.write_shim("rauc", '''#!/bin/sh
+while [ ! -s "$MSD_RAUC_TEST_LOG/timer-pid" ]; do /bin/sleep 0.01; done
+exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
+''')
+        process = subprocess.Popen(
+            ["/bin/sh", str(self.health)], env=self.env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        try:
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertIn("Raising version floor: 100%.", stdout)
+        finally:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            process.wait()
+
     def test_health_rauc_failures_reboot_without_legacy_commit(self):
         self.prepare_health()
         self.current("B", 1)

@@ -40,6 +40,7 @@ printf '%s\n' \
 	'esac' \
 	'exit 0' > "$STUB_DIR/stub"
 chmod +x "$STUB_DIR/stub"
+ln -s "$(command -v setsid)" "$STUB_DIR/setsid"
 
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
