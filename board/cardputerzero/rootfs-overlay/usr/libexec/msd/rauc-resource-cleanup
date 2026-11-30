@@ -97,10 +97,24 @@ snapshot() {
 connected() {
 	[ -e "$sys/$1/dev" ] || return 1
 	case "$1" in
-		loop*) [ -n "$(cat "$sys/$1/loop/backing_file" 2>/dev/null)" ] ;;
+		loop*)
+			[ -e "$sys/$1/loop/backing_file" ] || return 1
+			backing=$(cat "$sys/$1/loop/backing_file") || return 0
+			[ -n "$backing" ] ;;
 		nbd*) [ "$(cat "$sys/$1/size")" != 0 ] ;;
 		*) return 0 ;;
 	esac
+}
+
+all_clear() {
+	while IFS= read -r device; do
+		if connected "$device"; then return 1; fi
+	done < "$state/devices"
+	awk -v prefix="$prefix" -v private="$private" '
+		index($5, prefix "/") == 1 || index($5, "/data/rauc/") == 1 ||
+		index($5, private "/") == 1 { found=1 }
+		END { exit found }
+	' "$mounts"
 }
 
 case "$mode" in
@@ -118,9 +132,7 @@ while read -r point device major; do
 			$5 == point && $3 == major { found=1 } END { exit !found }
 		' "$mounts" && identity "$device" > "$state/current" &&
 			cmp -s "$state/current" "$state/identity/$device"; then
-			timeout -k 2 5 umount "$point" || failed=1
-		else
-			failed=1
+			timeout -k 2 5 umount "$point" || :
 		fi
 	fi
 done < "$state/ordered-mounts"
@@ -131,33 +143,26 @@ while IFS= read -r device; do
 	connected "$device" || continue
 	if ! identity "$device" > "$state/current" ||
 		! cmp -s "$state/current" "$state/identity/$device"; then
-		failed=1
 		continue
 	fi
 	case "$device" in
 		dm-*)
 			case "$(cat "$sys/$device/dm/name")" in
 				rauc-verity-bundle)
-					timeout -k 2 5 dmsetup remove "$(cat "$sys/$device/dm/name")" || failed=1 ;;
-				*) failed=1 ;;
+					timeout -k 2 5 dmsetup remove "$(cat "$sys/$device/dm/name")" || : ;;
+				*) : ;;
 			esac ;;
-		loop*) timeout -k 2 5 losetup -d "/dev/$device" || failed=1 ;;
+		loop*) timeout -k 2 5 losetup -d "/dev/$device" || : ;;
 		nbd*)
 			if command -v nbd-client >/dev/null 2>&1; then
-				timeout -k 2 5 nbd-client -d "/dev/$device" || failed=1
-			else
-				failed=1
+				timeout -k 2 5 nbd-client -d "/dev/$device" || :
 			fi ;;
 	esac
 done < "$state/ordered-devices"
-while IFS= read -r device; do
-	if connected "$device"; then failed=1; fi
-done < "$state/devices"
-if awk -v prefix="$prefix" -v private="$private" '
-	index($5, prefix "/") == 1 || index($5, "/data/rauc/") == 1 ||
-	index($5, private "/") == 1 { found=1 }
-	END { exit !found }
-' "$mounts"; then
-	failed=1
-fi
+attempt=0
+until all_clear; do
+	if [ "$attempt" -ge 5 ]; then failed=1; break; fi
+	sleep 1
+	attempt=$((attempt+1))
+done
 [ "$failed" -eq 0 ]

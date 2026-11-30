@@ -292,6 +292,37 @@ rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/$device"
         with (self.run / "update.lock").open("w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def test_remove_error_followed_by_async_deletion_unlocks(self):
+        self.mounted_stall()
+        self.shim(self.bin / "dmsetup", """
+printf 'cleanup dmsetup racing removal\\n' >> "$TEST_LOG"
+(sleep 0.2; rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/dm-0") > /dev/null 2>&1 &
+exit 1
+""")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertIn("racing removal", self.log.read_text())
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertFalse((self.resource_sys / "dm-0").exists())
+        self.assertFalse((self.run / "reboot-required").exists())
+        self.assertNotIn("primary ", self.log.read_text())
+        self.assertNotIn("reboot ", self.log.read_text())
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_signature_timeout_stops_cancellable_progress_before_cleanup(self):
+        self.env.update(TEST_DELAY="10", MSD_RAUC_TEST_NETWORK_LIMIT="1",
+                        MSD_RAUC_TEST_NETWORK_GRACE="2")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        banner = "Cleaning timed-out update; do not interrupt"
+        self.assertIn(banner, result.stdout)
+        self.assertIn("後片付け中・中断不可", result.stdout)
+        remaining = result.stdout.split(banner, 1)[1]
+        self.assertNotIn("Safe to cancel", remaining)
+        self.assertNotIn("中断できます", remaining)
+        self.assert_not_installed()
+
     def test_mounted_timeout_detaches_owned_loop(self):
         self.mounted_stall(lower="loop0")
         result = self.invoke(

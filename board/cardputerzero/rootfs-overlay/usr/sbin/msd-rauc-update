@@ -44,6 +44,7 @@ stop_watchdog() {
 finish_timeout() {
 	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ] &&
 		[ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
+		stop_progress
 		if [ -e "$WORK_DIR/stage.timeout.unclean" ] ||
 			! setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" release "$WORK_DIR/stage.timeout.resources" \
 				"$resource_sys" "$resource_mounts" "$resource_prefix" "$WORK_DIR/rauc"; then
@@ -131,12 +132,13 @@ run_stage() {
 	done
 	CHILD_PID=
 	if [ -e "$WORK_DIR/stage.timeout" ]; then
+		stop_progress
 		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
 	fi
 	stop_watchdog
 	finish_timeout
 	: > "$WORK_DIR/stage.done"
-	if [ "${CALLBACK:-0}" -eq 1 ]; then
+	if [ "${CALLBACK:-0}" -eq 1 ] && [ -n "$TICK_PID" ]; then
 		while :; do
 			wait "$TICK_PID" || :
 			kill -0 "$TICK_PID" 2>/dev/null || break

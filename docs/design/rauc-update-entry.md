@@ -50,6 +50,9 @@ RAUC既存設定の接続20秒だけでは受信stallと処理全体を制限で
 major:minor、dmのUUID、loopのbacking file、NBDのpidを照合し、別のdeviceへ変わっていたら外さない。
 mountを深い順で外し、dm、loop、NBDの順に解放し、mountinfoとsysfsで残存を確認する。
 外部commandは各5秒、停止の猶予2秒で制限する。lazy unmountやdeferred removalだけを成功とは見なさない。
+解放commandの終了値だけでは失敗とせず、最大5秒、1秒間隔で残存を確認する。
+所有関係に問題がなく対象が消えていれば、kernelの非同期削除とcommandの失敗が重なっても成功とする。
+期限後の後片付け表示より前にprogressを止め、開始時の「中断できます」を表示し続けない。
 NBDはRAUCのdisconnect-on-closeも利用するが、残存時は`nbd-client -d`が使える場合だけ明示的に切断する。
 製品にそのcommandがなく、切断済みと確認できなければ、後述の再起動必須として扱う。
 後片付けを確認できた場合だけlockを解放し、非0と英日案内で明示的な再実行を促す。
