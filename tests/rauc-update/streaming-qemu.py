@@ -7,6 +7,8 @@ from http.client import IncompleteRead
 import json
 import os
 import queue
+import selectors
+import signal
 from pathlib import Path
 import ssl
 import socketserver
@@ -78,6 +80,67 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_stage_interrupts_reap_worker_and_stop_its_process_group(self):
+        script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
+        child = ("import os,signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
+                 "print(f'WORKER={os.getppid()} CHILD={os.getpid()}', flush=True); time.sleep(30)")
+        code = f"""import importlib.util,signal,subprocess,sys,time
+spec=importlib.util.spec_from_file_location('meter', {str(script)!r})
+meter=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(meter)
+def work():
+    subprocess.run([sys.executable, '-c', {child!r}], check=True)
+previous=signal.getsignal(signal.SIGTERM)
+try:
+    meter.bounded_call(time.monotonic()+30, work)
+except KeyboardInterrupt:
+    print('RESTORED='+str(signal.getsignal(signal.SIGTERM)==previous), flush=True)
+    sys.exit(130)
+"""
+        for number in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(number=number):
+                process = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                worker = None
+                try:
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(process.stdout, selectors.EVENT_READ)
+                        self.assertTrue(selector.select(5), "worker did not start")
+                        ready = os.read(process.stdout.fileno(), 4096).decode()
+                    fields = dict(item.split("=") for item in ready.split())
+                    worker, child_pid = int(fields["WORKER"]), int(fields["CHILD"])
+                    process.send_signal(number)
+                    output, error = process.communicate(timeout=5)
+                    self.assertEqual(process.returncode, 130, error.decode())
+                    self.assertIn(b"RESTORED=True", output)
+                    self.assertFalse(Path(f"/proc/{worker}").exists())
+                    state = Path(f"/proc/{child_pid}/stat")
+                    if state.exists():
+                        self.assertEqual(state.read_text().split()[2], "Z")
+                finally:
+                    if worker is not None:
+                        try:
+                            os.killpg(worker, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    if process.poll() is None:
+                        process.kill()
+                    process.communicate(timeout=5)
+
+    def test_boot_deadline_uses_dedicated_exception_not_generic_failure(self):
+        for status, error in ((124, None), (1, "TimeoutError"), (1, None)):
+            with self.subTest(status=status, error=error), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+
+                def supervise(*_args, **_kwargs):
+                    (root / "serial.process.json").write_text(json.dumps(dict(error=error, interrupted=None)))
+                    return status, 0
+
+                with patch.object(M.BACKEND, "dtb_for"), patch.object(M.BACKEND, "environment", return_value={}), \
+                        patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                        patch.object(M.BOOT, "supervise", side_effect=supervise):
+                    with self.assertRaises(M.MeasurementTimeout if error or status == 124 else ValueError):
+                        M.boot(ROOT, ROOT, root / "disk", root, None, False, 2, object())
+
     def test_copy_is_inside_seed_and_trial_deadlines(self):
         for action in ("seed", "run"):
             with self.subTest(action=action), tempfile.TemporaryDirectory(dir=ROOT) as temporary:

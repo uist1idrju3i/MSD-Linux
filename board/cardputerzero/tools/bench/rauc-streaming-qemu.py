@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+from contextlib import contextmanager
 import hashlib
 import json
 import math
@@ -46,8 +47,27 @@ def command(*args, **kwargs):
     return subprocess.run(list(map(str, args)), check=True, **kwargs)
 
 
+class MeasurementTimeout(TimeoutError):
+    pass
+
+
+@contextmanager
+def interruption_signals():
+    def interrupted(number, _frame):
+        raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
+
+    handlers = {number: signal.signal(number, interrupted) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield
+    finally:
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
+
+
 def stage_worker(connection, function, args):
     os.setsid()
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
     try:
         connection.send((True, function(*args)))
     except BaseException as error:
@@ -57,35 +77,44 @@ def stage_worker(connection, function, args):
 
 
 def bounded_call(deadline, function, *args):
+    with interruption_signals():
+        return bounded_stage(deadline, function, *args)
+
+
+def bounded_stage(deadline, function, *args):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
-        raise TimeoutError("whole-stage deadline reached")
+        raise MeasurementTimeout("whole-stage deadline reached")
     context = multiprocessing.get_context("fork")
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=stage_worker, args=(sender, function, args))
-    process.start()
-    sender.close()
     try:
+        process.start()
+        sender.close()
         if not receiver.poll(max(0, deadline - time.monotonic())):
-            raise TimeoutError("whole-stage deadline reached")
+            raise MeasurementTimeout("whole-stage deadline reached")
         try:
             success, value = receiver.recv()
         except EOFError as error:
             raise RuntimeError("stage worker exited without a result") from error
         if time.monotonic() >= deadline:
-            raise TimeoutError("whole-stage deadline reached")
+            raise MeasurementTimeout("whole-stage deadline reached")
         if not success:
             raise value
         return value
     finally:
-        for number in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(process.pid, number)
-            except ProcessLookupError:
-                if process.is_alive():
-                    process.terminate() if number == signal.SIGTERM else process.kill()
-            process.join(0.5)
-        process.join()
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if process.pid is not None:
+            for number in (signal.SIGTERM, signal.SIGKILL):
+                try:
+                    os.killpg(process.pid, number)
+                except ProcessLookupError:
+                    if process.is_alive():
+                        process.terminate() if number == signal.SIGTERM else process.kill()
+                process.join(0.5)
+            process.join()
+        sender.close()
         receiver.close()
 
 
@@ -239,8 +268,11 @@ def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, 
             credentials, fresh, inspector=inspector, deadline=deadline)
     record(output / "boot.json", dict(status=status, seconds=seconds))
     process_file = output / "serial.process.json"
-    if process_file.exists() and json.loads(process_file.read_text()).get("interrupted") is not None:
+    process_info = json.loads(process_file.read_text()) if process_file.exists() else {}
+    if process_info.get("interrupted") is not None:
         raise KeyboardInterrupt("QEMU supervision interrupted")
+    if status == 124 or process_info.get("error") in ("TimeoutError", "MeasurementTimeout"):
+        raise MeasurementTimeout(f"QEMU supervision deadline reached: {status}")
     if status:
         raise ValueError(f"QEMU supervision failed: {status}")
     return seconds

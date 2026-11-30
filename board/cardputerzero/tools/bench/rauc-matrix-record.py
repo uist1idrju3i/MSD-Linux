@@ -48,6 +48,8 @@ def write_record(source, output, driver_log=None):
         ("session", "session.json"), ("preparation", "preparation.json"),
         ("completion", "matrix/completion.json"), ("fixtures", "fixtures/fixtures.json"),
         ("indexes", "fixtures/indexes.json"), ("seed", "seed/seed.json"))}
+    if (source / "termination.json").exists():
+        metadata["termination"] = load(source / "termination.json")
     if retry_rows:
         metadata["retry_fixtures"] = load(source / "readback-retry/fixtures/fixtures.json")
         metadata["retry_seed"] = load(source / "readback-retry/seed/seed.json")

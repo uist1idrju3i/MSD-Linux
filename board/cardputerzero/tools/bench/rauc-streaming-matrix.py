@@ -82,6 +82,7 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
         M.save_rows(output, rows)
         M.record(output / "completion.json", dict(planned=len(plan), completed=len(rows),
                  passed=sum(row["status"] == "passed" for row in rows), stopped=stopped,
+                 stopped_epoch=time.time() if stopped is not None else None,
                  remaining_seconds=deadline - clock()))
     return rows
 
@@ -111,6 +112,11 @@ def main():
              driver_sha256=M.PRIOR.digest(Path(__file__)), free_bytes=shutil.disk_usage(output).free,
              build_reused=True, build_source=args.build_source,
              old_seed_reused=False, old_pilot_included=False))
+    with M.interruption_signals():
+        return run_session(args, build, output, started, deadline)
+
+
+def run_session(args, build, output, started, deadline):
     fixtures, seed = output / "fixtures", output / "seed"
     try:
         M.bounded_call(deadline, M.prepare, build, fixtures)
@@ -122,7 +128,8 @@ def main():
         return exit_status(rows, len(PLAN), completion["stopped"])
     except (KeyboardInterrupt, TimeoutError) as error:
         M.record(output / "termination.json", dict(status="interrupted" if isinstance(error, KeyboardInterrupt)
-                 else "timeout", error=str(error), remaining_seconds=deadline - time.monotonic()))
+                 else "timeout", error=str(error), stopped_epoch=time.time(),
+                 remaining_seconds=deadline - time.monotonic()))
         return 130 if isinstance(error, KeyboardInterrupt) else 124
 
 

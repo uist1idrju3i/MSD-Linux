@@ -88,6 +88,7 @@ class MatrixTests(unittest.TestCase):
                                  plan=[("full", 1)], clock=lambda: 0)
                 run.assert_not_called()
             self.assertEqual(M.exit_status(rows, 1), 1)
+            self.assertGreater(json.loads((root / "runs/completion.json").read_text())["stopped_epoch"], 0)
             self.assertEqual(M.exit_status([dict(status="passed")], 1), 0)
             self.assertEqual(M.exit_status([dict(status="passed")], 1, "interrupted"), 1)
             self.assertEqual(M.exit_status([dict(status="failed")], 1), 0)
@@ -121,8 +122,51 @@ class MatrixTests(unittest.TestCase):
                 self.assertEqual(len({deadline for deadline, _function in calls}), 1)
                 self.assertEqual(json.loads((output / "termination.json").read_text())["status"], "timeout")
 
+    def test_seed_boot_timeout_records_reason_time_and_nonzero_exit(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            output = Path(directory) / "output"
+            with patch("sys.argv", ["matrix", "--build", str(ROOT), "--build-source", "test",
+                       "--output-dir", str(output)]), patch.object(M.M, "prepare"), \
+                    patch.object(M.M.BACKEND, "prepare_disk", return_value=None), \
+                    patch.object(M.M, "boot", side_effect=M.M.MeasurementTimeout("seed boot deadline")), \
+                    patch.object(M, "execute") as execute:
+                self.assertEqual(M.main(), 124)
+                execute.assert_not_called()
+            termination = json.loads((output / "termination.json").read_text())
+            self.assertEqual(termination["status"], "timeout")
+            self.assertEqual(termination["error"], "seed boot deadline")
+            self.assertGreater(termination["stopped_epoch"], 0)
+
+    def test_preparation_sigterm_records_interruption_and_nonzero_exit(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            output = Path(directory) / "output"
+            with patch("sys.argv", ["matrix", "--build", str(ROOT), "--build-source", "test",
+                       "--output-dir", str(output)]), \
+                    patch.object(M.M, "prepare", side_effect=KeyboardInterrupt("received SIGTERM")):
+                self.assertEqual(M.main(), 130)
+            termination = json.loads((output / "termination.json").read_text())
+            self.assertEqual(termination["status"], "interrupted")
+            self.assertIn("SIGTERM", termination["error"])
+            self.assertGreater(termination["stopped_epoch"], 0)
+
 
 class RecordTests(unittest.TestCase):
+    def test_preparation_termination_and_capacity_stop_are_public(self):
+        for status in ("interrupted", "timeout", "capacity"):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as temporary:
+                source = Path(temporary)
+                stop = dict(status=status, error="host-only stop", stopped_epoch=1234.5)
+                if status == "capacity":
+                    (source / "matrix").mkdir()
+                    path = source / "matrix/completion.json"
+                    stop = dict(stopped="less than 10 GiB free", stopped_epoch=1234.5)
+                else:
+                    path = source / "termination.json"
+                path.write_text(json.dumps(stop))
+                R.export(source, source / "public")
+                public = json.loads((source / "public/metadata.json").read_text())
+                self.assertEqual(public["completion" if status == "capacity" else "termination"], stop)
+
     def test_export_values_hashes_and_refuse_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
