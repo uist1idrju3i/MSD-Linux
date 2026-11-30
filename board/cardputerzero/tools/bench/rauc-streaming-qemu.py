@@ -390,11 +390,16 @@ def validate(text, variant, fault_counts=None, http_events=()):
         baseline_delays = []
         for earlier, later in zip(http_events, http_events[1:]):
             if all(event.get("mode") == "range" and event.get("status") in (200, 206)
-                   and not event.get("fault_applied") for event in (earlier, later)):
-                delay = later.get("request_interval_seconds")
-                if not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay < 0:
+                   and event.get("complete") and not event.get("fault_applied")
+                   for event in (earlier, later)):
+                ended = earlier.get("response_end_seconds")
+                if not isinstance(ended, (int, float)) or not math.isfinite(ended):
                     raise ValueError("Retry-After indistinguishable / 区別できない: invalid baseline delay")
-                baseline_delays.append(delay)
+                delay = later["seconds"] - ended
+                if not math.isfinite(delay):
+                    raise ValueError("Retry-After indistinguishable / 区別できない: invalid baseline delay")
+                if delay >= 0:
+                    baseline_delays.append(delay)
         if not baseline_delays:
             raise ValueError("Retry-After indistinguishable / 区別できない: no non-429 baseline intervals")
         baseline_max = max(baseline_delays)
@@ -414,7 +419,10 @@ def validate(text, variant, fault_counts=None, http_events=()):
                                      f"interval={interval}s minus baseline_max={baseline_max}s "
                                      f"is less than {HTTPS.RETRY_AFTER_SECONDS}s")
                 retry_intervals.append(interval)
-            previous[key] = event["response_seconds"]
+            ended = event.get("response_end_seconds")
+            if not event.get("complete") or not isinstance(ended, (int, float)) or not math.isfinite(ended):
+                raise ValueError("Retry-After indistinguishable / 区別できない: missing complete response end")
+            previous[key] = ended
         if not retry_intervals:
             raise ValueError("no observed Retry-After retry interval")
     if variant in ("cold", "warm", "corrupt"):

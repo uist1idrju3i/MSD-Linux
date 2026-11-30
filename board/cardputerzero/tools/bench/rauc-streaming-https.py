@@ -43,8 +43,6 @@ class Handler(BaseHTTPRequestHandler):
             event = dict(seconds=time.monotonic() - server.started, path=self.path,
                          range=self.headers.get("Range"), mode=server.mode,
                          status=None, body_bytes=0, complete=False, fault_applied=False)
-            event["request_interval_seconds"] = (
-                event["seconds"] - server.events[-1]["seconds"] if server.events else None)
             server.events.append(event)
         mode = event["mode"]
         bundle_request = self.path == "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
@@ -89,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
                 chunk = body[offset:min(offset + 4096, limit)]
                 self.wfile.write(chunk)
                 event["body_bytes"] += len(chunk)
+            self.wfile.flush()
+            event["response_end_seconds"] = time.monotonic() - server.started
             event["complete"] = limit == len(body)
             if limit != len(body):
                 self.connection.shutdown(socket.SHUT_RDWR)

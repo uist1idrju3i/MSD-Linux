@@ -61,19 +61,41 @@ def adaptive_transcript():
     return transcript().replace("MSD_SAMPLE_AFTER", diagnostic + "MSD_SAMPLE_AFTER")
 
 
-def retry_events(variant="429", interval=3.1, baseline=0):
+def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
     if variant != "429":
         return []
     event = dict(path="/bundle", range="bytes=0-4095", mode="429", status=429,
-                 fault_applied=True, retry_after=3)
+                 fault_applied=True, retry_after=3, complete=True)
     normal = dict(event, mode="range", status=206, fault_applied=False, retry_after=None)
-    return [dict(normal, seconds=0, response_seconds=0, request_interval_seconds=None),
-            dict(normal, seconds=baseline, response_seconds=baseline, request_interval_seconds=baseline),
-            dict(event, seconds=baseline + 0.1, response_seconds=baseline + 0.2),
-            dict(event, seconds=baseline + 0.2 + interval, response_seconds=baseline + 0.3 + interval)]
+    origin = body_seconds * 2 + baseline
+    return [dict(normal, seconds=0, response_seconds=0, response_end_seconds=body_seconds),
+            dict(normal, seconds=body_seconds + baseline, response_seconds=body_seconds + baseline,
+                 response_end_seconds=origin),
+            dict(event, seconds=origin + 0.1, response_seconds=origin + 0.1, response_end_seconds=origin + 0.2),
+            dict(event, seconds=origin + 0.2 + interval, response_seconds=origin + 0.2 + interval,
+                 response_end_seconds=origin + 0.3 + interval)]
 
 
 class MeterTests(unittest.TestCase):
+    def test_retry_body_transfer_time_does_not_change_three_second_wait_verdict(self):
+        text = network_transcript("429")
+        for body_seconds in (0, 120):
+            result = M.validate(text, "429", {"429": 2},
+                                retry_events(interval=4, baseline=1, body_seconds=body_seconds))
+            self.assertEqual(result["retry_after_baseline_max_seconds"], 1)
+            self.assertEqual(result["retry_after_margin_seconds"], 3)
+            with self.assertRaisesRegex(ValueError, "indistinguishable"):
+                M.validate(text, "429", {"429": 2},
+                           retry_events(interval=2, baseline=1, body_seconds=body_seconds))
+        events = retry_events()
+        del events[0]["response_end_seconds"]
+        with self.assertRaises(ValueError):
+            M.validate(text, "429", {"429": 2}, events)
+        events = retry_events()
+        events[2]["complete"] = False
+        with self.assertRaises(ValueError):
+            M.validate(text, "429", {"429": 2}, events)
+
     def test_matrix_rejects_legacy_seed_before_pilot_or_any_qemu(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
             root = Path(temporary)
@@ -101,10 +123,11 @@ class MeterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "indistinguishable"):
                 M.validate(text, "429", {"429": 2}, events)
         events = retry_events(interval=4, baseline=1)
-        events.insert(2, dict(events[1], seconds=2.5, response_seconds=2.5, request_interval_seconds=1.5))
+        events.insert(2, dict(events[1], seconds=2.5, response_seconds=2.5, response_end_seconds=2.5))
         for event in events[3:]:
             event["seconds"] += 1.5
             event["response_seconds"] += 1.5
+            event["response_end_seconds"] += 1.5
         with self.assertRaisesRegex(ValueError, "baseline_max=1.5"):
             M.validate(text, "429", {"429": 2}, events)
 
@@ -540,9 +563,10 @@ class FixtureTests(unittest.TestCase):
             with self.assertRaises(URLError):
                 build_opener(ProxyHandler({})).open(url, timeout=5)
             self.assertEqual(server.events[0]["body_bytes"], 11)
-            self.assertIsNone(server.events[0]["request_interval_seconds"])
-            self.assertGreaterEqual(server.events[1]["request_interval_seconds"], 0)
         self.assertEqual(server.fault_counts, {"403": 1, "429": 1, "200": 1})
+        for event in server.events[:2]:
+            self.assertTrue(event["complete"])
+            self.assertGreaterEqual(event["response_end_seconds"], event["response_seconds"])
 
     def test_truncated_connection_and_invalid_range(self):
         path = "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
