@@ -2,4 +2,5 @@
 set -eu
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 python3 "$ROOT/tests/rauc-update/run.py"
+python3 "$ROOT/tests/rauc-update/size.py"
 exec python3 "$ROOT/tests/rauc-update/transport.py"

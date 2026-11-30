@@ -1,0 +1,29 @@
+{
+  "measurement_source_commit": "a4a75a7500a49a4431d2b190d559791c535c05ce",
+  "wrapper_sha256": "1f1d87abf4f0848e8c529dc9498ce61e9f29f8b2985e2fbdfe1e2649e92b9769",
+  "wrapper_text": "#!/bin/sh\nexec \"/work/output-rauc-backend/host/bin/mksquashfs.orig\" \"$@\" -sort \"/work/output-rauc-backend/build/squashfs-sort.resolved\"\n",
+  "sort_sha256": "544437554b01dff0f06d773075e3d3bfaae5af24dc0278e8bf3e07828cbce390",
+  "executable_sha256": "f014f1843cb47747c8d494b81bae2de034366785e1dea62643e226f95261cc17",
+  "old_command_reconstructed_from_source": true,
+  "argv_template": [
+    "output-rauc-backend/host/bin/mksquashfs.orig",
+    "TREE",
+    "IMAGE",
+    "-comp",
+    "zstd",
+    "-Xcompression-level",
+    "22",
+    "-b",
+    "131072",
+    "-all-root",
+    "-all-time",
+    "0",
+    "-mkfs-time",
+    "0",
+    "-noappend",
+    "-processors",
+    "2",
+    "-sort",
+    "output-rauc-backend/build/squashfs-sort.resolved"
+  ]
+}

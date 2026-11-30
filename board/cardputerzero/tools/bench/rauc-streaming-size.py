@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 
@@ -16,6 +17,8 @@ def digest(path):
 
 def run(command, log):
     with log.open("a") as stream:
+        stream.write("+ " + shlex.join([str(x) for x in command]) + "\n")
+        stream.flush()
         subprocess.run([str(x) for x in command], check=True, stdout=stream,
                        stderr=subprocess.STDOUT)
 
@@ -27,6 +30,8 @@ def main():
     parser.add_argument("--host", type=Path, required=True)
     parser.add_argument("--ca-file-list", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--mksquashfs", type=Path, required=True)
+    parser.add_argument("--sort-file", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     log = args.output / "commands.log"
@@ -49,7 +54,9 @@ def main():
         "ca_regular_bytes": sum((base / p).stat().st_size for p in ca_files
                                 if not (base / p).is_symlink()),
         "ca_files": ca_files,
-        "mksquashfs_sha256": digest(args.host / "bin/mksquashfs"),
+        "mksquashfs_sha256": digest(args.mksquashfs),
+        "sort_file_sha256": digest(args.sort_file),
+        "sort_file": str(args.sort_file),
         "compression": ["-comp", "zstd", "-Xcompression-level", "22", "-b", "131072",
                         "-all-root", "-all-time", "0", "-mkfs-time", "0",
                         "-noappend", "-processors", "2"],
@@ -70,7 +77,10 @@ def main():
         regular_bytes = sum(p.stat().st_size for p in tree.rglob("*")
                             if p.is_file() and not p.is_symlink())
         image = args.output / (name + ".squashfs")
-        run([args.host / "bin/mksquashfs", tree, image, *facts["compression"]], log)
+        command = [args.mksquashfs, tree, image, *facts["compression"],
+                   "-sort", args.sort_file]
+        facts.setdefault("packing_commands", []).append([str(x) for x in command])
+        run(command, log)
         rows.append({"variant": name, "ca": ca, "patch": patch,
                      "regular_bytes": regular_bytes, "squashfs_bytes": image.stat().st_size,
                      "sha256": digest(image)})
