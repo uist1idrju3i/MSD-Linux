@@ -8,19 +8,22 @@ safety=$4
 callback=$5
 lib=$6
 seen=0
+maximum=0
 elapsed=0
 sleeper=
 trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
 while :; do
+	if [ "$callback" = 1 ]; then
+		awk -v seen="$seen" -v maximum="$maximum" -v state="$file.progress" \
+			-v safety="$safety" -f "$lib/rauc-progress.awk" "$file"
+		read -r seen maximum < "$file.progress"
+	fi
+	[ ! -e "${file%/*}/stage.done" ] || exit 0
 	sleep 1 &
 	sleeper=$!
 	wait "$sleeper" || exit 0
 	sleeper=
 	elapsed=$((elapsed+1))
-	if [ "$callback" = 1 ]; then
-		awk -v seen="$seen" -v safety="$safety" -f "$lib/rauc-progress.awk" "$file"
-		seen=$(wc -l < "$file")
-	fi
 	printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
 		"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
 done

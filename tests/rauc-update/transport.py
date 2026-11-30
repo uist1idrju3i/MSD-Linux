@@ -81,6 +81,7 @@ class TransportTests(unittest.TestCase):
     @contextmanager
     def server(self, mode="range", retry_after=None, location=None, tls=False):
         events = []
+        release = threading.Event()
         payload = self.payload
 
         class Handler(BaseHTTPRequestHandler):
@@ -112,12 +113,20 @@ class TransportTests(unittest.TestCase):
                         body = payload[start:end + 1]
                         headers["Content-Range"] = f"bytes {start}-{end}/{len(payload)}"
                 event.update(status=status, bytes=len(body))
+                if mode == "stall-headers":
+                    release.wait(90)
+                    return
                 self.send_response(status)
                 self.send_header("Content-Length", str(len(body)))
                 for key, value in headers.items():
                     self.send_header(key, value)
                 self.end_headers()
                 try:
+                    if mode == "stall-body":
+                        self.wfile.write(body[:1])
+                        self.wfile.flush()
+                        release.wait(90)
+                        return
                     self.wfile.write(body)
                 except (BrokenPipeError, ConnectionResetError):
                     pass
@@ -126,6 +135,7 @@ class TransportTests(unittest.TestCase):
         server.daemon_threads = True
         if tls:
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             context.load_cert_chain(self.tls_cert, self.tls_key)
             server.socket = context.wrap_socket(server.socket, server_side=True)
         thread = threading.Thread(target=server.serve_forever)
@@ -133,6 +143,7 @@ class TransportTests(unittest.TestCase):
         try:
             yield f"{'https' if tls else 'http'}://127.0.0.1:{server.server_port}/bundle", events
         finally:
+            release.set()
             server.shutdown()
             thread.join()
             server.server_close()
@@ -140,11 +151,20 @@ class TransportTests(unittest.TestCase):
     def invoke(self, url, success, arguments=None):
         command = [BINARY, f"--conf={self.conf}", *(arguments or
                    ["info", "--output-format=json"]), url]
-        result = subprocess.run(command, env=self.env, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(command, env=self.env, capture_output=True, text=True, timeout=100)
         self.assertEqual(result.returncode == 0, success, result.stderr + result.stdout)
         if success:
             self.assertEqual(len(json.loads(result.stdout)["hash"]), 64)
         return result
+
+    def test_stalls_are_bounded_without_activation(self):
+        for mode in ("stall-headers", "stall-body"):
+            with self.subTest(mode=mode), self.server(mode) as (url, events):
+                started = time.monotonic()
+                self.invoke(url, False)
+                self.assertLess(time.monotonic() - started, 90)
+                self.assertGreaterEqual(len(events), 1)
+                self.assertLessEqual(len(events), 6)
 
     def receipt(self, scenario, events):
         path = os.environ.get("MSD_RAUC_TRANSPORT_RECEIPT")

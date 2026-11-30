@@ -7,6 +7,7 @@ LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
 RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
 WORK_DIR=
 TICK_PID=
+WATCH_PID=
 CHILD_PID=
 DEFER=0
 CANCELLED=0
@@ -26,14 +27,24 @@ stop_progress() {
 	fi
 }
 
+stop_watchdog() {
+	if [ -n "$WATCH_PID" ]; then
+		kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
+		wait "$WATCH_PID" 2>/dev/null || :
+		WATCH_PID=
+	fi
+}
+
 cleanup() {
 	result=$?
 	trap - 0
 	trap '' HUP INT TERM
 	if [ -n "$CHILD_PID" ]; then
 		kill -s TERM -- "-$CHILD_PID" 2>/dev/null || :
+		kill -s KILL -- "-$CHILD_PID" 2>/dev/null || :
 		wait "$CHILD_PID" 2>/dev/null || :
 	fi
+	stop_watchdog
 	stop_progress
 	if [ "$result" -ne 0 ] && [ -n "${target:-}" ]; then
 		rm -f "$RUN_DIR/readback-ok-$target" || result=1
@@ -63,11 +74,18 @@ run_stage() {
 	japanese=$2
 	safety=$3
 	shift 3
+	limit=0
+	if [ "${NETWORK_STAGE:-0}" -eq 1 ]; then limit=$network_limit; fi
 	printf '%s / %s: 0%%; %s\n' "$english" "$japanese" "$safety"
+	rm -f "$WORK_DIR/stage.done" "$WORK_DIR/stage.timeout"
 	: > "$WORK_DIR/stage.out"
 	SPAWNING=1
 	setsid "$@" > "$WORK_DIR/stage.out" 2> "$WORK_DIR/stage.err" &
 	CHILD_PID=$!
+	if [ "$limit" -gt 0 ]; then
+		setsid sh "$LIBEXEC_DIR/rauc-network-timeout" "$CHILD_PID" "$limit" "$WORK_DIR/stage.timeout" &
+		WATCH_PID=$!
+	fi
 	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/stage.out" \
 		"$english" "$japanese" "$safety" "${CALLBACK:-0}" "$LIBEXEC_DIR" &
 	TICK_PID=$!
@@ -78,11 +96,20 @@ run_stage() {
 		wait "$CHILD_PID" || code=$?
 		kill -0 "$CHILD_PID" 2>/dev/null || break
 	done
-	CHILD_PID=
-	stop_progress
+	stop_watchdog
+	: > "$WORK_DIR/stage.done"
 	if [ "${CALLBACK:-0}" -eq 1 ]; then
-		awk -v safety="$safety" -f "$LIBEXEC_DIR/rauc-progress.awk" "$WORK_DIR/stage.out"
+		while :; do
+			wait "$TICK_PID" || :
+			kill -0 "$TICK_PID" 2>/dev/null || break
+		done
+	else
+		stop_progress
 	fi
+	TICK_PID=
+	CHILD_PID=
+	[ ! -e "$WORK_DIR/stage.timeout" ] ||
+		die "HTTPS stage time limit reached; not activated" "HTTPS処理の制限時間に達しました。候補は起動しません"
 	[ "$CANCELLED" -eq 0 ] ||
 		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 	if [ "$code" -ne 0 ]; then
@@ -100,6 +127,15 @@ case "$#:${1:-}:${2:-}" in
 	*) die "Usage: msd-rauc-update install <file.raucb | https URL>" \
 		"使用方法: msd-rauc-update install <file.raucb | https URL>" ;;
 esac
+network_limit=1800
+if [ "$confirmed" -eq 1 ]; then
+	network_limit=${MSD_RAUC_TEST_NETWORK_LIMIT:-1800}
+	case "$network_limit" in
+		''|0|*[!0-9]*) die "Invalid test time limit" "試験用の制限時間が不正です" ;;
+	esac
+	[ "$network_limit" -ge 1 ] && [ "$network_limit" -le 1800 ] ||
+		die "Test time limit must be 1 to 1800s" "試験用の制限時間は1〜1800秒です"
+fi
 remote=0
 case "$bundle" in
 	https://github.com/uist1idrju3i/MSD-Linux/releases/download/*)
@@ -172,10 +208,12 @@ if [ "$remote" -eq 0 ]; then
 		cp -- "$bundle" "$WORK_DIR/bundle.raucb"
 	bundle=$WORK_DIR/bundle.raucb
 fi
+NETWORK_STAGE=$remote
 run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" \
 	rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem \
 		--confopt="system:data-directory=$WORK_DIR/rauc" \
 		info --output-format=json "$bundle"
+NETWORK_STAGE=0
 mv "$WORK_DIR/stage.out" "$WORK_DIR/info.json"
 [ "$(wc -c < "$WORK_DIR/info.json")" -le 1048576 ] ||
 	die "Bundle metadata is too large" "bundleの情報が大きすぎます"
@@ -188,8 +226,10 @@ run_stage "Checking version floor" "版の下限の検査" "$safe" \
 consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
 DEFER=1
 CALLBACK=1
+NETWORK_STAGE=$remote
 run_stage "Installing inactive slot" "非実行slotへの書込み" "$unsafe" \
 	rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash="$manifest" "$bundle"
+NETWORK_STAGE=0
 CALLBACK=0
 run_stage "Reading back both images" "両imageの全長再読取り" "$unsafe" \
 	"$LIBEXEC_DIR/rauc-readback" "$target" --verified-metadata "$WORK_DIR/info.json"

@@ -4,13 +4,16 @@
 import fcntl
 import importlib.util
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import pty
+import re
 import select
 import signal
 import shutil
 import subprocess
+import threading
 import tempfile
 import time
 import unittest
@@ -57,7 +60,7 @@ class UpdateTests(unittest.TestCase):
                         TEST_LOG=str(self.log), TEST_INFO=str(self.info),
                         TEST_PARTITION=str(self.partition), TEST_SOURCE=str(self.bundle))
         for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk",
-                     "rauc-stage-progress", "rauc-progress.awk"):
+                     "rauc-stage-progress", "rauc-progress.awk", "rauc-network-timeout"):
             (self.lib / name).symlink_to(LIBEXEC / name)
         self.shim(self.lib / "msd-boot-info", """
 printf 'boot-info\\n' >> "$TEST_LOG"
@@ -90,6 +93,9 @@ case "$operation" in
         cat "$TEST_INFO"
         ;;
     install)
+        if [ -n "${TEST_STALL_URL:-}" ]; then
+            exec /usr/bin/python3 -c 'import urllib.request,sys; urllib.request.urlopen(sys.argv[1]).read()' "$TEST_STALL_URL"
+        fi
         hash=
         for arg do
             case "$arg" in --require-manifest-hash=*) hash=${arg#*=} ;; esac
@@ -97,7 +103,13 @@ case "$operation" in
         [ "$hash" = "${TEST_ACTUAL_HASH:-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc}" ] || exit 31
         if [ "${TEST_SLOW_STAGE:-}" = install ]; then
             printf 'install-start\\n' >> "$TEST_LOG"
+            if [ "${TEST_PROGRESS:-0}" = 1 ]; then
+                printf ' 25%% Updating slots\\n 50%% Updating slots\\n'
+            fi
             sleep 2
+            if [ "${TEST_PROGRESS:-0}" = 1 ]; then
+                printf ' 75%% Updating slots\\n'
+            fi
             printf 'install-finish\\n' >> "$TEST_LOG"
         fi
         printf ' 50%% Updating slots\\n'
@@ -147,6 +159,55 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 self.assertNotEqual(result.returncode, 0)
                 self.assert_retry_guidance(result.stderr)
                 self.assert_not_installed()
+
+    def test_stalled_refetch_is_bounded_and_unlocks(self):
+        connected = threading.Event()
+        release = threading.Event()
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                connected.set()
+                release.wait(15)
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.daemon_threads = True
+        thread = threading.Thread(target=server.serve_forever)
+        thread.start()
+        try:
+            self.env["TEST_STALL_URL"] = f"http://127.0.0.1:{server.server_port}/"
+            self.env["MSD_RAUC_TEST_NETWORK_LIMIT"] = "2"
+            started = time.monotonic()
+            result = self.invoke(
+                "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+            self.assertTrue(connected.is_set())
+            self.assertLess(time.monotonic() - started, 12)
+            self.assertIn("HTTPS stage time limit reached", result.stderr)
+            self.assertEqual(self.partition.read_text(), "old inactive slot")
+            self.assertNotIn("primary ", self.log.read_text())
+            self.assertNotIn("reboot ", self.log.read_text())
+            with (self.run / "update.lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            release.set()
+            server.shutdown()
+            thread.join()
+            server.server_close()
+
+    def test_invalid_test_deadlines_are_rejected(self):
+        for value in ("0", "00", "-1", "1801", "invalid"):
+            with self.subTest(value=value):
+                self.env["MSD_RAUC_TEST_NETWORK_LIMIT"] = value
+                self.invoke()
+                self.assert_not_installed()
+
+    def test_callback_output_is_monotonic_and_not_replayed(self):
+        self.env.update(TEST_SLOW_STAGE="install", TEST_PROGRESS="1")
+        result = self.invoke(success=True)
+        values = re.findall(r"Updating slots: ([0-9]+)%", result.stdout)
+        self.assertEqual(values, ["25", "50", "75"])
 
     def test_unhandled_command_failure_offers_retry_and_preserves_status(self):
         self.shim(self.bin / "mv", "printf 'metadata move failed\\n' >&2\nexit 23\n")

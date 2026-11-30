@@ -5,6 +5,8 @@ downgrade redirects to HTTP. Range reads require 206, with no full download
 fallback. Make 403 terminal. Honor delta-seconds and HTTP-date Retry-After
 through libcurl, preserving five retries. Fail instead of retrying early when
 the required wait exceeds 30 seconds.
+Bound slow transfers below one byte per second for ten seconds, and each
+request to sixty seconds. The wrapper separately bounds the entire stage.
 
 Upstream-Status: Pending
 Upstream master c396e8fb4eb13121ff3d1eb5ad518ef2d46ea4e6 still has a fixed
@@ -13,7 +15,7 @@ policy; issue #2035 tracks credential forwarding. No upstream write made.
 ---
 --- a/src/nbd.c
 +++ b/src/nbd.c
-@@ -487,12 +487,12 @@
+@@ -487,15 +487,18 @@
  
  	code |= curl_easy_setopt(xfer->easy, CURLOPT_FOLLOWLOCATION, 1L);
  	code |= curl_easy_setopt(xfer->easy, CURLOPT_MAXREDIRS, 8L);
@@ -29,6 +31,12 @@ policy; issue #2035 tracks credential forwarding. No upstream write made.
  
  	/* use a shorter timeout instead of the 5 minute default */
  	code |= curl_easy_setopt(xfer->easy, CURLOPT_CONNECTTIMEOUT, 20L);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_LOW_SPEED_LIMIT, 1L);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_LOW_SPEED_TIME, 10L);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_TIMEOUT, 60L);
+ 
+ 	/* a proxy may be configured using .netrc */
+ 	tunnel_code = curl_easy_setopt(xfer->easy, CURLOPT_HTTPPROXYTUNNEL, 1L);
 @@ -964,6 +964,7 @@
  		while (1) {
  			CURLcode code = 0;

@@ -24,6 +24,7 @@ install・readback中は中断を保留して英日表示し、実行中の段�
 conf・CMS keyringは固定し、infoのdata-directoryだけをRAMへ切り替える。installの作業メモリまでは予約しない。
 各段の0%・100%・経過秒と、RAUC callbackの段階・割合を英日併記し、中断可否を表示する。
 callbackの割合はRAUC内部の進捗であり、networkの受信率でも転送bytesでもない。
+同じinstall段階の割合は下がる値を省き、一度表示したcallbackを終了時に再表示しない。
 詳細は[更新手順](../UPDATE.md)を参照する。
 
 ## 通信と再試行
@@ -35,6 +36,15 @@ TLSは`/etc/ssl/certs/ca-certificates.crt`、CMSは`/usr/lib/rauc/ca.pem`を使�
 Rangeの200と403は直ちに失敗し、全量downloadへfallbackしない。
 429はlibcurlで秒数・HTTP-dateのRetry-Afterを読み、最低1秒待つ。指定が30秒を超えれば短縮せず失敗する。
 各要求は従来どおり最大5回retryする。失敗後は元のtag URLから手動で再実行し、signed URLを保存・再利用しない。
+libcurlには1 byte/秒未満が10秒続いたときの低速上限と、1要求60秒の上限を設ける。
+retry・redirectを繰り返しても待ち続けないよう、HTTPSのinfoとinstallは各1800秒を上限とする。
+後者は表示と独立したwrapperの監視でprocess groupへTERMを送り、残りを2秒以内にKILLして終了を待つ。
+RAUC既存設定の接続20秒だけでは受信stallと処理全体を制限できないため、この二つを併用する。
+期限切れは通常の取消保留と異なり、install中でも停止し、trying保存・trybootへ進まない。
+非実行slotは書きかけになり得るがprimaryではなく、次の更新で上書きする。
+lockを解放して非0で終了し、共通の英日案内で明示的な再実行を促す。
+readbackと確定処理にはnetwork用の期限を適用しない。
+試験時だけ`--test-confirm`と`MSD_RAUC_TEST_NETWORK_LIMIT`を併用して上限を1〜1800秒へ短縮できる。
 
 ⑥aのhost試験とbuild・容量の根拠は[実験記録](../experiments/2026-11-29-rauc-streaming-entry.md)にまとめる。
 ⑥bのQEMU install・故障注入・測定は利用者の確認後に別PRとする。実機のfirmware tryboot・電断・LCD表示は未確認である。
