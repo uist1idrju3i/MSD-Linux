@@ -103,19 +103,21 @@ def bounded_stage(deadline, function, *args):
             raise value
         return value
     finally:
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
-        if process.pid is not None:
-            for number in (signal.SIGTERM, signal.SIGKILL):
-                try:
-                    os.killpg(process.pid, number)
-                except ProcessLookupError:
-                    if process.is_alive():
-                        process.terminate() if number == signal.SIGTERM else process.kill()
-                process.join(0.5)
-            process.join()
-        sender.close()
-        receiver.close()
+        mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT})
+        try:
+            if process.pid is not None:
+                for number in (signal.SIGTERM, signal.SIGKILL):
+                    try:
+                        os.killpg(process.pid, number)
+                    except ProcessLookupError:
+                        if process.is_alive():
+                            process.terminate() if number == signal.SIGTERM else process.kill()
+                    process.join(0.5)
+                process.join()
+        finally:
+            sender.close()
+            receiver.close()
+            signal.pthread_sigmask(signal.SIG_SETMASK, mask)
 
 
 def record(path, value):

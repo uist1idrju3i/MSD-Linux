@@ -80,6 +80,17 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_cleanup_defers_but_does_not_drop_a_termination_signal(self):
+        receiver, sender, process = MagicMock(), MagicMock(), MagicMock(pid=999999)
+        receiver.recv.return_value = (True, None)
+        process.join.side_effect = lambda *_args: os.kill(os.getpid(), signal.SIGTERM)
+        context = SimpleNamespace(Pipe=lambda **_kwargs: (receiver, sender), Process=lambda **_kwargs: process)
+        with patch.object(M.multiprocessing, "get_context", return_value=context), patch.object(M.os, "killpg"):
+            with self.assertRaises(KeyboardInterrupt):
+                M.bounded_call(time.monotonic() + 2, len, [])
+        self.assertEqual(process.join.call_count, 3)
+        receiver.close.assert_called_once()
+
     def test_stage_interrupts_reap_worker_and_stop_its_process_group(self):
         script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
         child = ("import os,signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); "
