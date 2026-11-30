@@ -26,7 +26,7 @@ def process_tree(root):
         if not path.name.isdigit():
             continue
         try:
-            fields = (path / "stat").read_text().rsplit(")", 1)[1].split()
+            fields = (path / "stat").read_text(errors="replace").rsplit(")", 1)[1].split()
             processes[int(path.name)] = {"ppid": int(fields[1]), "pgid": int(fields[2]), "state": fields[0]}
         except (FileNotFoundError, ProcessLookupError):
             pass

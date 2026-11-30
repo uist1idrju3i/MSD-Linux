@@ -71,6 +71,29 @@ class Scopes(unittest.TestCase):
         self.assertEqual(scope.process.returncode, 124)
         self.assert_reaped()
 
+    def test_unrelated_non_utf8_name_does_not_break_cleanup(self):
+        ready = self.root / "unrelated-ready"
+        command = ("import ctypes,pathlib,time; "
+                   "assert ctypes.CDLL(None).prctl(15,ctypes.c_char_p(b'bad-\\xff'),0,0,0) == 0; "
+                   f"pathlib.Path({str(ready)!r}).touch(); time.sleep(60)")
+        unrelated = subprocess.Popen([sys.executable, "-c", command])
+        try:
+            deadline = time.monotonic() + 3
+            while not ready.exists():
+                self.assertLess(time.monotonic(), deadline, "non-UTF8 fixture did not start")
+                time.sleep(0.01)
+            with self.assertRaises(UnicodeDecodeError):
+                Path(f"/proc/{unrelated.pid}/stat").read_text()
+            with ProcessScope(self.command(None), report=self.report) as scope:
+                self.wait_ready()
+                self.assertNotIn(unrelated.pid, scope_module.process_tree(scope.process.pid))
+            self.assert_reaped()
+            self.assertIsNone(unrelated.poll())
+        finally:
+            if unrelated.poll() is None:
+                unrelated.kill()
+            unrelated.wait()
+
     def test_owner_death_still_stops_and_reaps_timer(self):
         scope_module.enable_subreaper()
         guard_pid = self.root / "guard-pid"
