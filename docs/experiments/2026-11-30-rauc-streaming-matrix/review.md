@@ -149,3 +149,21 @@ OK
 ```
 
 この追記は文書だけの変更である。記録済みの測定値・判定・生logを書き換えず、追加のQEMU測定と製品buildも行っていない。
+
+## init-scriptsのCI期限切れの調査
+
+[失敗したjob 142059754761](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/46478633189/job/142059754761)は、次の表示の後、180秒で打ち切られた。
+
+```text
+Raising version floor: elapsed=2s. Do not interrupt or power off.
+Host test suite timed out.
+=host-test=	init-scripts	timeout	124	180.001166
+```
+
+同じ`msd-dev:local`（IDは前節と同じ）で、CPU affinityを0・1に限定し、busy loop 2本と`tests/init-scripts/run.sh` 4本を並行して動かした。sourceは`22a5e13`で、healthとinit試験はmain `3e276db`と同一である。予備試行では180秒の期限切れを8回記録した。その後、別IDで200回を15秒ずつ観測し、68回成功、131回期限切れ、1回grep検査失敗となった。打切りや検査失敗も保存した。
+
+131回ともhealth親がfd 9のlockを保持して`sigsuspend`で待ち、その子のtimerが`sleep 60`を待っていた。この試験の`rauc-version`はstubであり、実際の版下限の引上げ処理は実行しない。timerへの再TERMで先へ進む例も得た。`/proc/<pid>/stack`は権限で拒否されたため、processの木、`wchan`、syscall、fdを保存した。元のCIのprocess記録はなく、同じ競合だったとは断定しない。
+
+製品側の停止処理は、mainから作った別branch `devin/1796064293-health-progress-stop`で修正した（`b38d382`、試験logの一行書込みは`39e67e6`）。表示専用timerを独立したprocess groupで動かし、TERMのtrapに依存せず停止して待つ。修正後も同じaffinity・busy loop・試験の並列数で200回を実行し、すべて成功した。追加したhost試験を含む77件も`OK (skipped=1)`となった。修正前の一部にtrace・介入試験も併走しており、発生率の比較には使わない。再現した待機箇所は特定できたが、最初のTERMが効かなかったshell内部の順序までは未確定である。
+
+[調査の条件・生値・process抜粋](https://github.com/uist1idrju3i/MSD-Linux/blob/devin/1796064293-health-progress-stop/docs/experiments/2026-11-30-health-progress-stop.md)は修正branchへ分離した。#327にはこの追記だけを入れ、製品修正、追加のQEMU測定、記録済みの測定値の書換えは行っていない。
