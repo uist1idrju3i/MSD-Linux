@@ -102,7 +102,7 @@ PR #328のReviewでは、終了直後のsleepを残存と誤判定する問題�
 
 ```sh
 image="${MSD_DEV_IMAGE:-msd-dev:local}"
-image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+image_id="$(docker image inspect "$image" --format '{{.Id}}')" &&
 MSD_DEV_IMAGE="$image_id" docker/msd-dev python3 docs/experiments/2026-11-30-health-progress-stop/run.py \
   --output-dir output/health-stress-replay-01 \
   --count 200 --jobs 4 --busy-loops 2 --cpus 2 \
@@ -150,7 +150,7 @@ supervisorを加えた後にも、対象の終了待ち試験を30回実行し�
 
 ```sh
 image="${MSD_DEV_IMAGE:-msd-dev:local}"
-image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+image_id="$(docker image inspect "$image" --format '{{.Id}}')" &&
 MSD_DEV_IMAGE="$image_id" docker/msd-dev python3 -c '
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util
@@ -179,3 +179,9 @@ with ThreadPoolExecutor(max_workers=2) as pool:
 raise SystemExit(failed)
 '
 ```
+
+### image欠落時の手順の追補
+
+push後に通常のshellでも検査し、上記の手順に不足があると分かった。最初のstub試験は暗黙に`-e`を付けていた。これを外すと、存在しないimageの検査に失敗しても空のIDで次のcommandへ進み、試験も失敗した。手順の検査と起動を`&&`でつなぎ、shellのoptionに依存せず停止させる。stub試験も通常の`/bin/sh -c`へ変更した。default・custom・ID指定・image欠落の4件を含め、merge後にhost試験を再検査する。
+
+30回のCSV・metadata・集計は当時のsourceの記録として保持する。この追補後のimage試験とはsourceが異なり、30回の実行をこの追加条件まで検査した結果とは扱わない。timerとprocess-scopeのsource、およびその30回の結果は変更していない。

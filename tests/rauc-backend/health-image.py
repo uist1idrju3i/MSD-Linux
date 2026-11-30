@@ -55,7 +55,7 @@ pathlib.Path(os.environ['IMAGE_RECORD']).write_text(json.dumps({
         env.pop("MSD_DEV_IMAGE", None)
         if selected is not None:
             env["MSD_DEV_IMAGE"] = selected
-        return subprocess.run(["/bin/sh", "-eu", "-c", command], cwd=self.root, env=env,
+        return subprocess.run(["/bin/sh", "-c", command], cwd=self.root, env=env,
                               capture_output=True, text=True, timeout=5)
 
     def assert_image(self, selected, expected):
