@@ -120,3 +120,32 @@ OK (skipped=1)
 ```
 
 追加のQEMU測定、製品build、記録済みの測定値の書換えは行っていない。host試験の停止・回収を、実QEMUや実機での追加確認とは扱わない。
+
+## 58d102aへの追加指摘
+
+| 指摘 | 変更 | hostでの確認 |
+| --- | --- | --- |
+| disk照合の期限切れがQEMUの終了失敗を上書きする | 最初の失敗と終了値を保持する。その後の照合エラーは`secondary_errors`へ段階名とともに追加する。先行する失敗がなければ、照合エラーを主な失敗とする | QEMUの終了失敗の後に照合が期限切れとなっても、CLIは1、主なerrorは`QemuShutdownError`となる。照合の読取り失敗・不一致、更新の期限切れが先行する場合、通常の成功も確認する。HTTPとresultの記録は残る |
+| workerの送信途中で止まるとrecvから戻らない | 結果の受信を別threadに移す。main threadは受信全体の完了を待ちながら、期限と中断を確認する。停止時はworkerのprocess groupを止めて回収し、受信threadの終了も待つ | 65536 bytesと宣言して7 bytesだけ送信し、TERMを無視して待ち続ける実workerを使う。SIGTERMと期限切れの両方で自力で終了し、workerの回収と受信threadの終了を確認する。空と1 MiBの正常な送信も確認する |
+
+`58d102a`のsourceへ途中送信の試験だけを加えると、SIGTERMと1秒の期限切れの両方で、親が4秒以内に終了しなかった。試験の後片付けでworkerを外から停止した。
+これは実processと途中まで送ったIPC frameでの再現であり、QEMU測定ではない。
+
+```text
+subprocess.TimeoutExpired: ... timed out after 4 seconds
+Ran 1 test in 8.259s
+FAILED (errors=2)
+```
+
+修正とhost試験は`b388758718cce565c2cae6f0d94cf19020df44e1`に収録した。
+追跡fileの差分がない同じHEADで、冒頭の2本のhost試験を実行した。image tagとIDは前節と同じである。
+
+```text
+Ran 53 tests in 19.441s
+OK
+
+Ran 16 tests in 0.073s
+OK
+```
+
+この追記は文書だけの変更である。記録済みの測定値・判定・生logを書き換えず、追加のQEMU測定と製品buildも行っていない。
