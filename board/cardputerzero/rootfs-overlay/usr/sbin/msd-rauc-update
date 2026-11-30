@@ -42,6 +42,9 @@ cleanup() {
 	if [ "$CANCELLED" -eq 1 ]; then
 		printf 'Update interrupted; candidate not activated / 更新を中断しました。候補は起動しません\n' >&2
 	fi
+	if [ "$result" -ne 0 ]; then
+		printf 'Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください\n' >&2 || :
+	fi
 	exit "$result"
 }
 trap cleanup 0
@@ -84,8 +87,8 @@ run_stage() {
 		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 	if [ "$code" -ne 0 ]; then
 		cat "$WORK_DIR/stage.err" >&2
-		die "$english failed; check network, TLS CA and clock for HTTPS; retry explicitly" \
-			"${japanese}に失敗しました。HTTPSではnetwork・TLSのCA・時計を確認し、明示的に再実行してください"
+		die "$english failed; check network, TLS CA and clock for HTTPS" \
+			"${japanese}に失敗しました。HTTPSではnetwork・TLSのCA・時計を確認してください"
 	fi
 	printf '%s / %s: 100%%; %s\n' "$english" "$japanese" "$safety"
 }

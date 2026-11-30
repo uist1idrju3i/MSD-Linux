@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
 ENTRY = OVERLAY / "usr/sbin/msd-rauc-update"
 LIBEXEC = OVERLAY / "usr/libexec/msd"
+RETRY_EN = "Check the error above and retry explicitly"
+RETRY_JA = "上記のエラーを確認し、明示的に再実行してください"
 
 
 class UpdateTests(unittest.TestCase):
@@ -126,7 +128,39 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
         command.extend(str(arg) for arg in (args or (self.bundle,)))
         result = subprocess.run(command, env=self.env, text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        if success:
+            self.assertNotIn(RETRY_EN, result.stderr)
+            self.assertNotIn(RETRY_JA, result.stderr)
+        else:
+            self.assert_retry_guidance(result.stderr)
         return result
+
+    def assert_retry_guidance(self, stderr):
+        self.assertEqual(stderr.count(RETRY_EN), 1, stderr)
+        self.assertEqual(stderr.count(RETRY_JA), 1, stderr)
+
+    def test_empty_and_invalid_commands_offer_retry(self):
+        for arguments in ([], ["install"], ["install", "--allow-downgrade", str(self.bundle)]):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run(["sh", str(ENTRY), *arguments], env=self.env,
+                                        text=True, capture_output=True, timeout=5)
+                self.assertNotEqual(result.returncode, 0)
+                self.assert_retry_guidance(result.stderr)
+                self.assert_not_installed()
+
+    def test_unhandled_command_failure_offers_retry_and_preserves_status(self):
+        self.shim(self.bin / "mv", "printf 'metadata move failed\\n' >&2\nexit 23\n")
+        result = self.invoke()
+        self.assertEqual(result.returncode, 23)
+        self.assert_not_installed()
+
+    def test_cleanup_failure_also_offers_retry(self):
+        self.shim(self.bin / "rm", """
+case "$1" in -rf) printf 'cleanup failed\\n' >&2; exit 24 ;; esac
+exec /bin/rm "$@"
+""")
+        self.invoke()
+        self.assertIn("reboot 0 tryboot", self.log.read_text())
 
     def assert_not_installed(self):
         self.assertEqual(self.partition.read_text(), "old inactive slot")
@@ -374,7 +408,10 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
             self.assertIn(stage + "-finish", self.log.read_text())
             if success:
                 self.assertIn("reboot ", self.log.read_text())
+                self.assertNotIn(RETRY_EN, stderr)
+                self.assertNotIn(RETRY_JA, stderr)
             else:
+                self.assert_retry_guidance(stderr)
                 self.assertIn("中断要求を保留", stdout)
                 self.assertNotIn("primary ", self.log.read_text())
                 self.assertNotIn("reboot ", self.log.read_text())
@@ -412,6 +449,7 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
             _, stderr = process.communicate(timeout=3)
             self.assertNotEqual(process.returncode, 0)
             self.assertIn("中断", stderr.decode())
+            self.assert_retry_guidance(stderr.decode())
             self.assert_not_installed()
         finally:
             if process.poll() is None:
