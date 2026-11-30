@@ -120,3 +120,62 @@ supervisorを加えた後にも、対象の終了待ち試験を30回実行し�
 これは競合を再現する手順であり、将来のrunで同じ回数の期限切れや同じPIDが得られる保証ではない。kernel stackの取得権限がない場合は、そのエラーも残す。
 
 追加の製品build、QEMU、実機のtryboot、実SDの電源断、LCD、実GitHub signed URLの試験は行っていない。#327には製品修正を入れず、調査の追記だけを入れる。
+
+## PR #328 第2回Reviewの確認
+
+着手時にPRのsource branchとremote HEADが`652e3ca`のままであることを照合した。4件とも、次の入力・状態で問題を再現してから直した。製品codeは変更していない。
+
+| 指摘 | 修正前の確認 | 修正と検査 |
+|---|---|---|
+| session準備前のtimer | fixtureの停止呼出しを省くと、記録したtimerが`forced`にあっても既存試験が成功した | 全timer PIDを追記して記録し、`forced`との共通部分があれば失敗にする。停止を省いた負の対照も常設した |
+| 非UTF-8のprocess名 | 無関係なprocessの名前を`bad-\xff`にすると、`process_tree`が`UnicodeDecodeError`を出した | 置換して読み取る。無関係なprocessを巻き込まず、別sessionの子孫を停止・回収できる実process試験を追加した |
+| imageのID | shellのstub試験で`custom:test`を選んでも、旧手順はdefault imageの仮IDを記録した | 上記の手順で選択したIDに起動と記録を固定する。default・custom・ID指定・image欠落を検査した |
+| commandの125 | commandが125で終了し、`cleanup_ok=True`でも`close`が例外を出した | 終了値とは別のpipeで回収結果を通知する。125の正常な回収、回収失敗、通知欠落、起動失敗時のfd回収、親の消滅を検査した |
+
+旧health（main `3e276db`）でも、新しいsession準備前の試験は失敗した。旧経路には`setsid`の呼出しがないため、この負の対照だけはsleep shimへPID記録を移し、TERMを無視して60秒待たせた。healthの本体は旧sourceのままで、通常のfixture用path置換だけを行った。結果は`failures=1 errors=0`で、`session-setup timer needed supervisor cleanup`を検出した。同一shimをそのまま適用した比較ではなく、旧progress経路の停止漏れを検出する対照である。
+
+### 30回のhost回帰試験
+
+同じ開発imageのIDに固定し、CPU affinityを`[0, 1]`、同時実行を最大2 suite、各suiteの期限を120秒、`MSD_TEST_REQUIRE_CRYPTSETUP=1`として実行した。`1ffceea`に第4項の未commit差分を適用したsourceで検査し、開始から終了まで対象sourceのhashが変わらないことを照合した。[metadata](2026-11-30-health-progress-stop/review-2-metadata.json)に各sourceのhashを保存した。実行中のsourceは編集していない。
+
+| suite | 成功/実行 | 1回ごとの件数 | suite時間の中央値（最小〜最大、秒） |
+|---|---|---|---|
+| `rauc-backend/run.sh` | 30/30 | process-scope 11、runner 7、image 4、backend 82（1 skip） | 24.1218765（23.907342〜25.234973） |
+| `init-scripts/run.sh` | 30/30 | 内部のunit試験1件と9件を含む | 2.402926（2.282372〜2.579590） |
+| process-scope | 30/30 | 上のbackendに組み込んだ11件 | backendの時間に含む |
+
+失敗・期限切れは0回、全体は399.890秒だった。これはhost回帰試験の所要時間であり、製品の性能値ではない。結果は[60回分のCSV](2026-11-30-health-progress-stop/review-2.csv)と[集計](2026-11-30-health-progress-stop/review-2-summary.json)に保存した。全文log・回収報告など124ファイルは実行環境で保持し、[SHA-256](2026-11-30-health-progress-stop/review-2-logs.sha256)だけを公開する。既存の200回試験のCSV、process抜粋、724件のhashは変更していない。
+
+再実行はrepo rootで次のように行う。出力先は未使用のものを指定する。全文logは各suiteのdirectoryに残り、終了状態はJSONで標準出力へ出る。同じPID・所要時間・hashになる保証ではない。
+
+```sh
+image="${MSD_DEV_IMAGE:-msd-dev:local}"
+image_id="$(docker image inspect "$image" --format '{{.Id}}')"
+MSD_DEV_IMAGE="$image_id" docker/msd-dev python3 -c '
+from concurrent.futures import ThreadPoolExecutor
+import importlib.util
+import json
+import os
+from pathlib import Path
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("host_runner", ".github/scripts/run-host-tests.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:2])
+os.environ["MSD_TEST_REQUIRE_CRYPTSETUP"] = "1"
+out = root / "output/health-review-r2-replay-01"
+out.mkdir(parents=True, exist_ok=False)
+def trial(item):
+    name, index = item
+    directory = out / f"{name}-{index:02d}"
+    directory.mkdir()
+    return module.run_suite(name, [f"tests/{name}/run.sh"], directory, 120, cwd=root)
+tasks = [(name, index) for index in range(1, 31) for name in ("rauc-backend", "init-scripts")]
+failed = False
+with ThreadPoolExecutor(max_workers=2) as pool:
+    for row in pool.map(trial, tasks):
+        print(json.dumps(row), flush=True)
+        failed |= row["status"] != "passed"
+raise SystemExit(failed)
+'
+```

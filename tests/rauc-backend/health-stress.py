@@ -65,6 +65,15 @@ class StressRunner(unittest.TestCase):
         self.assertEqual((row["status"], row["exit_code"]), ("failed", "7"))
         self.assertIsNone(json.loads((self.output / "summary.json").read_text())["successful_median_seconds"])
 
+    def test_command_125_is_recorded_as_a_trial_failure(self):
+        result = self.invoke(command=[sys.executable, "-c", "raise SystemExit(125)"])
+        self.assertEqual(result.returncode, 1, result.stderr)
+        with (self.output / "results.csv").open() as stream:
+            row = next(csv.DictReader(stream))
+        self.assertEqual((row["status"], row["exit_code"]), ("failed", "125"))
+        summary = json.loads((self.output / "summary.json").read_text())
+        self.assertEqual((summary["failed"], summary["error"]), (1, 0))
+
     def test_timeout_captures_proc_and_reaps_detached_timer(self):
         result = self.invoke("--deadline", "1", command=self.waiting_command())
         self.assertEqual(result.returncode, 1, result.stderr)

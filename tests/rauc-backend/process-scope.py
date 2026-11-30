@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -63,6 +64,59 @@ class Scopes(unittest.TestCase):
                                 set(json.loads(self.report.read_text())["forced"]))
                 self.pids.unlink()
 
+    def test_command_125_is_not_a_cleanup_failure(self):
+        for report in (None, self.report):
+            with self.subTest(report=report):
+                with ProcessScope([sys.executable, "-c", "raise SystemExit(125)"], report=report) as scope:
+                    self.assertEqual(scope.process.wait(timeout=5), 125)
+                scope.close()
+                if report is not None:
+                    self.assertTrue(json.loads(report.read_text())["cleanup_ok"])
+
+    def test_cleanup_failure_is_separate_from_command_status(self):
+        popen = subprocess.Popen
+        bootstrap = '''from pathlib import Path
+import sys
+path = sys.argv.pop(1)
+sys.argv[0] = path
+namespace = {'__file__': path, '__name__': 'scope_fixture'}
+exec(compile(Path(path).read_text(), path, 'exec'), namespace)
+def failed_cleanup(*_):
+    raise TimeoutError('injected cleanup failure')
+namespace['cleanup'] = failed_cleanup
+raise SystemExit(namespace['main']())
+'''
+
+        def failing_guard(args, **kwargs):
+            return popen([sys.executable, "-c", bootstrap, *args[1:]], **kwargs)
+
+        with mock.patch.object(scope_module.subprocess, "Popen", failing_guard):
+            with self.assertRaisesRegex(RuntimeError, "cleanup was not confirmed"):
+                with ProcessScope(["/bin/true"], report=self.report,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE) as scope:
+                    _, stderr = scope.process.communicate(timeout=5)
+                    self.assertEqual(scope.process.returncode, 125)
+                    self.assertIn(b"injected cleanup failure", stderr)
+        self.assertFalse(json.loads(self.report.read_text())["cleanup_ok"])
+
+    def test_missing_cleanup_notification_is_not_success(self):
+        popen = subprocess.Popen
+
+        def missing_status(args, **kwargs):
+            return popen([sys.executable, "-c", "raise SystemExit(125)"], **kwargs)
+
+        with mock.patch.object(scope_module.subprocess, "Popen", missing_status):
+            with self.assertRaisesRegex(RuntimeError, "cleanup was not confirmed"):
+                with ProcessScope(["/bin/true"]) as scope:
+                    self.assertEqual(scope.process.wait(timeout=5), 125)
+
+    def test_guard_start_failure_closes_pipes(self):
+        before = set(os.listdir("/proc/self/fd"))
+        with mock.patch.object(scope_module.subprocess, "Popen", side_effect=OSError("fixture start failure")):
+            with self.assertRaisesRegex(OSError, "fixture start failure"):
+                ProcessScope(["/bin/true"])
+        self.assertEqual(set(os.listdir("/proc/self/fd")), before)
+
     def test_timeout_stops_detached_group_and_reaps_it(self):
         with ProcessScope(self.command(None), report=self.report) as scope:
             self.wait_ready()
@@ -111,7 +165,11 @@ class Scopes(unittest.TestCase):
             self.assertEqual(process.wait(timeout=5), -signal.SIGKILL)
             pid = int(guard_pid.read_text())
             deadline = time.monotonic() + 5
-            while os.waitpid(pid, os.WNOHANG)[0] == 0:
+            while True:
+                reaped, status = os.waitpid(pid, os.WNOHANG)
+                if reaped:
+                    self.assertEqual(os.waitstatus_to_exitcode(status), 124)
+                    break
                 self.assertLess(time.monotonic(), deadline, "orphan supervisor did not exit")
                 time.sleep(0.01)
             self.assert_reaped()
