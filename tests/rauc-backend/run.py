@@ -706,7 +706,7 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
                 self.assertFalse(set(map(int, path.read_text().split())) & set(forced),
                                  "progress sleeper needed supervisor cleanup")
 
-    def test_health_detector_rejects_supervisor_masked_leak(self):
+    def assert_cleanup_detector(self, method, message):
         prepare = Backend.prepare_health
 
         def omit_stage_cleanup(test):
@@ -720,10 +720,18 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
 
         result = unittest.TestResult()
         with mock.patch.object(Backend, "prepare_health", omit_stage_cleanup):
-            Backend("test_health_stops_progress_when_term_is_ignored").run(result)
+            Backend(method).run(result)
         self.assertEqual(len(result.errors), 0, result.errors)
         self.assertEqual(len(result.failures), 1, result.failures)
-        self.assertIn("progress sleeper needed supervisor cleanup", result.failures[0][1])
+        self.assertIn(message, result.failures[0][1])
+
+    def test_health_detector_rejects_supervisor_masked_leak(self):
+        self.assert_cleanup_detector("test_health_stops_progress_when_term_is_ignored",
+                                     "progress sleeper needed supervisor cleanup")
+
+    def test_session_setup_detector_rejects_supervisor_masked_timer(self):
+        self.assert_cleanup_detector("test_health_stops_progress_before_session_setup",
+                                     "session-setup timer needed supervisor cleanup")
 
     def test_health_stops_progress_before_session_setup(self):
         self.prepare_health()
@@ -732,7 +740,7 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
         self.write_shim("setsid", '''#!/bin/sh
 [ ! -e "/proc/$$/fd/9" ] || exit 1
-printf '%s\\n' "$$" > "$MSD_RAUC_TEST_LOG/timer-pid"
+printf '%s\\n' "$$" >> "$MSD_RAUC_TEST_LOG/timer-pid"
 exec /bin/sleep 60
 ''')
         self.write_shim("rauc", '''#!/bin/sh
@@ -750,6 +758,10 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
             self.assertIn("Raising version floor: 100%.", stdout)
         finally:
             scope.close()
+            pids = set(map(int, (self.logs / "timer-pid").read_text().split()))
+            self.assertTrue(pids)
+            forced = json.loads((self.logs / "process-scope.json").read_text())["forced"]
+            self.assertFalse(pids & set(forced), "session-setup timer needed supervisor cleanup")
 
     def test_health_rauc_failures_reboot_without_legacy_commit(self):
         self.prepare_health()
