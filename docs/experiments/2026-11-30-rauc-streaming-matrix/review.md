@@ -38,3 +38,33 @@ Complete recorded dataset: all 10 regenerated public files remain byte-identical
 
 期限による中断にはworkerを停止・回収するための短い後片付けが付く。準備中の中断・期限切れは`termination.json`に保存し、終了値を非0とする。
 このhost試験を、修正後のQEMU測定、実機の電源断、tryboot、LCDの確認とは扱わない。
+
+## 追加のReview対応
+
+| 指摘 | 変更 | hostでの確認 |
+| --- | --- | --- |
+| 準備中のSIGTERMでworkerが残る | SIGTERMとSIGINTを中断として扱い、workerのprocess groupをTERM・KILLして回収する。回収中はsignalをblockし、回収後に受け取る。元のhandlerとmaskは復元する | 実際のhost processへSIGTERM・SIGINTを送る。TERMを無視する子processも停止し、workerが回収され、元のhandlerが復元されることを確認する。回収中に届いたTERMも、中断として伝わる |
+| seedの起動待ち期限切れが通常の失敗となる | supervisorのstatus 124とTimeoutErrorを専用のMeasurementTimeoutへ変換する | 通常の失敗と区別する。seedの期限切れでmainが124となり、理由と停止時刻を保存することを確認する |
+| 公開用の記録に停止理由がない | 準備中のtermination.jsonをmetadataへ取り込む。matrixの停止時刻もcompletion.jsonへ保存する。stopped_epochはUnix秒である | 中断・期限切れ・容量不足について、理由と時刻が公開用のmetadataへ残ることを確認する |
+| 試験した版とimageが不明 | 次節に試験したHEAD、imageのtagとIDを記録する | 試験の前にHEADとimageを照会し、同じHEADのままhost試験を実行する |
+
+## 試験した測定器とimage
+
+前節の42件・12件は、実行時HEADが`85de843`の作業treeに修正を加えた状態での試験であり、そのsourceは`650bc539202cc9eea55889eaed3a1481141a3c26`に収録した。冒頭の`85de843`は比較の基準で、未修正のHEADを試験したという意味ではない。
+
+追加対応後はcodeとhost試験を先にcommitし、追跡fileの差分がない状態で次を確認した。
+
+- 試験したHEAD：`ba99eb3ff3ce92da075bb40f079b796c146e0b6c`。
+- `docker/msd-dev`のimage tag：`msd-dev:local`。
+- image ID：`sha256:d36ae25cd56a7fd4e1354a22fa5c38b3eaacc15f317a97e2065936d265c62e74`。
+- tagとIDは`docker image inspect`で照会した。実行したcommandは前節と同じ2本である。
+
+```text
+Ran 45 tests in 7.517s
+OK
+
+Ran 15 tests in 0.069s
+OK
+```
+
+この節の追記は試験後の文書だけの変更である。追加のQEMU測定、手元でのbuild、記録済みの測定値の書換えは行っていない。
