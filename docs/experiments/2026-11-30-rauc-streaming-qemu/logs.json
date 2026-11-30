@@ -1,0 +1,86 @@
+{
+  "product-build.log": {
+    "bytes": 10920335,
+    "sha256": "05478958306411055fcef2c514a2b4a1c8756411af00366245555c06c0845ed2"
+  },
+  "product-finalize.log": {
+    "bytes": 110861,
+    "sha256": "0a56d080d30b589c8896e5f3c42e832ea9c9313fdc2efefadee56cbe5b894129"
+  },
+  "prepare-01.log": {
+    "bytes": 161330,
+    "sha256": "301e28df461d12967927dbfdcea6f34e05cc9242dfccb0ced74b54332a52da2f"
+  },
+  "seed-01.log": {
+    "bytes": 136,
+    "sha256": "3159e7b3adedf863013230b7346a2e2ba80614ea8dbba40e81e750c3e11c0005"
+  },
+  "seed-01/serial.log": {
+    "bytes": 54533,
+    "sha256": "728d556a5d63990992d0b1e9911bac665a285bd06e02850d89bfdb65d9c0c179"
+  },
+  "seed-01/seed.txt": {
+    "bytes": 974,
+    "sha256": "b592a20e0a53fb18ac0b0a4454fd0a441b727f3edb88442345a20fb707cdfde4"
+  },
+  "pilot-01.log": {
+    "bytes": 1195,
+    "sha256": "d08840104882448f65f904458c8eb494e060005da396956f624fe041dd04a388"
+  },
+  "pilot-01/serial.log": {
+    "bytes": 45206,
+    "sha256": "a7180d4dc717417d5f816c258640baf2ec057694f6109ea9095e08e8c1ba5a85"
+  },
+  "pilot-01/http.json": {
+    "bytes": 233,
+    "sha256": "a400e11cae8ea0f289b8bdf03f308c7c9e3c6133587f746a3beea9578b75e68d"
+  },
+  "pilot-01/result.json": {
+    "bytes": 328,
+    "sha256": "bf988016afdf07a1b10ee39989d1a0094d95f67cc15e27f0caa5d1375496c887"
+  },
+  "pilot-01/serial.process.json": {
+    "bytes": 159,
+    "sha256": "3ec5f088385b3f2434cb1481b41cfa232a85b600f7ad0af1cf727fb694d7296e"
+  },
+  "pilot-02.log": {
+    "bytes": 4936,
+    "sha256": "27c646924bbae39344e7c0b09533e540f15dc0ae662bea7169c0dd587d8acf39"
+  },
+  "pilot-02/serial.log": {
+    "bytes": 112982,
+    "sha256": "08aaf0a7375729abbec74757641fe11a9c29e7590f9fc258cb3143a5cc0fc159"
+  },
+  "pilot-02/update.txt": {
+    "bytes": 87576,
+    "sha256": "289f0e7413f11653b9eb1597e242edfa15550673858c70d58d9e9a0c65e26045"
+  },
+  "pilot-02/http.json": {
+    "bytes": 86303,
+    "sha256": "46f62a0c2f1469a6fec9bd2dfce28faa7c6fcf186d6c75e0a658560a22098499"
+  },
+  "pilot-02/result.json": {
+    "bytes": 4800,
+    "sha256": "404c1be33a2090b1775829803e5744baadeb6f4915e8ef1b7d9aff44463958df"
+  },
+  "pilot-02/serial.process.json": {
+    "bytes": 131,
+    "sha256": "b151a199d7b011de696cf8331484065b5dca065030100869ad121df625735515"
+  },
+  "host-tests.log": {
+    "bytes": 3206,
+    "sha256": "4f11bc0d9967526689f990a75d7b5cc891ddf43cb9320f7ddd6d66aa2e88d209"
+  },
+  "meter-tests-relay.log": {
+    "bytes": 116,
+    "sha256": "6a27122df50217f45926944cac78954b0cf8fac21f189e3246039be918031a63"
+  },
+  "matrix-gate.log": {
+    "bytes": 843,
+    "sha256": "b9988509458287702359f9d72869f9b5e2a65cffae218600de511b1ee2ad4431"
+  },
+  "meter-tests-18.log": {
+    "bytes": 117,
+    "sha256": "7edc4abf8e3e9a92ac503c41e9c2808dcd7c8da01b20e11f373434c0800b554f"
+  }
+}

@@ -1,0 +1,47 @@
+# [  364.717202] zram0: detected capacity change from 0 to 429736
+
+MSD_SEED_BEGIN
+100
+format=1
+version=100
+
+MSD_SEED_RC=0
+MSD_SEED_END
+MSD_CONTROL_BEGIN
+[  365.126923] Adding 214864k swap on /dev/zram0.  Priority:100 extents:1 across:214864k SS
+used_bytes=61050880
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=77688
+sd_write_sectors=77704
+uptime_seconds=365.77
+1+0 records in
+1+0 records out
+1+0 records in
+1+0 records out
+MSD_CONTROL_AFTER
+used_bytes=61136896
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=8
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=77688
+sd_write_sectors=77712
+uptime_seconds=366.64
+MSD_IDLE_AFTER
+used_bytes=60682240
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=8
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=77688
+sd_write_sectors=77712
+uptime_seconds=372.35
+
+MSD_CONTROL_RC=0
+MSD_CONTROL_END

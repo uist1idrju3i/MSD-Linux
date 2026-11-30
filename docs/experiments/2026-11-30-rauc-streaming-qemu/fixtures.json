@@ -1,0 +1,57 @@
+{
+  "build": "/work/output-rauc-streaming-qemu-1796010422/build",
+  "hashes": {
+    "boot.img": "94a9d279aa284210386b3f9ccfc3ad0fd73bc274722af9133ee1cc375b2e6ce7",
+    "rootfs.squashfs": "c2dfdd3bfaf8e78e8e5d1c9a16dea818ffcf5914f45ead76a2a41ceb1d29381b",
+    "initial.squashfs": "71001fdfa9906927278f08bdbcfc6d8ffcd5534672fcd9bc850be5857d70edc1",
+    "full.raucb": "14168557fb0303c77af6857a2a9aeae39ee11f0c65b84152353bc0076ea65a5b",
+    "adaptive.raucb": "b5fcac4a3ddb3079760e42bc90fa79e804fb9ee76ae365c903c5b65d90f14d29",
+    "product_sd": "174a8bbc924387e3c582e6357022ff5ed0b8e82cb59320f6ea6a1b589fe0fbba",
+    "product_cms_ca": "8df833493f1f46ed6d32cbc5e802e3987a8a685b2906b849c342ac4988103b00"
+  },
+  "tools": {
+    "qemu": {
+      "path": "/usr/local/bin/qemu-system-aarch64",
+      "sha256": "82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04",
+      "version": "QEMU emulator version 11.1.3"
+    },
+    "mcopy": {
+      "path": "/usr/bin/mcopy",
+      "sha256": "0fcd90361bb5077f1289342f6e7713f98269847dbda25d6f1657018f42c53e85",
+      "version": "mcopy (GNU mtools) 4.0.48"
+    },
+    "gcc": {
+      "path": "/work/output-rauc-streaming-qemu-1796010422/build/host/bin/aarch64-linux-gcc",
+      "sha256": "988c2788d57487d6070c06feaeddefb50c90ae0782d640095880305cea56ace8",
+      "version": "aarch64-linux-gcc.br_real (Buildroot 2021.11-18033-g83947c7bb6) 14.3.0"
+    },
+    "rauc": {
+      "path": "/work/output-rauc-streaming-qemu-1796010422/build/host/bin/rauc",
+      "sha256": "c6fa0da983469f354b0fac70a22dbcc095950e47a7ab35256b156a1c9b1db70d",
+      "version": "rauc 1.15.2"
+    },
+    "openssl": {
+      "path": "/work/output-rauc-streaming-qemu-1796010422/build/host/bin/openssl",
+      "sha256": "e54ebddb9a090e2bfec4a1a14e409b96dfdeff7235dde298a0448584e8672bc8",
+      "version": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)"
+    },
+    "mksquashfs": {
+      "path": "/work/output-rauc-streaming-qemu-1796010422/build/host/bin/mksquashfs",
+      "sha256": "c04f51c7a2c90881d50aea6ec355968825fadd47fe1973a526918a283adecdc8",
+      "version": "mksquashfs version 4.7.5 (2026/03/01)"
+    }
+  },
+  "kernel_release": [
+    "6.18.64-v8"
+  ],
+  "fetch_binary_sha256": "90fdc591e3e6e5c16f576d2babcccfcd7cf0084854376b12d71ce9055c7545fc",
+  "tls_ca_sha256": "04d0c60a0747ab4396203d990bbce9db698d57703160e811875b319a5744cca7",
+  "tls_server_sha256": "fa5e39310ccda32977caa65e7216b794e5c8598eb046b537a92e3998ecac7660",
+  "implementation": "922816928c5637fbdc07020dd445f109b7a90ff4",
+  "scripts": {
+    "rauc-streaming-qemu.py": "92a9be4707cb512b054e8176b22117e4c02bd00d89ce448510d51c31aee7f190",
+    "rauc-streaming-qemu-guest.sh": "9a913b32c7a60a12da4af29da0f91f5f4b1fd418a04a0fca6c83a9f825e06ac6",
+    "rauc-streaming-https.py": "093a4b96cf7319c6398ef63f1a7112f55c354698d64dda69b6db7aaa4937ed25",
+    "rauc-streaming-fetch.c": "6bf23127289e9c2ab22bcdfeea83a704c2a2e830476d4fab46b1773a02fab580"
+  }
+}

@@ -1,0 +1,89 @@
+MSD_DATA_INSPECT_BEGIN
+MSD_DATA_INSPECT_OK
+MSD_NETWORK_BEGIN
+MSD_INTERFACE=usb0
+MSD_NETWORK_RC=0
+MSD_NETWORK_END
+MSD_PRECONDITION_BEFORE_BEGIN
+used_bytes=51687424
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=66.69
+MSD_FILE=21 /data/rauc/min-version
+MSD_PRECONDITION_BEFORE_RC=0
+MSD_PRECONDITION_BEFORE_END
+MSD_COLD_BEGIN
+MSD_COLD_RC=0
+MSD_COLD_END
+MSD_PRECONDITION_AFTER_BEGIN
+used_bytes=51888128
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=68.69
+MSD_FILE=21 /data/rauc/min-version
+MSD_PRECONDITION_AFTER_RC=0
+MSD_PRECONDITION_AFTER_END
+MSD_RUN_BEGIN
+MSD_SAMPLE_BEFORE
+used_bytes=51548160
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=70.25
+MSD_FILE=21 /data/rauc/min-version
+Finalizing; cancellation unavailable / 確定処理中・中断不可
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_SAMPLE_AFTER
+used_bytes=60669952
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=131072
+p5_write_sectors=0
+p6_write_sectors=53056
+p7_write_sectors=3616
+sd_write_sectors=187744
+rx_bytes=38325621
+uptime_seconds=542.03
+MSD_FILE=21 /data/rauc/min-version
+MSD_FILE=723 /data/rauc/central.raucs
+MSD_FILE=23 /data/rauc/bootstate
+peak_used_bytes=73457664
+MSD_UPDATE_RC=0
+MSD_BOOTSTATE_BEGIN
+format=1
+trying=B
+bad=
+format=1
+version=100
+MSD_BOOTSTATE_END
+format=1
+slot=B
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_MOUNTS_BEGIN
+MSD_MOUNTS_END
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+MSD_RUN_END
+run-qemu: sha256 82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04  /usr/local/bin/qemu-system-aarch64
+run-qemu: sha256 15060ae3f7f7901c79e8f188ed68cb51a2a3a18f8696f791fbe52af370f2714f  /work/output-rauc-streaming-qemu-1796010422/build/images/Image
+run-qemu: sha256 f74c77dd83941a1f15e0fbb62d943b14e508942bc6c0eba7b2fd632c3b56798f  /tmp/qemu-launch-cz7h40e_/qemu-dtb.ap3ply/qemu.dtb
+run-qemu: sha256 9f95e7b2e92399214942523d60febef5326f15dce57027b753ba42929d4b79d0  /work/output-rauc-streaming-qemu-1796010422/pilot-02/disk.img
+harness: secret leakage check passed

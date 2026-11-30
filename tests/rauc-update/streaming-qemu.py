@@ -2,12 +2,16 @@
 """Host controls for the streaming QEMU meter and its private HTTPS fixture."""
 
 import importlib.util
+import csv
 from http.client import IncompleteRead
 import json
 from pathlib import Path
 import ssl
+import socketserver
 import subprocess
+import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -38,6 +42,47 @@ def transcript(success=True):
 
 
 class MeterTests(unittest.TestCase):
+    def test_csv_keeps_failure_empty_and_incomplete_counts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            M.save_rows(output, [])
+            with (output / "results.csv").open() as stream:
+                self.assertEqual(list(csv.DictReader(stream)), [])
+            self.assertFalse(json.loads((output / "summary.json").read_text())["full"]["complete"])
+            M.save_rows(output, [dict(run_id="full-1", variant="full", status="failed", error="missing samples")])
+            with (output / "results.csv").open() as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["valid"], "0")
+            self.assertIn("missing samples", rows[0]["note"])
+
+    def test_relay_uses_fresh_connections_and_preserves_bytes_and_eof(self):
+        class Echo(socketserver.BaseRequestHandler):
+            def handle(self):
+                while data := self.request.recv(4096):
+                    self.request.sendall(data)
+        relay = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-relay.py"
+        with socketserver.TCPServer(("127.0.0.1", 0), Echo) as server:
+            thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05})
+            thread.start()
+            try:
+                for payload in (bytes(range(256)) * 400, b"", b"another connection"):
+                    reply = subprocess.run([sys.executable, str(relay), "--port", str(server.server_address[1])],
+                                           input=payload, capture_output=True, timeout=10)
+                    self.assertEqual(reply.returncode, 0, reply.stderr)
+                    self.assertEqual(reply.stdout, payload)
+            finally:
+                server.shutdown()
+                thread.join()
+        bad = subprocess.run([sys.executable, str(relay), "--port", "0"], capture_output=True, timeout=10)
+        self.assertEqual(bad.returncode, 2)
+
+    def test_failed_calibration_time_is_not_forgotten(self):
+        pilot = dict(status="passed", variant="full", boot_and_probe_seconds=100)
+        self.assertFalse(M.estimate(pilot, 100, 100, 14400)["within_four_hours"])
+        with self.assertRaises(ValueError):
+            M.estimate(pilot, 100, 100, -1)
+
     def test_first_marker_wins_and_timeout_is_bounded(self):
         class Session:
             text = b"early end, later stage"

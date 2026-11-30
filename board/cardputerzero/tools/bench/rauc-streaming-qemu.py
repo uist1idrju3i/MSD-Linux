@@ -167,10 +167,14 @@ def receive_any(session, markers, timeout):
 def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, port=None):
     dtb = BACKEND.dtb_for(build, output, "A", 0)
     environment = BACKEND.environment(disk, build, dtb, "A")
-    if port is not None:
-        environment["QEMU_EXTRA_ARGS"] = ("-device usb-net,netdev=fixture "
-            f"-netdev user,id=fixture,guestfwd=tcp:10.0.2.100:443-tcp:127.0.0.1:{port}")
     with BACKEND.short_sockets() as temporary:
+        if port is not None:
+            relay = Path(temporary) / "relay"
+            shutil.copy2(Path(__file__).with_name("rauc-streaming-relay.py"), relay)
+            relay.chmod(0o755)
+            environment["MSD_STREAMING_PORT"] = str(port)
+            environment["QEMU_EXTRA_ARGS"] = ("-device usb-net,netdev=fixture "
+                f"-netdev user,id=fixture,guestfwd=tcp:10.0.2.100:443-cmd:{relay}")
         status, seconds = BOOT.supervise(
             output / "serial.log", Path(temporary) / "qmp.sock",
             [str(BOOT.HERE / "run-qemu.sh"), str(disk)], timeout, 5, environment,
@@ -339,7 +343,9 @@ def run(build, fixtures, source, output, variant, timeout):
     disk = output / "disk.img"
     command("cp", "--reflink=auto", "--sparse=always", source, disk)
     source_hash = PRIOR.digest(source)
-    info = dict(variant=variant, status="running", seed_sha256=source_hash)
+    info = dict(variant=variant, status="running", seed_sha256=source_hash,
+                scripts={path.name: PRIOR.digest(path) for path in Path(__file__).parent.glob("rauc-streaming-*")
+                         if path.is_file()})
     credentials = BOOT.serial_helpers().Credentials()
     credentials.pin = (source.parent / "pin").read_bytes()
     if variant in ("warm", "corrupt") and json.loads(
@@ -371,9 +377,14 @@ def run(build, fixtures, source, output, variant, timeout):
             session.send((f"printf '\\nMSD_RUN_BEGIN\\n'; sh /usr/libexec/msd/streaming-meter "
                           f"install {variant} {URL}; r=$?; "
                           "printf '\\nMSD_RUN_RC=%s\\nMSD_RUN_END\\n' \"$r\"").encode())
-            session.receive(" / bundleを検証しますか（HTTPSでは通信します）? [y/N] ".encode(), remaining())
+            def prompt(marker):
+                if receive_any(session, (marker, b"MSD_RUN_END\r\n"), remaining()) != marker:
+                    (output / "update.txt").write_text(session.text[start:].decode(errors="replace"))
+                    raise ValueError("update failed before the next consent prompt")
+
+            prompt(" / bundleを検証しますか（HTTPSでは通信します）? [y/N] ".encode())
             session.send(b"y")
-            session.receive(" / 署名済みの版200を適用して再起動しますか? [y/N] ".encode(), remaining())
+            prompt(" / 署名済みの版200を適用して再起動しますか? [y/N] ".encode())
             session.send(b"y")
             if variant in ("403", "429", "200", "disconnect"):
                 ready = f"MSD_NETWORK_FAULT_READY={variant};".encode()
@@ -407,17 +418,17 @@ def run(build, fixtures, source, output, variant, timeout):
     return info
 
 
-def estimate(pilot, build_seconds, seed_seconds):
+def estimate(pilot, build_seconds, seed_seconds, prior_qemu_seconds=0):
     if pilot.get("status") != "passed" or pilot.get("variant") != "full":
         raise ValueError("a successful full pilot is required")
     normal = pilot["boot_and_probe_seconds"]
     if (not math.isfinite(normal) or normal <= 0 or
-            any(not math.isfinite(value) or value < 0 for value in (build_seconds, seed_seconds))):
+            any(not math.isfinite(value) or value < 0 for value in (build_seconds, seed_seconds, prior_qemu_seconds))):
         raise ValueError("invalid pilot duration")
-    qemu = seed_seconds + normal * 25 * 1.5 + max(normal * 1.5, 180) * 6 + 1800
+    qemu = prior_qemu_seconds + seed_seconds + normal * 25 * 1.5 + max(normal * 1.5, 180) * 6 + 1800
     return dict(build_seconds=build_seconds, seed_seconds=seed_seconds, pilot_seconds=normal,
                 estimated_qemu_seconds=qemu, estimated_build_and_qemu_seconds=qemu + build_seconds,
-                within_four_hours=qemu + build_seconds <= 14400)
+                prior_qemu_seconds=prior_qemu_seconds, within_four_hours=qemu + build_seconds <= 14400)
 
 
 def summarize(rows):
@@ -466,9 +477,9 @@ def save_rows(output, rows):
     record(output / "summary.json", summarize(rows))
 
 
-def matrix(build, fixtures, source, output, pilot_path, build_seconds, seed_seconds, timeout):
+def matrix(build, fixtures, source, output, pilot_path, build_seconds, seed_seconds, timeout, prior_qemu_seconds=0):
     pilot = json.loads(pilot_path.read_text())
-    projection = estimate(pilot, build_seconds, seed_seconds)
+    projection = estimate(pilot, build_seconds, seed_seconds, prior_qemu_seconds)
     output.mkdir(parents=True, exist_ok=False)
     record(output / "estimate.json", projection)
     if not projection["within_four_hours"]:
@@ -478,7 +489,7 @@ def matrix(build, fixtures, source, output, pilot_path, build_seconds, seed_seco
     rows = [dict(pilot, run_id="full-1")]
     save_rows(output, rows)
     start = time.monotonic()
-    budget = 14400 - build_seconds - seed_seconds - pilot["boot_and_probe_seconds"] - 1800
+    budget = 14400 - build_seconds - seed_seconds - prior_qemu_seconds - pilot["boot_and_probe_seconds"] - 1800
     plan = [(variant, repeat) for repeat in range(1, 6) for variant in NORMAL
             if (variant, repeat) != ("full", 1)] + [(variant, 1) for variant in FAULTS]
     try:
@@ -520,6 +531,7 @@ def main():
     parser.add_argument("--pilot", type=Path)
     parser.add_argument("--build-seconds", type=float)
     parser.add_argument("--seed-seconds", type=float)
+    parser.add_argument("--prior-qemu-seconds", type=float, default=0)
     args = parser.parse_args()
     if args.timeout <= 0 or args.timeout > 3600:
         parser.error("timeout must be 1..3600")
@@ -537,7 +549,7 @@ def main():
             if args.pilot is None or args.build_seconds is None or args.seed_seconds is None:
                 parser.error("matrix requires --pilot, --build-seconds and --seed-seconds")
             matrix(build, fixtures, args.seed.resolve(), output, args.pilot,
-                   args.build_seconds, args.seed_seconds, args.timeout)
+                   args.build_seconds, args.seed_seconds, args.timeout, args.prior_qemu_seconds)
         else:
             print(json.dumps(run(build, fixtures, args.seed.resolve(), output, args.variant, args.timeout), indent=2))
     return 0
