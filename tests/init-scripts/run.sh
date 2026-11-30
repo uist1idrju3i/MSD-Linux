@@ -24,9 +24,9 @@ mkdir -p "$STUB_DIR" "$INIT_DIR"
 printf '%s\n' \
 	'#!/bin/sh' \
 	'name=${0##*/}' \
-	'printf "%s" "$name" >> "$INIT_SCRIPT_STUB_LOG"' \
-	'for arg do printf " <%s>" "$arg" >> "$INIT_SCRIPT_STUB_LOG"; done' \
-	'printf "\n" >> "$INIT_SCRIPT_STUB_LOG"' \
+	'line=$name' \
+	'for arg do line="$line <$arg>"; done' \
+	'printf "%s\n" "$line" >> "$INIT_SCRIPT_STUB_LOG"' \
 	'case "$name" in' \
 	'early-io) exit "${INIT_SCRIPT_GATE_STATUS:-0}" ;;' \
 	'msd-data-boot) case "${1:-}" in health) exit "${INIT_SCRIPT_HEALTH_STATUS:-0}" ;; *) exit "${INIT_SCRIPT_BOOT_STATUS:-0}" ;; esac ;;' \
