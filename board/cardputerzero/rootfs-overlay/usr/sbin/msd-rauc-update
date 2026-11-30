@@ -12,6 +12,7 @@ CHILD_PID=
 DEFER=0
 CANCELLED=0
 SPAWNING=0
+REBOOT_REQUIRED=0
 safe='Safe to cancel / 中断できます'
 
 die() {
@@ -29,9 +30,26 @@ stop_progress() {
 
 stop_watchdog() {
 	if [ -n "$WATCH_PID" ]; then
-		kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
-		wait "$WATCH_PID" 2>/dev/null || :
+		if [ ! -e "$WORK_DIR/stage.timeout" ]; then
+			kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
+		fi
+		while :; do
+			wait "$WATCH_PID" 2>/dev/null || :
+			kill -0 "$WATCH_PID" 2>/dev/null || break
+		done
 		WATCH_PID=
+	fi
+}
+
+finish_timeout() {
+	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ] &&
+		[ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
+		if [ -e "$WORK_DIR/stage.timeout.unclean" ] ||
+			! setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" release "$WORK_DIR/stage.timeout.resources" \
+				"$resource_sys" "$resource_mounts" "$resource_prefix" "$WORK_DIR/rauc"; then
+			REBOOT_REQUIRED=1
+		fi
+		: > "$WORK_DIR/stage.cleanup.done" || REBOOT_REQUIRED=1
 	fi
 }
 
@@ -39,6 +57,9 @@ cleanup() {
 	result=$?
 	trap - 0
 	trap '' HUP INT TERM
+	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ]; then
+		stop_watchdog
+	fi
 	if [ -n "$CHILD_PID" ]; then
 		kill -s TERM -- "-$CHILD_PID" 2>/dev/null || :
 		kill -s KILL -- "-$CHILD_PID" 2>/dev/null || :
@@ -46,10 +67,19 @@ cleanup() {
 	fi
 	stop_watchdog
 	stop_progress
+	finish_timeout
 	if [ "$result" -ne 0 ] && [ -n "${target:-}" ]; then
 		rm -f "$RUN_DIR/readback-ok-$target" || result=1
 	fi
-	if [ -n "$WORK_DIR" ]; then rm -rf "$WORK_DIR" || result=1; fi
+	if [ "$REBOOT_REQUIRED" -eq 1 ]; then
+		: > "$RUN_DIR/reboot-required"
+		setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" hold-lock \
+			< /dev/null > /dev/null 2>&1 &
+		printf '%s\n' "$!" > "$RUN_DIR/lock-holder.pid"
+		printf 'Reboot required; updates remain locked / 再起動が必要です。更新はlock中です\n' >&2
+	elif [ -n "$WORK_DIR" ]; then
+		rm -rf "$WORK_DIR" || result=1
+	fi
 	if [ "$CANCELLED" -eq 1 ]; then
 		printf 'Update interrupted; candidate not activated / 更新を中断しました。候補は起動しません\n' >&2
 	fi
@@ -61,7 +91,8 @@ cleanup() {
 trap cleanup 0
 interrupt() {
 	CANCELLED=1
-	if [ "$DEFER" -eq 1 ]; then
+	if [ "$DEFER" -eq 1 ] ||
+		{ [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ]; }; then
 		printf 'Cancellation pending; waiting for a safe boundary / 中断要求を保留し、安全な区切りを待っています\n'
 	elif [ "$SPAWNING" -eq 0 ]; then
 		exit 1
@@ -83,7 +114,9 @@ run_stage() {
 	setsid "$@" > "$WORK_DIR/stage.out" 2> "$WORK_DIR/stage.err" &
 	CHILD_PID=$!
 	if [ "$limit" -gt 0 ]; then
-		setsid sh "$LIBEXEC_DIR/rauc-network-timeout" "$CHILD_PID" "$limit" "$WORK_DIR/stage.timeout" &
+		setsid sh "$LIBEXEC_DIR/rauc-network-timeout" "$CHILD_PID" "$limit" "$WORK_DIR/stage.timeout" \
+			"$network_grace" "$LIBEXEC_DIR" "$resource_sys" "$resource_mounts" \
+			"$resource_prefix" "$WORK_DIR/rauc" &
 		WATCH_PID=$!
 	fi
 	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/stage.out" \
@@ -96,7 +129,12 @@ run_stage() {
 		wait "$CHILD_PID" || code=$?
 		kill -0 "$CHILD_PID" 2>/dev/null || break
 	done
+	CHILD_PID=
+	if [ -e "$WORK_DIR/stage.timeout" ]; then
+		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
+	fi
 	stop_watchdog
+	finish_timeout
 	: > "$WORK_DIR/stage.done"
 	if [ "${CALLBACK:-0}" -eq 1 ]; then
 		while :; do
@@ -107,7 +145,6 @@ run_stage() {
 		stop_progress
 	fi
 	TICK_PID=
-	CHILD_PID=
 	[ ! -e "$WORK_DIR/stage.timeout" ] ||
 		die "HTTPS stage time limit reached; not activated" "HTTPS処理の制限時間に達しました。候補は起動しません"
 	[ "$CANCELLED" -eq 0 ] ||
@@ -128,6 +165,10 @@ case "$#:${1:-}:${2:-}" in
 		"使用方法: msd-rauc-update install <file.raucb | https URL>" ;;
 esac
 network_limit=1800
+network_grace=10
+resource_sys=/sys/class/block
+resource_mounts=/proc/self/mountinfo
+resource_prefix=/run/rauc
 if [ "$confirmed" -eq 1 ]; then
 	network_limit=${MSD_RAUC_TEST_NETWORK_LIMIT:-1800}
 	case "$network_limit" in
@@ -135,6 +176,14 @@ if [ "$confirmed" -eq 1 ]; then
 	esac
 	[ "$network_limit" -ge 1 ] && [ "$network_limit" -le 1800 ] ||
 		die "Test time limit must be 1 to 1800s" "試験用の制限時間は1〜1800秒です"
+	network_grace=${MSD_RAUC_TEST_NETWORK_GRACE:-10}
+	case "$network_grace" in
+		1|2|3|4|5|6|7|8|9|10) ;;
+		*) die "Invalid test grace period" "試験用の猶予時間が不正です" ;;
+	esac
+	resource_sys=${MSD_RAUC_TEST_RESOURCE_SYS:-/sys/class/block}
+	resource_mounts=${MSD_RAUC_TEST_RESOURCE_MOUNTS:-/proc/self/mountinfo}
+	resource_prefix=${MSD_RAUC_TEST_RESOURCE_PREFIX:-/run/rauc}
 fi
 remote=0
 case "$bundle" in
@@ -168,6 +217,8 @@ unset http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
 unset RAUC_CURL_VERBOSE RAUC_TEST_NBD_SERVER
 printf 'Acquiring update lock / 更新lockの取得: 0%%; %s\n' "$safe"
 mkdir -p "$RUN_DIR" || die "Cannot create RAM work directory" "RAM作業directoryを作れません"
+[ ! -e "$RUN_DIR/reboot-required" ] ||
+	die "Reboot required; updates remain locked" "再起動が必要です。更新はlock中です"
 exec 9>"$RUN_DIR/update.lock"
 flock -n 9 || die "Another update or finalization is running" "ほかの更新または確定が実行中です"
 printf 'Acquiring update lock / 更新lockの取得: 100%%; %s\n' "$safe"

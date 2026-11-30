@@ -12,6 +12,7 @@ import re
 import select
 import signal
 import shutil
+import stat
 import subprocess
 import threading
 import tempfile
@@ -59,8 +60,16 @@ class UpdateTests(unittest.TestCase):
                         MSD_RAUC_VERSION_PATH=str(self.version), MSD_RAUC_STATE_DIR=str(self.floor),
                         TEST_LOG=str(self.log), TEST_INFO=str(self.info),
                         TEST_PARTITION=str(self.partition), TEST_SOURCE=str(self.bundle))
+        self.resource_sys = self.root / "sys"
+        self.resource_sys.mkdir()
+        self.mountinfo = self.root / "mountinfo"
+        self.mountinfo.touch()
+        self.env.update(MSD_RAUC_TEST_NETWORK_GRACE="1",
+                        MSD_RAUC_TEST_RESOURCE_SYS=str(self.resource_sys),
+                        MSD_RAUC_TEST_RESOURCE_MOUNTS=str(self.mountinfo))
         for name in ("rauc-version", "rauc-common.sh", "rauc-image-info.awk",
-                     "rauc-stage-progress", "rauc-progress.awk", "rauc-network-timeout"):
+                     "rauc-stage-progress", "rauc-progress.awk", "rauc-network-timeout",
+                     "rauc-resource-cleanup"):
             (self.lib / name).symlink_to(LIBEXEC / name)
         self.shim(self.lib / "msd-boot-info", """
 printf 'boot-info\\n' >> "$TEST_LOG"
@@ -93,6 +102,20 @@ case "$operation" in
         cat "$TEST_INFO"
         ;;
     install)
+        if [ "${TEST_MOUNTED_STALL:-0}" = 1 ]; then
+            printf '17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n' > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"
+            printf 'partial inactive slot' > "$TEST_PARTITION"
+            printf 'mounted-stall\n' >> "$TEST_LOG"
+            if [ "${TEST_GRACEFUL:-0}" = 1 ]; then
+                trap 'sleep 0.2; : > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"; rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/dm-0" "$MSD_RAUC_TEST_RESOURCE_SYS/nbd0"; printf "grace-cleaned\n" >> "$TEST_LOG"; kill "$sleeper"; exit 1' TERM
+            else
+                trap '' TERM
+            fi
+            sleep 60 &
+            sleeper=$!
+            wait "$sleeper"
+            exit 1
+        fi
         if [ -n "${TEST_STALL_URL:-}" ]; then
             exec /usr/bin/python3 -c 'import urllib.request,sys; urllib.request.urlopen(sys.argv[1]).read()' "$TEST_STALL_URL"
         fi
@@ -203,11 +226,235 @@ printf 'reboot %s\\n' "$*" >> "$TEST_LOG"
                 self.invoke()
                 self.assert_not_installed()
 
+    def mounted_stall(self, lower="nbd0", graceful=False, fail=False):
+        for device, number in (("dm-0", "253:0"), (lower, "43:0"),
+                               ("loop9", "7:9")):
+            directory = self.resource_sys / device
+            directory.mkdir()
+            (directory / "dev").write_text(number)
+        dm = self.resource_sys / "dm-0"
+        (dm / "dm").mkdir()
+        (dm / "dm/name").write_text("rauc-verity-bundle")
+        (dm / "dm/uuid").write_text("owned-uuid")
+        (dm / "slaves").mkdir()
+        (dm / "slaves" / lower).symlink_to(self.resource_sys / lower)
+        if lower.startswith("nbd"):
+            (self.resource_sys / lower / "size").write_text("100")
+            (self.resource_sys / lower / "pid").write_text("111")
+        else:
+            (self.resource_sys / lower / "loop").mkdir()
+            (self.resource_sys / lower / "loop/backing_file").write_text("/run/owned-bundle")
+        unrelated = self.resource_sys / "loop9/loop"
+        unrelated.mkdir()
+        (unrelated / "backing_file").write_text("/unrelated/file")
+        self.env.update(MSD_RAUC_TEST_NETWORK_LIMIT="2", TEST_MOUNTED_STALL="1",
+                        TEST_GRACEFUL=str(int(graceful)),
+                        TEST_CLEANUP_FAIL=str(int(fail)))
+        self.shim(self.bin / "umount", """
+printf 'cleanup umount %s\\n' "$*" >> "$TEST_LOG"
+[ "$TEST_CLEANUP_FAIL" = 0 ] || exit 1
+: > "$MSD_RAUC_TEST_RESOURCE_MOUNTS"
+""")
+        for name in ("dmsetup", "losetup", "nbd-client"):
+            self.shim(self.bin / name, f"""
+printf 'cleanup {name} %s\\n' "$*" >> "$TEST_LOG"
+[ "$TEST_CLEANUP_FAIL" = 0 ] || exit 1
+for arg do device=${{arg##*/}}; done
+case "$device" in rauc-verity-bundle) device=dm-0 ;; esac
+rm -rf "$MSD_RAUC_TEST_RESOURCE_SYS/$device"
+""")
+
+    def test_mounted_timeout_allows_graceful_cleanup(self):
+        self.mounted_stall(graceful=True)
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertIn("grace-cleaned", self.log.read_text())
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertNotIn("Reboot required", result.stderr)
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_mounted_timeout_detaches_only_owned_nbd_stack(self):
+        self.mounted_stall()
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertEqual(self.mountinfo.read_text(), "")
+        self.assertFalse((self.resource_sys / "dm-0").exists())
+        self.assertFalse((self.resource_sys / "nbd0").exists())
+        self.assertTrue((self.resource_sys / "loop9").exists())
+        log = self.log.read_text()
+        self.assertLess(log.index("cleanup umount"), log.index("cleanup dmsetup"))
+        self.assertLess(log.index("cleanup dmsetup"), log.index("cleanup nbd-client"))
+        self.assertNotIn("primary ", log)
+        self.assertNotIn("reboot ", log)
+        self.assertEqual(self.partition.read_text(), "partial inactive slot")
+        with (self.run / "update.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_mounted_timeout_detaches_owned_loop(self):
+        self.mounted_stall(lower="loop0")
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        self.assertNotIn("Reboot required", result.stderr)
+        self.assertIn("cleanup losetup -d /dev/loop0", self.log.read_text())
+        self.assertTrue((self.resource_sys / "loop9").exists())
+
+    def test_failed_cleanup_holds_lock_until_reboot(self):
+        self.mounted_stall(fail=True)
+        result = self.invoke(
+            "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+        holder = int((self.run / "lock-holder.pid").read_text())
+        try:
+            self.assertIn("Reboot required", result.stderr)
+            self.assertIn("再起動が必要", result.stderr)
+            self.assertTrue((self.run / "reboot-required").exists())
+            self.assertTrue(list(self.run.glob(".update.*")))
+            with (self.run / "update.lock").open("w") as lock:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            old = self.log.read_text()
+            again = self.invoke()
+            self.assertIn("Reboot required", again.stderr)
+            self.assertEqual(old, self.log.read_text())
+            self.assertNotIn("primary ", old)
+            self.assertNotIn("reboot ", old)
+        finally:
+            os.killpg(holder, signal.SIGKILL)
+
+    def resource_action(self, mode, state):
+        return subprocess.run(
+            ["sh", str(LIBEXEC / "rauc-resource-cleanup"), mode, str(state),
+             str(self.resource_sys), str(self.mountinfo), "/run/rauc",
+             str(self.root / "private")],
+            env=self.env, capture_output=True, text=True, timeout=5)
+
+    def test_foreign_device_under_mount_prefix_is_not_detached(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        (self.resource_sys / "dm-0/dm/name").write_text("unrelated-device")
+        result = self.resource_action("release", self.root / "resources")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertTrue((self.resource_sys / "nbd0").exists())
+
+    def test_cleanup_uses_dependency_order_across_snapshots(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        state = self.root / "resources"
+        self.assertEqual(self.resource_action("snapshot", state).returncode, 0)
+        (state / "devices").write_text("nbd0\ndm-0\n")
+        result = self.resource_action("release", state)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        log = self.log.read_text()
+        self.assertLess(log.index("cleanup dmsetup"), log.index("cleanup nbd-client"))
+
+    def test_reused_device_identity_is_not_detached(self):
+        self.mounted_stall()
+        self.mountinfo.write_text(
+            "17 1 253:0 / /run/rauc/bundle ro - squashfs /dev/dm-0 ro\n")
+        state = self.root / "resources"
+        self.assertEqual(self.resource_action("snapshot", state).returncode, 0)
+        (self.resource_sys / "dm-0/dm/uuid").write_text("different-owner")
+        result = self.resource_action("release", state)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("cleanup ", self.log.read_text())
+        self.assertTrue((self.resource_sys / "nbd0").exists())
+
+    @unittest.skipUnless(os.environ.get("MSD_RAUC_TEST_KERNEL_RESOURCES") == "1",
+                         "requires an isolated privileged mount namespace")
+    def test_kernel_mount_after_timeout_is_released(self):
+        image = self.root / "native-fat.img"
+        with image.open("wb") as stream:
+            stream.truncate(1474560)
+        subprocess.run(["mformat", "-i", str(image), "::"], check=True,
+                       capture_output=True)
+        try:
+            with Path("/dev/loop-control").open("rb+") as control:
+                number = fcntl.ioctl(control.fileno(), 0x4C82)
+        except PermissionError as error:
+            self.skipTest(f"raw loop device access unavailable: {error}")
+        device = Path(f"/dev/loop{number}")
+        if not device.exists():
+            os.mknod(device, stat.S_IFBLK | 0o600, os.makedev(7, number))
+        subprocess.run(["losetup", "--read-only", str(device), str(image)],
+                       check=True, capture_output=True)
+        self.addCleanup(self.detach_kernel_loop, device, image)
+        prefix = self.root / "mount-prefix"
+        point = prefix / "bundle"
+        point.mkdir(parents=True)
+        receipt = self.root / "mounted-source"
+        self.env.update(MSD_RAUC_TEST_NETWORK_LIMIT="2",
+                        MSD_RAUC_TEST_RESOURCE_SYS="/sys/class/block",
+                        MSD_RAUC_TEST_RESOURCE_MOUNTS="/proc/self/mountinfo",
+                        MSD_RAUC_TEST_RESOURCE_PREFIX=str(prefix),
+                        TEST_NATIVE_DEVICE=str(device), TEST_NATIVE_POINT=str(point),
+                        TEST_NATIVE_RECEIPT=str(receipt))
+        self.shim(self.bin / "rauc", """
+for arg do
+    case "$arg" in info|install) operation=$arg ;; esac
+done
+if [ "$operation" = info ]; then cat "$TEST_INFO"; exit 0; fi
+mount -t vfat -o ro "$TEST_NATIVE_DEVICE" "$TEST_NATIVE_POINT"
+awk -v point="$TEST_NATIVE_POINT" '$5 == point { print $3 }' /proc/self/mountinfo > "$TEST_NATIVE_RECEIPT"
+trap '' TERM
+sleep 60 &
+wait
+""")
+        try:
+            result = self.invoke(
+                "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
+            self.assertTrue(receipt.exists(), result.stdout + result.stderr)
+            self.assertTrue(receipt.read_text().strip())
+            self.assertNotIn("Reboot required", result.stderr)
+            self.assertIn("HTTPS stage time limit reached", result.stderr)
+            points = [line.split()[4] for line in Path("/proc/self/mountinfo").read_text().splitlines()]
+            self.assertNotIn(str(point), points)
+            for block in Path("/sys/class/block").glob("loop*/loop/backing_file"):
+                self.assertNotEqual(block.read_text().strip(), str(image))
+            with (self.run / "update.lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            print("Kernel timeout cleanup: mounted read-only FAT loop, then unmounted and detached")
+        finally:
+            subprocess.run(["umount", str(point)], capture_output=True)
+            self.detach_kernel_loop(device, image)
+            holder = self.run / "lock-holder.pid"
+            if holder.exists():
+                os.killpg(int(holder.read_text()), signal.SIGKILL)
+
+    @staticmethod
+    def detach_kernel_loop(device, image):
+        backing = Path(f"/sys/class/block/{device.name}/loop/backing_file")
+        if backing.exists() and backing.read_text().strip() == str(image):
+            subprocess.run(["losetup", "-d", str(device)], capture_output=True)
+
     def test_callback_output_is_monotonic_and_not_replayed(self):
         self.env.update(TEST_SLOW_STAGE="install", TEST_PROGRESS="1")
         result = self.invoke(success=True)
         values = re.findall(r"Updating slots: ([0-9]+)%", result.stdout)
         self.assertEqual(values, ["25", "50", "75"])
+
+    def test_callback_appended_between_read_and_done_is_drained(self):
+        output = self.root / "stage.out"
+        output.write_text(" 25% Updating slots\n")
+        self.env["TEST_PROGRESS_FILE"] = str(output)
+        self.shim(self.bin / "awk", """
+/usr/bin/awk "$@"
+if [ ! -e "$TEST_PROGRESS_FILE.injected" ]; then
+    : > "$TEST_PROGRESS_FILE.injected"
+    printf ' 100%% Updating slots\\n' >> "$TEST_PROGRESS_FILE"
+    : > "${TEST_PROGRESS_FILE%/*}/stage.done"
+fi
+""")
+        result = subprocess.run(
+            ["sh", str(LIBEXEC / "rauc-stage-progress"), str(output),
+             "Installing", "書込み", "unsafe", "1", str(LIBEXEC)],
+            env=self.env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(re.findall(r"Updating slots: ([0-9]+)%", result.stdout),
+                         ["25", "100"])
 
     def test_unhandled_command_failure_offers_retry_and_preserves_status(self):
         self.shim(self.bin / "mv", "printf 'metadata move failed\\n' >&2\nexit 23\n")

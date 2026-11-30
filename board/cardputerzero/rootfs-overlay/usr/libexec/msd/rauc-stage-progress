@@ -12,13 +12,19 @@ maximum=0
 elapsed=0
 sleeper=
 trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
-while :; do
+drain_progress() {
 	if [ "$callback" = 1 ]; then
 		awk -v seen="$seen" -v maximum="$maximum" -v state="$file.progress" \
 			-v safety="$safety" -f "$lib/rauc-progress.awk" "$file"
 		read -r seen maximum < "$file.progress"
 	fi
-	[ ! -e "${file%/*}/stage.done" ] || exit 0
+}
+while :; do
+	drain_progress
+	if [ -e "${file%/*}/stage.done" ]; then
+		drain_progress
+		exit 0
+	fi
 	sleep 1 &
 	sleeper=$!
 	wait "$sleeper" || exit 0
