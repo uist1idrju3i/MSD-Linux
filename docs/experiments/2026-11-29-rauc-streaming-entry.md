@@ -161,3 +161,37 @@ full用とadaptive用はimage checksumを同一とし、manifestのadaptive設�
 hostの閉じたHTTPS serverでRange・redirect・故障を注入し、実GitHub互換の合格とは分ける。
 取得payload bytes・guest受信bytes・時間・RAM peak・partition別writeを区別し、生値・中央値・最小最大を保存する。
 QEMUのDT代用を実firmwareのone-shot trybootの証拠にせず、実SD電断とLCDは実機待ちとする。
+
+## 追補：非0終了での再実行案内
+
+利用者の指示に従い、metadata拒否を含む非0終了の案内を共通終了処理へ移した。
+容量と起動を確認したbuildと、その後のscript修正を次のとおり区別する。
+
+| 対象 | commit | 確認した範囲 |
+|---|---|---|
+| 容量・test-boot.shの対象buildの製品sourceを保存した版 | `a4a75a7500a49a4431d2b190d559791c535c05ce` | 上記の容量測定・QEMU通常起動。実際のbuild時のHEADと未commit状態は「条件と再実行」および既存の入力原票のとおり |
+| overlayの更新scriptの修正版 | `f66d1e5197fe852c5b2123920dbc14295fdbdc96` | hostの入口試験31件とShellCheck。製品fileの変更は`board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update`だけで、同じcommitにhost試験の変更を含む |
+
+修正版では共通終了処理が非0を返すとき、次の英日案内を標準errorへ1回だけ表示する。
+RAUCの段階別errorにあった再実行案内は共通処理へ集め、HTTPSのnetwork・TLS CA・時計の確認文は残した。
+
+```text
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+```
+
+host試験では既存の入力拒否・空や不正なmetadata・段階別失敗・中断に案内があることと、
+成功時には案内がないことを確認した。引数なし・不正な引数、未処理のcommand失敗、
+後片付けの失敗も追加した。未処理のcommand失敗では終了値23を保つことも確認した。
+[試験出力](2026-11-29-rauc-streaming-entry/retry-entry-tests.txt)は次のとおりである。
+
+```text
+Ran 31 tests in 17.788s
+
+OK
+```
+
+既存のhost toolをPATHへ通し、開発containerの`/usr/bin/python3 tests/rauc-update/run.py`で実行した。
+修正したscriptへの`ShellCheck -x`は終了0で出力なし。
+[修正sourceのhash](2026-11-29-rauc-streaming-entry/retry-source.sha256)も保存した。
+**追加build・容量測定・QEMU再実行はしていない。build済みrootfs・SD image・bundleにこの文言修正は含まれない。**
+上記の容量値とtest-boot.shの結果を、修正版の測定・起動結果としては扱わない。
