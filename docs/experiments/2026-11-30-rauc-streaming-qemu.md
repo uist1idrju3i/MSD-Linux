@@ -194,7 +194,7 @@ adaptiveの転送削減、A/Aのばらつき、故障時のcleanup・cancelを�
 開発imageも上記digestへ固定し、`df -h .`で空きを確認する。
 
 ```sh
-git archive origin/devin/1796010422-rauc-streaming-qemu \
+git archive 68a903e1378db01077bcedfa67d65ad8df67df2c \
   board/cardputerzero/tools/bench/rauc-streaming-qemu.py \
   board/cardputerzero/tools/bench/rauc-streaming-qemu-guest.sh \
   board/cardputerzero/tools/bench/rauc-streaming-https.py \

@@ -22,6 +22,7 @@ class Server(ThreadingHTTPServer):
         self.payload = payload
         self.mode = "range"
         self.events = []
+        self.fault_counts = {}
         self.started = time.monotonic()
         self.lock = threading.Lock()
         self.indexes = {}
@@ -38,17 +39,19 @@ class Handler(BaseHTTPRequestHandler):
         with server.lock:
             event = dict(seconds=time.monotonic() - server.started, path=self.path,
                          range=self.headers.get("Range"), mode=server.mode,
-                         status=None, body_bytes=0, complete=False)
+                         status=None, body_bytes=0, complete=False, fault_applied=False)
             server.events.append(event)
+        mode = event["mode"]
+        bundle_request = self.path == "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
         if self.path in server.indexes:
             status, body, headers = 200, server.indexes[self.path], {}
         elif self.path != "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb":
             status, body, headers = 404, b"unknown fixture", {}
-        elif server.mode == "403":
+        elif mode == "403":
             status, body, headers = 403, b"fixture forbidden", {}
-        elif server.mode == "429":
+        elif mode == "429":
             status, body, headers = 429, b"fixture rate limit", {"Retry-After": "1"}
-        elif server.mode == "200":
+        elif mode == "200":
             status, body, headers = 200, server.payload, {}
         else:
             match = re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range", ""))
@@ -68,7 +71,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(key, value)
             self.send_header("Connection", "close")
             self.end_headers()
-            limit = min(max(0, len(body) - 1), 4096) if event["mode"] == "disconnect" else len(body)
+            if bundle_request and ((status in (403, 429) and mode == str(status)) or (
+                    status == 200 and mode == "200" and event["range"] is not None)):
+                with server.lock:
+                    event["fault_applied"] = True
+                    server.fault_counts[mode] = server.fault_counts.get(mode, 0) + 1
+            truncate = bundle_request and mode == "disconnect" and status == 206
+            limit = min(max(0, len(body) - 1), 4096) if truncate else len(body)
             for offset in range(0, limit, 4096):
                 chunk = body[offset:min(offset + 4096, limit)]
                 self.wfile.write(chunk)
@@ -76,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
             event["complete"] = limit == len(body)
             if limit != len(body):
                 self.connection.shutdown(socket.SHUT_RDWR)
+                with server.lock:
+                    event["fault_applied"] = True
+                    server.fault_counts[mode] = server.fault_counts.get(mode, 0) + 1
         except (BrokenPipeError, ConnectionResetError, OSError) as error:
             event["error"] = type(error).__name__
         finally:

@@ -76,6 +76,10 @@ def prepare(build, output):
     with (tree / "etc/hosts").open("a") as stream:
         stream.write("\n10.0.2.100 github.com\n")
     shutil.copyfile(HERE / "rauc-streaming-qemu-guest.sh", tree / "usr/libexec/msd/streaming-meter")
+    progress = tree / "usr/libexec/msd/rauc-stage-progress"
+    progress.rename(progress.with_name("streaming-original-progress"))
+    shutil.copyfile(HERE / "rauc-streaming-capture.sh", progress)
+    progress.chmod(0o755)
     compiler = subprocess.check_output(
         ["make", "-s", "-C", str(build), "printvars", "VARS=TARGET_CC"], text=True
     ).strip().removeprefix("TARGET_CC=")
@@ -164,7 +168,15 @@ def receive_any(session, markers, timeout):
         session.pump()
 
 
+def evidence_directory(output):
+    try:
+        return str(output.resolve().relative_to(ROOT))
+    except ValueError as error:
+        raise ValueError("output-dir must be inside the repository") from error
+
+
 def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, port=None):
+    deadline = time.monotonic() + timeout
     dtb = BACKEND.dtb_for(build, output, "A", 0)
     environment = BACKEND.environment(disk, build, dtb, "A")
     with BACKEND.short_sockets() as temporary:
@@ -178,7 +190,7 @@ def boot(build, fixtures, disk, output, inspector, fresh, timeout, credentials, 
         status, seconds = BOOT.supervise(
             output / "serial.log", Path(temporary) / "qmp.sock",
             [str(BOOT.HERE / "run-qemu.sh"), str(disk)], timeout, 5, environment,
-            credentials, fresh, inspector=inspector)
+            credentials, fresh, inspector=inspector, deadline=deadline)
     record(output / "boot.json", dict(status=status, seconds=seconds))
     if status:
         raise ValueError(f"QEMU supervision failed: {status}")
@@ -297,7 +309,7 @@ def measurements(text):
     return result
 
 
-def validate(text, variant):
+def validate(text, variant, fault_counts=None):
     expected = 0 if variant in NORMAL else 1
     codes = re.findall(r"^MSD_UPDATE_RC=([0-9]+)\r?$", text, re.M)
     if codes != [str(expected)]:
@@ -330,7 +342,38 @@ def validate(text, variant):
         if (f"MSD_CANCEL={variant.removeprefix('cancel-')}" not in text or
                 "Cancellation pending" not in text or "cancelled at a safe boundary" not in text):
             raise ValueError("cancellation did not occur inside the requested stage")
+    if variant in ("403", "429", "200", "disconnect"):
+        count = (fault_counts or {}).get(variant, 0)
+        if type(count) is not int or count < 1:
+            raise ValueError("network fault was not applied to a request")
+        armed = re.search(r"^MSD_NETWORK_FAULT_READY=" + re.escape(variant) + ";", text, re.M)
+        if armed is None:
+            raise ValueError("network fault was not armed during install")
+        failure = text[armed.end():]
+        reasons = {
+            "403": r"request failed \(HTTP 403[,)]",
+            "200": r"request failed \(HTTP 200[,)]|range requests not supported by server",
+            "429": r"(?:HTTP[^\n]*429|requested URL returned error: 429)",
+            "disconnect": r"end of response[^\n]*bytes missing|transfer closed|partial file|SSL_read[^\n]*(?:EOF|eof)|Connection reset by peer|Recv failure",
+        }
+        if not re.search(reasons[variant], failure) or (
+                variant in ("429", "disconnect") and "request failed (no more retries)" not in failure):
+            raise ValueError("update did not fail for the injected network fault")
+    if variant in ("cold", "warm", "corrupt"):
+        captured = re.findall(r"MSD_ADAPTIVE_LOG_BEGIN\r?\n(.*?)MSD_ADAPTIVE_LOG_END", text, re.S)
+        if len(captured) != 1:
+            raise ValueError("missing captured adaptive install log")
+        adaptive_log = captured[0]
+        completed = len(re.findall(r"access stats for zero chunk: count=[0-9]+", adaptive_log))
+        fallback = any(message in adaptive_log for message in (
+            "Continuing after adaptive mode error", "Ignoring adaptive method", "No compatible adaptive method"))
+        if completed != 2 or fallback:
+            raise ValueError("both images must complete block-hash-index without raw-copy fallback")
     result = measurements(text)
+    if variant in ("403", "429", "200", "disconnect"):
+        result["injected_fault_requests"] = fault_counts[variant]
+    if variant in ("cold", "warm", "corrupt"):
+        result["adaptive_completed_images"] = completed
     if any(result[f"p{part}_write_bytes"] for part in (1, 2, 5)):
         raise ValueError("running or shared boot partition written")
     if expected == 0 and any(result[f"p{part}_write_bytes"] <= 0 for part in (3, 6)):
@@ -339,6 +382,7 @@ def validate(text, variant):
 
 
 def run(build, fixtures, source, output, variant, timeout):
+    evidence = evidence_directory(output)
     output.mkdir(parents=True, exist_ok=False)
     disk = output / "disk.img"
     command("cp", "--reflink=auto", "--sparse=always", source, disk)
@@ -356,7 +400,7 @@ def run(build, fixtures, source, output, variant, timeout):
         deadline = time.monotonic() + timeout
 
         def remaining():
-            seconds = math.ceil(deadline - time.monotonic())
+            seconds = deadline - time.monotonic()
             if seconds <= 0:
                 raise TimeoutError("whole-run QEMU deadline reached")
             return seconds
@@ -390,23 +434,28 @@ def run(build, fixtures, source, output, variant, timeout):
                 ready = f"MSD_NETWORK_FAULT_READY={variant};".encode()
                 if receive_any(session, (ready, b"MSD_RUN_END\r\n"), remaining()) != ready:
                     raise ValueError("update ended before network fault could be armed during a real slot write")
-                server.mode = variant
+                with server.lock:
+                    server.mode = variant
             session.receive(b"MSD_RUN_END\r\n", remaining())
             text = session.text[start:].decode(errors="replace")
             (output / "update.txt").write_text(text)
-            info.update(validate(text, variant))
+            with server.lock:
+                fault_counts = dict(server.fault_counts)
+            info.update(validate(text, variant, fault_counts))
             info["status"] = "passed"
-            info["evidence_dir"] = str(output.relative_to(ROOT))
+            info["evidence_dir"] = evidence
 
         try:
             info["boot_and_probe_seconds"] = boot(
-                build, fixtures, disk, output, inspect, False, timeout, credentials, server.server_port)
+                build, fixtures, disk, output, inspect, False, remaining(), credentials, server.server_port)
             if info["status"] != "passed":
                 raise ValueError("probe did not complete")
         except BaseException as error:
             info.update(status="failed", error=f"{type(error).__name__}: {error}")
             raise
         finally:
+            with server.lock:
+                info["fault_counts"] = dict(server.fault_counts)
             info["seed_unchanged"] = PRIOR.digest(source) == source_hash
             info["http_body_bytes"] = sum(event["body_bytes"] for event in server.events)
             info["http_requests"] = len(server.events)
@@ -536,6 +585,10 @@ def main():
     if args.timeout <= 0 or args.timeout > 3600:
         parser.error("timeout must be 1..3600")
     build, fixtures, output = args.build.resolve(), args.fixtures.resolve(), args.output_dir.resolve()
+    try:
+        evidence_directory(output)
+    except ValueError as error:
+        parser.error(str(error))
     if args.action == "prepare":
         prepare(build, fixtures)
     elif args.action == "seed":

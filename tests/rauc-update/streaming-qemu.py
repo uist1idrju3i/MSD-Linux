@@ -5,6 +5,7 @@ import importlib.util
 import csv
 from http.client import IncompleteRead
 import json
+import os
 from pathlib import Path
 import ssl
 import socketserver
@@ -12,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -41,7 +44,162 @@ def transcript(success=True):
             f"MSD_RUN_RC={0 if success else 1}\n")
 
 
+def network_transcript(variant):
+    reasons = {
+        "403": "request failed (HTTP 403, Retry-After 0, limit 30s)",
+        "200": "request failed (HTTP 200, Retry-After 0, limit 30s)",
+        "429": "request failed: The requested URL returned error: 429 (retrying 5/5)\nrequest failed (no more retries)",
+        "disconnect": "request failed: end of response with 4096 bytes missing (retrying 5/5)\nrequest failed (no more retries)",
+    }
+    diagnostic = f"MSD_NETWORK_FAULT_READY={variant}; p3=120; p6=100\n{reasons[variant]}\n"
+    return transcript(False).replace("MSD_SAMPLE_AFTER", diagnostic + "MSD_SAMPLE_AFTER")
+
+
+def adaptive_transcript():
+    diagnostic = ("MSD_ADAPTIVE_LOG_BEGIN\n" + "access stats for zero chunk: count=0\n" * 2 +
+                  "MSD_ADAPTIVE_LOG_END\n")
+    return transcript().replace("MSD_SAMPLE_AFTER", diagnostic + "MSD_SAMPLE_AFTER")
+
+
 class MeterTests(unittest.TestCase):
+    def test_output_directory_is_rejected_before_run_or_any_vm(self):
+        self.assertEqual(M.evidence_directory(ROOT / "unused-output"), "unused-output")
+        with tempfile.TemporaryDirectory() as temporary, tempfile.TemporaryDirectory(dir=ROOT) as inside:
+            outside = Path(temporary) / "new"
+            with patch.object(M, "command") as command, patch.object(M, "boot") as boot:
+                with self.assertRaisesRegex(ValueError, "inside the repository"):
+                    M.run(ROOT, ROOT, ROOT / "missing-seed", outside, "full", 1)
+                command.assert_not_called()
+                boot.assert_not_called()
+            self.assertFalse(outside.exists())
+            link = Path(inside) / "escape"
+            link.symlink_to(temporary, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                M.evidence_directory(link / "new")
+            result = subprocess.run([sys.executable, str(ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"),
+                                     "run", "--build", "/missing", "--fixtures", "/missing", "--seed", "/missing",
+                                     "--output-dir", str(outside)], capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("output-dir must be inside the repository", result.stderr)
+            self.assertFalse(outside.exists())
+
+    def test_data_inspection_shares_boot_deadline_and_reaps_host_child(self):
+        received = []
+
+        class Session:
+            def __init__(self, process, *_args):
+                self.process = process
+                self.text = b"MSD/Linux ready\nlogin:"
+                self.auth = 1
+
+            def send(self, _text):
+                pass
+
+            def receive(self, marker, timeout):
+                received.append((marker, timeout))
+                if marker == b"MSD_DATA_INSPECT_OK\r\n":
+                    time.sleep(timeout + 0.01)
+                    raise TimeoutError("host-only data inspection stall")
+                time.sleep(0.02)
+
+            def drain(self):
+                pass
+
+            def save(self, path):
+                path.write_text("host-only supervision fixture\n")
+
+            def close(self):
+                self.process.stdout.close()
+                self.process.stderr.close()
+
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            started = time.monotonic()
+            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=Session)):
+                status, _ = M.BOOT.supervise(
+                    directory / "serial.log", directory / "qmp.sock",
+                    [sys.executable, "-c", "import time; time.sleep(30)"], 2, 0.2, dict(os.environ),
+                    credentials=object(), fresh=False, deadline=started + 0.25)
+            elapsed = time.monotonic() - started
+            result = json.loads((directory / "serial.process.json").read_text())
+            self.assertNotEqual(status, 0)
+            self.assertLess(elapsed, 1.5)
+            self.assertEqual(result["error"], "TimeoutError")
+            self.assertTrue(result["reaped"])
+            self.assertIn("SIGTERM", result["fallback"])
+            self.assertEqual(received[-1][0], b"MSD_DATA_INSPECT_OK\r\n")
+            self.assertLess(received[-1][1], received[0][1])
+            with self.assertRaises(ProcessLookupError):
+                os.kill(result["pid"], 0)
+
+    def test_shared_deadline_default_remaining_and_expired(self):
+        self.assertEqual(M.BOOT.remaining_timeout(2), 2)
+        self.assertLessEqual(M.BOOT.remaining_timeout(2, time.monotonic() + 0.1), 0.1)
+        with self.assertRaises(TimeoutError):
+            M.BOOT.remaining_timeout(2, time.monotonic() - 1)
+        with self.assertRaises(TimeoutError):
+            M.BOOT.remaining_timeout(0, time.monotonic() + 1)
+
+    def test_boot_passes_absolute_deadline_to_supervisor(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            started = time.monotonic()
+            with patch.object(M.BACKEND, "dtb_for", return_value=ROOT / "fake.dtb"), \
+                    patch.object(M.BACKEND, "environment", return_value={}), \
+                    patch.object(M.BOOT, "supervise", return_value=(0, 0)) as supervise:
+                M.boot(ROOT, ROOT, ROOT / "fake.img", Path(temporary), None, False, 0.5, object())
+            self.assertGreater(supervise.call_args.kwargs["deadline"], started)
+            self.assertLessEqual(supervise.call_args.kwargs["deadline"], started + 0.6)
+
+    def test_fault_requires_applied_request_and_matching_terminal_reason(self):
+        for variant in ("403", "429", "200", "disconnect"):
+            text = network_transcript(variant)
+            self.assertEqual(M.validate(text, variant, {variant: 2})["injected_fault_requests"], 2)
+            for counts in (None, {}, {variant: 0}, {variant: -1}, {variant: float("nan")}):
+                with self.subTest(variant=variant, counts=counts), self.assertRaises(ValueError):
+                    M.validate(text, variant, counts)
+            with self.assertRaisesRegex(ValueError, "injected network fault"):
+                M.validate(transcript(False) + f"MSD_NETWORK_FAULT_READY={variant};\ndisk failure\n", variant, {variant: 1})
+            with self.assertRaises(ValueError):
+                M.validate(text.replace("MSD_NETWORK_FAULT_READY=", "NOT_ARMED="), variant, {variant: 1})
+            if variant in ("429", "disconnect"):
+                with self.assertRaises(ValueError):
+                    M.validate(text.replace("request failed (no more retries)", ""), variant, {variant: 1})
+
+    def test_adaptive_requires_two_completed_images_without_fallback(self):
+        for variant in ("cold", "warm", "corrupt"):
+            self.assertEqual(M.validate(adaptive_transcript(), variant)["adaptive_completed_images"], 2)
+            for text in (transcript(), adaptive_transcript().replace("access stats for zero chunk", "missing", 1),
+                         adaptive_transcript().replace("MSD_ADAPTIVE_LOG_END", "Continuing after adaptive mode error: bad index\nMSD_ADAPTIVE_LOG_END"),
+                         adaptive_transcript().replace("MSD_ADAPTIVE_LOG_END", "Ignoring adaptive method since 'data-directory' is not configured\nMSD_ADAPTIVE_LOG_END"),
+                         adaptive_transcript().replace("MSD_ADAPTIVE_LOG_END", "No compatible adaptive method found\nMSD_ADAPTIVE_LOG_END")):
+                with self.subTest(variant=variant), self.assertRaises(ValueError):
+                    M.validate(text, variant)
+        guest = (ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu-guest.sh").read_text()
+        self.assertIn("cold|warm|corrupt) export MSD_STREAMING_ADAPTIVE=1", guest)
+
+    def test_capture_runs_before_product_removes_stage_logs_and_preserves_status(self):
+        capture = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-capture.sh"
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            original = directory / "progress.sh"
+            original.write_text('#!/bin/sh\nprintf "completed\\n" >> "$1"\nexit "${PROGRESS_RC:-0}"\n')
+            stage = directory / "stage.out"
+            (directory / "stage.err").write_text("adaptive stats\n")
+            env = dict(os.environ, MSD_STREAMING_ORIGINAL_PROGRESS=str(original),
+                       MSD_STREAMING_CAPTURE_DIR=temporary, MSD_STREAMING_ADAPTIVE="1")
+            args = ["sh", str(capture), str(stage), "install", "install", "safe", "1", temporary]
+            for code in ("0", "3"):
+                stage.write_text("")
+                log = directory / "adaptive.log"
+                log.unlink(missing_ok=True)
+                result = subprocess.run(args, env=dict(env, PROGRESS_RC=code), capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, int(code), result.stderr)
+                self.assertEqual(log.read_text(), "completed\nadaptive stats\n")
+            log.unlink()
+            result = subprocess.run(args, env=dict(env, MSD_STREAMING_ADAPTIVE="0"), capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 0)
+            self.assertFalse(log.exists())
+
     def test_csv_keeps_failure_empty_and_incomplete_counts(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
@@ -118,9 +276,10 @@ class MeterTests(unittest.TestCase):
 
     def test_normal_units_and_fault(self):
         for variant in M.NORMAL:
-            self.assertEqual(M.validate(transcript(), variant)["p3_write_bytes"], 20 * 512)
+            text = adaptive_transcript() if variant in ("cold", "warm", "corrupt") else transcript()
+            self.assertEqual(M.validate(text, variant)["p3_write_bytes"], 20 * 512)
         for variant in ("403", "429", "200", "disconnect"):
-            self.assertEqual(M.validate(transcript(False), variant)["uptime_seconds"], 10)
+            self.assertEqual(M.validate(network_transcript(variant), variant, {variant: 1})["uptime_seconds"], 10)
 
     def test_empty_and_missing_samples(self):
         for text in ("", "MSD_SAMPLE_BEFORE\nMSD_SAMPLE_AFTER\nMSD_UPDATE_RC=1",
@@ -162,7 +321,7 @@ class MeterTests(unittest.TestCase):
         M.validate(text, "cancel-install")
 
     def test_absent_initial_bootstate_is_not_fabricated(self):
-        M.validate(transcript(False).replace("trying=\n", "MSD_BOOTSTATE=absent\n"), "403")
+        M.validate(network_transcript("403").replace("trying=\n", "MSD_BOOTSTATE=absent\n"), "403", {"403": 1})
         with self.assertRaises(ValueError):
             M.validate(transcript().replace("trying=B", "MSD_BOOTSTATE=absent"), "full")
 
@@ -227,6 +386,7 @@ class FixtureTests(unittest.TestCase):
             with self.assertRaises(URLError):
                 build_opener(ProxyHandler({})).open(url, timeout=5)
             self.assertEqual(server.events[0]["body_bytes"], 11)
+        self.assertEqual(server.fault_counts, {"403": 1, "429": 1, "200": 1})
 
     def test_truncated_connection_and_invalid_range(self):
         path = "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
@@ -244,6 +404,44 @@ class FixtureTests(unittest.TestCase):
                     reply.read()
             self.assertFalse(server.events[-1]["complete"])
             self.assertEqual(server.events[-1]["body_bytes"], 4096)
+        self.assertTrue(server.events[-1]["fault_applied"])
+        self.assertEqual(server.fault_counts, {"disconnect": 1})
+
+    def test_armed_fault_does_not_count_unrelated_or_unaffected_requests(self):
+        context = ssl.create_default_context(cafile=self.root / "cert")
+        opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
+        with M.HTTPS.serving(b"payload", self.root / "cert", self.root / "key") as server:
+            server.mode = "200"
+            server.indexes["/index"] = b"index"
+            with opener.open(Request(f"https://127.0.0.1:{server.server_port}/index", headers={"Range": "bytes=0-1"}), timeout=5) as reply:
+                self.assertEqual(reply.read(), b"index")
+            self.assertFalse(server.events[-1]["fault_applied"])
+            self.assertEqual(server.fault_counts, {})
+
+    def test_request_uses_one_mode_snapshot(self):
+        path = "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
+        context = ssl.create_default_context(cafile=self.root / "cert")
+        opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context))
+        with M.HTTPS.serving(b"payload", self.root / "cert", self.root / "key") as server:
+            original = M.HTTPS.Handler.end_headers
+
+            def arm_during_response(handler):
+                server.mode = "403"
+                original(handler)
+
+            with patch.object(M.HTTPS.Handler, "end_headers", arm_during_response):
+                with opener.open(Request(f"https://127.0.0.1:{server.server_port}{path}",
+                                         headers={"Range": "bytes=0-2"}), timeout=5) as reply:
+                    self.assertEqual(reply.status, 206)
+                    self.assertEqual(reply.read(), b"pay")
+            self.assertEqual(server.events[0]["mode"], "range")
+            self.assertFalse(server.events[0]["fault_applied"])
+            self.assertEqual(server.fault_counts, {})
+            with self.assertRaises(HTTPError) as caught:
+                opener.open(Request(f"https://127.0.0.1:{server.server_port}{path}",
+                                    headers={"Range": "bytes=0-2"}), timeout=5)
+            caught.exception.close()
+        self.assertEqual(server.fault_counts, {"403": 1})
 
     def test_preexisting_output_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as temporary:

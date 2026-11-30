@@ -1,0 +1,50 @@
+# RAUC⑥bの測定器のReview修正
+
+PR #326の測定器をhost試験だけで修正した。追加のQEMU測定、fs-compare、製品buildは実行していない。
+[元の実験記録](../2026-11-30-rauc-streaming-qemu.md)の対象はcommit `68a903e1378db01077bcedfa67d65ad8df67df2c`までであり、
+今回の修正後に測った値としては扱わない。CSV・原票・省略したlogのhashは変更していない。
+
+## 1. 起動とdata検査を含む全体の期限
+
+runnerから絶対期限を`boot-test.py`の`supervise`へ渡す。
+login待ちとdata検査の3回の受信で、その都度、期限までの残り秒数を計算する。
+期限に達したときは既存の終了処理でprocess groupへSIGTERM、必要ならSIGKILLを送り、reapする。
+後片付けの猶予は別枠であり、期限に達した瞬間の終了を保証するものではない。
+絶対期限を渡さない既存の呼出しは、従来のtimeoutの扱いを維持する。
+
+host試験ではQEMUの代わりに待機するPython processを起動し、serialをfixtureに置き換える。
+loginとshell promptの後、data検査の最後の受信をstallさせ、短い全体期限で終了・reapされることを調べる。
+これはVMの追加測定ではなく、host側のprocess監視の試験である。
+
+## 2. 出力先の検査
+
+`--output-dir`はrepo内に限定し、外部pathは引数の段階で拒否する。
+symlinkを解決した後のpathで判断する。`run`を直接呼ぶ場合も、出力先を作る前に同じ検査を行う。
+これにより、測定が成功した後で`relative_to`に失敗し、失敗した試行として保存されることを防ぐ。
+
+## 3. HTTP故障の適用と失敗理由
+
+fixtureはrequestごとにmodeを一度だけ取り出し、その応答と記録で同じ値を使う。
+403・429・Rangeへの200は応答headerを送り終えた時、切断は応答bodyを途中で閉じた時に、適用回数を増やす。
+indexの取得や、不正Rangeへの416は故障の適用に数えない。
+request別の`fault_applied`とmode別の`fault_counts`をHTTP原票とresultへ残す。
+
+`validate`は、該当する故障の適用が1件以上あることに加え、install中の故障準備markerより後のRAUC診断を調べる。
+403と200は対応するHTTP code、429は429の診断とretry終了、切断は欠損応答などの診断とretry終了を必要とする。
+別のdisk error、故障を有効にしただけの試行、診断が欠けた試行を成功にはしない。
+判定できない診断形式も失敗扱いとし、guestで故障を確認できたと推測しない。
+
+## 4. adaptive方式での完了
+
+adaptive条件だけにRAM上のlog捕捉を加える。製品wrapperは成功時のRAUC診断を表示しないため、
+fixture用のprogress helperで、元のhelperが終わった後、製品wrapperが段階のlogを消す前にstdout/stderrを保存する。
+RAUCの実行file・引数・終了値は変えず、debug出力も有効にしない。
+RAUC 1.15.2の`update_handler.c`でadaptiveのcopy・fsync後に限って出る
+`access stats for zero chunk`を使い、2 image分の完了を必要とする。
+adaptive error後の継続、data-directory未設定による無視、互換方式なしの診断があれば失敗とする。
+署名・readbackの成功だけで、adaptive方式で完了したとは判断しない。
+
+判定の根拠は固定版RAUCの`copy_adaptive_image_to_dev`・`copy_block_hash_index_image_to_dev`・
+`write_image_to_dev`と、`stats.c`の`r_stats_show`である。vendorのsourceは変更していない。
+host試験には、完了統計の欠損、一方のimageだけの完了、raw copyへの切替えを含める。
+修正後のguest実行は未確認であり、元の時間上限による中止を解除するものではない。
