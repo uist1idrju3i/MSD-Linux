@@ -1,5 +1,4 @@
 # kind	path	chars	reason
-file	docs/experiments/2026-11-29-rauc-streaming-entry/product-build.txt	*	RAUC 1.15.2 infoのANSI色指定を含む構築原票を変更せず取り込んだ生成物
 file	.github/jisx0213-allowlist.tsv	*	検査器の許可文字を含む設定
 quote	docs/research/sources/sources-verified-urls.md	µ	gist 本文の引用
 quote	docs/research/sources/sources-url-reachability.md	🙋	EROFS FAQ ページタイトルの引用

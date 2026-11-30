@@ -1,12 +1,6 @@
 docs/research/alternatives/sources.json	docs/README-linux.md	取得したSDL repository内の原文pathであり、本リポジトリの文書ではない
 docs/research/alternatives/sources.json	docs/README-kmsbsd.md	取得したSDL repository内の原文pathであり、本リポジトリの文書ではない
 # path	token	reason
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/examples/Makefile.am	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/Makefile	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/examples/Makefile	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/libcurl/Makefile	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/libcurl/opts/Makefile	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
-docs/experiments/2026-11-29-rauc-streaming-entry/patched-rauc-build.txt	docs/cmdline-opts/Makefile	取得したlibcurlの構築原票に出る上流source内のpathであり、本repositoryの文書ではない
 board/cardputerzero/patches/cryptsetup/cryptsetup.hash	docs/licenses/COPYING.Apache-2.0	cryptsetup上流source内のlicense原文pathであり、本リポジトリの文書ではない
 board/cardputerzero/patches/cryptsetup/cryptsetup.hash	docs/licenses/COPYING.CC-BY-SA-4.0	cryptsetup上流source内のlicense原文pathであり、本リポジトリの文書ではない
 board/cardputerzero/patches/cryptsetup/cryptsetup.hash	docs/licenses/COPYING.GPL-2.0-or-later-WITH-cryptsetup-OpenSSL-exception	cryptsetup上流source内のlicense原文pathであり、本リポジトリの文書ではない

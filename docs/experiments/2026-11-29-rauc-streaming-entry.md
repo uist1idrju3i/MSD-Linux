@@ -48,8 +48,8 @@ build後に抽出した入口のhashはsourceと一致した。
 
 ## build・patch・host試験
 
-[製品build全文](2026-11-29-rauc-streaming-entry/product-build.txt)は終了0。
-[RAUCの再構築](2026-11-29-rauc-streaming-entry/patched-rauc-build.txt)では、
+[製品build抜粋](2026-11-29-rauc-streaming-entry/product-build.excerpt.txt)は終了0だったbuildの必要行である。
+[RAUCの再構築抜粋](2026-11-29-rauc-streaming-entry/patched-rauc-build.excerpt.txt)では、
 target-raucとhost-raucの両方に`0001-nbd-https-and-bounded-retry-after.patch`を適用した。
 両方の`src/nbd.c`のSHA-256は同じ
 `cff9a110401fd4550deceb8f42ec3a0a932aa7e3b1662d825c04d3349f933f83`である。
@@ -64,8 +64,8 @@ target binaryにも新しいRetry-Afterの診断文字列がある。
 | ShellCheck | 変更した8 scriptを`-x`付きで検査、終了0 | [出力](2026-11-29-rauc-streaming-entry/shellcheck.txt) |
 
 原票の空白とpatchのcontextを保存するため、whitespace検査は原票directoryとpatchを除いて行った。
-文書path検査は、libcurlのbuild原票に出る上流pathの6件だけを既存の例外表へ登録して行った。
-製品build原票にあるRAUCのANSI色指定4か所は、生成物のfile例外として文字検査の既存表へ登録した。
+当初はbuild全文の上流pathとANSI色指定を例外表へ登録したが、Review後は必要行の抜粋へ置き換えた。
+不要になったlink例外6件と文字検査の生成物例外1件は削除した。全文のhashと再取得手順は[Review追補](2026-11-29-rauc-streaming-entry/review.md)に記録した。
 検査programとCIは変更していない。契約は40,000 bytesを超えたため、
 更新commandの入力・通信・中断という単位を[更新入口の契約](../design/rauc-update-entry.md)へ分けた。
 
@@ -134,7 +134,7 @@ QEMU install、fs-compare、実GitHub asset、実機の電断・firmware tryboot
 ## 失敗した試行
 
 - baselineの最初のcommandはhost pathとして`/work/dl`を渡してしまい、`mkdir: Read-only file system`で開始前に停止した。[原票](2026-11-29-rauc-streaming-entry/baseline-failure-01.txt)。
-- `rauc-rebuild`ではBuildrootのfile一覧のbefore fileが無く`comm`の警告が出た。`rauc-reconfigure`で採取し直したbaselineを使った。[警告原票](2026-11-29-rauc-streaming-entry/baseline-warnings-02.txt)・[採用したbaseline](2026-11-29-rauc-streaming-entry/baseline-build-03.txt)。
+- `rauc-rebuild`ではBuildrootのfile一覧のbefore fileが無く`comm`の警告が出た。`rauc-reconfigure`で採取し直したbaselineを使った。[警告原票](2026-11-29-rauc-streaming-entry/baseline-warnings-02.txt)・[採用したbaselineの抜粋](2026-11-29-rauc-streaming-entry/baseline-build-03.excerpt.txt)。
 - 入口の初期試験で、確定区間のsignal無視がprogress子processへ継承され、TERMによる停止待ちが終わらなかった。さらにdashのkill引数の不備を修正した。最終28件は成功している。
 - 別host binaryの初期構築では、MesonのPython path、target名の曖昧さ、target用pkg-config sysrootが混ざった。host環境へそろえて構築した。製品buildの再実行はしていない。
 - 通信試験の初回はSETGID不足でNBD helperが起動しなかった。SETUID・SETGIDと公開fixture directoryの読取りを整えた後、原票fileへの書込み権限で失敗した。最終試行はJSONをstdoutへ記録して成功した。[起動失敗](2026-11-29-rauc-streaming-entry/transport-failure-02.txt)・[記録先失敗](2026-11-29-rauc-streaming-entry/transport-failure-03.txt)。
@@ -195,3 +195,6 @@ OK
 [修正sourceのhash](2026-11-29-rauc-streaming-entry/retry-source.sha256)も保存した。
 **追加build・容量測定・QEMU再実行はしていない。build済みrootfs・SD image・bundleにこの文言修正は含まれない。**
 上記の容量値とtest-boot.shの結果を、修正版の測定・起動結果としては扱わない。
+
+Review後の圧縮再現手順・build抜粋の取得手順・通信の期限と表示の修正は、
+[Review追補](2026-11-29-rauc-streaming-entry/review.md)に分けた。測定済みbuildの数値と混同しないためである。
