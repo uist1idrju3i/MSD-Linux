@@ -312,7 +312,7 @@ exit 1
 
     def test_signature_timeout_stops_cancellable_progress_before_cleanup(self):
         self.env.update(TEST_DELAY="10", MSD_RAUC_TEST_NETWORK_LIMIT="1",
-                        MSD_RAUC_TEST_NETWORK_GRACE="2")
+                        MSD_RAUC_TEST_NETWORK_GRACE="3")
         result = self.invoke(
             "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
         banner = "Cleaning timed-out update; do not interrupt"
@@ -321,7 +321,18 @@ exit 1
         remaining = result.stdout.split(banner, 1)[1]
         self.assertNotIn("Safe to cancel", remaining)
         self.assertNotIn("中断できます", remaining)
+        self.assert_cleanup_elapsed(remaining, minimum=1)
         self.assert_not_installed()
+
+    def assert_cleanup_elapsed(self, output, minimum):
+        lines = [line for line in output.splitlines()
+                 if line.startswith("Cleaning timed-out update /") and "elapsed=" in line]
+        values = [int(line.split("elapsed=", 1)[1].split("s", 1)[0]) for line in lines]
+        self.assertTrue(values, output)
+        self.assertGreaterEqual(max(values), minimum)
+        self.assertEqual(values, sorted(values))
+        for line, value in zip(lines, values):
+            self.assertIn(f"経過={value}秒; Cancellation unavailable / 中断不可", line)
 
     def test_mounted_timeout_detaches_owned_loop(self):
         self.mounted_stall(lower="loop0")
@@ -337,6 +348,7 @@ exit 1
             "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/stall.raucb")
         holder = int((self.run / "lock-holder.pid").read_text())
         try:
+            self.assert_cleanup_elapsed(result.stdout, minimum=4)
             self.assertIn("Reboot required", result.stderr)
             self.assertIn("再起動が必要", result.stderr)
             self.assertTrue((self.run / "reboot-required").exists())

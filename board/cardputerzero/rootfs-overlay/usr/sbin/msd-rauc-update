@@ -13,6 +13,7 @@ DEFER=0
 CANCELLED=0
 SPAWNING=0
 REBOOT_REQUIRED=0
+CLEANUP_PROGRESS=0
 safe='Safe to cancel / 中断できます'
 
 die() {
@@ -30,6 +31,7 @@ stop_progress() {
 
 stop_watchdog() {
 	if [ -n "$WATCH_PID" ]; then
+		start_cleanup_progress
 		if [ ! -e "$WORK_DIR/stage.timeout" ]; then
 			kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
 		fi
@@ -41,10 +43,24 @@ stop_watchdog() {
 	fi
 }
 
+start_cleanup_progress() {
+	if [ "$CLEANUP_PROGRESS" -eq 0 ] && [ -n "$WORK_DIR" ] &&
+		[ -e "$WORK_DIR/stage.timeout" ] && [ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
+		stop_progress
+		CLEANUP_PROGRESS=1
+		mkdir -p "$WORK_DIR/cleanup-progress"
+		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
+		setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/cleanup-progress/output" \
+			"Cleaning timed-out update" "期限切れ更新の後片付け" \
+			"Cancellation unavailable / 中断不可" 0 "$LIBEXEC_DIR" &
+		TICK_PID=$!
+	fi
+}
+
 finish_timeout() {
 	if [ -n "$WORK_DIR" ] && [ -e "$WORK_DIR/stage.timeout" ] &&
 		[ ! -e "$WORK_DIR/stage.cleanup.done" ]; then
-		stop_progress
+		start_cleanup_progress
 		if [ -e "$WORK_DIR/stage.timeout.unclean" ] ||
 			! setsid sh "$LIBEXEC_DIR/rauc-resource-cleanup" release "$WORK_DIR/stage.timeout.resources" \
 				"$resource_sys" "$resource_mounts" "$resource_prefix" "$WORK_DIR/rauc"; then
@@ -67,8 +83,8 @@ cleanup() {
 		wait "$CHILD_PID" 2>/dev/null || :
 	fi
 	stop_watchdog
-	stop_progress
 	finish_timeout
+	stop_progress
 	if [ "$result" -ne 0 ] && [ -n "${target:-}" ]; then
 		rm -f "$RUN_DIR/readback-ok-$target" || result=1
 	fi
@@ -131,12 +147,10 @@ run_stage() {
 		kill -0 "$CHILD_PID" 2>/dev/null || break
 	done
 	CHILD_PID=
-	if [ -e "$WORK_DIR/stage.timeout" ]; then
-		stop_progress
-		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
-	fi
+	start_cleanup_progress
 	stop_watchdog
 	finish_timeout
+	if [ "$CLEANUP_PROGRESS" -eq 1 ]; then stop_progress; fi
 	: > "$WORK_DIR/stage.done"
 	if [ "${CALLBACK:-0}" -eq 1 ] && [ -n "$TICK_PID" ]; then
 		while :; do
