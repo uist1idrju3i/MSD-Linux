@@ -72,3 +72,47 @@ CodeQLは試験serverの最低TLS版の指定不足を指摘したため、明�
 製品用scriptのShellCheckは終了0。nativeのstall試験は`info`であり、成功する実RAUC installの証拠ではない。
 wrapperのinstallはshimである。QEMU・容量測定・実機表示を追加検証したという意味ではない。
 容量・test-boot.shの結果は引き続き`a4a75a7`の製品sourceに限り、このReview修正を含まない。
+
+## 再Review：期限後の資源解放と最後の進捗
+
+修正commitは`400d5ccbedc5f8179dbc82453ed552f190a2f55a`である。
+最初にRAUC本体へSIGTERMを送り、10秒の猶予後にprocess groupの残りを止める。
+猶予中に親が子の終了を検出しても、watchdogを打ち切らない。
+停止前後のmountinfo・sysfsからRAUCのmountとdeviceの関係を保存し、
+固定名のdm-verityと、関連するloop・NBDを対象に後片付けを行う。
+所有関係の不明・deviceの入れ替わりは解放を試みず、後片付けの失敗と同じ扱いにする。
+詳細と再起動必須時の契約は[更新入口](../../design/rauc-update-entry.md#通信と再試行)を参照する。
+
+後片付けを確認できない場合は、RAM作業directoryを残し、専用processがfdを引き継いでflockを保持する。
+wrapperは英日で再起動必須と表示して非0で終わり、次の更新も拒否する。
+新しいpackageは追加していない。製品には`nbd-client`がないため、
+NBDのdisconnect-on-closeと残存検査で切断済みと確認できなければ再起動必須になる。
+進捗は完了通知を見た後にもう一度logを読み、最初の読取りと通知の間に追記された最後の行も表示する。
+
+| host確認 | 結果 | 原票 |
+|---|---|---|
+| 更新入口・後片付け・進捗 | 43件中42件成功、実kernel用1件は既定でskip | [出力](review-cleanup-entry-tests.txt) |
+| mount後の期限切れを表すfixture | installのshimがmountinfoを書いてからstall。SIGTERM後に自分で片付ける場合と、残存dm→loop/NBDをwrapperが外す場合を確認。無関係なdevice・変わったUUIDには触れない | 同上 |
+| 解放失敗 | 本物のflockをwrapperの終了後も取得できず、RAM作業directoryが残り、再実行がRAUCを呼ぶ前に拒否される。primary・rebootは呼ばれない | 同上 |
+| 最後の進捗 | awkの最初の読取り後に100%と完了通知を注入し、25→100%が両方表示される | 同上 |
+| ShellCheck | 変更した4 scriptで終了0、出力なし | 開発用imageの`docker/msd-dev shellcheck -x`で実行 |
+
+fixtureのmount・dm・loop・NBD操作は偽物であり、実kernelの解放が成功した証拠ではない。
+SIGTERM・process groupの停止と、wrapper終了後のflock保持は実際のhost processで確認した。
+実kernel用の試験も追加し、専用のprivileged containerでread-only FATをloop mountして、
+期限後にmountとloopが消えることを検査する形にした。
+
+この環境では実kernel用の試験を完了できなかった。
+最初の試行ではmountの記録が作られず[失敗](review-cleanup-kernel-first.txt)した。
+deviceを明示的に割り当てる試行でも、wrapperの実行より前のdevice openで
+`PermissionError: [Errno 13] Permission denied: '/dev/loop-control'`となった
+（[原票](review-cleanup-kernel-permission.txt)）。
+repositoryのcodeを読み込まない単独のdevice openでも同じ拒否を確認した。
+そのため、この権限不足だけを実kernel用試験のskip条件にし、理由を[出力](review-cleanup-kernel-access.txt)へ残した。
+このskipを成功と数えない。実kernelのmount・loop・dm-verity・NBDの後片付けは未確認であり、
+deviceを使える別host、または利用者確認後の⑥bで確認する必要がある。
+
+実kernel用の再実行は、loop deviceを使えるhostの、他のRAUC処理が動かない専用mount namespaceで行う。
+環境変数`MSD_RAUC_TEST_KERNEL_RESOURCES=1`を付け、
+`tests/rauc-update/run.py UpdateTests.test_kernel_mount_after_timeout_is_released`をrootで実行する。
+試験後は自分で作ったmountとloopだけを後片付けする。QEMU・製品の再build・容量の再測定は行っていない。

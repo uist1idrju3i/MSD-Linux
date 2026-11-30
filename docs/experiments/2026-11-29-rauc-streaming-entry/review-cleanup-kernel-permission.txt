@@ -1,0 +1,17 @@
+E
+======================================================================
+ERROR: test_kernel_mount_after_timeout_is_released (__main__.UpdateTests.test_kernel_mount_after_timeout_is_released)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/work/tests/rauc-update/run.py", line 362, in test_kernel_mount_after_timeout_is_released
+    with Path("/dev/loop-control").open("rb") as control:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 539, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/dev/loop-control'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (errors=1)

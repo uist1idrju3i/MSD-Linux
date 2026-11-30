@@ -1,0 +1,6 @@
+test_kernel_mount_after_timeout_is_released (__main__.UpdateTests.test_kernel_mount_after_timeout_is_released) ... skipped "raw loop device access unavailable: [Errno 13] Permission denied: '/dev/loop-control'"
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+OK (skipped=1)
