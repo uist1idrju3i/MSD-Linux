@@ -3,6 +3,7 @@
 
 import importlib.util
 import csv
+from contextlib import nullcontext
 from http.client import IncompleteRead
 import json
 import os
@@ -80,6 +81,135 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_complete_worker_messages_include_empty_and_large_bundle_payloads(self):
+        for size in (0, 1024 * 1024):
+            with self.subTest(size=size):
+                self.assertEqual(M.bounded_call(time.monotonic() + 5, bytes, size), bytes(size))
+
+    def test_run_keeps_primary_error_and_records_secondary_verification_errors(self):
+        cases = ((None, None, 0), (None, M.MeasurementTimeout("verification deadline"), 124),
+                 (M.QemuShutdownError("quit grace"), M.MeasurementTimeout("verification deadline"), 1),
+                 (M.QemuShutdownError("quit grace"), OSError("verification read"), 1),
+                 (M.QemuShutdownError("quit grace"), "changed", 1),
+                 (M.MeasurementTimeout("update deadline"), OSError("verification read"), 124))
+        for primary, verification, status in cases:
+            with self.subTest(primary=primary, verification=verification), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                source, fixtures, output = root / "disk.img", root / "fixtures", root / "trial"
+                fixtures.mkdir()
+                source.write_bytes(b"source")
+                (root / "pin").write_bytes(b"1234")
+                (fixtures / "full.raucb").write_bytes(b"bundle")
+                server = SimpleNamespace(lock=threading.Lock(), events=[], fault_counts={}, server_port=12345)
+                session = MagicMock(text=b"")
+                session.receive.side_effect = lambda *_args: setattr(session, "text", transcript().encode())
+                hashes = 0
+
+                def digest(path):
+                    nonlocal hashes
+                    if path == source:
+                        hashes += 1
+                        if hashes == 2 and verification is not None:
+                            if isinstance(verification, BaseException):
+                                raise verification
+                            return verification
+                    return "original"
+
+                def boot(*args):
+                    if primary is not None:
+                        raise primary
+                    args[4](session, None)
+                    return 1
+
+                def action():
+                    M.run(ROOT, fixtures, source, output, "full", 5)
+                    return 0
+
+                with patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                        patch.object(M, "command"), patch.object(M.PRIOR, "digest", side_effect=digest), \
+                        patch.object(M.HTTPS, "serving", return_value=nullcontext(server)), \
+                        patch.object(M, "boot", side_effect=boot), patch.object(M, "network"), \
+                        patch.object(M, "guest", return_value="p7_write_sectors=1\n"), \
+                        patch.object(M, "precondition", return_value="ready"), \
+                        patch.object(M, "receive_any", side_effect=lambda _session, markers, _timeout: markers[0]), \
+                        patch.object(M, "main", side_effect=action):
+                    self.assertEqual(M.cli(), status)
+                result = json.loads((output / "result.json").read_text())
+                self.assertTrue((output / "http.json").exists())
+                expected = primary or verification
+                self.assertEqual(result["status"], "failed" if expected else "passed")
+                if expected:
+                    self.assertEqual(result["error"], f"{type(expected).__name__}: {expected}")
+                else:
+                    self.assertNotIn("error", result)
+                if primary is not None and verification is not None:
+                    secondary = result["secondary_errors"]
+                    self.assertEqual(len(secondary), 1)
+                    self.assertEqual(secondary[0]["stage"], "source-verification")
+                    self.assertIn("source snapshot changed" if verification == "changed" else str(verification),
+                                  secondary[0]["error"])
+                else:
+                    self.assertNotIn("secondary_errors", result)
+
+    def test_partial_worker_message_can_be_cancelled_and_deadline_bounded(self):
+        script = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py"
+        code = f"""import importlib.util,multiprocessing.connection,os,signal,struct,sys,time,threading
+spec=importlib.util.spec_from_file_location('meter', {str(script)!r})
+meter=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(meter)
+original=multiprocessing.connection.Connection.recv
+def receiving(connection):
+    print('RECEIVING', flush=True)
+    return original(connection)
+multiprocessing.connection.Connection.recv=receiving
+def partial(connection, function, args):
+    os.setsid()
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    os.write(connection.fileno(), struct.pack('!i', 65536)+b'partial')
+    print('WORKER='+str(os.getpid()), flush=True)
+    time.sleep(30)
+meter.stage_worker=partial
+try:
+    meter.bounded_call(time.monotonic()+float(sys.argv[1]), len, [])
+except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
+    print('THREADS='+str(threading.active_count()), flush=True)
+    sys.exit(130 if isinstance(error, KeyboardInterrupt) else 124)
+"""
+        for number in (signal.SIGTERM, None):
+            with self.subTest(signal=number):
+                process = subprocess.Popen([sys.executable, "-c", code, "30" if number else "1"],
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                worker = None
+                try:
+                    ready = b""
+                    until = time.monotonic() + 5
+                    with selectors.DefaultSelector() as selector:
+                        selector.register(process.stdout, selectors.EVENT_READ)
+                        while b"RECEIVING\n" not in ready or b"WORKER=" not in ready:
+                            self.assertTrue(selector.select(max(0, until - time.monotonic())))
+                            chunk = os.read(process.stdout.fileno(), 4096)
+                            self.assertTrue(chunk, "owner exited before receiving a partial message")
+                            ready += chunk
+                    worker = int(next(line.split(b"=")[1] for line in ready.splitlines()
+                                      if line.startswith(b"WORKER=")))
+                    if number is not None:
+                        process.send_signal(number)
+                    output, error = process.communicate(timeout=4)
+                    self.assertEqual(process.returncode, 130 if number else 124, error.decode())
+                    self.assertIn(b"THREADS=1", output)
+                    self.assertFalse(Path(f"/proc/{worker}").exists())
+                finally:
+                    if worker is not None:
+                        try:
+                            os.killpg(worker, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                    try:
+                        process.communicate(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.communicate(timeout=2)
+
     def test_cleanup_defers_but_does_not_drop_a_termination_signal(self):
         receiver, sender, process = MagicMock(), MagicMock(), MagicMock(pid=999999)
         receiver.recv.return_value = (True, None)

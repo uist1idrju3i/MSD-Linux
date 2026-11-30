@@ -19,6 +19,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 from importlib.util import module_from_spec, spec_from_file_location
@@ -97,6 +98,17 @@ def bounded_call(deadline, function, *args):
         return bounded_stage(deadline, function, *args)
 
 
+def receive_stage(connection, result, ready):
+    try:
+        result.append(connection.recv())
+    except EOFError:
+        result.append((False, RuntimeError("stage worker exited without a result")))
+    except BaseException as error:
+        result.append((False, error))
+    finally:
+        ready.set()
+
+
 def bounded_stage(deadline, function, *args):
     remaining = deadline - time.monotonic()
     if remaining <= 0:
@@ -104,19 +116,20 @@ def bounded_stage(deadline, function, *args):
     context = multiprocessing.get_context("fork")
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=stage_worker, args=(sender, function, args))
+    result, ready = [], threading.Event()
+    reader = None
     try:
         check_interruption()
         process.start()
         sender.close()
-        while not receiver.poll(min(0.1, max(0, deadline - time.monotonic()))):
+        reader = threading.Thread(target=receive_stage, args=(receiver, result, ready), daemon=True)
+        reader.start()
+        while not ready.wait(min(0.1, max(0, deadline - time.monotonic()))):
             check_interruption()
             if time.monotonic() >= deadline:
                 raise MeasurementTimeout("whole-stage deadline reached")
         check_interruption()
-        try:
-            success, value = receiver.recv()
-        except EOFError as error:
-            raise RuntimeError("stage worker exited without a result") from error
+        success, value = result[0]
         if time.monotonic() >= deadline:
             raise MeasurementTimeout("whole-stage deadline reached")
         if not success:
@@ -135,6 +148,8 @@ def bounded_stage(deadline, function, *args):
                 process.join()
         finally:
             sender.close()
+            if reader is not None and reader.ident is not None:
+                reader.join()
             receiver.close()
 
 
@@ -620,12 +635,14 @@ def run(build, fixtures, source, output, variant, timeout):
             info["status"] = "passed"
             info["evidence_dir"] = evidence
 
+        primary_error = None
         try:
             info["boot_and_probe_seconds"] = boot(
                 build, fixtures, disk, output, inspect, False, remaining(), credentials, server.server_port)
             if info["status"] != "passed":
                 raise ValueError("probe did not complete")
         except BaseException as error:
+            primary_error = error
             info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
                         error=f"{type(error).__name__}: {error}")
             raise
@@ -637,19 +654,23 @@ def run(build, fixtures, source, output, variant, timeout):
             if info["status"] != "interrupted":
                 try:
                     info["seed_unchanged"] = bounded_call(deadline, PRIOR.digest, source) == source_hash
-                except (TimeoutError, KeyboardInterrupt) as error:
+                    if not info["seed_unchanged"]:
+                        raise ValueError("source snapshot changed")
+                except BaseException as error:
                     verification_error = error
-                    info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
-                                error=f"{type(error).__name__}: {error}")
+                    detail = f"{type(error).__name__}: {error}"
+                    if primary_error is None:
+                        info.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+                                    error=detail)
+                    else:
+                        info.setdefault("secondary_errors", []).append(dict(stage="source-verification", error=detail))
             info["http_body_bytes"] = sum(event["body_bytes"] for event in server.events)
             info["http_requests"] = len(server.events)
             info["http_statuses"] = [event["status"] for event in server.events]
             record(output / "http.json", server.events)
             record(output / "result.json", info)
-            if verification_error is not None:
+            if verification_error is not None and primary_error is None:
                 raise verification_error
-    if not info["seed_unchanged"]:
-        raise ValueError("source snapshot changed")
     return info
 
 
