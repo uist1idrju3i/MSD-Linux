@@ -92,6 +92,27 @@ PR #328のReviewでは、終了直後のsleepを残存と誤判定する問題�
 
 上記の回収方法は、過去の原票を採ったrunnerからの変更である。過去の成功・打切りの値を変更せず、当時の200回成功をdetached timerの回収試験へ読み替えない。
 
+### 公開runnerでの再実行
+
+並列実行とprocess採取を行ったscriptを[run.py](2026-11-30-health-progress-stop/run.py)へ収録した。原票採取時のscriptをCLI化し、上記のsupervisorでの回収とsignalによる中断を加えたもので、当時のscriptと同一のhashではない。当時のscriptのhashは既存の`logs.sha256`に残す。この追補では200回の負荷試験をやり直さず、生の値と集計も変更していない。
+
+修正branchのrepo rootで、未使用の出力先を指定する。
+
+```sh
+docker/msd-dev python3 docs/experiments/2026-11-30-health-progress-stop/run.py \
+  --output-dir output/health-stress-replay-01 \
+  --count 200 --jobs 4 --busy-loops 2 --cpus 2 \
+  --deadline 15 --snapshot-interval 15 \
+  --source-head "$(git rev-parse HEAD)" \
+  --image-id "$(docker image inspect msd-dev:local --format '{{.Id}}')"
+```
+
+180秒の観測にする場合は`--deadline 180`へ変え、新しい出力先を使う。別commitのfixtureを調べる場合は、そのworktreeをcontainerへmountしたうえで`--root`を指定し、`--source-head`にもそのcommitを指定する。runnerとsupervisorは修正branchのものを使い、試験対象の3ファイルのSHA-256もmetadataに残す。
+
+既存の出力先は空でも拒否する。`metadata.json`、各試行のlog・snapshot・回収したPGID/PID、`results.csv`、`summary.json`を保存する。成功例だけでなく、失敗、打切り、中断、未開始も残す。SIGINT・SIGTERMでは実行中のscopeを回収し、未開始を区別して非0で終了する。開始前には、既知の待機processの木が採取できることを対照試験で検査する。
+
+supervisorを加えた後にも、対象の終了待ち試験を30回実行した。`Ran 30 tests in 4.408s`、`OK`、`repetitions=30 failures=0 errors=0`だった。公開runner自体は短い模擬commandで並列成功、失敗、期限切れ、SIGTERM中断、空の試行数、出力先の重複を検査する。これらを新しい製品の負荷測定値とは扱わない。
+
 これは競合を再現する手順であり、将来のrunで同じ回数の期限切れや同じPIDが得られる保証ではない。kernel stackの取得権限がない場合は、そのエラーも残す。
 
 追加の製品build、QEMU、実機のtryboot、実SDの電源断、LCD、実GitHub signed URLの試験は行っていない。#327には製品修正を入れず、調査の追記だけを入れる。
