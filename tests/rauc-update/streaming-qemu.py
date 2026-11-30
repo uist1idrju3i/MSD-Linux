@@ -167,7 +167,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                         opener = build_opener(ProxyHandler({}), HTTPSHandler(context=ssl.create_default_context(cafile=cert)))
                         url = (f"https://127.0.0.1:{fields['PORT']}/uist1idrju3i/MSD-Linux/"
                                "releases/download/fixture/update.raucb")
-                        with opener.open(url, timeout=2) as response:
+                        with opener.open(Request(url, headers={"Range": "bytes=0-10"}), timeout=2) as response:
                             self.assertEqual(response.read(), b"thread-live")
                     if number is not None:
                         process.send_signal(number)
