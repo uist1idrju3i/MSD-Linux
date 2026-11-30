@@ -141,3 +141,26 @@ OK (skipped=1)
 変更した2 scriptのShellCheckは終了0、出力なし。
 実kernelのmount・device解放は前節の権限制約により引き続き未確認である。
 追加の製品build・QEMU・容量測定は行っていない。
+
+## 後片付け待機中の経過表示
+
+修正commitは`84c6a8a0c5da9510aab677d9fa2ecc830008f8b4`である。
+通常のprogressを停止した後、同じRAM作業directory内に後片付け専用のtimerを作る。
+監視の終了待ちから残存確認が終わるまで、1秒ごとに英日の経過秒数と
+`Cancellation unavailable / 中断不可`を表示する。通常の「中断できます」には戻さない。
+timerは後片付けが終わってから停止し、通常完了のcallbackの最終読取りには影響させない。
+
+host試験では、署名検証の期限後に監視の猶予を3秒にして経過表示を確認した。
+解放に失敗するfixtureでは、残存確認の5秒間にも経過が進み、少なくとも4秒の表示があることを確認した。
+両方で、秒数が逆戻りせず、英日で秒数と中断不可が表示されることを検査した。
+
+```text
+Ran 45 tests in 50.427s
+
+OK (skipped=1)
+```
+
+[原票](review-cleanup-elapsed-tests.txt)。45件中44件成功、実kernel用1件は既定のskipである。
+変更したwrapperのShellCheckは終了0、出力なし。
+実kernelの後片付けとLCD表示は未確認のままである。
+追加の製品build・QEMU・容量測定は行っていない。
