@@ -116,3 +116,28 @@ deviceを使える別host、または利用者確認後の⑥bで確認する必
 環境変数`MSD_RAUC_TEST_KERNEL_RESOURCES=1`を付け、
 `tests/rauc-update/run.py UpdateTests.test_kernel_mount_after_timeout_is_released`をrootで実行する。
 試験後は自分で作ったmountとloopだけを後片付けする。QEMU・製品の再build・容量の再測定は行っていない。
+
+## 再々Review：非同期削除の待機と中断可否
+
+修正commitは`6d27842f92389b94c534ce308a456017bbedea17`である。
+解放commandが非0でも、それだけで再起動必須にしない。
+所有関係を確認できた対象だけに操作する条件は保ち、操作後に最大5秒、1秒間隔でmountとdeviceの残存を確認する。
+対象が消えていれば成功とし、残存・検査不能・所有関係の不明時は従来どおりlockを保持する。
+期限後は後片付けの案内より前にprogressを停止し、検証開始時の「中断できます」が後から出ないようにした。
+通常完了時の最後のprogress読取りは維持する。
+
+追加したhost試験は、`dmsetup remove`が非0で終わり、その0.2秒後にdeviceが消える場合と、
+署名検証の期限後に「中断不可」を表示してから「中断できます」が出ない場合である。
+前者では再起動必須の印がなく、flockを再取得でき、primary・rebootが呼ばれないことも確認した。
+残存時の再起動必須、無関係・入れ替わったdeviceの非操作、最後のprogressの試験も含む。
+
+```text
+Ran 45 tests in 48.394s
+
+OK (skipped=1)
+```
+
+[原票](review-settle-entry-tests.txt)。45件中44件成功、実kernel用1件は既定のskipである。
+変更した2 scriptのShellCheckは終了0、出力なし。
+実kernelのmount・device解放は前節の権限制約により引き続き未確認である。
+追加の製品build・QEMU・容量測定は行っていない。
