@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+from collections import deque
 from contextlib import contextmanager
 import hashlib
 import json
@@ -42,7 +43,7 @@ WRITER = load("streaming_writer", HERE / "rauc-writer-qemu.py")
 BACKEND, PKI = WRITER.BACKEND, WRITER.PKI
 BOOT, PRIOR = BACKEND.BOOT, BACKEND.PRIOR
 HTTPS = load("streaming_https", HERE / "rauc-streaming-https.py")
-PENDING_SIGNAL = None
+PENDING_SIGNALS = deque(maxlen=1)
 
 
 def command(*args, **kwargs):
@@ -58,17 +59,17 @@ class QemuShutdownError(RuntimeError):
 
 
 def check_interruption():
-    global PENDING_SIGNAL
-    number, PENDING_SIGNAL = PENDING_SIGNAL, None
-    if number is not None:
-        raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
+    try:
+        number = PENDING_SIGNALS.popleft()
+    except IndexError:
+        return
+    raise KeyboardInterrupt(f"received {signal.Signals(number).name}")
 
 
 @contextmanager
 def interruption_signals():
     def interrupted(number, _frame):
-        global PENDING_SIGNAL
-        PENDING_SIGNAL = number
+        PENDING_SIGNALS.append(number)
 
     handlers = {number: signal.signal(number, interrupted) for number in (signal.SIGINT, signal.SIGTERM)}
     try:
