@@ -20,7 +20,28 @@ files() {
 	done
 }
 
+readback_reader() {
+	for marker in "$2"/.readback.*/hash-input; do
+		[ -p "$marker" ] || continue
+		for reader in "$1"/[0-9]*; do
+			for fd in "$reader"/fd/*; do
+				[ "$(readlink "$fd" 2>/dev/null)" = /dev/mmcblk0p3 ] || continue
+				read_chars=$(awk '/^rchar:/ {print $2}' "$reader/io" 2>/dev/null) || continue
+				case "$read_chars" in ''|*[!0-9]*) continue ;; esac
+				if [ "$read_chars" -gt 1048576 ]; then
+					printf 'rchar=%s; fd=%s\n' "$read_chars" "$fd"
+					return 0
+				fi
+			done
+		done
+	done
+	return 1
+}
+
 case "$1" in
+	readback-reader)
+		readback_reader "$2" "$3"
+		;;
 	capabilities)
 		test -f /usr/libexec/msd/streaming-original-progress
 		grep -q MSD_STREAMING_ADAPTIVE /usr/libexec/msd/rauc-stage-progress
@@ -103,19 +124,11 @@ case "$1" in
 							exit
 						fi ;;
 					cancel-readback)
-						for file in /proc/[0-9]*/cmdline; do
-							cmd=$(tr '\000' ' ' < "$file" 2>/dev/null) || continue
-							case "$cmd" in
-								'dd if=/dev/mmcblk0p3 bs=4M iflag=count_bytes '* )
-									pid=${file%/cmdline}
-									read_chars=$(awk '/^rchar:/ {print $2}' "$pid/io" 2>/dev/null) || continue
-									if [ "$read_chars" -gt 1048576 ]; then
-										printf 'MSD_CANCEL=readback; rchar=%s; command=%s\n' "$read_chars" "$cmd"
-										kill -TERM "$updater"
-										exit
-									fi ;;
-							esac
-						done ;;
+						if reader_state=$(readback_reader /proc /run/msd-rauc); then
+							printf 'MSD_CANCEL=readback; %s\n' "$reader_state"
+							kill -TERM "$updater"
+							exit
+						fi ;;
 				esac
 				sleep 0.1
 			done

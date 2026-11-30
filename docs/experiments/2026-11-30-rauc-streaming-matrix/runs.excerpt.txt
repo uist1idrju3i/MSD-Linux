@@ -1,0 +1,445 @@
+[full-1; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[aa-1; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cold-1; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 20:28:22.723: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 20:28:22.728: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 20:28:22.730: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 20:28:22.733: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:37:05.963: access stats for zero chunk: count=0
+rauc-Message: 20:37:05.969: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:37:05.970: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 20:37:05.971: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[warm-1; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 20:42:43.837: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 20:42:43.839: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 20:42:43.840: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 20:42:43.842: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:48:30.897: access stats for zero chunk: count=0
+rauc-Message: 20:48:30.904: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:48:30.908: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 20:48:30.910: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[corrupt-1; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 20:54:05.457: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 20:54:05.459: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 20:54:05.460: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 20:54:05.462: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:59:33.924: access stats for zero chunk: count=0
+rauc-Message: 20:59:33.925: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 20:59:33.926: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 20:59:33.927: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[full-2; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[aa-2; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cold-2; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 21:24:26.428: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 21:24:26.430: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 21:24:26.430: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 21:24:26.432: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:33:04.844: access stats for zero chunk: count=0
+rauc-Message: 21:33:04.850: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:33:04.851: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 21:33:04.852: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[warm-2; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 21:38:51.458: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 21:38:51.460: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 21:38:51.462: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 21:38:51.464: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:44:16.905: access stats for zero chunk: count=0
+rauc-Message: 21:44:16.907: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:44:16.908: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 21:44:16.909: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[corrupt-2; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 21:49:59.735: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 21:49:59.740: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 21:49:59.746: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 21:49:59.751: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:55:26.706: access stats for zero chunk: count=0
+rauc-Message: 21:55:26.707: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 21:55:26.708: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 21:55:26.710: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[full-3; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[aa-3; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cold-3; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 22:20:00.892: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 22:20:00.893: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 22:20:00.894: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 22:20:00.898: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:28:46.377: access stats for zero chunk: count=0
+rauc-Message: 22:28:46.380: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:28:46.381: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 22:28:46.383: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[warm-3; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 22:34:21.129: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 22:34:21.131: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 22:34:21.132: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 22:34:21.134: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:39:49.581: access stats for zero chunk: count=0
+rauc-Message: 22:39:49.582: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:39:49.583: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 22:39:49.584: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[corrupt-3; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 22:45:29.869: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 22:45:29.872: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 22:45:29.874: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 22:45:29.881: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:50:52.747: access stats for zero chunk: count=0
+rauc-Message: 22:50:52.749: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 22:50:52.750: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 22:50:52.752: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[full-4; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[aa-4; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cold-4; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 23:15:28.984: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 23:15:28.986: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 23:15:28.987: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 23:15:28.989: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:24:18.952: access stats for zero chunk: count=0
+rauc-Message: 23:24:18.955: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:24:18.956: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 23:24:18.956: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[warm-4; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 23:29:56.858: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 23:29:56.859: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 23:29:56.862: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 23:29:56.864: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:35:21.272: access stats for zero chunk: count=0
+rauc-Message: 23:35:21.276: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:35:21.279: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 23:35:21.283: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[corrupt-4; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 23:40:58.830: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 23:40:58.833: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 23:40:58.836: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 23:40:58.840: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:46:46.692: access stats for zero chunk: count=0
+rauc-Message: 23:46:46.694: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 23:46:46.695: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 23:46:46.696: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[full-5; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[aa-5; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cold-5; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 00:11:18.409: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 00:11:18.410: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 00:11:18.411: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 00:11:18.414: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:20:32.652: access stats for zero chunk: count=0
+rauc-Message: 00:20:32.668: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:20:32.672: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 00:20:32.673: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[warm-5; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 00:26:27.654: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 00:26:27.656: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 00:26:27.657: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 00:26:27.660: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:31:55.035: access stats for zero chunk: count=0
+rauc-Message: 00:31:55.036: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:31:55.039: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 00:31:55.040: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[corrupt-5; status=passed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+rauc-Message: 00:37:32.136: access stats for zero chunk: count=13868 sum=13868.000 min=1.000 max=1.000 avg=1.000 recent-avg=1.000
+rauc-Message: 00:37:32.138: access stats for target_slot_written (reusing source_image): count=2516 sum=2.000 min=0.000 max=1.000 avg=0.001 recent-avg=0.000
+rauc-Message: 00:37:32.139: access stats for target_slot: count=2514 sum=2511.000 min=0.000 max=1.000 avg=0.999 recent-avg=0.984
+rauc-Message: 00:37:32.140: access stats for active_slot: count=3 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:42:56.721: access stats for zero chunk: count=0
+rauc-Message: 00:42:56.722: access stats for target_slot_written (reusing source_image): count=6632 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+rauc-Message: 00:42:56.723: access stats for target_slot: count=6632 sum=1555.000 min=0.000 max=1.000 avg=0.234 recent-avg=0.000
+rauc-Message: 00:42:56.724: access stats for active_slot: count=5077 sum=0.000 min=0.000 max=0.000 avg=0.000 recent-avg=0.000
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[403-1; status=passed]
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+
+[429-1; status=failed]
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+
+[200-1; status=passed]
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+
+[disconnect-1; status=passed]
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+
+[cancel-install-1; status=passed]
+MSD_CANCEL=install; p3_before=0; p3_now=1024
+Cancellation pending; waiting for a safe boundary / 中断要求を保留し、安全な区切りを待っています
+msd-rauc-update: Update cancelled at a safe boundary; not activated / 安全な区切りで中断しました。候補は起動しません
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+
+[cancel-readback-1; status=failed]
+MSD_TRYBOOT_REQUEST=0 tryboot
+MSD_UPDATE_RC=0
+trying=B
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=0
+
+[cancel-readback-2; status=passed]
+MSD_CANCEL=readback; rchar=29362979; fd=/proc/4720/fd/0
+Cancellation pending; waiting for a safe boundary / 中断要求を保留し、安全な区切りを待っています
+msd-rauc-update: Update cancelled at a safe boundary; not activated / 安全な区切りで中断しました。候補は起動しません
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_UPDATE_RC=1
+trying=
+version=100
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
