@@ -33,17 +33,26 @@ def serial_helpers():
     return module
 
 
-def inspect_data(session, timeout):
+def remaining_timeout(timeout, deadline=None):
+    if deadline is None:
+        return timeout
+    remaining = min(timeout, deadline - time.monotonic())
+    if remaining <= 0:
+        raise TimeoutError("whole-run QEMU deadline reached")
+    return remaining
+
+
+def inspect_data(session, timeout, deadline=None):
     session.send(b"root")
-    session.receive(b"# ", timeout)
+    session.receive(b"# ", remaining_timeout(timeout, deadline))
     session.send(b"stty -echo")
-    session.receive(b"# ", timeout)
+    session.receive(b"# ", remaining_timeout(timeout, deadline))
     session.send(b"printf '\\nMSD_DATA_INSPECT_BEGIN\\n'; "
                  b"/usr/sbin/msd-data-boot health && "
                  b"btrfs inspect-internal dump-super /dev/mapper/msd-data && "
                  b"btrfs filesystem usage -b /data && cat /proc/mounts && "
                  b"printf '\\nMSD_DATA_INSPECT_OK\\n'")
-    session.receive(b"MSD_DATA_INSPECT_OK\r\n", timeout)
+    session.receive(b"MSD_DATA_INSPECT_OK\r\n", remaining_timeout(timeout, deadline))
     text = session.text.decode(errors="replace")
     text = text[text.rindex("MSD_DATA_INSPECT_BEGIN"):]
     for pattern in (r"csum_type\s+1 \(xxhash64\)", r"Data,DUP:", r"Metadata,DUP:",
@@ -75,7 +84,7 @@ def inspect_powerfail_data(session, timeout):
 
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
-              credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None):
+              credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None):
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
@@ -97,6 +106,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
     signals = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
     handlers = {number: signal.signal(number, interrupt) for number in signals}
     try:
+        remaining_timeout(timeout, deadline)
         serial_path = socket_path.with_name("serial.sock")
         for path in (serial_path, socket_path):
             try:
@@ -118,7 +128,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         session = serial.Session(process, serial_path, credentials, fresh)
         result["pid"] = process.pid
         try:
-            session.receive(b"login:", timeout)
+            session.receive(b"login:", remaining_timeout(timeout, deadline))
         except TimeoutError:
             status = 124
             raise
@@ -127,9 +137,14 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         if session.auth != (3 if fresh else 1):
             raise ValueError("readiness without authentication")
         if not fresh or inspector is not None:
-            inspect_data(session, timeout)
+            if deadline is None:
+                inspect_data(session, timeout)
+            else:
+                inspect_data(session, remaining_timeout(timeout, deadline), deadline)
         if inspector is not None:
+            remaining_timeout(timeout, deadline)
             inspector(session, socket_path)
+            remaining_timeout(timeout, deadline)
         if gpio:
             cursor = session.cursor
             subprocess.run([sys.executable, str(HERE / "qmp-set-gpio.py"),
@@ -149,6 +164,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise TimeoutError("QEMU did not exit after QMP quit")
         if process.returncode != 0:
             raise ValueError("QEMU exited with nonzero status")
+        remaining_timeout(timeout, deadline)
         status = 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = type(error).__name__

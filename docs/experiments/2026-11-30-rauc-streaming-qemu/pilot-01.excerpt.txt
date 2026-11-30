@@ -1,0 +1,91 @@
+MSD_DATA_INSPECT_BEGIN
+MSD_DATA_INSPECT_OK
+MSD_NETWORK_BEGIN
+MSD_INTERFACE=usb0
+MSD_NETWORK_RC=0
+MSD_NETWORK_END
+MSD_PRECONDITION_BEFORE_BEGIN
+used_bytes=51576832
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=68.74
+MSD_FILE=21 /data/rauc/min-version
+MSD_PRECONDITION_BEFORE_RC=0
+MSD_PRECONDITION_BEFORE_END
+MSD_COLD_BEGIN
+MSD_COLD_RC=0
+MSD_COLD_END
+MSD_PRECONDITION_AFTER_BEGIN
+used_bytes=51048448
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=71.15
+MSD_FILE=21 /data/rauc/min-version
+MSD_PRECONDITION_AFTER_RC=0
+MSD_PRECONDITION_AFTER_END
+MSD_RUN_BEGIN
+MSD_SAMPLE_BEFORE
+used_bytes=50655232
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=0
+uptime_seconds=73.00
+MSD_FILE=21 /data/rauc/min-version
+(process:499): rauc-nbd-WARNING **: 13:56:17.119: using HTTP/1 for streaming, expect slow installation; enable HTTP/2 if possible
+rauc-nbd-Message: 13:56:37.214: request failed: Connection timed out after 20007 milliseconds (retrying 1/5)
+rauc-nbd-Message: 13:56:58.241: request failed: Connection timed out after 20006 milliseconds (retrying 2/5)
+rauc-nbd-Message: 13:57:19.298: request failed: Connection timed out after 20006 milliseconds (retrying 3/5)
+rauc-nbd-Message: 13:57:40.327: request failed: Connection timed out after 20004 milliseconds (retrying 4/5)
+rauc-nbd-Message: 13:58:01.349: request failed: Connection timed out after 20003 milliseconds (retrying 5/5)
+rauc-nbd-Message: 13:58:22.373: request failed (no more retries)
+Invalid bundle format: Failed to read signature size from bundle: failed to read data from remote server
+msd-rauc-update: Verifying bundle signature failed; check network, TLS CA and clock for HTTPS / bundleの署名検証に失敗しました。HTTPSではnetwork・TLSのCA・時計を確認してください
+Check the error above and retry explicitly / 上記のエラーを確認し、明示的に再実行してください
+MSD_SAMPLE_AFTER
+used_bytes=52854784
+p1_write_sectors=0
+p2_write_sectors=0
+p3_write_sectors=0
+p5_write_sectors=0
+p6_write_sectors=0
+p7_write_sectors=0
+sd_write_sectors=0
+rx_bytes=5074
+uptime_seconds=212.94
+MSD_FILE=21 /data/rauc/min-version
+peak_used_bytes=58441728
+MSD_UPDATE_RC=1
+MSD_BOOTSTATE_BEGIN
+MSD_BOOTSTATE=absent
+format=1
+version=100
+MSD_BOOTSTATE_END
+MSD_PRIMARY=A
+MSD_LOCK=free
+MSD_MOUNTS_BEGIN
+MSD_MOUNTS_END
+MSD_RESOURCES=clear
+MSD_RUN_RC=1
+MSD_RUN_END
+run-qemu: sha256 82248f8b0b31dcdc63d59c3f21b1f57a74e3f57346c582d740d33c0e8edcef04  /usr/local/bin/qemu-system-aarch64
+run-qemu: sha256 15060ae3f7f7901c79e8f188ed68cb51a2a3a18f8696f791fbe52af370f2714f  /work/output-rauc-streaming-qemu-1796010422/build/images/Image
+run-qemu: sha256 f74c77dd83941a1f15e0fbb62d943b14e508942bc6c0eba7b2fd632c3b56798f  /tmp/qemu-launch-8dpky90i/qemu-dtb.vdyq0r/qemu.dtb
+run-qemu: sha256 9f95e7b2e92399214942523d60febef5326f15dce57027b753ba42929d4b79d0  /work/output-rauc-streaming-qemu-1796010422/pilot-01/disk.img
+harness: secret leakage check passed

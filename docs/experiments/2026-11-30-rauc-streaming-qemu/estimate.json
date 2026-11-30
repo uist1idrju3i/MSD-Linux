@@ -1,0 +1,9 @@
+{
+  "build_seconds": 3267.331908473998,
+  "seed_seconds": 380.0,
+  "pilot_seconds": 552,
+  "estimated_qemu_seconds": 29648.0,
+  "estimated_build_and_qemu_seconds": 32915.331908474,
+  "prior_qemu_seconds": 1800.0,
+  "within_four_hours": false
+}

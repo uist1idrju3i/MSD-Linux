@@ -1,0 +1,29 @@
+{
+  "count": 1,
+  "status_counts": {
+    "206": 1
+  },
+  "body_bytes": 4,
+  "first": [
+    {
+      "seconds": 14.057499286001985,
+      "path": "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb",
+      "range": "bytes=0-3",
+      "mode": "range",
+      "status": 206,
+      "body_bytes": 4,
+      "complete": true
+    }
+  ],
+  "last": [
+    {
+      "seconds": 14.057499286001985,
+      "path": "/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb",
+      "range": "bytes=0-3",
+      "mode": "range",
+      "status": 206,
+      "body_bytes": 4,
+      "complete": true
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [RAUC⑥bのQEMU予備測定](2026-11-30-rauc-streaming-qemu.md) | [CSV](2026-11-30-rauc-streaming-qemu.csv) | 2026-11-30 | full 1本成功、時間上限で中止 | fresh buildとHTTPS install・readback・tryingを確認。31本の見積り約9時間8分のため残り30本は未実施。fixture失敗1本は分離。[測定器のhost修正](2026-11-30-rauc-streaming-qemu/review.md) |
 | [RAUC⑥aのHTTPS入口](2026-11-29-rauc-streaming-entry.md) | なし | 2026-11-29 | build・容量・host・通常起動済み | CAのSquashFS増分217,088 bytes。二段階同意・manifest固定・中断境界。QEMU installと故障注入は別PR⑥b |
 | [RAUC標準QEMUの追補](2026-11-29-rauc-standard-qemu.md) | なし | 2026-11-29 | 標準A/B起動済み | slot情報と既存harnessの互換性を修正。通常起動・再起動のloginと29 host suiteを確認。実機DTとS99の照合失敗時の扱いは別途確認が必要 |
 | [RAUC前段progress追補](2026-11-29-rauc-preflight-progress.md) | なし | 2026-11-29 | QEMU受入済み | 前段の英日表示を補い、修正imageでA→B→Aと版・異CA拒否を再検証 |

@@ -1,0 +1,19 @@
+{
+  "source_commit": "922816928c5637fbdc07020dd445f109b7a90ff4",
+  "started": "2026-11-30T03:51:51.699798+00:00",
+  "ccache": "CCACHE_DISABLE=1; new empty ccache directory",
+  "dev_image": "sha256:d36ae25cd56a7fd4e1354a22fa5c38b3eaacc15f317a97e2065936d265c62e74",
+  "command": [
+    "docker/msd-dev",
+    "env",
+    "CCACHE_DISABLE=1",
+    "make",
+    "-C",
+    "/work/output-rauc-streaming-qemu-1796010422/build",
+    "BR2_CCACHE_DIR=/work/output-rauc-streaming-qemu-1796010422/ccache",
+    "BR2_JLEVEL=6"
+  ],
+  "returncode": 2,
+  "seconds": 3205.043586624999,
+  "finished": "2026-11-30T04:45:16.739857+00:00"
+}

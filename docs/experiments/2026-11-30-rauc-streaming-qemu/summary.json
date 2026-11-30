@@ -1,0 +1,103 @@
+{
+  "full": {
+    "expected": 5,
+    "completed": 1,
+    "passed": 1,
+    "complete": false,
+    "uptime_seconds": {
+      "median": 471.78,
+      "minimum": 471.78,
+      "maximum": 471.78
+    },
+    "http_body_bytes": {
+      "median": 36325888,
+      "minimum": 36325888,
+      "maximum": 36325888
+    },
+    "rx_bytes": {
+      "median": 38325621.0,
+      "minimum": 38325621.0,
+      "maximum": 38325621.0
+    },
+    "peak_used_bytes": {
+      "median": 73457664.0,
+      "minimum": 73457664.0,
+      "maximum": 73457664.0
+    },
+    "p3_write_bytes": {
+      "median": 67108864.0,
+      "minimum": 67108864.0,
+      "maximum": 67108864.0
+    },
+    "p6_write_bytes": {
+      "median": 27164672.0,
+      "minimum": 27164672.0,
+      "maximum": 27164672.0
+    },
+    "p7_write_bytes": {
+      "median": 1851392.0,
+      "minimum": 1851392.0,
+      "maximum": 1851392.0
+    }
+  },
+  "aa": {
+    "expected": 5,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "cold": {
+    "expected": 5,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "warm": {
+    "expected": 5,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "corrupt": {
+    "expected": 5,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "403": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "429": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "200": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "disconnect": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "cancel-install": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  },
+  "cancel-readback": {
+    "expected": 1,
+    "completed": 0,
+    "passed": 0,
+    "complete": false
+  }
+}
