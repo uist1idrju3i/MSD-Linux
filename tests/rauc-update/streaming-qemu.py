@@ -691,5 +691,43 @@ class FixtureTests(unittest.TestCase):
                 M.prepare(directory, directory)
 
 
+class ReadbackReaderTests(unittest.TestCase):
+    def check_reader(self, *, count="2097152", fifo=True, device="/dev/mmcblk0p3", io=True):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            reader = root / "proc/123/fd"
+            reader.mkdir(parents=True)
+            (reader / "0").symlink_to(device)
+            (reader.parent / "cmdline").write_bytes(b"/bin/busybox\0dd\0")
+            if io:
+                (reader.parent / "io").write_text(f"rchar: {count}\n")
+            marker = root / "run/.readback.test/hash-input"
+            marker.parent.mkdir(parents=True)
+            if fifo:
+                os.mkfifo(marker)
+            return subprocess.run(["sh", str(ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu-guest.sh"),
+                                   "readback-reader", str(root / "proc"), str(root / "run")],
+                                  capture_output=True, text=True, timeout=5)
+
+    def test_reader_does_not_depend_on_argv_spelling(self):
+        result = self.check_reader()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("rchar=2097152; fd=", result.stdout)
+
+    def test_no_readback_or_insufficient_read_is_not_a_match(self):
+        for options in ({"fifo": False}, {"device": "/dev/mmcblk0p6"}, {"count": "1048576"}):
+            with self.subTest(options=options):
+                result = self.check_reader(**options)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    def test_missing_or_invalid_io_is_not_a_match(self):
+        for options in ({"io": False}, {"count": "invalid"}):
+            with self.subTest(options=options):
+                result = self.check_reader(**options)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+
 if __name__ == "__main__":
     unittest.main()

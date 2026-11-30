@@ -68,6 +68,8 @@ readbackと確定処理にはnetwork用の期限を適用しない。
 `MSD_RAUC_TEST_RESOURCE_SYS`・`MSD_RAUC_TEST_RESOURCE_MOUNTS`・`MSD_RAUC_TEST_RESOURCE_PREFIX`はhost fixtureへ切り替える。
 
 ⑥aのhost試験とbuild・容量の根拠は[実験記録](../experiments/2026-11-29-rauc-streaming-entry.md)にまとめる。
-⑥bは別PRとし、[QEMU予備測定の記録](../experiments/2026-11-30-rauc-streaming-qemu.md)に条件と結果を示す。
-full 1本はinstall・readback・tryingまで成功したが、31本の見積りが許可された4時間を超えたため、反復・故障注入は未実施である。
+⑥bの[QEMU予備測定](../experiments/2026-11-30-rauc-streaming-qemu.md)は4時間の許可を超える見積りで中止した。
+後に10時間までの許可を受けた[全matrix](../experiments/2026-11-30-rauc-streaming-matrix.md)では、正常系25本と故障4本が成功した。
+429はRetry-Afterを識別できず、readback中cancelは測定器の注入失敗を保存し、別IDの追試で成功した。
+全条件の受入完了とはせず、破損indexのentryを実際に読んで不一致を検出した経路も未確認である。
 実機のfirmware tryboot・電断・LCD表示は未確認である。

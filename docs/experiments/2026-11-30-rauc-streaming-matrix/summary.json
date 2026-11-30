@@ -1,0 +1,383 @@
+{
+  "full": {
+    "expected": 5,
+    "completed": 5,
+    "passed": 5,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 468.61,
+      "minimum": 453.5899999999999,
+      "maximum": 478.71000000000004
+    },
+    "http_body_bytes": {
+      "median": 36325884,
+      "minimum": 36325884,
+      "maximum": 36325884
+    },
+    "rx_bytes": {
+      "median": 38228113.0,
+      "minimum": 38207995.0,
+      "maximum": 38301327.0
+    },
+    "peak_used_bytes": {
+      "median": 73228288.0,
+      "minimum": 71647232.0,
+      "maximum": 73977856.0
+    },
+    "p3_write_bytes": {
+      "median": 67108864.0,
+      "minimum": 67108864.0,
+      "maximum": 67108864.0
+    },
+    "p6_write_bytes": {
+      "median": 27164672.0,
+      "minimum": 27164672.0,
+      "maximum": 27164672.0
+    },
+    "p7_write_bytes": {
+      "median": 1818624.0,
+      "minimum": 1687552.0,
+      "maximum": 1818624.0
+    }
+  },
+  "aa": {
+    "expected": 5,
+    "completed": 5,
+    "passed": 5,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 464.47,
+      "minimum": 451.51,
+      "maximum": 465.72
+    },
+    "http_body_bytes": {
+      "median": 36325884,
+      "minimum": 36325884,
+      "maximum": 36325884
+    },
+    "rx_bytes": {
+      "median": 38243196.0,
+      "minimum": 38204115.0,
+      "maximum": 38258432.0
+    },
+    "peak_used_bytes": {
+      "median": 73908224.0,
+      "minimum": 71520256.0,
+      "maximum": 77320192.0
+    },
+    "p3_write_bytes": {
+      "median": 67108864.0,
+      "minimum": 67108864.0,
+      "maximum": 67108864.0
+    },
+    "p6_write_bytes": {
+      "median": 27164672.0,
+      "minimum": 27164672.0,
+      "maximum": 27164672.0
+    },
+    "p7_write_bytes": {
+      "median": 1753088.0,
+      "minimum": 1654784.0,
+      "maximum": 1753088.0
+    }
+  },
+  "cold": {
+    "expected": 5,
+    "completed": 5,
+    "passed": 5,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 781.0600000000001,
+      "minimum": 778.27,
+      "maximum": 835.0699999999999
+    },
+    "http_body_bytes": {
+      "median": 21981802,
+      "minimum": 21981802,
+      "maximum": 21981802
+    },
+    "rx_bytes": {
+      "median": 23176853.0,
+      "minimum": 23121105.0,
+      "maximum": 23212957.0
+    },
+    "peak_used_bytes": {
+      "median": 79691776.0,
+      "minimum": 77639680.0,
+      "maximum": 83054592.0
+    },
+    "p3_write_bytes": {
+      "median": 16384.0,
+      "minimum": 16384.0,
+      "maximum": 16384.0
+    },
+    "p6_write_bytes": {
+      "median": 20795392.0,
+      "minimum": 20795392.0,
+      "maximum": 20795392.0
+    },
+    "p7_write_bytes": {
+      "median": 4042752.0,
+      "minimum": 3633152.0,
+      "maximum": 4108288.0
+    }
+  },
+  "warm": {
+    "expected": 5,
+    "completed": 5,
+    "passed": 5,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 543.49,
+      "minimum": 538.12,
+      "maximum": 555.51
+    },
+    "http_body_bytes": {
+      "median": 21981802,
+      "minimum": 21981802,
+      "maximum": 21981802
+    },
+    "rx_bytes": {
+      "median": 23181013.0,
+      "minimum": 23133271.0,
+      "maximum": 23220076.0
+    },
+    "peak_used_bytes": {
+      "median": 78020608.0,
+      "minimum": 76726272.0,
+      "maximum": 79126528.0
+    },
+    "p3_write_bytes": {
+      "median": 16384.0,
+      "minimum": 16384.0,
+      "maximum": 16384.0
+    },
+    "p6_write_bytes": {
+      "median": 20795392.0,
+      "minimum": 20795392.0,
+      "maximum": 20795392.0
+    },
+    "p7_write_bytes": {
+      "median": 3563520.0,
+      "minimum": 3293184.0,
+      "maximum": 3694592.0
+    }
+  },
+  "corrupt": {
+    "expected": 5,
+    "completed": 5,
+    "passed": 5,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 542.27,
+      "minimum": 531.97,
+      "maximum": 558.44
+    },
+    "http_body_bytes": {
+      "median": 21981802,
+      "minimum": 21981802,
+      "maximum": 21981802
+    },
+    "rx_bytes": {
+      "median": 23141543.0,
+      "minimum": 23120631.0,
+      "maximum": 23218579.0
+    },
+    "peak_used_bytes": {
+      "median": 76546048.0,
+      "minimum": 74792960.0,
+      "maximum": 79323136.0
+    },
+    "p3_write_bytes": {
+      "median": 16384.0,
+      "minimum": 16384.0,
+      "maximum": 16384.0
+    },
+    "p6_write_bytes": {
+      "median": 20795392.0,
+      "minimum": 20795392.0,
+      "maximum": 20795392.0
+    },
+    "p7_write_bytes": {
+      "median": 3293184.0,
+      "minimum": 3227648.0,
+      "maximum": 3432448.0
+    }
+  },
+  "403": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 1,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 66.42,
+      "minimum": 66.42,
+      "maximum": 66.42
+    },
+    "http_body_bytes": {
+      "median": 5298905,
+      "minimum": 5298905,
+      "maximum": 5298905
+    },
+    "rx_bytes": {
+      "median": 5639930.0,
+      "minimum": 5639930.0,
+      "maximum": 5639930.0
+    },
+    "peak_used_bytes": {
+      "median": 70209536.0,
+      "minimum": 70209536.0,
+      "maximum": 70209536.0
+    },
+    "p3_write_bytes": {
+      "median": 5373952.0,
+      "minimum": 5373952.0,
+      "maximum": 5373952.0
+    },
+    "p6_write_bytes": {
+      "median": 0.0,
+      "minimum": 0.0,
+      "maximum": 0.0
+    },
+    "p7_write_bytes": {
+      "median": 770048.0,
+      "minimum": 770048.0,
+      "maximum": 770048.0
+    }
+  },
+  "429": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 0,
+    "complete": false
+  },
+  "200": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 1,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 78.30999999999999,
+      "minimum": 78.30999999999999,
+      "maximum": 78.30999999999999
+    },
+    "http_body_bytes": {
+      "median": 100424188,
+      "minimum": 100424188,
+      "maximum": 100424188
+    },
+    "rx_bytes": {
+      "median": 8422868.0,
+      "minimum": 8422868.0,
+      "maximum": 8422868.0
+    },
+    "peak_used_bytes": {
+      "median": 71692288.0,
+      "minimum": 71692288.0,
+      "maximum": 71692288.0
+    },
+    "p3_write_bytes": {
+      "median": 5373952.0,
+      "minimum": 5373952.0,
+      "maximum": 5373952.0
+    },
+    "p6_write_bytes": {
+      "median": 0.0,
+      "minimum": 0.0,
+      "maximum": 0.0
+    },
+    "p7_write_bytes": {
+      "median": 770048.0,
+      "minimum": 770048.0,
+      "maximum": 770048.0
+    }
+  },
+  "disconnect": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 1,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 153.33999999999997,
+      "minimum": 153.33999999999997,
+      "maximum": 153.33999999999997
+    },
+    "http_body_bytes": {
+      "median": 5511676,
+      "minimum": 5511676,
+      "maximum": 5511676
+    },
+    "rx_bytes": {
+      "median": 6007164.0,
+      "minimum": 6007164.0,
+      "maximum": 6007164.0
+    },
+    "peak_used_bytes": {
+      "median": 68026368.0,
+      "minimum": 68026368.0,
+      "maximum": 68026368.0
+    },
+    "p3_write_bytes": {
+      "median": 5242880.0,
+      "minimum": 5242880.0,
+      "maximum": 5242880.0
+    },
+    "p6_write_bytes": {
+      "median": 0.0,
+      "minimum": 0.0,
+      "maximum": 0.0
+    },
+    "p7_write_bytes": {
+      "median": 974848.0,
+      "minimum": 974848.0,
+      "maximum": 974848.0
+    }
+  },
+  "cancel-install": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 1,
+    "complete": true,
+    "uptime_seconds": {
+      "median": 341.95,
+      "minimum": 341.95,
+      "maximum": 341.95
+    },
+    "http_body_bytes": {
+      "median": 36325884,
+      "minimum": 36325884,
+      "maximum": 36325884
+    },
+    "rx_bytes": {
+      "median": 38224079.0,
+      "minimum": 38224079.0,
+      "maximum": 38224079.0
+    },
+    "peak_used_bytes": {
+      "median": 71548928.0,
+      "minimum": 71548928.0,
+      "maximum": 71548928.0
+    },
+    "p3_write_bytes": {
+      "median": 67108864.0,
+      "minimum": 67108864.0,
+      "maximum": 67108864.0
+    },
+    "p6_write_bytes": {
+      "median": 27164672.0,
+      "minimum": 27164672.0,
+      "maximum": 27164672.0
+    },
+    "p7_write_bytes": {
+      "median": 1441792.0,
+      "minimum": 1441792.0,
+      "maximum": 1441792.0
+    }
+  },
+  "cancel-readback": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 0,
+    "complete": false
+  }
+}
