@@ -21,6 +21,11 @@ files() {
 }
 
 case "$1" in
+	capabilities)
+		test -f /usr/libexec/msd/streaming-original-progress
+		grep -q MSD_STREAMING_ADAPTIVE /usr/libexec/msd/rauc-stage-progress
+		printf 'MSD_CAPABILITY=adaptive-log-v1\n'
+		;;
 	snapshot)
 		sync
 		sample
@@ -122,14 +127,14 @@ case "$1" in
 		wait "$meter"
 		wait "$canceller" || :
 		sync
+		printf 'MSD_SAMPLE_AFTER\n'
+		sample
+		files
 		if [ "${MSD_STREAMING_ADAPTIVE:-0}" = 1 ] && [ -f /run/streaming-meter/adaptive.log ]; then
 			printf 'MSD_ADAPTIVE_LOG_BEGIN\n'
 			cat /run/streaming-meter/adaptive.log
 			printf '\nMSD_ADAPTIVE_LOG_END\n'
 		fi
-		printf 'MSD_SAMPLE_AFTER\n'
-		sample
-		files
 		awk 'BEGIN {max=0} $1>max {max=$1} END {printf "peak_used_bytes=%.0f\n", max}' /run/streaming-meter/ram
 		printf 'MSD_UPDATE_RC=%s\n' "$rc"
 		printf 'MSD_BOOTSTATE_BEGIN\n'

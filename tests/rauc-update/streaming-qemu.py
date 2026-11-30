@@ -16,7 +16,7 @@ import threading
 import time
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 
@@ -61,7 +61,122 @@ def adaptive_transcript():
     return transcript().replace("MSD_SAMPLE_AFTER", diagnostic + "MSD_SAMPLE_AFTER")
 
 
+def retry_events(variant="429", interval=3.1):
+    if variant != "429":
+        return []
+    event = dict(path="/bundle", range="bytes=0-4095", mode="429", status=429,
+                 fault_applied=True, retry_after=3)
+    return [dict(event, seconds=0, response_seconds=0.1),
+            dict(event, seconds=0.1 + interval, response_seconds=0.2 + interval)]
+
+
 class MeterTests(unittest.TestCase):
+    def test_seed_uses_remaining_budget_and_never_records_late_success(self):
+        for mode in ("normal", "late", "no-capability"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / "seed"
+                clock = [100.0]
+                budgets = []
+
+                def boot(_build, _fixtures, disk, _output, inspector, _fresh, _timeout, _credentials):
+                    disk.write_bytes(b"seed")
+                    clock[0] += 2
+                    inspector(None, None)
+                    if mode == "late":
+                        clock[0] += 20
+                    return 0
+
+                def guest(_session, _command, timeout, label):
+                    budgets.append(timeout)
+                    clock[0] += 1
+                    if label == "CAPABILITIES":
+                        return "" if mode == "no-capability" else "MSD_CAPABILITY=adaptive-log-v1\n"
+                    return "MSD_IDLE_AFTER\nsd_write_sectors=20\n"
+
+                with patch.object(M.BACKEND, "prepare_disk"), patch.object(M, "boot", side_effect=boot), \
+                        patch.object(M, "guest", side_effect=guest), \
+                        patch.object(M, "samples", return_value=({"p3_write_sectors": 10},
+                                     {"p3_write_sectors": 20, "sd_write_sectors": 20})), \
+                        patch.object(M.time, "monotonic", side_effect=lambda: clock[0]):
+                    if mode == "normal":
+                        M.seed(ROOT, ROOT, output, 10)
+                        manifest = json.loads((output / "seed.json").read_text())
+                        self.assertEqual(manifest["capabilities"], [M.CAPTURE_CAPABILITY])
+                        self.assertEqual(budgets, [8, 7, 6])
+                    else:
+                        with self.assertRaises((TimeoutError, ValueError)):
+                            M.seed(ROOT, ROOT, output, 10)
+                        self.assertFalse((output / "seed.json").exists())
+
+    def test_supervisor_rejects_inspector_returning_after_deadline(self):
+        called = []
+
+        def session(process, *_args):
+            value = MagicMock(text=b"MSD/Linux ready\n", auth=1)
+            value.save.side_effect = lambda path: path.write_text("host-only fixture\n")
+            value.close.side_effect = lambda: (process.stdout.close(), process.stderr.close())
+            return value
+
+        def inspector(*_args):
+            called.append(True)
+            time.sleep(0.3)
+
+        shared = M.BOOT.helpers()
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=session)), \
+                    patch.object(M.BOOT, "inspect_data"), patch.object(M.BOOT, "helpers", return_value=shared), \
+                    patch.object(shared, "qmp_quit") as quit_qmp:
+                status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
+                    [sys.executable, "-c", "import time; time.sleep(30)"], 2, 0.2, dict(os.environ),
+                    credentials=object(), fresh=False, inspector=inspector, deadline=time.monotonic() + 0.2)
+                quit_qmp.assert_not_called()
+            self.assertTrue(called)
+            self.assertNotEqual(status, 0)
+            result = json.loads((directory / "serial.process.json").read_text())
+            self.assertEqual(result["error"], "TimeoutError")
+            self.assertTrue(result["reaped"])
+
+    def test_adaptive_rejects_old_missing_or_mismatched_seed_before_trial(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            directory = Path(temporary)
+            source = directory / "disk.img"
+            source.write_bytes(b"seed")
+            digest = M.PRIOR.digest(source)
+            for manifest in (None, {}, {"disk_sha256": digest},
+                             {"capabilities": [M.CAPTURE_CAPABILITY], "disk_sha256": "wrong"}):
+                if manifest is not None:
+                    M.record(directory / "seed.json", manifest)
+                for variant in ("cold", "warm", "corrupt"):
+                    with patch.object(M, "boot") as boot, patch.object(M, "command") as command:
+                        with self.assertRaises(ValueError):
+                            M.run(ROOT, ROOT, source, directory / "trial", variant, 10)
+                        self.assertFalse((directory / "trial").exists())
+                        boot.assert_not_called()
+                        command.assert_not_called()
+            M.record(directory / "seed.json", {"capabilities": [M.CAPTURE_CAPABILITY], "disk_sha256": digest})
+            M.require_seed_capture(source, "cold")
+            (directory / "seed.json").unlink()
+            M.require_seed_capture(source, "full")
+
+    def test_sample_precedes_adaptive_log_dump(self):
+        guest = (ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu-guest.sh").read_text()
+        end = guest.index("printf 'MSD_SAMPLE_AFTER")
+        sample = guest.index("\n\t\tsample", end)
+        log = guest.index("printf 'MSD_ADAPTIVE_LOG_BEGIN")
+        self.assertLess(end, sample)
+        self.assertLess(sample, log)
+
+    def test_retry_after_must_exceed_default_delay_and_be_observed(self):
+        text = network_transcript("429")
+        for interval in (3, 4):
+            result = M.validate(text, "429", {"429": 2}, retry_events(interval=interval))
+            self.assertAlmostEqual(result["retry_after_min_seconds"], interval)
+        for events in ([], retry_events()[:1], retry_events(interval=1), retry_events(interval=2.99),
+                       retry_events(interval=float("nan"))):
+            with self.assertRaises(ValueError):
+                M.validate(text, "429", {"429": 2}, events)
+
     def test_output_directory_is_rejected_before_run_or_any_vm(self):
         self.assertEqual(M.evidence_directory(ROOT / "unused-output"), "unused-output")
         with tempfile.TemporaryDirectory() as temporary, tempfile.TemporaryDirectory(dir=ROOT) as inside:
@@ -153,7 +268,7 @@ class MeterTests(unittest.TestCase):
     def test_fault_requires_applied_request_and_matching_terminal_reason(self):
         for variant in ("403", "429", "200", "disconnect"):
             text = network_transcript(variant)
-            self.assertEqual(M.validate(text, variant, {variant: 2})["injected_fault_requests"], 2)
+            self.assertEqual(M.validate(text, variant, {variant: 2}, retry_events(variant))["injected_fault_requests"], 2)
             for counts in (None, {}, {variant: 0}, {variant: -1}, {variant: float("nan")}):
                 with self.subTest(variant=variant, counts=counts), self.assertRaises(ValueError):
                     M.validate(text, variant, counts)
@@ -279,7 +394,7 @@ class MeterTests(unittest.TestCase):
             text = adaptive_transcript() if variant in ("cold", "warm", "corrupt") else transcript()
             self.assertEqual(M.validate(text, variant)["p3_write_bytes"], 20 * 512)
         for variant in ("403", "429", "200", "disconnect"):
-            self.assertEqual(M.validate(network_transcript(variant), variant, {variant: 1})["uptime_seconds"], 10)
+            self.assertEqual(M.validate(network_transcript(variant), variant, {variant: 1}, retry_events(variant))["uptime_seconds"], 10)
 
     def test_empty_and_missing_samples(self):
         for text in ("", "MSD_SAMPLE_BEFORE\nMSD_SAMPLE_AFTER\nMSD_UPDATE_RC=1",
@@ -378,6 +493,8 @@ class FixtureTests(unittest.TestCase):
                 with self.assertRaises(HTTPError) as caught:
                     opener.open(Request(url, headers={"Range": "bytes=3-13"}), timeout=5)
                 self.assertEqual(caught.exception.code, int(mode))
+                if mode == "429":
+                    self.assertEqual(caught.exception.headers["Retry-After"], "3")
                 caught.exception.close()
             server.mode = "200"
             with opener.open(Request(url, headers={"Range": "bytes=3-13"}), timeout=5) as reply:

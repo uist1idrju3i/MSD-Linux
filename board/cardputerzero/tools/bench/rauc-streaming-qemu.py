@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 URL = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/fixture/update.raucb"
 NORMAL = ("full", "aa", "cold", "warm", "corrupt")
 FAULTS = ("403", "429", "200", "disconnect", "cancel-install", "cancel-readback")
+CAPTURE_CAPABILITY = "adaptive-log-v1"
 
 
 def load(name, path):
@@ -201,12 +202,19 @@ def seed(build, fixtures, output, timeout):
     output.mkdir(parents=True, exist_ok=False)
     disk = output / "disk.img"
     BACKEND.prepare_disk(build / "images/sdcard.img", disk, fixtures / "initial.squashfs")
+    deadline = time.monotonic() + timeout
+
+    def remaining():
+        return BOOT.remaining_timeout(timeout, deadline)
 
     def inspect(session, _qmp):
+        capability = guest(session, "sh /usr/libexec/msd/streaming-meter capabilities", remaining(), "CAPABILITIES")
+        if f"MSD_CAPABILITY={CAPTURE_CAPABILITY}" not in capability:
+            raise ValueError("seed lacks adaptive log capture")
         text = guest(session, "cat /usr/lib/msd/version /data/rauc/min-version; "
                      "test \"$(cat /usr/lib/msd/version)\" = 100 && "
-                     "grep -qx 'version=100' /data/rauc/min-version && sync", timeout, "SEED")
-        control = guest(session, "sh /usr/libexec/msd/streaming-meter control", timeout, "CONTROL")
+                     "grep -qx 'version=100' /data/rauc/min-version && sync", remaining(), "SEED")
+        control = guest(session, "sh /usr/libexec/msd/streaming-meter control", remaining(), "CONTROL")
         before, after = samples(control, "MSD_CONTROL_BEGIN", "MSD_CONTROL_AFTER", "MSD_IDLE_AFTER")
         if after["p3_write_sectors"] <= before["p3_write_sectors"]:
             raise ValueError("meter did not detect control write")
@@ -214,13 +222,31 @@ def seed(build, fixtures, output, timeout):
                               control.split("MSD_IDLE_AFTER", 1)[1], re.M))
         if float(idle["sd_write_sectors"]) != after["sd_write_sectors"]:
             raise ValueError("idle window wrote to SD")
-        (output / "seed.txt").write_text(text + control)
+        remaining()
+        (output / "seed.txt").write_text(capability + text + control)
 
     credentials = BOOT.serial_helpers().Credentials()
     with os.fdopen(os.open(output / "pin", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
         stream.write(credentials.pin)
-    seconds = boot(build, fixtures, disk, output, inspect, True, timeout, credentials)
-    record(output / "seed.json", dict(seconds=seconds, disk_sha256=PRIOR.digest(disk)))
+    seconds = boot(build, fixtures, disk, output, inspect, True, remaining(), credentials)
+    disk_hash = PRIOR.digest(disk)
+    remaining()
+    record(output / "seed.json", dict(seconds=seconds, disk_sha256=disk_hash,
+                                      capabilities=[CAPTURE_CAPABILITY]))
+
+
+def require_seed_capture(source, variant):
+    if variant not in ("cold", "warm", "corrupt"):
+        return
+    try:
+        manifest = json.loads((source.parent / "seed.json").read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError("adaptive requires a new seed with adaptive-log-v1 capture") from error
+    capabilities = manifest.get("capabilities") if isinstance(manifest, dict) else None
+    if not isinstance(capabilities, list) or CAPTURE_CAPABILITY not in capabilities:
+        raise ValueError("adaptive requires a new seed with adaptive-log-v1 capture")
+    if manifest.get("disk_sha256") != PRIOR.digest(source):
+        raise ValueError("adaptive capture capabilities belong to a different seed disk")
 
 
 def indexes(fixtures, source):
@@ -309,7 +335,7 @@ def measurements(text):
     return result
 
 
-def validate(text, variant, fault_counts=None):
+def validate(text, variant, fault_counts=None, http_events=()):
     expected = 0 if variant in NORMAL else 1
     codes = re.findall(r"^MSD_UPDATE_RC=([0-9]+)\r?$", text, re.M)
     if codes != [str(expected)]:
@@ -359,6 +385,23 @@ def validate(text, variant, fault_counts=None):
         if not re.search(reasons[variant], failure) or (
                 variant in ("429", "disconnect") and "request failed (no more retries)" not in failure):
             raise ValueError("update did not fail for the injected network fault")
+    retry_intervals = []
+    if variant == "429":
+        previous = {}
+        for event in http_events:
+            if not (event.get("fault_applied") and event.get("mode") == "429" and event.get("status") == 429):
+                continue
+            if event.get("retry_after") != HTTPS.RETRY_AFTER_SECONDS or not event.get("range"):
+                raise ValueError("missing Retry-After request evidence")
+            key = (event["path"], event["range"])
+            if key in previous:
+                interval = event["seconds"] - previous[key]
+                if not math.isfinite(interval) or interval < HTTPS.RETRY_AFTER_SECONDS:
+                    raise ValueError("Retry-After wait was shorter than the advertised delay")
+                retry_intervals.append(interval)
+            previous[key] = event["response_seconds"]
+        if not retry_intervals:
+            raise ValueError("no observed Retry-After retry interval")
     if variant in ("cold", "warm", "corrupt"):
         captured = re.findall(r"MSD_ADAPTIVE_LOG_BEGIN\r?\n(.*?)MSD_ADAPTIVE_LOG_END", text, re.S)
         if len(captured) != 1:
@@ -370,6 +413,8 @@ def validate(text, variant, fault_counts=None):
         if completed != 2 or fallback:
             raise ValueError("both images must complete block-hash-index without raw-copy fallback")
     result = measurements(text)
+    if retry_intervals:
+        result["retry_after_min_seconds"] = min(retry_intervals)
     if variant in ("403", "429", "200", "disconnect"):
         result["injected_fault_requests"] = fault_counts[variant]
     if variant in ("cold", "warm", "corrupt"):
@@ -383,6 +428,7 @@ def validate(text, variant, fault_counts=None):
 
 def run(build, fixtures, source, output, variant, timeout):
     evidence = evidence_directory(output)
+    require_seed_capture(source, variant)
     output.mkdir(parents=True, exist_ok=False)
     disk = output / "disk.img"
     command("cp", "--reflink=auto", "--sparse=always", source, disk)
@@ -441,7 +487,8 @@ def run(build, fixtures, source, output, variant, timeout):
             (output / "update.txt").write_text(text)
             with server.lock:
                 fault_counts = dict(server.fault_counts)
-            info.update(validate(text, variant, fault_counts))
+                http_events = [dict(event) for event in server.events]
+            info.update(validate(text, variant, fault_counts, http_events))
             info["status"] = "passed"
             info["evidence_dir"] = evidence
 

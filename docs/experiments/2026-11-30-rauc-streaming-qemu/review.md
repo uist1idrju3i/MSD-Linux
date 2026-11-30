@@ -48,3 +48,21 @@ adaptive error後の継続、data-directory未設定による無視、互換方�
 `write_image_to_dev`と、`stats.c`の`r_stats_show`である。vendorのsourceは変更していない。
 host試験には、完了統計の欠損、一方のimageだけの完了、raw copyへの切替えを含める。
 修正後のguest実行は未確認であり、元の時間上限による中止を解除するものではない。
+
+## 追加のReview修正
+
+`7f66f25`後のReviewで、次の4点をhost試験だけで修正した。追加のQEMU測定は行っていない。
+
+- seed作成時も、capability・版・controlの各検査へ残り時間を渡す。
+  `supervise`は検査の直後と終了判定の前にも期限を確かめ、期限後の成功を記録しない。
+- 新しいseedはguestでlog捕捉の機能を調べ、`adaptive-log-v1`とdisk hashを`seed.json`へ保存する。
+  adaptiveの実行前にこの情報を照合し、古いseedやhashが異なるseedは、試行用のdiskを作る前に拒否する。
+  元のfull測定のseedは更新せず、adaptiveに流用できるとみなさない。
+- 終了sampleを採った後にadaptive logをserialへ出す。log転送の時間を更新区間に含めず、fullとそろえる。
+- 429の`Retry-After`を、RAUCの既定の1秒と区別できる3秒へ変更する。
+  fixtureは応答header送信後の時刻とRangeを記録する。`validate`は同じRangeへの再要求について、
+  応答から3秒以上待った区間を1件以上必要とし、3秒未満の区間があれば失敗にする。
+  時間の記録がない古い原票から、headerを守ったとは判断しない。
+
+host試験では、期限後に戻る検査、古いseedの事前拒否、sampleとlogの順序、
+3秒の境界と1秒への切替えを調べる。guestでの動作は引き続き未確認である。

@@ -144,6 +144,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         if inspector is not None:
             remaining_timeout(timeout, deadline)
             inspector(session, socket_path)
+            remaining_timeout(timeout, deadline)
         if gpio:
             cursor = session.cursor
             subprocess.run([sys.executable, str(HERE / "qmp-set-gpio.py"),
@@ -163,6 +164,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise TimeoutError("QEMU did not exit after QMP quit")
         if process.returncode != 0:
             raise ValueError("QEMU exited with nonzero status")
+        remaining_timeout(timeout, deadline)
         status = 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         result["error"] = type(error).__name__

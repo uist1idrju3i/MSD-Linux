@@ -10,6 +10,9 @@ import threading
 import time
 
 
+RETRY_AFTER_SECONDS = 3
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -50,7 +53,7 @@ class Handler(BaseHTTPRequestHandler):
         elif mode == "403":
             status, body, headers = 403, b"fixture forbidden", {}
         elif mode == "429":
-            status, body, headers = 429, b"fixture rate limit", {"Retry-After": "1"}
+            status, body, headers = 429, b"fixture rate limit", {"Retry-After": str(RETRY_AFTER_SECONDS)}
         elif mode == "200":
             status, body, headers = 200, server.payload, {}
         else:
@@ -71,6 +74,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header(key, value)
             self.send_header("Connection", "close")
             self.end_headers()
+            event["response_seconds"] = time.monotonic() - server.started
+            event["retry_after"] = RETRY_AFTER_SECONDS if status == 429 else None
             if bundle_request and ((status in (403, 429) and mode == str(status)) or (
                     status == 200 and mode == "200" and event["range"] is not None)):
                 with server.lock:
