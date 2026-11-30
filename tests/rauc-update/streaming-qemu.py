@@ -61,16 +61,53 @@ def adaptive_transcript():
     return transcript().replace("MSD_SAMPLE_AFTER", diagnostic + "MSD_SAMPLE_AFTER")
 
 
-def retry_events(variant="429", interval=3.1):
+def retry_events(variant="429", interval=3.1, baseline=0):
     if variant != "429":
         return []
     event = dict(path="/bundle", range="bytes=0-4095", mode="429", status=429,
                  fault_applied=True, retry_after=3)
-    return [dict(event, seconds=0, response_seconds=0.1),
-            dict(event, seconds=0.1 + interval, response_seconds=0.2 + interval)]
+    normal = dict(event, mode="range", status=206, fault_applied=False, retry_after=None)
+    return [dict(normal, seconds=0, response_seconds=0, request_interval_seconds=None),
+            dict(normal, seconds=baseline, response_seconds=baseline, request_interval_seconds=baseline),
+            dict(event, seconds=baseline + 0.1, response_seconds=baseline + 0.2),
+            dict(event, seconds=baseline + 0.2 + interval, response_seconds=baseline + 0.3 + interval)]
 
 
 class MeterTests(unittest.TestCase):
+    def test_matrix_rejects_legacy_seed_before_pilot_or_any_qemu(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            root = Path(temporary)
+            source = root / "disk.img"
+            source.write_bytes(b"legacy")
+            M.record(root / "seed.json", {"disk_sha256": M.PRIOR.digest(source)})
+            output = root / "matrix"
+            with patch.object(M, "run") as run, patch.object(M, "boot") as boot, \
+                    patch.object(M, "estimate") as estimate, patch.object(M, "save_rows") as save:
+                with self.assertRaisesRegex(ValueError, "new seed"):
+                    M.matrix(ROOT, ROOT, source, output, root / "missing-pilot.json", 0, 0, 10)
+                for tool in (run, boot, estimate, save):
+                    tool.assert_not_called()
+                self.assertFalse(output.exists())
+
+    def test_retry_after_subtracts_largest_same_trial_baseline_delay(self):
+        text = network_transcript("429")
+        result = M.validate(text, "429", {"429": 2}, retry_events(interval=4, baseline=1))
+        self.assertEqual(result["retry_after_baseline_max_seconds"], 1)
+        self.assertEqual(result["retry_after_margin_seconds"], 3)
+        for events in (retry_events(interval=3.5, baseline=2.5),
+                       retry_events(interval=1, baseline=0),
+                       retry_events(interval=4, baseline=2), retry_events()[2:],
+                       retry_events(baseline=float("nan"))):
+            with self.assertRaisesRegex(ValueError, "indistinguishable"):
+                M.validate(text, "429", {"429": 2}, events)
+        events = retry_events(interval=4, baseline=1)
+        events.insert(2, dict(events[1], seconds=2.5, response_seconds=2.5, request_interval_seconds=1.5))
+        for event in events[3:]:
+            event["seconds"] += 1.5
+            event["response_seconds"] += 1.5
+        with self.assertRaisesRegex(ValueError, "baseline_max=1.5"):
+            M.validate(text, "429", {"429": 2}, events)
+
     def test_seed_uses_remaining_budget_and_never_records_late_success(self):
         for mode in ("normal", "late", "no-capability"):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
@@ -503,6 +540,8 @@ class FixtureTests(unittest.TestCase):
             with self.assertRaises(URLError):
                 build_opener(ProxyHandler({})).open(url, timeout=5)
             self.assertEqual(server.events[0]["body_bytes"], 11)
+            self.assertIsNone(server.events[0]["request_interval_seconds"])
+            self.assertGreaterEqual(server.events[1]["request_interval_seconds"], 0)
         self.assertEqual(server.fault_counts, {"403": 1, "429": 1, "200": 1})
 
     def test_truncated_connection_and_invalid_range(self):

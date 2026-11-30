@@ -387,6 +387,17 @@ def validate(text, variant, fault_counts=None, http_events=()):
             raise ValueError("update did not fail for the injected network fault")
     retry_intervals = []
     if variant == "429":
+        baseline_delays = []
+        for earlier, later in zip(http_events, http_events[1:]):
+            if all(event.get("mode") == "range" and event.get("status") in (200, 206)
+                   and not event.get("fault_applied") for event in (earlier, later)):
+                delay = later.get("request_interval_seconds")
+                if not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay < 0:
+                    raise ValueError("Retry-After indistinguishable / 区別できない: invalid baseline delay")
+                baseline_delays.append(delay)
+        if not baseline_delays:
+            raise ValueError("Retry-After indistinguishable / 区別できない: no non-429 baseline intervals")
+        baseline_max = max(baseline_delays)
         previous = {}
         for event in http_events:
             if not (event.get("fault_applied") and event.get("mode") == "429" and event.get("status") == 429):
@@ -396,8 +407,12 @@ def validate(text, variant, fault_counts=None, http_events=()):
             key = (event["path"], event["range"])
             if key in previous:
                 interval = event["seconds"] - previous[key]
-                if not math.isfinite(interval) or interval < HTTPS.RETRY_AFTER_SECONDS:
-                    raise ValueError("Retry-After wait was shorter than the advertised delay")
+                if not math.isfinite(interval):
+                    raise ValueError("Retry-After indistinguishable / 区別できない: invalid retry interval")
+                if interval - baseline_max < HTTPS.RETRY_AFTER_SECONDS:
+                    raise ValueError("Retry-After indistinguishable / 区別できない: "
+                                     f"interval={interval}s minus baseline_max={baseline_max}s "
+                                     f"is less than {HTTPS.RETRY_AFTER_SECONDS}s")
                 retry_intervals.append(interval)
             previous[key] = event["response_seconds"]
         if not retry_intervals:
@@ -415,6 +430,8 @@ def validate(text, variant, fault_counts=None, http_events=()):
     result = measurements(text)
     if retry_intervals:
         result["retry_after_min_seconds"] = min(retry_intervals)
+        result["retry_after_baseline_max_seconds"] = baseline_max
+        result["retry_after_margin_seconds"] = min(retry_intervals) - baseline_max
     if variant in ("403", "429", "200", "disconnect"):
         result["injected_fault_requests"] = fault_counts[variant]
     if variant in ("cold", "warm", "corrupt"):
@@ -574,6 +591,7 @@ def save_rows(output, rows):
 
 
 def matrix(build, fixtures, source, output, pilot_path, build_seconds, seed_seconds, timeout, prior_qemu_seconds=0):
+    require_seed_capture(source, "cold")
     pilot = json.loads(pilot_path.read_text())
     projection = estimate(pilot, build_seconds, seed_seconds, prior_qemu_seconds)
     output.mkdir(parents=True, exist_ok=False)
