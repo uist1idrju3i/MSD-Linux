@@ -196,6 +196,10 @@
 | Rugix の Pi 3 対応 | 対応表では Pi 3 が `rpi-tryboot` とする | 【一次】（2026-10-19 確認）Pi 3 は Rugix では `rpi-uboot`（Tier 2）です。これは Rugix の target 制約であり、Raspberry Pi firmware 自体は全モデルで tryboot に対応します。CM0 で Rugix を使う場合は実験的な U-Boot flow が必要ですが、firmware 更新不可のため U-Boot 非採用の MSD 方針とは合いません。MSD 自身の tryboot 設計は影響を受けず、CM0 実機確認は継続します。 | https://rugix.org/docs/bakery/devices/<br>https://rugix.org/docs/bakery/devices/raspberry-pi<br>https://github.com/raspberrypi/documentation/blob/ddea98e98dafe9419feb4fd82710c2fbdef7dc44/documentation/asciidoc/computers/raspberry-pi/bootflow-eeprom.adoc#L91 |
 | `align = 4M` と `kernel8.img` の gzip 再圧縮の状態 | ideas-overview.md に `align = 4M` は「未着手（origin/main 未反映）」、fastboot-ideas.md に gzip 再圧縮は「案・未検証」とあった | どちらも main に実装済みです。`align = 4M` は #19 で `genimage.cfg` に入り、CI が検査しています。gzip 再圧縮は #8 で `post-image.sh` に入り、展開結果を `cmp` で比べています。実機での効果は未確認です（2026-10-20 に main のコードで確認） | [genimage.cfg](../../../board/cardputerzero/genimage.cfg)、[post-image.sh](../../../board/cardputerzero/post-image.sh) |
 
+## health負荷試験の回収手順の訂正
+
+以前の再実行用の抜粋にあった`killpg(process.pid)`だけでは、独立sessionのtimerを停止・回収できない。[health負荷試験の追補](../../experiments/2026-11-30-health-progress-stop.md)で、子孫のPGIDの停止とsubreaperによる回収へ改めた。過去のCSVと成功・打切りの結果は変更していない。
+
 ## filesystem比較の訂正
 
 [filesystem比較の訂正記録](corrections-filesystem.md)に、phase1-r2のT2/T1結果訂正とv2第4段Aの全smoke停止をまとめた。

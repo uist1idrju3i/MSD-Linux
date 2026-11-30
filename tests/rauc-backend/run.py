@@ -20,6 +20,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-bootloader"
+scope_spec = importlib.util.spec_from_file_location("process_scope", ROOT / "tests/process_scope.py")
+scope_module = importlib.util.module_from_spec(scope_spec)
+scope_spec.loader.exec_module(scope_module)
+ProcessScope = scope_module.ProcessScope
 
 
 def wait_process_stopped(pid, timeout=2):
@@ -635,7 +639,11 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.write_shim("reboot", '#!/bin/sh\nprintf "reboot\\n" >> "$MSD_RAUC_TEST_LOG/health"\n')
 
     def health_run(self, success=True):
-        result = subprocess.run(["/bin/sh", str(self.health)], env=self.env, text=True, capture_output=True)
+        command = ["/bin/sh", str(self.health)]
+        with ProcessScope(command, env=self.env, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, report=self.logs / "process-scope.json") as scope:
+            stdout, stderr = scope.process.communicate()
+            result = subprocess.CompletedProcess(command, scope.process.returncode, stdout, stderr)
         self.health_result = result
         self.assertNotRegex(result.stdout + result.stderr, r"[\u3040-\u30ff\u3400-\u9fff]")
         if success:
@@ -671,10 +679,12 @@ exec /bin/sleep 60
 while [ ! -f "$MSD_RAUC_TEST_LOG/timer-ready" ]; do /bin/sleep 0.01; done
 exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
 ''')
-        process = subprocess.Popen(
+        scope = ProcessScope(
             ["/bin/sh", str(self.health)], env=self.env, text=True,
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            report=self.logs / "process-scope.json",
             preexec_fn=lambda: signal.signal(signal.SIGTERM, signal.SIG_IGN))
+        process = scope.process
         try:
             stdout, stderr = process.communicate(timeout=5)
             self.assertEqual(process.returncode, 0, stderr)
@@ -682,11 +692,7 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
             self.assertTrue((self.logs / "sleep-pids").read_text().strip())
             self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
         finally:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
+            scope.close()
             path = self.logs / "sleep-pids"
             if path.exists():
                 for pid in path.read_text().splitlines():
@@ -711,19 +717,17 @@ exec /bin/sleep 60
 while [ ! -s "$MSD_RAUC_TEST_LOG/timer-pid" ]; do /bin/sleep 0.01; done
 exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
 ''')
-        process = subprocess.Popen(
+        scope = ProcessScope(
             ["/bin/sh", str(self.health)], env=self.env, text=True,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            report=self.logs / "process-scope.json")
+        process = scope.process
         try:
             stdout, stderr = process.communicate(timeout=5)
             self.assertEqual(process.returncode, 0, stderr)
             self.assertIn("Raising version floor: 100%.", stdout)
         finally:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait()
+            scope.close()
 
     def test_health_rauc_failures_reboot_without_legacy_commit(self):
         self.prepare_health()

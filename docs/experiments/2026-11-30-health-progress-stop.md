@@ -84,22 +84,13 @@ backendの77件は`b38d382`へcommitしたものと同じsourceをcommit直前�
 
 再実行では比較したいcommitを別worktreeへ展開し、同じimageの中で、CPU affinityを2個に限定した親からbusy loop 2本とinit試験4本を起動する。200回すべての終了値と壁時間を記録し、15秒を超えたら停止前に次の情報を採る。180秒の再現を調べる場合は、採取を15秒ごとに繰り返し、180秒で停止する。再試行は新しい出力先で行う。
 
-```python
-os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:2])
-loads = [subprocess.Popen([sys.executable, "-c", "while True: pass"]) for _ in range(2)]
-# ThreadPoolExecutor(max_workers=4)でrange(200)を処理する。
-process = subprocess.Popen(["tests/init-scripts/run.sh"], start_new_session=True,
-                           stdout=log, stderr=subprocess.STDOUT)
-try:
-    code = process.wait(timeout=15)
-except subprocess.TimeoutExpired:
-    # /proc/*/statのPPidから、このPID以下のprocessの木を選ぶ。
-    # 各PIDのstatus/stat/stack/wchan/syscall、fdとfdinfoを保存する。
-    os.killpg(process.pid, signal.SIGKILL)
-    process.wait()
-    code = 124
-# 全試行後、loadsの各processをterminateしwaitする。
-```
+以前の抜粋は`killpg(process.pid)`だけで後片付けしていた。この方法では、別sessionへ移ったtimerは停止・回収できない。以後の試験では[ProcessScope](../../tests/process_scope.py)のsupervisorを介して起動する。supervisorはLinuxのsubreaperとなり、子孫のPGIDを調べてgroupを停止し、孤児になった子孫も`waitpid`で回収する。通常終了、失敗、期限切れのいずれでもこの処理を行う。
+
+試験本体の親が消えた場合も、専用pipeのEOFで後片付けを始める。backendのhealth試験と、CIの`run_suite`で動かす`init-scripts`・`rauc-backend`に適用した。PGIDと回収したPIDはJSONに残す。回収は5秒を上限とし、回収できなければ125で失敗する。supervisor自身を外部からKILLした場合の保証ではない。
+
+PR #328のReviewでは、終了直後のsleepを残存と誤判定する問題も指摘された。`684abdc`で、消滅またはzombieになるのを最大2秒待ち、`ProcessLookupError`も消滅として扱うようにした。修正直後の対象試験30回は`Ran 30 tests in 2.365s`、`OK`、`repetitions=30 failures=0 errors=0`だった。これらは試験側の補正であり、製品codeは変えていない。
+
+上記の回収方法は、過去の原票を採ったrunnerからの変更である。過去の成功・打切りの値を変更せず、当時の200回成功をdetached timerの回収試験へ読み替えない。
 
 これは競合を再現する手順であり、将来のrunで同じ回数の期限切れや同じPIDが得られる保証ではない。kernel stackの取得権限がない場合は、そのエラーも残す。
 

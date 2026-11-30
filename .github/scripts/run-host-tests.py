@@ -4,6 +4,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+import importlib.util
 import os
 from pathlib import Path
 import signal
@@ -12,6 +13,9 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[2]
+scope_spec = importlib.util.spec_from_file_location("process_scope", ROOT / "tests/process_scope.py")
+scope_module = importlib.util.module_from_spec(scope_spec)
+scope_spec.loader.exec_module(scope_module)
 SUITES = (
     "rauc-update", "version-info", "init-scripts", "early-io", "msd-hwinfo", "msd-data-grow",
     "qemu-log-check", "qemu-boot", "qemu-serial", "qemu-acceptance", "powerfail-log", "msd-dev", "release-signing", "legal-info-supplement",
@@ -22,23 +26,36 @@ SUITES = (
 def run_suite(name: str, command: list[str], directory: Path, timeout: float,
               cwd: Path = ROOT) -> dict[str, str | int | float]:
     start = time.monotonic()
+    scope = None
     with (directory / f"{name}.log").open("w") as log:
         try:
-            process = subprocess.Popen(command, cwd=cwd, stdout=log,
-                                       stderr=subprocess.STDOUT, start_new_session=True)
+            if name in ("init-scripts", "rauc-backend"):
+                scope = scope_module.ProcessScope(command, cwd=cwd, stdout=log,
+                                                   stderr=subprocess.STDOUT,
+                                                   report=directory / f"{name}-processes.json")
+                process = scope.process
+            else:
+                process = subprocess.Popen(command, cwd=cwd, stdout=log,
+                                           stderr=subprocess.STDOUT, start_new_session=True)
             code = process.wait(timeout=timeout)
             status = "passed" if code == 0 else "failed"
         except subprocess.TimeoutExpired:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
+            if scope is not None:
+                scope.close()
+            else:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             process.wait()
             code, status = 124, "timeout"
             log.write("\nHost test suite timed out.\n")
         except OSError as error:
             code, status = 127, "error"
             log.write(f"\nCould not start suite: {error}\n")
+        finally:
+            if scope is not None:
+                scope.close()
     return {"suite": name, "status": status, "exit_code": code,
             "seconds": round(time.monotonic() - start, 6)}
 

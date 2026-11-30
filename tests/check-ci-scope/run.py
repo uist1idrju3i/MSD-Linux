@@ -3,6 +3,7 @@
 
 import csv
 import importlib.util
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -170,6 +171,25 @@ spec.loader.exec_module(runner)
 
 
 class ParallelRunner(unittest.TestCase):
+    def test_health_suite_timeouts_reap_detached_timers(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("init-scripts", "rauc-backend"):
+                with self.subTest(suite=name):
+                    pids = root / f"{name}.pids"
+                    child = ("import os,pathlib,subprocess,time; "
+                             "p=subprocess.Popen(['/bin/sleep','60']); "
+                             f"pathlib.Path({str(pids)!r}).write_text(f'{{os.getpid()}} {{p.pid}}'); "
+                             "time.sleep(60)")
+                    code = ("import subprocess,sys,time; "
+                            f"subprocess.Popen([sys.executable,'-c',{child!r}],start_new_session=True); "
+                            "time.sleep(60)")
+                    row = runner.run_suite(name, [sys.executable, "-c", code], root, 2)
+                    self.assertEqual(row["status"], "timeout")
+                    self.assertTrue(json.loads((root / f"{name}-processes.json").read_text())["cleanup_ok"])
+                    for pid in pids.read_text().split():
+                        self.assertFalse(Path(f"/proc/{pid}").exists())
+
     def test_main_requires_real_cryptsetup(self) -> None:
         with patch.object(sys, "argv", ["runner", "--output-dir", "unused"]), \
              patch.dict(os.environ, {"MSD_TEST_REQUIRE_CRYPTSETUP": "0"}), \
