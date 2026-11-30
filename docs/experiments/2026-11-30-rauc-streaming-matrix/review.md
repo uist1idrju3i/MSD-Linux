@@ -41,6 +41,8 @@ Complete recorded dataset: all 10 regenerated public files remain byte-identical
 
 ## 追加のReview対応
 
+この節は`3d7c918`までの対応である。signalの保留方法とTimeoutErrorの分類は、末尾の再指摘対応で改めた。
+
 | 指摘 | 変更 | hostでの確認 |
 | --- | --- | --- |
 | 準備中のSIGTERMでworkerが残る | SIGTERMとSIGINTを中断として扱い、workerのprocess groupをTERM・KILLして回収する。回収中はsignalをblockし、回収後に受け取る。元のhandlerとmaskは復元する | 実際のhost processへSIGTERM・SIGINTを送る。TERMを無視する子processも停止し、workerが回収され、元のhandlerが復元されることを確認する。回収中に届いたTERMも、中断として伝わる |
@@ -68,3 +70,53 @@ OK
 ```
 
 この節の追記は試験後の文書だけの変更である。追加のQEMU測定、手元でのbuild、記録済みの測定値の書換えは行っていない。
+
+## 3d7c918への再指摘と最終のhost試験
+
+| 指摘 | 変更 | hostでの確認 |
+| --- | --- | --- |
+| QEMUの終了猶予切れを測定の期限切れと扱う | supervisorが失敗した段階を`failure_phase`へ保存する。終了段階の失敗は`QemuShutdownError`、測定の期限切れは`MeasurementTimeout`とする。seed準備と単体CLIの終了値は、それぞれ1と124で区別する | 実際のhost processをQEMUの代わりに起動し、quit後に終了しない状態を作る。測定の残り時間があっても、shutdownの失敗として保存・回収する。通常の期限切れ、終了値、公開する停止理由も別に確認する |
+| thread併存時にworkerの回収を途中で抜ける | handlerではsignalを記録するだけとし、待機中の安全な位置で中断へ変換する。待機は0.1秒単位で確認する。回収中に届いたsignalは、process groupへのTERM・KILLとworkerの回収を終えてから伝える | 実subprocessの親へSIGINT・SIGTERMを送る場合と期限切れを、HTTPS threadの有無の両方で確認する。TERMを無視するworkerと子processを停止し、workerが回収されることを確認する |
+| HTTPS threadを動かしたsignal試験がない | 実際のTLS応答が返る状態で、上記の中断・期限切れ試験を追加する。serverの後片付け中にTERMが届く試験も追加する | fixtureのCAで検証したHTTPS Range要求が成功してから親へsignalを送る。終了後のsocketの閉鎖とhandlerの復元を確認する。serverの後片付け中のTERMは、socketとthreadの終了後に伝わる |
+
+`3d7c918`のsourceへ回帰試験だけを加えると、別threadに届いたTERMで回収の`join`が1回で途切れた。
+main threadだけの`pthread_sigmask`では、別threadに届いたsignalによるPython handlerの実行を防げなかった。
+この負の対照は回収ループの再現であり、実workerの残存を観察したものではない。実subprocessを使う停止・回収の試験は、修正後に別途行った。
+
+```text
+AssertionError: 1 != 3
+Ran 1 test in 0.004s
+FAILED (failures=1)
+```
+
+最初に追加したHTTPSの正の対照は、Range headerを付け忘れて416となった。headerを付けて修正した。fixtureのRange制限は緩めていない。
+修正は`2028d857f17adc1c07da2611af58d38658d10416`、試験のheader修正は`52ef984dbee3e712218b1c039c7dc2d130004f48`に収録した。
+保留signalの取出しと新着signalの競合を避ける変更は`020dc8e66300efb9b7665bc202a6921d7c0b1ab5`に収録した。
+最終の2本のhost試験は、codeとhost試験がHEAD `020dc8e66300efb9b7665bc202a6921d7c0b1ab5`と一致する状態で実行した。作業treeの差分は本Review記録への追記だけだった。
+imageは前節と同じ`msd-dev:local`で、IDは`sha256:d36ae25cd56a7fd4e1354a22fa5c38b3eaacc15f317a97e2065936d265c62e74`だった。
+
+```text
+Ran 50 tests in 17.532s
+OK
+
+Ran 16 tests in 0.076s
+OK
+```
+
+共通のboot supervisorを変更したため、次の既存host試験も実行した。この2本の実行時HEADは`2028d857f17adc1c07da2611af58d38658d10416`である。
+その後のcode変更は、上記のHTTPS試験へのRange header追加と、保留signalの取出しの変更だけである。共通のboot supervisorのsourceは変えていない。
+
+```sh
+docker/msd-dev python3 tests/qemu-boot/run.py
+docker/msd-dev python3 tests/rauc-backend/run.py
+```
+
+```text
+Ran 26 tests in 12.360s
+OK
+
+Ran 75 tests in 7.489s
+OK (skipped=1)
+```
+
+追加のQEMU測定、製品build、記録済みの測定値の書換えは行っていない。host試験の停止・回収を、実QEMUや実機での追加確認とは扱わない。
