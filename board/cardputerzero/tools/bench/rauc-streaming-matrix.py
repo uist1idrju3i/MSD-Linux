@@ -29,7 +29,7 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
     plan = PLAN if plan is None else plan
     if not plan:
         raise ValueError("empty matrix plan")
-    M.require_seed_capture(source, "cold")
+    M.bounded_call(deadline, M.require_seed_capture, source, "cold")
     output.mkdir(exist_ok=False)
     rows = []
     stopped = None
@@ -50,10 +50,15 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
             began = clock()
             try:
                 item = M.run(build, fixtures, source, run_dir, variant, min(timeout, int(remaining - 60)))
-            except Exception as error:
+            except (Exception, KeyboardInterrupt) as error:
                 result = run_dir / "result.json"
                 item = json.loads(result.read_text()) if result.exists() else dict(
                     variant=variant, status="failed", error=f"{type(error).__name__}: {error}")
+                process_file = run_dir / "serial.process.json"
+                interrupted = (isinstance(error, KeyboardInterrupt) or
+                    (process_file.exists() and json.loads(process_file.read_text()).get("interrupted") is not None))
+                item.update(status="interrupted" if interrupted else "failed",
+                            error=f"{type(error).__name__}: {error}")
                 transcript = run_dir / "update.txt"
                 if transcript.exists():
                     try:
@@ -68,12 +73,21 @@ def execute(build, fixtures, source, output, deadline, timeout, plan=None, clock
             M.save_rows(output, rows)
             print(f"{run_id}: {item['status']}; wall={item['wall_seconds']:.3f}s; "
                   f"update={item.get('uptime_seconds')}; error={item.get('error', '')}", flush=True)
+            if item["status"] == "interrupted":
+                stopped = "interrupted"
+                break
+    except KeyboardInterrupt:
+        stopped = "interrupted"
     finally:
         M.save_rows(output, rows)
         M.record(output / "completion.json", dict(planned=len(plan), completed=len(rows),
                  passed=sum(row["status"] == "passed" for row in rows), stopped=stopped,
                  remaining_seconds=deadline - clock()))
     return rows
+
+
+def exit_status(rows, planned, stopped=None):
+    return int(stopped is not None or len(rows) != planned or any(row["status"] == "interrupted" for row in rows))
 
 
 def main():
@@ -92,17 +106,24 @@ def main():
     deadline = started + args.budget_seconds
     output.mkdir(exist_ok=False)
     M.record(output / "session.json", dict(started_epoch=time.time(), budget_seconds=args.budget_seconds,
-             implementation=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+             implementation=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True,
+                 timeout=max(0.001, deadline - time.monotonic())).strip(),
              driver_sha256=M.PRIOR.digest(Path(__file__)), free_bytes=shutil.disk_usage(output).free,
              build_reused=True, build_source=args.build_source,
              old_seed_reused=False, old_pilot_included=False))
     fixtures, seed = output / "fixtures", output / "seed"
-    M.prepare(build, fixtures)
-    M.seed(build, fixtures, seed, min(args.timeout, int(deadline - time.monotonic())))
-    M.indexes(fixtures, seed / "disk.img")
-    M.record(output / "preparation.json", dict(seconds=time.monotonic() - started))
-    execute(build, fixtures, seed / "disk.img", output / "matrix", deadline, args.timeout)
-    return 0
+    try:
+        M.bounded_call(deadline, M.prepare, build, fixtures)
+        M.seed(build, fixtures, seed, min(args.timeout, deadline - time.monotonic()))
+        M.bounded_call(deadline, M.indexes, fixtures, seed / "disk.img")
+        M.record(output / "preparation.json", dict(seconds=time.monotonic() - started))
+        rows = execute(build, fixtures, seed / "disk.img", output / "matrix", deadline, args.timeout)
+        completion = json.loads((output / "matrix/completion.json").read_text())
+        return exit_status(rows, len(PLAN), completion["stopped"])
+    except (KeyboardInterrupt, TimeoutError) as error:
+        M.record(output / "termination.json", dict(status="interrupted" if isinstance(error, KeyboardInterrupt)
+                 else "timeout", error=str(error), remaining_seconds=deadline - time.monotonic()))
+        return 130 if isinstance(error, KeyboardInterrupt) else 124
 
 
 if __name__ == "__main__":

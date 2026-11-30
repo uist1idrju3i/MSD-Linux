@@ -78,6 +78,60 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_copy_is_inside_seed_and_trial_deadlines(self):
+        for action in ("seed", "run"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                marker = root / "copy-started"
+
+                def copy(*_args):
+                    marker.write_text("copy entered")
+                    time.sleep(30)
+
+                began = time.monotonic()
+                with patch.object(M.BACKEND, "prepare_disk", side_effect=copy), \
+                        patch.object(M, "command", side_effect=copy), patch.object(M, "boot") as boot:
+                    with self.assertRaises(TimeoutError):
+                        if action == "seed":
+                            M.seed(ROOT, ROOT, root / "seed", 0.2)
+                        else:
+                            M.run(ROOT, ROOT, root / "source.img", root / "trial", "full", 0.2)
+                    boot.assert_not_called()
+                self.assertTrue(marker.exists())
+                self.assertLess(time.monotonic() - began, 3)
+
+    def test_bounded_stage_terminates_a_stalled_external_command(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "started"
+            code = "import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(30)"
+            began = time.monotonic()
+            with self.assertRaises(TimeoutError):
+                M.bounded_call(began + 0.2, M.command, sys.executable, "-c", code, marker)
+            self.assertTrue(marker.exists())
+            self.assertLess(time.monotonic() - began, 3)
+            state = Path(f"/proc/{marker.read_text()}/stat")
+            if state.exists():
+                self.assertEqual(state.read_text().split()[2], "Z")
+        self.assertEqual(M.bounded_call(time.monotonic() + 2, len, [1, 2]), 2)
+        with self.assertRaises(ValueError):
+            M.bounded_call(time.monotonic() + 2, int, "invalid")
+        with self.assertRaises(TimeoutError):
+            M.bounded_call(time.monotonic() - 1, len, [])
+
+    def test_boot_propagates_supervisor_interrupt_after_cleanup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+
+            def supervise(*_args, **_kwargs):
+                (root / "serial.process.json").write_text(json.dumps(dict(interrupted=2, reaped=True)))
+                return 1, 0
+
+            with patch.object(M.BACKEND, "dtb_for"), patch.object(M.BACKEND, "environment", return_value={}), \
+                    patch.object(M, "bounded_call", side_effect=lambda _deadline, function, *args: function(*args)), \
+                    patch.object(M.BOOT, "supervise", side_effect=supervise):
+                with self.assertRaises(KeyboardInterrupt):
+                    M.boot(ROOT, ROOT, root / "disk", root, None, False, 2, object())
+
     def test_retry_body_transfer_time_does_not_change_three_second_wait_verdict(self):
         text = network_transcript("429")
         for body_seconds in (0, 120):
@@ -154,7 +208,7 @@ class MeterTests(unittest.TestCase):
                         return "" if mode == "no-capability" else "MSD_CAPABILITY=adaptive-log-v1\n"
                     return "MSD_IDLE_AFTER\nsd_write_sectors=20\n"
 
-                with patch.object(M.BACKEND, "prepare_disk"), patch.object(M, "boot", side_effect=boot), \
+                with patch.object(M.BACKEND, "prepare_disk", return_value=None), patch.object(M, "boot", side_effect=boot), \
                         patch.object(M, "guest", side_effect=guest), \
                         patch.object(M, "samples", return_value=({"p3_write_sectors": 10},
                                      {"p3_write_sectors": 20, "sd_write_sectors": 20})), \

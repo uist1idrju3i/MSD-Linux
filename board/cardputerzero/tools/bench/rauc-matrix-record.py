@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import re
+import tempfile
 
 
 HERE = Path(__file__).resolve().parent
@@ -32,18 +33,18 @@ def finite(value):
             finite(item)
 
 
-def export(source, output, driver_log=None):
-    rows = load(source / "matrix/rows.json")
-    if not rows:
-        raise ValueError("empty matrix")
+def optional_load(path, default=None):
+    return load(path) if path.exists() else default
+
+
+def write_record(source, output, driver_log=None):
+    rows = optional_load(source / "matrix/rows.json", [])
     finite(rows)
     M.summarize(rows)
     retry = source / "readback-retry/cancel-readback-2/result.json"
     retry_rows = [dict(load(retry), run_id="cancel-readback-2")] if retry.exists() else []
-    if (source / "readback-retry").exists() and not retry_rows:
-        raise ValueError("retry has not finished")
     finite(retry_rows)
-    metadata = {name: load(source / filename) for name, filename in (
+    metadata = {name: optional_load(source / filename) for name, filename in (
         ("session", "session.json"), ("preparation", "preparation.json"),
         ("completion", "matrix/completion.json"), ("fixtures", "fixtures/fixtures.json"),
         ("indexes", "fixtures/indexes.json"), ("seed", "seed/seed.json"))}
@@ -53,6 +54,8 @@ def export(source, output, driver_log=None):
     plan = {f"{v}-{n}" for n in range(1, 6) for v in M.NORMAL}
     plan.update(f"{v}-1" for v in M.FAULTS)
     metadata["missing_run_ids"] = sorted(plan - {row["run_id"] for row in rows})
+    if metadata["missing_run_ids"]:
+        metadata["unstarted_status"] = "unstarted / 未実施"
     output.mkdir(exist_ok=False)
     M.save_rows(output, rows)
     with (output / "results.csv").open(newline="") as stream:
@@ -61,6 +64,11 @@ def export(source, output, driver_log=None):
         metrics = {item["metric"] for item in reader} | {"wall_seconds"}
     with (output / "results.csv").open("a", newline="") as stream:
         writer = csv.DictWriter(stream, fields)
+        for run_id in metadata["missing_run_ids"]:
+            variant, repeat = run_id.rsplit("-", 1)
+            writer.writerow(dict(run_id=run_id, variant=variant, repeat=repeat,
+                                 metric="completed", value=0, unit="flag", valid=0,
+                                 note=metadata["unstarted_status"]))
         for row in rows + retry_rows:
             for metric in sorted(metrics if row in retry_rows else {"wall_seconds"}):
                 if metric not in row:
@@ -85,12 +93,14 @@ def export(source, output, driver_log=None):
     for row in rows + retry_rows:
         directory = (source / "readback-retry/cancel-readback-2" if row["run_id"] == "cancel-readback-2"
                      else source / "matrix" / row["run_id"])
-        text = (directory / "update.txt").read_text()
+        transcript = directory / "update.txt"
+        text = transcript.read_text() if transcript.exists() else ""
         excerpts.append(f"[{row['run_id']}; status={row['status']}]\n" + "\n".join(
             line for line in text.splitlines() if selected.search(line)))
         if row["status"] != "passed":
             try:
-                M.validate(text, row["variant"], row["fault_counts"], load(directory / "http.json"))
+                M.validate(text, row["variant"], row.get("fault_counts", {}),
+                           optional_load(directory / "http.json", []))
             except ValueError as error:
                 diagnostics[row["run_id"]] = str(error)
         paths.extend(directory / name for name in (
@@ -108,7 +118,7 @@ def export(source, output, driver_log=None):
     if driver_log is not None:
         data = driver_log.read_bytes()
         logs["driver.log"] = dict(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
-    events = load(source / "matrix/429-1/http.json")
+    events = optional_load(source / "matrix/429-1/http.json", [])
     keys = ("seconds", "mode", "path", "range", "status", "complete", "fault_applied", "retry_after",
             "response_headers_end_seconds", "response_end_seconds", "body_bytes")
     with (output / "429-timing.csv").open("w", newline="") as stream:
@@ -119,9 +129,21 @@ def export(source, output, driver_log=None):
     M.record(output / "logs.json", logs)
     M.record(output / "diagnostics.json", diagnostics)
     (output / "runs.excerpt.txt").write_text("\n\n".join(excerpts) + "\n")
+    control = source / "seed/seed.txt"
     (output / "seed-control.txt").write_text("\n".join(
-        line.rstrip() for line in (source / "seed/seed.txt").read_text().splitlines()) + "\n")
+        line.rstrip() for line in (control.read_text() if control.exists() else "").splitlines()) + "\n")
     print(f"Exported: {len(rows)} matrix trials; {len(retry_rows)} retry; {len(logs)} log hashes")
+
+
+def export(source, output, driver_log=None):
+    if not source.is_dir():
+        raise ValueError("source directory does not exist")
+    if output.exists():
+        raise FileExistsError(output)
+    with tempfile.TemporaryDirectory(prefix=f".{output.name}-", dir=output.parent) as temporary:
+        staged = Path(temporary) / "record"
+        write_record(source, staged, driver_log)
+        staged.rename(output)
 
 
 def main():
