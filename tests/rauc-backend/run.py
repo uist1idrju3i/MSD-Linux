@@ -13,12 +13,48 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-bootloader"
+scope_spec = importlib.util.spec_from_file_location("process_scope", ROOT / "tests/process_scope.py")
+scope_module = importlib.util.module_from_spec(scope_spec)
+scope_spec.loader.exec_module(scope_module)
+ProcessScope = scope_module.ProcessScope
+
+
+def wait_process_stopped(pid, timeout=2):
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except (FileNotFoundError, ProcessLookupError):
+            return True
+        if state == "Z":
+            return True
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(0.01)
+
+
+class ProcessWait(unittest.TestCase):
+    def test_waits_for_zombie(self):
+        with mock.patch.object(Path, "read_text", side_effect=["1 (sleep) R 0", "1 (sleep) Z 0"]), \
+                mock.patch.object(time, "sleep") as pause:
+            self.assertTrue(wait_process_stopped(1))
+            pause.assert_called_once()
+
+    def test_disappearance_is_stopped(self):
+        for error in (FileNotFoundError(), ProcessLookupError()):
+            with self.subTest(error=error), mock.patch.object(Path, "read_text", side_effect=error):
+                self.assertTrue(wait_process_stopped(1))
+
+    def test_live_process_reaches_deadline(self):
+        with mock.patch.object(Path, "read_text", return_value="1 (sleep) R 0"):
+            self.assertFalse(wait_process_stopped(1, timeout=0))
 
 
 class Backend(unittest.TestCase):
@@ -603,7 +639,11 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.write_shim("reboot", '#!/bin/sh\nprintf "reboot\\n" >> "$MSD_RAUC_TEST_LOG/health"\n')
 
     def health_run(self, success=True):
-        result = subprocess.run(["/bin/sh", str(self.health)], env=self.env, text=True, capture_output=True)
+        command = ["/bin/sh", str(self.health)]
+        with ProcessScope(command, env=self.env, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, report=self.logs / "process-scope.json") as scope:
+            stdout, stderr = scope.process.communicate()
+            result = subprocess.CompletedProcess(command, scope.process.returncode, stdout, stderr)
         self.health_result = result
         self.assertNotRegex(result.stdout + result.stderr, r"[\u3040-\u30ff\u3400-\u9fff]")
         if success:
@@ -624,6 +664,104 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertNotIn("reboot", log)
         self.assertEqual(self.unchanged("get-primary"), "B\n")
         self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+
+    def test_health_stops_progress_when_term_is_ignored(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.write_shim("sleep", '''#!/bin/sh
+printf '%s\\n' "$$" >> "$MSD_RAUC_TEST_LOG/sleep-pids"
+: > "$MSD_RAUC_TEST_LOG/timer-ready"
+exec /bin/sleep 60
+''')
+        self.write_shim("rauc", '''#!/bin/sh
+while [ ! -f "$MSD_RAUC_TEST_LOG/timer-ready" ]; do /bin/sleep 0.01; done
+exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
+''')
+        scope = ProcessScope(
+            ["/bin/sh", str(self.health)], env=self.env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            report=self.logs / "process-scope.json",
+            preexec_fn=lambda: signal.signal(signal.SIGTERM, signal.SIG_IGN))
+        process = scope.process
+        try:
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertIn("Raising version floor: 100%.", stdout)
+            self.assertTrue((self.logs / "sleep-pids").read_text().strip())
+            self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+        finally:
+            scope.close()
+            path = self.logs / "sleep-pids"
+            if path.exists():
+                for pid in path.read_text().splitlines():
+                    if not wait_process_stopped(int(pid)):
+                        try:
+                            os.kill(int(pid), signal.SIGKILL)
+                        except ProcessLookupError:
+                            continue
+                        self.fail(f"progress sleeper {pid} survived cleanup")
+                forced = json.loads((self.logs / "process-scope.json").read_text())["forced"]
+                self.assertFalse(set(map(int, path.read_text().split())) & set(forced),
+                                 "progress sleeper needed supervisor cleanup")
+
+    def assert_cleanup_detector(self, method, message):
+        prepare = Backend.prepare_health
+
+        def omit_stage_cleanup(test):
+            prepare(test)
+            source = test.health.read_text()
+            calls = [line for line in source.splitlines(keepends=True) if line.strip() == "stop_progress"]
+            self.assertTrue(calls)
+            for line in set(calls):
+                source = source.replace(line, line.replace("stop_progress", ":"))
+            test.health.write_text(source)
+
+        result = unittest.TestResult()
+        with mock.patch.object(Backend, "prepare_health", omit_stage_cleanup):
+            Backend(method).run(result)
+        self.assertEqual(len(result.errors), 0, result.errors)
+        self.assertEqual(len(result.failures), 1, result.failures)
+        self.assertIn(message, result.failures[0][1])
+
+    def test_health_detector_rejects_supervisor_masked_leak(self):
+        self.assert_cleanup_detector("test_health_stops_progress_when_term_is_ignored",
+                                     "progress sleeper needed supervisor cleanup")
+
+    def test_session_setup_detector_rejects_supervisor_masked_timer(self):
+        self.assert_cleanup_detector("test_health_stops_progress_before_session_setup",
+                                     "session-setup timer needed supervisor cleanup")
+
+    def test_health_stops_progress_before_session_setup(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.write_shim("setsid", '''#!/bin/sh
+[ ! -e "/proc/$$/fd/9" ] || exit 1
+printf '%s\\n' "$$" >> "$MSD_RAUC_TEST_LOG/timer-pid"
+exec /bin/sleep 60
+''')
+        self.write_shim("rauc", '''#!/bin/sh
+while [ ! -s "$MSD_RAUC_TEST_LOG/timer-pid" ]; do /bin/sleep 0.01; done
+exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
+''')
+        scope = ProcessScope(
+            ["/bin/sh", str(self.health)], env=self.env, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+            report=self.logs / "process-scope.json")
+        process = scope.process
+        try:
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, 0, stderr)
+            self.assertIn("Raising version floor: 100%.", stdout)
+        finally:
+            scope.close()
+            pids = set(map(int, (self.logs / "timer-pid").read_text().split()))
+            self.assertTrue(pids)
+            forced = json.loads((self.logs / "process-scope.json").read_text())["forced"]
+            self.assertFalse(pids & set(forced), "session-setup timer needed supervisor cleanup")
 
     def test_health_rauc_failures_reboot_without_legacy_commit(self):
         self.prepare_health()

@@ -1,0 +1,33 @@
+{
+  "rauc-backend": {
+    "runs": 30,
+    "passed": 30,
+    "failed": 0,
+    "test_counts": [
+      [
+        "11",
+        "7",
+        "4",
+        "82"
+      ]
+    ]
+  },
+  "init-scripts": {
+    "runs": 30,
+    "passed": 30,
+    "failed": 0,
+    "test_counts": [
+      [
+        "1",
+        "9"
+      ]
+    ]
+  },
+  "process_scope": {
+    "runs": 30,
+    "passed": 30,
+    "source": "first component of tests/rauc-backend/run.sh"
+  },
+  "elapsed_seconds": 399.89,
+  "sources_unchanged": true
+}

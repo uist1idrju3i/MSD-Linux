@@ -1,0 +1,24 @@
+{
+  "image_id": "sha256:d36ae25cd56a7fd4e1354a22fa5c38b3eaacc15f317a97e2065936d265c62e74",
+  "head_before_uncommitted_fix4": "1ffceeac9d35cbb624524673cd4e46623d378a9f",
+  "affinity": [
+    0,
+    1
+  ],
+  "jobs": 2,
+  "repetitions": 30,
+  "suite_timeout_seconds": 120,
+  "MSD_TEST_REQUIRE_CRYPTSETUP": "1",
+  "source_hashes": {
+    ".github/scripts/run-host-tests.py": "d991d8f2df627f4d2ba1ebb584e2d197123988494b9fff358c1270d98cf21235",
+    "tests/process_scope.py": "7f6cefaccb3771c0564d13885015b6c801531a1c612c374d450d34d4591c2d73",
+    "tests/rauc-backend/run.sh": "5d23f6bdb5f6319f632d964ff7b8d52d101ab951fe931bc6d37359c11f4d5be2",
+    "tests/rauc-backend/run.py": "180ab5b52afeb764853b546d5aec7849a434eeb7efd58f3a34a9b5e1f969f69c",
+    "tests/rauc-backend/process-scope.py": "61e4f16987e62a03cf7a27f1774a009b8c1b1aa4e905af3f8bf8f6d88c3e739c",
+    "tests/rauc-backend/health-stress.py": "9bdfdd13279f48f9e5c1db05bd5f058db5a8ab8b671b7cba32241ce781bde7eb",
+    "tests/rauc-backend/health-image.py": "7bc87feb71d9ffb780ceafcf254af8713ab61c5e5458a0e7bcb9f948f2e25b1e",
+    "tests/init-scripts/run.sh": "22cab2925310fd178ae62cc67dfccb926be698e419bbdc737635e70530501ca5",
+    "docs/experiments/2026-11-30-health-progress-stop/run.py": "a0907b1c78d06b73090735b661af997cc6ede19bf8d8be9e7ba266403790fc7c",
+    "board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health": "8ae2a1f963760dba0de94cd30a0e4c27bd49ca93f471d8aadb9691b397a509f3"
+  }
+}

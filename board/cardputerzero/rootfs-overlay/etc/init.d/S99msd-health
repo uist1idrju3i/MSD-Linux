@@ -2,6 +2,16 @@
 
 case "${1:-start}" in
 	start) ;;
+	progress)
+		exec 9>&-
+		label=$2
+		elapsed=0
+		while sleep 1; do
+			elapsed=$((elapsed+1))
+			printf '%s: elapsed=%ss. Do not interrupt or power off.\n' "$label" "$elapsed"
+		done
+		exit 0
+		;;
 	*) exit 0 ;;
 esac
 
@@ -12,7 +22,10 @@ TICK_PID=
 
 stop_progress() {
 	if [ -n "$TICK_PID" ]; then
-		kill "$TICK_PID" 2>/dev/null || :
+		if ! kill -s KILL -- "-$TICK_PID" 2>/dev/null; then
+			kill -s KILL "$TICK_PID" 2>/dev/null || :
+			kill -s KILL -- "-$TICK_PID" 2>/dev/null || :
+		fi
 		wait "$TICK_PID" 2>/dev/null || :
 		TICK_PID=
 	fi
@@ -39,17 +52,7 @@ run_stage() {
 	printf '%s: 0%%. Do not interrupt or power off.\n' "$label"
 	(
 		exec 9>&-
-		sleeper=
-		trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
-		elapsed=0
-		while :; do
-			sleep 1 &
-			sleeper=$!
-			wait "$sleeper" || exit 1
-			sleeper=
-			elapsed=$((elapsed+1))
-			printf '%s: elapsed=%ss. Do not interrupt or power off.\n' "$label" "$elapsed"
-		done
+		exec setsid /bin/sh "$0" progress "$label"
 	) &
 	TICK_PID=$!
 	code=0
