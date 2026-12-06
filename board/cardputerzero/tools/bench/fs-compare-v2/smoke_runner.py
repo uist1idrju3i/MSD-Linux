@@ -53,8 +53,15 @@ def read_plan(path):
     return rows
 
 
+def docker_environment():
+    return dict(PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=os.environ.get("HOME", ""),
+                **{key: value for key, value in os.environ.items()
+                   if key.startswith("DOCKER_") or key == "XDG_RUNTIME_DIR"})
+
+
 def docker(arguments, runner=subprocess.run):
-    return runner(["docker", *arguments], check=True, capture_output=True, text=True).stdout
+    return runner(["docker", *arguments], check=True, capture_output=True, text=True,
+                  env=docker_environment()).stdout
 
 
 def available_memory():
@@ -322,11 +329,7 @@ def run(plan, directory, rows, confirmation):
                 state["log"] = log
                 state["process"] = subprocess.Popen(["docker", "start", "--attach", name], stdout=log,
                                                       stderr=subprocess.STDOUT,
-                                                      env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-                                                           "HOME": os.environ.get("HOME", ""),
-                                                           **{key: os.environ[key] for key in
-                                                              ("DOCKER_HOST", "XDG_RUNTIME_DIR")
-                                                              if key in os.environ}})
+                                                      env=docker_environment())
                 state["result"] = root / f"{owner}.result.json"
             completed = [index for index, state in active.items()
                          if state["process"] is not None and state["process"].poll() is not None]

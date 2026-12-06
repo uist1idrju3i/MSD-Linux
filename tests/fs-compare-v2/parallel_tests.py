@@ -294,6 +294,48 @@ class ParallelComparison(unittest.TestCase):
 
 
 class ParallelRunner(unittest.TestCase):
+    def run_fixture(self, root, launch=None):
+        spec = ParallelResources().specification(root, 1)
+        spec["workers"][0]["disk_bytes"] = 1
+        rows = [("E1", "smoke", "1")]
+        cases = [dict(config="E1", path=dict(path="smoke", test="smoke", phases="run", points="none"),
+                      repetition="1", expected="pass")]
+        plan = dict(schema=W.SCHEMA, resources=spec, cases=cases, jobs=1,
+                    identity=dict(plan_sha256=hashlib.sha256(P.plan_bytes(rows)).hexdigest(),
+                                  environment={}), variables={}, policy={"rootless": True},
+                    output="/fixture-build", read_only_mounts=[])
+        def docker(arguments):
+            if arguments[0] == "create":
+                task = M.load_json(arguments[-1])
+                M.write_json(task["result"], dict(identity=task["identity"], cases=task["cases"],
+                                                  config="E1", records=[]))
+            return ""
+        process = mock.Mock(returncode=0)
+        process.poll.return_value = 0
+        with mock.patch.object(W, "docker", side_effect=docker), \
+                mock.patch.object(W, "stopped", return_value=True), \
+                mock.patch.object(W, "available_memory", return_value=1 << 50), \
+                mock.patch.object(W, "resource_check", return_value=plan["policy"]), \
+                mock.patch.object(W, "create_plan", return_value=plan), \
+                mock.patch.object(W.subprocess, "Popen", side_effect=launch, return_value=process), \
+                mock.patch.object(C, "indexed"):
+            return W.run(plan, root / "parent", rows, W.fingerprint(plan))
+
+    def test_docker_context_is_preserved_for_attach(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary, \
+                mock.patch.dict(os.environ, DOCKER_CONTEXT="fixture-remote",
+                                DOCKER_CONFIG="/fixture-config", DOCKER_TLS_VERIFY="1",
+                                DOCKER_CERT_PATH="/fixture-certificates"):
+            control = mock.Mock(return_value=mock.Mock(stdout="{}"))
+            W.docker(["info"], runner=control)
+            def launch(arguments, **kwargs):
+                self.assertEqual(kwargs["env"].get("DOCKER_CONTEXT"), "fixture-remote")
+                self.assertEqual(kwargs["env"], control.call_args.kwargs["env"])
+                result = mock.Mock(returncode=0)
+                result.poll.return_value = 0
+                return result
+            self.run_fixture(Path(temporary), launch)
+
     def test_approval_mounts_every_seed_profile_and_inspection_uses_worker_uid(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
