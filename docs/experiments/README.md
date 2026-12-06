@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [RAUC helperの停止・回収の修正](2026-12-06-rauc-timeout-reap.md) | [CSV](2026-12-06-rauc-timeout-reap.csv) | 2026-12-06 | 修正後・2負荷条件・各50回 | RAUCとcommand-driverの失敗0。旧版の起動・PID保存前の停止は負の対照で拒否 |
 | [PR #335のCI失敗の反復](2026-12-06-pr335-ci-flake.md) | [CSV](2026-12-06-pr335-ci-flake.csv) | 2026-12-06 | 両commit・2負荷条件・各50回 | RAUCは残ったsleepのpipe保持、Cは負の対照のstdio仮定を確認。製品・既存試験・CIの修正は未実施 |
 | [healthのprogress停止待ち](2026-11-30-health-progress-stop.md) | なし | 2026-11-30 | host負荷試験・別branch修正 | 200回中131回のtimer待ちを保存。修正後は同じ基本負荷の200回が成功。実機・元CIの同一原因は未確認 |
 | [RAUC⑥bの全matrix](2026-11-30-rauc-streaming-matrix.md) | [CSV](2026-11-30-rauc-streaming-matrix.csv) | 2026-11-30 | 全31本実行、29本成功・2本失敗、別ID追試1本成功 | 正常系各5本は成功。429は判定不能、readback中cancelは注入失敗を保存して追試成功。製品codeは変更なし |
