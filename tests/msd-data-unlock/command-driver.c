@@ -58,10 +58,13 @@ int main(int argc, char **argv)
 	assert(openpty(&master, &slave_fd, NULL, NULL, NULL) == 0);
 	assert(fcntl(slave_fd, F_SETFL, fcntl(slave_fd, F_GETFL) | O_NONBLOCK) == 0);
 	if (!strcmp(scenario, "legacy-negative")) {
+		int full[2];
+		assert(pipe(full) == 0);
+		assert(fcntl(full[1], F_SETFL, fcntl(full[1], F_GETFL) | O_NONBLOCK) == 0);
 		pid_t pid = fork();
 		assert(pid >= 0);
 		if (!pid) {
-			assert(dup2(slave_fd, 2) == 2);
+			assert(dup2(full[1], 2) == 2);
 			char text[4096];
 			memset(text, '.', sizeof(text));
 			while (write(2, text, sizeof(text)) > 0) {}
@@ -73,6 +76,8 @@ int main(int argc, char **argv)
 		}
 		int status;
 		assert(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+		close(full[0]);
+		close(full[1]);
 	} else {
 		pid_t reader = fork();
 		assert(reader >= 0);
