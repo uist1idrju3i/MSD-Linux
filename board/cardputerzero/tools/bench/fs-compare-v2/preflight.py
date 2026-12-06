@@ -15,6 +15,7 @@ import time
 
 import storage
 import smoke_profile
+import attempt_identity
 from supervisor import load_json, published, write_json, atomic_write
 
 
@@ -56,9 +57,13 @@ def validate(config, test):
         raise ValueError(f"unknown test: {test}")
 
 
+def plan_path(path):
+    return Path(path).resolve(strict=True)
+
+
 def read_plan(path):
     rows, seen = [], set()
-    for line in Path(path).read_text().splitlines():
+    for line in plan_path(path).read_text().splitlines():
         if not line or line.startswith("#"):
             continue
         fields = line.split("\t")
@@ -115,6 +120,10 @@ def digest(path):
     return result.hexdigest()
 
 
+def plan_digest(path):
+    return hashlib.sha256(plan_bytes(read_plan(path))).hexdigest()
+
+
 def unique_config(output, pattern):
     matches = list((output / "build").glob(pattern))
     if len(matches) != 1:
@@ -129,10 +138,33 @@ def require_symbols(path, symbols):
         raise ValueError(f"required built-in config missing in {path.name}: {missing}")
 
 
-def environment(output, runner=subprocess.run):
+def environment(output, runner=subprocess.run, run_directory=None):
     output = Path(output).resolve()
+    seed_environment = None
+    if os.environ.get("FSCMP_SEED_CATALOG"):
+        import seed
+        seed.safe_environment(output)
+        private = seed.private_directory(os.environ.get("FSCMP_SEED_CREDENTIAL_STORE", ""))
+        if os.environ.get("FSCMP_MATRIX_DIR"):
+            run_directory = Path(os.environ["FSCMP_MATRIX_DIR"])
+        elif os.environ.get("QEMU_LOG_DIR"):
+            run_directory = Path(os.environ["QEMU_LOG_DIR"]) / "run"
+        if run_directory is None:
+            raise ValueError("seed_run_directory_required")
+        run_directory = storage.persistent(run_directory)
+        roots = [ROOT, output, storage.archive_root(run_directory), run_directory.parent]
+        seed.outside(private, roots)
+        profiles = {}
+        for profile in seed.PROFILES:
+            selected, manifest = seed.select(os.environ["FSCMP_SEED_CATALOG"], profile, output)
+            seed.outside(selected["directory"], roots)
+            profiles[profile] = dict(manifest_sha256=selected["manifest_sha256"],
+                                     id=manifest["id"], image=manifest["image"])
+        seed_environment = dict(catalog_sha256=digest(os.environ["FSCMP_SEED_CATALOG"]), profiles=profiles)
     linux = unique_config(output, "linux*/.config")
     busybox = unique_config(output, "busybox-*/.config")
+    if seed_environment is not None:
+        require_symbols(busybox, ["CONFIG_BASE64", "CONFIG_SHA256SUM"])
     require_symbols(linux, [line.split("=")[0] for line in
                             (HERE / "fs-compare.fragment").read_text().splitlines()
                             if line.endswith("=y")])
@@ -182,7 +214,7 @@ def environment(output, runner=subprocess.run):
             raise ValueError(f"host version probe failed: {name}: {version}")
         versions[name] = dict(path=str(Path(executable).resolve()), version=version,
                               sha256=digest(executable))
-    return dict(schema=SCHEMA, files={str(path): digest(path) for path in inputs},
+    result = dict(schema=SCHEMA, files={str(path): digest(path) for path in inputs},
                 tools=versions, kernel_release=release.read_text().strip(),
                 storage=dict(log_limit=storage.log_limit(),
                              max_attempts=storage.positive(os.environ.get("FSCMP_MAX_ATTEMPTS", "1"))),
@@ -190,6 +222,9 @@ def environment(output, runner=subprocess.run):
                            if key.startswith(("QEMU_", "LD_", "LC_", "PYTHON"))
                            or key in ("PATH", "ROOT_DEVICE", "ROOT_FSTYPE", "TMPDIR", "BASH_ENV",
                                       "ENV", "BASHOPTS", "SHELLOPTS", "CDPATH", "LANG", "TZ")})
+    if seed_environment is not None:
+        result["seed"] = seed_environment
+    return result
 
 
 def identity(env, rows):
@@ -360,7 +395,8 @@ def gate(rows, directory, output, probe=run_probe, inspect=environment, paramete
          expected_environment=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    env = inspect(output)
+    env = (inspect(output, run_directory=directory / "probe")
+           if inspect is environment else inspect(output))
     if expected_environment is not None and env != load_json(expected_environment):
         raise ValueError("environment differs from the approved manifest")
     write_json(directory / "environment.json", env)
@@ -383,7 +419,10 @@ def gate(rows, directory, output, probe=run_probe, inspect=environment, paramete
     if probe is run_probe:
         maximum = storage.positive(os.environ.get("FSCMP_MAX_ATTEMPTS", "1"))
         smoke_count = 0 if reuse else len(required)
-        main_count = (storage.remaining_attempts(rows, os.environ["FSCMP_MATRIX_DIR"], maximum)
+        plan_sha = (parameters or {}).get("plan_sha256", hashlib.sha256(plan_bytes(rows)).hexdigest())
+        context = (attempt_identity.make(Path(os.environ["FSCMP_MATRIX_DIR"]).name, plan_sha, env.get("seed"))
+                   if os.environ.get("FSCMP_MATRIX_DIR") else None)
+        main_count = (storage.remaining_attempts(rows, os.environ["FSCMP_MATRIX_DIR"], maximum, context)
                       if os.environ.get("FSCMP_MATRIX_DIR") else len(rows) * maximum)
         if parameters and parameters.get("smoke_only"):
             main_count = 0
@@ -466,7 +505,14 @@ def main():
     single.add_argument("run_id")
     single.add_argument("--points")
     single.add_argument("--expect-environment", type=Path)
+    single.add_argument("--seed-catalog", type=Path)
+    single.add_argument("--seed-credentials", type=Path)
     args = parser.parse_args()
+    if args.action == "single" and (args.seed_catalog or args.seed_credentials):
+        if not args.seed_catalog or not args.seed_credentials:
+            raise ValueError("seed_catalog_and_credentials_required")
+        os.environ["FSCMP_SEED_CATALOG"] = str(args.seed_catalog.resolve())
+        os.environ["FSCMP_SEED_CREDENTIAL_STORE"] = str(args.seed_credentials.resolve())
     if args.action in ("gate", "single", "diagnose") and os.environ.get("FSCMP_SMOKE") is not None:
         raise ValueError("FSCMP_SMOKE is internal; use gate --smoke-only or diagnose")
     if args.action == "validate":
@@ -479,7 +525,7 @@ def main():
         output = Path(os.environ.get("OUTPUT_DIR", ROOT / "output-fscmp-v2")).resolve()
         if args.action == "gate":
             gate(read_plan(args.plan), args.directory, output,
-                 parameters={"plan_sha256": digest(args.plan), "smoke_only": args.smoke_only},
+                 parameters={"plan_sha256": plan_digest(args.plan), "smoke_only": args.smoke_only},
                  expected_environment=args.expect_environment)
         elif args.action == "diagnose":
             paths, configs, variants = registry()
@@ -490,7 +536,7 @@ def main():
                 raise ValueError("unknown diagnostic path")
             args.directory = storage.persistent(args.directory)
             args.directory.mkdir(parents=True, exist_ok=False)
-            env = environment(output)
+            env = environment(output, run_directory=args.directory / "probe")
             write_json(args.directory / "environment.json", env)
             plan = args.directory / "requested-plan.tsv"
             atomic_write(plan, plan_bytes([(args.config, path["test"], "1")]))

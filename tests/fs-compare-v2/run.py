@@ -30,6 +30,7 @@ PREFLIGHT_SPEC = importlib.util.spec_from_file_location("preflight", V2 / "prefl
 P = importlib.util.module_from_spec(PREFLIGHT_SPEC)
 PREFLIGHT_SPEC.loader.exec_module(P)
 S = P.storage
+import attempt_identity as AI
 T7_BTRFS_OK = "msd.fscmp: T7_STEP command=btrfs found 147456 bytes used, no error found"
 T6_SCRUB_OK = """msd.fscmp: mounted config=B2 base_config=B2 variant_id=none test=T6
 msd.fscmp: expected_errors_begin kind=T6_corruption
@@ -49,7 +50,7 @@ def phase_result(test="smoke", phase="run", **overrides):
     return result
 
 
-def fixture(directory, test="smoke", text=None, **overrides):
+def fixture(directory, test="smoke", text=None, identity=None, **overrides):
     directory.mkdir(exist_ok=True)
     (directory / "host.log").write_text("")
     phases = ["run", "verify"] if test in M.CUT_MARKERS else ["run"]
@@ -73,6 +74,7 @@ def fixture(directory, test="smoke", text=None, **overrides):
                   if line.startswith("SUMMARY_HEADER="))
     values = {key: "" for key in header.split(",")}
     values.update(run_id=directory.name, config="E1", test=test, status="ok", wall_seconds="1")
+    values.update(identity if identity is not None else AI.actual(directory))
     with (directory / "summary.pending.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=values, lineterminator="\n")
         writer.writeheader()
@@ -1263,12 +1265,13 @@ class Storage(unittest.TestCase):
             matrix = root / "matrix"
             matrix.mkdir()
             source = root / "matrix-smoke-E1-r1-123"
-            fixture(source)
+            rows = [("E1", "smoke", "1"), ("E1", "smoke", "2")]
+            identity = AI.make("matrix", M.hashlib.sha256(P.plan_bytes(rows)).hexdigest())
+            fixture(source, identity=AI.expected(identity))
             M.write_json(source / "matrix-child.json", dict(status=0))
             M.finalize(source, "smoke", 0)
             with mock.patch.object(S, "archive_root", return_value=root / "archives"):
                 S.finish(source, "smoke", 0)
-            rows = [("E1", "smoke", "1"), ("E1", "smoke", "2")]
             with mock.patch.object(P, "requirements", return_value=[]), \
                     mock.patch.object(S, "unpacked_size", return_value=1), \
                     mock.patch.object(S, "archive_root", return_value=root / "archives"), \
@@ -1278,12 +1281,12 @@ class Storage(unittest.TestCase):
                 P.gate(rows, root / "gate", root, inspect=lambda _: {})
             model = S.load_json(root / "gate/capacity.json")
             self.assertEqual(model["remaining_attempts"], 2)
-            self.assertEqual(S.remaining_attempts(rows[:1], matrix, 2), 0)
+            self.assertEqual(S.remaining_attempts(rows[:1], matrix, 2, identity), 0)
             (source / S.STATE).write_text('{"complete": false}')
-            self.assertEqual(S.remaining_attempts(rows, matrix, 2), 4)
+            self.assertEqual(S.remaining_attempts(rows, matrix, 2, identity), 4)
             (matrix / "matrix-summary.csv").write_text(
                 "repetition,run_id,config,test,status\n2,failed,E1,smoke,fail:final_judge\n")
-            self.assertEqual(S.remaining_attempts(rows, matrix, 2), 3)
+            self.assertEqual(S.remaining_attempts(rows, matrix, 2, identity), 4)
             groups = S.estimate(dict(output=root, temp=root, archive=root), 1, 0, 1, 1,
                                 lambda _path: ("same", 5 * S.GIB))
             self.assertEqual(groups["same"]["estimate"], 0)
@@ -2343,4 +2346,6 @@ class LightSmoke(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from review_tests import ReviewCreationSignals, ReviewMatrix, ReviewPreflight, ReviewTools
+    from seed_tests import SeedContracts, SeedSerial
     unittest.main(verbosity=2)

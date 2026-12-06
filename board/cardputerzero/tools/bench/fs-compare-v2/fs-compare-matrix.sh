@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../../../../.." && pwd -P)"
 FS_COMPARE="${FS_COMPARE_V2_DRIVER:-${SCRIPT_DIR}/fs-compare.sh}"
-SUMMARY_HEADER='run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id'
+SUMMARY_HEADER='run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id,seed_manifest_sha256,seed_profile,matrix_id,plan_sha256,plan_repetition'
 
 DEFAULT_RUNS_DIR="${HOME:-${REPO_ROOT}}/fscmp-v2/runs"
 RUNS_DIR="${FS_COMPARE_RUNS_DIR:-${QEMU_LOG_DIR:-${DEFAULT_RUNS_DIR}}}"
@@ -16,6 +16,8 @@ PLAN_FILE=
 GENERATE_PLAN=0
 REPETITIONS=3
 EXPECTED_ENVIRONMENT=
+SEED_CATALOG=
+SEED_CREDENTIALS=
 MAX_ATTEMPTS=${FSCMP_MAX_ATTEMPTS:-2}
 
 usage()
@@ -44,6 +46,16 @@ die()
 
 while (($#)); do
 	case "$1" in
+		--seed-catalog)
+			(($# >= 2)) || usage
+			SEED_CATALOG=$2
+			shift 2
+			;;
+		--seed-credentials)
+			(($# >= 2)) || usage
+			SEED_CREDENTIALS=$2
+			shift 2
+			;;
 		--expect-environment)
 			(($# >= 2)) || usage
 			EXPECTED_ENVIRONMENT=$2
@@ -103,6 +115,10 @@ while (($#)); do
 			;;
 	esac
 done
+if [[ -n "$SEED_CATALOG$SEED_CREDENTIALS" ]]; then
+	[[ -n "$SEED_CATALOG" && -n "$SEED_CREDENTIALS" ]] || die "seed catalog and credential store required"
+	export FSCMP_SEED_CATALOG="$SEED_CATALOG" FSCMP_SEED_CREDENTIAL_STORE="$SEED_CREDENTIALS"
+fi
 if (($#)); then
 	[[ -z "$PLAN_FILE" && $# -eq 1 ]] || usage
 	PLAN_FILE=$1
@@ -147,6 +163,8 @@ flock -n "$driver_lock_fd" ||
 printf 'fs-compare-v2/1\n' >"${MATRIX_DIR}/.v2"
 
 python3 "${SCRIPT_DIR}/preflight.py" validate-plan "$PLAN_FILE"
+REQUESTED_PLAN="$PLAN_FILE"
+identity_options=()
 if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 	preflight_dir="${RUNS_DIR}/${MATRIX_ID}.preflight"
 	export FSCMP_CAPACITY_FILE="${preflight_dir}/capacity.json"
@@ -158,12 +176,16 @@ if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 		preflight_options+=(--expect-environment "$EXPECTED_ENVIRONMENT")
 	fi
 	python3 "${SCRIPT_DIR}/preflight.py" gate "$PLAN_FILE" "$preflight_dir" "${preflight_options[@]}"
+	identity_options+=(--environment "$FSCMP_ENVIRONMENT_FILE")
+	REQUESTED_PLAN="$FSCMP_PLAN_FILE"
 	PLAN_FILE="${preflight_dir}/effective-plan.tsv"
 	export FSCMP_PREFLIGHT_WORKER=1
 	FSCMP_EXPECT_KERNEL="$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["kernel_release"])' \
 		"${preflight_dir}/environment.json")"
 	export FSCMP_EXPECT_KERNEL
 fi
+python3 "${SCRIPT_DIR}/attempt_identity.py" bind "$MATRIX_DIR" "$REQUESTED_PLAN" "${identity_options[@]}"
+export FSCMP_ATTEMPT_CONTEXT="${MATRIX_DIR}/attempt-context.json"
 
 declare -a PLAN_CONFIGS=() PLAN_TESTS=() PLAN_REPETITIONS=()
 declare -A PLAN_SEEN=()
@@ -176,8 +198,6 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 	IFS=$'\t' read -r config test repetition extra <<<"$line"
 	[[ -z "${extra:-}" && -n "$config" && -n "$test" && -n "$repetition" ]] ||
 		die "plan row must have exactly three non-empty columns: $line"
-	python3 "${SCRIPT_DIR}/preflight.py" validate "$config" "$test" ||
-		die "unsupported path in plan: $config/$test"
 	[[ "$repetition" =~ ^[1-9][0-9]*$ ]] ||
 		die "repetition must be a positive integer: $repetition"
 	key="${config}|${test}|${repetition}"
@@ -249,14 +269,6 @@ append_matrix_row()
 	)
 }
 
-matrix_run_recorded()
-{
-	local run_id=$1
-	awk -F, -v id="$run_id" \
-		'NR > 1 && $3 == id { found = 1 } END { exit !found }' \
-		"$MATRIX_SUMMARY"
-}
-
 SUMMARY_ROW=
 SUMMARY_STATUS=
 SUMMARY_WALL=
@@ -265,9 +277,11 @@ SUMMARY_CONFIG=
 SUMMARY_TEST=
 read_summary()
 {
-	local summary_file=$1 header field_count
+	local summary_file=$1 repetition=$2 config=$3 test=$4 header field_count
 	[[ -f "$summary_file" ]] || return 1
 	python3 "${SCRIPT_DIR}/supervisor.py" published "$summary_file" || return 1
+	python3 "${SCRIPT_DIR}/attempt_identity.py" check "$FSCMP_ATTEMPT_CONTEXT" "$summary_file" \
+		--repetition "$repetition" --config "$config" --test "$test" --quiet || return 1
 	if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 		python3 "${SCRIPT_DIR}/storage.py" verify "${summary_file%/*}" || return 1
 	fi
@@ -276,7 +290,7 @@ read_summary()
 	SUMMARY_ROW="$(tail -n 1 "$summary_file")"
 	[[ -n "$SUMMARY_ROW" ]] || return 1
 	field_count="$(awk -F, '{ print NF }' <<<"$SUMMARY_ROW")"
-	[[ "$field_count" == 37 ]] || return 1
+	[[ "$field_count" == 42 ]] || return 1
 	SUMMARY_RUN_ID="$(cut -d, -f1 <<<"$SUMMARY_ROW")"
 	SUMMARY_CONFIG="$(cut -d, -f2 <<<"$SUMMARY_ROW")"
 	SUMMARY_TEST="$(cut -d, -f3 <<<"$SUMMARY_ROW")"
@@ -289,42 +303,15 @@ FAILED=0
 WALL_SUM=0
 WALL_COUNT=0
 declare -a QUEUE_CONFIGS=() QUEUE_TESTS=() QUEUE_REPETITIONS=() QUEUE_ATTEMPTS=()
-	for ((index = 0; index < ${#PLAN_CONFIGS[@]}; index++)); do
-		config=${PLAN_CONFIGS[index]}
-		test=${PLAN_TESTS[index]}
-		repetition=${PLAN_REPETITIONS[index]}
-		attempt_count="$(awk -F, -v config="$config" -v test="$test" \
-			-v repetition="$repetition" \
-			'NR > 1 && $1 == repetition && $4 == config && $5 == test { count++ }
-				END { print count + 0 }' "$MATRIX_SUMMARY")"
-	success_found=0
-	run_dirs=()
-	shopt -s nullglob
-	run_dirs=("$RUNS_DIR/${MATRIX_ID}-${test}-${config}-r${repetition}-"*)
-	shopt -u nullglob
-	for run_dir in "${run_dirs[@]}"; do
-		[[ -d "$run_dir" ]] || continue
-		summary_file="${run_dir}/summary.csv"
-		if ! read_summary "$summary_file"; then
-			continue
-		fi
-		[[ "$SUMMARY_CONFIG" == "$config" && "$SUMMARY_TEST" == "$test" &&
-			"$SUMMARY_RUN_ID" == "${run_dir##*/}" ]] ||
-			die "summary does not match run directory: $summary_file"
-		if ! matrix_run_recorded "$SUMMARY_RUN_ID"; then
-			((attempt_count += 1))
-			append_matrix_row "$repetition" "$attempt_count" \
-				"$SUMMARY_RUN_ID" "$SUMMARY_ROW"
-		fi
-		if [[ "$SUMMARY_STATUS" == ok ]]; then
-			success_found=1
-		fi
-	done
-	failure_count="$(awk -F, -v config="$config" -v test="$test" \
-		-v repetition="$repetition" \
-		'NR > 1 && $1 == repetition && $4 == config && $5 == test &&
-			$6 != "ok" { count++ }
-			END { print count + 0 }' "$MATRIX_SUMMARY")"
+index_options=()
+if [[ -n "${FS_COMPARE_V2_DRIVER:-}" ]]; then
+	index_options+=(--unarchived)
+fi
+RESUME_INDEX="${MATRIX_DIR}/resume-index.tsv"
+python3 "${SCRIPT_DIR}/attempt_identity.py" index "$FSCMP_ATTEMPT_CONTEXT" "$MATRIX_PLAN" \
+	--header "$SUMMARY_HEADER" "${index_options[@]}" >"${RESUME_INDEX}.tmp"
+mv -- "${RESUME_INDEX}.tmp" "$RESUME_INDEX"
+while IFS=$'\t' read -r config test repetition _attempt_count failure_count success_found; do
 	if ((success_found)); then
 		((DONE += 1))
 	elif ((failure_count >= MAX_ATTEMPTS)); then
@@ -336,7 +323,7 @@ declare -a QUEUE_CONFIGS=() QUEUE_TESTS=() QUEUE_REPETITIONS=() QUEUE_ATTEMPTS=(
 		QUEUE_REPETITIONS+=("$repetition")
 		QUEUE_ATTEMPTS+=("$((failure_count + 1))")
 	fi
-done
+done <"$RESUME_INDEX"
 
 if [[ -s "$MATRIX_SUMMARY" ]]; then
 	read -r WALL_SUM WALL_COUNT < <(
@@ -515,7 +502,7 @@ start_job()
 		return 1
 	fi
 	export FSCMP_LAUNCH_LOG="${RUNS_DIR}/${run_id}.host.log"
-	QEMU_LOG_DIR="$RUNS_DIR" "$FS_COMPARE" "$config" "$test" "$run_id" \
+	QEMU_LOG_DIR="$RUNS_DIR" FSCMP_PLAN_REPETITION="$repetition" "$FS_COMPARE" "$config" "$test" "$run_id" \
 		>"${RUNS_DIR}/${run_id}.host.log" 2>&1 &
 	pid=$!
 	PID_CONFIG["$pid"]=$config
@@ -532,13 +519,13 @@ start_job()
 
 append_synthetic_failure()
 {
-	local config=$1 test=$2 run_id=$3 wall=$4
+	local config=$1 test=$2 run_id=$3 wall=$4 repetition=$5
 	local -a fields=("$run_id" "$config" "$test" fail:summary_missing "$wall")
 	while ((${#fields[@]} < 37)); do
 		fields+=("")
 	done
 	local IFS=,
-	printf '%s\n' "${fields[*]}"
+	printf '%s,%s\n' "${fields[*]}" "$(python3 "${SCRIPT_DIR}/attempt_identity.py" expected "$FSCMP_ATTEMPT_CONTEXT" --repetition "$repetition")"
 }
 
 complete_job()
@@ -569,7 +556,7 @@ complete_job()
 			INTERRUPT_STATUS=1
 		fi
 	fi
-	if read_summary "$summary_file" &&
+	if read_summary "$summary_file" "$repetition" "$config" "$test" &&
 		[[ "$SUMMARY_RUN_ID" == "$run_id" && "$SUMMARY_CONFIG" == "$config" &&
 			"$SUMMARY_TEST" == "$test" ]]; then
 		status=$SUMMARY_STATUS
@@ -578,7 +565,7 @@ complete_job()
 	else
 		wall=$((SECONDS - start_seconds))
 		status=fail:summary_missing
-		row="$(append_synthetic_failure "$config" "$test" "$run_id" "$wall")"
+		row="$(append_synthetic_failure "$config" "$test" "$run_id" "$wall" "$repetition")"
 	fi
 	if ((child_status != 0)); then
 		status="fail:child_exit_${child_status}"

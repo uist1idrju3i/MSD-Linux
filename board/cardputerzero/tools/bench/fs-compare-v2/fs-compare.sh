@@ -253,9 +253,11 @@ write_summary()
 		mem_available_kb="$(sed -n 's/.*T7_MEMAVAILABLE value=\([0-9][0-9]*\) kB.*/\1/p' "$QEMU_LOG" | tail -n1)"
 	fi
 
-	printf 'run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id\n' \
+	printf 'run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id,seed_manifest_sha256,seed_profile,matrix_id,plan_sha256,plan_repetition\n' \
 		>"${RUN_DIR}/summary.pending.csv"
-	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+	local summary_identity
+	summary_identity="$(python3 "${SCRIPT_DIR}/attempt_identity.py" actual "$RUN_DIR")" || return 1
+	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
 		"$RUN_ID" "$CONFIG" "$TEST" "$status" "$wall" "$workload_size" \
 		"$points" "$loss_points" "$mount_fail" "$fsck_fail" "$recovered" \
 		"$manifest_ok" "$quiesce_seconds" "$quiesce_write_ios" \
@@ -266,7 +268,7 @@ write_summary()
 		"$mkfs_seconds" "$mount_seconds" "$fsck_seconds" \
 		"$mem_available_kb" "$setup_points" "$setup_mount_fail" \
 		"$setup_fsck_fail" "$setup_seconds" "$summary_base" \
-		"$summary_variant" >>"${RUN_DIR}/summary.pending.csv"
+		"$summary_variant" "$summary_identity" >>"${RUN_DIR}/summary.pending.csv"
 }
 
 finalize_run()
@@ -455,6 +457,8 @@ install -m 0755 "${SCRIPT_DIR}/fs-compare-guest" \
 	"${ROOTFS_DIR}/usr/libexec/fs-compare-guest"
 install -m 0755 "${SCRIPT_DIR}/fs-compare-probe" \
 	"${ROOTFS_DIR}/usr/libexec/fs-compare-probe"
+install -m 0755 "${SCRIPT_DIR}/fs-compare-seed-probe" \
+	"${ROOTFS_DIR}/usr/libexec/fs-compare-seed-probe"
 install -m 0755 "${OUTPUT_DIR}/fs-compare/replay-log" \
 	"${ROOTFS_DIR}/usr/libexec/replay-log"
 install -m 0755 "${OUTPUT_DIR}/fs-compare/fs-compare-workload" \
@@ -473,7 +477,18 @@ block_size="$(awk '$1 == "Block" && $2 == "size" { print $3; exit }' <<<"$rootfs
 	-b "$block_size" >"${BUILD_DIR}/mksquashfs.log" 2>&1
 
 IMAGE="${RUN_DIR}/sdcard.img"
-cp --sparse=always "$BASE_IMAGE" "$IMAGE"
+CREDENTIAL_DIR="$(mktemp -d /tmp/fscmp-credentials.XXXXXXXX)"
+SEED_NONCE=
+if [[ -n "${FSCMP_SEED_CATALOG:-}" ]]; then
+	seed_profile=full
+	[[ "${FSCMP_SMOKE:-0}" != 1 ]] || seed_profile=smoke
+	python3 "${SCRIPT_DIR}/seed.py" trial --catalog "$FSCMP_SEED_CATALOG" \
+		--output-dir "$OUTPUT_DIR" --run "$RUN_DIR" --profile "$seed_profile" \
+		--credential-store "${FSCMP_SEED_CREDENTIAL_STORE:?}" \
+		--credential-file "$CREDENTIAL_DIR/credential.json"
+else
+	cp --sparse=always "$BASE_IMAGE" "$IMAGE"
+fi
 read -r rootfs_start rootfs_size <<<"$("$sfdisk" --json "$IMAGE" | python3 -c '
 import json, sys
 parts = json.load(sys.stdin)["partitiontable"]["partitions"]
@@ -489,7 +504,11 @@ rootfs_bytes=$(stat -c %s "${BUILD_DIR}/rootfs-fs-compare.squashfs")
 dd if="${BUILD_DIR}/rootfs-fs-compare.squashfs" of="$IMAGE" bs=512 \
 	seek="$rootfs_start" conv=notrunc status=none
 # S02 initializes LUKS2+Btrfs only on this disposable image.
-truncate -s 8G "$IMAGE"
+if [[ -n "${FSCMP_SEED_CATALOG:-}" ]]; then
+	SEED_NONCE="$(python3 "${SCRIPT_DIR}/seed.py" contract "$RUN_DIR")"
+else
+	truncate -s 8G "$IMAGE"
+fi
 
 {
 	printf 'config=%s\nbase_config=%s\nvariant_id=%s\nvariant_kind=%s\nvariant_value=%s\nvariant_tests=%s\nvariant_source=%s\ntest=%s\nrun_id=%s\n' \
@@ -537,7 +556,6 @@ prep_seconds=$SECONDS
 printf 'prepare_seconds=%s\n' "$prep_seconds" >>"${RUN_DIR}/run-meta.txt"
 SECONDS=0
 VM_PID=
-CREDENTIAL_DIR="$(mktemp -d /tmp/fscmp-credentials.XXXXXXXX)"
 
 start_vm()
 {
@@ -554,6 +572,11 @@ start_vm()
 	VM_PHASE=$phase
 	CURRENT_LOG="${RUN_DIR}/qemu-${phase}.log"
 	local append="msd.fscmp=${CONFIG}:${TEST}:${RUN_ID}"
+	local seed_options=()
+	if [[ -n "$SEED_NONCE" ]]; then
+		append+=" msd.fscmp.seed=$SEED_NONCE"
+		seed_options+=(--seed-contract "${RUN_DIR}/seed-contract.json")
+	fi
 	append+=" msd.fscmp.kernel=${FSCMP_EXPECT_KERNEL:?}"
 	if [[ "${FSCMP_SMOKE:-0}" == 1 ]]; then
 		append+=" msd.fscmp.smoke=1"
@@ -567,7 +590,7 @@ start_vm()
 	fi
 	DTB_IMAGE="$phase_dtb" QEMU_COPY_IMAGE=0 QEMU_MACHINE=raspi3b OUTPUT_DIR="$OUTPUT_DIR" \
 		QEMU_EXTRA_APPEND="$append" python3 "${SCRIPT_DIR}/supervisor.py" \
-		run --credentials "$CREDENTIAL_DIR/credential.json" "$RUN_DIR" "$phase" "$TEST" "$RUN_QEMU" "$IMAGE" \
+		run --credentials "$CREDENTIAL_DIR/credential.json" "${seed_options[@]}" "$RUN_DIR" "$phase" "$TEST" "$RUN_QEMU" "$IMAGE" \
 		>"${RUN_DIR}/supervisor-${phase}.log" 2>&1 &
 	VM_PID=$!
 }

@@ -1,0 +1,88 @@
+#!/bin/sh
+set -eu
+export LC_ALL=C
+
+mode=$1
+nonce=$2
+kernel=$3
+case "$nonce" in ''|*[!a-f0-9]*) exit 2 ;; esac
+[ "${#nonce}" -eq 32 ] || exit 2
+case "$mode" in
+ initial|cold|run) [ ! -e /data/fs-compare ] && [ ! -L /data/fs-compare ] ;;
+ verify)
+  run_id=$4
+  [ -d "/data/fs-compare/$run_id" ]
+  [ "$(ls -A /data/fs-compare)" = "$run_id" ]
+  ;;
+ freeze)
+  cd /
+  /usr/sbin/msd-syncfs /data
+  umount /etc
+  umount /run/etc-overlay/merged
+  umount /data
+  cryptsetup close msd-data
+  printf 'msd.seed: %s unmounted\n' "$nonce"
+  exit 0
+  ;;
+ *) exit 2 ;;
+esac
+
+expected_entries='etc
+rauc'
+if [ "$mode" = verify ]; then
+ expected_entries='etc
+fs-compare
+rauc'
+fi
+[ "$(ls -A /data)" = "$expected_entries" ]
+[ -d /data/etc ] && [ ! -L /data/etc ] && [ -z "$(ls -A /data/etc)" ]
+[ -d /data/rauc ] && [ ! -L /data/rauc ]
+[ -f /data/rauc/min-version ] && [ ! -L /data/rauc/min-version ]
+case "$(ls -A /data/rauc)" in
+ 'min-version'|'bootstate
+min-version') ;;
+ *) exit 1 ;;
+esac
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+probe_tmp=$(mktemp -d /run/fscmp-seed-probe.XXXXXXXX)
+trap 'rm -f "$probe_tmp/value"; rmdir "$probe_tmp"' EXIT
+"$script_dir/fs-compare-probe" "$kernel"
+/usr/sbin/msd-data-boot health
+emit() {
+ name=$1
+ shift
+ "$@" >"$probe_tmp/value"
+ printf 'msd.seed: %s %s ' "$nonce" "$name"
+ base64 <"$probe_tmp/value" | tr -d '\n'
+ printf '\n'
+}
+printf '\nmsd.seed: %s begin\n' "$nonce"
+emit kernel uname -r
+emit luks_uuid cryptsetup luksUUID /dev/mmcblk0p7
+emit luks_dump cryptsetup luksDump /dev/mmcblk0p7
+emit luks_json cryptsetup luksDump --dump-json-metadata /dev/mmcblk0p7
+emit btrfs_super btrfs inspect-internal dump-super -f /dev/mapper/msd-data
+emit btrfs_usage btrfs filesystem usage -b /data
+emit mounts cat /proc/mounts
+emit image_version cat /usr/lib/msd/version
+emit floor cat /data/rauc/min-version
+emit boot /usr/libexec/msd/msd-boot-info
+emit primary /usr/libexec/msd/rauc-bootloader get-primary
+emit pending /usr/libexec/msd/rauc-bootloader get-pending
+emit slot_A /usr/libexec/msd/rauc-bootloader get-state A
+emit slot_B /usr/libexec/msd/rauc-bootloader get-state B
+if [ -e /data/rauc/bootstate ] || [ -L /data/rauc/bootstate ]; then
+ [ -f /data/rauc/bootstate ] && [ ! -L /data/rauc/bootstate ]
+ emit bootstate cat /data/rauc/bootstate
+else
+ emit bootstate printf ''
+fi
+emit partitions sfdisk --json /dev/mmcblk0
+emit rootfs_A sha256sum /dev/mmcblk0p5
+emit rootfs_B sha256sum /dev/mmcblk0p6
+printf 'msd.seed: %s end\n' "$nonce"
+if [ "$mode" = run ] || [ "$mode" = verify ]; then
+ IFS= read -r answer </dev/ttyAMA1
+ [ "$answer" = "msd.seed.accept:$nonce" ]
+fi

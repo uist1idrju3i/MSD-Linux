@@ -19,7 +19,7 @@ import tarfile
 import time
 import uuid
 
-from supervisor import finalize, load_json, matrix_ok, published, write_json
+from supervisor import finalize, load_json, write_json
 
 
 GIB = 1024 ** 3
@@ -170,37 +170,12 @@ def prepare(directory, output, attempts, counts=None):
     return path
 
 
-def remaining_attempts(rows, matrix, maximum):
-    matrix = Path(matrix)
-    summary = matrix / "matrix-summary.csv"
-    with summary.open() if summary.exists() else io.StringIO("") as stream:
-        recorded = list(csv.DictReader(stream))
-    remaining = 0
-    for config, test, repetition in rows:
-        failures = {row["run_id"] for row in recorded
-                    if (row.get("config"), row.get("test"), row.get("repetition")) ==
-                    (config, test, repetition) and row.get("status") != "ok"}
-        success = False
-        prefix = f"{matrix.name}-{test}-{config}-r{repetition}-"
-        for source in matrix.parent.glob(prefix + "*"):
-            if not source.is_dir():
-                continue
-            try:
-                state = load_json(source / STATE)
-                if not state.get("complete") or not state.get("cleaned"):
-                    continue
-                manifest = verify_archive(state["archive"], state["manifest_sha256"])
-                verify_source(source, manifest, cleaned=True)
-                result = published(source / "summary.csv")
-                if result and matrix_ok(source / "summary.csv", 0):
-                    success = True
-                elif result and result["status"] != "ok":
-                    failures.add(source.name)
-            except (OSError, ValueError, KeyError, tarfile.TarError):
-                continue
-        if not success:
-            remaining += max(0, maximum - len(failures))
-    return remaining
+def remaining_attempts(rows, matrix, maximum, identity=None):
+    from attempt_identity import resume
+    if identity is None:
+        return len(rows) * maximum
+    states = resume(rows, matrix, identity)
+    return sum(max(0, maximum - state["failures"]) for state in states.values() if not state["success"])
 
 
 def check_capacity():
@@ -269,6 +244,11 @@ def canonical_paths(paths):
 
 def inventory(source):
     source = Path(source)
+    for name in ("FSCMP_SEED_CREDENTIAL_STORE", "FSCMP_SEED_STORE"):
+        if os.environ.get(name):
+            private = Path(os.environ[name]).resolve()
+            if private == source.resolve() or private.is_relative_to(source.resolve()):
+                raise ValueError("seed_private_store_in_archive")
     entries = []
     inodes = {}
     for path in canonical_paths(source.rglob("*")):

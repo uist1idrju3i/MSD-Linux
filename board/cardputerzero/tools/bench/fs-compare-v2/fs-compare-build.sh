@@ -68,6 +68,10 @@ if ! grep -qx '# BR2_PACKAGE_LVM2_STANDARD_INSTALL is not set' \
 	exit 1
 fi
 
+provenance_dir="$(mktemp -d "${OUTPUT_DIR}/.build-provenance.XXXXXXXX")"
+trap 'rm -f -- "$provenance_dir/start.json"; rmdir -- "$provenance_dir"' EXIT
+python3 "${SCRIPT_DIR}/seed.py" build-start "$provenance_dir/start.json" "$OUTPUT_DIR"
+rm -f -- "${ARTIFACT_DIR}/build-provenance.json"
 make -C "$BUILDROOT" BR2_EXTERNAL="$REPO_ROOT" O="$OUTPUT_DIR" -j"$(nproc)"
 
 kernel_configs=()
@@ -229,3 +233,4 @@ printf 'fs-compare-workload: sha256=%s compiler=%s\n' \
 	"$(sha256sum "${ARTIFACT_DIR}/fs-compare-workload" | cut -d' ' -f1)" \
 	"$target_cc"
 file "${ARTIFACT_DIR}/fs-compare-workload"
+python3 "${SCRIPT_DIR}/seed.py" build-finish "$provenance_dir/start.json" "$OUTPUT_DIR"
