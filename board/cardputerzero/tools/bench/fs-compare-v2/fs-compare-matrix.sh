@@ -310,7 +310,7 @@ RESUME_INDEX="${MATRIX_DIR}/resume-index.tsv"
 python3 "${SCRIPT_DIR}/attempt_identity.py" index "$FSCMP_ATTEMPT_CONTEXT" "$MATRIX_PLAN" \
 	--header "$SUMMARY_HEADER" "${index_options[@]}" >"${RESUME_INDEX}.tmp"
 mv -- "${RESUME_INDEX}.tmp" "$RESUME_INDEX"
-while IFS=$'\t' read -r config test repetition attempt_count failure_count success_found; do
+while IFS=$'\t' read -r config test repetition _attempt_count failure_count success_found; do
 	if ((success_found)); then
 		((DONE += 1))
 	elif ((failure_count >= MAX_ATTEMPTS)); then
