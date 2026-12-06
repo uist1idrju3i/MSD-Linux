@@ -1,9 +1,12 @@
 """PR338 regression checks using only host fixtures and fake drivers."""
 
 import hashlib
+import csv
+import json
 import os
 from pathlib import Path
 import signal
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -11,6 +14,7 @@ import unittest
 from unittest import mock
 
 import seed
+import attempt_identity
 import preflight
 from seed_tests import SeedFixture
 
@@ -120,140 +124,197 @@ class ReviewCreationSignals(SeedFixture):
 
 
 class ReviewMatrix(unittest.TestCase):
-    def test_zero_attempt_identity_changes_only_after_approval_and_matches_checked_catalog(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            matrix = root / "trial"
-            matrix.mkdir()
-            catalog = root / "catalog.json"
-            catalog.write_text("A\n")
-            seed.matrix_identity(matrix, catalog, commit=False)
-            saved = matrix / "seed-identity.json"
-            self.assertFalse(saved.exists())
-            seed.matrix_identity(matrix, catalog)
-            original = saved.read_bytes()
-            catalog.write_text("B\n")
-            approved = root / "environment.json"
-            seed.write(approved, dict(seed=dict(catalog_sha256="0" * 64)))
-            seed.matrix_identity(matrix, catalog, commit=False)
-            self.assertEqual(saved.read_bytes(), original)
-            with self.assertRaisesRegex(ValueError, "seed_matrix_catalog_changed_after_preflight"):
-                seed.matrix_identity(matrix, catalog, environment=approved)
-            self.assertEqual(saved.read_bytes(), original)
-            approved.unlink()
-            seed.write(approved, dict(seed=dict(catalog_sha256=seed.digest(catalog))))
-            seed.matrix_identity(matrix, catalog, environment=approved)
-            self.assertEqual(seed.load(saved)["catalog_sha256"], seed.digest(catalog))
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name)
+        self.runs = self.root / "runs"
+        self.runs.mkdir()
+        self.plan = self.root / "plan.tsv"
+        self.plan.write_text("E1\tsmoke\t1\n")
+        self.catalog = self.root / "catalog.json"
+        self.launches = self.root / "launches"
+        self.driver = self.root / "fake-driver"
+        self.driver.write_text(f"#!{sys.executable}\nimport os,runpy,sys,json,shutil\nfrom pathlib import Path\n"
+                               f"suite=runpy.run_path({str(HERE / 'run.py')!r})\n"
+                               f"with open({str(self.launches)!r},'a') as log: log.write('fake launch\\n')\n"
+                               "d=Path(os.environ['QEMU_LOG_DIR'])/sys.argv[3];d.mkdir()\n"
+                               "if os.environ.get('FSCMP_SEED_CATALOG'):\n"
+                               "    c=json.load(open(os.environ['FSCMP_SEED_CATALOG']))\n"
+                               "    shutil.copyfile(Path(c['profiles']['full']['directory'])/'manifest.json',d/'seed-manifest.json')\n"
+                               "suite['fixture'](d);suite['M'].finalize(d,sys.argv[2],0)\n")
+        self.driver.chmod(0o700)
+        self.env = {key: value for key, value in os.environ.items()
+                    if not key.startswith(("FSCMP_", "FS_COMPARE_", "QEMU_"))}
+        self.env["FS_COMPARE_V2_DRIVER"] = str(self.driver)
+        self.suite = runpy.run_path(str(HERE / "run.py"))
 
-    def test_rejected_preflight_catalog_does_not_pin_zero_attempt_matrix(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            tools = root / "tools"
-            tools.mkdir()
-            script = tools / "fs-compare-matrix.sh"
-            script.write_bytes((V2 / script.name).read_bytes())
-            (tools / "seed.py").symlink_to(V2 / "seed.py")
-            (tools / "preflight.py").write_text(
-                "import os,sys\nfrom pathlib import Path\n"
-                f"sys.path.insert(0,{str(V2)!r})\nfrom preflight import registry\n"
-                "if __name__ == '__main__' and sys.argv[1] == 'gate':\n"
-                "    state=Path(os.environ['FSCMP_SEED_CATALOG']).read_text().strip()\n"
-                "    print('fake preflight reached: '+state)\n"
-                "    sys.exit(41 if state == 'bad' else 42)\n")
-            plan = root / "plan.tsv"
-            plan.write_text("E1\tsmoke\t1\n")
-            catalog = root / "catalog.json"
-            runs = root / "runs"
-            command = ["bash", str(script), "--matrix-id", "trial", "--runs-dir", str(runs),
-                       "--seed-catalog", str(catalog), "--seed-credentials", str(root / "private"), str(plan)]
-            env = {key: value for key, value in os.environ.items()
-                   if not key.startswith(("FSCMP_", "FS_COMPARE_", "QEMU_"))}
-            catalog.write_text("bad\n")
-            bad = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
-            pinned = (runs / "trial/seed-identity.json").exists()
-            catalog.write_text("good\n")
-            corrected = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
-            self.assertEqual(bad.returncode, 41, bad.stdout + bad.stderr)
-            self.assertFalse(pinned, "preflight-rejected catalog was pinned before any attempt")
-            self.assertEqual(corrected.returncode, 42, corrected.stdout + corrected.stderr)
-            self.assertIn("fake preflight reached: good", corrected.stdout)
-            self.assertFalse((runs / "trial/seed-identity.json").exists())
+    def tearDown(self):
+        self.temporary.cleanup()
 
-    def test_prefix_siblings_are_not_attempts_of_a_new_matrix(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            matrix = root / "trial"
-            matrix.mkdir()
-            for name in ("trial-baseline", "trial-baseline-smoke-E1-r1-1700000000"):
-                sibling = root / name
-                sibling.mkdir()
-                (sibling / "seed-origin.json").write_text("{}\n")
-            catalog = root / "catalog.json"
-            catalog.write_text('{"fixture_seed":"A"}\n')
-            seed.matrix_identity(matrix, catalog)
+    def catalog_for(self, label):
+        profiles = {}
+        for profile in seed.PROFILES:
+            directory = self.root / (label + "-" + profile)
+            directory.mkdir(exist_ok=True)
+            manifest = directory / "manifest.json"
+            manifest.write_text(json.dumps(dict(profile=profile, fixture=label)))
+            profiles[profile] = dict(directory=str(directory), manifest_sha256=seed.digest(manifest))
+        self.catalog.write_text(json.dumps(dict(schema=seed.SCHEMA, profiles=profiles)))
+        return profiles
 
-    def test_unbound_history_cannot_be_relabelled_as_seed_or_fresh(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            matrix = root / "old-id"
-            matrix.mkdir()
-            (matrix / "plan.tsv").write_text("E1\tsmoke\t1\n")
-            source = root / "old-id-smoke-E1-r1-1700000000"
-            source.mkdir()
-            catalog = root / "catalog.json"
-            catalog.write_text('{"fixture_seed":"A"}\n')
-            with self.assertRaisesRegex(ValueError, "seed_matrix_identity_missing"):
-                seed.matrix_identity(matrix, catalog)
-            seed.matrix_identity(matrix, None)
-            (matrix / "seed-identity.json").unlink()
-            (source / "seed-origin.json").write_text("{}\n")
-            with self.assertRaisesRegex(ValueError, "seed_matrix_identity_missing"):
-                seed.matrix_identity(matrix, None)
+    def run_matrix(self, profile=None, matrix_id="trial"):
+        options = []
+        if profile is not None:
+            self.catalog_for(profile)
+            options = ["--seed-catalog", str(self.catalog), "--seed-credentials", str(self.root / "private")]
+        return subprocess.run([str(V2 / "fs-compare-matrix.sh"), "--matrix-id", matrix_id,
+                               "--runs-dir", str(self.runs), "-j", "1", str(self.plan)] + options,
+                              env=self.env, capture_output=True, text=True, timeout=15)
 
-    def test_resume_binds_fresh_or_seed_identity_before_reusing_success(self):
-        for previous, current in ((None, "A"), ("A", "B"), ("A", None)):
-            with self.subTest(previous=previous, current=current), tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
-                runs = root / "runs"
-                runs.mkdir()
-                plan = root / "plan.tsv"
-                plan.write_text("E1\tsmoke\t1\n")
-                catalog = root / "catalog.json"
-                launches = root / "launches"
-                driver = root / "fake-driver"
-                driver.write_text(f"#!{sys.executable}\nimport os,runpy,sys\nfrom pathlib import Path\n"
-                                  f"suite=runpy.run_path({str(HERE / 'run.py')!r})\n"
-                                  f"with open({str(launches)!r},'a') as log: log.write('fake launch\\n')\n"
-                                  "d=Path(os.environ['QEMU_LOG_DIR'])/sys.argv[3]\n"
-                                  "suite['fixture'](d);suite['M'].finalize(d,sys.argv[2],0)\n")
-                driver.chmod(0o700)
-                command = [str(V2 / "fs-compare-matrix.sh"), "--matrix-id", "same-id",
-                           "--runs-dir", str(runs), "-j", "1", str(plan)]
-                env = {key: value for key, value in os.environ.items()
-                       if not key.startswith("FSCMP_SEED_")}
-                env["FS_COMPARE_V2_DRIVER"] = str(driver)
+    def test_seed_and_fresh_switches_cannot_reuse_success(self):
+        first = self.run_matrix()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        count = self.launches.read_bytes()
+        same = self.run_matrix()
+        self.assertEqual(same.returncode, 0, same.stdout + same.stderr)
+        self.assertEqual(self.launches.read_bytes(), count)
+        changed = self.run_matrix("A")
+        self.assertNotEqual(changed.returncode, 0)
+        self.assertIn("identity", changed.stdout + changed.stderr)
+        self.assertEqual(self.launches.read_bytes(), count)
 
-                def run(profile):
-                    options = []
-                    if profile is not None:
-                        catalog.write_text('{"fixture_seed":"' + profile + '"}\n')
-                        options = ["--seed-catalog", str(catalog), "--seed-credentials", str(root / "private")]
-                    return subprocess.run(command + options, env=env, capture_output=True, text=True, timeout=15)
+    def test_seed_switch_cannot_reuse_success(self):
+        first = self.run_matrix("A")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        same = self.run_matrix("A")
+        self.assertEqual(same.returncode, 0, same.stdout + same.stderr)
+        count = self.launches.read_bytes()
+        for label in ("B", None):
+            with self.subTest(label=label):
+                changed = self.run_matrix(label)
+                self.assertNotEqual(changed.returncode, 0)
+                self.assertIn("identity", changed.stdout + changed.stderr)
+                self.assertEqual(self.launches.read_bytes(), count)
 
-                first = run(previous)
-                self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
-                summary = runs / "same-id/matrix-summary.csv"
-                before = summary.read_bytes()
-                count = launches.read_bytes()
-                same = run(previous)
-                self.assertEqual(same.returncode, 0, same.stdout + same.stderr)
-                self.assertEqual(launches.read_bytes(), count)
-                changed = run(current)
-                self.assertNotEqual(changed.returncode, 0,
-                                    "changed seed reused previous success:\n" + changed.stdout + changed.stderr)
-                self.assertIn("seed_matrix_identity", changed.stdout + changed.stderr)
-                self.assertEqual(summary.read_bytes(), before)
-                self.assertEqual(launches.read_bytes(), count)
+    def test_trial_baseline_is_not_history_of_trial(self):
+        (self.runs / "trial-baseline").mkdir()
+        (self.runs / "trial-baseline-smoke-E1-r1-1700000000").mkdir()
+        result = self.run_matrix("A")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.launches.read_text().count("fake launch"), 1)
+
+    def test_matching_identity_is_reusable_without_a_matching_directory_prefix(self):
+        source = self.runs / "independent-result"
+        context = attempt_identity.make("trial", seed.digest(self.plan))
+        self.suite["fixture"](source, identity=attempt_identity.expected(context))
+        self.suite["M"].finalize(source, "smoke", 0)
+        self.suite["M"].write_json(source / "matrix-child.json", dict(status=0))
+        result = self.run_matrix()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(self.launches.exists())
+
+    def test_repetitions_are_recorded_in_summaries(self):
+        self.plan.write_text("E1\tsmoke\t1\nE1\tsmoke\t2\n")
+        result = self.run_matrix()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        count = self.launches.read_bytes()
+        self.assertEqual(count.count(b"fake launch"), 2)
+        with (self.runs / "trial/matrix-summary.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual({row["plan_repetition"] for row in rows}, {"1", "2"})
+        self.assertTrue(all(row["plan_repetition"] == row["repetition"] for row in rows))
+        resumed = self.run_matrix()
+        self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+        self.assertEqual(self.launches.read_bytes(), count)
+
+    def standalone(self, legacy=False):
+        source = self.runs / "trial-smoke-E1-r1-standalone"
+        with mock.patch.dict(os.environ, self.env, clear=True):
+            self.suite["fixture"](source)
+        if legacy:
+            path = source / "summary.pending.csv"
+            with path.open(newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            for row in rows:
+                for key in attempt_identity.FIELDS:
+                    row.pop(key)
+            with path.open("w", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=rows[0])
+                writer.writeheader()
+                writer.writerows(rows)
+        self.suite["M"].finalize(source, "smoke", 0)
+        self.suite["M"].write_json(source / "matrix-child.json", dict(status=0))
+
+    def test_prefix_matching_standalone_success_is_not_matrix_completion(self):
+        self.standalone()
+        result = self.run_matrix("A")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.launches.read_text().count("fake launch"), 1)
+
+    def test_other_matrix_with_matching_prefix_and_nonnumeric_suffix_is_not_completion(self):
+        first = self.run_matrix(matrix_id="trial-smoke-E1-r1-standalone")
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        count = self.launches.read_bytes()
+        result = self.run_matrix("A")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotEqual(self.launches.read_bytes(), count, "another matrix success skipped all requested trials")
+
+    def test_legacy_summary_is_not_matrix_completion(self):
+        self.standalone(legacy=True)
+        result = self.run_matrix()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.launches.read_text().count("fake launch"), 1)
+
+    def test_context_is_written_only_after_catalog_matches_preflight(self):
+        matrix = self.runs / "trial"
+        matrix.mkdir()
+        approved = self.root / "environment.json"
+        profiles = self.catalog_for("A")
+        seed.write(approved, dict(seed=dict(catalog_sha256=seed.digest(self.catalog), profiles=profiles)))
+        attempt_identity.bind(matrix, self.plan, self.catalog, approved)
+        path = matrix / "attempt-context.json"
+        original = path.read_bytes()
+        self.catalog_for("B")
+        with self.assertRaisesRegex(ValueError, "changed_after_preflight"):
+            attempt_identity.bind(matrix, self.plan, self.catalog, approved)
+        self.assertEqual(path.read_bytes(), original)
+        context = seed.load(path)
+        row = attempt_identity.expected(context)
+        self.assertTrue(attempt_identity.matches(row, context))
+        for key in attempt_identity.FIELDS:
+            with self.subTest(key=key):
+                self.assertFalse(attempt_identity.matches({**row, key: "different"}, context))
+                self.assertFalse(attempt_identity.matches({k: v for k, v in row.items() if k != key}, context))
+
+    def test_empty_invalid_catalogs_do_not_publish_context(self):
+        matrix = self.runs / "trial"
+        matrix.mkdir()
+        for payload in ("", "{", "{}", '{"profiles":{}}'):
+            self.catalog.write_text(payload)
+            with self.subTest(payload=payload), self.assertRaises((ValueError, KeyError)):
+                attempt_identity.bind(matrix, self.plan, self.catalog)
+            self.assertFalse((matrix / "attempt-context.json").exists())
+
+    def test_rejected_preflight_catalog_can_be_corrected_with_same_matrix_id(self):
+        tools = self.root / "tools"
+        tools.mkdir()
+        script = tools / "fs-compare-matrix.sh"
+        script.write_bytes((V2 / script.name).read_bytes())
+        (tools / "preflight.py").write_text(
+            "import os,sys\nfrom pathlib import Path\n"
+            "if sys.argv[1] == 'gate':\n"
+            "    state=Path(os.environ['FSCMP_SEED_CATALOG']).read_text().strip()\n"
+            "    print('fake preflight reached: '+state)\n"
+            "    sys.exit(41 if state == 'bad' else 42)\n")
+        command = ["bash", str(script), "--matrix-id", "trial", "--runs-dir", str(self.runs),
+                   "--seed-catalog", str(self.catalog), "--seed-credentials", str(self.root / "private"), str(self.plan)]
+        env = {k: v for k, v in self.env.items() if k != "FS_COMPARE_V2_DRIVER"}
+        for state, code in (("bad", 41), ("good", 42)):
+            self.catalog.write_text(state)
+            result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+            self.assertIn("fake preflight reached: " + state, result.stdout)
+            self.assertFalse((self.runs / "trial/attempt-context.json").exists())
 
 
 class ReviewTools(unittest.TestCase):

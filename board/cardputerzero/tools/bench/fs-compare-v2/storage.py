@@ -170,7 +170,10 @@ def prepare(directory, output, attempts, counts=None):
     return path
 
 
-def remaining_attempts(rows, matrix, maximum):
+def remaining_attempts(rows, matrix, maximum, identity=None):
+    from attempt_identity import matches
+    if identity is None:
+        return len(rows) * maximum
     matrix = Path(matrix)
     summary = matrix / "matrix-summary.csv"
     with summary.open() if summary.exists() else io.StringIO("") as stream:
@@ -179,13 +182,16 @@ def remaining_attempts(rows, matrix, maximum):
     for config, test, repetition in rows:
         failures = {row["run_id"] for row in recorded
                     if (row.get("config"), row.get("test"), row.get("repetition")) ==
-                    (config, test, repetition) and row.get("status") != "ok"}
+                    (config, test, repetition) and row.get("status") != "ok" and matches(row, identity, repetition)}
         success = False
-        prefix = f"{matrix.name}-{test}-{config}-r{repetition}-"
-        for source in matrix.parent.glob(prefix + "*"):
-            if not source.is_dir():
-                continue
+        for summary_file in matrix.parent.glob("*/summary.csv"):
+            source = summary_file.parent
             try:
+                with summary_file.open(newline="") as stream:
+                    values = list(csv.DictReader(stream))
+                if (len(values) != 1 or not matches(values[0], identity, repetition)
+                        or (values[0].get("config"), values[0].get("test")) != (config, test)):
+                    continue
                 state = load_json(source / STATE)
                 if not state.get("complete") or not state.get("cleaned"):
                     continue

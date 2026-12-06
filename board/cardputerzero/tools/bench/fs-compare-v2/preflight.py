@@ -15,6 +15,7 @@ import time
 
 import storage
 import smoke_profile
+import attempt_identity
 from supervisor import load_json, published, write_json, atomic_write
 
 
@@ -410,7 +411,10 @@ def gate(rows, directory, output, probe=run_probe, inspect=environment, paramete
     if probe is run_probe:
         maximum = storage.positive(os.environ.get("FSCMP_MAX_ATTEMPTS", "1"))
         smoke_count = 0 if reuse else len(required)
-        main_count = (storage.remaining_attempts(rows, os.environ["FSCMP_MATRIX_DIR"], maximum)
+        plan_sha = (parameters or {}).get("plan_sha256", hashlib.sha256(plan_bytes(rows)).hexdigest())
+        context = (attempt_identity.make(Path(os.environ["FSCMP_MATRIX_DIR"]).name, plan_sha, env.get("seed"))
+                   if os.environ.get("FSCMP_MATRIX_DIR") else None)
+        main_count = (storage.remaining_attempts(rows, os.environ["FSCMP_MATRIX_DIR"], maximum, context)
                       if os.environ.get("FSCMP_MATRIX_DIR") else len(rows) * maximum)
         if parameters and parameters.get("smoke_only"):
             main_count = 0

@@ -253,9 +253,11 @@ write_summary()
 		mem_available_kb="$(sed -n 's/.*T7_MEMAVAILABLE value=\([0-9][0-9]*\) kB.*/\1/p' "$QEMU_LOG" | tail -n1)"
 	fi
 
-	printf 'run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id\n' \
+	printf 'run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id,seed_manifest_sha256,seed_profile,matrix_id,plan_sha256,plan_repetition\n' \
 		>"${RUN_DIR}/summary.pending.csv"
-	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+	local summary_identity
+	summary_identity="$(python3 "${SCRIPT_DIR}/attempt_identity.py" actual "$RUN_DIR")" || return 1
+	printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
 		"$RUN_ID" "$CONFIG" "$TEST" "$status" "$wall" "$workload_size" \
 		"$points" "$loss_points" "$mount_fail" "$fsck_fail" "$recovered" \
 		"$manifest_ok" "$quiesce_seconds" "$quiesce_write_ios" \
@@ -266,7 +268,7 @@ write_summary()
 		"$mkfs_seconds" "$mount_seconds" "$fsck_seconds" \
 		"$mem_available_kb" "$setup_points" "$setup_mount_fail" \
 		"$setup_fsck_fail" "$setup_seconds" "$summary_base" \
-		"$summary_variant" >>"${RUN_DIR}/summary.pending.csv"
+		"$summary_variant" "$summary_identity" >>"${RUN_DIR}/summary.pending.csv"
 }
 
 finalize_run()

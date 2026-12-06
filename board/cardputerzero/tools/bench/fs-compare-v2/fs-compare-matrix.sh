@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../../../../.." && pwd -P)"
 FS_COMPARE="${FS_COMPARE_V2_DRIVER:-${SCRIPT_DIR}/fs-compare.sh}"
-SUMMARY_HEADER='run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id'
+SUMMARY_HEADER='run_id,config,test,status,wall_seconds,workload_size,points,loss_points,mount_fail,fsck_fail,recovered,manifest_ok,quiesce_seconds,quiesce_write_ios,quiesce_write_sectors,write_ios,write_sectors,last_write_s,logical_bytes,lost_records,lost_seconds,fsync_lost,read_result,scrub_corrected,scrub_uncorrectable,fsck_detection,repaired,mkfs_seconds,mount_seconds,fsck_seconds,mem_available_kb,setup_points,setup_mount_fail,setup_fsck_fail,setup_seconds,base_config,variant_id,seed_manifest_sha256,seed_profile,matrix_id,plan_sha256,plan_repetition'
 
 DEFAULT_RUNS_DIR="${HOME:-${REPO_ROOT}}/fscmp-v2/runs"
 RUNS_DIR="${FS_COMPARE_RUNS_DIR:-${QEMU_LOG_DIR:-${DEFAULT_RUNS_DIR}}}"
@@ -163,8 +163,8 @@ flock -n "$driver_lock_fd" ||
 printf 'fs-compare-v2/1\n' >"${MATRIX_DIR}/.v2"
 
 python3 "${SCRIPT_DIR}/preflight.py" validate-plan "$PLAN_FILE"
-python3 "${SCRIPT_DIR}/seed.py" matrix-identity "$MATRIX_DIR"
-identity_options=(--commit)
+REQUESTED_PLAN="$PLAN_FILE"
+identity_options=()
 if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 	preflight_dir="${RUNS_DIR}/${MATRIX_ID}.preflight"
 	export FSCMP_CAPACITY_FILE="${preflight_dir}/capacity.json"
@@ -183,7 +183,8 @@ if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 		"${preflight_dir}/environment.json")"
 	export FSCMP_EXPECT_KERNEL
 fi
-python3 "${SCRIPT_DIR}/seed.py" matrix-identity "$MATRIX_DIR" "${identity_options[@]}"
+python3 "${SCRIPT_DIR}/attempt_identity.py" bind "$MATRIX_DIR" "$REQUESTED_PLAN" "${identity_options[@]}"
+export FSCMP_ATTEMPT_CONTEXT="${MATRIX_DIR}/attempt-context.json"
 
 declare -a PLAN_CONFIGS=() PLAN_TESTS=() PLAN_REPETITIONS=()
 declare -A PLAN_SEEN=()
@@ -236,6 +237,8 @@ if [[ -s "$MATRIX_SUMMARY" ]]; then
 	read -r existing_header <"$MATRIX_SUMMARY"
 	[[ "$existing_header" == "$MATRIX_HEADER" ]] ||
 		die "matrix-summary.csv header does not match this driver"
+	python3 "${SCRIPT_DIR}/attempt_identity.py" check "$FSCMP_ATTEMPT_CONTEXT" "$MATRIX_SUMMARY" --aggregate ||
+		die "matrix summary identity is missing or differs; use a new matrix ID"
 fi
 (
 	exec {lock_fd}>"$WRITE_LOCK"
@@ -285,9 +288,11 @@ SUMMARY_CONFIG=
 SUMMARY_TEST=
 read_summary()
 {
-	local summary_file=$1 header field_count
+	local summary_file=$1 repetition=$2 config=$3 test=$4 header field_count
 	[[ -f "$summary_file" ]] || return 1
 	python3 "${SCRIPT_DIR}/supervisor.py" published "$summary_file" || return 1
+	python3 "${SCRIPT_DIR}/attempt_identity.py" check "$FSCMP_ATTEMPT_CONTEXT" "$summary_file" \
+		--repetition "$repetition" --config "$config" --test "$test" --quiet || return 1
 	if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 		python3 "${SCRIPT_DIR}/storage.py" verify "${summary_file%/*}" || return 1
 	fi
@@ -296,7 +301,7 @@ read_summary()
 	SUMMARY_ROW="$(tail -n 1 "$summary_file")"
 	[[ -n "$SUMMARY_ROW" ]] || return 1
 	field_count="$(awk -F, '{ print NF }' <<<"$SUMMARY_ROW")"
-	[[ "$field_count" == 37 ]] || return 1
+	[[ "$field_count" == 42 ]] || return 1
 	SUMMARY_RUN_ID="$(cut -d, -f1 <<<"$SUMMARY_ROW")"
 	SUMMARY_CONFIG="$(cut -d, -f2 <<<"$SUMMARY_ROW")"
 	SUMMARY_TEST="$(cut -d, -f3 <<<"$SUMMARY_ROW")"
@@ -318,18 +323,17 @@ declare -a QUEUE_CONFIGS=() QUEUE_TESTS=() QUEUE_REPETITIONS=() QUEUE_ATTEMPTS=(
 			'NR > 1 && $1 == repetition && $4 == config && $5 == test { count++ }
 				END { print count + 0 }' "$MATRIX_SUMMARY")"
 	success_found=0
-	run_dirs=()
+	summary_files=()
 	shopt -s nullglob
-	run_dirs=("$RUNS_DIR/${MATRIX_ID}-${test}-${config}-r${repetition}-"*)
+	summary_files=("$RUNS_DIR"/*/summary.csv)
 	shopt -u nullglob
-	for run_dir in "${run_dirs[@]}"; do
-		[[ -d "$run_dir" ]] || continue
-		summary_file="${run_dir}/summary.csv"
-		if ! read_summary "$summary_file"; then
+	for summary_file in "${summary_files[@]}"; do
+		run_dir="${summary_file%/*}"
+		if ! read_summary "$summary_file" "$repetition" "$config" "$test"; then
 			continue
 		fi
-		[[ "$SUMMARY_CONFIG" == "$config" && "$SUMMARY_TEST" == "$test" &&
-			"$SUMMARY_RUN_ID" == "${run_dir##*/}" ]] ||
+		[[ "$SUMMARY_CONFIG" == "$config" && "$SUMMARY_TEST" == "$test" ]] || continue
+		[[ "$SUMMARY_RUN_ID" == "${run_dir##*/}" ]] ||
 			die "summary does not match run directory: $summary_file"
 		if ! matrix_run_recorded "$SUMMARY_RUN_ID"; then
 			((attempt_count += 1))
@@ -535,7 +539,7 @@ start_job()
 		return 1
 	fi
 	export FSCMP_LAUNCH_LOG="${RUNS_DIR}/${run_id}.host.log"
-	QEMU_LOG_DIR="$RUNS_DIR" "$FS_COMPARE" "$config" "$test" "$run_id" \
+	QEMU_LOG_DIR="$RUNS_DIR" FSCMP_PLAN_REPETITION="$repetition" "$FS_COMPARE" "$config" "$test" "$run_id" \
 		>"${RUNS_DIR}/${run_id}.host.log" 2>&1 &
 	pid=$!
 	PID_CONFIG["$pid"]=$config
@@ -552,13 +556,13 @@ start_job()
 
 append_synthetic_failure()
 {
-	local config=$1 test=$2 run_id=$3 wall=$4
+	local config=$1 test=$2 run_id=$3 wall=$4 repetition=$5
 	local -a fields=("$run_id" "$config" "$test" fail:summary_missing "$wall")
 	while ((${#fields[@]} < 37)); do
 		fields+=("")
 	done
 	local IFS=,
-	printf '%s\n' "${fields[*]}"
+	printf '%s,%s\n' "${fields[*]}" "$(python3 "${SCRIPT_DIR}/attempt_identity.py" expected "$FSCMP_ATTEMPT_CONTEXT" --repetition "$repetition")"
 }
 
 complete_job()
@@ -589,7 +593,7 @@ complete_job()
 			INTERRUPT_STATUS=1
 		fi
 	fi
-	if read_summary "$summary_file" &&
+	if read_summary "$summary_file" "$repetition" "$config" "$test" &&
 		[[ "$SUMMARY_RUN_ID" == "$run_id" && "$SUMMARY_CONFIG" == "$config" &&
 			"$SUMMARY_TEST" == "$test" ]]; then
 		status=$SUMMARY_STATUS
@@ -598,7 +602,7 @@ complete_job()
 	else
 		wall=$((SECONDS - start_seconds))
 		status=fail:summary_missing
-		row="$(append_synthetic_failure "$config" "$test" "$run_id" "$wall")"
+		row="$(append_synthetic_failure "$config" "$test" "$run_id" "$wall" "$repetition")"
 	fi
 	if ((child_status != 0)); then
 		status="fail:child_exit_${child_status}"

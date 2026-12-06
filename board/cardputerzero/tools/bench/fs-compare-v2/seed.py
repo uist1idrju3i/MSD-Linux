@@ -3,7 +3,6 @@
 
 import argparse
 import contextlib
-import csv
 import hashlib
 import json
 import os
@@ -592,46 +591,6 @@ def trial_contract(run):
     return nonce
 
 
-def matrix_attempts(directory):
-    from preflight import registry
-    paths, configs, variants = registry()
-    tests = "|".join(re.escape(row["test"]) for row in paths)
-    configurations = "|".join(map(re.escape, (*configs, *variants)))
-    pattern = re.compile(re.escape(directory.name) + rf"-(?:{tests})-(?:{configurations})-r[1-9][0-9]*-[0-9]+(?:\.host\.log)?")
-    return [path for path in directory.parent.iterdir() if pattern.fullmatch(path.name)]
-
-
-def matrix_identity(directory, catalog, commit=True, environment=None):
-    from supervisor import atomic_write
-    directory = Path(directory)
-    current = dict(schema=SCHEMA, catalog_sha256=digest(catalog) if catalog else None)
-    saved = directory / "seed-identity.json"
-    sources = matrix_attempts(directory)
-    summary = directory / "matrix-summary.csv"
-    with summary.open() if summary.exists() else contextlib.nullcontext([]) as stream:
-        history = bool(sources) or bool(list(csv.DictReader(stream)))
-    require(not saved.is_symlink(), "seed_matrix_identity_invalid")
-    previous = load(saved) if saved.exists() else None
-    if previous is not None:
-        require(previous == current or not history, "seed_matrix_identity_mismatch")
-    elif history:
-        prior = directory.with_name(directory.name + ".preflight") / "environment.json"
-        seeded = prior.exists() and load(prior).get("seed") is not None
-        seeded = seeded or any((source / name).exists() for source in sources
-                               for name in ("seed-origin.json", "seed-manifest.json"))
-        require(not catalog and not seeded, "seed_matrix_identity_missing")
-    if not commit:
-        return
-    if environment is not None:
-        approved = load(environment).get("seed")
-        approved = approved["catalog_sha256"] if approved is not None else None
-        require(approved == current["catalog_sha256"], "seed_matrix_catalog_changed_after_preflight")
-    if previous == current:
-        return
-    atomic_write(saved, canonical(current))
-    sync_directory(directory)
-
-
 def dispose(directory, expected, master_store, confirmation):
     directory = private_directory(directory, readonly=True)
     master_store = private_directory(master_store)
@@ -684,10 +643,6 @@ def main():
     prepare_trial.add_argument("--profile", choices=PROFILES, required=True)
     contract = commands.add_parser("contract")
     contract.add_argument("run", type=Path)
-    matrix = commands.add_parser("matrix-identity")
-    matrix.add_argument("directory", type=Path)
-    matrix.add_argument("--commit", action="store_true")
-    matrix.add_argument("--environment", type=Path)
     retire = commands.add_parser("dispose")
     retire.add_argument("--seed", type=Path, required=True)
     retire.add_argument("--expect-manifest-sha256", required=True)
@@ -713,9 +668,6 @@ def main():
               args.profile)
     elif args.operation == "contract":
         print(trial_contract(args.run))
-    elif args.operation == "matrix-identity":
-        matrix_identity(args.directory, os.environ.get("FSCMP_SEED_CATALOG"),
-                        commit=args.commit, environment=args.environment)
     elif args.operation == "dispose":
         dispose(args.seed, args.expect_manifest_sha256, args.credential_store, args.confirm_id)
     return 0
