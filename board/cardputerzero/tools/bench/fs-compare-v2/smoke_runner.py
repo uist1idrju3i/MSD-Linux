@@ -87,29 +87,45 @@ def platform_name(value):
 
 
 def resolve_image(image):
-    config_digest = None
-    if "@sha256:" in image:
-        manifest = json.loads(docker(["manifest", "inspect", image]))
-        if not isinstance(manifest, dict):
-            raise ValueError("invalid image manifest")
-        if "manifests" in manifest or manifest.get("mediaType") in (
-                "application/vnd.oci.image.index.v1+json",
-                "application/vnd.docker.distribution.manifest.list.v2+json"):
-            raise ValueError("platform別のmanifest digestを指定してください")
-        if (manifest.get("schemaVersion") != 2 or not isinstance(manifest.get("config"), dict)
-                or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(manifest["config"].get("digest", "")))):
-            raise ValueError("invalid single-platform image manifest")
-        config_digest = manifest["config"]["digest"]
+    ref_digest = image.rsplit("@", 1)[-1]
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", ref_digest):
+        raise ValueError("immutable image digest required")
     value = json.loads(docker(["image", "inspect", "--format", "{{json .}}", image]))
     if not isinstance(value, dict) or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(value.get("Id", ""))):
         raise ValueError("image inspection must identify a single immutable image")
+    repo_digests = value.get("RepoDigests")
+    if repo_digests is None:
+        repo_digests = []
+    if not isinstance(repo_digests, list) or any(
+            not isinstance(ref, str) or not re.fullmatch(r"[^@\s]+@sha256:[0-9a-f]{64}", ref)
+            for ref in repo_digests):
+        raise ValueError("invalid inspected RepoDigests")
+    if ref_digest != value["Id"] and not any(ref.rsplit("@", 1)[-1] == ref_digest for ref in repo_digests):
+        raise ValueError("specified digest is absent from Id and RepoDigests")
+    descriptor = value.get("Descriptor")
+    if descriptor is None:
+        if "@" in image:
+            raise ValueError("image種別を判定できません。sha256:<image ID>を指定してください")
+        if value["Id"] != ref_digest:
+            raise ValueError("inspected image ID does not match the requested image ID")
+    else:
+        if not isinstance(descriptor, dict):
+            raise ValueError("invalid image Descriptor")
+        media_type = descriptor.get("mediaType")
+        if media_type in ("application/vnd.oci.image.index.v1+json",
+                          "application/vnd.docker.distribution.manifest.list.v2+json"):
+            raise ValueError("platform別のmanifest digestを指定してください")
+        if media_type not in ("application/vnd.oci.image.manifest.v1+json",
+                              "application/vnd.docker.distribution.manifest.v2+json"):
+            raise ValueError("image DescriptorのmediaTypeを判定できません")
+        if descriptor.get("digest") != ref_digest:
+            raise ValueError("image Descriptor does not identify the requested digest")
     actual = {key: value.get(key, "") for key in ("Os", "Architecture", "Variant")}
     if any(not isinstance(part, str) or (part and not re.fullmatch(r"[a-z0-9_.-]+", part))
            for part in actual.values()) or any(actual[key] in ("", "unknown") for key in ("Os", "Architecture")):
         raise ValueError("invalid image platform")
-    if config_digest is not None and value["Id"] != config_digest:
-        raise ValueError("local image differs from the specified manifest")
-    return dict(image_id=value["Id"], image_platform=actual)
+    return dict(image_id=value["Id"], image_repo_digests=repo_digests,
+                image_ref_digest=ref_digest, image_platform=actual)
 
 
 def resource_check(value, jobs, allowed=None, memory=None, engine=None):
@@ -236,7 +252,7 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
         mutable = Path(worker["directory"])
         if mutable.is_relative_to(output) or mutable.is_relative_to(cache):
             raise ValueError("worker may not modify shared build or cache")
-    selected = dict(value, platform=platform_name(image["image_platform"]))
+    selected = dict(value, image=image["image_id"], platform=platform_name(image["image_platform"]))
     env = inspect(output, selected, variables, sorted(set(mounts)), policy)
     minimum = 10 * storage.GIB + 3 * storage.positive(env["capacity_rootfs_bytes"]) + smoke_profile.load()["log_limit"]
     if any(worker["disk_bytes"] < minimum for worker in value["workers"]):
@@ -278,7 +294,7 @@ def container_command(name, plan, worker, task):
         if "," in key or "\n" in val:
             raise ValueError("invalid worker environment")
         command += ["--env", f"{key}={val}"]
-    command += [value["image"], "python3", str(HERE / "smoke_runner.py"), "worker", str(task)]
+    command += [plan["identity"]["image_id"], "python3", str(HERE / "smoke_runner.py"), "worker", str(task)]
     return command
 
 
@@ -326,7 +342,13 @@ def run(plan, directory, rows, confirmation):
     if hashlib.sha256(preflight.plan_bytes(rows)).hexdigest() != plan["identity"]["plan_sha256"]:
         raise ValueError("requested plan changed")
     policy = resource_check(plan["resources"], plan["jobs"])
-    if policy != plan["policy"] or create_plan(rows, plan["resources"], plan["output"], plan["jobs"]) != plan:
+    if policy != plan["policy"]:
+        raise ValueError("approved inputs or resource policy changed")
+    current = create_plan(rows, plan["resources"], plan["output"], plan["jobs"])
+    approved_identity, current_identity = dict(plan["identity"]), dict(current["identity"])
+    approved_identity.pop("image_repo_digests", None)
+    current_identity.pop("image_repo_digests", None)
+    if dict(current, identity=current_identity) != dict(plan, identity=approved_identity):
         raise ValueError("approved inputs or resource policy changed")
     directory = storage.persistent(directory)
     mutable = [Path(worker["directory"]) for worker in plan["resources"]["workers"]]

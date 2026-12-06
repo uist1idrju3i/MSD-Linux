@@ -32,7 +32,7 @@ IMAGE_PLATFORM = dict(Os="linux", Architecture="amd64", Variant="")
 
 class ParallelPlatforms(unittest.TestCase):
     @contextmanager
-    def approval(self, root, requested="linux/arm64/v8", manifest=None):
+    def approval(self, root, store="containerd", named=True):
         output, cache = root / "build", root / "cache"
         output.mkdir()
         cache.mkdir()
@@ -40,18 +40,18 @@ class ParallelPlatforms(unittest.TestCase):
         artifact.write_bytes(b"fixture")
         spec = ParallelResources().specification(root, 1)
         spec["image"] = "fixture/image@sha256:" + "c" * 64
-        image = dict(Id="sha256:" + "b" * 64, Os="linux", Architecture="arm64", Variant="v8")
-        if manifest is None:
-            manifest = dict(schemaVersion=2, config=dict(digest=image["Id"]),
-                            mediaType="application/vnd.oci.image.manifest.v1+json")
+        image = dict(Id="sha256:" + ("c" if store == "containerd" else "b") * 64,
+                     RepoDigests=[spec["image"]], Os="linux", Architecture="arm64", Variant="v8")
+        if store == "containerd":
+            image["Descriptor"] = dict(mediaType="application/vnd.oci.image.manifest.v1+json",
+                                       digest="sha256:" + "c" * 64)
+        if not named:
+            spec["image"] = image["Id"]
         def docker(arguments):
             if arguments[:2] == ["image", "inspect"]:
                 return json.dumps(image)
-            if arguments[:2] == ["manifest", "inspect"]:
-                return json.dumps(manifest)
-            raise AssertionError(f"unexpected Docker operation: {arguments[0]}")
-        with mock.patch.dict(os.environ, {"DOCKER_DEFAULT_PLATFORM": requested} if requested else {},
-                             clear=True), \
+            raise AssertionError(f"network metadata operation forbidden: {arguments[0]}")
+        with mock.patch.dict(os.environ, {}, clear=True), \
                 mock.patch.object(W, "docker", side_effect=docker) as control, \
                 mock.patch.object(W, "resource_check", return_value=dict(rootless=True)), \
                 mock.patch.object(K, "reuse_build", return_value={}), \
@@ -67,89 +67,131 @@ class ParallelPlatforms(unittest.TestCase):
                 self.assertEqual(plan["identity"]["image_platform"],
                                  dict(Os="linux", Architecture="arm64", Variant="v8"))
                 self.assertEqual(plan["identity"]["image_id"], image["Id"])
-                self.assertEqual(inspect.call_args.args[1]["image"], spec["image"])
+                self.assertEqual(plan["identity"]["image_repo_digests"], image["RepoDigests"])
+                self.assertEqual(plan["identity"]["image_ref_digest"], spec["image"].split("@")[-1])
+                self.assertEqual(inspect.call_args.args[1]["image"], image["Id"])
                 call = next(call.args[0] for call in control.call_args_list
                             if call.args[0][:2] == ["image", "inspect"])
                 self.assertNotIn("--platform", call)
                 command = W.container_command("fixture", plan, spec["workers"][0], output / "task")
-                self.assertIn(spec["image"], command)
-                self.assertNotIn(image["Id"], command)
+                self.assertIn(image["Id"], command)
                 self.assertEqual(command[command.index("--platform") + 1], "linux/arm64/v8")
                 env = W.docker_environment()
                 self.assertNotIn("DOCKER_DEFAULT_PLATFORM", env)
                 self.assertNotIn("DOCKER_DEFAULT_PLATFORM=", " ".join(command))
 
-    def test_single_manifest_and_image_id_are_supported(self):
-        for kind in ("manifest", "image-id"):
-            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-                manifest = dict(schemaVersion=2, config=dict(digest="sha256:" + "b" * 64))
-                with self.approval(Path(temporary), "", manifest) as (spec, output, image, control):
-                    if kind == "image-id":
-                        spec["image"] = image["Id"]
-                        del image["Variant"]
+    def test_classic_image_id_and_containerd_single_manifest_are_supported(self):
+        for store, named in (("classic", False), ("containerd", False), ("containerd", True)):
+            with self.subTest(store=store, named=named), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                with self.approval(Path(temporary), store, named) as (spec, output, image, control):
+                    del image["Variant"]
                     plan = W.create_plan([("E1", "smoke", "1")], spec, output, 1,
                                          mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
                     self.assertEqual(plan["identity"]["image_id"], image["Id"])
-                    self.assertEqual(plan["identity"]["image_platform"]["Variant"],
-                                     "" if kind == "image-id" else "v8")
-                    if kind == "image-id":
-                        self.assertFalse(any(call.args[0][:2] == ["manifest", "inspect"]
-                                             for call in control.call_args_list))
+                    self.assertEqual(plan["identity"]["image_platform"]["Variant"], "")
+                    self.assertEqual(plan["identity"]["image_ref_digest"], spec["image"].split("@")[-1])
+                    self.assertTrue(all(call.args[0][:2] == ["image", "inspect"]
+                                        for call in control.call_args_list))
+
+    def test_classic_named_ref_is_rejected_with_image_id_guidance(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            with self.approval(Path(temporary), "classic", True) as (spec, output, image, control):
+                with self.assertRaisesRegex(ValueError, "sha256:<image ID>"):
+                    W.resolve_image(spec["image"])
 
     def test_invalid_image_metadata_and_inspection_failure_stop_approval(self):
-        for invalid in ("Id", "Os", "Architecture", "Variant", "config-mismatch", "inspection-error"):
+        for invalid in ("Id", "Os", "Architecture", "Variant", "missing-ref", "inspection-error"):
             with self.subTest(invalid=invalid), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
                 with self.approval(Path(temporary)) as (spec, output, image, control):
                     if invalid == "inspection-error":
                         control.side_effect = subprocess.CalledProcessError(1, ["docker", "image", "inspect"])
-                    elif invalid == "config-mismatch":
+                    elif invalid == "missing-ref":
                         image["Id"] = "sha256:" + "d" * 64
+                        image["RepoDigests"] = []
                     else:
                         image[invalid] = [] if invalid == "Variant" else ""
                     inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
                     with self.assertRaises((ValueError, subprocess.CalledProcessError)):
                         W.create_plan([("E1", "smoke", "1")], spec, output, 1, inspection)
                     inspection.assert_not_called()
-        for manifest in ([], {}, dict(schemaVersion=2, config=None)):
-            with self.subTest(manifest=manifest), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-                with self.approval(Path(temporary), manifest=manifest) as (spec, output, image, control):
+        for descriptor in ([], {}, dict(mediaType="unknown", digest="sha256:" + "c" * 64)):
+            with self.subTest(descriptor=descriptor), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                with self.approval(Path(temporary)) as (spec, output, image, control):
+                    image["Descriptor"] = descriptor
                     with self.assertRaises(ValueError):
                         W.create_plan([("E1", "smoke", "1")], spec, output, 1,
                                       mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
 
-    def test_indexes_and_manifest_lists_are_rejected_even_with_selector(self):
-        for requested in ("", "linux/arm64/v8"):
+    def test_containerd_indexes_and_manifest_lists_are_rejected_for_named_and_bare_refs(self):
+        for named in (False, True):
             for media_type in ("application/vnd.oci.image.index.v1+json",
                                "application/vnd.docker.distribution.manifest.list.v2+json"):
-                for entries in (None, [], [dict(platform=dict(os="linux", architecture="arm64", variant="v8"))],
-                                [dict(platform=dict(os="linux", architecture="amd64")),
-                                 dict(platform=dict(os="linux", architecture="arm64", variant="v8"))]):
-                    with self.subTest(requested=requested, media_type=media_type, entries=entries), \
-                            tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-                        manifest = dict(schemaVersion=2, mediaType=media_type)
-                        if entries is not None:
-                            manifest["manifests"] = entries
-                        with self.approval(Path(temporary), requested, manifest) as (spec, output, image, control):
-                            with self.assertRaisesRegex(ValueError, "platform別のmanifest digestを指定してください"):
-                                W.create_plan([("E1", "smoke", "1")], spec, output, 1,
-                                              mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
+                with self.subTest(named=named, media_type=media_type), \
+                        tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                    with self.approval(Path(temporary), named=named) as (spec, output, image, control):
+                        image["Descriptor"]["mediaType"] = media_type
+                        with self.assertRaisesRegex(ValueError, "platform別のmanifest digestを指定してください"):
+                            W.create_plan([("E1", "smoke", "1")], spec, output, 1,
+                                          mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
 
     def test_platform_change_stops_before_reservation_or_worker(self):
-        for change in (dict(Os="freebsd"), dict(Architecture="amd64"), dict(Variant="v9")):
-            with self.subTest(change=change), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+        for store in ("classic", "containerd"):
+            for change in (dict(Os="freebsd"), dict(Architecture="amd64"), dict(Variant="v9"),
+                           dict(Id="sha256:" + "d" * 64)):
+                with self.subTest(store=store, change=change), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                    root = Path(temporary)
+                    with self.approval(root, store, store != "classic") as (spec, output, image, control):
+                        rows = [("E1", "smoke", "1")]
+                        inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                        original = W.create_plan
+                        plan = original(rows, spec, output, 1, inspection)
+                        image.update(change)
+                        with mock.patch.object(W, "create_plan",
+                                               side_effect=lambda *args: original(*args, inspect=inspection)), \
+                                mock.patch.object(R, "reserve", side_effect=AssertionError("reservation reached")), \
+                                self.assertRaises(ValueError):
+                            W.run(plan, root / "parent", rows, W.fingerprint(plan))
+                        self.assertFalse((root / "parent").exists())
+
+    def test_returned_id_is_opaque_and_ref_digest_may_be_proven_by_repo_digests(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            with self.approval(Path(temporary)) as (spec, output, image, control):
+                image["Id"] = "sha256:" + "d" * 64
+                record = W.resolve_image(spec["image"])
+                self.assertEqual(record["image_id"], image["Id"])
+                self.assertEqual(record["image_ref_digest"], spec["image"].split("@")[-1])
+
+    def test_recorded_ref_digest_mismatch_stops_before_reservation(self):
+        for store in ("classic", "containerd"):
+            with self.subTest(store=store), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
                 root = Path(temporary)
-                with self.approval(root) as (spec, output, image, control):
+                with self.approval(root, store, store != "classic") as (spec, output, image, control):
                     rows = [("E1", "smoke", "1")]
                     inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
                     original = W.create_plan
                     plan = original(rows, spec, output, 1, inspection)
-                    image.update(change)
+                    plan["identity"]["image_ref_digest"] = "sha256:" + "e" * 64
                     with mock.patch.object(W, "create_plan",
                                            side_effect=lambda *args: original(*args, inspect=inspection)), \
                             mock.patch.object(R, "reserve", side_effect=AssertionError("reservation reached")), \
                             self.assertRaises(ValueError):
                         W.run(plan, root / "parent", rows, W.fingerprint(plan))
                     self.assertFalse((root / "parent").exists())
+
+    def test_repo_digest_aliases_do_not_invalidate_approved_identity(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            root = Path(temporary)
+            with self.approval(root) as (spec, output, image, control):
+                rows = [("E1", "smoke", "1")]
+                inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                original = W.create_plan
+                plan = original(rows, spec, output, 1, inspection)
+                image["RepoDigests"].append("another/image@" + image["Id"])
+                with mock.patch.object(W, "create_plan",
+                                       side_effect=lambda *args: original(*args, inspect=inspection)), \
+                        mock.patch.object(R, "reserve", side_effect=InterruptedError("revalidation passed")), \
+                        self.assertRaisesRegex(InterruptedError, "revalidation passed"):
+                    W.run(plan, root / "parent", rows, W.fingerprint(plan))
 
 
 def reserve_child(path, owner, queue):
