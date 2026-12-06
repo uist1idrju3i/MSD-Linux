@@ -205,6 +205,21 @@ class TimingContracts(unittest.TestCase):
 
 
 class OfflineJudgement(unittest.TestCase):
+    def test_legacy_judgement_failure_is_not_an_execution_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trial"
+            fixture(source)
+            M.finalize(source, "smoke", 1)
+            expected = E.inventory(source)["sha256"]
+            report = J.adjudicate(source, expected, Path(temporary) / "out", "current")
+            self.assertEqual(report["verdict"], "pass")
+            self.assertEqual(report["previous_status"], "fail:final_judge")
+            proof = json.loads((source / "phase-run.json").read_text())
+            proof["reaped"] = False
+            M.write_json(source / "phase-run.json", proof)
+            report = J.adjudicate(source, E.inventory(source)["sha256"], Path(temporary) / "failed", "current")
+            self.assertEqual(report["verdict"], "fail")
+
     def test_failed_capture_metadata_cannot_fall_back_to_inline_judgement(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "trial"

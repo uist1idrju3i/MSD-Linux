@@ -173,7 +173,8 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
                     if not previous.exists():
                         missing.append("driver-status")
                     else:
-                        status = json.loads(previous.read_text())["driver_status"]
+                        previous_status = json.loads(previous.read_text())["driver_status"]
+                        status = 0 if row.get("status") == "ok" else (previous_status or 1)
                 if not missing:
                     result, summary, errors = supervisor.evaluate(directory, test, status, run_id=run_id)
         except (OSError, ValueError, KeyError, TypeError, csv.Error):
