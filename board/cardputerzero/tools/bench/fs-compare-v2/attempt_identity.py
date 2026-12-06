@@ -3,11 +3,15 @@
 
 import argparse
 import csv
+import io
 import os
 from pathlib import Path
 import sys
+import tarfile
 
 from seed import digest, load, PROFILES, HEX
+import storage
+import supervisor
 
 
 FIELDS = ("seed_manifest_sha256", "seed_profile", "matrix_id", "plan_sha256", "plan_repetition")
@@ -73,6 +77,75 @@ def actual(directory):
     return value
 
 
+def resume(rows, directory, context, header=None, archive=True, strict=False, record=False):
+    directory = Path(directory)
+    states = {tuple(row): dict(attempts=0, failures=set(), success=False) for row in rows}
+    summary = directory / "matrix-summary.csv"
+    aggregate_header = ["repetition", "attempt", *header] if header else None
+    existing, recorded, additions = [], set(), []
+    if summary.exists():
+        with summary.open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            if strict and reader.fieldnames != aggregate_header:
+                raise ValueError("matrix summary header mismatch")
+            existing = list(reader)
+    for row in existing:
+        repetition = row.get("repetition", "")
+        if not matches(row, context, repetition):
+            if strict:
+                raise ValueError("matrix summary identity is missing or differs; use a new matrix ID")
+            continue
+        recorded.add(row["run_id"])
+        state = states.get((row.get("config"), row.get("test"), repetition))
+        if state is not None:
+            state["attempts"] += 1
+            if row.get("status") != "ok":
+                state["failures"].add(row["run_id"])
+    for source_summary in directory.parent.glob("*/summary.csv"):
+        source = source_summary.parent
+        try:
+            with source_summary.open(newline="") as stream:
+                reader = csv.DictReader(stream)
+                if header is not None and reader.fieldnames != header:
+                    continue
+                values = list(reader)
+            if len(values) != 1:
+                continue
+            row = values[0]
+            repetition = row.get("plan_repetition", "")
+            state = states.get((row.get("config"), row.get("test"), repetition))
+            if state is None or not matches(row, context, repetition) or row.get("run_id") != source.name:
+                continue
+            result = supervisor.published(source_summary)
+            if not result or result["status"] == "ok" and not supervisor.matrix_ok(source_summary, 0):
+                continue
+            if archive:
+                saved = storage.load_json(source / storage.STATE)
+                if saved.get("complete") is not True or saved.get("cleaned") is not True:
+                    continue
+                manifest = storage.verify_archive(saved["archive"], saved["manifest_sha256"])
+                storage.verify_source(source, manifest, cleaned=True)
+            if row["run_id"] not in recorded:
+                recorded.add(row["run_id"])
+                state["attempts"] += 1
+                additions.append(dict(row, repetition=repetition, attempt=str(state["attempts"])))
+            if row["status"] == "ok":
+                state["success"] = True
+            else:
+                state["failures"].add(row["run_id"])
+        except (OSError, ValueError, KeyError, TypeError, tarfile.TarError):
+            continue
+    if record and additions:
+        output = io.StringIO()
+        writer = csv.DictWriter(output, fieldnames=aggregate_header, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(existing + additions)
+        supervisor.atomic_write(summary, output.getvalue().encode())
+    for state in states.values():
+        state["failures"] = len(state["failures"])
+    return states
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
@@ -93,9 +166,20 @@ def main():
     output = commands.add_parser("expected")
     output.add_argument("context", type=Path)
     output.add_argument("--repetition", default="1")
+    indexing = commands.add_parser("index")
+    indexing.add_argument("context", type=Path)
+    indexing.add_argument("plan", type=Path)
+    indexing.add_argument("--header", required=True)
+    indexing.add_argument("--unarchived", action="store_true")
     args = parser.parse_args()
     if args.operation == "bind":
         bind(args.directory, args.plan, os.environ.get("FSCMP_SEED_CATALOG"), args.environment)
+    elif args.operation == "index":
+        from preflight import read_plan
+        states = resume(read_plan(args.plan), args.context.parent, load(args.context), args.header.split(","),
+                        archive=not args.unarchived, strict=True, record=True)
+        for row, state in states.items():
+            print("\t".join((*row, str(state["attempts"]), str(state["failures"]), str(int(state["success"])))))
     elif args.operation == "check":
         with args.summary.open(newline="") as stream:
             rows = list(csv.DictReader(stream))

@@ -227,6 +227,25 @@ class ReviewMatrix(unittest.TestCase):
         self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
         self.assertEqual(self.launches.read_bytes(), count)
 
+    def test_resume_builds_one_index_instead_of_spawning_python_per_plan_result_pair(self):
+        self.plan.write_text("E1\tsmoke\t1\nE1\tsmoke\t2\nE1\tsmoke\t3\n")
+        first = self.run_matrix()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        launches = self.launches.read_bytes()
+        commands = self.root / "python-calls"
+        binary = self.root / "bin"
+        binary.mkdir()
+        wrapper = binary / "python3"
+        wrapper.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >>"{commands}"\nexec "{sys.executable}" "$@"\n')
+        wrapper.chmod(0o755)
+        self.env["PATH"] = str(binary) + os.pathsep + self.env["PATH"]
+        resumed = self.run_matrix()
+        self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+        self.assertEqual(self.launches.read_bytes(), launches)
+        calls = commands.read_text().splitlines()
+        self.assertLessEqual(len(calls), 4, calls)
+        self.assertEqual(sum("attempt_identity.py index " in call for call in calls), 1)
+
     def standalone(self, legacy=False):
         source = self.runs / "trial-smoke-E1-r1-standalone"
         with mock.patch.dict(os.environ, self.env, clear=True):

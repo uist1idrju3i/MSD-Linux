@@ -19,7 +19,7 @@ import tarfile
 import time
 import uuid
 
-from supervisor import finalize, load_json, matrix_ok, published, write_json
+from supervisor import finalize, load_json, write_json
 
 
 GIB = 1024 ** 3
@@ -171,42 +171,11 @@ def prepare(directory, output, attempts, counts=None):
 
 
 def remaining_attempts(rows, matrix, maximum, identity=None):
-    from attempt_identity import matches
+    from attempt_identity import resume
     if identity is None:
         return len(rows) * maximum
-    matrix = Path(matrix)
-    summary = matrix / "matrix-summary.csv"
-    with summary.open() if summary.exists() else io.StringIO("") as stream:
-        recorded = list(csv.DictReader(stream))
-    remaining = 0
-    for config, test, repetition in rows:
-        failures = {row["run_id"] for row in recorded
-                    if (row.get("config"), row.get("test"), row.get("repetition")) ==
-                    (config, test, repetition) and row.get("status") != "ok" and matches(row, identity, repetition)}
-        success = False
-        for summary_file in matrix.parent.glob("*/summary.csv"):
-            source = summary_file.parent
-            try:
-                with summary_file.open(newline="") as stream:
-                    values = list(csv.DictReader(stream))
-                if (len(values) != 1 or not matches(values[0], identity, repetition)
-                        or (values[0].get("config"), values[0].get("test")) != (config, test)):
-                    continue
-                state = load_json(source / STATE)
-                if not state.get("complete") or not state.get("cleaned"):
-                    continue
-                manifest = verify_archive(state["archive"], state["manifest_sha256"])
-                verify_source(source, manifest, cleaned=True)
-                result = published(source / "summary.csv")
-                if result and matrix_ok(source / "summary.csv", 0):
-                    success = True
-                elif result and result["status"] != "ok":
-                    failures.add(source.name)
-            except (OSError, ValueError, KeyError, tarfile.TarError):
-                continue
-        if not success:
-            remaining += max(0, maximum - len(failures))
-    return remaining
+    states = resume(rows, matrix, identity)
+    return sum(max(0, maximum - state["failures"]) for state in states.values() if not state["success"])
 
 
 def check_capacity():

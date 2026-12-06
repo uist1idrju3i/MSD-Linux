@@ -197,8 +197,6 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 	IFS=$'\t' read -r config test repetition extra <<<"$line"
 	[[ -z "${extra:-}" && -n "$config" && -n "$test" && -n "$repetition" ]] ||
 		die "plan row must have exactly three non-empty columns: $line"
-	python3 "${SCRIPT_DIR}/preflight.py" validate "$config" "$test" ||
-		die "unsupported path in plan: $config/$test"
 	[[ "$repetition" =~ ^[1-9][0-9]*$ ]] ||
 		die "repetition must be a positive integer: $repetition"
 	key="${config}|${test}|${repetition}"
@@ -237,8 +235,6 @@ if [[ -s "$MATRIX_SUMMARY" ]]; then
 	read -r existing_header <"$MATRIX_SUMMARY"
 	[[ "$existing_header" == "$MATRIX_HEADER" ]] ||
 		die "matrix-summary.csv header does not match this driver"
-	python3 "${SCRIPT_DIR}/attempt_identity.py" check "$FSCMP_ATTEMPT_CONTEXT" "$MATRIX_SUMMARY" --aggregate ||
-		die "matrix summary identity is missing or differs; use a new matrix ID"
 fi
 (
 	exec {lock_fd}>"$WRITE_LOCK"
@@ -270,14 +266,6 @@ append_matrix_row()
 		flock -u "$lock_fd"
 		exec {lock_fd}>&-
 	)
-}
-
-matrix_run_recorded()
-{
-	local run_id=$1
-	awk -F, -v id="$run_id" \
-		'NR > 1 && $3 == id { found = 1 } END { exit !found }' \
-		"$MATRIX_SUMMARY"
 }
 
 SUMMARY_ROW=
@@ -314,41 +302,15 @@ FAILED=0
 WALL_SUM=0
 WALL_COUNT=0
 declare -a QUEUE_CONFIGS=() QUEUE_TESTS=() QUEUE_REPETITIONS=() QUEUE_ATTEMPTS=()
-	for ((index = 0; index < ${#PLAN_CONFIGS[@]}; index++)); do
-		config=${PLAN_CONFIGS[index]}
-		test=${PLAN_TESTS[index]}
-		repetition=${PLAN_REPETITIONS[index]}
-		attempt_count="$(awk -F, -v config="$config" -v test="$test" \
-			-v repetition="$repetition" \
-			'NR > 1 && $1 == repetition && $4 == config && $5 == test { count++ }
-				END { print count + 0 }' "$MATRIX_SUMMARY")"
-	success_found=0
-	summary_files=()
-	shopt -s nullglob
-	summary_files=("$RUNS_DIR"/*/summary.csv)
-	shopt -u nullglob
-	for summary_file in "${summary_files[@]}"; do
-		run_dir="${summary_file%/*}"
-		if ! read_summary "$summary_file" "$repetition" "$config" "$test"; then
-			continue
-		fi
-		[[ "$SUMMARY_CONFIG" == "$config" && "$SUMMARY_TEST" == "$test" ]] || continue
-		[[ "$SUMMARY_RUN_ID" == "${run_dir##*/}" ]] ||
-			die "summary does not match run directory: $summary_file"
-		if ! matrix_run_recorded "$SUMMARY_RUN_ID"; then
-			((attempt_count += 1))
-			append_matrix_row "$repetition" "$attempt_count" \
-				"$SUMMARY_RUN_ID" "$SUMMARY_ROW"
-		fi
-		if [[ "$SUMMARY_STATUS" == ok ]]; then
-			success_found=1
-		fi
-	done
-	failure_count="$(awk -F, -v config="$config" -v test="$test" \
-		-v repetition="$repetition" \
-		'NR > 1 && $1 == repetition && $4 == config && $5 == test &&
-			$6 != "ok" { count++ }
-			END { print count + 0 }' "$MATRIX_SUMMARY")"
+index_options=()
+if [[ -n "${FS_COMPARE_V2_DRIVER:-}" ]]; then
+	index_options+=(--unarchived)
+fi
+RESUME_INDEX="${MATRIX_DIR}/resume-index.tsv"
+python3 "${SCRIPT_DIR}/attempt_identity.py" index "$FSCMP_ATTEMPT_CONTEXT" "$MATRIX_PLAN" \
+	--header "$SUMMARY_HEADER" "${index_options[@]}" >"${RESUME_INDEX}.tmp"
+mv -- "${RESUME_INDEX}.tmp" "$RESUME_INDEX"
+while IFS=$'\t' read -r config test repetition attempt_count failure_count success_found; do
 	if ((success_found)); then
 		((DONE += 1))
 	elif ((failure_count >= MAX_ATTEMPTS)); then
@@ -360,7 +322,7 @@ declare -a QUEUE_CONFIGS=() QUEUE_TESTS=() QUEUE_REPETITIONS=() QUEUE_ATTEMPTS=(
 		QUEUE_REPETITIONS+=("$repetition")
 		QUEUE_ATTEMPTS+=("$((failure_count + 1))")
 	fi
-done
+done <"$RESUME_INDEX"
 
 if [[ -s "$MATRIX_SUMMARY" ]]; then
 	read -r WALL_SUM WALL_COUNT < <(
