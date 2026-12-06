@@ -115,6 +115,20 @@ class SeedContracts(SeedFixture):
         with self.assertRaisesRegex(ValueError, "seed_schema_mismatch"):
             self.verify(directory, expected)
 
+    def test_manifest_field_types_are_rejected_before_use(self):
+        directory, expected = self.make_seed()
+        original = seed.load(directory / "manifest.json")
+        for field in original:
+            with self.subTest(field=field):
+                value = copy.deepcopy(original)
+                value[field] = None
+                path = directory / "manifest.json"
+                path.chmod(0o600)
+                path.write_bytes(seed.canonical(value))
+                path.chmod(0o400)
+                with self.assertRaises(ValueError):
+                    self.verify(directory, seed.digest(path))
+
     def test_02_all_artifact_and_harness_mismatches(self):
         directory, expected = self.make_seed()
         for relative in seed.inputs(self.output):
@@ -302,6 +316,13 @@ class SeedContracts(SeedFixture):
         seed.select(catalog, "full", self.output)
         with self.assertRaisesRegex(ValueError, "profile_mismatch"):
             seed.select(catalog, "smoke", self.output)
+        import preflight
+        environment = dict(seed=dict(catalog_sha256=seed.digest(catalog),
+                                     profiles=dict(full=entry, smoke=entry)))
+        before = preflight.identity(environment, [])
+        changed = copy.deepcopy(environment)
+        changed["seed"]["profiles"]["full"]["manifest_sha256"] = "0" * 64
+        self.assertNotEqual(before, preflight.identity(changed, []))
 
     def test_12_archive_exclusion_and_conservative_capacity(self):
         import storage
@@ -364,6 +385,19 @@ class SeedContracts(SeedFixture):
             seed.working_credentials(directory, manifest, self.master, destination, [])
         self.master.chmod(0o700)
         master = self.master / (directory.name + ".json")
+        actual_fstat = os.fstat
+        inode = master.stat().st_ino
+
+        def other_owner(fd):
+            info = actual_fstat(fd)
+            if info.st_ino == inode:
+                row = list(info)
+                row[4] = os.getuid() + 1
+                return os.stat_result(row)
+            return info
+
+        with mock.patch.object(os, "fstat", side_effect=other_owner), self.assertRaisesRegex(ValueError, "credential_permissions"):
+            seed.working_credentials(directory, manifest, self.master, destination, [])
         saved = master.with_suffix(".saved")
         master.rename(saved)
         master.symlink_to(saved)
