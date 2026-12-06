@@ -377,8 +377,11 @@ def safe_environment(output):
 def tools(output):
     qemu = shutil.which("qemu-system-aarch64")
     require(qemu is not None, "seed_qemu_binary_missing")
-    return {name: dict(path=str(Path(path).resolve()), sha256=digest(path)) for name, path in
-            (("qemu", qemu), ("fdtput", Path(output) / "host/bin/fdtput"))}
+    records = {}
+    for name, path in (("qemu", qemu), ("fdtput", Path(output) / "host/bin/fdtput")):
+        resolved = Path(path).resolve(strict=True)
+        records[name] = dict(path=str(resolved), sha256=digest(resolved))
+    return records
 
 
 def plan(output, build, profile, store, credentials, destination):
