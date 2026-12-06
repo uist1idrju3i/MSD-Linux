@@ -1,5 +1,8 @@
 # /data file system比較実験の生データ
 
+試行12の原票は、[試行12の索引](fs-compare/stage4-attempt-12/README.md)にあります。
+予定851件のうち、中止時点でcoverageに記録された202件と、入力・harness・中止の補助証拠を保管しています。
+
 試行07・08のtext証拠は`fs-compare/stage4-attempt-07-text-01.tar.zst`と
 `fs-compare/stage4-attempt-08-text-01.tar.zst`に保存した。各元text archiveに、
 単独再実行・host調査archiveの内容を`investigation/`以下として加えた写しである。

@@ -1,0 +1,2 @@
+{"classification":"interrupted","evidence":"host:ABORTED.txt","in_completed_coverage":false,"note":"851件を予定した実行の中止時点。202件のcoverageと中止runを混同しない。","path":"rerun-f28f4ff-12/smoke/attempt-1795882008877713480/probe-B3-T4-nosync","source":"collection"}
+{"classification":"earlier-stopped-attempt","evidence":"host:smoke-enospc-01.sha256","note":"別の中止記録。coverageの202件へ加算しない。","path":"smoke-enospc-01","source":"host"}
