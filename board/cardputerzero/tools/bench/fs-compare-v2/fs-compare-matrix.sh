@@ -163,6 +163,7 @@ flock -n "$driver_lock_fd" ||
 printf 'fs-compare-v2/1\n' >"${MATRIX_DIR}/.v2"
 
 python3 "${SCRIPT_DIR}/preflight.py" validate-plan "$PLAN_FILE"
+python3 "${SCRIPT_DIR}/seed.py" matrix-identity "$MATRIX_DIR"
 if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 	preflight_dir="${RUNS_DIR}/${MATRIX_ID}.preflight"
 	export FSCMP_CAPACITY_FILE="${preflight_dir}/capacity.json"

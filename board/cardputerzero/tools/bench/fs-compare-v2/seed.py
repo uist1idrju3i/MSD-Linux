@@ -568,6 +568,27 @@ def trial_contract(run):
     return nonce
 
 
+def matrix_identity(directory, catalog):
+    directory = Path(directory)
+    current = dict(schema=SCHEMA, catalog_sha256=digest(catalog) if catalog else None)
+    saved = directory / "seed-identity.json"
+    if saved.exists():
+        require(load(saved) == current, "seed_matrix_identity_mismatch")
+        return
+    history = any((directory / name).exists() for name in ("plan.tsv", "matrix-summary.csv", ".state"))
+    sources = list(directory.parent.glob(directory.name + "-*"))
+    history = history or bool(sources)
+    environment = directory.with_name(directory.name + ".preflight") / "environment.json"
+    seeded = environment.exists() and load(environment).get("seed") is not None
+    seeded = seeded or any((source / name).exists() for source in sources
+                           for name in ("seed-origin.json", "seed-manifest.json"))
+    require(not history or (not catalog and not seeded), "seed_matrix_identity_missing")
+    write(saved, current)
+    with regular(saved) as fd:
+        os.fsync(fd)
+    sync_directory(directory)
+
+
 def dispose(directory, expected, master_store, confirmation):
     directory = private_directory(directory, readonly=True)
     master_store = private_directory(master_store)
@@ -620,6 +641,8 @@ def main():
     prepare_trial.add_argument("--profile", choices=PROFILES, required=True)
     contract = commands.add_parser("contract")
     contract.add_argument("run", type=Path)
+    matrix = commands.add_parser("matrix-identity")
+    matrix.add_argument("directory", type=Path)
     retire = commands.add_parser("dispose")
     retire.add_argument("--seed", type=Path, required=True)
     retire.add_argument("--expect-manifest-sha256", required=True)
@@ -645,6 +668,8 @@ def main():
               args.profile)
     elif args.operation == "contract":
         print(trial_contract(args.run))
+    elif args.operation == "matrix-identity":
+        matrix_identity(args.directory, os.environ.get("FSCMP_SEED_CATALOG"))
     elif args.operation == "dispose":
         dispose(args.seed, args.expect_manifest_sha256, args.credential_store, args.confirm_id)
     return 0
