@@ -3,6 +3,7 @@
 
 import argparse
 import contextlib
+import csv
 import hashlib
 import json
 import os
@@ -591,6 +592,15 @@ def trial_contract(run):
     return nonce
 
 
+def matrix_attempts(directory):
+    from preflight import registry
+    paths, configs, variants = registry()
+    tests = "|".join(re.escape(row["test"]) for row in paths)
+    configurations = "|".join(map(re.escape, (*configs, *variants)))
+    pattern = re.compile(re.escape(directory.name) + rf"-(?:{tests})-(?:{configurations})-r[1-9][0-9]*-[0-9]+(?:\.host\.log)?")
+    return [path for path in directory.parent.iterdir() if pattern.fullmatch(path.name)]
+
+
 def matrix_identity(directory, catalog):
     directory = Path(directory)
     current = dict(schema=SCHEMA, catalog_sha256=digest(catalog) if catalog else None)
@@ -598,9 +608,10 @@ def matrix_identity(directory, catalog):
     if saved.exists():
         require(load(saved) == current, "seed_matrix_identity_mismatch")
         return
-    history = any((directory / name).exists() for name in ("plan.tsv", "matrix-summary.csv", ".state"))
-    sources = list(directory.parent.glob(directory.name + "-*"))
-    history = history or bool(sources)
+    sources = matrix_attempts(directory)
+    summary = directory / "matrix-summary.csv"
+    with summary.open() if summary.exists() else contextlib.nullcontext([]) as stream:
+        history = bool(sources) or bool(list(csv.DictReader(stream)))
     environment = directory.with_name(directory.name + ".preflight") / "environment.json"
     seeded = environment.exists() and load(environment).get("seed") is not None
     seeded = seeded or any((source / name).exists() for source in sources

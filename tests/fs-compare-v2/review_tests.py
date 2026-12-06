@@ -120,20 +120,33 @@ class ReviewCreationSignals(SeedFixture):
 
 
 class ReviewMatrix(unittest.TestCase):
+    def test_prefix_siblings_are_not_attempts_of_a_new_matrix(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            matrix = root / "trial"
+            matrix.mkdir()
+            for name in ("trial-baseline", "trial-baseline-smoke-E1-r1-1700000000"):
+                sibling = root / name
+                sibling.mkdir()
+                (sibling / "seed-origin.json").write_text("{}\n")
+            catalog = root / "catalog.json"
+            catalog.write_text('{"fixture_seed":"A"}\n')
+            seed.matrix_identity(matrix, catalog)
+
     def test_unbound_history_cannot_be_relabelled_as_seed_or_fresh(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             matrix = root / "old-id"
             matrix.mkdir()
             (matrix / "plan.tsv").write_text("E1\tsmoke\t1\n")
+            source = root / "old-id-smoke-E1-r1-1700000000"
+            source.mkdir()
             catalog = root / "catalog.json"
             catalog.write_text('{"fixture_seed":"A"}\n')
             with self.assertRaisesRegex(ValueError, "seed_matrix_identity_missing"):
                 seed.matrix_identity(matrix, catalog)
             seed.matrix_identity(matrix, None)
             (matrix / "seed-identity.json").unlink()
-            source = root / "old-id-smoke-E1-r1-old"
-            source.mkdir()
             (source / "seed-origin.json").write_text("{}\n")
             with self.assertRaisesRegex(ValueError, "seed_matrix_identity_missing"):
                 seed.matrix_identity(matrix, None)
