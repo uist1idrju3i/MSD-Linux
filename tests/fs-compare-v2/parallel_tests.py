@@ -51,6 +51,19 @@ def cache_child(directory, value, source, queue):
 
 
 class ParallelResources(unittest.TestCase):
+    def test_ledger_name_never_collides_with_its_lock(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for name in ("ledger.lock", "ledger", "ledger.json", "ledger.other"):
+                with self.subTest(name=name):
+                    ledger = Path(temporary) / name
+                    R.reserve(ledger, "fixture", {}, cpus=[0])
+                    self.assertEqual(M.load_json(ledger)["schema"], R.LEDGER)
+                    self.assertTrue(ledger.with_name(ledger.name + ".lock").is_file())
+                    with self.assertRaises(ValueError):
+                        R.reserve(ledger, "fixture", {}, cpus=[0])
+                    R.release(ledger, "fixture", True)
+                    self.assertEqual(M.load_json(ledger)["reservations"], {})
+
     def test_atomic_device_cpu_ram_reservations_and_release(self):
         with tempfile.TemporaryDirectory() as temporary:
             ledger = Path(temporary) / "ledger.json"

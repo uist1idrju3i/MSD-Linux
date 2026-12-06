@@ -20,7 +20,7 @@ LEDGER = "fs-compare-reservations/1"
 @contextmanager
 def locked(path):
     path = Path(path)
-    with path.with_suffix(".lock").open("a") as lock:
+    with path.with_name(path.name + ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield
 
