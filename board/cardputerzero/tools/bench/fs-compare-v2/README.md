@@ -38,6 +38,16 @@ archive先は既定でruns rootの`archives/`です。`FSCMP_ARCHIVE_DIR`で別�
 
 ## 環境検査とsmoke
 
+比較対象の20 base（B5を含む）と、その試験imageを置く外側の`/data`は別です。
+run・verifyとも、guestはrun directoryを作る前に外側を検査します。
+mount元のdm UUIDがLUKS2で、cryptsetupのstatusもLUKS2であること、
+filesystemがBtrfsで、data・metadataがDUP、checksumがxxhash64、
+mount optionに`noatime,nodev,nosuid,compress=zstd:3`がそろうことを要求します。
+不一致や取得失敗は`environment_error_outer_data_*`で停止します。
+比較対象のformat・暗号設定は変更しません。
+PIN対話の自動化と初期化済みseedの再利用は未実装です。
+この事前検査だけでは、現行製品imageの無人QEMU試験は完了しません。
+
 `preflight.py`が単発とmatrixの通常入口から呼ばれます。test imageの展開・加工より前にhost toolの実体・version・hash、kernel・DTB・rootfs・SD image・workload・replay-logのhashを確認します。Buildrootの`.config`と、build配下のLinux・BusyBoxの生成済み`.config`を保存します。fragmentだけでは代用せず、必要なkernel機能は組込みの`=y`を要求します。欠損、version取得失敗、設定不足、異なるkernel/DTBへの環境変数による差替えは停止します。
 
 承認済みの環境へ固定する場合は、単発・matrixとも`--expect-environment FILE`で保存済み`environment.json`を渡します。tool versionを含む現在の環境が一致しなければ、smokeやimage作成の前に停止します。指定しない初回は環境を収集し、そのhashに対してsmokeを実行します。

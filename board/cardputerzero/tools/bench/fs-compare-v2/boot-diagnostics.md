@@ -10,6 +10,11 @@
 
 許容した診断も最終error一覧に元の文面・行番号・理由・出典を残す。別kernelやQEMUで文面が変わったら再確認する。
 
+partition 4/7の再読込み失敗の許容は、旧ext4の`/data`のlogだけに残す。
+`msd-data-partition-grow:`または`msd-data: /data btrfs `を含むlogには適用しない。
+現行helperは`sfdisk --no-reread`を使うため、旧helperの再読込み失敗を正常とは扱わない。
+現行の初期化で発生した未知のerrorは停止理由として残す。
+
 ## 元logの全24行
 
 | 行番号 | 数 | 発生元と判断 |

@@ -254,7 +254,9 @@ def aggregate_errors(logs, test):
         repaired_summaries = t6_repaired_summaries(t6_lines) if t6_lines is not None else set()
         qemu = machine = kernel = model = closed = False
         grow_pending = False
-        grow_complete = any(marker in lines for marker in GROW_COMPLETE_MARKERS)
+        product_data = any(line.startswith(("msd-data-partition-grow:",
+                                           "msd-data: /data btrfs ")) for line in lines)
+        grow_complete = not product_data and any(marker in lines for marker in GROW_COMPLETE_MARKERS)
         smoke = any(re.fullmatch(r"msd\.fscmp: SMOKE_PROFILE sha256=[a-f0-9]{64}", text)
                     for _, text in boot_serial_lines(lines, lambda: True))
         def known_environment():

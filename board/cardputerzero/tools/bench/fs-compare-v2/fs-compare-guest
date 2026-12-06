@@ -143,6 +143,9 @@ W3_CYCLE=
 W3_MAX_RECORD=
 T1_CSV="${RUN_PATH}/T1-points.csv"
 
+"${SCRIPT_DIR}/fs-compare-probe" "$EXPECTED_KERNEL" >/dev/console 2>&1 ||
+	fail environment_error_probe
+
 if [ "$phase" = run ]; then
 	mkdir -p "$RUNS_DIR"
 	if ! mkdir "$RUN_PATH"; then
@@ -152,8 +155,6 @@ else
 	[ -d "$RUN_PATH" ] || fail "guest_run_directory_missing"
 fi
 mkdir -p "$MOUNTPOINT" "$REPLAY_MOUNT"
-"${SCRIPT_DIR}/fs-compare-probe" "$EXPECTED_KERNEL" >/dev/console 2>&1 ||
-	fail environment_error_probe
 
 make_keyfiles()
 {
