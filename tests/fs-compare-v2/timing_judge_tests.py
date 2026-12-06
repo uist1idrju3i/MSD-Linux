@@ -295,6 +295,19 @@ class OfflineJudgement(unittest.TestCase):
                 self.assertNotEqual(P.main(), 0)
             self.assertEqual(json.loads((root / "trial" / "capture-completion.json").read_text())["driver_status"], 1)
 
+    def test_deferred_single_preserves_start_failure_without_completion(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with mock.patch.dict(os.environ, {"QEMU_LOG_DIR": str(root)}, clear=True), \
+                    mock.patch.object(sys, "argv", ["preflight.py", "single", "E1", "smoke",
+                                                    "trial", "--judgement", "deferred"]), \
+                    mock.patch.object(P, "gate", return_value=(None, {"kernel_release": "fixture"})), \
+                    mock.patch.object(S, "check_capacity"), \
+                    mock.patch.object(S, "run_child", return_value=SimpleNamespace(returncode=127)), \
+                    mock.patch.object(S, "archive_root", return_value=root / "archives"):
+                self.assertEqual(P.main(), 127)
+            self.assertFalse((root / "trial" / "capture-completion.json").exists())
+
     def test_legacy_judgement_failure_is_not_an_execution_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "trial"
