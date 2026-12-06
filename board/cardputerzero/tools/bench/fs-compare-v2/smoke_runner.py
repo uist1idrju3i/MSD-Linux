@@ -38,6 +38,11 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+def identity_inputs(value):
+    return {key: item for key, item in value.items()
+            if key not in ("image_repo_digests", "image_repo_tags")}
+
+
 def read_plan(path):
     paths, _, _ = preflight.registry()
     selected = {entry["path"]: entry for entry in paths}
@@ -124,8 +129,7 @@ def resolve_image(image):
     if any(not isinstance(part, str) or (part and not re.fullmatch(r"[a-z0-9_.-]+", part))
            for part in actual.values()) or any(actual[key] in ("", "unknown") for key in ("Os", "Architecture")):
         raise ValueError("invalid image platform")
-    return dict(image_id=value["Id"], image_repo_digests=repo_digests,
-                image_ref_digest=ref_digest, image_platform=actual)
+    return dict(image_id=value["Id"], image_ref_digest=ref_digest, image_platform=actual)
 
 
 def resource_check(value, jobs, allowed=None, memory=None, engine=None):
@@ -260,7 +264,7 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
     identity = dict(plan_sha256=hashlib.sha256(preflight.plan_bytes(rows)).hexdigest(),
                     environment=env, profile_sha256=smoke_profile.fingerprint(),
                     build=build,
-                    seed=env.get("seed", "fresh"), image=value["image"], rootfs_cache=cache_keys, **image)
+                    seed=env.get("seed", "fresh"), rootfs_cache=cache_keys, **image)
     return dict(schema=SCHEMA, jobs=jobs, cases=cases, resources=value, policy=policy,
                 output=str(output), identity=identity, variables=variables,
                 read_only_mounts=sorted(set(mounts)))
@@ -345,9 +349,7 @@ def run(plan, directory, rows, confirmation):
     if policy != plan["policy"]:
         raise ValueError("approved inputs or resource policy changed")
     current = create_plan(rows, plan["resources"], plan["output"], plan["jobs"])
-    approved_identity, current_identity = dict(plan["identity"]), dict(current["identity"])
-    approved_identity.pop("image_repo_digests", None)
-    current_identity.pop("image_repo_digests", None)
+    approved_identity, current_identity = identity_inputs(plan["identity"]), identity_inputs(current["identity"])
     if dict(current, identity=current_identity) != dict(plan, identity=approved_identity):
         raise ValueError("approved inputs or resource policy changed")
     directory = storage.persistent(directory)

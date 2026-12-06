@@ -100,7 +100,8 @@ def indexed(value, expected_count, verify=verify_record):
 def compare_values(left, right, count, verify=verify_record):
     if count < 1 or left.get("jobs") != 1 or right.get("jobs") != 4:
         raise ValueError("comparison requires nonempty one-worker and four-worker results")
-    if left["identity"] != right["identity"]:
+    identity = smoke_runner.identity_inputs(left["identity"])
+    if identity != smoke_runner.identity_inputs(right["identity"]):
         raise ValueError("smoke input identities differ")
     lp, lr, ls = indexed(left, count, verify)
     rp, rr, rs = indexed(right, count, verify)
@@ -122,7 +123,7 @@ def compare_values(left, right, count, verify=verify_record):
             name: dict(left=lraw.get(name), right=rraw.get(name))
             for name in sorted(set(lraw) | set(rraw)) if lraw.get(name) != rraw.get(name)}))
     return dict(schema="fs-compare-parallel-comparison/1", equivalent=True, count=count,
-                identity=left["identity"], raw_differences=differences,
+                identity=identity, raw_differences=differences,
                 left_raw=left, right_raw=right)
 
 

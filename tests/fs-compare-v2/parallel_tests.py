@@ -67,7 +67,7 @@ class ParallelPlatforms(unittest.TestCase):
                 self.assertEqual(plan["identity"]["image_platform"],
                                  dict(Os="linux", Architecture="arm64", Variant="v8"))
                 self.assertEqual(plan["identity"]["image_id"], image["Id"])
-                self.assertEqual(plan["identity"]["image_repo_digests"], image["RepoDigests"])
+                self.assertNotIn("image_repo_digests", plan["identity"])
                 self.assertEqual(plan["identity"]["image_ref_digest"], spec["image"].split("@")[-1])
                 self.assertEqual(inspect.call_args.args[1]["image"], image["Id"])
                 call = next(call.args[0] for call in control.call_args_list
@@ -192,6 +192,22 @@ class ParallelPlatforms(unittest.TestCase):
                         mock.patch.object(R, "reserve", side_effect=InterruptedError("revalidation passed")), \
                         self.assertRaisesRegex(InterruptedError, "revalidation passed"):
                     W.run(plan, root / "parent", rows, W.fingerprint(plan))
+
+    def test_alias_only_changes_leave_plan_identity_and_approval_unchanged(self):
+        for store in ("classic", "containerd"):
+            with self.subTest(store=store), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                with self.approval(Path(temporary), store, store != "classic") as (spec, output, image, control):
+                    rows = [("E1", "smoke", "1")]
+                    inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                    left = W.create_plan(rows, spec, output, 1, inspection)
+                    image["RepoTags"] = ["new/name:tag"]
+                    image["RepoDigests"] = [spec["image"]] if "@" in spec["image"] else []
+                    image["RepoDigests"].append("another/image@sha256:" + "f" * 64)
+                    right = W.create_plan(rows, spec, output, 1, inspection)
+                    self.assertEqual(left["identity"], right["identity"])
+                    self.assertEqual(W.fingerprint(left), W.fingerprint(right))
+                    self.assertNotIn("image_repo_digests", left["identity"])
+                    self.assertNotIn("image_repo_tags", left["identity"])
 
 
 def reserve_child(path, owner, queue):
@@ -412,6 +428,21 @@ class ParallelReuse(unittest.TestCase):
 
 
 class ParallelComparison(unittest.TestCase):
+    def test_saved_aliases_are_ignored_but_different_image_id_is_rejected(self):
+        left = self.values()
+        right = copy.deepcopy(left)
+        right["jobs"] = 4
+        identity = dict(image_id=IMAGE_ID, image_ref_digest=IMAGE_ID, image_platform=IMAGE_PLATFORM)
+        left["identity"].update(identity, image_repo_digests=["old/name@" + IMAGE_ID],
+                                image_repo_tags=["old/name:tag"])
+        right["identity"].update(identity, image_repo_digests=["new/name@" + IMAGE_ID],
+                                 image_repo_tags=["new/name:tag"])
+        verify = lambda record, case, identity: dict(outcome="pass", phases=["run"])
+        self.assertTrue(C.compare_values(left, right, 48, verify)["equivalent"])
+        right["identity"]["image_id"] = "sha256:" + "e" * 64
+        with self.assertRaises(ValueError):
+            C.compare_values(left, right, 48, verify)
+
     def test_required_supervisor_log_cannot_be_deleted_or_omitted_from_evidence(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "trial"
