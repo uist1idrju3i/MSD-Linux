@@ -230,6 +230,36 @@ class ParallelReuse(unittest.TestCase):
 
 
 class ParallelComparison(unittest.TestCase):
+    def test_required_supervisor_log_cannot_be_deleted_or_omitted_from_evidence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trial"
+            import smoke_profile
+            text = (M.MARKERS["run"] + "\nmsd.fscmp: environment_ok kernel=fixture\n"
+                    f"msd.fscmp: SMOKE_PROFILE sha256={smoke_profile.fingerprint()}\n")
+            fixture(source, text=text)
+            (source / "launcher.log").write_text("")
+            supervisor_log = source / "supervisor-run.log"
+            supervisor_log.write_text("")
+            M.finalize(source, "smoke", 0)
+            case = dict(config="E1", path=P.registry()[0][0], repetition="1", expected="pass")
+            record = dict(config="E1", path="smoke", repetition="1", expected="pass", phases=["run"],
+                          path_definition=case["path"], unsupported=None, run=str(source), test="smoke",
+                          child_status=0, ok=True,
+                          evidence={str(path): P.digest(path) for path in source.iterdir() if path.is_file()})
+            identity = {"environment": {"kernel_release": "fixture"}}
+            with mock.patch.object(C.preflight, "covered", return_value=True):
+                self.assertEqual(C.verify_record(record, case, identity)["outcome"], "pass")
+                supervisor_log.unlink()
+                with self.assertRaises((OSError, ValueError)):
+                    C.verify_record(record, case, identity)
+                supervisor_log.write_text("")
+                del record["evidence"][str(supervisor_log)]
+                with self.assertRaises(ValueError):
+                    C.verify_record(record, case, identity)
+                record["evidence"][str(supervisor_log)] = "0" * 64
+                with self.assertRaises(ValueError):
+                    C.verify_record(record, case, identity)
+
     def values(self, count=48):
         path = dict(path="smoke", test="smoke", phases="run", points="none")
         cases = [dict(config="E1", path=path, repetition=str(i + 1), expected="pass") for i in range(count)]
@@ -278,11 +308,14 @@ class ParallelComparison(unittest.TestCase):
             text = (M.MARKERS["run"] + "\nmsd.fscmp: environment_ok kernel=fixture\n"
                     f"msd.fscmp: SMOKE_PROFILE sha256={smoke_profile.fingerprint()}\n")
             fixture(source, text=text)
+            (source / "launcher.log").write_text("")
+            (source / "supervisor-run.log").write_text("")
             M.finalize(source, "smoke", 0)
             case = dict(config="E1", path=P.registry()[0][0], repetition="1", expected="pass")
             record = dict(config="E1", path="smoke", repetition="1", expected="pass", phases=["run"],
                           path_definition=case["path"], unsupported=None, run=str(source), test="smoke",
-                          child_status=0, ok=True)
+                          child_status=0, ok=True,
+                          evidence={str(path): P.digest(path) for path in source.iterdir() if path.is_file()})
             with mock.patch.object(C.preflight, "covered", return_value=True):
                 self.assertEqual(C.verify_record(record, case, {"environment": {"kernel_release": "fixture"}})
                                  ["outcome"], "pass")

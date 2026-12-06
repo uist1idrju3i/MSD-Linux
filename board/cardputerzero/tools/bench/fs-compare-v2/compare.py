@@ -39,6 +39,12 @@ def verify_record(record, case, identity):
         raise ValueError("unsupported result must prove the executed phase prefix")
     directory = Path(record["run"])
     logs = [directory / "host.log", *(directory / f"qemu-{phase}.log" for phase in record["phases"])]
+    required = [*logs, directory / "launcher.log",
+                *(directory / f"supervisor-{phase}.log" for phase in record["phases"]),
+                *directory.glob("supervisor-*.log")]
+    if any(not file.is_file() or record.get("evidence", {}).get(str(file)) != preflight.digest(file)
+           for file in required):
+        raise ValueError("required log missing from evidence or hash mismatch")
     text = "\n".join(file.read_text(errors="replace") for file in logs)
     if record["unsupported"]:
         records = [json.loads(line) for line in (directory / "errors.jsonl").read_text().splitlines()]

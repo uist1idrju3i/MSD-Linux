@@ -336,7 +336,8 @@ def _run_probe(directory, config, path, env, output):
                           [run / "result.json", run / "summary.csv", run / "errors.jsonl",
                            run / storage.STATE, run / "summary.pending.csv",
                            run / "capture.json", run / "capture-completion.json",
-                           run / "cut-intent.json", *run.glob("phase-*.json"), *logs] if file.is_file()},
+                           run / "cut-intent.json", run / "launcher.log", *run.glob("phase-*.json"),
+                           *run.glob("supervisor-*.log"), *logs] if file.is_file()},
                 unsupported=rejected)
 
 
