@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -12,6 +13,9 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
 SOURCE = ROOT / "package/msd-data-unlock"
+SERIAL_SPEC = importlib.util.spec_from_file_location("accept_build_serial", ROOT / "board/cardputerzero/qemu/serial-session.py")
+SERIAL = importlib.util.module_from_spec(SERIAL_SPEC)
+SERIAL_SPEC.loader.exec_module(SERIAL)
 
 
 def replace_once(text, old, new):
@@ -140,6 +144,7 @@ def digest(path):
 
 
 def build(destination, output, diagnostic=False):
+    SERIAL.require_development_image(output / "images/sdcard.img")
     destination.mkdir()
     original = output / "images/rootfs.squashfs"
     before = digest(original)
@@ -242,7 +247,10 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "output")
     parser.add_argument("--sfdisk-diagnostic", action="store_true")
     args = parser.parse_args()
-    build(args.destination.resolve(), args.output.resolve(), args.sfdisk_diagnostic)
+    try:
+        build(args.destination.resolve(), args.output.resolve(), args.sfdisk_diagnostic)
+    except ValueError as error:
+        parser.error(str(error))
 
 
 if __name__ == "__main__":

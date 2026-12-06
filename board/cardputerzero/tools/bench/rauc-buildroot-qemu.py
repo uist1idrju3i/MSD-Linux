@@ -255,10 +255,14 @@ def main():
     if not (math.isfinite(args.idle_seconds) and 0 < args.idle_seconds <= 600
             and math.isfinite(args.boot_timeout) and 0 < args.boot_timeout <= 3600):
         parser.error("invalid observation or boot timeout")
-    args.output_dir.mkdir(parents=True, exist_ok=False)
     spec = importlib.util.spec_from_file_location("rauc_probe_boot", BOOT)
     boot = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(boot)
+    try:
+        boot.serial_helpers().require_development_image(args.image)
+    except ValueError as error:
+        parser.error(str(error))
+    args.output_dir.mkdir(parents=True, exist_ok=False)
     disk = args.output_dir.resolve() / "disk.img"
     shutil.copyfile(args.image, disk)
     size = disk.stat().st_size

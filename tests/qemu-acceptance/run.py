@@ -26,6 +26,29 @@ R = load("accept_run_test", HERE / "run.py")
 
 
 class Acceptance(unittest.TestCase):
+    def test_product_input_is_rejected_before_fixture_creation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "product"
+            destination = Path(temporary) / "fixture"
+            with patch.object(B.SERIAL, "require_development_image", side_effect=ValueError("development image required")) as check, \
+                    patch.object(B.subprocess, "run") as command:
+                with self.assertRaisesRegex(ValueError, "development image required"):
+                    B.build(destination, output)
+                check.assert_called_once_with(output / "images/sdcard.img")
+                command.assert_not_called()
+            self.assertFalse(destination.exists())
+
+    def test_product_fixture_is_rejected_before_acceptance_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "run"
+            with patch("sys.argv", ["accept", "--fixture", "product.img", "--destination", str(destination)]), \
+                    patch.object(R.SERIAL, "require_development_image", side_effect=ValueError("development image required")), \
+                    patch.object(R, "ProcessPoolExecutor") as executor:
+                with self.assertRaises(SystemExit):
+                    R.main()
+                executor.assert_not_called()
+            self.assertFalse(destination.exists())
+
     def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
         for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD",
                      b"Finalizing trial slot: 100%."):

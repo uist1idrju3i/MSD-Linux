@@ -27,6 +27,23 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 
 class Measurements(unittest.TestCase):
+    def test_product_image_is_rejected_before_copy_or_boot(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "probe"
+            def reject(_image):
+                raise ValueError("development image required")
+
+            serial = SimpleNamespace(require_development_image=reject)
+            with patch.object(sys, "argv", ["probe", "--image", "product.img", "--output-dir", str(destination)]), \
+                    patch.object(PROBE.importlib.util, "module_from_spec") as module, \
+                    patch.object(PROBE.importlib.util, "spec_from_file_location"), \
+                    patch.object(PROBE.shutil, "copyfile") as copy:
+                module.return_value.serial_helpers.return_value = serial
+                with self.assertRaises(SystemExit):
+                    PROBE.main()
+                copy.assert_not_called()
+            self.assertFalse(destination.exists())
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -202,7 +219,9 @@ class ProbeSockets(unittest.TestCase):
                         log.write_text("fixture serial")
                         return status, 1
 
-                    boot = SimpleNamespace(supervise=supervise, check_boot_log=lambda *_: True)
+                    serial = SimpleNamespace(require_development_image=lambda _: None)
+                    boot = SimpleNamespace(supervise=supervise, check_boot_log=lambda *_: True,
+                                           serial_helpers=lambda: serial)
                     spec = SimpleNamespace(loader=SimpleNamespace(exec_module=lambda _: None))
                     with patch.object(PROBE.importlib.util, "spec_from_file_location", return_value=spec), \
                          patch.object(PROBE.importlib.util, "module_from_spec", return_value=boot), \

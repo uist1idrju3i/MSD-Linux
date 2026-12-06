@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """RAM-only credentials and fail-closed serial capture for QEMU tests."""
 
+import json
 import os
 from pathlib import Path
 import re
 import secrets
 import selectors
 import socket
+import subprocess
 import time
 import sys
 
@@ -17,6 +19,25 @@ PASSWORD_PROMPTS = (b"Set a new password for muromi:", b"Enter the new password 
 SUDO_PROMPT = b"[msd-sudo] Password: "
 ADMIN_COMMANDS = {"data-health": ("/usr/sbin/msd-data-boot", "health"),
                   "identity": ("/usr/bin/id", "-u")}
+
+
+def require_development_image(image):
+    try:
+        table = json.loads(subprocess.check_output(
+            ["sfdisk", "--json", str(image)], text=True, stderr=subprocess.DEVNULL))["partitiontable"]
+        if table["unit"] != "sectors":
+            raise ValueError("invalid partition units")
+        offset = int(table["partitions"][4]["start"]) * int(table.get("sectorsize", 512))
+        if offset <= 0:
+            raise ValueError("invalid rootfs offset")
+        release = subprocess.check_output(
+            ["unsquashfs", "-cat", "-o", str(offset), str(image), "usr/lib/os-release"],
+            text=True, stderr=subprocess.DEVNULL)
+        if ("VARIANT_ID=dev" not in release.splitlines()
+                or re.search(r'^PRETTY_NAME=".*-dev"$', release, re.M) is None):
+            raise ValueError("missing development identity")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, subprocess.CalledProcessError):
+        raise ValueError(f"development image required: {image}; build a separate development O=") from None
 
 
 def legacy_root_login(send, receive):

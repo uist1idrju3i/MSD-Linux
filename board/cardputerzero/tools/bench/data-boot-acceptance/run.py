@@ -589,6 +589,10 @@ def main():
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
     fixture, output = args.fixture.resolve(), args.destination.resolve()
+    try:
+        SERIAL.require_development_image(fixture)
+    except ValueError as error:
+        parser.error(str(error))
     output.mkdir()
     cases = [case for case in (args.case or list(MATRIX + SPECIAL)) if case not in args.exclude]
     require(len(set(cases)) == len(cases), "duplicate cases")

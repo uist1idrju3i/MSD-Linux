@@ -2,11 +2,13 @@
 """Privacy controls independent of the serial detector's format list."""
 
 import importlib.util
+import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +21,35 @@ DISPLAY = b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567"
 NEGATIVES = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
              b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567",
              b"ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567")
+
+
+class DevelopmentImageTest(unittest.TestCase):
+    def test_image_identity_and_rootfs_offset(self):
+        table = json.dumps({"partitiontable": {"unit": "sectors", "sectorsize": 512,
+                                             "partitions": [{"start": 2048}] * 5}})
+        for release in ('VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test-dev"\n',
+                        'PRETTY_NAME="MSD/Linux test"\n', '',
+                        'VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test"\n'):
+            with self.subTest(release=release), patch.object(
+                    M.subprocess, "check_output", side_effect=[table, release]) as command:
+                if release.startswith('VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test-dev"'):
+                    M.require_development_image(Path("image.img"))
+                else:
+                    with self.assertRaisesRegex(ValueError, "development image required"):
+                        M.require_development_image(Path("image.img"))
+                self.assertEqual(command.call_args.args[0], [
+                    "unsquashfs", "-cat", "-o", "1048576", "image.img", "usr/lib/os-release"])
+
+    def test_missing_invalid_or_unreadable_image_is_rejected(self):
+        for failure in (FileNotFoundError(), "", "{}", '{"partitiontable": {"unit": "bytes"}}',
+                        subprocess.CalledProcessError(1, "unsquashfs")):
+            with self.subTest(failure=failure), patch.object(M.subprocess, "check_output") as command:
+                if isinstance(failure, Exception):
+                    command.side_effect = failure
+                else:
+                    command.return_value = failure
+                with self.assertRaisesRegex(ValueError, "development image required"):
+                    M.require_development_image(Path("image.img"))
 
 
 class CaptureTest(unittest.TestCase):
