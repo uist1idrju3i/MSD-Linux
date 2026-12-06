@@ -2343,4 +2343,5 @@ class LightSmoke(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from seed_tests import SeedContracts, SeedSerial
     unittest.main(verbosity=2)

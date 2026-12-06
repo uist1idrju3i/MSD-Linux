@@ -269,6 +269,11 @@ def canonical_paths(paths):
 
 def inventory(source):
     source = Path(source)
+    for name in ("FSCMP_SEED_CREDENTIAL_STORE", "FSCMP_SEED_STORE"):
+        if os.environ.get(name):
+            private = Path(os.environ[name]).resolve()
+            if private == source.resolve() or private.is_relative_to(source.resolve()):
+                raise ValueError("seed_private_store_in_archive")
     entries = []
     inodes = {}
     for path in canonical_paths(source.rglob("*")):

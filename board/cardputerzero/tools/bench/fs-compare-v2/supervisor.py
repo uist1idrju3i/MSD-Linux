@@ -92,6 +92,8 @@ def serial_progress(session, phase):
         raise ValueError("serial_image_state")
     if phase == "verify" and text.count(b"Enter PIN:") > 1:
         raise ValueError("serial_pin_rejected")
+    if phase == "verify" and (b"A recovery key is required." in text or b"Enter the recovery key:" in text):
+        raise ValueError("serial_pin_unavailable")
     if session.serial_eof:
         raise ValueError("serial_eof")
     if session.auth != (3 if phase == "run" else 1):
@@ -164,7 +166,8 @@ def reap(process, timeout):
         return None
 
 
-def supervise(directory, phase, test, command, timeout=86400, grace=5, credential_path=None):
+def supervise(directory, phase, test, command, timeout=86400, grace=5, credential_path=None,
+              seed_contract=None):
     directory = Path(directory)
     result_path = directory / f"phase-{phase}.json"
     request_path = directory / f"request-{phase}.json"
@@ -179,6 +182,8 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
     saved_credentials = False
     live_log = b""
     interrupted = False
+    auth_phase = "verify" if seed_contract is not None else phase
+    seed_accepted = False
 
     def interrupt(_number, _frame):
         nonlocal interrupted
@@ -192,7 +197,12 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
             environment = dict(os.environ, QEMU_QMP_SOCKET=str(qmp_path))
             if credential_path is not None:
                 serial = serial_helpers()
-                secret = credentials(credential_path, directory, phase == "run", serial)
+                secret = credentials(credential_path, directory, auth_phase == "run", serial)
+                if seed_contract is not None:
+                    import seed
+                    contract = seed.load(seed_contract)
+                    seed.require(contract["schema"] == seed.SCHEMA and seed.ID.fullmatch(contract["nonce"]),
+                                 "seed_contract_invalid")
                 capture_limit = 8 * 1024 * 1024
                 if os.environ.get("FSCMP_ENVIRONMENT_FILE"):
                     capture_limit = load_json(os.environ["FSCMP_ENVIRONMENT_FILE"])["storage"]["log_limit"]
@@ -204,17 +214,28 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                                        env=environment, start_new_session=True)
             if credential_path is not None:
                 session = serial.Session(process, Path(environment["QEMU_SERIAL_SOCKET"]), secret,
-                                         phase == "run", capture_limit=capture_limit)
-                session.before_authenticate = lambda current: serial_progress(current, phase)
+                                         auth_phase == "run", capture_limit=capture_limit)
+                session.before_authenticate = lambda current: serial_progress(current, auth_phase)
             result["pid"] = process.pid
             deadline = time.monotonic() + timeout
             while process.poll() is None:
                 if session is not None:
                     session.pump(0.02)
-                    progress = serial_progress(session, phase)
-                    if session.auth == (3 if phase == "run" else 1):
+                    progress = serial_progress(session, auth_phase)
+                    if seed_contract is not None and not seed_accepted:
+                        import seed_vm
+                        if b"msd.fscmp: error=" in session.text:
+                            raise ValueError("seed_probe_failed")
+                        expected = dict(contract["facts"], clean=phase == "run")
+                        if f"msd.seed: {contract['nonce']} end".encode() in session.text:
+                            seed.require(contract["boot"]["dtb_sha256"].encode() in
+                                         session.capture.channels["stderr"], "seed_dtb_mismatch")
+                        seed_accepted = seed_vm.gate(session, contract["nonce"], expected, phase)
+                        if not seed_accepted:
+                            progress = b""
+                    if session.auth == (3 if auth_phase == "run" else 1):
                         result["authenticated"] = True
-                        if phase == "run" and not saved_credentials:
+                        if auth_phase == "run" and not saved_credentials:
                             save_credentials(credential_path, secret)
                             saved_credentials = True
                     if progress != live_log:
@@ -226,6 +247,8 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                     break
                 if request_path.exists():
                     result["mode"] = load_json(request_path)["mode"]
+                    if seed_contract is not None and not seed_accepted and result["mode"] != "abort":
+                        raise ValueError("seed_gate_missing")
                     break
                 if session is None:
                     time.sleep(0.02)
@@ -258,8 +281,8 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
             reasons = {"credential_in_archive", "credential_permissions", "credential_create",
                        "credential_missing", "credential_invalid", "serial_pending_image",
                        "serial_unknown_image", "serial_image_state", "serial_pin_rejected", "serial_eof",
-                       "serial_capture_limit"}
-            result["error"] = str(error) if str(error) in reasons else "serial_supervision"
+                       "serial_capture_limit", "serial_pin_unavailable"}
+            result["error"] = str(error) if str(error) in reasons or str(error).startswith("seed_") else "serial_supervision"
     finally:
         if process is not None:
             for number in (signal.SIGTERM, signal.SIGKILL):
@@ -595,6 +618,7 @@ def main():
     run.add_argument("--grace", type=float, default=5)
     run.add_argument("--timeout", type=float, default=86400)
     run.add_argument("--credentials", type=Path)
+    run.add_argument("--seed-contract", type=Path)
     run.add_argument("command", nargs=argparse.REMAINDER)
     request = commands.add_parser("request")
     request.add_argument("directory", type=Path)
@@ -617,7 +641,7 @@ def main():
         if not args.command or args.grace <= 0 or args.timeout <= 0:
             parser.error("launcher command and positive timeouts required")
         result = supervise(args.directory, args.phase, args.test, args.command, args.timeout, args.grace,
-                           args.credentials)
+                           args.credentials, args.seed_contract)
         return int(not phase_ok(result, args.test, args.phase))
     if args.operation == "request":
         write_json(args.directory / f"request-{args.phase}.json", {"mode": args.mode})
