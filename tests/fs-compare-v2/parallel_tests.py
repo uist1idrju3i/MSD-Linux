@@ -21,6 +21,8 @@ import parallel_resources as R
 import rootfs_cache as K
 import smoke_runner as W
 import smoke_storage
+import seed
+import timing
 
 
 def reserve_child(path, owner, queue):
@@ -90,7 +92,7 @@ class ParallelResources(unittest.TestCase):
             policy = W.resource_check(value, 2, {0, 1, 2}, 10 * S.GIB, engine)
             self.assertEqual(policy["disk_isolation"], "not-strict-no-quota")
             self.assertTrue(policy["rootless"])
-            for change in ("cpu", "memory", "existing", "overlap", "engine"):
+            for change in ("cpu", "memory", "existing", "overlap", "relative", "engine"):
                 item, machine = copy.deepcopy(value), copy.deepcopy(engine)
                 if change == "cpu":
                     item["workers"][1]["cpus"] = [1]
@@ -100,6 +102,8 @@ class ParallelResources(unittest.TestCase):
                     item["workers"][0]["directory"] = str(root)
                 elif change == "overlap":
                     item["archive"] = str(root / "w0/archive")
+                elif change == "relative":
+                    item["archive"] = "relative/archive"
                 else:
                     machine["CgroupVersion"] = "1"
                 with self.subTest(change=change), self.assertRaises(ValueError):
@@ -290,6 +294,52 @@ class ParallelComparison(unittest.TestCase):
 
 
 class ParallelRunner(unittest.TestCase):
+    def test_approval_mounts_every_seed_profile_and_inspection_uses_worker_uid(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output, cache = root / "build", root / "cache"
+            output.mkdir()
+            cache.mkdir()
+            artifact = cache / "fixture.squashfs"
+            artifact.write_bytes(b"fixture")
+            catalog, credentials = root / "catalog.json", root / "credentials"
+            credentials.mkdir(mode=0o700)
+            directories = {profile: root / profile for profile in seed.PROFILES}
+            for directory in directories.values():
+                directory.mkdir(mode=0o500)
+            catalog.write_text(json.dumps(dict(schema=seed.SCHEMA,
+                profiles={profile: dict(directory=str(directory), manifest_sha256="a" * 64)
+                          for profile, directory in directories.items()})))
+            spec = ParallelResources().specification(root, 1)
+            policy = dict(rootless=False, engine_id="fixture")
+            inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+            with mock.patch.dict(os.environ, FSCMP_SEED_CATALOG=str(catalog),
+                                 FSCMP_SEED_CREDENTIAL_STORE=str(credentials)), \
+                    mock.patch.object(W, "resource_check", return_value=policy), \
+                    mock.patch.object(seed, "select", side_effect=AssertionError("host seed verification")), \
+                    mock.patch.object(K, "reuse_build", return_value={}), \
+                    mock.patch.object(K, "inputs", return_value={}), \
+                    mock.patch.object(K, "cached", return_value=artifact):
+                plan = W.create_plan([("E1", "smoke", "1")], spec, output, 1, inspection)
+            for directory in directories.values():
+                self.assertIn(str(directory), plan["read_only_mounts"])
+            self.assertEqual(inspection.call_args.args[-1], policy)
+            with mock.patch.object(W, "docker", return_value="{}") as docker:
+                W.inspect_environment(output, spec, {}, plan["read_only_mounts"], policy)
+            command = docker.call_args.args[0]
+            self.assertEqual(command[command.index("--user") + 1], f"{os.getuid()}:{os.getgid()}")
+            catalog.write_text("{}")
+            with self.assertRaises(ValueError):
+                W.seed_mounts(catalog, [])
+
+    def test_timing_records_explicit_worker_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with mock.patch.dict(os.environ, FSCMP_WORKER_ID="cpus-7"):
+                collector = timing.Collector(root)
+                collector.finish("ok")
+            self.assertEqual(M.load_json(root / "timing.json")["worker_id"], "cpus-7")
+
     def test_four_real_fixture_processes_and_single_parent_coverage_writer(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
             root = Path(temporary)

@@ -17,6 +17,7 @@ import parallel_resources as resources
 import preflight
 import rootfs_cache
 import smoke_profile
+import seed
 import storage
 from supervisor import load_json, write_json
 
@@ -96,6 +97,8 @@ def resource_check(value, jobs, allowed=None, memory=None, engine=None):
         paths.append(path)
     archive = storage.persistent(value["archive"])
     ledger = storage.persistent(value["ledger"])
+    if str(archive) != value["archive"] or str(ledger) != value["ledger"]:
+        raise ValueError("canonical absolute archive and ledger paths required")
     if archive == ledger or archive in ledger.parents or ledger in archive.parents:
         raise ValueError("archive and ledger paths overlap")
     if not archive.parent.is_dir() or not ledger.parent.is_dir():
@@ -116,9 +119,10 @@ def resource_check(value, jobs, allowed=None, memory=None, engine=None):
                 disk_isolation="not-strict-no-quota", quota_bytes=None)
 
 
-def inspect_environment(output, value, variables, mounts):
+def inspect_environment(output, value, variables, mounts, policy):
     arguments = ["run", "--rm", "--pull", "never", "--network", "none", "--read-only", "--cap-drop", "ALL",
                  "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw,nosuid,nodev"]
+    arguments += ["--user", "0:0" if policy["rootless"] else f"{os.getuid()}:{os.getgid()}"]
     for source in mounts:
         arguments += ["--mount", f"type=bind,source={source},target={source},readonly"]
     for key, val in variables.items():
@@ -127,6 +131,24 @@ def inspect_environment(output, value, variables, mounts):
                   value["image"], "python3", str(HERE / "smoke_runner.py"), "inspect", str(output),
                   "--run-directory", str(Path(value["workers"][0]["directory"]) / "probe")]
     return json.loads(docker(arguments))
+
+
+def seed_mounts(catalog, roots):
+    value = load_json(catalog)
+    if (not isinstance(value, dict) or set(value) != {"schema", "profiles"}
+            or value["schema"] != seed.SCHEMA or set(value["profiles"]) != set(seed.PROFILES)):
+        raise ValueError("invalid seed catalog")
+    mounts = []
+    for selected in value["profiles"].values():
+        if (set(selected) != {"directory", "manifest_sha256"}
+                or not seed.HEX.fullmatch(selected["manifest_sha256"])):
+            raise ValueError("invalid seed catalog entry")
+        directory = seed.private_directory(selected["directory"], readonly=True)
+        if str(directory) != selected["directory"]:
+            raise ValueError("canonical absolute seed path required")
+        seed.outside(directory, roots)
+        mounts.append(str(directory))
+    return mounts
 
 
 def create_plan(rows, value, output, jobs, inspect=inspect_environment):
@@ -150,11 +172,10 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
             variables[name] = str(path)
             mounts.append(str(path))
     if "FSCMP_SEED_CATALOG" in variables:
-        import seed
-        selected, _ = seed.select(variables["FSCMP_SEED_CATALOG"], "smoke", output)
-        mounts.append(str(selected["directory"]))
+        mounts += seed_mounts(variables["FSCMP_SEED_CATALOG"], [
+            preflight.ROOT, output, value["archive"], *(worker["directory"] for worker in value["workers"])])
     cache = Path(value["rootfs_cache"]).resolve(strict=True)
-    if not cache.is_dir():
+    if not cache.is_dir() or str(cache) != value["rootfs_cache"]:
         raise ValueError("derived rootfs cache required")
     variables.update(FSCMP_ROOTFS_CACHE=str(cache), FSCMP_CACHE_IMAGE=value["image"])
     mounts.append(str(cache))
@@ -168,7 +189,7 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
         mutable = Path(worker["directory"])
         if mutable.is_relative_to(output) or mutable.is_relative_to(cache):
             raise ValueError("worker may not modify shared build or cache")
-    env = inspect(output, value, variables, sorted(set(mounts)))
+    env = inspect(output, value, variables, sorted(set(mounts)), policy)
     minimum = 10 * storage.GIB + 3 * storage.positive(env["capacity_rootfs_bytes"]) + smoke_profile.load()["log_limit"]
     if any(worker["disk_bytes"] < minimum for worker in value["workers"]):
         raise ValueError(f"worker disk reservation below conservative floor: {minimum}")
@@ -199,6 +220,7 @@ def container_command(name, plan, worker, task):
     variables = dict(plan["variables"], TMPDIR="/tmp", HOME="/tmp",
                      OUTPUT_DIR=plan["output"], QEMU_LOG_DIR=str(root / "output"),
                      FSCMP_ARCHIVE_DIR=value["archive"],
+                     FSCMP_WORKER_ID="cpus-" + "-".join(map(str, worker["cpus"])),
                      FSCMP_ENVIRONMENT_FILE=str(root / "environment.json"),
                      FSCMP_PLAN_FILE=str(root / "requested-plan.tsv"))
     for key, val in sorted(variables.items()):

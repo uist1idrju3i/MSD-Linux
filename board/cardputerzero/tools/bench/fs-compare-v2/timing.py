@@ -206,7 +206,8 @@ class Collector:
                     covered += end - max(start, cursor)
                     cursor = end
             row["exclusive_ns"] = row["duration_ns"] - covered
-        value = dict(schema=SCHEMA, attempt_id=self.directory.name, worker_id="serial",
+        value = dict(schema=SCHEMA, attempt_id=self.directory.name,
+                     worker_id=os.environ.get("FSCMP_WORKER_ID", "serial"),
                      clock_domain=dict(boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip(),
                                        time_namespace=os.readlink("/proc/self/ns/time")),
                      utc_start_ns=self.utc_start_ns, start_ns=self.started_ns, end_ns=stamp,
