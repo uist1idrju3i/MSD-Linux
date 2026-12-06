@@ -56,7 +56,7 @@ def wanted(name):
     return len(path.parts) == 1 and (
         name in {"host.log", "launcher.log", "qemu-run.log", "qemu-verify.log", "phase-run.json",
                  "phase-verify.json", "summary.pending.csv", "result.json", "cut-intent.json",
-                 "log-limit.json", "capture.json", "capture-completion.json",
+                 "log-limit.json", "capture.json", "capture-completion.json", "result-before-archive.json",
                  "seed-manifest.json", "seed-origin.json", "run-meta.txt"}
         or (name.startswith("supervisor-") and name.endswith(".log")))
 
@@ -120,6 +120,39 @@ def snapshot(source, expected, destination, member_prefix=None):
     return identity, verify
 
 
+def execution_status(directory, row, capture_value):
+    def status_of(value):
+        status = value["driver_status"]
+        if type(status) is not int:
+            raise ValueError("invalid execution status")
+        return status
+
+    status = status_of(capture_value) if capture_value is not None else 0
+    completion = directory / "capture-completion.json"
+    if completion.exists():
+        final = object_json(completion)
+        if final.get("schema") != CAPTURE_SCHEMA:
+            raise ValueError("unknown completion schema")
+        status = status or status_of(final)
+    if status:
+        return status
+    previous = directory / "result.json"
+    if not previous.exists():
+        if capture_value is not None:
+            return 0
+        raise ValueError("missing execution status")
+    status = status_of(object_json(previous))
+    if status != 1 or row.get("status") != "ok":
+        return status
+    original = object_json(directory / "result-before-archive.json")
+    if (original.get("schema") != supervisor.SCHEMA or original.get("run_id") != row["run_id"]
+            or original.get("test") != row["test"]):
+        raise ValueError("invalid original judgement identity")
+    if status_of(original) == 0 and original.get("status") == "fail:final_judge":
+        return 0
+    return status
+
+
 @timing.offline
 def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None):
     if not re.fullmatch(r"[0-9a-f]{64}", expected):
@@ -169,22 +202,8 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
                     if value.get("schema") != supervisor.SCHEMA:
                         missing.append(f"unsupported-phase-{phase}")
             if not missing:
-                status = capture_value["driver_status"] if capture_value else 0
-                completion = directory / "capture-completion.json"
-                if completion.exists():
-                    final = object_json(completion)
-                    if final.get("schema") != CAPTURE_SCHEMA:
-                        raise ValueError("unknown completion schema")
-                    status = status or final["driver_status"]
-                elif not capture_value:
-                    previous = directory / "result.json"
-                    if not previous.exists():
-                        missing.append("driver-status")
-                    else:
-                        previous_status = object_json(previous)["driver_status"]
-                        status = 0 if row.get("status") == "ok" else (previous_status or 1)
-                if not missing:
-                    result, summary, errors = supervisor.evaluate(directory, test, status, run_id=run_id)
+                status = execution_status(directory, row, capture_value)
+                result, summary, errors = supervisor.evaluate(directory, test, status, run_id=run_id)
         except (OSError, ValueError, KeyError, TypeError, csv.Error):
             run_id, test = None, None
             missing.append("invalid-pending-or-phase-evidence")

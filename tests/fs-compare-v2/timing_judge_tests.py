@@ -220,6 +220,29 @@ class TimingContracts(unittest.TestCase):
 
 
 class OfflineJudgement(unittest.TestCase):
+    def test_legacy_execution_failures_are_not_overridden_by_pending_ok(self):
+        for mode in ("legacy", "inline"):
+            for code in (130, 143, 127, -9):
+                with self.subTest(mode=mode, code=code), tempfile.TemporaryDirectory() as temporary:
+                    source = Path(temporary) / "trial"
+                    fixture(source)
+                    if mode == "inline":
+                        J.capture(source, "smoke", 0)
+                    M.finalize(source, "smoke", code)
+                    report = J.adjudicate(source, E.inventory(source)["sha256"],
+                                          Path(temporary) / "out", "current")
+                    self.assertEqual(report["verdict"], "fail")
+                    self.assertEqual(report["result"]["driver_status"], code)
+
+    def test_ambiguous_legacy_exit_one_is_not_assumed_to_be_a_judgement(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trial"
+            fixture(source)
+            M.finalize(source, "smoke", 1)
+            report = J.adjudicate(source, E.inventory(source)["sha256"],
+                                  Path(temporary) / "out", "current")
+            self.assertEqual(report["verdict"], "unknown")
+
     def test_dot_prefixed_run_id_and_traversal_rejection(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -276,7 +299,11 @@ class OfflineJudgement(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "trial"
             fixture(source)
-            M.finalize(source, "smoke", 1)
+            with mock.patch.object(M, "aggregate_errors", return_value=[
+                    dict(file="host.log", line=1, phase="host", category="diagnostic",
+                         expected=False, text="old rule false positive")]):
+                M.finalize(source, "smoke", 0)
+            M.finalize(source, "smoke", 1, rescan=True)
             expected = E.inventory(source)["sha256"]
             report = J.adjudicate(source, expected, Path(temporary) / "out", "current")
             self.assertEqual(report["verdict"], "pass")
