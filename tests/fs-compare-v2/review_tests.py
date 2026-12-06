@@ -246,6 +246,17 @@ class ReviewMatrix(unittest.TestCase):
         self.assertLessEqual(len(calls), 4, calls)
         self.assertEqual(sum("attempt_identity.py index " in call for call in calls), 1)
 
+    def test_symlink_plan_uses_the_same_resolved_input_in_preflight_and_binding(self):
+        target = self.root / "real-plan.tsv"
+        self.plan.rename(target)
+        self.plan.symlink_to(target.name)
+        self.assertEqual(preflight.read_plan(self.plan), [("E1", "smoke", "1")])
+        result = self.run_matrix()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        context = json.loads((self.runs / "trial/attempt-context.json").read_text())
+        self.assertEqual(context["plan_sha256"], preflight.plan_digest(self.plan))
+        self.assertEqual(context["plan_sha256"], preflight.plan_digest(target))
+
     def standalone(self, legacy=False):
         source = self.runs / "trial-smoke-E1-r1-standalone"
         with mock.patch.dict(os.environ, self.env, clear=True):

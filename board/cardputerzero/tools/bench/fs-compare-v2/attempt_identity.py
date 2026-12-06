@@ -41,6 +41,7 @@ def catalog_seed(catalog):
 
 
 def bind(directory, plan, catalog, environment=None):
+    from preflight import plan_digest
     from supervisor import write_json
     selected = catalog_seed(catalog) if catalog else None
     if environment is not None:
@@ -50,7 +51,7 @@ def bind(directory, plan, catalog, environment=None):
                     or any(approved["profiles"][profile]["manifest_sha256"] !=
                            selected["profiles"][profile]["manifest_sha256"] for profile in PROFILES))):
             raise ValueError("seed_matrix_catalog_changed_after_preflight")
-    context = make(Path(directory).name, digest(plan), selected)
+    context = make(Path(directory).name, plan_digest(plan), selected)
     write_json(Path(directory) / "attempt-context.json", context)
     return context
 

@@ -57,9 +57,13 @@ def validate(config, test):
         raise ValueError(f"unknown test: {test}")
 
 
+def plan_path(path):
+    return Path(path).resolve(strict=True)
+
+
 def read_plan(path):
     rows, seen = [], set()
-    for line in Path(path).read_text().splitlines():
+    for line in plan_path(path).read_text().splitlines():
         if not line or line.startswith("#"):
             continue
         fields = line.split("\t")
@@ -114,6 +118,10 @@ def digest(path):
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             result.update(block)
     return result.hexdigest()
+
+
+def plan_digest(path):
+    return digest(plan_path(path))
 
 
 def unique_config(output, pattern):
@@ -517,7 +525,7 @@ def main():
         output = Path(os.environ.get("OUTPUT_DIR", ROOT / "output-fscmp-v2")).resolve()
         if args.action == "gate":
             gate(read_plan(args.plan), args.directory, output,
-                 parameters={"plan_sha256": digest(args.plan), "smoke_only": args.smoke_only},
+                 parameters={"plan_sha256": plan_digest(args.plan), "smoke_only": args.smoke_only},
                  expected_environment=args.expect_environment)
         elif args.action == "diagnose":
             paths, configs, variants = registry()
