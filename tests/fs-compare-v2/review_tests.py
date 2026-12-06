@@ -120,6 +120,65 @@ class ReviewCreationSignals(SeedFixture):
 
 
 class ReviewMatrix(unittest.TestCase):
+    def test_zero_attempt_identity_changes_only_after_approval_and_matches_checked_catalog(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            matrix = root / "trial"
+            matrix.mkdir()
+            catalog = root / "catalog.json"
+            catalog.write_text("A\n")
+            seed.matrix_identity(matrix, catalog, commit=False)
+            saved = matrix / "seed-identity.json"
+            self.assertFalse(saved.exists())
+            seed.matrix_identity(matrix, catalog)
+            original = saved.read_bytes()
+            catalog.write_text("B\n")
+            approved = root / "environment.json"
+            seed.write(approved, dict(seed=dict(catalog_sha256="0" * 64)))
+            seed.matrix_identity(matrix, catalog, commit=False)
+            self.assertEqual(saved.read_bytes(), original)
+            with self.assertRaisesRegex(ValueError, "seed_matrix_catalog_changed_after_preflight"):
+                seed.matrix_identity(matrix, catalog, environment=approved)
+            self.assertEqual(saved.read_bytes(), original)
+            approved.unlink()
+            seed.write(approved, dict(seed=dict(catalog_sha256=seed.digest(catalog))))
+            seed.matrix_identity(matrix, catalog, environment=approved)
+            self.assertEqual(seed.load(saved)["catalog_sha256"], seed.digest(catalog))
+
+    def test_rejected_preflight_catalog_does_not_pin_zero_attempt_matrix(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            tools = root / "tools"
+            tools.mkdir()
+            script = tools / "fs-compare-matrix.sh"
+            script.write_bytes((V2 / script.name).read_bytes())
+            (tools / "seed.py").symlink_to(V2 / "seed.py")
+            (tools / "preflight.py").write_text(
+                "import os,sys\nfrom pathlib import Path\n"
+                f"sys.path.insert(0,{str(V2)!r})\nfrom preflight import registry\n"
+                "if __name__ == '__main__' and sys.argv[1] == 'gate':\n"
+                "    state=Path(os.environ['FSCMP_SEED_CATALOG']).read_text().strip()\n"
+                "    print('fake preflight reached: '+state)\n"
+                "    sys.exit(41 if state == 'bad' else 42)\n")
+            plan = root / "plan.tsv"
+            plan.write_text("E1\tsmoke\t1\n")
+            catalog = root / "catalog.json"
+            runs = root / "runs"
+            command = ["bash", str(script), "--matrix-id", "trial", "--runs-dir", str(runs),
+                       "--seed-catalog", str(catalog), "--seed-credentials", str(root / "private"), str(plan)]
+            env = {key: value for key, value in os.environ.items()
+                   if not key.startswith(("FSCMP_", "FS_COMPARE_", "QEMU_"))}
+            catalog.write_text("bad\n")
+            bad = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
+            pinned = (runs / "trial/seed-identity.json").exists()
+            catalog.write_text("good\n")
+            corrected = subprocess.run(command, env=env, capture_output=True, text=True, timeout=15)
+            self.assertEqual(bad.returncode, 41, bad.stdout + bad.stderr)
+            self.assertFalse(pinned, "preflight-rejected catalog was pinned before any attempt")
+            self.assertEqual(corrected.returncode, 42, corrected.stdout + corrected.stderr)
+            self.assertIn("fake preflight reached: good", corrected.stdout)
+            self.assertFalse((runs / "trial/seed-identity.json").exists())
+
     def test_prefix_siblings_are_not_attempts_of_a_new_matrix(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

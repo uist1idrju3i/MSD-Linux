@@ -164,6 +164,7 @@ printf 'fs-compare-v2/1\n' >"${MATRIX_DIR}/.v2"
 
 python3 "${SCRIPT_DIR}/preflight.py" validate-plan "$PLAN_FILE"
 python3 "${SCRIPT_DIR}/seed.py" matrix-identity "$MATRIX_DIR"
+identity_options=(--commit)
 if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 	preflight_dir="${RUNS_DIR}/${MATRIX_ID}.preflight"
 	export FSCMP_CAPACITY_FILE="${preflight_dir}/capacity.json"
@@ -175,12 +176,14 @@ if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 		preflight_options+=(--expect-environment "$EXPECTED_ENVIRONMENT")
 	fi
 	python3 "${SCRIPT_DIR}/preflight.py" gate "$PLAN_FILE" "$preflight_dir" "${preflight_options[@]}"
+	identity_options+=(--environment "$FSCMP_ENVIRONMENT_FILE")
 	PLAN_FILE="${preflight_dir}/effective-plan.tsv"
 	export FSCMP_PREFLIGHT_WORKER=1
 	FSCMP_EXPECT_KERNEL="$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["kernel_release"])' \
 		"${preflight_dir}/environment.json")"
 	export FSCMP_EXPECT_KERNEL
 fi
+python3 "${SCRIPT_DIR}/seed.py" matrix-identity "$MATRIX_DIR" "${identity_options[@]}"
 
 declare -a PLAN_CONFIGS=() PLAN_TESTS=() PLAN_REPETITIONS=()
 declare -A PLAN_SEEN=()
