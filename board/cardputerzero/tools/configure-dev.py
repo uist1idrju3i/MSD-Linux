@@ -8,6 +8,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[3]
 DEVELOPMENT = "BR2_MSD_DEVELOPMENT_IMAGE=y"
+DEFAULT_OUTPUT = ROOT / "output-r02-dev"
 
 
 def compose(output, fragments=(), configure=True):
@@ -33,7 +34,7 @@ def compose(output, fragments=(), configure=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
+    parser.add_argument("output", type=Path, nargs="?", default=DEFAULT_OUTPUT)
     parser.add_argument("--fragment", type=Path, action="append", default=[])
     parser.add_argument("--compose-only", action="store_true")
     args = parser.parse_args()

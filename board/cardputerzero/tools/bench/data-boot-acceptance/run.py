@@ -187,6 +187,7 @@ class Guest:
         serial = temporary / "serial.sock"
         self.started = time.monotonic()
         environment = dict(os.environ)
+        environment["OUTPUT_DIR"] = environment.get("OUTPUT_DIR") or str(ROOT / "output-r02-dev")
         for key in ("QEMU_DRIVE_FILE", "QEMU_DRIVE_FORMAT"):
             environment.pop(key, None)
         environment.update(QEMU_QMP_SOCKET=str(self.qmp), QEMU_SERIAL_SOCKET=str(serial),

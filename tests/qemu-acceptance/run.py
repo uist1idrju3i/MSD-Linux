@@ -26,6 +26,29 @@ R = load("accept_run_test", HERE / "run.py")
 
 
 class Acceptance(unittest.TestCase):
+    def test_default_guest_kernel_uses_development_output(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.dict(R.os.environ, {}, clear=True), \
+                patch.object(R.subprocess, "Popen", side_effect=RuntimeError("stop before boot")) as process:
+            guest = R.Guest(Path(temporary) / "guest", Path("disk.img"), None, None)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "stop before boot"):
+                    guest.__enter__()
+                self.assertEqual(process.call_args.kwargs["env"]["OUTPUT_DIR"], str(ROOT / "output-r02-dev"))
+            finally:
+                guest.temporary.cleanup()
+
+    def test_default_fixture_source_matches_development_configuration(self):
+        configure = load("accept_configure_default", ROOT / "board/cardputerzero/tools/configure-dev.py")
+        with patch("sys.argv", ["configure"]), patch.object(configure, "compose") as compose:
+            configure.main()
+            self.assertEqual(compose.call_args.args[0], ROOT / "output-r02-dev")
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("sys.argv", ["build", "--destination", temporary + "/fixture"]), \
+                patch.object(B, "build") as build:
+            B.main()
+            self.assertEqual(build.call_args.args[1], configure.DEFAULT_OUTPUT)
+
     def test_product_input_is_rejected_before_fixture_creation(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary) / "product"

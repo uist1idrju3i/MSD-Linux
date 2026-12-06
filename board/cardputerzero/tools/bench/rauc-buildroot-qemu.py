@@ -240,6 +240,7 @@ class GuestProbe:
 
 def probe_environment(disk):
     return dict(os.environ, ROOT_DEVICE="/dev/mmcblk0p5", ROOT_FSTYPE="squashfs",
+                OUTPUT_DIR=os.environ.get("OUTPUT_DIR") or str(ROOT / "output-r02-dev"),
                 QEMU_LOGIN_MODE="root-dev",
                 QEMU_COPY_IMAGE="0", QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
                 QEMU_EXTRA_ARGS="", QEMU_EXTRA_APPEND="")
@@ -247,7 +248,7 @@ def probe_environment(disk):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, default=ROOT / "output/images/sdcard.img")
+    parser.add_argument("--image", type=Path, default=ROOT / "output-r02-dev/images/sdcard.img")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--idle-seconds", type=float, default=60)
     parser.add_argument("--boot-timeout", type=float, default=1800)

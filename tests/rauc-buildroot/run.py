@@ -27,6 +27,17 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 
 class Measurements(unittest.TestCase):
+    def test_default_input_uses_development_output(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(sys, "argv", ["probe", "--output-dir", temporary + "/probe"]), \
+                patch.object(PROBE.importlib.util, "module_from_spec") as module, \
+                patch.object(PROBE.importlib.util, "spec_from_file_location"), \
+                patch.object(PROBE.shutil, "copyfile", side_effect=RuntimeError("stop before boot")):
+            with self.assertRaisesRegex(RuntimeError, "stop before boot"):
+                PROBE.main()
+            module.return_value.serial_helpers.return_value.require_development_image.assert_called_once_with(
+                ROOT / "output-r02-dev/images/sdcard.img")
+
     def test_product_image_is_rejected_before_copy_or_boot(self):
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / "probe"
@@ -74,6 +85,7 @@ class Measurements(unittest.TestCase):
                 self.assertEqual(environment["QEMU_EXTRA_APPEND"], "")
                 self.assertEqual(environment["ROOT_DEVICE"], "/dev/mmcblk0p5")
                 self.assertEqual(environment["ROOT_FSTYPE"], "squashfs")
+                self.assertEqual(environment["OUTPUT_DIR"], str(ROOT / "output-r02-dev"))
                 self.assertEqual(dict(os.environ), values)
 
     def options(self):
