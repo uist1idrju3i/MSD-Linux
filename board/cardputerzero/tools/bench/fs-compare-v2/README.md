@@ -149,6 +149,22 @@ T2/T3の最初のphaseだけは例外です。開始markerを確認し、cut意�
 
 `errors.jsonl`と`errors.txt`にはfile・行番号・phase・分類・原文・expectedの区別を保存します。process statusも記録します。guestのerror、kernel panic/Oops、QEMUのfatal、未知のerrorは成功markerより後でも失敗です。T1 replayとT6 corruptionのguestが明示した区間だけ、列挙したfilesystem診断・測定markerをexpectedとして残します。kernel panic、guestの失敗、SDのI/O errorは除外しません。区間が閉じない時も失敗です。未知の診断は保守的に失敗するため、後続のsmokeで分類の妥当性を確認する必要があります。
 
+## 並列smokeと再利用
+
+`preflight.py smoke-plan`で入力と資源を固定し、承認後にだけ
+`gate --smoke-only --jobs N --approved-plan FILE --confirm-plan-sha256 HASH`を使います。
+新しいsmoke計画は構成、path ID、反復番号の3列です。
+workerは別processで、CPU、RAM、scratch、socket、出力を分けます。
+quotaはなく、diskは厳密な分離ではありません。
+matrixや本比較へは自動で進みません。
+
+`fs-compare-build.sh --reuse-only`は既存の由来とhashを確認し、
+不一致なら再buildせず停止します。派生rootfsも作成済みcacheだけを使います。
+`compare.py`は保存済み結果の判定・経路・安全条件を照合し、生の値の差分を残します。
+容量の測定は`storage.py capacity-report`で報告できます。
+資源file、承認、cache準備、失敗時の回収、未確認の範囲は
+[並列smokeの仕様](../../../../../docs/design/fs-compare-parallel.md)を参照してください。
+
 ## host試験
 
 repo rootで`python3 tests/fs-compare-v2/run.py`を実行します。偽process・QMP peer・tool・小さいlogを使い、QEMUやnetworkは使いません。registry、plan、生成済みconfig、host/guest probe、限定的な除外、coverageとhashによる再利用も検査します。`run-host-tests.py`にも登録しています。実QEMUとの結合、全workloadの経路、再現性、性能、LCD表示は未確認です。
