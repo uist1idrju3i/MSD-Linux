@@ -2,6 +2,7 @@
 """Compose an isolated Buildroot development configuration."""
 
 import argparse
+import os
 from pathlib import Path
 import subprocess
 
@@ -34,7 +35,7 @@ def compose(output, fragments=(), configure=True):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path, nargs="?", default=DEFAULT_OUTPUT)
+    parser.add_argument("output", type=Path, nargs="?", default=Path(os.environ.get("OUTPUT_DIR") or DEFAULT_OUTPUT))
     parser.add_argument("--fragment", type=Path, action="append", default=[])
     parser.add_argument("--compose-only", action="store_true")
     args = parser.parse_args()

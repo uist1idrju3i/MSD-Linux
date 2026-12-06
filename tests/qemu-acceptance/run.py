@@ -40,14 +40,17 @@ class Acceptance(unittest.TestCase):
 
     def test_default_fixture_source_matches_development_configuration(self):
         configure = load("accept_configure_default", ROOT / "board/cardputerzero/tools/configure-dev.py")
-        with patch("sys.argv", ["configure"]), patch.object(configure, "compose") as compose:
-            configure.main()
-            self.assertEqual(compose.call_args.args[0], ROOT / "output-r02-dev")
-        with tempfile.TemporaryDirectory() as temporary, \
-                patch("sys.argv", ["build", "--destination", temporary + "/fixture"]), \
-                patch.object(B, "build") as build:
-            B.main()
-            self.assertEqual(build.call_args.args[1], configure.DEFAULT_OUTPUT)
+        for selected in ("", "/chosen/development output"):
+            expected = Path(selected) if selected else configure.DEFAULT_OUTPUT
+            with self.subTest(selected=selected), patch.dict(R.os.environ, {"OUTPUT_DIR": selected}, clear=True):
+                with patch("sys.argv", ["configure"]), patch.object(configure, "compose") as compose:
+                    configure.main()
+                    self.assertEqual(compose.call_args.args[0], expected)
+                with tempfile.TemporaryDirectory() as temporary, \
+                        patch("sys.argv", ["build", "--destination", temporary + "/fixture"]), \
+                        patch.object(B, "build") as build:
+                    B.main()
+                    self.assertEqual(build.call_args.args[1], expected)
 
     def test_product_input_is_rejected_before_fixture_creation(self):
         with tempfile.TemporaryDirectory() as temporary:

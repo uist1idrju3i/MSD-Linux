@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -244,7 +245,7 @@ def build(destination, output, diagnostic=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=ROOT / "output-r02-dev")
+    parser.add_argument("--output", type=Path, default=Path(os.environ.get("OUTPUT_DIR") or ROOT / "output-r02-dev"))
     parser.add_argument("--sfdisk-diagnostic", action="store_true")
     args = parser.parse_args()
     try:

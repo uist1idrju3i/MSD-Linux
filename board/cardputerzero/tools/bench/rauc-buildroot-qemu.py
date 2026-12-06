@@ -248,7 +248,8 @@ def probe_environment(disk):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, default=ROOT / "output-r02-dev/images/sdcard.img")
+    parser.add_argument("--image", type=Path,
+                        default=Path(os.environ.get("OUTPUT_DIR") or ROOT / "output-r02-dev") / "images/sdcard.img")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--idle-seconds", type=float, default=60)
     parser.add_argument("--boot-timeout", type=float, default=1800)
