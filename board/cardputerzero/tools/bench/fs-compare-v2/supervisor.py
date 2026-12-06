@@ -21,6 +21,10 @@ import time
 SCHEMA = "fs-compare-v2/1"
 MARKERS = {"run": "msd.fscmp: finished", "verify": "msd.fscmp: recovery_finished"}
 CUT_MARKERS = {"T2": "msd.fscmp: workload-start", "T3": "msd.fscmp: writer-start"}
+SERIAL_WAIT_NOTICE = re.compile(
+    r"(?:\S*/)?qemu-system-aarch64: -serial unix:"
+    r"(?P<socket>/[^\r\n,:]*/fscmp-v2-[a-z0-9_]{8}/serial\.sock),server=on,wait=on: "
+    r"info: QEMU waiting for connection on: disconnected:unix:(?P=socket),server=on")
 GROW_COMPLETE_MARKERS = ("msd-data: setup synchronized",
                          "msd-data: setup synchronized / 初期設定の同期が完了しました。")
 
@@ -447,12 +451,15 @@ def aggregate_errors(logs, test):
             if category:
                 t7_btrfs_ok = (test == "T7" and phase == "run" and re.fullmatch(
                     r"msd\.fscmp: T7_STEP command=btrfs found [0-9]+ bytes used, no error found", text))
-                expected = bool(category == "diagnostic" and (benign or t7_btrfs_ok or (context and (
+                serial_wait = (category == "qemu" and phase in ("run", "verify")
+                               and Path(path).name == f"qemu-{phase}.log"
+                               and SERIAL_WAIT_NOTICE.fullmatch(text))
+                expected = bool(serial_wait or (category == "diagnostic" and (benign or t7_btrfs_ok or (context and (
                     re.search(r"T1_(?:MANIFEST_FAIL|MOUNT_ERR|FSCK_ERR)", text)
                     or re.search(r"EXT4-fs error|F2FS-fs.*error|BTRFS (?:error|warning)|checksum error|csum failed|device-mapper: integrity:", text, re.I)
                     or re.search(r"I/O error.*dev (?:dm-\d+|loop\d+)", text)
                     or re.search(r"T6_READCHECK exit=[23](?:\s|$)", text)
-                    or (line_number, text) in repaired_summaries))))
+                    or (line_number, text) in repaired_summaries)))))
                 records.append(dict(file=Path(path).name, line=line_number, phase=phase,
                                     category=category, expected=expected, text=text,
                                     **({"known_boot": benign["id"], "reason": benign["reason"],

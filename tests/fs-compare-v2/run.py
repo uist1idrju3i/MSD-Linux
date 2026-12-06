@@ -1053,6 +1053,31 @@ class SerialProcesses(unittest.TestCase):
             M.credentials(archive / "credential.json", archive, True, M.serial_helpers())
         self.assertFalse((archive / "credential.json").exists())
 
+    def test_only_exact_serial_wait_notice_is_expected(self):
+        socket = "/tmp/fscmp-v2-abcdefgh/serial.sock"
+        notice = (f"qemu-system-aarch64: -serial unix:{socket},server=on,wait=on: "
+                  f"info: QEMU waiting for connection on: disconnected:unix:{socket},server=on")
+        for phase in ("run", "verify"):
+            log = self.root / f"qemu-{phase}.log"
+            for message, expected in (
+                    (notice, True), ("/usr/bin/" + notice, True),
+                    (notice.replace("info:", "error:"), False),
+                    (notice.replace("info:", "info: unrelated "), False),
+                    (notice + " extra", False),
+                    (notice.replace("wait=on", "wait=off"), False),
+                    (notice.replace("serial.sock", "qmp.sock"), False),
+                    (notice.replace("fscmp-v2-", "other-"), False),
+                    (notice.replace("disconnected:unix:" + socket,
+                                    "disconnected:unix:/tmp/fscmp-v2-xxxxxxxx/serial.sock"), False),
+                    ("qemu-system-aarch64: info: unrelated notification", False)):
+                with self.subTest(phase=phase, message=message):
+                    log.write_text(message + "\n")
+                    records = M.aggregate_errors([(phase, log)], "smoke")
+                    self.assertEqual(len(records), 1)
+                    self.assertEqual(records[0]["expected"], expected)
+            log.write_text(notice + "\n")
+            self.assertFalse(M.aggregate_errors([("host", log)], "smoke")[0]["expected"])
+
     def test_interrupted_recovery_notice_never_publishes_unauthenticated_capture(self):
         code, result, output = self.exercise(mode="split-notice")
         self.assertNotEqual(code, 0)
