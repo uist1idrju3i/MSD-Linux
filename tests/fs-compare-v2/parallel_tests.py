@@ -42,9 +42,8 @@ class ParallelPlatforms(unittest.TestCase):
         spec["image"] = "fixture/image@sha256:" + "c" * 64
         image = dict(Id="sha256:" + "b" * 64, Os="linux", Architecture="arm64", Variant="v8")
         if manifest is None:
-            manifest = dict(schemaVersion=2, manifests=[
-                dict(platform=dict(os="linux", architecture="amd64")),
-                dict(platform=dict(os="linux", architecture="arm64", variant="v8"))])
+            manifest = dict(schemaVersion=2, config=dict(digest=image["Id"]),
+                            mediaType="application/vnd.oci.image.manifest.v1+json")
         def docker(arguments):
             if arguments[:2] == ["image", "inspect"]:
                 return json.dumps(image)
@@ -68,23 +67,22 @@ class ParallelPlatforms(unittest.TestCase):
                 self.assertEqual(plan["identity"]["image_platform"],
                                  dict(Os="linux", Architecture="arm64", Variant="v8"))
                 self.assertEqual(plan["identity"]["image_id"], image["Id"])
-                self.assertEqual(inspect.call_args.args[1]["image"], image["Id"])
+                self.assertEqual(inspect.call_args.args[1]["image"], spec["image"])
                 call = next(call.args[0] for call in control.call_args_list
                             if call.args[0][:2] == ["image", "inspect"])
-                self.assertEqual(call[call.index("--platform") + 1], "linux/arm64/v8")
+                self.assertNotIn("--platform", call)
                 command = W.container_command("fixture", plan, spec["workers"][0], output / "task")
-                self.assertIn(image["Id"], command)
+                self.assertIn(spec["image"], command)
+                self.assertNotIn(image["Id"], command)
                 self.assertEqual(command[command.index("--platform") + 1], "linux/arm64/v8")
                 env = W.docker_environment()
-                self.assertEqual(env.get("DOCKER_DEFAULT_PLATFORM"), "linux/arm64/v8")
+                self.assertNotIn("DOCKER_DEFAULT_PLATFORM", env)
                 self.assertNotIn("DOCKER_DEFAULT_PLATFORM=", " ".join(command))
 
-    def test_single_platform_index_manifest_and_image_id_are_supported(self):
-        for kind in ("index", "manifest", "image-id"):
+    def test_single_manifest_and_image_id_are_supported(self):
+        for kind in ("manifest", "image-id"):
             with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-                manifest = (dict(manifests=[dict(platform=dict(os="linux", architecture="arm64",
-                                                              variant="v8"))]) if kind == "index"
-                            else dict(schemaVersion=2, config=dict(digest="sha256:" + "b" * 64)))
+                manifest = dict(schemaVersion=2, config=dict(digest="sha256:" + "b" * 64))
                 with self.approval(Path(temporary), "", manifest) as (spec, output, image, control):
                     if kind == "image-id":
                         spec["image"] = image["Id"]
@@ -99,41 +97,60 @@ class ParallelPlatforms(unittest.TestCase):
                                              for call in control.call_args_list))
 
     def test_invalid_image_metadata_and_inspection_failure_stop_approval(self):
-        for invalid in ("Id", "Os", "Architecture", "Variant", "inspection-error"):
+        for invalid in ("Id", "Os", "Architecture", "Variant", "config-mismatch", "inspection-error"):
             with self.subTest(invalid=invalid), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
                 with self.approval(Path(temporary)) as (spec, output, image, control):
                     if invalid == "inspection-error":
                         control.side_effect = subprocess.CalledProcessError(1, ["docker", "image", "inspect"])
+                    elif invalid == "config-mismatch":
+                        image["Id"] = "sha256:" + "d" * 64
                     else:
                         image[invalid] = [] if invalid == "Variant" else ""
                     inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
                     with self.assertRaises((ValueError, subprocess.CalledProcessError)):
                         W.create_plan([("E1", "smoke", "1")], spec, output, 1, inspection)
                     inspection.assert_not_called()
-
-    def test_ambiguous_empty_and_unknown_indexes_need_explicit_platform(self):
-        for manifest in (None, {"manifests": []}, {"manifests": [{}]}, []):
+        for manifest in ([], {}, dict(schemaVersion=2, config=None)):
             with self.subTest(manifest=manifest), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-                with self.approval(Path(temporary), "", manifest) as (spec, output, image, control):
+                with self.approval(Path(temporary), manifest=manifest) as (spec, output, image, control):
                     with self.assertRaises(ValueError):
                         W.create_plan([("E1", "smoke", "1")], spec, output, 1,
                                       mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
 
+    def test_indexes_and_manifest_lists_are_rejected_even_with_selector(self):
+        for requested in ("", "linux/arm64/v8"):
+            for media_type in ("application/vnd.oci.image.index.v1+json",
+                               "application/vnd.docker.distribution.manifest.list.v2+json"):
+                for entries in (None, [], [dict(platform=dict(os="linux", architecture="arm64", variant="v8"))],
+                                [dict(platform=dict(os="linux", architecture="amd64")),
+                                 dict(platform=dict(os="linux", architecture="arm64", variant="v8"))]):
+                    with self.subTest(requested=requested, media_type=media_type, entries=entries), \
+                            tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                        manifest = dict(schemaVersion=2, mediaType=media_type)
+                        if entries is not None:
+                            manifest["manifests"] = entries
+                        with self.approval(Path(temporary), requested, manifest) as (spec, output, image, control):
+                            with self.assertRaisesRegex(ValueError, "platform別のmanifest digestを指定してください"):
+                                W.create_plan([("E1", "smoke", "1")], spec, output, 1,
+                                              mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
+
     def test_platform_change_stops_before_reservation_or_worker(self):
-        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
-            root = Path(temporary)
-            with self.approval(root) as (spec, output, image, control):
-                rows = [("E1", "smoke", "1")]
-                inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
-                original = W.create_plan
-                plan = original(rows, spec, output, 1, inspection)
-                image.update(Architecture="amd64", Variant="")
-                with mock.patch.object(W, "create_plan",
-                                       side_effect=lambda *args: original(*args, inspect=inspection)), \
-                        mock.patch.object(R, "reserve", side_effect=AssertionError("reservation reached")), \
-                        self.assertRaises(ValueError):
-                    W.run(plan, root / "parent", rows, W.fingerprint(plan))
-                self.assertFalse((root / "parent").exists())
+        for change in (dict(Os="freebsd"), dict(Architecture="amd64"), dict(Variant="v9")):
+            with self.subTest(change=change), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                with self.approval(root) as (spec, output, image, control):
+                    rows = [("E1", "smoke", "1")]
+                    inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                    original = W.create_plan
+                    plan = original(rows, spec, output, 1, inspection)
+                    image.update(change)
+                    with mock.patch.object(W, "create_plan",
+                                           side_effect=lambda *args: original(*args, inspect=inspection)), \
+                            mock.patch.object(R, "reserve", side_effect=AssertionError("reservation reached")), \
+                            self.assertRaises(ValueError):
+                        W.run(plan, root / "parent", rows, W.fingerprint(plan))
+                    self.assertFalse((root / "parent").exists())
+
 
 def reserve_child(path, owner, queue):
     try:
