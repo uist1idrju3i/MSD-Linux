@@ -17,6 +17,8 @@ import sys
 import tempfile
 import time
 
+import timing
+
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
@@ -71,16 +73,22 @@ def regular(path, mode=None):
 
 
 def digest_fd(fd):
+    identifier = timing.begin("hash", "seed-sha256")
     os.lseek(fd, 0, os.SEEK_SET)
     sha = hashlib.sha256()
     before = time.monotonic()
     total = 0
-    while chunk := os.read(fd, 1024 * 1024):
-        sha.update(chunk)
-        total += len(chunk)
-        if time.monotonic() - before >= 2:
-            print(f"seed: hashing {total} bytes / hash照合中。中断できます。", file=sys.stderr)
-            before = time.monotonic()
+    try:
+        while chunk := os.read(fd, 1024 * 1024):
+            sha.update(chunk)
+            total += len(chunk)
+            if time.monotonic() - before >= 2:
+                print(f"seed: hashing {total} bytes / hash照合中。中断できます。", file=sys.stderr)
+                before = time.monotonic()
+    except BaseException:
+        timing.end(identifier, "failed", bytes_read=total)
+        raise
+    timing.end(identifier, bytes_read=total)
     return sha.hexdigest()
 
 

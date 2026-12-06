@@ -12,11 +12,13 @@ import uuid
 
 import smoke_profile
 from supervisor import load_json, write_json
+import timing
 
 MODE = "shared-nonimage-sha256/1"
 IMAGES = {"sdcard.img", "build/rootfs-fs-compare.squashfs"}
 
 
+@timing.measured("verify")
 def verify_object(root, row):
     import storage
     path = root / row["sha256"]
@@ -61,6 +63,7 @@ def verify(path, archive, manifest):
     return manifest
 
 
+@timing.measured("save")
 def store(source, row, root):
     import storage
     target = root / row["sha256"]

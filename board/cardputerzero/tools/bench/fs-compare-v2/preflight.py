@@ -504,6 +504,7 @@ def main():
     single.add_argument("test")
     single.add_argument("run_id")
     single.add_argument("--points")
+    single.add_argument("--judgement", choices=("inline", "deferred"), default="inline")
     single.add_argument("--expect-environment", type=Path)
     single.add_argument("--seed-catalog", type=Path)
     single.add_argument("--seed-credentials", type=Path)
@@ -561,6 +562,7 @@ def main():
             _, env = gate(rows, root / ".preflight", output, parameters={"points": args.points},
                           expected_environment=args.expect_environment)
             command = [str(HERE / "fs-compare.sh"), args.config, args.test, args.run_id]
+            command += ["--judgement", args.judgement]
             if args.points:
                 command += ["--points", args.points]
             storage.check_capacity()
@@ -570,6 +572,9 @@ def main():
             with launcher.open("x") as log:
                 child = storage.run_child(command, child_env, log)
             storage.finish(root / args.run_id, args.test, child.returncode, launcher)
+            if args.judgement == "deferred":
+                print("capture: unjudged; not eligible for matrix or smoke coverage")
+                return child.returncode
             return child.returncode or int(published(root / args.run_id / "summary.csv")["status"] != "ok")
     return 0
 

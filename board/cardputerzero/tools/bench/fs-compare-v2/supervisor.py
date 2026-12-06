@@ -17,6 +17,8 @@ import stat
 import tempfile
 import time
 
+import timing
+
 
 SCHEMA = "fs-compare-v2/1"
 MARKERS = {"run": "msd.fscmp: finished", "verify": "msd.fscmp: recovery_finished"}
@@ -100,7 +102,7 @@ def serial_progress(session, phase):
         return b""
     error_marker = b"msd.fscmp: error=guest_error\n" if b"msd.fscmp: error=" in text else b""
     return error_marker + b"\n".join(re.findall(
-        rb"msd\.fscmp: (?:finished|recovery_finished|writer-start|"
+        rb"msd\.fscmp: (?:capture-ready|finished|recovery_finished|writer-start|"
         rb"workload-start mode=(?:repeat|once|negative-control)|"
         rb"W4 bytes=[0-9]+ cycle=[0-9]+|T3_FSYNC_ACK seq=[0-9]+)\r?(?=\n)", text)) + b"\n"
 
@@ -184,6 +186,10 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
     interrupted = False
     auth_phase = "verify" if seed_contract is not None else phase
     seed_accepted = False
+    boot_span = timing.begin("boot", "launch-to-progress", phase)
+    unlock_span = None
+    active_span = None
+    stop_span = None
 
     def interrupt(_number, _frame):
         nonlocal interrupted
@@ -222,6 +228,10 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                 if session is not None:
                     session.pump(0.02)
                     progress = serial_progress(session, auth_phase)
+                    if boot_span and unlock_span is None and (
+                            b"Enter PIN:" in session.text or b"Set a new PIN" in session.text):
+                        unlock_span = timing.begin("unlock", "initial-setup" if auth_phase == "run"
+                                                   else "ready-unlock", phase, parent=boot_span)
                     if seed_contract is not None and not seed_accepted:
                         import seed_vm
                         if b"msd.fscmp: error=" in session.text:
@@ -241,6 +251,17 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                     if progress != live_log:
                         atomic_write(log_path, progress)
                         live_log = progress
+                    if progress.strip() and boot_span:
+                        if unlock_span:
+                            timing.end(unlock_span)
+                            unlock_span = None
+                        timing.end(boot_span)
+                        boot_span = None
+                        active_span = timing.begin("recovery" if phase == "verify" else "workload",
+                                                   "progress-to-finish", phase)
+                    if active_span and MARKERS[phase].encode() in progress:
+                        timing.end(active_span)
+                        active_span = None
                 if interrupted or time.monotonic() >= deadline:
                     result["mode"] = "abort"
                     result["error"] = "interrupted" if interrupted else "timeout"
@@ -253,6 +274,8 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                 if session is None:
                     time.sleep(0.02)
             if process.poll() is None:
+                stop_span = timing.begin("cut" if result["mode"] == "cut" else "cleanup",
+                                         "stop-and-reap", phase)
                 if result["mode"] == "normal":
                     qmp_quit(qmp_path, grace)
                     result["qmp_quit"] = True
@@ -314,6 +337,15 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
         result["log_sha256"] = hashlib.sha256(log_path.read_bytes()).hexdigest()
         result["marker"] = MARKERS[phase] in log_path.read_text(errors="replace")
         write_json(result_path, result)
+    span_status = "interrupted" if interrupted else ("failed" if result["error"] else "incomplete")
+    if unlock_span:
+        timing.end(unlock_span, span_status)
+    if boot_span:
+        timing.end(boot_span, span_status)
+    if active_span:
+        timing.end(active_span, "ok" if result["cut_sent"] and result["reaped"] else span_status)
+    if stop_span:
+        timing.end(stop_span, "ok" if result["reaped"] else "failed")
     return result
 
 
@@ -492,12 +524,9 @@ def aggregate_errors(logs, test):
     return records
 
 
-def finalize(directory, test, driver_status, rescan=False):
+@timing.measured("judge")
+def evaluate(directory, test, driver_status, run_id=None):
     directory = Path(directory)
-    if (directory / "result.json").exists() and not rescan:
-        raise FileExistsError("final result already exists")
-    if rescan and (directory / "result.json").exists() and not (directory / "result-before-archive.json").exists():
-        atomic_write(directory / "result-before-archive.json", (directory / "result.json").read_bytes())
     logs = [("host", path) for path in [directory / "host.log", directory / "launcher.log"] if path.exists()]
     logs += [(phase, directory / f"qemu-{phase}.log") for phase in ("run", "verify")
              if (directory / f"qemu-{phase}.log").exists()]
@@ -542,18 +571,15 @@ def finalize(directory, test, driver_status, rescan=False):
             reader = csv.DictReader(stream)
             fieldnames = reader.fieldnames
             rows = list(reader)
-        if len(rows) != 1 or rows[0].get("run_id") != directory.name or rows[0].get("test") != test:
+        if len(rows) != 1 or rows[0].get("run_id") != (run_id or directory.name) or rows[0].get("test") != test:
             raise ValueError("invalid pending summary")
         row = rows[0]
         valid = valid and row.get("status") == "ok"
     except (OSError, ValueError, TypeError, csv.Error):
         valid = False
-    atomic_write(directory / "errors.jsonl", "".join(json.dumps(error) + "\n" for error in errors).encode())
-    atomic_write(directory / "errors.txt", "".join(
-        f'{error["file"]}:{error["line"]} [{error["phase"]}/{error["category"]}/'
-        f'{"expected" if error["expected"] else "fatal"}] {error["text"]}\n' for error in errors).encode())
     status = "ok" if valid else "fail:final_judge"
     summary_hash = None
+    content = None
     if row is not None:
         row["status"] = status
         buffer = io.StringIO()
@@ -561,11 +587,36 @@ def finalize(directory, test, driver_status, rescan=False):
         writer.writeheader()
         writer.writerow(row)
         content = buffer.getvalue().encode()
-        atomic_write(directory / "summary.csv", content)
         summary_hash = hashlib.sha256(content).hexdigest()
-    result = dict(schema=SCHEMA, run_id=directory.name, test=test, status=status,
+    result = dict(schema=SCHEMA, run_id=run_id or directory.name, test=test, status=status,
                   driver_status=driver_status, phases=phases, summary_sha256=summary_hash,
                   fatal_errors=sum(not error["expected"] for error in errors))
+    return result, content, errors
+
+
+def finalize(directory, test, driver_status, rescan=False):
+    directory = Path(directory)
+    capture = directory / "capture.json"
+    mode_path = directory / ".judgement"
+    mode = mode_path.read_text().strip() if mode_path.exists() else (
+        load_json(capture).get("judgement", "inline") if capture.exists() else "inline")
+    if mode not in ("inline", "deferred"):
+        raise ValueError("unknown judgement mode")
+    if mode == "deferred":
+        write_json(directory / "capture-completion.json", dict(
+            schema="fs-compare-capture/1", driver_status=driver_status, status="unjudged"))
+        return dict(status="unjudged")
+    if (directory / "result.json").exists() and not rescan:
+        raise FileExistsError("final result already exists")
+    if rescan and (directory / "result.json").exists() and not (directory / "result-before-archive.json").exists():
+        atomic_write(directory / "result-before-archive.json", (directory / "result.json").read_bytes())
+    result, content, errors = evaluate(directory, test, driver_status)
+    atomic_write(directory / "errors.jsonl", "".join(json.dumps(error) + "\n" for error in errors).encode())
+    atomic_write(directory / "errors.txt", "".join(
+        f'{error["file"]}:{error["line"]} [{error["phase"]}/{error["category"]}/'
+        f'{"expected" if error["expected"] else "fatal"}] {error["text"]}\n' for error in errors).encode())
+    if content is not None:
+        atomic_write(directory / "summary.csv", content)
     write_json(directory / "result.json", result)
     return result
 
@@ -647,7 +698,7 @@ def main():
         write_json(args.directory / f"request-{args.phase}.json", {"mode": args.mode})
         return 0
     if args.operation == "finalize":
-        return int(finalize(args.directory, args.test, args.status)["status"] != "ok")
+        return int(finalize(args.directory, args.test, args.status)["status"] not in ("ok", "unjudged"))
     if args.operation == "published":
         result = published(args.summary)
         return int(result is None or (result.get("status") == "ok" and not matrix_ok(args.summary, 0)))

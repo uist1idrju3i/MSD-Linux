@@ -18,19 +18,28 @@ fi
 
 usage()
 {
-	printf 'Usage: %s <config> <test> <run_id> [--points <entry,...>]\n' \
+	printf 'Usage: %s <config> <test> <run_id> [--points <entry,...>] [--judgement inline|deferred]\n' \
 		"${BASH_SOURCE[0]}" >&2
 	exit 2
 }
 
-[[ $# -eq 3 || $# -eq 5 ]] || usage
+(( $# >= 3 )) || usage
 CONFIG=$1
 TEST=$2
 RUN_ID=$3
 T1_POINTS=
-if [[ $# -eq 5 ]]; then
-	[[ "$4" == --points && "$TEST" == T1-sample ]] || usage
-	T1_POINTS=$5
+JUDGEMENT=inline
+shift 3
+while (($#)); do
+	(( $# >= 2 )) || usage
+	case "$1" in
+		--points) [[ "$TEST" == T1-sample && -z "$T1_POINTS" ]] || usage; T1_POINTS=$2 ;;
+		--judgement) [[ "$2" == inline || "$2" == deferred ]] || usage; JUDGEMENT=$2 ;;
+		*) usage ;;
+	esac
+	shift 2
+done
+if [[ -n "$T1_POINTS" ]]; then
 	[[ "$T1_POINTS" =~ ^[0-9]+(,[0-9]+)*$ ||
 		( "$T1_POINTS" == first && "${FSCMP_SMOKE:-0}" == 1 ) ]] || usage
 fi
@@ -48,6 +57,7 @@ if [[ -e "$RUN_DIR" ]]; then
 fi
 mkdir -p "$RUNS_ROOT"
 mkdir "$RUN_DIR"
+printf '%s\n' "$JUDGEMENT" >"${RUN_DIR}/.judgement"
 exec >>"${RUN_DIR}/host.log" 2>&1
 BUILD_DIR="${RUN_DIR}/build"
 ROOTFS_DIR="${BUILD_DIR}/rootfs"
@@ -59,6 +69,17 @@ VM_PHASE=
 CURRENT_LOG=
 LOG_WATCH_PID=
 CREDENTIAL_DIR=
+TIMING_FD=
+TIMING_READ_FD=
+
+timing_mark()
+{
+	[[ -n "$TIMING_FD" ]] || return 0
+	local acknowledgement
+	printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4:-host}" >&"$TIMING_FD"
+	IFS= read -r -t 5 acknowledgement <&"$TIMING_READ_FD" || return 1
+	[[ "$acknowledgement" == ok ]]
+}
 case "$TEST" in
 	T1|T1-negative|T1-final|T1-negative-final|T1-sample)
 		WORKLOAD_SIZE=t1-reduced
@@ -276,6 +297,7 @@ finalize_run()
 	local exit_code=$?
 	local setup_done_wait_seconds=''
 	trap - EXIT
+	trap '' PIPE
 	set +e
 	if [[ -n "${VM_PID:-}" ]]; then
 		stop_vm abort
@@ -285,10 +307,12 @@ finalize_run()
 		kill -TERM "$LOG_WATCH_PID" 2>/dev/null || true
 		wait "$LOG_WATCH_PID" 2>/dev/null || true
 	fi
+	timing_mark begin credential-cleanup cleanup || exit_code=1
 	if [[ -n "$CREDENTIAL_DIR" ]]; then
 		rm -f -- "$CREDENTIAL_DIR/credential.json"
 		rmdir -- "$CREDENTIAL_DIR"
 	fi
+	timing_mark end credential-cleanup ok || exit_code=1
 	[[ ! -f "${RUN_DIR}/log-limit.json" ]] || exit_code=1
 	if [[ -f "$QEMU_LOG" && -f "${RUN_DIR}/run-meta.txt" ]]; then
 		setup_done_wait_seconds="$(sed -n \
@@ -307,9 +331,14 @@ finalize_run()
 		printf 'Failed to write summary.csv under %s\n' "$RUN_DIR" >&2
 		((exit_code != 0)) || exit_code=1
 	fi
+	if ! python3 "${SCRIPT_DIR}/judge.py" capture "$RUN_DIR" "$TEST" "$exit_code" \
+		--judgement "$JUDGEMENT"; then
+		exit_code=1
+	fi
 	if ! python3 "${SCRIPT_DIR}/supervisor.py" finalize "$RUN_DIR" "$TEST" "$exit_code"; then
 		exit_code=1
 	fi
+	timing_mark end attempt "$([[ "$exit_code" == 0 ]] && printf ok || printf failed)" || exit_code=1
 	exit "$exit_code"
 }
 
@@ -317,6 +346,15 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 trap finalize_run EXIT
+
+timing_owner=$PPID
+coproc FSCMP_CLOCK { exec python3 "${SCRIPT_DIR}/timing.py" "${RUNS_ROOT}/.timing/${RUN_ID}" --owner "$timing_owner"; }
+TIMING_FD=${FSCMP_CLOCK[1]}
+TIMING_READ_FD=${FSCMP_CLOCK[0]}
+IFS= read -r FSCMP_TIMING_SOCKET <&"$TIMING_READ_FD"
+export FSCMP_TIMING_SOCKET
+timing_mark begin attempt attempt
+export FSCMP_TIMING_PARENT=attempt
 
 python3 "${SCRIPT_DIR}/storage.py" check
 python3 "${SCRIPT_DIR}/storage.py" context "$RUN_DIR" "$CONFIG" "$TEST" "$RUN_ID" "$T1_POINTS"
@@ -447,6 +485,7 @@ fi
 unsquashfs="${OUTPUT_DIR}/host/bin/unsquashfs"
 mksquashfs="${OUTPUT_DIR}/host/bin/mksquashfs"
 sfdisk="${OUTPUT_DIR}/host/sbin/sfdisk"
+timing_mark begin rootfs-prepare rootfs
 "$unsquashfs" -no-progress -no-xattrs -d "$ROOTFS_DIR" "$TEST_ROOTFS" \
 	>"${BUILD_DIR}/unsquashfs.log" 2>&1 ||
 	grep -Fq 'failed to change uid and gids' "${BUILD_DIR}/unsquashfs.log"
@@ -475,10 +514,12 @@ block_size="$(awk '$1 == "Block" && $2 == "size" { print $3; exit }' <<<"$rootfs
 "$mksquashfs" "$ROOTFS_DIR" "${BUILD_DIR}/rootfs-fs-compare.squashfs" \
 	-noappend -all-root -no-xattrs -no-progress -comp "$compression" \
 	-b "$block_size" >"${BUILD_DIR}/mksquashfs.log" 2>&1
+timing_mark end rootfs-prepare ok
 
 IMAGE="${RUN_DIR}/sdcard.img"
 CREDENTIAL_DIR="$(mktemp -d /tmp/fscmp-credentials.XXXXXXXX)"
 SEED_NONCE=
+timing_mark begin clone clone
 if [[ -n "${FSCMP_SEED_CATALOG:-}" ]]; then
 	seed_profile=full
 	[[ "${FSCMP_SMOKE:-0}" != 1 ]] || seed_profile=smoke
@@ -489,6 +530,7 @@ if [[ -n "${FSCMP_SEED_CATALOG:-}" ]]; then
 else
 	cp --sparse=always "$BASE_IMAGE" "$IMAGE"
 fi
+timing_mark end clone ok
 read -r rootfs_start rootfs_size <<<"$("$sfdisk" --json "$IMAGE" | python3 -c '
 import json, sys
 parts = json.load(sys.stdin)["partitiontable"]["partitions"]
@@ -501,6 +543,7 @@ rootfs_bytes=$(stat -c %s "${BUILD_DIR}/rootfs-fs-compare.squashfs")
 		"$rootfs_bytes" "$((rootfs_size * 512))" >&2
 	exit 1
 }
+timing_mark begin rootfs-write rootfs
 dd if="${BUILD_DIR}/rootfs-fs-compare.squashfs" of="$IMAGE" bs=512 \
 	seek="$rootfs_start" conv=notrunc status=none
 # S02 initializes LUKS2+Btrfs only on this disposable image.
@@ -509,6 +552,7 @@ if [[ -n "${FSCMP_SEED_CATALOG:-}" ]]; then
 else
 	truncate -s 8G "$IMAGE"
 fi
+timing_mark end rootfs-write ok
 
 {
 	printf 'config=%s\nbase_config=%s\nvariant_id=%s\nvariant_kind=%s\nvariant_value=%s\nvariant_tests=%s\nvariant_source=%s\ntest=%s\nrun_id=%s\n' \
@@ -640,6 +684,7 @@ case "$TEST" in
 		fi
 		start_marker_timeout=900
 		recovery_marker_timeout=900
+		timing_mark begin cut-wait cut run
 		printf 'start_marker_timeout_seconds=%s\nrecovery_marker_timeout_seconds=%s\n' \
 			"$start_marker_timeout" "$recovery_marker_timeout" \
 			>>"${RUN_DIR}/run-meta.txt"
@@ -663,6 +708,7 @@ case "$TEST" in
 		fi
 		printf 'power_cut_after_seconds=%s\n' "$delay" | tee -a "${RUN_DIR}/run-meta.txt"
 		sleep "$delay"
+		timing_mark end cut-wait ok run
 		stop_vm cut
 		cp "$QEMU_LOG" "${RUN_DIR}/qemu-before-reboot.log"
 		start_vm verify
