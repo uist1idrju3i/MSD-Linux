@@ -27,7 +27,7 @@ SCHEMA = "fs-compare-smoke-plan/1"
 RESULT = "fs-compare-parallel-result/1"
 DOCKER_CLI_ENVIRONMENT = (
     "PATH", "HOME", "USER", "LOGNAME", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK",
-    "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG", "DOCKER_CERT_PATH",
+    "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG", "DOCKER_CERT_PATH", "DOCKER_DEFAULT_PLATFORM",
     "DOCKER_TLS", "DOCKER_TLS_VERIFY", "DOCKER_API_VERSION", "DOCKER_CUSTOM_HEADERS",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
     "http_proxy", "https_proxy", "no_proxy",
@@ -80,6 +80,63 @@ def available_memory():
     if maximum.exists() and maximum.read_text().strip() != "max":
         available = min(available, int(maximum.read_text()) - int(current.read_text()))
     return available
+
+
+def platform_name(value):
+    return "/".join(value[key] for key in ("Os", "Architecture", "Variant") if value[key])
+
+
+def resolve_image(image):
+    requested = os.environ.get("DOCKER_DEFAULT_PLATFORM", "")
+    platforms = None
+    if "@sha256:" in image and not requested:
+        manifest = json.loads(docker(["manifest", "inspect", image]))
+        if not isinstance(manifest, dict):
+            raise ValueError("invalid image manifest")
+        if "manifests" in manifest:
+            entries = manifest["manifests"]
+            if not isinstance(entries, list) or not entries:
+                raise ValueError("empty or invalid image index")
+            platforms = set()
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    raise ValueError("invalid image index entry")
+                annotations = entry.get("annotations", {})
+                if not isinstance(annotations, dict):
+                    raise ValueError("invalid image index annotations")
+                if annotations.get("vnd.docker.reference.type") == "attestation-manifest":
+                    continue
+                selected = entry.get("platform", {})
+                if (not isinstance(selected, dict)
+                        or any(not isinstance(selected.get(key), str) or selected[key] in ("", "unknown")
+                               for key in ("os", "architecture"))
+                        or not isinstance(selected.get("variant", ""), str)
+                        or entry.get("mediaType") in (
+                            "application/vnd.oci.image.index.v1+json",
+                            "application/vnd.docker.distribution.manifest.list.v2+json")):
+                    raise ValueError("unknown or nested platform requires DOCKER_DEFAULT_PLATFORM")
+                platforms.add((selected["os"], selected["architecture"], selected.get("variant", "")))
+            if len(platforms) != 1:
+                raise ValueError("multiple or unknown platforms require DOCKER_DEFAULT_PLATFORM")
+        elif (manifest.get("schemaVersion") != 2 or not isinstance(manifest.get("config"), dict)
+              or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(manifest["config"].get("digest", "")))):
+            raise ValueError("unrecognized image manifest; specify DOCKER_DEFAULT_PLATFORM")
+    arguments = ["image", "inspect", "--format", "{{json .}}"]
+    if requested:
+        arguments += ["--platform", requested]
+    value = json.loads(docker([*arguments, image]))
+    if not isinstance(value, dict) or not re.fullmatch(r"sha256:[0-9a-f]{64}", str(value.get("Id", ""))):
+        raise ValueError("image inspection must identify a single immutable image")
+    actual = {key: value.get(key, "") for key in ("Os", "Architecture", "Variant")}
+    if any(not isinstance(part, str) or (part and not re.fullmatch(r"[a-z0-9_.-]+", part))
+           for part in actual.values()) or any(actual[key] in ("", "unknown") for key in ("Os", "Architecture")):
+        raise ValueError("invalid image platform")
+    if platforms is not None:
+        selected = next(iter(platforms))
+        if ((actual["Os"], actual["Architecture"]) != selected[:2]
+                or (actual["Variant"] and selected[2] and actual["Variant"] != selected[2])):
+            raise ValueError("resolved image platform differs from index")
+    return dict(image_id=value["Id"], image_platform=actual)
 
 
 def resource_check(value, jobs, allowed=None, memory=None, engine=None):
@@ -135,7 +192,8 @@ def resource_check(value, jobs, allowed=None, memory=None, engine=None):
 
 
 def inspect_environment(output, value, variables, mounts, policy):
-    arguments = ["run", "--rm", "--pull", "never", "--network", "none", "--read-only", "--cap-drop", "ALL",
+    arguments = ["run", "--rm", "--pull", "never", "--platform", value["platform"],
+                 "--network", "none", "--read-only", "--cap-drop", "ALL",
                  "--security-opt", "no-new-privileges", "--tmpfs", "/tmp:rw,nosuid,nodev"]
     arguments += ["--user", "0:0" if policy["rootless"] else f"{os.getuid()}:{os.getgid()}"]
     for source in mounts:
@@ -169,6 +227,7 @@ def seed_mounts(catalog, roots):
 def create_plan(rows, value, output, jobs, inspect=inspect_environment):
     output = Path(output).resolve(strict=True)
     policy = resource_check(value, jobs)
+    image = resolve_image(value["image"])
     build = rootfs_cache.reuse_build(output)
     paths = preflight.registry()[0]
     cases = []
@@ -204,14 +263,15 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
         mutable = Path(worker["directory"])
         if mutable.is_relative_to(output) or mutable.is_relative_to(cache):
             raise ValueError("worker may not modify shared build or cache")
-    env = inspect(output, value, variables, sorted(set(mounts)), policy)
+    selected = dict(value, image=image["image_id"], platform=platform_name(image["image_platform"]))
+    env = inspect(output, selected, variables, sorted(set(mounts)), policy)
     minimum = 10 * storage.GIB + 3 * storage.positive(env["capacity_rootfs_bytes"]) + smoke_profile.load()["log_limit"]
     if any(worker["disk_bytes"] < minimum for worker in value["workers"]):
         raise ValueError(f"worker disk reservation below conservative floor: {minimum}")
     identity = dict(plan_sha256=hashlib.sha256(preflight.plan_bytes(rows)).hexdigest(),
                     environment=env, profile_sha256=smoke_profile.fingerprint(),
                     build=build,
-                    seed=env.get("seed", "fresh"), image=value["image"], rootfs_cache=cache_keys)
+                    seed=env.get("seed", "fresh"), image=value["image"], rootfs_cache=cache_keys, **image)
     return dict(schema=SCHEMA, jobs=jobs, cases=cases, resources=value, policy=policy,
                 output=str(output), identity=identity, variables=variables,
                 read_only_mounts=sorted(set(mounts)))
@@ -220,7 +280,8 @@ def create_plan(rows, value, output, jobs, inspect=inspect_environment):
 def container_command(name, plan, worker, task):
     value = plan["resources"]
     root = Path(worker["directory"])
-    command = ["create", "--pull", "never", "--name", name, "--network", "none", "--cap-drop", "ALL",
+    command = ["create", "--pull", "never", "--platform", platform_name(plan["identity"]["image_platform"]),
+               "--name", name, "--network", "none", "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges", "--read-only",
                "--cpuset-cpus", ",".join(map(str, worker["cpus"])),
                "--memory", str(worker["memory_bytes"]), "--memory-swap", str(worker["memory_bytes"]),
@@ -244,7 +305,7 @@ def container_command(name, plan, worker, task):
         if "," in key or "\n" in val:
             raise ValueError("invalid worker environment")
         command += ["--env", f"{key}={val}"]
-    command += [value["image"], "python3", str(HERE / "smoke_runner.py"), "worker", str(task)]
+    command += [plan["identity"]["image_id"], "python3", str(HERE / "smoke_runner.py"), "worker", str(task)]
     return command
 
 

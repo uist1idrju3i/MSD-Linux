@@ -1,6 +1,7 @@
 """PR4B fixtures: isolated processes, atomic reservations, offline comparison and reuse."""
 
 import copy
+from contextlib import contextmanager
 import errno
 import hashlib
 import io
@@ -24,6 +25,115 @@ import smoke_storage
 import seed
 import timing
 
+
+IMAGE_ID = "sha256:" + "a" * 64
+IMAGE_PLATFORM = dict(Os="linux", Architecture="amd64", Variant="")
+
+
+class ParallelPlatforms(unittest.TestCase):
+    @contextmanager
+    def approval(self, root, requested="linux/arm64/v8", manifest=None):
+        output, cache = root / "build", root / "cache"
+        output.mkdir()
+        cache.mkdir()
+        artifact = cache / "fixture.squashfs"
+        artifact.write_bytes(b"fixture")
+        spec = ParallelResources().specification(root, 1)
+        spec["image"] = "fixture/image@sha256:" + "c" * 64
+        image = dict(Id="sha256:" + "b" * 64, Os="linux", Architecture="arm64", Variant="v8")
+        if manifest is None:
+            manifest = dict(schemaVersion=2, manifests=[
+                dict(platform=dict(os="linux", architecture="amd64")),
+                dict(platform=dict(os="linux", architecture="arm64", variant="v8"))])
+        def docker(arguments):
+            if arguments[:2] == ["image", "inspect"]:
+                return json.dumps(image)
+            if arguments[:2] == ["manifest", "inspect"]:
+                return json.dumps(manifest)
+            raise AssertionError(f"unexpected Docker operation: {arguments[0]}")
+        with mock.patch.dict(os.environ, {"DOCKER_DEFAULT_PLATFORM": requested} if requested else {},
+                             clear=True), \
+                mock.patch.object(W, "docker", side_effect=docker) as control, \
+                mock.patch.object(W, "resource_check", return_value=dict(rootless=True)), \
+                mock.patch.object(K, "reuse_build", return_value={}), \
+                mock.patch.object(K, "inputs", return_value={}), \
+                mock.patch.object(K, "cached", return_value=artifact):
+            yield spec, output, image, control
+
+    def test_actual_platform_is_approved_and_used_for_worker(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            with self.approval(Path(temporary)) as (spec, output, image, control):
+                inspect = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                plan = W.create_plan([("E1", "smoke", "1")], spec, output, 1, inspect)
+                self.assertEqual(plan["identity"]["image_platform"],
+                                 dict(Os="linux", Architecture="arm64", Variant="v8"))
+                self.assertEqual(plan["identity"]["image_id"], image["Id"])
+                self.assertEqual(inspect.call_args.args[1]["image"], image["Id"])
+                call = next(call.args[0] for call in control.call_args_list
+                            if call.args[0][:2] == ["image", "inspect"])
+                self.assertEqual(call[call.index("--platform") + 1], "linux/arm64/v8")
+                command = W.container_command("fixture", plan, spec["workers"][0], output / "task")
+                self.assertIn(image["Id"], command)
+                self.assertEqual(command[command.index("--platform") + 1], "linux/arm64/v8")
+                env = W.docker_environment()
+                self.assertEqual(env.get("DOCKER_DEFAULT_PLATFORM"), "linux/arm64/v8")
+                self.assertNotIn("DOCKER_DEFAULT_PLATFORM=", " ".join(command))
+
+    def test_single_platform_index_manifest_and_image_id_are_supported(self):
+        for kind in ("index", "manifest", "image-id"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                manifest = (dict(manifests=[dict(platform=dict(os="linux", architecture="arm64",
+                                                              variant="v8"))]) if kind == "index"
+                            else dict(schemaVersion=2, config=dict(digest="sha256:" + "b" * 64)))
+                with self.approval(Path(temporary), "", manifest) as (spec, output, image, control):
+                    if kind == "image-id":
+                        spec["image"] = image["Id"]
+                        del image["Variant"]
+                    plan = W.create_plan([("E1", "smoke", "1")], spec, output, 1,
+                                         mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
+                    self.assertEqual(plan["identity"]["image_id"], image["Id"])
+                    self.assertEqual(plan["identity"]["image_platform"]["Variant"],
+                                     "" if kind == "image-id" else "v8")
+                    if kind == "image-id":
+                        self.assertFalse(any(call.args[0][:2] == ["manifest", "inspect"]
+                                             for call in control.call_args_list))
+
+    def test_invalid_image_metadata_and_inspection_failure_stop_approval(self):
+        for invalid in ("Id", "Os", "Architecture", "Variant", "inspection-error"):
+            with self.subTest(invalid=invalid), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                with self.approval(Path(temporary)) as (spec, output, image, control):
+                    if invalid == "inspection-error":
+                        control.side_effect = subprocess.CalledProcessError(1, ["docker", "image", "inspect"])
+                    else:
+                        image[invalid] = [] if invalid == "Variant" else ""
+                    inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                    with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                        W.create_plan([("E1", "smoke", "1")], spec, output, 1, inspection)
+                    inspection.assert_not_called()
+
+    def test_ambiguous_empty_and_unknown_indexes_need_explicit_platform(self):
+        for manifest in (None, {"manifests": []}, {"manifests": [{}]}, []):
+            with self.subTest(manifest=manifest), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                with self.approval(Path(temporary), "", manifest) as (spec, output, image, control):
+                    with self.assertRaises(ValueError):
+                        W.create_plan([("E1", "smoke", "1")], spec, output, 1,
+                                      mock.Mock(return_value=dict(capacity_rootfs_bytes=1)))
+
+    def test_platform_change_stops_before_reservation_or_worker(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            root = Path(temporary)
+            with self.approval(root) as (spec, output, image, control):
+                rows = [("E1", "smoke", "1")]
+                inspection = mock.Mock(return_value=dict(capacity_rootfs_bytes=1))
+                original = W.create_plan
+                plan = original(rows, spec, output, 1, inspection)
+                image.update(Architecture="amd64", Variant="")
+                with mock.patch.object(W, "create_plan",
+                                       side_effect=lambda *args: original(*args, inspect=inspection)), \
+                        mock.patch.object(R, "reserve", side_effect=AssertionError("reservation reached")), \
+                        self.assertRaises(ValueError):
+                    W.run(plan, root / "parent", rows, W.fingerprint(plan))
+                self.assertFalse((root / "parent").exists())
 
 def reserve_child(path, owner, queue):
     try:
@@ -348,7 +458,8 @@ class ParallelRunner(unittest.TestCase):
                       repetition="1", expected="pass")]
         plan = dict(schema=W.SCHEMA, resources=spec, cases=cases, jobs=1,
                     identity=dict(plan_sha256=hashlib.sha256(P.plan_bytes(rows)).hexdigest(),
-                                  environment={}), variables={}, policy={"rootless": True},
+                                  environment={}, image_id=IMAGE_ID, image_platform=IMAGE_PLATFORM),
+                    variables={}, policy={"rootless": True},
                     output="/fixture-build", read_only_mounts=[])
         def docker(arguments):
             if arguments[0] == "create":
@@ -413,6 +524,7 @@ class ParallelRunner(unittest.TestCase):
                 return result
             self.run_fixture(root, launch)
             plan = dict(resources=spec, variables={"PATH": "/worker-bin", "FSCMP_SMOKE": "1"},
+                        identity=dict(image_id=IMAGE_ID, image_platform=IMAGE_PLATFORM),
                         policy={"rootless": True}, output="/build", read_only_mounts=[])
             command = W.container_command("fixture", plan, spec["workers"][0], root / "task")
             forwarded = dict(command[index + 1].split("=", 1) for index, argument in enumerate(command)
@@ -524,6 +636,8 @@ class ParallelRunner(unittest.TestCase):
             with mock.patch.dict(os.environ, FSCMP_SEED_CATALOG=str(catalog),
                                  FSCMP_SEED_CREDENTIAL_STORE=str(credentials)), \
                     mock.patch.object(W, "resource_check", return_value=policy), \
+                    mock.patch.object(W, "resolve_image",
+                                      return_value=dict(image_id=IMAGE_ID, image_platform=IMAGE_PLATFORM)), \
                     mock.patch.object(seed, "select", side_effect=AssertionError("host seed verification")), \
                     mock.patch.object(K, "reuse_build", return_value={}), \
                     mock.patch.object(K, "inputs", return_value={}), \
@@ -533,7 +647,8 @@ class ParallelRunner(unittest.TestCase):
                 self.assertIn(str(directory), plan["read_only_mounts"])
             self.assertEqual(inspection.call_args.args[-1], policy)
             with mock.patch.object(W, "docker", return_value="{}") as docker:
-                W.inspect_environment(output, spec, {}, plan["read_only_mounts"], policy)
+                W.inspect_environment(output, dict(spec, platform="linux/amd64"),
+                                      {}, plan["read_only_mounts"], policy)
             command = docker.call_args.args[0]
             self.assertEqual(command[command.index("--user") + 1], f"{os.getuid()}:{os.getgid()}")
             catalog.write_text("{}")
@@ -581,7 +696,8 @@ pathlib.Path("qmp.sock").unlink()
                     for i in range(12)]
             cases = [dict(config=config, path=path, repetition=repetition, expected="pass")
                      for config, _, repetition in rows]
-            identity = dict(plan_sha256=hashlib.sha256(P.plan_bytes(rows)).hexdigest(), environment={})
+            identity = dict(plan_sha256=hashlib.sha256(P.plan_bytes(rows)).hexdigest(), environment={},
+                            image_id=IMAGE_ID, image_platform=IMAGE_PLATFORM)
             snapshots = []
             for jobs in (1, 4):
                 target = root / f"jobs-{jobs}"
@@ -640,6 +756,7 @@ pathlib.Path("qmp.sock").unlink()
             root = Path(temporary)
             spec = ParallelResources().specification(root, 1)
             plan = dict(resources=spec, variables={"FSCMP_SMOKE": "1"}, policy={"rootless": True},
+                        identity=dict(image_id=IMAGE_ID, image_platform=IMAGE_PLATFORM),
                         output="/build", read_only_mounts=["/source", "/build"])
             command = W.container_command("fixture", plan, spec["workers"][0], root / "task")
             for option in ("--cpuset-cpus", "--memory", "--memory-swap", "--network",
