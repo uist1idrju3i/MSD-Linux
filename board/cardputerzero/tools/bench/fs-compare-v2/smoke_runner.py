@@ -247,6 +247,15 @@ def interrupt(signum, _frame):
     raise InterruptedError(f"smoke interrupted by signal {signum}")
 
 
+def reserve(state, ledger, requests, **limits):
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGHUP, signal.SIGINT, signal.SIGTERM})
+    try:
+        resources.reserve(ledger, state["owner"], requests, **limits)
+        state["reserved"] = True
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+
+
 def dispose(state, ledger, kill=False):
     try:
         if state["created"]:
@@ -291,10 +300,11 @@ def run(plan, directory, rows, confirmation):
     active, results = {}, []
     ledger = Path(plan["resources"]["ledger"])
     parent_owner = f"parent-{uuid.uuid4().hex}"
-    resources.reserve(ledger, parent_owner, {}, cpus=plan["resources"]["host_cpus"],
-                      memory=plan["resources"]["host_memory_bytes"], ram_free=available_memory())
+    parent = dict(owner=parent_owner, reserved=False)
     handlers = {sig: signal.signal(sig, interrupt) for sig in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)}
     try:
+        reserve(parent, ledger, {}, cpus=plan["resources"]["host_cpus"],
+                memory=plan["resources"]["host_memory_bytes"], ram_free=available_memory())
         workers = []
         for index, worker in enumerate(plan["resources"]["workers"]):
             root = Path(worker["directory"])
@@ -313,13 +323,13 @@ def run(plan, directory, rows, confirmation):
                 name = owner
                 root = Path(worker["directory"])
                 task = root / f"{owner}.json"
-                resources.reserve(ledger, owner, {str(root): worker["disk_bytes"],
-                                                  str(archive): worker["disk_bytes"]},
-                                  cpus=worker["cpus"], memory=worker["memory_bytes"],
-                                  ram_free=available_memory())
                 state = dict(name=name, owner=owner, worker=worker, process=None, log=None,
-                             created=False, reserved=True)
+                             created=False, reserved=False)
                 active[index] = state
+                reserve(state, ledger, {str(root): worker["disk_bytes"],
+                                        str(archive): worker["disk_bytes"]},
+                        cpus=worker["cpus"], memory=worker["memory_bytes"],
+                        ram_free=available_memory())
                 write_json(task, dict(cases=cases, worker=worker, identity=plan["identity"],
                                      environment=plan["identity"]["environment"],
                                      result=str(root / f"{owner}.result.json"), output=plan["output"]))
@@ -363,7 +373,7 @@ def run(plan, directory, rows, confirmation):
                 dispose(state, ledger, kill=True)
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
                 cleanup_errors.append(f"{state['owner']}: {error}")
-        if not cleanup_errors:
+        if not cleanup_errors and parent["reserved"]:
             try:
                 resources.release(ledger, parent_owner, True)
             except (OSError, ValueError, KeyError, TypeError) as error:

@@ -387,6 +387,28 @@ class ParallelRunner(unittest.TestCase):
                             with mock.patch.object(C.preflight, "covered", return_value=True):
                                 self.assertEqual(C.verify_record(record, case, {})["outcome"], "unsupported")
 
+    def test_signal_after_reservation_publication_returns_parent_and_worker_resources(self):
+        for owner_prefix in ("parent-", "smoke-"):
+            with self.subTest(owner=owner_prefix), tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+                root = Path(temporary)
+                real_write = R.write_json
+                sent = False
+                def write(path, value):
+                    nonlocal sent
+                    real_write(path, value)
+                    if not sent and any(owner.startswith(owner_prefix) for owner in value["reservations"]):
+                        sent = True
+                        os.kill(os.getpid(), W.signal.SIGTERM)
+                previous = W.signal.signal(W.signal.SIGTERM, W.interrupt)
+                try:
+                    with mock.patch.object(R, "write_json", side_effect=write), \
+                            self.assertRaises(InterruptedError):
+                        self.run_fixture(root)
+                finally:
+                    W.signal.signal(W.signal.SIGTERM, previous)
+                self.assertTrue(sent)
+                self.assertEqual(M.load_json(root / "ledger.json")["reservations"], {})
+
     def test_approval_mounts_every_seed_profile_and_inspection_uses_worker_uid(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
