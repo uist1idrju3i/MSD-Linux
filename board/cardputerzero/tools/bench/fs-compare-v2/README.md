@@ -49,12 +49,21 @@ mount optionに`noatime,nodev,nosuid,compress=zstd:3`がそろうことを要求
 runでは乱数のPINを2回入力し、表示されたrecovery keyを取得して照合します。
 verifyは同じcredentialで解錠します。pending・未知のimage、credentialの欠損、
 PINの拒否、serialのEOF、秘密の再出力は専用の理由で失敗させます。
-初期化済みseedの再利用は未実装です。runは未初期化imageを要求します。
+seedを指定しない場合、runは未初期化imageを要求します。
+`--seed-catalog FILE --seed-credentials DIRECTORY`を単発・matrixの入口に渡すと、
+通常用・smoke用の検証済みseedから独立copyを作り、runもreadyのPIN対話を使います。
+seedが不正な場合に、freshへ切り替えることはありません。
+生成・保管・承認・廃棄とmanifestは[seed契約](../../../../../docs/design/fs-compare-seed.md)を参照してください。
 
 credentialはarchiveの対象外にあるhostの`/tmp/fscmp-credentials.*`にだけ保存します。
 directoryはmode 0700、fileはmode 0600とし、試行終了時のtrapで削除します。
 正常終了、失敗、INT・TERM・HUPによる終了が対象です。SIGKILLやhost停止時は
 trapが動かないため、残ったdirectoryは再利用せず、利用者が削除してください。
+seedを使う場合も、この作業用copyの権限と削除条件は同じです。
+masterはarchive外の専用storeに0700／0600で保管し、seed廃棄時にだけ削除します。
+manifestにはmasterの参照IDだけを記録します。
+PR3の確認はfake launcher・serial・QMPによるhost試験までです。
+実QEMU、build、seed生成、比較試行は、利用者の別の実行指示があるまで行いません。
 PIN・recovery keyを公開log、manifest、argv、kernel cmdline、guestのSDへ出しません。
 LUKSのkeyslot保存は平文credentialの保存とは別です。
 実行中のlogは必要なphase markerだけを公開し、終了後に秘密を除いたCaptureのlogへ置き換えます。
