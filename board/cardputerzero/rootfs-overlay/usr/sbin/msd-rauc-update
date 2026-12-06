@@ -7,6 +7,7 @@ LIBEXEC_DIR=${MSD_RAUC_LIBEXEC_DIR:-/usr/libexec/msd}
 RUN_DIR=${MSD_RAUC_RUN_DIR:-/run/msd-rauc}
 WORK_DIR=
 TICK_PID=
+TICK_FILE=
 WATCH_PID=
 CHILD_PID=
 DEFER=0
@@ -23,8 +24,12 @@ die() {
 
 stop_progress() {
 	if [ -n "$TICK_PID" ]; then
-		kill -s KILL -- "-$TICK_PID" 2>/dev/null || kill -s KILL "$TICK_PID" 2>/dev/null || :
-		wait "$TICK_PID" 2>/dev/null || :
+		: > "$TICK_FILE.stop"
+		kill -s TERM "$TICK_PID" 2>/dev/null || :
+		while :; do
+			wait "$TICK_PID" 2>/dev/null || :
+			kill -0 "$TICK_PID" 2>/dev/null || break
+		done
 		TICK_PID=
 	fi
 }
@@ -33,7 +38,8 @@ stop_watchdog() {
 	if [ -n "$WATCH_PID" ]; then
 		start_cleanup_progress
 		if [ ! -e "$WORK_DIR/stage.timeout" ]; then
-			kill -s TERM -- "-$WATCH_PID" 2>/dev/null || :
+			: > "$WORK_DIR/stage.timeout.stop"
+			kill -s TERM "$WATCH_PID" 2>/dev/null || :
 		fi
 		while :; do
 			wait "$WATCH_PID" 2>/dev/null || :
@@ -49,10 +55,11 @@ start_cleanup_progress() {
 		stop_progress
 		CLEANUP_PROGRESS=1
 		mkdir -p "$WORK_DIR/cleanup-progress"
+		TICK_FILE="$WORK_DIR/cleanup-progress/output"
 		printf 'Cleaning timed-out update; do not interrupt / 期限切れ更新を後片付け中・中断不可\n'
 		setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/cleanup-progress/output" \
 			"Cleaning timed-out update" "期限切れ更新の後片付け" \
-			"Cancellation unavailable / 中断不可" 0 "$LIBEXEC_DIR" &
+			"Cancellation unavailable / 中断不可" 0 "$LIBEXEC_DIR" 9>&- < /dev/null &
 		TICK_PID=$!
 	fi
 }
@@ -125,7 +132,8 @@ run_stage() {
 	limit=0
 	if [ "${NETWORK_STAGE:-0}" -eq 1 ]; then limit=$network_limit; fi
 	printf '%s / %s: 0%%; %s\n' "$english" "$japanese" "$safety"
-	rm -f "$WORK_DIR/stage.done" "$WORK_DIR/stage.timeout"
+	rm -f "$WORK_DIR/stage.done" "$WORK_DIR/stage.timeout" \
+		"$WORK_DIR/stage.timeout.stop" "$WORK_DIR/stage.out.stop"
 	: > "$WORK_DIR/stage.out"
 	SPAWNING=1
 	setsid "$@" > "$WORK_DIR/stage.out" 2> "$WORK_DIR/stage.err" &
@@ -133,11 +141,12 @@ run_stage() {
 	if [ "$limit" -gt 0 ]; then
 		setsid sh "$LIBEXEC_DIR/rauc-network-timeout" "$CHILD_PID" "$limit" "$WORK_DIR/stage.timeout" \
 			"$network_grace" "$LIBEXEC_DIR" "$resource_sys" "$resource_mounts" \
-			"$resource_prefix" "$WORK_DIR/rauc" &
+			"$resource_prefix" "$WORK_DIR/rauc" 9>&- < /dev/null > /dev/null 2>&1 &
 		WATCH_PID=$!
 	fi
-	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$WORK_DIR/stage.out" \
-		"$english" "$japanese" "$safety" "${CALLBACK:-0}" "$LIBEXEC_DIR" &
+	TICK_FILE="$WORK_DIR/stage.out"
+	setsid sh "$LIBEXEC_DIR/rauc-stage-progress" "$TICK_FILE" \
+		"$english" "$japanese" "$safety" "${CALLBACK:-0}" "$LIBEXEC_DIR" 9>&- < /dev/null &
 	TICK_PID=$!
 	SPAWNING=0
 	if [ "$CANCELLED" -eq 1 ] && [ "$DEFER" -eq 0 ]; then exit 1; fi

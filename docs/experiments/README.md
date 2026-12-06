@@ -6,10 +6,11 @@
 
 手順は`.agents/skills/experiment-record/SKILL.md`。1件1ファイル、名前は`YYYY-MM-DD-sNN-<short>.md`、生の値は同名CSVです。S1〜S17以外は`sNN-`を省き、全件を載せます。覆った結論は消さず「置換」で新記録へリンクします。
 
-[2026年10月の実験記録](2026-10-index.md)は月別の索引に収録。以下は2026年11月分。
+[2026年10月の実験記録](2026-10-index.md)は月別の索引に収録。以下は2026年11月以降の記録。
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [PR #335のCI失敗の反復](2026-12-06-pr335-ci-flake.md) | [CSV](2026-12-06-pr335-ci-flake.csv) | 2026-12-06 | 両commit・2負荷条件・各50回 | RAUCは残ったsleepのpipe保持、Cは負の対照のstdio仮定を確認。製品・既存試験・CIの修正は未実施 |
 | [healthのprogress停止待ち](2026-11-30-health-progress-stop.md) | なし | 2026-11-30 | host負荷試験・別branch修正 | 200回中131回のtimer待ちを保存。修正後は同じ基本負荷の200回が成功。実機・元CIの同一原因は未確認 |
 | [RAUC⑥bの全matrix](2026-11-30-rauc-streaming-matrix.md) | [CSV](2026-11-30-rauc-streaming-matrix.csv) | 2026-11-30 | 全31本実行、29本成功・2本失敗、別ID追試1本成功 | 正常系各5本は成功。429は判定不能、readback中cancelは注入失敗を保存して追試成功。製品codeは変更なし |
 | [RAUC⑥bのQEMU予備測定](2026-11-30-rauc-streaming-qemu.md) | [CSV](2026-11-30-rauc-streaming-qemu.csv) | 2026-11-30 | full 1本成功、時間上限で中止 | fresh buildとHTTPS install・readback・tryingを確認。31本の見積り約9時間8分のため残り30本は未実施。fixture失敗1本は分離。[測定器のhost修正](2026-11-30-rauc-streaming-qemu/review.md) |

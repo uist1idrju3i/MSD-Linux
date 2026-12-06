@@ -11,7 +11,18 @@ seen=0
 maximum=0
 elapsed=0
 sleeper=
-trap '[ -z "$sleeper" ] || kill "$sleeper" 2>/dev/null; exit 0' HUP INT TERM
+cancelled=0
+trap 'cancelled=1' HUP INT TERM
+stop_requested() {
+	[ "$cancelled" -eq 1 ] || [ -e "$file.stop" ]
+}
+stop_sleep() {
+	kill -s KILL "$sleeper" 2>/dev/null || :
+	while :; do
+		wait "$sleeper" 2>/dev/null || :
+		kill -0 "$sleeper" 2>/dev/null || break
+	done
+}
 drain_progress() {
 	if [ "$callback" = 1 ]; then
 		awk -v seen="$seen" -v maximum="$maximum" -v state="$file.progress" \
@@ -20,6 +31,7 @@ drain_progress() {
 	fi
 }
 while :; do
+	stop_requested && exit 0
 	drain_progress
 	if [ -e "${file%/*}/stage.done" ]; then
 		drain_progress
@@ -27,8 +39,12 @@ while :; do
 	fi
 	sleep 1 &
 	sleeper=$!
-	wait "$sleeper" || exit 0
+	if stop_requested; then stop_sleep; exit 0; fi
+	code=0
+	wait "$sleeper" || code=$?
+	if stop_requested; then stop_sleep; exit 0; fi
 	sleeper=
+	[ "$code" -eq 0 ] || exit 0
 	elapsed=$((elapsed+1))
 	printf '%s / %s: elapsed=%ss / 経過=%s秒; %s\n' \
 		"$english" "$japanese" "$elapsed" "$elapsed" "$safety"
