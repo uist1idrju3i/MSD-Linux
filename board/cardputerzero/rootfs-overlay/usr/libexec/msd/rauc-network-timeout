@@ -12,7 +12,11 @@ prefix=$8
 private=$9
 sleeper=
 cancelled=0
-trap 'cancelled=1' HUP INT TERM
+cancel() {
+	cancelled=1
+	[ -z "$sleeper" ] || kill -s KILL "$sleeper" 2>/dev/null || :
+}
+trap cancel HUP INT TERM
 stop_requested() {
 	[ "$cancelled" -eq 1 ] || [ -e "$marker.stop" ]
 }

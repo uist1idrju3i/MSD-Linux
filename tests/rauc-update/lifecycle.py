@@ -126,6 +126,33 @@ os.execv("/usr/bin/setsid", ["setsid", *args])
         self.run_scoped(self.helper_command())
         self.assertFalse((self.root / "timeout").exists())
 
+    def test_cancel_between_stop_check_and_wait(self):
+        source = (self.lib / "rauc-network-timeout").read_text()
+        hook = 'code=0\nwait "$sleeper"'
+        self.assertEqual(source.count(hook), 1)
+        helper = self.fixture.lib / "rauc-network-timeout"
+        helper.unlink()
+        helper.write_text(source.replace(
+            hook, ': > "$TEST_WAIT_BOUNDARY"\n'
+            'while [ "$cancelled" -eq 0 ]; do sleep 0.001; done\n'
+            'if flock -n "$TEST_UPDATE_LOCK" true; then exit 99; fi\n'
+            ': > "$TEST_WAIT_CANCELLED"\n' + hook))
+        boundary = self.root / "wait-boundary"
+        cancelled = self.root / "wait-cancelled"
+        self.fixture.env.update(TEST_WAIT_BOUNDARY=str(boundary),
+                                TEST_WAIT_CANCELLED=str(cancelled),
+                                TEST_UPDATE_LOCK=str(self.fixture.run / "update.lock"))
+        rauc = self.fixture.bin / "rauc"
+        rauc.write_text(rauc.read_text().replace(
+            "set -eu\n", "set -eu\n"
+            'while [ ! -e "$TEST_WAIT_BOUNDARY" ]; do sleep 0.001; done\n', 1))
+        try:
+            self.run_scoped(["sh", self.entry, "install", "--test-confirm",
+                             "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/test.raucb"])
+        finally:
+            self.assertTrue(boundary.exists())
+            self.assertTrue(cancelled.exists())
+
     def test_progress_cancel_before_sleep_pid_is_saved_reaps_child(self):
         source = (self.lib / "rauc-stage-progress").read_text()
         hook = "sleep 1 &\n"
