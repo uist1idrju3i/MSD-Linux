@@ -31,6 +31,13 @@ def rules_hash():
     return evidence.digest(evidence.canonical({name: evidence.file_hash(HERE / name) for name in names}))
 
 
+def object_json(path):
+    value = json.loads(path.read_text())
+    if not isinstance(value, dict):
+        raise ValueError("JSON evidence must be an object")
+    return value
+
+
 def capture(directory, test, driver_status, judgement="inline"):
     directory = Path(directory)
     if judgement not in ("inline", "deferred"):
@@ -127,7 +134,7 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
         directory = Path(temporary)
         identity, verify = snapshot(source, expected, directory, member_prefix)
         metadata = directory / "capture.json"
-        capture_value = json.loads(metadata.read_text()) if metadata.exists() else None
+        capture_value = object_json(metadata) if metadata.exists() else None
         if capture_value is not None and capture_value.get("schema") != CAPTURE_SCHEMA:
             raise ValueError("unknown capture schema")
         active_rules = rules_hash()
@@ -157,14 +164,14 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
             for phase in phases:
                 proof = directory / f"phase-{phase}.json"
                 if proof.exists():
-                    value = json.loads(proof.read_text())
+                    value = object_json(proof)
                     if value.get("schema") != supervisor.SCHEMA:
                         missing.append(f"unsupported-phase-{phase}")
             if not missing:
                 status = capture_value["driver_status"] if capture_value else 0
                 completion = directory / "capture-completion.json"
                 if completion.exists():
-                    final = json.loads(completion.read_text())
+                    final = object_json(completion)
                     if final.get("schema") != CAPTURE_SCHEMA:
                         raise ValueError("unknown completion schema")
                     status = status or final["driver_status"]
@@ -173,7 +180,7 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
                     if not previous.exists():
                         missing.append("driver-status")
                     else:
-                        previous_status = json.loads(previous.read_text())["driver_status"]
+                        previous_status = object_json(previous)["driver_status"]
                         status = 0 if row.get("status") == "ok" else (previous_status or 1)
                 if not missing:
                     result, summary, errors = supervisor.evaluate(directory, test, status, run_id=run_id)
@@ -183,7 +190,7 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
         verdict = "unknown" if missing or result is None else ("pass" if result["status"] == "ok" else "fail")
         previous = directory / "result.json"
         previous_hash = evidence.file_hash(previous) if previous.exists() else None
-        previous_value = json.loads(previous.read_text()) if previous.exists() else None
+        previous_value = object_json(previous) if previous.exists() else None
         report = dict(schema=SCHEMA, run_id=run_id, test=test, input=identity,
                       ruleset=dict(mode=ruleset, sha256=active_rules), verdict=verdict,
                       capture=capture_value,

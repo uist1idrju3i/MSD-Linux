@@ -220,6 +220,22 @@ class TimingContracts(unittest.TestCase):
 
 
 class OfflineJudgement(unittest.TestCase):
+    def test_json_evidence_wrong_types_exit_unknown(self):
+        for name, payload in [("phase-run.json", []), ("phase-run.json", None),
+                              ("capture.json", []), ("capture-completion.json", []),
+                              ("result.json", [])]:
+            with self.subTest(name=name, payload=payload), tempfile.TemporaryDirectory() as temporary:
+                source = Path(temporary) / "trial"
+                fixture(source)
+                M.finalize(source, "smoke", 0)
+                (source / name).write_text(json.dumps(payload))
+                result = subprocess.run([sys.executable, str(V2 / "judge.py"), "--input", str(source),
+                                         "--expect-sha256", E.inventory(source)["sha256"],
+                                         "--ruleset", "current", "--output", str(Path(temporary) / "out")],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
     def test_deferred_single_propagates_storage_log_limit_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
