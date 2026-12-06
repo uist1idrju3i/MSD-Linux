@@ -121,7 +121,7 @@ def digest(path):
 
 
 def plan_digest(path):
-    return digest(plan_path(path))
+    return hashlib.sha256(plan_bytes(read_plan(path))).hexdigest()
 
 
 def unique_config(output, pattern):

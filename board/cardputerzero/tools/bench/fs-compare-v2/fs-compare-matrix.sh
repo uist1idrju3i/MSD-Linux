@@ -177,6 +177,7 @@ if [[ -z "${FS_COMPARE_V2_DRIVER:-}" ]]; then
 	fi
 	python3 "${SCRIPT_DIR}/preflight.py" gate "$PLAN_FILE" "$preflight_dir" "${preflight_options[@]}"
 	identity_options+=(--environment "$FSCMP_ENVIRONMENT_FILE")
+	REQUESTED_PLAN="$FSCMP_PLAN_FILE"
 	PLAN_FILE="${preflight_dir}/effective-plan.tsv"
 	export FSCMP_PREFLIGHT_WORKER=1
 	FSCMP_EXPECT_KERNEL="$(python3 -c 'import json,sys; p=json.load(open(sys.argv[1])); print(p["kernel_release"])' \

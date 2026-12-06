@@ -257,6 +257,32 @@ class ReviewMatrix(unittest.TestCase):
         self.assertEqual(context["plan_sha256"], preflight.plan_digest(self.plan))
         self.assertEqual(context["plan_sha256"], preflight.plan_digest(target))
 
+    def test_commented_plan_identity_matches_saved_normalized_bytes(self):
+        self.plan.write_bytes(b"# input comment\r\n\r\nE1\tsmoke\t1")
+        result = self.run_matrix()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        saved = (self.runs / "trial/plan.tsv").read_bytes()
+        self.assertEqual(saved, preflight.plan_bytes(preflight.read_plan(self.plan)))
+        expected = hashlib.sha256(saved).hexdigest()
+        context = json.loads((self.runs / "trial/attempt-context.json").read_text())
+        self.assertEqual(context["plan_sha256"], expected)
+        self.assertEqual(preflight.plan_digest(self.plan), expected)
+        count = self.launches.read_bytes()
+        self.plan.write_text("# changed comment\nE1\tsmoke\t1\n\n")
+        resumed = self.run_matrix()
+        self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+        self.assertEqual(self.launches.read_bytes(), count)
+
+    def test_empty_and_malformed_plans_cannot_be_bound(self):
+        for number, text in enumerate(("", "# comment only\n", "not a TSV plan\n")):
+            with self.subTest(text=text):
+                self.plan.write_text(text)
+                directory = self.runs / f"invalid-{number}"
+                directory.mkdir()
+                with self.assertRaises(ValueError):
+                    attempt_identity.bind(directory, self.plan, None)
+                self.assertFalse((directory / "attempt-context.json").exists())
+
     def standalone(self, legacy=False):
         source = self.runs / "trial-smoke-E1-r1-standalone"
         with mock.patch.dict(os.environ, self.env, clear=True):
