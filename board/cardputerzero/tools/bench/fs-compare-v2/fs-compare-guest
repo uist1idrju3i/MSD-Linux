@@ -2282,6 +2282,7 @@ run_t6_before()
 
 dispatch()
 {
+	console "capture-ready"
 	if [ "$phase" = verify ]; then
 		prepare_test_volume
 		verify_recovery

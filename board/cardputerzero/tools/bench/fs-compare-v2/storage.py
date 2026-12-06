@@ -20,6 +20,7 @@ import time
 import uuid
 
 from supervisor import finalize, load_json, write_json
+import timing
 
 
 GIB = 1024 ** 3
@@ -51,8 +52,16 @@ def log_limit():
 
 def digest(stream):
     result = hashlib.sha256()
-    for block in iter(lambda: stream.read(1024 * 1024), b""):
-        result.update(block)
+    identifier = timing.begin("hash", "stream-sha256")
+    count = 0
+    try:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            result.update(block)
+            count += len(block)
+    except BaseException:
+        timing.end(identifier, "failed", bytes_read=count)
+        raise
+    timing.end(identifier, bytes_read=count)
     return result.hexdigest()
 
 
@@ -227,7 +236,7 @@ def run_child(command, environment, log):
         return subprocess.CompletedProcess(command, 127)
     handlers = {number: signal.signal(number, lambda number, _frame: process.send_signal(number)
                                       if process.poll() is None else None)
-                for number in (signal.SIGTERM, signal.SIGINT)}
+                for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
     try:
         return subprocess.CompletedProcess(command, process.wait())
     finally:
@@ -242,6 +251,7 @@ def canonical_paths(paths):
     return sorted(paths, key=lambda path: Path(path).parts)
 
 
+@timing.measured("save")
 def inventory(source):
     source = Path(source)
     for name in ("FSCMP_SEED_CREDENTIAL_STORE", "FSCMP_SEED_STORE"):
@@ -287,6 +297,7 @@ def manifest_bytes(manifest):
     return json.dumps(manifest, sort_keys=True).encode()
 
 
+@timing.measured("verify")
 def verify_archive(path, expected=None):
     with tarfile.open(path, "r:gz") as archive:
         members = archive.getmembers()
@@ -328,6 +339,7 @@ def verify_archive(path, expected=None):
     return manifest
 
 
+@timing.measured("verify")
 def verify_source(source, manifest, cleaned=False):
     current = inventory(source)
     expected = {row["path"]: row for row in manifest["entries"]}
@@ -358,6 +370,7 @@ def is_log(path):
     return Path(path).suffix in (".log", ".jsonl", ".txt")
 
 
+@timing.measured("cleanup")
 def cleanup_payload(source):
     build = source / "build"
     if build.is_symlink():
@@ -380,6 +393,7 @@ def sync_directory(path):
         os.close(descriptor)
 
 
+@timing.measured("save")
 def archive_attempt(source, destination):
     state_path = Path(source) / STATE
     state = load_json(state_path) if state_path.exists() else {}
@@ -449,6 +463,18 @@ def archive_attempt(source, destination):
 
 
 def finish(source, test, status, launcher=None):
+    with timing.attach(source):
+        try:
+            with timing.span("postprocess"):
+                result = _finish(source, test, status, launcher)
+        except BaseException:
+            timing.close(source, status="failed")
+            raise
+        timing.close(source, result["manifest_sha256"])
+        return result
+
+
+def _finish(source, test, status, launcher=None):
     source = Path(source)
     source.mkdir(exist_ok=True)
     if not (source / STATE).exists():

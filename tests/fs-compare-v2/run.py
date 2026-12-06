@@ -22,10 +22,10 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 V2 = ROOT / "board/cardputerzero/tools/bench/fs-compare-v2"
+sys.path.insert(0, str(V2))
 SPEC = importlib.util.spec_from_file_location("supervisor", V2 / "supervisor.py")
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
-sys.path.insert(0, str(V2))
 PREFLIGHT_SPEC = importlib.util.spec_from_file_location("preflight", V2 / "preflight.py")
 P = importlib.util.module_from_spec(PREFLIGHT_SPEC)
 PREFLIGHT_SPEC.loader.exec_module(P)
@@ -2346,6 +2346,7 @@ class LightSmoke(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from timing_judge_tests import EvidenceContracts, OfflineJudgement, TimingContracts
     from review_tests import ReviewCreationSignals, ReviewMatrix, ReviewPreflight, ReviewTools
     from seed_tests import SeedContracts, SeedSerial
     unittest.main(verbosity=2)
