@@ -331,7 +331,9 @@ def _run_probe(directory, config, path, env, output):
                 command=command, option=registry()[2].get(config), archive=archive,
                 evidence={str(file): digest(file) for file in
                           [run / "result.json", run / "summary.csv", run / "errors.jsonl",
-                           run / storage.STATE, *logs] if file.is_file()},
+                           run / storage.STATE, run / "summary.pending.csv",
+                           run / "capture.json", run / "capture-completion.json",
+                           run / "cut-intent.json", *run.glob("phase-*.json"), *logs] if file.is_file()},
                 unsupported=unsupported(config, records, text, child.returncode))
 
 
@@ -495,6 +497,14 @@ def main():
     prepare.add_argument("directory", type=Path)
     prepare.add_argument("--expect-environment", type=Path)
     prepare.add_argument("--smoke-only", action="store_true")
+    prepare.add_argument("--jobs", type=int, default=1)
+    prepare.add_argument("--approved-plan", type=Path)
+    prepare.add_argument("--confirm-plan-sha256")
+    smoke_plan = sub.add_parser("smoke-plan")
+    smoke_plan.add_argument("--plan", type=Path, required=True)
+    smoke_plan.add_argument("--resources", type=Path, required=True)
+    smoke_plan.add_argument("--jobs", type=int, required=True)
+    smoke_plan.add_argument("--out", type=Path, required=True)
     diagnose = sub.add_parser("diagnose")
     diagnose.add_argument("config")
     diagnose.add_argument("path")
@@ -522,9 +532,30 @@ def main():
         read_plan(args.plan)
     elif args.action == "generate":
         sys.stdout.buffer.write(plan_bytes(generated(args.profile, args.repetitions, args.legacy)))
+    elif args.action == "smoke-plan":
+        import smoke_runner
+        from evidence import write_new, canonical
+        output = Path(os.environ.get("OUTPUT_DIR", ROOT / "output-fscmp-v2"))
+        approved = smoke_runner.create_plan(smoke_runner.read_plan(args.plan), load_json(args.resources),
+                                            output, args.jobs)
+        write_new(args.out, canonical(approved) + b"\n")
+        print(f"approved-plan-sha256={smoke_runner.fingerprint(approved)}")
     else:
         output = Path(os.environ.get("OUTPUT_DIR", ROOT / "output-fscmp-v2")).resolve()
         if args.action == "gate":
+            if args.approved_plan is not None:
+                import smoke_runner
+                approved = load_json(args.approved_plan)
+                if not args.smoke_only or args.jobs != approved["jobs"]:
+                    raise ValueError("parallel approval requires smoke-only and matching jobs")
+                if (args.expect_environment is not None and
+                        load_json(args.expect_environment) != approved["identity"]["environment"]):
+                    raise ValueError("expected environment differs from approved plan")
+                smoke_runner.run(approved, args.directory, smoke_runner.read_plan(args.plan),
+                                 args.confirm_plan_sha256)
+                return 0
+            if args.jobs != 1 or args.confirm_plan_sha256 is not None:
+                raise ValueError("parallel smoke requires an approved plan")
             gate(read_plan(args.plan), args.directory, output,
                  parameters={"plan_sha256": plan_digest(args.plan), "smoke_only": args.smoke_only},
                  expected_environment=args.expect_environment)

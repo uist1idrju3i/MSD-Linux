@@ -1,0 +1,422 @@
+"""PR4B fixtures: isolated processes, atomic reservations, offline comparison and reuse."""
+
+import copy
+import errno
+import hashlib
+import io
+import json
+import multiprocessing
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+from __main__ import M, P, S, V2, ROOT, fixture
+import compare as C
+import parallel_resources as R
+import rootfs_cache as K
+import smoke_runner as W
+import smoke_storage
+
+
+def reserve_child(path, owner, queue):
+    try:
+        R.reserve(path, owner, {"/fixture": 1}, floor=0,
+                  probe=lambda _: ("device", 1), cpus=[0])
+        queue.put(True)
+    except (OSError, ValueError):
+        queue.put(False)
+
+
+def store_child(source, row, root, queue):
+    try:
+        smoke_storage.store(Path(source), row, Path(root))
+        queue.put(True)
+    except (OSError, ValueError):
+        queue.put(False)
+
+
+def cache_child(directory, value, source, queue):
+    try:
+        K.publish(directory, value, source)
+        queue.put(True)
+    except (OSError, ValueError):
+        queue.put(False)
+
+
+class ParallelResources(unittest.TestCase):
+    def test_atomic_device_cpu_ram_reservations_and_release(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            ledger = Path(temporary) / "ledger.json"
+            queue = multiprocessing.Queue()
+            children = [multiprocessing.Process(target=reserve_child, args=(ledger, str(i), queue))
+                        for i in range(4)]
+            for child in children:
+                child.start()
+            for child in children:
+                child.join(10)
+                self.assertEqual(child.exitcode, 0)
+            self.assertEqual(sum(queue.get(timeout=5) for _ in children), 1)
+            owner = next(iter(M.load_json(ledger)["reservations"]))
+            with self.assertRaisesRegex(ValueError, "reaping"):
+                R.release(ledger, owner, False)
+            R.release(ledger, owner, True)
+            with self.assertRaises(ValueError):
+                R.release(ledger, owner, True)
+            with self.assertRaises(ValueError):
+                R.reserve(ledger, "ram", {}, memory=2, ram_free=1)
+            R.reserve(ledger, "disk", {"/a": 2, "/b": 2}, floor=0,
+                      probe=lambda _: ("device", 4))
+            with self.assertRaises(OSError):
+                R.reserve(ledger, "over", {"/c": 1}, floor=0, probe=lambda _: ("device", 4))
+            self.assertEqual(len(M.load_json(ledger)["reservations"]), 1)
+
+    def specification(self, root, jobs=2):
+        return dict(schema="fs-compare-worker-resources/1", image="sha256:" + "a" * 64,
+                    host_cpus=[0], host_memory_bytes=S.GIB, archive=str(root / "archives"),
+                    ledger=str(root / "ledger.json"), rootfs_cache=str(root / "cache"),
+                    workers=[dict(cpus=[i + 1], memory_bytes=2 * S.GIB, disk_bytes=12 * S.GIB,
+                                  directory=str(root / f"w{i}")) for i in range(jobs)])
+
+    def test_resource_shortages_and_no_quota_are_explicit(self):
+        engine = dict(ID="fixture", CgroupVersion="2", SecurityOptions=["name=rootless"])
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            root = Path(temporary)
+            value = self.specification(root)
+            policy = W.resource_check(value, 2, {0, 1, 2}, 10 * S.GIB, engine)
+            self.assertEqual(policy["disk_isolation"], "not-strict-no-quota")
+            self.assertTrue(policy["rootless"])
+            for change in ("cpu", "memory", "existing", "overlap", "engine"):
+                item, machine = copy.deepcopy(value), copy.deepcopy(engine)
+                if change == "cpu":
+                    item["workers"][1]["cpus"] = [1]
+                elif change == "memory":
+                    item["workers"][0]["memory_bytes"] = 20 * S.GIB
+                elif change == "existing":
+                    item["workers"][0]["directory"] = str(root)
+                elif change == "overlap":
+                    item["archive"] = str(root / "w0/archive")
+                else:
+                    machine["CgroupVersion"] = "1"
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    W.resource_check(item, 2, {0, 1, 2}, 10 * S.GIB, machine)
+            with self.assertRaises(ValueError):
+                W.resource_check(value, 0, {0}, 1, engine)
+
+    def test_measurements_keep_raw_values_and_scope(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            identity = {"fixture": "same"}
+            with R.Sampler([root], identity, 0.01) as sampler:
+                (root / "file").write_bytes(b"x" * 8192)
+                sampler.sample()
+            report = sampler.report()
+            self.assertGreaterEqual(report["observed_peak_bytes"], 8192)
+            self.assertEqual(report["free_space_scope"], "whole-filesystem-not-worker")
+            result = R.capacity_report([report], identity, 4, 100000)
+            self.assertEqual(result["reserved_bytes"], 400000)
+            self.assertFalse(result["peak_is_upper_bound"])
+            for values, selected in (([], identity), ([report], {"other": "identity"}),
+                                     ([dict(report, samples=[])], identity),
+                                     ([dict(report, complete=False)], identity)):
+                with self.assertRaises(ValueError):
+                    R.capacity_report(values, selected, 1, 1)
+
+    def test_shared_objects_race_corruption_and_enospc(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source, objects = Path(temporary) / "source", Path(temporary) / "objects"
+            source.mkdir()
+            objects.mkdir()
+            (source / "file").write_bytes(b"raw fixture bytes\n")
+            row = dict(path="file", size=(source / "file").stat().st_size,
+                       sha256=hashlib.sha256((source / "file").read_bytes()).hexdigest())
+            queue = multiprocessing.Queue()
+            children = [multiprocessing.Process(target=store_child, args=(source, row, objects, queue))
+                        for _ in range(4)]
+            for child in children:
+                child.start()
+            for child in children:
+                child.join(10)
+                self.assertEqual(child.exitcode, 0)
+            self.assertTrue(all(queue.get(timeout=5) for _ in children))
+            (objects / row["sha256"]).write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                smoke_storage.store(source, row, objects)
+            (objects / row["sha256"]).unlink()
+            with mock.patch.object(smoke_storage.shutil, "copyfileobj",
+                                   side_effect=OSError(errno.ENOSPC, "fixture")), self.assertRaises(OSError):
+                smoke_storage.store(source, row, objects)
+            self.assertFalse((objects / row["sha256"]).exists())
+
+
+class ParallelReuse(unittest.TestCase):
+    def test_cache_publish_reuse_changed_inputs_and_corruption(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "rootfs"
+            source.write_bytes(b"derived rootfs fixture")
+            value = dict(schema=K.SCHEMA, files={"source": "a"}, row="E1")
+            queue = multiprocessing.Queue()
+            children = [multiprocessing.Process(target=cache_child,
+                        args=(root / "cache", value, source, queue)) for _ in range(4)]
+            for child in children:
+                child.start()
+            for child in children:
+                child.join(10)
+                self.assertEqual(child.exitcode, 0)
+            self.assertTrue(all(queue.get(timeout=5) for _ in children))
+            target = K.publish(root / "cache", value, source)
+            self.assertEqual(K.cached(root / "cache", value).read_bytes(), source.read_bytes())
+            self.assertEqual(K.publish(root / "cache", value, source), target)
+            with self.assertRaises(OSError):
+                K.cached(root / "cache", dict(value, row="E2"))
+            target.chmod(0o644)
+            target.write_bytes(b"corrupt")
+            with self.assertRaises(ValueError):
+                K.cached(root / "cache", value)
+
+    def test_build_reuse_never_calls_build_or_registers_new_provenance(self):
+        with mock.patch("seed.provenance", return_value={"source": "recorded"}) as check, \
+                mock.patch.object(subprocess, "run", side_effect=AssertionError("external command")):
+            self.assertEqual(K.reuse_build("/fixture"), {"source": "recorded"})
+            check.assert_called_once_with(Path("/fixture/fs-compare/build-provenance.json"), Path("/fixture"))
+        with tempfile.TemporaryDirectory() as temporary:
+            environment = dict(os.environ, OUTPUT_DIR=str(Path(temporary) / "missing"))
+            result = subprocess.run([str(V2 / "fs-compare-build.sh"), "--reuse-only"],
+                                    env=environment, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(Path(environment["OUTPUT_DIR"]).exists())
+
+    def test_cache_prepare_uses_only_rootfs_tools_and_is_reused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "base"
+            source.write_bytes(b"fixture")
+            for relative in ("host/bin/unsquashfs", "host/bin/mksquashfs",
+                             "fs-compare/replay-log", "fs-compare/fs-compare-workload"):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(relative.encode())
+            calls = []
+            def run(command, **kwargs):
+                calls.append(command)
+                if "-d" in command:
+                    Path(command[command.index("-d") + 1]).mkdir()
+                if command[0].endswith("mksquashfs"):
+                    Path(command[2]).write_bytes(b"packed fixture")
+                return subprocess.CompletedProcess(command, 0, "Compression zstd\nBlock size 131072\n", "")
+            row = K.configuration_row("E1")
+            target = K.prepare(root / "cache", source, root, row, "sha256:" + "a" * 64, run)
+            self.assertEqual(target.read_bytes(), b"packed fixture")
+            self.assertEqual(len(calls), 3)
+            K.prepare(root / "cache", source, root, row, "sha256:" + "a" * 64,
+                      mock.Mock(side_effect=AssertionError("repacked cache")))
+            self.assertTrue(K.configuration_row("P001").startswith("P001\t"))
+            target.with_suffix(".json").unlink()
+            unused = mock.Mock(side_effect=AssertionError("rebuilt incomplete cache"))
+            with self.assertRaises(ValueError):
+                K.prepare(root / "cache", source, root, row, "sha256:" + "a" * 64, unused)
+            unused.assert_not_called()
+            with self.assertRaises(OSError):
+                K.cached(root / "cache", K.inputs(source, root, row, "sha256:" + "a" * 64))
+
+
+class ParallelComparison(unittest.TestCase):
+    def values(self, count=48):
+        path = dict(path="smoke", test="smoke", phases="run", points="none")
+        cases = [dict(config="E1", path=path, repetition=str(i + 1), expected="pass") for i in range(count)]
+        records = [dict(config="E1", path="smoke", repetition=case["repetition"], expected="pass",
+                        raw_seq=100 + i, elapsed_seconds=1.123) for i, case in enumerate(cases)]
+        return dict(schema=W.RESULT, jobs=1, identity={"fixture": "same"}, complete=True, cases=cases, records=records)
+
+    def test_fake_48_case_equivalence_preserves_raw_differences_and_rejects_failures(self):
+        left = self.values()
+        right = copy.deepcopy(left)
+        right["jobs"] = 4
+        right["records"][0]["raw_seq"] = 999
+        right["records"].reverse()
+        verify = lambda record, case, identity: dict(outcome=record.get("outcome", "pass"), phases=["run"])
+        result = C.compare_values(left, right, 48, verify)
+        self.assertTrue(result["equivalent"])
+        self.assertEqual(result["left_raw"]["records"][0]["raw_seq"], 100)
+        self.assertEqual(result["right_raw"]["records"][-1]["raw_seq"], 999)
+        for change in ("missing", "duplicate", "identity", "failure", "incomplete"):
+            bad = copy.deepcopy(left)
+            bad["jobs"] = 4
+            if change == "missing":
+                bad["records"].pop()
+            elif change == "duplicate":
+                bad["records"][1] = bad["records"][0]
+            elif change == "identity":
+                bad["identity"] = {}
+            elif change == "failure":
+                bad["records"][0]["outcome"] = "fail"
+            else:
+                bad["complete"] = False
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                C.compare_values(left, bad, 48, verify)
+        with self.assertRaises(ValueError):
+            C.compare_values(left, self.values(0), 48, verify)
+        both_bad = copy.deepcopy(left)
+        both_bad["records"][0]["outcome"] = "fail"
+        other_bad = dict(both_bad, jobs=4)
+        with self.assertRaises(ValueError):
+            C.compare_values(both_bad, other_bad, 48, verify)
+
+    def test_real_safety_evidence_is_checked_not_just_the_saved_ok(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trial"
+            import smoke_profile
+            text = (M.MARKERS["run"] + "\nmsd.fscmp: environment_ok kernel=fixture\n"
+                    f"msd.fscmp: SMOKE_PROFILE sha256={smoke_profile.fingerprint()}\n")
+            fixture(source, text=text)
+            M.finalize(source, "smoke", 0)
+            case = dict(config="E1", path=P.registry()[0][0], repetition="1", expected="pass")
+            record = dict(config="E1", path="smoke", repetition="1", expected="pass", phases=["run"],
+                          path_definition=case["path"], unsupported=None, run=str(source), test="smoke",
+                          child_status=0, ok=True)
+            with mock.patch.object(C.preflight, "covered", return_value=True):
+                self.assertEqual(C.verify_record(record, case, {"environment": {"kernel_release": "fixture"}})
+                                 ["outcome"], "pass")
+                proof = M.load_json(source / "phase-run.json")
+                proof["reaped"] = False
+                M.write_json(source / "phase-run.json", proof)
+                with self.assertRaises(ValueError):
+                    C.verify_record(record, case, {"environment": {"kernel_release": "fixture"}})
+
+
+class ParallelRunner(unittest.TestCase):
+    def test_four_real_fixture_processes_and_single_parent_coverage_writer(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            root = Path(temporary)
+            engine = root / "engine"
+            engine.mkdir()
+            binary = root / "docker"
+            binary.write_text(f"""#!{sys.executable}
+import json, os, pathlib, socket, sys, time
+name = sys.argv[-1]
+task = json.loads(pathlib.Path({str(engine)!r}, name).read_text())
+private = pathlib.Path(task["worker"]["directory"]) / "scratch"
+os.chdir(private)
+os.umask(0o077)
+for file in ("clone.img", "private.dtb", "credential"):
+    pathlib.Path(file).write_text(str(os.getpid()))
+peer = socket.socket(socket.AF_UNIX)
+peer.bind("qmp.sock")
+started = time.monotonic()
+time.sleep(1)
+records = [dict(config=c["config"], path=c["path"]["path"], repetition=c["repetition"],
+                expected=c["expected"], pid=os.getpid(), started=started, ended=time.monotonic())
+           for c in task["cases"]]
+pathlib.Path(task["result"]).write_text(json.dumps(dict(
+    identity=task["identity"], cases=task["cases"], config=task["cases"][0]["config"], records=records)))
+peer.close()
+pathlib.Path("qmp.sock").unlink()
+""")
+            binary.chmod(0o755)
+            path = dict(path="smoke", test="smoke", phases="run", points="none")
+            rows = [(config, "smoke", str(i + 1)) for config in ("E1", "E2", "E3", "E4")
+                    for i in range(12)]
+            cases = [dict(config=config, path=path, repetition=repetition, expected="pass")
+                     for config, _, repetition in rows]
+            identity = dict(plan_sha256=hashlib.sha256(P.plan_bytes(rows)).hexdigest(), environment={})
+            snapshots = []
+            for jobs in (1, 4):
+                target = root / f"jobs-{jobs}"
+                target.mkdir()
+                spec = ParallelResources().specification(target, jobs)
+                for worker in spec["workers"]:
+                    worker["disk_bytes"] = 1
+                plan = dict(schema=W.SCHEMA, resources=spec, cases=cases, identity=identity, jobs=jobs,
+                            variables={}, policy={"rootless": True}, output="/fixture-build",
+                            read_only_mounts=[])
+                def docker(arguments):
+                    if arguments[0] == "create":
+                        name = arguments[arguments.index("--name") + 1]
+                        (engine / name).write_bytes(Path(arguments[-1]).read_bytes())
+                    return ""
+                real_write = W.write_json
+                writers = []
+                parent = os.getpid()
+                def write(destination, value):
+                    if Path(destination).name == "smoke-coverage.json":
+                        writers.append(os.getpid())
+                        if value["complete"]:
+                            self.assertEqual(M.load_json(spec["ledger"])["reservations"], {})
+                    return real_write(destination, value)
+                with mock.patch.dict(os.environ, {"PATH": str(root) + ":" + os.environ["PATH"]}), \
+                        mock.patch.object(W, "docker", side_effect=docker), \
+                        mock.patch.object(W, "stopped", return_value=True), \
+                        mock.patch.object(W, "available_memory", return_value=1 << 50), \
+                        mock.patch.object(W, "resource_check", return_value=plan["policy"]), \
+                        mock.patch.object(W, "create_plan", return_value=plan), \
+                        mock.patch.object(W, "write_json", side_effect=write), \
+                        mock.patch.object(C, "indexed"):
+                    output = W.run(plan, target / "parent", rows, W.fingerprint(plan))
+                saved = M.load_json(output)
+                self.assertTrue(saved["complete"])
+                self.assertEqual(len(saved["records"]), 48)
+                self.assertEqual(set(writers), {parent})
+                self.assertNotIn(parent, {record["pid"] for record in saved["records"]})
+                self.assertEqual(M.load_json(Path(spec["ledger"]))["reservations"], {})
+                snapshots.append(saved)
+                private_values = []
+                for worker in spec["workers"]:
+                    private = Path(worker["directory"]) / "scratch"
+                    private_values.append((private / "private.dtb").read_text())
+                    self.assertEqual((private / "credential").stat().st_mode & 0o777, 0o600)
+                    self.assertFalse((private / "qmp.sock").exists())
+                self.assertEqual(len(set(private_values)), jobs)
+            samples = {record["config"]: record for record in snapshots[1]["records"]}.values()
+            self.assertLess(max(record["started"] for record in samples),
+                            min(record["ended"] for record in samples))
+            verify = lambda record, case, identity: dict(outcome="pass", phases=["run"])
+            self.assertTrue(C.compare_values(*snapshots, 48, verify)["equivalent"])
+
+    def test_worker_arguments_and_unreaped_cleanup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            spec = ParallelResources().specification(root, 1)
+            plan = dict(resources=spec, variables={"FSCMP_SMOKE": "1"}, policy={"rootless": True},
+                        output="/build", read_only_mounts=["/source", "/build"])
+            command = W.container_command("fixture", plan, spec["workers"][0], root / "task")
+            for option in ("--cpuset-cpus", "--memory", "--memory-swap", "--network",
+                           "--read-only", "--cap-drop", "--pull"):
+                self.assertIn(option, command)
+            self.assertIn("never", command)
+            self.assertNotIn("/var/run/docker.sock", " ".join(command))
+            state = dict(created=True, reserved=True, name="fixture", owner="fixture",
+                         process=mock.Mock(), log=io.StringIO())
+            with mock.patch.object(W, "stopped", return_value=False), mock.patch.object(W, "docker"), \
+                    mock.patch.object(R, "release") as release, self.assertRaises(ValueError):
+                W.dispose(state, root / "ledger", kill=True)
+            release.assert_not_called()
+            self.assertTrue(state["reserved"])
+            for sig in (W.signal.SIGINT, W.signal.SIGTERM, W.signal.SIGHUP):
+                with self.assertRaises(InterruptedError):
+                    W.interrupt(sig, None)
+            state["log"] = io.StringIO()
+            with mock.patch.object(W, "stopped", return_value=True), mock.patch.object(W, "docker"), \
+                    mock.patch.object(R, "release") as release:
+                W.dispose(state, root / "ledger", kill=True)
+                W.dispose(state, root / "ledger", kill=True)
+            release.assert_called_once_with(root / "ledger", "fixture", True)
+
+    def test_plan_parser_distinguishes_selected_path_and_rejects_empty_or_duplicate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "plan.tsv"
+            path.write_text("E1\tT1-sample-selected\t1\n")
+            self.assertEqual(W.read_plan(path), [("E1", "T1-sample-selected", "1")])
+            for text in ("", "E1\tunknown\t1\n", "E1\tsmoke\t1\nE1\tsmoke\t1\n"):
+                path.write_text(text)
+                with self.assertRaises(ValueError):
+                    W.read_plan(path)
+
+    def test_approval_mismatch_is_rejected_before_any_process(self):
+        with mock.patch.object(W.subprocess, "Popen", side_effect=AssertionError("spawned")):
+            with self.assertRaises(ValueError):
+                W.run({"schema": W.SCHEMA}, Path("/unused"), [], "bad")
