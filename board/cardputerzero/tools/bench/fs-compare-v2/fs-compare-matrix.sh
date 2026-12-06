@@ -16,6 +16,8 @@ PLAN_FILE=
 GENERATE_PLAN=0
 REPETITIONS=3
 EXPECTED_ENVIRONMENT=
+SEED_CATALOG=
+SEED_CREDENTIALS=
 MAX_ATTEMPTS=${FSCMP_MAX_ATTEMPTS:-2}
 
 usage()
@@ -44,6 +46,16 @@ die()
 
 while (($#)); do
 	case "$1" in
+		--seed-catalog)
+			(($# >= 2)) || usage
+			SEED_CATALOG=$2
+			shift 2
+			;;
+		--seed-credentials)
+			(($# >= 2)) || usage
+			SEED_CREDENTIALS=$2
+			shift 2
+			;;
 		--expect-environment)
 			(($# >= 2)) || usage
 			EXPECTED_ENVIRONMENT=$2
@@ -103,6 +115,10 @@ while (($#)); do
 			;;
 	esac
 done
+if [[ -n "$SEED_CATALOG$SEED_CREDENTIALS" ]]; then
+	[[ -n "$SEED_CATALOG" && -n "$SEED_CREDENTIALS" ]] || die "seed catalog and credential store required"
+	export FSCMP_SEED_CATALOG="$SEED_CATALOG" FSCMP_SEED_CREDENTIAL_STORE="$SEED_CREDENTIALS"
+fi
 if (($#)); then
 	[[ -z "$PLAN_FILE" && $# -eq 1 ]] || usage
 	PLAN_FILE=$1
