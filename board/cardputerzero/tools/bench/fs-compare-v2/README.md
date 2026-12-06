@@ -38,6 +38,11 @@ archive先は既定でruns rootの`archives/`です。`FSCMP_ARCHIVE_DIR`で別�
 
 ## 環境検査とsmoke
 
+PR4Aの[時間記録とoffline再判定](../../../../../docs/design/fs-compare-timing-judgement.md)と
+[証拠のinventory・text export](../../../../../docs/design/fs-compare-evidence.md)を追加しました。
+単発の`--judgement deferred`は証拠だけを保存し、成功判定を延期します。
+並列化、資源予約、build再利用、容量modelの変更は含みません。
+
 比較対象の20 base（B5を含む）と、その試験imageを置く外側の`/data`は別です。
 run・verifyとも、guestはrun directoryを作る前に外側を検査します。
 mount元のdm UUIDがLUKS2で、cryptsetupのstatusもLUKS2であること、
