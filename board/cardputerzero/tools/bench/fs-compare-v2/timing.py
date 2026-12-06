@@ -106,11 +106,18 @@ def attach(source):
         info = path.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise ValueError("unsafe timing endpoint")
-        address = json.loads(path.read_text())["socket"]
+        endpoint = json.loads(path.read_text())
+        boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+        if (endpoint.get("boot_id") == boot_id and endpoint.get("process_start") is not None
+                and endpoint["process_start"] == process_identity(endpoint.get("pid"))
+                and Path(endpoint["socket"]).is_socket()):
+            address = endpoint["socket"]
     token = _endpoint.set(address)
+    disabled = _disabled.set(_disabled.get() or (path.exists() and address is None))
     try:
         yield address
     finally:
+        _disabled.reset(disabled)
         _endpoint.reset(token)
 
 
@@ -244,7 +251,9 @@ def collect(directory, owner):
             selector.register(server, selectors.EVENT_READ)
             os.set_blocking(sys.stdin.fileno(), False)
             selector.register(sys.stdin, selectors.EVENT_READ)
-            write_new(directory / "endpoint.json", json.dumps(dict(socket=address)).encode())
+            write_new(directory / "endpoint.json", json.dumps(dict(
+                socket=address, pid=os.getpid(), process_start=process_identity(os.getpid()),
+                boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip())).encode())
             print(address, flush=True)
             buffered = b""
             while not interrupted and owner_identity is not None and process_identity(owner) == owner_identity:

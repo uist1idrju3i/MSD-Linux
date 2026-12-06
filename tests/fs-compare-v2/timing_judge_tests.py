@@ -44,6 +44,21 @@ def collector(source):
 
 
 class TimingContracts(unittest.TestCase):
+    def test_storage_resumes_after_collector_socket_disappears(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trial"
+            fixture(source)
+            trace = T.trace_directory(source)
+            trace.mkdir(parents=True)
+            endpoint = trace / "endpoint.json"
+            endpoint.write_text(json.dumps(dict(socket=str(Path(temporary) / "gone.sock"))))
+            endpoint.chmod(0o600)
+            (trace / "events.jsonl").write_text("interrupted journal\n")
+            with mock.patch.object(S, "archive_root", return_value=Path(temporary) / "archives"):
+                state = S.finish(source, "smoke", 0)
+            self.assertTrue(Path(state["archive"]).is_file())
+            self.assertEqual((trace / "events.jsonl").read_text(), "interrupted journal\n")
+
     def test_verify_exposes_ready_before_recovery_finishes(self):
         session = SimpleNamespace(text=b"Enter PIN:\nmsd.fscmp: capture-ready\n",
                                   auth=1, serial_eof=False)
