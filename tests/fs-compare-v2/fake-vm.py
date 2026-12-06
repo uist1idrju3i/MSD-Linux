@@ -15,7 +15,10 @@ if mode == "hang":
 with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as server:
     server.bind(os.environ["QEMU_QMP_SOCKET"])
     server.listen(1)
-    if mode == "cut":
+    if mode.startswith("unsupported:"):
+        print(mode.partition(":")[2], flush=True)
+        print("msd.fscmp: error=mount_failed", flush=True)
+    elif mode == "cut":
         print("msd.fscmp: workload-start", flush=True)
     elif mode != "no-marker":
         print("msd.fscmp: finished", flush=True)

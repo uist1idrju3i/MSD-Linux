@@ -96,6 +96,27 @@ class CaptureTest(unittest.TestCase):
         self.assertNotIn(capture.credentials.pin.decode(), str(result.exception))
         self.assertNotIn(capture.credentials.pin, capture.render())
 
+    def test_provenance_can_precede_serial_without_bypassing_privacy(self):
+        capture = self.capture()
+        self.initial(capture)
+        capture.feed("stdout", b"host provenance\n")
+        channels = ("stdout", "stderr", "serial")
+        self.assertTrue(capture.render(channels).startswith(b"--- stdout ---\nhost provenance"))
+        self.assertNotIn(DISPLAY, capture.render(channels))
+        with self.assertRaises(M.PrivacyError):
+            capture.feed("stderr", capture.credentials.pin)
+        self.assertIn(b"transcript withheld", capture.render(channels))
+
+    def test_capture_limit_is_configurable_and_fail_closed(self):
+        for limit in (0, -1, True, "8"):
+            with self.assertRaises(ValueError):
+                M.Capture(M.Credentials(), True, limit)
+        capture = M.Capture(M.Credentials(), True, 16)
+        capture.feed("stdout", b"x" * 16)
+        with self.assertRaises(M.PrivacyError):
+            capture.feed("stdout", b"x")
+        self.assertIn(b"transcript withheld", capture.render())
+
 
 if __name__ == "__main__":
     unittest.main()

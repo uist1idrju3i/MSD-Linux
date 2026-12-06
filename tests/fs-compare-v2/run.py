@@ -952,6 +952,240 @@ class Processes(unittest.TestCase):
         self.assertFalse(M.phase_ok(dict(result, returncode=-9), "smoke", "run"))
 
 
+class SerialProcesses(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.private = self.root / "private"
+        self.private.mkdir(mode=0o700)
+        self.credential = self.private / "credential.json"
+        self.number = 0
+
+    def exercise(self, phase="run", mode="normal", test="smoke", interrupt=None):
+        self.number += 1
+        directory = self.root / f"phase-{self.number}"
+        directory.mkdir()
+        command = [sys.executable, str(V2 / "supervisor.py"), "run",
+                   "--credentials", str(self.credential), "--timeout", "1.5", "--grace", "0.15",
+                   str(directory), phase, test, sys.executable,
+                   str(Path(__file__).with_name("fake-serial-vm.py")), mode, phase,
+                   str(self.credential), test]
+        process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        started = time.monotonic()
+        signaled = False
+        try:
+            while process.poll() is None and time.monotonic() - started < 5:
+                log = directory / f"qemu-{phase}.log"
+                text = log.read_text() if log.exists() else ""
+                marker = M.CUT_MARKERS[test] if phase == "run" and test in M.CUT_MARKERS else M.MARKERS[phase]
+                smoke_marker = ("msd.fscmp: W4 bytes=" if test == "T2" else "msd.fscmp: T3_FSYNC_ACK")
+                markers_ready = marker in text and (phase != "run" or test not in M.CUT_MARKERS
+                                                     or smoke_marker in text)
+                if (mode.startswith("unsupported:") or mode == "guest-error") and "msd.fscmp: error=" in text:
+                    M.write_json(directory / f"request-{phase}.json", dict(mode="abort"))
+                if mode in ("normal", "concatenated", "late-leak") and markers_ready:
+                    M.write_json(directory / f"request-{phase}.json",
+                                 dict(mode="cut" if phase == "run" and test in M.CUT_MARKERS else "normal"))
+                if interrupt and not signaled and time.monotonic() - started > 0.3:
+                    process.send_signal(interrupt)
+                    signaled = True
+                time.sleep(0.01)
+            stdout, stderr = process.communicate(timeout=2)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.communicate(timeout=2)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    pidfile = self.private / "vm.pid"
+                    if pidfile.exists():
+                        try:
+                            os.killpg(int(pidfile.read_text()), signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+        result = M.load_json(directory / f"phase-{phase}.json")
+        if "pid" in result:
+            self.assertTrue(result["reaped"])
+            with self.assertRaises(ProcessLookupError):
+                os.kill(result["pid"], 0)
+        output = stdout + stderr + b"".join(path.read_bytes() for path in directory.iterdir() if path.is_file())
+        if self.credential.exists() and self.credential.stat().st_mode & 0o777 == 0o600:
+            try:
+                secret = M.load_json(self.credential)
+                for value in (secret["pin"], secret["recovery"]):
+                    if value:
+                        self.assertNotIn(value.encode(), output)
+            except (ValueError, KeyError):
+                pass
+        return process.returncode, result, output
+
+    def test_fresh_ready_and_planned_cuts_reuse_private_credentials(self):
+        for test in ("smoke", "T2", "T3"):
+            with self.subTest(test=test):
+                code, result, output = self.exercise(test=test, mode="concatenated")
+                self.assertEqual(code, 0, output)
+                self.assertTrue(result["authenticated"])
+                self.assertEqual(self.credential.stat().st_mode & 0o777, 0o600)
+                secret = self.credential.read_bytes()
+                code, result, output = self.exercise(phase="verify", test=test, mode="concatenated")
+                self.assertEqual(code, 0, output)
+                self.assertTrue(result["qmp_quit"])
+                self.assertEqual(self.credential.read_bytes(), secret)
+                self.credential.unlink()
+
+    def test_rejected_states_eof_deadline_and_disclosures(self):
+        for mode, reason in (("pending", "serial_pending_image"), ("unknown", "serial_unknown_image"),
+                             ("state", "serial_image_state"), ("eof", "serial_eof"),
+                             ("hang", "timeout"), ("leak-pin", "serial_privacy"),
+                             ("leak-recovery", "serial_privacy"), ("late-leak", "serial_privacy"),
+                             ("guest-error", None)):
+            with self.subTest(mode=mode):
+                code, result, output = self.exercise(mode=mode)
+                self.assertNotEqual(code, 0, output)
+                self.assertEqual(result["error"], reason, output)
+                self.credential.unlink(missing_ok=True)
+
+    def test_unsupported_abort_matches_legacy_qmp_supervision(self):
+        signatures = {
+            "P012": "EXT4-fs (loop0): can't mount with journal_async_commit in data=ordered mode",
+            "P085": "mkfs.btrfs: unrecognized option '--enable-simple-quota'",
+            "P101": "BTRFS error (device loop0): cannot disable free-space-tree",
+            "P133": "cryptsetup: Option --iv-large-sectors is not allowed with luksFormat action.",
+        }
+
+        def exclusion(config, phase, log, status=1):
+            records = M.aggregate_errors([("run", log)], "smoke")
+            records.append(dict(category="process", phase="run", expected=False,
+                                text="phase status: " + json.dumps(phase)))
+            return P.unsupported(config, records, log.read_text(), status)
+
+        for config, line in signatures.items():
+            with self.subTest(config=config):
+                mode = "unsupported:" + line
+                code, result, output = self.exercise(mode=mode)
+                self.assertEqual(code, 1, output)
+                log = self.root / f"phase-{self.number}/qemu-run.log"
+                self.assertEqual(exclusion(config, result, log), [line])
+                legacy_code, legacy, legacy_output = Processes().exercise(mode, stop="abort")
+                legacy_log = self.root / f"legacy-{config}.log"
+                legacy_log.write_bytes(legacy_output)
+                self.assertEqual(legacy_code, 1)
+                self.assertEqual(exclusion(config, legacy, legacy_log), [line])
+                for key in ("reaped", "mode", "error", "returncode", "fallback"):
+                    self.assertEqual(result[key], legacy[key], key)
+                self.assertIsNone(exclusion("P001", result, log))
+                self.assertIsNone(exclusion(config, result, log, 137))
+                self.assertIsNone(exclusion(config, dict(result, error="timeout"), log))
+                self.assertIsNone(exclusion(config, dict(result, fallback=["SIGTERM", "SIGKILL"]), log))
+                for unexpected in ("Kernel panic", "I/O error, dev mmcblk0", "unrelated failure",
+                                   "msd.fscmp: error=environment_error_outer_data_mapper"):
+                    original = log.read_text()
+                    log.write_text(original + "\n" + unexpected + "\n")
+                    self.assertIsNone(exclusion(config, result, log))
+                    log.write_text(original)
+                self.credential.unlink()
+
+    def test_credentials_inside_archive_are_refused(self):
+        archive = self.root / "run"
+        archive.mkdir(mode=0o700)
+        with self.assertRaisesRegex(ValueError, "credential_in_archive"):
+            M.credentials(archive / "credential.json", archive, True, M.serial_helpers())
+        self.assertFalse((archive / "credential.json").exists())
+
+    def test_only_exact_serial_wait_notice_is_expected(self):
+        socket = "/tmp/fscmp-v2-abcdefgh/serial.sock"
+        notice = (f"qemu-system-aarch64: -serial unix:{socket},server=on,wait=on: "
+                  f"info: QEMU waiting for connection on: disconnected:unix:{socket},server=on")
+        for phase in ("run", "verify"):
+            log = self.root / f"qemu-{phase}.log"
+            for message, expected in (
+                    (notice, True), ("/usr/bin/" + notice, True),
+                    (notice.replace("info:", "error:"), False),
+                    (notice.replace("info:", "info: unrelated "), False),
+                    (notice + " extra", False),
+                    (notice.replace("wait=on", "wait=off"), False),
+                    (notice.replace("serial.sock", "qmp.sock"), False),
+                    (notice.replace("fscmp-v2-", "other-"), False),
+                    (notice.replace("disconnected:unix:" + socket,
+                                    "disconnected:unix:/tmp/fscmp-v2-xxxxxxxx/serial.sock"), False),
+                    ("qemu-system-aarch64: info: unrelated notification", False)):
+                with self.subTest(phase=phase, message=message):
+                    log.write_text(message + "\n")
+                    records = M.aggregate_errors([(phase, log)], "smoke")
+                    self.assertEqual(len(records), 1)
+                    self.assertEqual(records[0]["expected"], expected)
+            log.write_text(notice + "\n")
+            self.assertFalse(M.aggregate_errors([("host", log)], "smoke")[0]["expected"])
+
+    def test_interrupted_recovery_notice_never_publishes_unauthenticated_capture(self):
+        code, result, output = self.exercise(mode="split-notice")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(result.get("authenticated", False))
+        self.assertNotIn(b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567", output)
+        self.assertIn(b"transcript withheld", output)
+
+    def test_preflight_capture_limit_is_used_and_invalid_limit_fails_before_vm(self):
+        environment = self.root / "environment.json"
+        for limit, reason in ((4096, None), (32, "serial_privacy"), (0, "serial_capture_limit")):
+            with self.subTest(limit=limit):
+                M.write_json(environment, dict(storage=dict(log_limit=limit)))
+                with mock.patch.dict(os.environ, {"FSCMP_ENVIRONMENT_FILE": str(environment)}):
+                    code, result, output = self.exercise()
+                self.assertEqual(result["error"], reason, output)
+                self.assertEqual(code == 0, reason is None, output)
+                if limit == 0:
+                    self.assertNotIn("pid", result)
+                self.credential.unlink(missing_ok=True)
+
+    def test_wrong_pin_and_ready_initialization_are_rejected(self):
+        self.assertEqual(self.exercise()[0], 0)
+        for mode, reason in (("wrong-pin", "serial_pin_rejected"), ("state", "serial_image_state")):
+            code, result, output = self.exercise(phase="verify", mode=mode)
+            self.assertNotEqual(code, 0, output)
+            self.assertEqual(result["error"], reason)
+
+    def test_missing_invalid_and_public_credentials_never_start_vm(self):
+        for content, permission, reason in ((None, 0o600, "credential_missing"),
+                                             ("{}", 0o600, "credential_invalid"),
+                                             ("{}", 0o644, "credential_permissions")):
+            with self.subTest(reason=reason):
+                if content is not None:
+                    self.credential.write_text(content)
+                    self.credential.chmod(permission)
+                code, result, output = self.exercise(phase="verify")
+                self.assertNotEqual(code, 0, output)
+                self.assertEqual(result["error"], reason)
+                self.assertNotIn("pid", result)
+                self.credential.unlink(missing_ok=True)
+
+    def test_signal_reaps_serial_vm(self):
+        for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=number):
+                code, result, output = self.exercise(mode="hang", interrupt=number)
+                self.assertNotEqual(code, 0, output)
+                self.assertEqual(result["error"], "interrupted")
+                self.credential.unlink(missing_ok=True)
+
+    def test_driver_cleanup_removes_credentials_on_exit_and_signal(self):
+        text = (V2 / "fs-compare.sh").read_text()
+        body = text.split("finalize_run()\n{", 1)[1].split("\ntrap 'exit 130'", 1)[0]
+        for ending in ("exit 0", "exit 1", "kill -TERM $$"):
+            with self.subTest(ending=ending):
+                self.credential.write_text("private fixture")
+                script = ('write_summary() { return 0; }; python3() { return 0; };\n'
+                          + "finalize_run()\n{" + body
+                          + "\ntrap finalize_run EXIT\ntrap 'exit 143' TERM\n" + ending)
+                subprocess.run(["bash", "-c", script], check=False, capture_output=True,
+                               env=dict(os.environ, CREDENTIAL_DIR=str(self.private), VM_PID="",
+                                        LOG_WATCH_PID="", RUN_DIR=str(self.root), QEMU_LOG=""))
+                self.assertFalse(self.credential.exists())
+                self.assertFalse(self.private.exists())
+                self.private.mkdir(mode=0o700)
+
+
 class Matrix(unittest.TestCase):
     def test_result_without_saved_child_exit_is_incomplete(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -1094,6 +1328,7 @@ class Storage(unittest.TestCase):
                     mock.patch.object(S, "archive_root", return_value=root / "archives"):
                 S.context(source, "E1", "T1-sample", "run", "7")
             self.assertTrue((source / "evidence/harness/run-qemu.sh").is_file())
+            self.assertTrue((source / "evidence/harness/serial-session.py").is_file())
             self.assertTrue((source / "evidence/harness/fs-compare-workload.c").is_file())
             self.assertEqual(len(list((source / "evidence/configs").iterdir())), 4)
             self.assertEqual(S.load_json(source / "evidence/command.json")["command"][-2:],

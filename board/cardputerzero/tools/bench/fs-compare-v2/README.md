@@ -45,8 +45,20 @@ filesystemがBtrfsで、data・metadataがDUP、checksumがxxhash64、
 mount optionに`noatime,nodev,nosuid,compress=zstd:3`がそろうことを要求します。
 不一致や取得失敗は`environment_error_outer_data_*`で停止します。
 比較対象のformat・暗号設定は変更しません。
-PIN対話の自動化と初期化済みseedの再利用は未実装です。
-この事前検査だけでは、現行製品imageの無人QEMU試験は完了しません。
+各phaseのsupervisorは共通の`serial-session.py`でS02の対話を処理します。
+runでは乱数のPINを2回入力し、表示されたrecovery keyを取得して照合します。
+verifyは同じcredentialで解錠します。pending・未知のimage、credentialの欠損、
+PINの拒否、serialのEOF、秘密の再出力は専用の理由で失敗させます。
+初期化済みseedの再利用は未実装です。runは未初期化imageを要求します。
+
+credentialはarchiveの対象外にあるhostの`/tmp/fscmp-credentials.*`にだけ保存します。
+directoryはmode 0700、fileはmode 0600とし、試行終了時のtrapで削除します。
+正常終了、失敗、INT・TERM・HUPによる終了が対象です。SIGKILLやhost停止時は
+trapが動かないため、残ったdirectoryは再利用せず、利用者が削除してください。
+PIN・recovery keyを公開log、manifest、argv、kernel cmdline、guestのSDへ出しません。
+LUKSのkeyslot保存は平文credentialの保存とは別です。
+実行中のlogは必要なphase markerだけを公開し、終了後に秘密を除いたCaptureのlogへ置き換えます。
+秘密の検査に失敗したtranscriptは公開せず、phaseを失敗させます。
 
 `preflight.py`が単発とmatrixの通常入口から呼ばれます。test imageの展開・加工より前にhost toolの実体・version・hash、kernel・DTB・rootfs・SD image・workload・replay-logのhashを確認します。Buildrootの`.config`と、build配下のLinux・BusyBoxの生成済み`.config`を保存します。fragmentだけでは代用せず、必要なkernel機能は組込みの`=y`を要求します。欠損、version取得失敗、設定不足、異なるkernel/DTBへの環境変数による差替えは停止します。
 
