@@ -18,6 +18,38 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 QEMU = ROOT / "board/cardputerzero/qemu"
 
+
+class SupervisorLoading(unittest.TestCase):
+    def test_isolated_supervisor_loading_restores_search_path(self):
+        code = """
+import importlib.util
+import sys
+from unittest import mock
+spec = importlib.util.spec_from_file_location("boot", sys.argv[1])
+boot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(boot)
+before = list(sys.path)
+assert boot.helpers().SCHEMA == "fs-compare-v2/1"
+assert sys.path == before
+original_import = __import__
+def fail_timing(name, *args, **kwargs):
+    if name == "timing":
+        raise RuntimeError("fixture")
+    return original_import(name, *args, **kwargs)
+with mock.patch("builtins.__import__", side_effect=fail_timing):
+    try:
+        boot.helpers()
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("missing import failure")
+assert sys.path == before
+"""
+        result = subprocess.run([sys.executable, "-I", "-c", code, str(QEMU / "boot-test.py")],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 def make_dtb(path):
     subprocess.run(["dtc", "-I", "dts", "-O", "dtb", "-o", str(path)],
                    input="/dts-v1/; / { };", text=True, check=True, capture_output=True)

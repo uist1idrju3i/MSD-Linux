@@ -14,10 +14,16 @@ import signal
 import socket
 import subprocess
 import stat
+import sys
 import tempfile
 import time
 
-import timing
+_previous_path = list(sys.path)
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import timing
+finally:
+    sys.path[:] = _previous_path
 
 
 SCHEMA = "fs-compare-v2/1"
