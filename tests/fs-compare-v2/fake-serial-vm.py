@@ -88,6 +88,10 @@ if mode == "leak-pin":
         stream.write(bytes([byte]))
 if mode == "leak-recovery":
     stream.write(key)
+if mode.startswith("unsupported:"):
+    stream.write(b"\n" + mode.partition(":")[2].encode() + b"\nmsd.fscmp: error=mount_failed\n")
+    while True:
+        time.sleep(1)
 if mode == "guest-error":
     stream.write(b"msd.fscmp: error=environment_error_outer_data_mapper\n")
     while True:

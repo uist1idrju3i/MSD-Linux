@@ -94,11 +94,10 @@ def serial_progress(session, phase):
         raise ValueError("serial_pin_rejected")
     if session.serial_eof:
         raise ValueError("serial_eof")
-    if b"msd.fscmp: error=" in text:
-        raise ValueError("serial_guest_error")
     if session.auth != (3 if phase == "run" else 1):
         return b""
-    return b"\n".join(re.findall(
+    error_marker = b"msd.fscmp: error=guest_error\n" if b"msd.fscmp: error=" in text else b""
+    return error_marker + b"\n".join(re.findall(
         rb"msd\.fscmp: (?:finished|recovery_finished|writer-start|"
         rb"workload-start mode=(?:repeat|once|negative-control)|"
         rb"W4 bytes=[0-9]+ cycle=[0-9]+|T3_FSYNC_ACK seq=[0-9]+)\r?(?=\n)", text)) + b"\n"
@@ -259,7 +258,7 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
             reasons = {"credential_in_archive", "credential_permissions", "credential_create",
                        "credential_missing", "credential_invalid", "serial_pending_image",
                        "serial_unknown_image", "serial_image_state", "serial_pin_rejected", "serial_eof",
-                       "serial_guest_error", "serial_capture_limit"}
+                       "serial_capture_limit"}
             result["error"] = str(error) if str(error) in reasons else "serial_supervision"
     finally:
         if process is not None:

@@ -982,6 +982,8 @@ class SerialProcesses(unittest.TestCase):
                 smoke_marker = ("msd.fscmp: W4 bytes=" if test == "T2" else "msd.fscmp: T3_FSYNC_ACK")
                 markers_ready = marker in text and (phase != "run" or test not in M.CUT_MARKERS
                                                      or smoke_marker in text)
+                if (mode.startswith("unsupported:") or mode == "guest-error") and "msd.fscmp: error=" in text:
+                    M.write_json(directory / f"request-{phase}.json", dict(mode="abort"))
                 if mode in ("normal", "concatenated", "late-leak") and markers_ready:
                     M.write_json(directory / f"request-{phase}.json",
                                  dict(mode="cut" if phase == "run" and test in M.CUT_MARKERS else "normal"))
@@ -1039,12 +1041,52 @@ class SerialProcesses(unittest.TestCase):
                              ("state", "serial_image_state"), ("eof", "serial_eof"),
                              ("hang", "timeout"), ("leak-pin", "serial_privacy"),
                              ("leak-recovery", "serial_privacy"), ("late-leak", "serial_privacy"),
-                             ("guest-error", "serial_guest_error")):
+                             ("guest-error", None)):
             with self.subTest(mode=mode):
                 code, result, output = self.exercise(mode=mode)
                 self.assertNotEqual(code, 0, output)
                 self.assertEqual(result["error"], reason, output)
                 self.credential.unlink(missing_ok=True)
+
+    def test_unsupported_abort_matches_legacy_qmp_supervision(self):
+        signatures = {
+            "P012": "EXT4-fs (loop0): can't mount with journal_async_commit in data=ordered mode",
+            "P085": "mkfs.btrfs: unrecognized option '--enable-simple-quota'",
+            "P101": "BTRFS error (device loop0): cannot disable free-space-tree",
+            "P133": "cryptsetup: Option --iv-large-sectors is not allowed with luksFormat action.",
+        }
+
+        def exclusion(config, phase, log, status=1):
+            records = M.aggregate_errors([("run", log)], "smoke")
+            records.append(dict(category="process", phase="run", expected=False,
+                                text="phase status: " + json.dumps(phase)))
+            return P.unsupported(config, records, log.read_text(), status)
+
+        for config, line in signatures.items():
+            with self.subTest(config=config):
+                mode = "unsupported:" + line
+                code, result, output = self.exercise(mode=mode)
+                self.assertEqual(code, 1, output)
+                log = self.root / f"phase-{self.number}/qemu-run.log"
+                self.assertEqual(exclusion(config, result, log), [line])
+                legacy_code, legacy, legacy_output = Processes().exercise(mode, stop="abort")
+                legacy_log = self.root / f"legacy-{config}.log"
+                legacy_log.write_bytes(legacy_output)
+                self.assertEqual(legacy_code, 1)
+                self.assertEqual(exclusion(config, legacy, legacy_log), [line])
+                for key in ("reaped", "mode", "error", "returncode", "fallback"):
+                    self.assertEqual(result[key], legacy[key], key)
+                self.assertIsNone(exclusion("P001", result, log))
+                self.assertIsNone(exclusion(config, result, log, 137))
+                self.assertIsNone(exclusion(config, dict(result, error="timeout"), log))
+                self.assertIsNone(exclusion(config, dict(result, fallback=["SIGTERM", "SIGKILL"]), log))
+                for unexpected in ("Kernel panic", "I/O error, dev mmcblk0", "unrelated failure",
+                                   "msd.fscmp: error=environment_error_outer_data_mapper"):
+                    original = log.read_text()
+                    log.write_text(original + "\n" + unexpected + "\n")
+                    self.assertIsNone(exclusion(config, result, log))
+                    log.write_text(original)
+                self.credential.unlink()
 
     def test_credentials_inside_archive_are_refused(self):
         archive = self.root / "run"
