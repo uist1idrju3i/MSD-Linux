@@ -11,11 +11,76 @@ import unittest
 from unittest import mock
 
 import seed
+import preflight
 from seed_tests import SeedFixture
 
 
 HERE = Path(__file__).resolve().parent
 V2 = seed.HERE
+
+
+class ReviewPreflight(SeedFixture):
+    def setUp(self):
+        super().setUp()
+        self.patches[3].stop()
+        for relative in ("host/bin/fdtput", "host/bin/unsquashfs", "host/bin/mksquashfs", "host/sbin/sfdisk"):
+            path = self.output / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("host tool fixture, never executed")
+            path.chmod(0o700)
+        self.catalog = self.root / "catalog.json"
+        self.catalog.write_text("{}\n")
+
+    def inspect(self, logs, matrix=False, archive=None, private=None, fallback=False):
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith(("FSCMP_", "QEMU_"))}
+        env.update(FSCMP_SEED_CATALOG=str(self.catalog),
+                   FSCMP_SEED_CREDENTIAL_STORE=str(private or self.master))
+        if matrix:
+            env["FSCMP_MATRIX_DIR"] = str(logs / "matrix")
+        elif not fallback:
+            env["QEMU_LOG_DIR"] = str(logs)
+        if archive is not None:
+            env["FSCMP_ARCHIVE_DIR"] = str(archive)
+
+        def selected(catalog, profile, output):
+            return (dict(directory=str(self.store / profile), manifest_sha256="a" * 64),
+                    dict(id="b" * 32, image=dict(sha256="c" * 64, bytes=4096)))
+
+        def runner(command, **kwargs):
+            return subprocess.CompletedProcess(command, 0, stdout="host fixture version\n", stderr="")
+
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(seed, "select", side_effect=selected), \
+                mock.patch.object(preflight, "require_symbols"), \
+                mock.patch.object(preflight.shutil, "which", return_value=str(self.output / "host/bin/fdtput")):
+            options = dict(run_directory=logs / "probe") if fallback else {}
+            return preflight.environment(self.output, runner=runner, **options)
+
+    def test_temporary_build_output_accepts_persistent_single_and_matrix_logs(self):
+        with tempfile.TemporaryDirectory(dir=seed.ROOT, prefix="output-review4-host-") as temporary:
+            logs = Path(temporary) / "runs"
+            logs.mkdir()
+            for matrix in (False, True):
+                for archive in (None, Path(temporary) / "archive"):
+                    with self.subTest(matrix=matrix, archive=archive):
+                        result = self.inspect(logs, matrix=matrix, archive=archive)
+                        self.assertIn("seed", result)
+            self.assertIn("seed", self.inspect(logs, fallback=True))
+
+    def test_missing_run_location_is_not_inferred_from_build_output(self):
+        env = dict(FSCMP_SEED_CATALOG=str(self.catalog), FSCMP_SEED_CREDENTIAL_STORE=str(self.master))
+        with mock.patch.dict(os.environ, env, clear=True), self.assertRaisesRegex(ValueError, "seed_run_directory_required"):
+            preflight.environment(self.output)
+
+    def test_temporary_archive_and_log_roots_remain_rejected(self):
+        with tempfile.TemporaryDirectory(dir=seed.ROOT, prefix="output-review4-host-") as temporary:
+            logs = Path(temporary) / "runs"
+            logs.mkdir()
+            with self.assertRaisesRegex(ValueError, "persistent"):
+                self.inspect(logs, archive=self.root / "archive")
+            with self.assertRaisesRegex(ValueError, "persistent"):
+                self.inspect(self.root / "logs", archive=Path(temporary) / "archive")
 
 
 class ReviewCreationSignals(SeedFixture):

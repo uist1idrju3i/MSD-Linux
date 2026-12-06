@@ -129,17 +129,21 @@ def require_symbols(path, symbols):
         raise ValueError(f"required built-in config missing in {path.name}: {missing}")
 
 
-def environment(output, runner=subprocess.run):
+def environment(output, runner=subprocess.run, run_directory=None):
     output = Path(output).resolve()
     seed_environment = None
     if os.environ.get("FSCMP_SEED_CATALOG"):
         import seed
         seed.safe_environment(output)
         private = seed.private_directory(os.environ.get("FSCMP_SEED_CREDENTIAL_STORE", ""))
-        roots = [ROOT, output, storage.archive_root(output),
-                 Path(os.environ.get("QEMU_LOG_DIR", ROOT))]
         if os.environ.get("FSCMP_MATRIX_DIR"):
-            roots.append(Path(os.environ["FSCMP_MATRIX_DIR"]).parent)
+            run_directory = Path(os.environ["FSCMP_MATRIX_DIR"])
+        elif os.environ.get("QEMU_LOG_DIR"):
+            run_directory = Path(os.environ["QEMU_LOG_DIR"]) / "run"
+        if run_directory is None:
+            raise ValueError("seed_run_directory_required")
+        run_directory = storage.persistent(run_directory)
+        roots = [ROOT, output, storage.archive_root(run_directory), run_directory.parent]
         seed.outside(private, roots)
         profiles = {}
         for profile in seed.PROFILES:
@@ -382,7 +386,8 @@ def gate(rows, directory, output, probe=run_probe, inspect=environment, paramete
          expected_environment=None):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
-    env = inspect(output)
+    env = (inspect(output, run_directory=directory / "probe")
+           if inspect is environment else inspect(output))
     if expected_environment is not None and env != load_json(expected_environment):
         raise ValueError("environment differs from the approved manifest")
     write_json(directory / "environment.json", env)
@@ -519,7 +524,7 @@ def main():
                 raise ValueError("unknown diagnostic path")
             args.directory = storage.persistent(args.directory)
             args.directory.mkdir(parents=True, exist_ok=False)
-            env = environment(output)
+            env = environment(output, run_directory=args.directory / "probe")
             write_json(args.directory / "environment.json", env)
             plan = args.directory / "requested-plan.tsv"
             atomic_write(plan, plan_bytes([(args.config, path["test"], "1")]))
