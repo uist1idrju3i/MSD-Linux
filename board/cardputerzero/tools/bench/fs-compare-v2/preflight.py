@@ -574,7 +574,8 @@ def main():
             storage.finish(root / args.run_id, args.test, child.returncode, launcher)
             if args.judgement == "deferred":
                 print("capture: unjudged; not eligible for matrix or smoke coverage")
-                return child.returncode
+                completion = load_json(root / args.run_id / "capture-completion.json")
+                return child.returncode or int(completion["driver_status"] != 0)
             return child.returncode or int(published(root / args.run_id / "summary.csv")["status"] != "ok")
     return 0
 

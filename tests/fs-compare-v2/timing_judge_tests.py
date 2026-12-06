@@ -15,7 +15,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from __main__ import M, S, V2, fixture
+from __main__ import M, P, S, V2, fixture
 import evidence as E
 import judge as J
 import timing as T
@@ -220,6 +220,25 @@ class TimingContracts(unittest.TestCase):
 
 
 class OfflineJudgement(unittest.TestCase):
+    def test_deferred_single_propagates_storage_log_limit_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            def child(command, environment, log):
+                source = root / "trial"
+                fixture(source)
+                J.capture(source, "smoke", 0, "deferred")
+                (source / "host.log").write_text("x" * 2048)
+                return SimpleNamespace(returncode=0)
+            with mock.patch.dict(os.environ, {"QEMU_LOG_DIR": str(root)}, clear=True), \
+                    mock.patch.object(sys, "argv", ["preflight.py", "single", "E1", "smoke",
+                                                    "trial", "--judgement", "deferred"]), \
+                    mock.patch.object(P, "gate", return_value=(None, {"kernel_release": "fixture"})), \
+                    mock.patch.object(S, "check_capacity"), mock.patch.object(S, "run_child", side_effect=child), \
+                    mock.patch.object(S, "log_limit", return_value=1024), \
+                    mock.patch.object(S, "archive_root", return_value=root / "archives"):
+                self.assertNotEqual(P.main(), 0)
+            self.assertEqual(json.loads((root / "trial" / "capture-completion.json").read_text())["driver_status"], 1)
+
     def test_legacy_judgement_failure_is_not_an_execution_failure(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "trial"
