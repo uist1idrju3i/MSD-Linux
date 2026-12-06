@@ -540,6 +540,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("check")
+    report = sub.add_parser("capacity-report")
+    report.add_argument("--measurements", type=Path, nargs="+", required=True)
+    report.add_argument("--identity", type=Path, required=True)
+    report.add_argument("--jobs", type=int, required=True)
+    report.add_argument("--floor-bytes", type=int, default=12 * GIB)
+    report.add_argument("--out", type=Path, required=True)
     watcher = sub.add_parser("watch")
     watcher.add_argument("source", type=Path)
     watcher.add_argument("parent", type=int)
@@ -555,7 +561,13 @@ def main():
     verify = sub.add_parser("verify")
     verify.add_argument("source", type=Path)
     args = parser.parse_args()
-    if args.action == "check":
+    if args.action == "capacity-report":
+        from parallel_resources import capacity_report
+        from evidence import canonical, write_new
+        value = capacity_report([load_json(path) for path in args.measurements],
+                                load_json(args.identity), args.jobs, max(12 * GIB, args.floor_bytes))
+        write_new(args.out, canonical(value) + b"\n")
+    elif args.action == "check":
         check_capacity()
     elif args.action == "watch":
         watch(args.source, args.parent)
