@@ -501,7 +501,8 @@ def context(source, config, test, run_id, points):
     here = Path(__file__).parent
     env = load_json(os.environ["FSCMP_ENVIRONMENT_FILE"])
     for path in [*here.iterdir(),
-                 here.parents[4] / "board/cardputerzero/qemu/run-qemu.sh"]:
+                 *[here.parents[4] / "board/cardputerzero/qemu" / name for name in
+                   ("run-qemu.sh", "serial-session.py")]]:
         if path.is_file():
             shutil.copy2(path, harness / path.name)
             with (harness / path.name).open("rb") as stream:

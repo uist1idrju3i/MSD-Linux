@@ -58,6 +58,7 @@ VM_PID=
 VM_PHASE=
 CURRENT_LOG=
 LOG_WATCH_PID=
+CREDENTIAL_DIR=
 case "$TEST" in
 	T1|T1-negative|T1-final|T1-negative-final|T1-sample)
 		WORKLOAD_SIZE=t1-reduced
@@ -282,6 +283,10 @@ finalize_run()
 		kill -TERM "$LOG_WATCH_PID" 2>/dev/null || true
 		wait "$LOG_WATCH_PID" 2>/dev/null || true
 	fi
+	if [[ -n "$CREDENTIAL_DIR" ]]; then
+		rm -f -- "$CREDENTIAL_DIR/credential.json"
+		rmdir -- "$CREDENTIAL_DIR"
+	fi
 	[[ ! -f "${RUN_DIR}/log-limit.json" ]] || exit_code=1
 	if [[ -f "$QEMU_LOG" && -f "${RUN_DIR}/run-meta.txt" ]]; then
 		setup_done_wait_seconds="$(sed -n \
@@ -308,6 +313,7 @@ finalize_run()
 
 trap 'exit 130' INT
 trap 'exit 143' TERM
+trap 'exit 129' HUP
 trap finalize_run EXIT
 
 python3 "${SCRIPT_DIR}/storage.py" check
@@ -515,6 +521,7 @@ truncate -s 8G "$IMAGE"
 		"$(sha256sum "${OUTPUT_DIR}/fs-compare/fs-compare-workload" | cut -d' ' -f1)"
 } >"${RUN_DIR}/run-meta.txt"
 sha256sum "$TEST_ROOTFS" "$BASE_IMAGE" "$KERNEL" "$DTB" "$RUN_QEMU" \
+	"${REPO_ROOT}/board/cardputerzero/qemu/serial-session.py" \
 	"${BUILD_DIR}/rootfs-fs-compare.squashfs" \
 	"${SCRIPT_DIR}/S97zz-fs-compare" "${SCRIPT_DIR}/fs-compare-guest" \
 	"${SCRIPT_DIR}/fs-compare-workload.c" "${SCRIPT_DIR}/fs-compare-configs.tsv" \
@@ -530,6 +537,7 @@ prep_seconds=$SECONDS
 printf 'prepare_seconds=%s\n' "$prep_seconds" >>"${RUN_DIR}/run-meta.txt"
 SECONDS=0
 VM_PID=
+CREDENTIAL_DIR="$(mktemp -d /tmp/fscmp-credentials.XXXXXXXX)"
 
 start_vm()
 {
@@ -559,7 +567,7 @@ start_vm()
 	fi
 	DTB_IMAGE="$phase_dtb" QEMU_COPY_IMAGE=0 QEMU_MACHINE=raspi3b OUTPUT_DIR="$OUTPUT_DIR" \
 		QEMU_EXTRA_APPEND="$append" python3 "${SCRIPT_DIR}/supervisor.py" \
-		run "$RUN_DIR" "$phase" "$TEST" "$RUN_QEMU" "$IMAGE" \
+		run --credentials "$CREDENTIAL_DIR/credential.json" "$RUN_DIR" "$phase" "$TEST" "$RUN_QEMU" "$IMAGE" \
 		>"${RUN_DIR}/supervisor-${phase}.log" 2>&1 &
 	VM_PID=$!
 }

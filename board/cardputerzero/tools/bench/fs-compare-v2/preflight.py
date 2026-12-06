@@ -150,7 +150,8 @@ def environment(output, runner=subprocess.run):
                ("replay-log", "replay-log.provenance", "fs-compare-workload")]
     inputs += [path for path in HERE.iterdir() if path.is_file()]
     smoke_profile.load()
-    inputs += [ROOT / "board/cardputerzero/qemu/run-qemu.sh"]
+    inputs += [ROOT / "board/cardputerzero/qemu" / name for name in
+               ("run-qemu.sh", "serial-session.py")]
     for name, expected in (("KERNEL_IMAGE", inputs[4]), ("DTB_IMAGE", inputs[5])):
         if os.environ.get(name) and Path(os.environ[name]).resolve() != expected.resolve():
             raise ValueError(f"{name} override does not match the checked build")

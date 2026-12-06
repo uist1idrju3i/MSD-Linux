@@ -24,7 +24,10 @@ class Credentials:
 
 
 class Capture:
-    def __init__(self, credentials, fresh):
+    def __init__(self, credentials, fresh, limit=8 * 1024 * 1024):
+        if type(limit) is not int or limit <= 0:
+            raise ValueError("invalid capture limit")
+        self.limit = limit
         self.credentials = credentials
         self.fresh = fresh
         self.channels = {name: bytearray() for name in ("serial", "stdout", "stderr")}
@@ -32,7 +35,7 @@ class Capture:
         self.failed = False
 
     def feed(self, channel, data):
-        if len(self.channels[channel]) + len(data) > 8 * 1024 * 1024:
+        if len(self.channels[channel]) + len(data) > self.limit:
             self.failed = True
             raise PrivacyError("capture limit exceeded")
         self.channels[channel].extend(data)
@@ -78,7 +81,7 @@ class Capture:
                     self.failed = True
                     raise PrivacyError("recovery disclosure detected")
 
-    def render(self):
+    def render(self, channels=None):
         try:
             self.check(final=True)
         except PrivacyError:
@@ -86,7 +89,8 @@ class Capture:
         if self.failed:
             return b"harness: secret disclosure or incomplete capture; transcript withheld\n"
         output = bytearray()
-        for channel, data in self.channels.items():
+        for channel in channels or self.channels:
+            data = self.channels[channel]
             text = bytes(data)
             if channel == "serial" and self.display is not None:
                 a, b = self.display
@@ -97,15 +101,17 @@ class Capture:
 
 
 class Session:
-    def __init__(self, process, address, credentials, fresh):
+    def __init__(self, process, address, credentials, fresh, capture_limit=8 * 1024 * 1024):
         self.process = process
         self.address = address
-        self.capture = Capture(credentials, fresh)
+        self.capture = Capture(credentials, fresh, capture_limit)
         self.selector = selectors.DefaultSelector()
         self.connection = None
         self.cursor = 0
         self.auth = 0
         self.fresh = fresh
+        self.serial_eof = False
+        self.before_authenticate = None
         self.selector.register(process.stdout, selectors.EVENT_READ, "stdout")
         self.selector.register(process.stderr, selectors.EVENT_READ, "stderr")
 
@@ -145,8 +151,12 @@ class Session:
             chunk = os.read(key.fileobj.fileno(), 65536)
             if not chunk:
                 self.selector.unregister(key.fileobj)
+                if key.data == "serial":
+                    self.serial_eof = True
                 continue
             self.capture.feed(key.data, chunk)
+        if self.before_authenticate is not None:
+            self.before_authenticate(self)
         self.authenticate()
 
     def receive(self, marker, timeout):
@@ -163,8 +173,8 @@ class Session:
         while self.selector.select(0):
             self.pump(0)
 
-    def save(self, path):
-        path.write_bytes(self.capture.render())
+    def save(self, path, channels=None):
+        path.write_bytes(self.capture.render(channels))
         if self.capture.failed:
             raise PrivacyError("transcript withheld")
 

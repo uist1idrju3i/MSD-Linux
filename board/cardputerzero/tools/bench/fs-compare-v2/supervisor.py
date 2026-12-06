@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import re
 import signal
 import socket
 import subprocess
+import stat
 import tempfile
 import time
 
@@ -21,6 +23,81 @@ MARKERS = {"run": "msd.fscmp: finished", "verify": "msd.fscmp: recovery_finished
 CUT_MARKERS = {"T2": "msd.fscmp: workload-start", "T3": "msd.fscmp: writer-start"}
 GROW_COMPLETE_MARKERS = ("msd-data: setup synchronized",
                          "msd-data: setup synchronized / 初期設定の同期が完了しました。")
+
+
+def serial_helpers():
+    path = Path(__file__).resolve().parents[3] / "qemu/serial-session.py"
+    spec = importlib.util.spec_from_file_location("fscmp_serial", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def credentials(path, directory, fresh, serial):
+    path = Path(path)
+    if path.resolve().is_relative_to(directory.resolve()):
+        raise ValueError("credential_in_archive")
+    parent = path.parent.stat()
+    if stat.S_IMODE(parent.st_mode) != 0o700 or parent.st_uid != os.getuid():
+        raise ValueError("credential_permissions")
+    value = serial.Credentials()
+    if fresh:
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        except OSError as error:
+            raise ValueError("credential_create") from error
+        with os.fdopen(fd, "w") as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            json.dump(dict(pin=value.pin.decode(), recovery=None), stream)
+    else:
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except OSError as error:
+            raise ValueError("credential_missing") from error
+        with os.fdopen(fd) as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.getuid():
+                raise ValueError("credential_permissions")
+            try:
+                data = json.loads(stream.read(1024))
+                pin, recovery = data["pin"], data["recovery"]
+                if not re.fullmatch(r"[a-f0-9]{24}", pin) or not re.fullmatch(r"[A-Z2-7]{32}", recovery):
+                    raise ValueError()
+                value.pin, value.recovery = pin.encode(), recovery.encode()
+            except (ValueError, KeyError, TypeError):
+                raise ValueError("credential_invalid") from None
+    return value
+
+
+def save_credentials(path, value):
+    fd = os.open(path, os.O_WRONLY | os.O_TRUNC | os.O_NOFOLLOW)
+    with os.fdopen(fd, "w") as stream:
+        json.dump(dict(pin=value.pin.decode(), recovery=value.recovery.decode()), stream)
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def serial_progress(session, phase):
+    text = session.text
+    if b"Initialization was interrupted." in text:
+        raise ValueError("serial_pending_image")
+    if b"Boot stopped." in text:
+        raise ValueError("serial_unknown_image")
+    if ((phase == "run" and b"Enter PIN:" in text)
+            or (phase == "verify" and b"Set a new PIN" in text)):
+        raise ValueError("serial_image_state")
+    if phase == "verify" and text.count(b"Enter PIN:") > 1:
+        raise ValueError("serial_pin_rejected")
+    if session.serial_eof:
+        raise ValueError("serial_eof")
+    if b"msd.fscmp: error=" in text:
+        raise ValueError("serial_guest_error")
+    if session.auth != (3 if phase == "run" else 1):
+        return b""
+    return b"\n".join(re.findall(
+        rb"msd\.fscmp: (?:finished|recovery_finished|writer-start|"
+        rb"workload-start mode=(?:repeat|once|negative-control)|"
+        rb"W4 bytes=[0-9]+ cycle=[0-9]+|T3_FSYNC_ACK seq=[0-9]+)\r?(?=\n)", text)) + b"\n"
 
 
 def atomic_write(path, content):
@@ -84,7 +161,7 @@ def reap(process, timeout):
         return None
 
 
-def supervise(directory, phase, test, command, timeout=86400, grace=5):
+def supervise(directory, phase, test, command, timeout=86400, grace=5, credential_path=None):
     directory = Path(directory)
     result_path = directory / f"phase-{phase}.json"
     request_path = directory / f"request-{phase}.json"
@@ -95,6 +172,9 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5):
                   returncode=None, mode=None, qmp_quit=False, fallback=[],
                   cut_intent=False, cut_sent=False, error=None)
     process = None
+    session = None
+    saved_credentials = False
+    live_log = b""
     interrupted = False
 
     def interrupt(_number, _frame):
@@ -102,16 +182,41 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5):
         interrupted = True
 
     handlers = {number: signal.signal(number, interrupt)
-                for number in (signal.SIGTERM, signal.SIGINT)}
+                for number in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT)}
     try:
         with tempfile.TemporaryDirectory(prefix="fscmp-v2-") as temporary, log_path.open("xb") as log:
             qmp_path = Path(temporary) / "qmp.sock"
             environment = dict(os.environ, QEMU_QMP_SOCKET=str(qmp_path))
-            process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
+            if credential_path is not None:
+                serial = serial_helpers()
+                secret = credentials(credential_path, directory, phase == "run", serial)
+                capture_limit = 8 * 1024 * 1024
+                if os.environ.get("FSCMP_ENVIRONMENT_FILE"):
+                    capture_limit = load_json(os.environ["FSCMP_ENVIRONMENT_FILE"])["storage"]["log_limit"]
+                if type(capture_limit) is not int or capture_limit <= 0:
+                    raise ValueError("serial_capture_limit")
+                environment["QEMU_SERIAL_SOCKET"] = str(Path(temporary) / "serial.sock")
+            process = subprocess.Popen(command, stdout=subprocess.PIPE if credential_path is not None else log,
+                                       stderr=subprocess.PIPE if credential_path is not None else subprocess.STDOUT,
                                        env=environment, start_new_session=True)
+            if credential_path is not None:
+                session = serial.Session(process, Path(environment["QEMU_SERIAL_SOCKET"]), secret,
+                                         phase == "run", capture_limit=capture_limit)
+                session.before_authenticate = lambda current: serial_progress(current, phase)
             result["pid"] = process.pid
             deadline = time.monotonic() + timeout
             while process.poll() is None:
+                if session is not None:
+                    session.pump(0.02)
+                    progress = serial_progress(session, phase)
+                    if session.auth == (3 if phase == "run" else 1):
+                        result["authenticated"] = True
+                        if phase == "run" and not saved_credentials:
+                            save_credentials(credential_path, secret)
+                            saved_credentials = True
+                    if progress != live_log:
+                        atomic_write(log_path, progress)
+                        live_log = progress
                 if interrupted or time.monotonic() >= deadline:
                     result["mode"] = "abort"
                     result["error"] = "interrupted" if interrupted else "timeout"
@@ -119,7 +224,8 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5):
                 if request_path.exists():
                     result["mode"] = load_json(request_path)["mode"]
                     break
-                time.sleep(0.02)
+                if session is None:
+                    time.sleep(0.02)
             if process.poll() is None:
                 if result["mode"] == "normal":
                     qmp_quit(qmp_path, grace)
@@ -141,7 +247,16 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5):
                 else:
                     raise ValueError("unknown stop request")
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
-        result["error"] = str(error)
+        if credential_path is None:
+            result["error"] = str(error)
+        elif session is not None and session.capture.failed:
+            result["error"] = "serial_privacy"
+        else:
+            reasons = {"credential_in_archive", "credential_permissions", "credential_create",
+                       "credential_missing", "credential_invalid", "serial_pending_image",
+                       "serial_unknown_image", "serial_image_state", "serial_pin_rejected", "serial_eof",
+                       "serial_guest_error", "serial_capture_limit"}
+            result["error"] = str(error) if str(error) in reasons else "serial_supervision"
     finally:
         if process is not None:
             for number in (signal.SIGTERM, signal.SIGKILL):
@@ -151,6 +266,20 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5):
                     reap(process, grace)
             result["returncode"] = process.poll()
             result["reaped"] = result["returncode"] is not None
+        if session is not None:
+            session.before_authenticate = None
+            try:
+                session.drain()
+            except (OSError, ValueError):
+                result["error"] = result["error"] or ("serial_privacy" if session.capture.failed else "serial_capture")
+            try:
+                session.save(log_path, ("stdout", "stderr", "serial"))
+            except (OSError, ValueError):
+                result["error"] = result["error"] or "serial_privacy"
+            finally:
+                session.close()
+            if not result.get("authenticated"):
+                result["error"] = result["error"] or "serial_authentication_incomplete"
         for number, handler in handlers.items():
             signal.signal(number, handler)
         result["log_sha256"] = hashlib.sha256(log_path.read_bytes()).hexdigest()
@@ -456,6 +585,7 @@ def main():
     run.add_argument("test")
     run.add_argument("--grace", type=float, default=5)
     run.add_argument("--timeout", type=float, default=86400)
+    run.add_argument("--credentials", type=Path)
     run.add_argument("command", nargs=argparse.REMAINDER)
     request = commands.add_parser("request")
     request.add_argument("directory", type=Path)
@@ -477,7 +607,8 @@ def main():
     if args.operation == "run":
         if not args.command or args.grace <= 0 or args.timeout <= 0:
             parser.error("launcher command and positive timeouts required")
-        result = supervise(args.directory, args.phase, args.test, args.command, args.timeout, args.grace)
+        result = supervise(args.directory, args.phase, args.test, args.command, args.timeout, args.grace,
+                           args.credentials)
         return int(not phase_ok(result, args.test, args.phase))
     if args.operation == "request":
         write_json(args.directory / f"request-{args.phase}.json", {"mode": args.mode})
