@@ -382,6 +382,53 @@ class ParallelRunner(unittest.TestCase):
                 return result
             self.run_fixture(Path(temporary), launch)
 
+    def test_docker_cli_auth_allowlist_is_shared_and_not_forwarded_to_container(self):
+        allowed = dict(PATH="/fixture-client-bin", HOME="/fixture-client-home", USER="fixture-user",
+                       LOGNAME="fixture-user", DOCKER_HOST="ssh://fixture-daemon",
+                       DOCKER_CONTEXT="fixture-context", DOCKER_CONFIG="/fixture-docker-config",
+                       DOCKER_CERT_PATH="/fixture-certificates", DOCKER_TLS_VERIFY="1", DOCKER_TLS="1",
+                       DOCKER_API_VERSION="1.47", SSH_AUTH_SOCK="/fixture-agent/socket",
+                       XDG_RUNTIME_DIR="/fixture-runtime", HTTPS_PROXY="http://fixture-proxy",
+                       NO_PROXY="fixture-daemon", SSL_CERT_FILE="/fixture-ca.pem")
+        ambient = dict(allowed, DOCKER_UNLISTED_FEATURE="must-not-pass",
+                       FSCMP_UNRELATED_VARIABLE="must-not-pass")
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary, \
+                mock.patch.dict(os.environ, ambient, clear=True):
+            root = Path(temporary)
+            spec = ParallelResources().specification(root, 1)
+            def cli(arguments, **kwargs):
+                self.assertEqual(kwargs["env"].get("SSH_AUTH_SOCK"), allowed["SSH_AUTH_SOCK"])
+                self.assertEqual(kwargs["env"], allowed)
+                return mock.Mock(stdout=json.dumps(dict(CgroupVersion="2", ID="fixture",
+                                                       SecurityOptions=["rootless"])))
+            control = mock.Mock(side_effect=cli)
+            original = W.docker
+            with mock.patch.object(W, "docker", side_effect=lambda args: original(args, runner=control)):
+                self.assertEqual(W.resource_check(spec, 1, allowed={0, 1}, memory=1 << 50)
+                                 ["engine_id"], "fixture")
+            def launch(arguments, **kwargs):
+                self.assertEqual(kwargs["env"], allowed)
+                result = mock.Mock(returncode=0)
+                result.poll.return_value = 0
+                return result
+            self.run_fixture(root, launch)
+            plan = dict(resources=spec, variables={"PATH": "/worker-bin", "FSCMP_SMOKE": "1"},
+                        policy={"rootless": True}, output="/build", read_only_mounts=[])
+            command = W.container_command("fixture", plan, spec["workers"][0], root / "task")
+            forwarded = dict(command[index + 1].split("=", 1) for index, argument in enumerate(command)
+                             if argument == "--env")
+            for key in allowed:
+                if key not in ("PATH", "HOME"):
+                    self.assertNotIn(key, forwarded)
+                    with self.subTest(forbidden=key), self.assertRaises(ValueError):
+                        W.container_command("fixture", dict(plan, variables={key: allowed[key]}),
+                                            spec["workers"][0], root / "task")
+            self.assertEqual(forwarded["HOME"], "/tmp")
+            self.assertEqual(forwarded["PATH"], "/worker-bin")
+            self.assertNotIn(allowed["SSH_AUTH_SOCK"], " ".join(command))
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(W.docker_environment(), {"PATH": "/usr/bin:/bin", "HOME": ""})
+
     def test_initial_cut_test_mount_rejection_is_unsupported_not_timeout(self):
         source = (V2 / "fs-compare.sh").read_text()
         function = source.split("wait_for_marker()\n{\n", 1)[1].split("\n}\n", 1)[0]

@@ -25,6 +25,13 @@ from supervisor import load_json, write_json
 HERE = Path(__file__).resolve().parent
 SCHEMA = "fs-compare-smoke-plan/1"
 RESULT = "fs-compare-parallel-result/1"
+DOCKER_CLI_ENVIRONMENT = (
+    "PATH", "HOME", "USER", "LOGNAME", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK",
+    "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG", "DOCKER_CERT_PATH",
+    "DOCKER_TLS", "DOCKER_TLS_VERIFY", "DOCKER_API_VERSION", "DOCKER_CUSTOM_HEADERS",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY",
+    "http_proxy", "https_proxy", "no_proxy",
+)
 
 
 def fingerprint(value):
@@ -54,9 +61,10 @@ def read_plan(path):
 
 
 def docker_environment():
-    return dict(PATH=os.environ.get("PATH", "/usr/bin:/bin"), HOME=os.environ.get("HOME", ""),
-                **{key: value for key, value in os.environ.items()
-                   if key.startswith("DOCKER_") or key == "XDG_RUNTIME_DIR"})
+    environment = {key: os.environ[key] for key in DOCKER_CLI_ENVIRONMENT if key in os.environ}
+    environment.setdefault("PATH", "/usr/bin:/bin")
+    environment.setdefault("HOME", "")
+    return environment
 
 
 def docker(arguments, runner=subprocess.run):
@@ -230,6 +238,8 @@ def container_command(name, plan, worker, task):
                      FSCMP_WORKER_ID="cpus-" + "-".join(map(str, worker["cpus"])),
                      FSCMP_ENVIRONMENT_FILE=str(root / "environment.json"),
                      FSCMP_PLAN_FILE=str(root / "requested-plan.tsv"))
+    if any(key in variables for key in DOCKER_CLI_ENVIRONMENT if key not in ("PATH", "HOME")):
+        raise ValueError("Docker client environment may not be forwarded to workers")
     for key, val in sorted(variables.items()):
         if "," in key or "\n" in val:
             raise ValueError("invalid worker environment")
