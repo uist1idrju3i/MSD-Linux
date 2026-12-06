@@ -28,6 +28,41 @@ report_version()
 [ "$#" -ge 1 ] && [ "$#" -le 2 ] || fail arguments
 expected=$1
 proc=${2:-/proc}
+mounts="$(awk '$2 == "/data" { print $1, $3, $4 }' "$proc/mounts")" ||
+	fail outer_data_mount
+[ "$(printf '%s\n' "$mounts" | awk 'NF { n++ } END { print n+0 }')" -eq 1 ] ||
+	fail outer_data_mount
+read -r data_source data_type data_options <<EOF
+$mounts
+EOF
+[ "$data_type" = btrfs ] || fail outer_data_filesystem
+uuid="$(dmsetup info -c --noheadings -o uuid "$data_source")" ||
+	fail outer_data_mapper
+printf '%s\n' "$uuid" | awk '
+	NF { n++; if (NF != 1 || $1 !~ /^CRYPT-LUKS2-.+/) bad=1 }
+	END { exit n != 1 || bad }' || fail outer_data_mapper
+status="$(cryptsetup status "$data_source")" || fail outer_data_luks2
+printf '%s\n' "$status" | awk '$1 == "type:" && $2 == "LUKS2" { found=1 } END { exit !found }' ||
+	fail outer_data_luks2
+for option in noatime nodev nosuid compress=zstd:3; do
+	case ",$data_options," in
+		*,"$option",*) ;;
+		*) fail "outer_data_option=$option" ;;
+	esac
+done
+super="$(btrfs inspect-internal dump-super "$data_source")" || fail outer_data_checksum
+printf '%s\n' "$super" | awk '
+	$1 == "csum_type" { n++; if ($2 != 1 || $3 != "(xxhash64)") bad=1 }
+	END { exit n != 1 || bad }' || fail outer_data_checksum
+usage="$(btrfs filesystem usage -b /data)" || fail outer_data_profiles
+for profile in Data Metadata; do
+	printf '%s\n' "$usage" | awk -v profile="$profile" '
+		index($1, profile ",") == 1 {
+			n++; if ($1 != profile ",DUP:") bad=1
+		}
+		END { exit n != 1 || bad }' || fail "outer_data_profile=$profile"
+done
+console "outer_data_ok schema=luks2-btrfs/1"
 kernel="$(uname -r)"
 [ "$kernel" = "$expected" ] || fail "kernel=$kernel"
 for fs in ext4 f2fs btrfs; do

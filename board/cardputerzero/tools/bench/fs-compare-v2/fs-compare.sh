@@ -482,7 +482,7 @@ rootfs_bytes=$(stat -c %s "${BUILD_DIR}/rootfs-fs-compare.squashfs")
 }
 dd if="${BUILD_DIR}/rootfs-fs-compare.squashfs" of="$IMAGE" bs=512 \
 	seek="$rootfs_start" conv=notrunc status=none
-# S02msd-data grows only this disposable image's /data partition to the disk end.
+# S02 initializes LUKS2+Btrfs only on this disposable image.
 truncate -s 8G "$IMAGE"
 
 {

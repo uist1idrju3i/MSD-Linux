@@ -207,6 +207,20 @@ class Judge(unittest.TestCase):
             self.assertEqual(result["status"], "ok")
             self.assertEqual(result["fatal_errors"], 0)
 
+    def test_product_grow_does_not_inherit_legacy_reread_exception(self):
+        for marker in ("msd-data-partition-grow: extending partition 7 to the end of /dev/mmcblk0",
+                       "msd-data: /data btrfs noatime,nodev,nosuid,compress=zstd:3"):
+            with self.subTest(marker=marker), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary) / "run"
+                text = self.grow_log("msd-data: setup synchronized")
+                text = text.replace("msd-data-grow: extending partition 4", marker + "\nmsd-data-grow: extending partition 4")
+                fixture(directory, "smoke", text=text)
+                self.assertNotEqual(M.finalize(directory, "smoke", 0)["status"], "ok")
+                text = text.replace("Re-reading the partition table failed.: Device or resource busy\n", "")
+                directory = Path(temporary) / "normal"
+                fixture(directory, "smoke", text=text)
+                self.assertEqual(M.finalize(directory, "smoke", 0)["status"], "ok")
+
     def test_t6_repaired_summary_uses_base_config_for_variants(self):
         for config in ("P080", "P082", "P083"):
             with self.subTest(config=config), tempfile.TemporaryDirectory() as temporary:
@@ -1609,6 +1623,8 @@ class Preflight(unittest.TestCase):
             proc.mkdir()
             filesystems = "ext4\nf2fs\nbtrfs\n"
             (proc / "filesystems").write_text(filesystems)
+            mount = "/dev/mapper/msd-data /data btrfs rw,noatime,nodev,nosuid,compress=zstd:3 0 0\n"
+            (proc / "mounts").write_text(mount)
             tools = ("uname", "dmsetup", "mkfs.ext4", "mkfs.f2fs", "mkfs.btrfs", "btrfs",
                      "cryptsetup", "integritysetup", "e2fsck", "fsck.f2fs", "fscryptctl")
             for name in tools:
@@ -1622,6 +1638,13 @@ class Preflight(unittest.TestCase):
                     "elif name == 'dmsetup' and sys.argv[1] == 'targets':\n"
                     " print(os.environ.get('TARGETS','log-writes v1.0.0\\nsnapshot v1.0.0\\n"
                     "crypt v1.0.0\\nintegrity v1.0.0\\nerror v1.5.0'))\n"
+                    "elif name == 'dmsetup': print(os.environ.get('OUTER_UUID','CRYPT-LUKS2-fixture'))\n"
+                    "elif name == 'cryptsetup' and sys.argv[1] == 'status':\n"
+                    " print(os.environ.get('OUTER_STATUS','  type: LUKS2'))\n"
+                    "elif name == 'btrfs' and sys.argv[1] == 'inspect-internal':\n"
+                    " print(os.environ.get('OUTER_SUPER','csum_type 1 (xxhash64)'))\n"
+                    "elif name == 'btrfs' and sys.argv[1] == 'filesystem':\n"
+                    " print(os.environ.get('OUTER_USAGE','Data,DUP: Size:1\\nMetadata,DUP: Size:1'))\n"
                     "else: print('fixture version 1')\n")
                 script.chmod(0o755)
             environment = dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ["PATH"])
@@ -1629,12 +1652,48 @@ class Preflight(unittest.TestCase):
             result = subprocess.run(command, env=environment, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("environment_ok kernel=fixture", result.stdout)
+            self.assertIn("outer_data_ok schema=luks2-btrfs/1", result.stdout)
+            for changes, reason in (
+                    ({"OUTER_UUID": ""}, "mapper"),
+                    ({"OUTER_UUID": "CRYPT-PLAIN-fixture"}, "mapper"),
+                    ({"OUTER_STATUS": ""}, "luks2"),
+                    ({"OUTER_STATUS": "type: LUKS1"}, "luks2"),
+                    ({"OUTER_SUPER": ""}, "checksum"),
+                    ({"OUTER_SUPER": "csum_type 0 (crc32c)"}, "checksum"),
+                    ({"OUTER_USAGE": ""}, "profile=Data"),
+                    ({"OUTER_USAGE": "Metadata,DUP: Size:1"}, "profile=Data"),
+                    ({"OUTER_USAGE": "Data,SINGLE: Size:1\nMetadata,DUP: Size:1"}, "profile=Data"),
+                    ({"OUTER_USAGE": "Data,DUP: Size:1"}, "profile=Metadata"),
+                    ({"OUTER_USAGE": "Data,DUP: Size:1\nMetadata,SINGLE: Size:1"}, "profile=Metadata"),
+                    ({"FAIL_TOOL": "cryptsetup"}, "luks2"),
+                    ({"FAIL_TOOL": "dmsetup"}, "mapper"),
+                    ({"FAIL_TOOL": "btrfs"}, "checksum")):
+                with self.subTest(outer=changes):
+                    result = subprocess.run(command, env=dict(environment, **changes),
+                                            capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("environment_error_outer_data_" + reason, result.stdout)
+                    self.assertNotIn("outer_data_ok", result.stdout)
+                    self.assertNotIn("environment_ok", result.stdout)
+            for content, reason in (
+                    ("", "mount"), (mount + mount, "mount"),
+                    (mount.replace("btrfs", "ext4"), "filesystem"),
+                    *((mount.replace(option, "wrong"), "option=" + option)
+                      for option in ("noatime", "nodev", "nosuid", "compress=zstd:3")),
+                    *((mount.replace("," + option, ""), "option=" + option)
+                      for option in ("noatime", "nodev", "nosuid", "compress=zstd:3"))):
+                with self.subTest(mount=content):
+                    (proc / "mounts").write_text(content)
+                    result = subprocess.run(command, env=environment, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("environment_error_outer_data_" + reason, result.stdout)
+            (proc / "mounts").write_text(mount)
             for changes, reason in (({"KERNEL": "wrong"}, "kernel="),
                                     ({"TARGETS": "log-writes v1.0.0"}, "dm_target=snapshot"),
                                     ({"TARGETS": ""}, "dm_target="),
                                     ({"FAIL_TOOL": "mkfs.f2fs"}, "version=f2fs-mkfs"),
                                     ({"EMPTY_TOOL": "mkfs.f2fs"}, "version=f2fs-mkfs"),
-                                    ({"FAIL_TOOL": "dmsetup"}, "dm_targets")):
+                                    ({"TARGETS": "snapshot v1.0.0"}, "dm_target=log-writes")):
                 result = subprocess.run(command, env=dict(environment, **changes),
                                         capture_output=True, text=True)
                 self.assertNotEqual(result.returncode, 0)
@@ -1645,6 +1704,28 @@ class Preflight(unittest.TestCase):
                 result = subprocess.run(command, env=environment, capture_output=True, text=True)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("environment_error_filesystem=", result.stdout)
+
+    def test_outer_data_probe_precedes_run_and_verify_directories(self):
+        guest = (V2 / "fs-compare-guest").read_text()
+        start = guest.index('"${SCRIPT_DIR}/fs-compare-probe"')
+        fragment = guest[start:guest.index("\nmake_keyfiles()", start)]
+        fragment = fragment.replace("/dev/console", "/dev/stdout")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            probe = root / "fs-compare-probe"
+            probe.write_text("#!/bin/sh\necho 'msd.fscmp: error=environment_error_outer_data_mapper'\nexit 1\n")
+            probe.chmod(0o755)
+            for phase in ("run", "verify"):
+                env = dict(os.environ, SCRIPT_DIR=str(root), EXPECTED_KERNEL="fixture",
+                           phase=phase, RUNS_DIR=str(root / "runs"),
+                           RUN_PATH=str(root / "runs/case"),
+                           MOUNTPOINT=str(root / "mount"), REPLAY_MOUNT=str(root / "replay"))
+                result = subprocess.run(["sh", "-c", 'fail() { echo "$*"; exit 1; };\n' + fragment],
+                                        env=env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("environment_error_outer_data_mapper", result.stdout)
+                self.assertFalse((root / "runs").exists())
+                self.assertFalse((root / "mount").exists())
 
 
 class LightSmoke(unittest.TestCase):
