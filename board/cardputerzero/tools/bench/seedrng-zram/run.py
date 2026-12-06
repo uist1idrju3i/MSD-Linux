@@ -4,6 +4,7 @@
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -71,8 +72,10 @@ def main():
 
         try:
             receive(b"login:")
-            send("root\n")
-            receive(b"# ")
+            spec = importlib.util.spec_from_file_location("serial_login", ROOT / "board/cardputerzero/qemu/serial-session.py")
+            serial = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(serial)
+            serial.stream_login(lambda value: send(value.decode() + "\n"), receive, "root-dev")
             send("stty -echo\n")
             receive(b"# ")
             send("sleep 5; dmesg; cat /proc/swaps; cat /proc/meminfo; "

@@ -146,6 +146,18 @@ class BootTest(unittest.TestCase):
                 self.assertEqual(result["returncode"], 0)
                 self.assertEqual(result["fallback"], [])
 
+    def test_new_login_modes_fresh_restart_and_profile_rejection(self):
+        for login_mode in ("root-dev", "user"):
+            code, result, output = self.exercise(QEMU_LOGIN_MODE=login_mode)
+            self.assertEqual(code, 0, output)
+            self.assertTrue(result["qmp_quit"])
+        code, result, output = self.exercise("product-profile", QEMU_LOGIN_MODE="root-dev", QEMU_BOOT_TIMEOUT="0.4")
+        self.assertNotEqual(code, 0, output)
+        self.assertFalse(result["qmp_quit"])
+        code, result, output = self.exercise("wrong-user", QEMU_LOGIN_MODE="user")
+        self.assertNotEqual(code, 0, output)
+        self.assertFalse(result["qmp_quit"])
+
     def test_existing_trial_property_is_preserved_and_invalid_value_rejected(self):
         code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=1)
         self.assertEqual(code, 0, output)

@@ -2,15 +2,49 @@
 """RAM-only credentials and fail-closed serial capture for QEMU tests."""
 
 import os
+from pathlib import Path
 import re
 import secrets
 import selectors
 import socket
 import time
+import sys
 
 
 NOTICE = b"Write down this recovery key on paper and keep it outside the SD card.\n"
 DISPLAY = re.compile(rb"([A-Z2-7]{4}(?: [A-Z2-7]{4}){7})\r?\n")
+PASSWORD_PROMPTS = (b"Set a new password for muromi:", b"Enter the new password again:")
+SUDO_PROMPT = b"[msd-sudo] Password: "
+ADMIN_COMMANDS = {"data-health": ("/usr/sbin/msd-data-boot", "health"),
+                  "identity": ("/usr/bin/id", "-u")}
+
+
+def legacy_root_login(send, receive):
+    """PR1-only compatibility for the unchanged product image; remove in PR2."""
+    send(b"root")
+    receive(b"# ")
+
+
+def root_dev_login(send, receive):
+    send(b"root")
+    receive(b"# ")
+    send(b"stty -echo")
+    receive(b"# ")
+    marker = b"MSD_DEV_" + secrets.token_hex(12).encode()
+    send(b"if test \"$(id -u)\" = 0 && "
+         b"grep -qx VARIANT_ID=dev /usr/lib/os-release && "
+         b"grep -q '^PRETTY_NAME=\".*-dev\"$' /usr/lib/os-release; then "
+         b"printf '\\n" + marker + b":0:dev\\n'; else printf '\\n" + marker + b":rejected\\n'; fi")
+    receive(marker + b":0:dev")
+
+
+def stream_login(send, receive, mode="legacy-root"):
+    if mode == "legacy-root":
+        legacy_root_login(send, receive)
+    elif mode == "root-dev":
+        root_dev_login(send, receive)
+    else:
+        raise ValueError("stream login requires an explicit root mode")
 
 
 class PrivacyError(ValueError):
@@ -20,6 +54,7 @@ class PrivacyError(ValueError):
 class Credentials:
     def __init__(self):
         self.pin = secrets.token_hex(12).encode()
+        self.password = secrets.token_hex(24).encode()
         self.recovery = None
 
 
@@ -70,6 +105,9 @@ class Capture:
             if self.credentials.pin in text:
                 self.failed = True
                 raise PrivacyError("PIN echo detected")
+            if self.credentials.password in text:
+                self.failed = True
+                raise PrivacyError("login password disclosure detected")
             key = self.credentials.recovery
             if key:
                 groups = [key[i:i + 4] for i in range(0, 32, 4)]
@@ -101,7 +139,8 @@ class Capture:
 
 
 class Session:
-    def __init__(self, process, address, credentials, fresh, capture_limit=8 * 1024 * 1024):
+    def __init__(self, process, address, credentials, fresh, capture_limit=8 * 1024 * 1024,
+                 account_setup=False):
         self.process = process
         self.address = address
         self.capture = Capture(credentials, fresh, capture_limit)
@@ -112,6 +151,12 @@ class Session:
         self.fresh = fresh
         self.serial_eof = False
         self.before_authenticate = None
+        self.data_auth_done = False
+        self.account_setup_done = not fresh or not account_setup
+        self.account_setup = account_setup
+        self.account_step = 0
+        self.auth_cursor = 0
+        self.login_mode = None
         self.selector.register(process.stdout, selectors.EVENT_READ, "stdout")
         self.selector.register(process.stderr, selectors.EVENT_READ, "stderr")
 
@@ -120,6 +165,11 @@ class Session:
         return bytes(self.capture.channels["serial"])
 
     def send(self, value):
+        if self.login_mode == "user":
+            raise ValueError("user login exposes only fixed administration operations")
+        self._send(value)
+
+    def _send(self, value):
         if self.connection is None:
             raise ValueError("serial not connected")
         self.connection.sendall(value + b"\n")
@@ -129,13 +179,73 @@ class Session:
                     b"Enter the new PIN again:",
                     b"Enter the recovery key to check your copy, or an empty line to skip:")
                    if self.fresh else (b"Enter PIN:",))
-        while self.auth < len(prompts) and prompts[self.auth] in self.text:
+        while self.auth < len(prompts) and prompts[self.auth] in self.text[self.auth_cursor:]:
+            self.auth_cursor = self.text.index(prompts[self.auth], self.auth_cursor) + len(prompts[self.auth])
             value = (self.capture.credentials.recovery if self.fresh and self.auth == 2
                      else self.capture.credentials.pin)
             if value is None:
                 raise PrivacyError("missing recovery display")
             self.send(value)
             self.auth += 1
+        self.data_auth_done = self.auth == len(prompts)
+        if self.account_setup and self.data_auth_done and not self.account_setup_done:
+            while self.account_step < len(PASSWORD_PROMPTS):
+                prompt = PASSWORD_PROMPTS[self.account_step]
+                if prompt not in self.text[self.auth_cursor:]:
+                    break
+                self.auth_cursor = self.text.index(prompt, self.auth_cursor) + len(prompt)
+                self.send(self.capture.credentials.password)
+                self.account_step += 1
+            self.account_setup_done = self.account_step == len(PASSWORD_PROMPTS)
+
+    def login(self, mode, timeout=30, prompt_seen=False):
+        if mode not in ("root-dev", "user"):
+            raise ValueError("invalid login mode")
+        if not self.data_auth_done or not self.account_setup_done:
+            raise ValueError("login before credential setup")
+        if not prompt_seen:
+            self.receive(b"login:", timeout)
+        if mode == "root-dev":
+            root_dev_login(self.send, lambda marker: self.receive(marker, timeout))
+            self.login_mode = mode
+            return
+        self.send(b"muromi")
+        self.receive(b"Password:", timeout)
+        self.send(self.capture.credentials.password)
+        self.receive(b"$ ", timeout)
+        self.send(b"stty -echo")
+        self.receive(b"$ ", timeout)
+        nonce = secrets.token_hex(12).encode()
+        marker = b"MSD_LOGIN_" + nonce
+        start = len(self.text)
+        self.send(b"printf '\\n" + marker + b":%s:%s:%s\\n' \"$(id -u)\" \"$(id -g)\" "
+                  b'"$(if grep -qx VARIANT_ID=dev /usr/lib/os-release && '
+                  b"grep -q '^PRETTY_NAME=\".*-dev\"$' /usr/lib/os-release; then printf dev; "
+                  b'else printf product; fi)"')
+        self.receive(marker + b":", timeout)
+        self.receive(b"\n", timeout)
+        matches = re.findall(rb"(?:^|\n)" + marker + rb":(\d+):(\d+):(dev|product)\r?\n", self.text[start:])
+        if len(matches) != 1 or matches[0][:2] != (b"1000", b"1000"):
+            raise ValueError("login identity mismatch")
+        self.login_mode = mode
+
+    def admin(self, operation, timeout=30):
+        if self.login_mode != "user" or operation not in ADMIN_COMMANDS:
+            raise ValueError("unavailable product administration operation")
+        nonce = secrets.token_hex(12).encode()
+        marker = b"MSD_SUDO_" + nonce
+        start = len(self.text)
+        command = b" ".join(arg.encode() for arg in ADMIN_COMMANDS[operation])
+        self._send(b"sudo -k -p '" + SUDO_PROMPT + b"' -- " + command +
+                  b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
+        self.receive(SUDO_PROMPT, timeout)
+        self._send(self.capture.credentials.password)
+        self.receive(marker + b":", timeout)
+        self.receive(b"\n", timeout)
+        statuses = re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", self.text[start:])
+        if statuses != [b"0"]:
+            raise ValueError("sudo administration failed")
+        return self.text[start:]
 
     def pump(self, timeout=0.05):
         if self.connection is None and self.address.exists():
@@ -184,3 +294,24 @@ class Session:
             self.connection.close()
         self.process.stdout.close()
         self.process.stderr.close()
+
+
+def main():
+    if len(sys.argv) != 4 or sys.argv[1] != "legacy-root-fd":
+        raise SystemExit("Only the PR1 legacy-root-fd compatibility adapter is available")
+    descriptor = int(sys.argv[2])
+    transcript = Path(sys.argv[3])
+    start = transcript.stat().st_size
+
+    def receive(marker):
+        deadline = time.monotonic() + 30
+        while marker not in transcript.read_bytes()[start:]:
+            if time.monotonic() >= deadline:
+                raise TimeoutError("legacy root login timed out")
+            time.sleep(0.05)
+
+    legacy_root_login(lambda value: os.write(descriptor, value + b"\r"), receive)
+
+
+if __name__ == "__main__":
+    main()

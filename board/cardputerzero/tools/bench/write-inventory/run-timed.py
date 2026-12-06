@@ -4,6 +4,7 @@
 import argparse
 import csv
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -138,8 +139,11 @@ def main():
         try:
             receive(b"login:", 300)
             record_boot_time(run_dir, started)
-            send("root\n")
-            receive(b"\n# ", 30)
+            spec = importlib.util.spec_from_file_location("serial_login", ROOT / "board/cardputerzero/qemu/serial-session.py")
+            serial = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(serial)
+            serial.stream_login(lambda value: send(value.decode() + "\n"),
+                                lambda marker: receive(marker, 30), "root-dev")
             send("stty -echo\n")
             receive(b"\n# ", 30)
             send("cat > /run/msd-write-probe.sh <<'MSDPROBE_EOF'\n")

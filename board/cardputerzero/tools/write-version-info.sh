@@ -8,6 +8,13 @@ version_label=unreleased
 version_id=
 display_version='unreleased (commit unknown)'
 build_id=unknown
+development=0
+if [ -n "${BR2_CONFIG:-}" ]; then
+	[ -r "$BR2_CONFIG" ] || { printf '%s\n' 'error: cannot read BR2_CONFIG' >&2; exit 1; }
+	if grep -qx 'BR2_MSD_DEVELOPMENT_IMAGE=y' "$BR2_CONFIG"; then
+		development=1
+	fi
+fi
 
 if command -v git >/dev/null 2>&1 &&
 	git -C "$repo_dir" rev-parse --verify HEAD >/dev/null 2>&1; then
@@ -41,6 +48,11 @@ if command -v git >/dev/null 2>&1 &&
 	display_version="$version_label ($commit_time, commit $short_commit)"
 fi
 
+if [ "$development" = 1 ]; then
+	display_version="${version_label}-dev${display_version#"$version_label"}"
+	version_label="${version_label}-dev"
+fi
+
 mkdir -p "$target_dir/etc" "$target_dir/usr/lib"
 printf 'MSD/Linux %s\n' "$display_version" > "$target_dir/etc/issue"
 
@@ -68,4 +80,7 @@ fi
 	fi
 	printf 'BUILD_ID=%s\n' "$build_id"
 	printf 'HOME_URL="https://muromi.moe/"\n'
+	if [ "$development" = 1 ]; then
+		printf 'VARIANT_ID=dev\n'
+	fi
 } > "$target_dir/usr/lib/os-release"

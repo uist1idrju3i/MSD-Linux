@@ -46,7 +46,8 @@ for variant in ${TTY_VARIANTS:-stock bt-off default}; do
 		wait_for "$log" 'login:' "$pid" 240 || ok=0
 		before_login="$(tr -d '\r' <"$log" | grep -ac 'tty->count')"
 		if ((ok)); then
-			sleep 2; printf 'root\r' >&3
+			sleep 2
+			python3 "${REPO_ROOT}/board/cardputerzero/qemu/serial-session.py" legacy-root-fd 3 "$log" || ok=0
 			wait_for "$log" '^# |~ # ' "$pid" 60 || ok=0
 		fi
 		if ((ok)); then

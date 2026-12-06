@@ -184,3 +184,64 @@ assert_output "$target_link" "MSD/Linux $version" "MSD/Linux v0.1.0-rc.1" \
 printf 'ok - existing /etc/os-release symlink is preserved\n'
 
 printf 'All version-info host tests passed.\n'
+
+printf 'BR2_MSD_DEVELOPMENT_IMAGE=y\n' > "$TEST_DIR/dev.config"
+printf '# BR2_MSD_DEVELOPMENT_IMAGE is not set\n' > "$TEST_DIR/product.config"
+for source in "$repo" "$repo_rc" "$repo_release" "$repo_dirty" "$TEST_DIR"; do
+	[[ -d "$source" ]] || continue
+	baseline="$(make_target "baseline-${source##*/}")"
+	product="$(make_target "product-${source##*/}")"
+	dev="$(make_target "dev-${source##*/}")"
+	env -u BR2_CONFIG "$SCRIPT" "$baseline" "$source"
+	BR2_CONFIG="$TEST_DIR/product.config" "$SCRIPT" "$product" "$source"
+	cmp "$baseline/etc/issue" "$product/etc/issue"
+	cmp "$baseline/usr/lib/os-release" "$product/usr/lib/os-release"
+	BR2_CONFIG="$TEST_DIR/dev.config" "$SCRIPT" "$dev" "$source"
+	grep -qx 'VARIANT_ID=dev' "$dev/usr/lib/os-release"
+	grep -q '^PRETTY_NAME="MSD/Linux .*-dev"$' "$dev/usr/lib/os-release"
+	grep -q -- '-dev' "$dev/etc/issue"
+	cmp <(grep '^BUILD_ID=' "$baseline/usr/lib/os-release") <(grep '^BUILD_ID=' "$dev/usr/lib/os-release")
+	cmp <(grep '^VERSION_ID=' "$baseline/usr/lib/os-release" || :) <(grep '^VERSION_ID=' "$dev/usr/lib/os-release" || :)
+done
+printf 'ok - product metadata is byte-identical; dev labels preserve BUILD_ID and VERSION_ID\n'
+python3 - "$REPO_ROOT" "$TEST_DIR" <<'PY'
+import importlib.util
+from pathlib import Path
+import sys
+from unittest.mock import patch
+root, temporary = map(Path, sys.argv[1:])
+spec = importlib.util.spec_from_file_location('configure_dev', root / 'board/cardputerzero/tools/configure-dev.py')
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+output = temporary / 'dev-output'
+module.compose(output, configure=False)
+text = (output / 'development_defconfig').read_text()
+assert text.startswith((root / 'configs/msd_cardputerzero_defconfig').read_text().rstrip())
+assert text.endswith((root / 'configs/msd_development.fragment').read_text())
+for line in ('BR2_MSD_DEVELOPMENT_IMAGE=y', 'BR2_TARGET_ENABLE_ROOT_LOGIN=y',
+             'BR2_TARGET_GENERIC_ROOT_PASSWD=""'):
+    assert line in text.splitlines()
+with patch.object(module.subprocess, 'run') as make:
+    module.compose(temporary / 'configured-output')
+    command = make.call_args.args[0]
+    assert command[0] == 'make' and command[-1] == 'defconfig'
+    assert 'O=' + str(temporary / 'configured-output') in command
+    assert make.call_args.kwargs == {'check': True}
+for bad in (root / 'output', root, root / 'vendor/buildroot'):
+    try:
+        module.compose(bad, configure=False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('unsafe O= accepted')
+(output / '.config').write_text('# BR2_MSD_DEVELOPMENT_IMAGE is not set\n')
+try:
+    module.compose(output, configure=False)
+except ValueError:
+    pass
+else:
+    raise AssertionError('product configuration reused')
+(output / '.config').write_text(module.DEVELOPMENT + '\n')
+module.compose(output, configure=False)
+print('ok - development composition isolates O= and rejects profile mismatches without building')
+PY

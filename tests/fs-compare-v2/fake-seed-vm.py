@@ -103,6 +103,13 @@ else:
         stream.write(b"# ")
         for line in stream:
             command = line.decode().strip()
+            if command == "stty -echo":
+                stream.write(b"# ")
+                continue
+            identity = re.search(r"MSD_DEV_[a-f0-9]+", command)
+            if identity:
+                stream.write(("\n" + identity[0] + ":0:dev\n").encode())
+                continue
             match = re.fullmatch(r"/run/fscmp-seed/fs-compare-seed-probe (initial|cold|freeze) ([a-f0-9]{32}) test-kernel", command)
             if not match:
                 continue

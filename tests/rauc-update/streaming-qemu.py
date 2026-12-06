@@ -346,6 +346,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=session)), \
+                    patch.object(M.BOOT, "login"), \
                     patch.object(M.BOOT, "inspect_data"), patch.object(M.BOOT, "helpers", return_value=shared), \
                     patch.object(shared, "qmp_quit"):
                 status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
@@ -529,6 +530,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=session)), \
+                    patch.object(M.BOOT, "login"), \
                     patch.object(M.BOOT, "inspect_data"), patch.object(M.BOOT, "helpers", return_value=shared), \
                     patch.object(shared, "qmp_quit") as quit_qmp:
                 status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
@@ -634,7 +636,8 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             started = time.monotonic()
-            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=Session)):
+            with patch.object(M.BOOT, "serial_helpers", return_value=SimpleNamespace(Session=Session)), \
+                    patch.object(M.BOOT, "login"):
                 status, _ = M.BOOT.supervise(
                     directory / "serial.log", directory / "qmp.sock",
                     [sys.executable, "-c", "import time; time.sleep(30)"], 2, 0.2, dict(os.environ),

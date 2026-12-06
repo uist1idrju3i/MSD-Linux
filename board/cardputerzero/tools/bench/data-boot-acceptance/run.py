@@ -127,7 +127,7 @@ class Capture(SERIAL.Capture):
                 a, b = self.display
                 text = text[:a] + b"[recovery display removed]" + text[b:]
             for credentials in self.registry:
-                values = [credentials.pin]
+                values = [credentials.pin, credentials.password]
                 if credentials.recovery:
                     key = credentials.recovery
                     groups = [key[i:i + 4] for i in range(0, 32, 4)]
@@ -208,8 +208,8 @@ class Guest:
         self.wait(b"login:")
         require(b"MSD/Linux ready" in self.session.text, "login before readiness")
         require(self.session.auth == len(self.session.script), "authentication incomplete")
-        self.session.send(b"root")
-        self.wait(b"# ", 30)
+        self.session.data_auth_done = True
+        self.session.login("root-dev", 30, prompt_seen=True)
         self.session.send(b"stty -echo")
         self.wait(b"# ", 30)
 

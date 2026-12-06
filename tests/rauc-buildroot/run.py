@@ -436,6 +436,7 @@ class GuestInspector(unittest.TestCase):
                     patch.object(module, "serial_helpers", return_value=serial), \
                     patch.object(module.subprocess, "Popen", return_value=process), \
                     patch.object(module.signal, "signal"), \
+                    patch.object(module, "login"), \
                     patch.object(module, "inspect_data", side_effect=lambda *_: events.append("data")):
                 code, _ = module.supervise(log, sock, ["fake-qemu"], 1, 0.1, {},
                                            credentials=object(), fresh=fresh, inspector=inspector)

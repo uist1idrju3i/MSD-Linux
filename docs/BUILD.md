@@ -2,6 +2,8 @@
 
 ## 共通の開発環境
 
+R02 PR1の[開発profileとlogin試験](design/r02-login.md)は製品構成から分離しています。開発用の構成だけを作る場合は`docker/msd-dev python3 board/cardputerzero/tools/configure-dev.py output-r02-dev`を使います。これはBuildrootのdefconfig処理までで、imageのbuildではありません。後でbuildする場合も製品の`output/`は再利用しません。fs-compareも開発profileが必須です。開発imageの実buildと製品のmuromi/sudo loginは未確認です。
+
 ローカル開発とCI/CDは、プロジェクトが構築・配布する開発用Docker imageを共用します。OS標準のcompilerやQEMUの版に依存しないよう、構築・テストに必要な版とパッチをimageの入力として固定します。ホストへ個別にビルド依存を導入する手順ではなく、`docker/msd-dev`を標準の実行経路にします。
 
 ## ホスト側の準備

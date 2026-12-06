@@ -240,6 +240,7 @@ class GuestProbe:
 
 def probe_environment(disk):
     return dict(os.environ, ROOT_DEVICE="/dev/mmcblk0p5", ROOT_FSTYPE="squashfs",
+                QEMU_LOGIN_MODE="root-dev",
                 QEMU_COPY_IMAGE="0", QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
                 QEMU_EXTRA_ARGS="", QEMU_EXTRA_APPEND="")
 
