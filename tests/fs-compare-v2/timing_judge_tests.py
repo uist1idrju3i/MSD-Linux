@@ -220,6 +220,23 @@ class TimingContracts(unittest.TestCase):
 
 
 class OfflineJudgement(unittest.TestCase):
+    def test_dot_prefixed_run_id_and_traversal_rejection(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / ".trial"
+            fixture(source)
+            J.capture(source, "smoke", 0, "deferred")
+            report = J.adjudicate(source, E.inventory(source)["sha256"], root / "out")
+            self.assertEqual(report["verdict"], "pass")
+            self.assertEqual(report["run_id"], ".trial")
+            for index, invalid in enumerate((".", "..", "../trial", "a/b")):
+                pending = source / "summary.pending.csv"
+                text = pending.read_text()
+                pending.write_text(text.replace(".trial", invalid))
+                report = J.adjudicate(source, E.inventory(source)["sha256"], root / f"bad-{index}")
+                self.assertEqual(report["verdict"], "unknown")
+                pending.write_text(text)
+
     def test_json_evidence_wrong_types_exit_unknown(self):
         for name, payload in [("phase-run.json", []), ("phase-run.json", None),
                               ("capture.json", []), ("capture-completion.json", []),

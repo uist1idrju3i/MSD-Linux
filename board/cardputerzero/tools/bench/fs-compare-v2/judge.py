@@ -150,7 +150,8 @@ def adjudicate(source, expected, output, ruleset="recorded", member_prefix=None)
             run_id, test = row["run_id"], row["test"]
             with (HERE / "paths.tsv").open() as stream:
                 tests = {entry["test"] for entry in csv.DictReader(stream, delimiter="\t")}
-            if test not in tests or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id):
+            if (test not in tests or run_id in (".", "..")
+                    or not re.fullmatch(r"[A-Za-z0-9._-]+", run_id)):
                 raise ValueError("invalid pending identity")
             if capture_value and (capture_value["run_id"] != run_id or capture_value["test"] != test):
                 raise ValueError("capture identity mismatch")
