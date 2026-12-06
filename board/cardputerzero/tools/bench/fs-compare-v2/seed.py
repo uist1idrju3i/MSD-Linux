@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -400,6 +401,26 @@ def plan(output, build, profile, store, credentials, destination):
     return fingerprint(value)
 
 
+@contextlib.contextmanager
+def creation_signals():
+    cancelled = False
+
+    def interrupt(_number, _frame):
+        nonlocal cancelled
+        if not cancelled:
+            cancelled = True
+            raise ValueError("seed_interrupted")
+
+    handlers = {number: signal.signal(number, interrupt)
+                for number in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM)}
+    try:
+        yield
+    finally:
+        for number, handler in handlers.items():
+            signal.signal(number, handler)
+
+
+@creation_signals()
 def create(plan_path, approval, boot=None):
     from seed_vm import boot_seed
     from storage import persistent
@@ -424,12 +445,12 @@ def create(plan_path, approval, boot=None):
     identifier = secrets.token_hex(16)
     stage = store / (".creating-" + identifier)
     target = store / identifier
-    stage.mkdir(mode=0o700)
     credential = master / (identifier + ".json")
     image = stage / "sdcard.img"
     published = False
     boot = boot or boot_seed
     try:
+        stage.mkdir(mode=0o700)
         subprocess.run(["cp", "--reflink=auto", "--sparse=always", "--",
                         str(output / "images/sdcard.img"), str(image)], check=True)
         os.chmod(image, 0o600)
@@ -488,6 +509,8 @@ def create(plan_path, approval, boot=None):
         return dict(id=identifier, manifest_sha256=manifest_sha256)
     finally:
         if not published:
+            for number in (signal.SIGINT, signal.SIGHUP, signal.SIGTERM):
+                signal.signal(number, signal.SIG_IGN)
             if target.exists() and not stage.exists():
                 os.rename(target, stage)
             credential.unlink(missing_ok=True)

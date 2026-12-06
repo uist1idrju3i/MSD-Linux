@@ -3,6 +3,7 @@
 import hashlib
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -10,10 +11,47 @@ import unittest
 from unittest import mock
 
 import seed
+from seed_tests import SeedFixture
 
 
 HERE = Path(__file__).resolve().parent
 V2 = seed.HERE
+
+
+class ReviewCreationSignals(SeedFixture):
+    def test_term_hup_int_during_post_boot_hash_clean_up_and_restore_handlers(self):
+        for number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            with self.subTest(signal=signal.Signals(number).name):
+                pid = os.fork()
+                if pid == 0:
+                    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+                        signal.signal(sig, signal.SIG_DFL)
+                    original = {sig: signal.getsignal(sig) for sig in
+                                (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)}
+                    digest = seed.digest
+
+                    def interrupt_after_boot(path):
+                        if Path(path).name == "sdcard.img" and self.boots:
+                            os.kill(os.getpid(), number)
+                        return digest(path)
+
+                    try:
+                        with mock.patch.object(seed, "digest", side_effect=interrupt_after_boot):
+                            self.make_seed()
+                    except ValueError as error:
+                        restored = all(signal.getsignal(sig) == handler for sig, handler in original.items())
+                        os._exit(0 if str(error) == "seed_interrupted" and restored else 2)
+                    except BaseException:
+                        os._exit(3)
+                    os._exit(4)
+                _, status = os.waitpid(pid, 0)
+                masters = len(list(self.master.iterdir()))
+                images = len(list(self.store.glob("*/sdcard.img")))
+                self.assertTrue(os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0,
+                                f"wait status={status}; master_count={masters}; unpublished_images={images}")
+                self.assertEqual(masters, 0)
+                self.assertEqual(images, 0)
+                self.assertTrue(all(path.name.startswith(".failed-") for path in self.store.iterdir()))
 
 
 class ReviewMatrix(unittest.TestCase):
