@@ -272,6 +272,9 @@ def supervise(directory, phase, test, command, timeout=86400, grace=5, credentia
                 session.drain()
             except (OSError, ValueError):
                 result["error"] = result["error"] or ("serial_privacy" if session.capture.failed else "serial_capture")
+            if not result.get("authenticated"):
+                session.capture.failed = True
+                result["error"] = result["error"] or "serial_authentication_incomplete"
             try:
                 session.save(log_path, ("stdout", "stderr", "serial"))
             except (OSError, ValueError):

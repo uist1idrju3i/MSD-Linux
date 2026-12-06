@@ -1053,6 +1053,13 @@ class SerialProcesses(unittest.TestCase):
             M.credentials(archive / "credential.json", archive, True, M.serial_helpers())
         self.assertFalse((archive / "credential.json").exists())
 
+    def test_interrupted_recovery_notice_never_publishes_unauthenticated_capture(self):
+        code, result, output = self.exercise(mode="split-notice")
+        self.assertNotEqual(code, 0)
+        self.assertFalse(result.get("authenticated", False))
+        self.assertNotIn(b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567", output)
+        self.assertIn(b"transcript withheld", output)
+
     def test_preflight_capture_limit_is_used_and_invalid_limit_fails_before_vm(self):
         environment = self.root / "environment.json"
         for limit, reason in ((4096, None), (32, "serial_privacy"), (0, "serial_capture_limit")):

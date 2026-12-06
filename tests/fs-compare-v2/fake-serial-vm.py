@@ -69,7 +69,10 @@ if phase == "run":
     pin = prompt(b"Set a new PIN (4-64 printable ASCII characters):")
     assert pin == secret["pin"].encode()
     assert prompt(b"Enter the new PIN again:") == pin
-    stream.write(b"Write down this recovery key on paper and keep it outside the SD card.\n")
+    notice = b"Write down this recovery key on paper and keep it outside the SD card.\n"
+    if mode == "split-notice":
+        notice = notice.replace(b"on paper", b"on [  2.000000] kernel fixture\npaper")
+    stream.write(notice)
     stream.write(display + b"\n")
     assert prompt(b"Enter the recovery key to check your copy, or an empty line to skip:") == key
 else:
