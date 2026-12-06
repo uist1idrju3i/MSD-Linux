@@ -2346,6 +2346,7 @@ class LightSmoke(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    from parallel_tests import ParallelComparison, ParallelPlatforms, ParallelResources, ParallelReuse, ParallelRunner
     from timing_judge_tests import EvidenceContracts, OfflineJudgement, TimingContracts
     from review_tests import ReviewCreationSignals, ReviewMatrix, ReviewPreflight, ReviewTools
     from seed_tests import SeedContracts, SeedSerial

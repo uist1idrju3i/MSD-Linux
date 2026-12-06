@@ -11,6 +11,19 @@ REPLAY_LOG_COMMIT="7b70d8a6863c5de30933d42a7672d35d01d2dc6c"
 REPLAY_LOG_SOURCE="${OUTPUT_DIR}/build/fs-compare/log-writes"
 ARTIFACT_DIR="${OUTPUT_DIR}/fs-compare"
 
+if [[ "${1:-}" == --reuse-only ]]; then
+	shift
+	provenance="${ARTIFACT_DIR}/build-provenance.json"
+	if [[ "${1:-}" == --provenance && $# == 2 ]]; then
+		provenance=$2
+		shift 2
+	fi
+	(($# == 0)) || { printf 'Invalid reuse-only arguments\n' >&2; exit 2; }
+	exec python3 "${SCRIPT_DIR}/rootfs_cache.py" reuse-build \
+		--output-dir "$OUTPUT_DIR" --provenance "$provenance"
+fi
+(($# == 0)) || { printf 'Unknown build option\n' >&2; exit 2; }
+
 mkdir -p "$OUTPUT_DIR"
 if [[ ! -s "${OUTPUT_DIR}/.config" ]]; then
 	cat "${REPO_ROOT}/configs/msd_cardputerzero_defconfig" "$BR2_FRAGMENT" \

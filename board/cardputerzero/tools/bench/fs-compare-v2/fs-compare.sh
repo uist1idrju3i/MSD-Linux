@@ -486,6 +486,12 @@ unsquashfs="${OUTPUT_DIR}/host/bin/unsquashfs"
 mksquashfs="${OUTPUT_DIR}/host/bin/mksquashfs"
 sfdisk="${OUTPUT_DIR}/host/sbin/sfdisk"
 timing_mark begin rootfs-prepare rootfs
+if [[ -n "${FSCMP_ROOTFS_CACHE:-}" ]]; then
+	cached_rootfs="$(python3 "${SCRIPT_DIR}/rootfs_cache.py" get \
+		--rootfs "$TEST_ROOTFS" --output-dir "$OUTPUT_DIR" --row "$ROW" \
+		--image "${FSCMP_CACHE_IMAGE:?}" --cache "$FSCMP_ROOTFS_CACHE")"
+	cp -- "$cached_rootfs" "${BUILD_DIR}/rootfs-fs-compare.squashfs"
+else
 "$unsquashfs" -no-progress -no-xattrs -d "$ROOTFS_DIR" "$TEST_ROOTFS" \
 	>"${BUILD_DIR}/unsquashfs.log" 2>&1 ||
 	grep -Fq 'failed to change uid and gids' "${BUILD_DIR}/unsquashfs.log"
@@ -514,6 +520,7 @@ block_size="$(awk '$1 == "Block" && $2 == "size" { print $3; exit }' <<<"$rootfs
 "$mksquashfs" "$ROOTFS_DIR" "${BUILD_DIR}/rootfs-fs-compare.squashfs" \
 	-noappend -all-root -no-xattrs -no-progress -comp "$compression" \
 	-b "$block_size" >"${BUILD_DIR}/mksquashfs.log" 2>&1
+fi
 timing_mark end rootfs-prepare ok
 
 IMAGE="${RUN_DIR}/sdcard.img"
@@ -669,6 +676,7 @@ wait_for_marker()
 		fi
 		sleep 1
 	done
+	printf 'Timed out waiting for %s; see %s\n' "$marker" "$CURRENT_LOG" >&2
 	return 1
 }
 
@@ -689,7 +697,6 @@ case "$TEST" in
 			"$start_marker_timeout" "$recovery_marker_timeout" \
 			>>"${RUN_DIR}/run-meta.txt"
 		if ! wait_for_marker "$start_marker" "$start_marker_timeout"; then
-			printf 'Timed out waiting for %s; see %s\n' "$start_marker" "$QEMU_LOG" >&2
 			stop_vm abort
 			exit 1
 		fi
