@@ -336,6 +336,57 @@ class ParallelRunner(unittest.TestCase):
                 return result
             self.run_fixture(Path(temporary), launch)
 
+    def test_initial_cut_test_mount_rejection_is_unsupported_not_timeout(self):
+        source = (V2 / "fs-compare.sh").read_text()
+        function = source.split("wait_for_marker()\n{\n", 1)[1].split("\n}\n", 1)[0]
+        failure = source.split('if ! wait_for_marker "$start_marker" "$start_marker_timeout"; then\n',
+                               1)[1].split("\n\t\tfi", 1)[0]
+        signature = "EXT4-fs (loop0): can't mount with journal_async_commit in data=ordered mode"
+        with tempfile.TemporaryDirectory(dir=ROOT) as temporary:
+            for test in ("T2", "T3"):
+                for fault in ("known", "timeout", "io"):
+                    with self.subTest(test=test, fault=fault):
+                        directory = Path(temporary) / f"{test}-{fault}"
+                        directory.mkdir()
+                        path = next(row for row in P.registry()[0] if row["test"] == test)
+                        run = directory / f"probe-P012-{path['path']}"
+                        run.mkdir()
+                        log = run / "qemu-run.log"
+                        log.write_text(signature + ("\nmsd.fscmp: error=mount_failed\n"
+                                                    if fault != "timeout" else "\n") +
+                                       ("I/O error\n" if fault == "io" else ""))
+                        script = ("wait_for_marker() {\n" + function + "\n}\n"
+                                  "stop_vm() { :; }\nsleep() { SECONDS=$((SECONDS + 1)); }\n"
+                                  'VM_PID=; start_marker=fixture; start_marker_timeout=0\n'
+                                  'if ! wait_for_marker "$start_marker" "$start_marker_timeout"; then\n'
+                                  + failure + "\nfi\n")
+                        child = subprocess.run(["bash"], input=script, text=True, capture_output=True,
+                                               env=dict(os.environ, CURRENT_LOG=str(log), QEMU_LOG=str(log)))
+                        self.assertEqual(child.returncode, 1)
+                        (run / "host.log").write_text(child.stderr)
+                        (run / "supervisor-run.log").write_text("")
+                        phase = dict(reaped=True, mode="abort", error=None, returncode=0, fallback=[])
+                        M.write_json(run / "phase-run.json", phase)
+                        errors = M.aggregate_errors([("run", log), ("host", run / "host.log")], test)
+                        errors.append(dict(category="process", phase="run", expected=False,
+                                           text="phase status: " + json.dumps(phase)))
+                        (run / "errors.jsonl").write_text("".join(json.dumps(row) + "\n" for row in errors))
+                        def finish(run, test, status, launcher):
+                            (run / "launcher.log").write_bytes(launcher.read_bytes())
+                            return {}
+                        with mock.patch.object(P.storage, "run_child", return_value=mock.Mock(returncode=1)), \
+                                mock.patch.object(P.storage, "finish", side_effect=finish), \
+                                mock.patch.object(P.storage, "check_capacity"):
+                            record = P._run_probe(directory, "P012", path, {"kernel_release": "fixture"},
+                                                  Path("/fixture-build"))
+                        self.assertEqual(record["unsupported"], [signature] if fault == "known" else None)
+                        if fault == "known":
+                            self.assertEqual(record["phases"], ["run"])
+                            case = dict(config="P012", path=path, repetition="1", expected="unsupported")
+                            record.update(repetition="1", expected="unsupported", path_definition=path)
+                            with mock.patch.object(C.preflight, "covered", return_value=True):
+                                self.assertEqual(C.verify_record(record, case, {})["outcome"], "unsupported")
+
     def test_approval_mounts_every_seed_profile_and_inspection_uses_worker_uid(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

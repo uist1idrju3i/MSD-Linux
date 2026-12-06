@@ -319,8 +319,11 @@ def _run_probe(directory, config, path, env, output):
     logs = list(run.glob("qemu-*.log")) + [run / "host.log"]
     text = "\n".join(path.read_text(errors="replace") for path in logs if path.is_file())
     records = [json.loads(line) for line in (run / "errors.jsonl").read_text().splitlines()]
+    rejected = unsupported(config, records, text, child.returncode)
     ok = child.returncode == 0 and result is not None and result.get("status") == "ok"
     phases = path["phases"].split(",")
+    if rejected:
+        phases = [phase for phase in phases if (run / f"phase-{phase}.json").is_file()]
     ok = ok and all(f"msd.fscmp: environment_ok kernel={env['kernel_release']}" in
                     (run / f"qemu-{phase}.log").read_text(errors="replace") for phase in phases)
     ok = ok and profile_evidence(path["test"], run, phases, text)
@@ -334,7 +337,7 @@ def _run_probe(directory, config, path, env, output):
                            run / storage.STATE, run / "summary.pending.csv",
                            run / "capture.json", run / "capture-completion.json",
                            run / "cut-intent.json", *run.glob("phase-*.json"), *logs] if file.is_file()},
-                unsupported=unsupported(config, records, text, child.returncode))
+                unsupported=rejected)
 
 
 def probe_space(directory, before):

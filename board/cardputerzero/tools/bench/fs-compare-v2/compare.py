@@ -34,6 +34,9 @@ def verify_record(record, case, identity):
                        excluded=[config] if record["unsupported"] else [])
     if not preflight.covered(certificate, identity, [(config, case["path"])]):
         raise ValueError("smoke archive or evidence hash mismatch")
+    if record["unsupported"] and (not record["phases"] or
+            record["phases"] != case["path"]["phases"].split(",")[:len(record["phases"])]):
+        raise ValueError("unsupported result must prove the executed phase prefix")
     directory = Path(record["run"])
     logs = [directory / "host.log", *(directory / f"qemu-{phase}.log" for phase in record["phases"])]
     text = "\n".join(file.read_text(errors="replace") for file in logs)

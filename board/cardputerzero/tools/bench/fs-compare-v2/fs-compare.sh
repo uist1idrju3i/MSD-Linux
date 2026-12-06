@@ -676,6 +676,7 @@ wait_for_marker()
 		fi
 		sleep 1
 	done
+	printf 'Timed out waiting for %s; see %s\n' "$marker" "$CURRENT_LOG" >&2
 	return 1
 }
 
@@ -696,7 +697,6 @@ case "$TEST" in
 			"$start_marker_timeout" "$recovery_marker_timeout" \
 			>>"${RUN_DIR}/run-meta.txt"
 		if ! wait_for_marker "$start_marker" "$start_marker_timeout"; then
-			printf 'Timed out waiting for %s; see %s\n' "$start_marker" "$QEMU_LOG" >&2
 			stop_vm abort
 			exit 1
 		fi
