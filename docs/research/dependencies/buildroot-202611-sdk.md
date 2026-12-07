@@ -27,6 +27,9 @@ GCCのBugzilla各ticketを個別に全件読んだとはしない。
 | expat 2.7.1 → 2.8.4 | callbackからの再入を制限。libbsd、expat.m4、旧CMake/MSVC対応を削除。symbol versioning追加は既定off | 2.7.2〜2.7.5、2.8.0〜2.8.4のメモリ増幅・overflow・DoS・entropy・再入保護修正を採用。2.8.4のNEWS冒頭には未修正問題への警告も残る | 16-byte hash saltは上流のentropy導出を維持。allocator amplificationの64 MiB/100倍既定を緩めず、debug出力や独自callbackは追加しない。SDK内の版をBuildroot host expat 2.11.0と混同しない |
 | libffi 3.4.8 → 3.8.0 | ABI・closureのplatform別修正、int128・call plan・SIMD追加 | AArch64のlarge struct破損、他CPUのpointer漏えい、dlmalloc NULL/data race等を修正 | 3.5.0〜3.5.2・3.6.0・3.7.0・3.7.1・3.8.0のREADME節を読了。A53のbuild修正を含め採用。reusable plan・vector API・GCSを独自に要求しない |
 | zlib 1.3.1 → 1.3.2 | insecure関数は明示要求が必要。untgzとVisual Studio project削除 | 負数length・NULL・未初期化copy・inflate初期化等を修正 | ChangeLogの1.3.2全項目を読了。large sizeの`_z` API、UBSanの`--undefined`、`ZLIB_INSECURE`を新しく指定せず既存consumerをbuild |
+| autoconf-archive 2023.02.20 → 2024.10.16 | compile flag検出の`-Werror`追加、macro引数の早期検証、lcovの既定除外patternから`/tmp/*`削除 | LTO時のfloat word order、FORTIFY第2probe、Boost不検出時の不正flag、Python変数参照、strict-prototypes対応を修正。対象ChangeLogにCVE記載なし | 2023.02.20より後から2024.10.16までのChangeLog全項目を読了。C++23・LuaJIT/Lua 5.4・FlexiBLAS・readline最低版の検出機能を追加利用せず、既存consumerのconfigureを維持。Python開発環境の欠測を許すoptionも使わない |
+| ncurses 6.5-20250720 → 6.6-20251231 | `--enable-exp-win32`を`--enable-named-pipes`へ置換。chtype/mmask_tの型指定とlp64の競合を警告 | ticのNULL・infocmpのlimit・alloc_pairの境界、mouse queueとwgetchのloop、文字変換、C23・cross-build修正を採用。対象NEWSにCVE記載なし | 20250726から20251231の各NEWS節を読了。SDKのLinux用GDB依存を維持し、Windows port、named pipe、型上書き、install-prefix環境上書き、新しいmouse処理の独自指定は導入しない |
+| MPC 1.3.1 → 1.4.1 | mpc_powの実数入力時の虚部符号を規定。mpc_fr_div/mpc_ui_divの虚部を+0でなく厳密な0として扱い、結果のzero符号が変わる | 大きい虚部のtan/tanhの誤値・遅延と、1.4.0で混入したfr_divのmemory leakを修正。release記録に個別CVE記載なし | source NEWSに欠ける1.4.0節を[公式siteのNews](https://www.multiprecision.org/mpc/)で補完した。exp10/exp2/log2、mpc.pc、Windowsの非標準complex型を独自利用せず、GCCの計算用依存として上流の修正を採用 |
 
 glibcの修正範囲にはCVE-2025-0395/5702/5745/8058、
 CVE-2026-0861/0915/4437/4438/4046とCVE-2025-15281を含む。
@@ -59,13 +62,9 @@ pathのversion部分だけの変更と、本文・宣言の変更を分けた。
 ## 未完了の範囲
 
 version・source hashが同一のbison、tar、GMP、automake、pkgconf、patchelfの6件は
-新しいrelease間隔がない。上表の14 componentと合わせ、26件中20件の版変更範囲を整理した。
-残る6件はLinux headers、ncurses、Bootlin builder、MPC、Python、
-autoconf-archiveである。
+新しいrelease間隔がない。上表の17 componentと合わせ、26件中23件の版変更範囲を整理した。
+残る3件はLinux headers、Bootlin builder、Pythonである。
 
 - Python 3.13.5 → 3.14.7はMisc/NEWSが取得済みだが、全項目の読了はこれから。
-- MPCの固定1.4.1 archiveのNEWSは1.3.1の次に1.4.1があり、1.4.0節がない。
-  1.4.1のmemory leak修正だけで1.4.0の全変更を読了とはしない。
-- autoconf-archiveのNEWSはChangeLogへ案内するだけなので、そちらを別途読む。
-- ncursesのpatch期間、Linux headersのUAPI変更、builderの設定・patch差は別途照合する。
+- Linux headersのUAPI変更、builderの設定・patch差は別途照合する。
 - Buildroot本体が構築するhost packageの履歴は、このSDK内包物の表とは別に確認する。

@@ -43,8 +43,8 @@ sourceの`configure.ac`の`AC_ARG_ENABLE`/`AC_ARG_WITH`、`meson_options.txt`の
 
 ## 監視と撤去
 
-2026-12-07、利用者はBuildroot 2026.11のrecipe 2.8.9への移行と、
-外部override・追加hashの撤去を承認した。上記のsource・license照合、
+2026-12-07、Buildroot 2026.11のrecipe 2.8.9への移行と、
+外部override・追加hashの撤去を採用した。上記のsource・license照合、
 強制hash、full build、legal-info、host暗号suite、QEMU A/Bの成功を根拠とする。
 新しいrecipeでもOpenSSL backend・libargon2と既存のLUKS設定を維持する。
 実機のLUKS操作・OPAL・電源断を新しく確認した意味ではない。
