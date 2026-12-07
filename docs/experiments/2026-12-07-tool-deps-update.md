@@ -34,7 +34,7 @@ logoの比較にはDebian bookworm-slim `sha256:e67eeead736ff7bbe258ef088bff6836
 ## 再現手順
 
 1. 基準commitのrequirementsをbefore用に保存し、同じfontを入れたbookworm containerに旧fonttoolsをrequire-hashesでinstallする。
-2. 次のbeforeを実行する。新requirementsをrequire-hashesでinstallし、after、compareを実行する。出力先`output-tool-deps-update/`が既にあれば、消してから実行する。compareは結果を`output-tool-deps-update/comparison.csv`に新しく書き、追跡している本記録のCSVは上書きしない。本記録と比べるときは、2つのCSVを照合する。
+2. 次のbeforeを実行する。新requirementsをrequire-hashesでinstallし、after、compareを実行する。出力先`output-tool-deps-update/`が既にあれば、消さずに別の名前へ移して前回の結果を残し、照合してから実行する。compareは結果を`output-tool-deps-update/comparison.csv`に新しく書き、追跡している本記録のCSVは上書きしない。本記録と比べるときは、2つのCSVを照合する。
 
 ```sh
 python docs/experiments/2026-12-07-tool-deps-update.py before
