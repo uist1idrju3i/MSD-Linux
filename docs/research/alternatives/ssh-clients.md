@@ -4,6 +4,8 @@
 
 ## 前提
 
+[選定記録の不足](selection-gaps.md)にclient-only、保存write、追加暗号依存、鍵交換と署名の比較軸を追記した。SSHは未採用のまま。[暗号表](../security/crypto-strength.md)のTLS/CMS対応からSSHのPQC対応を類推しない。
+
 2026-11-03に、MSD/Linuxの`origin/main` `94915bfef27f0d50ae0f4c6e24ffa98daf68a12e`と、固定Buildroot `8b238854d909c9cce32ef9671d968b03e323b55d`を基準に確認しました。SSH client候補のbuild、生成binaryの大きさ、RAM使用量、本機での接続は本リポジトリでは試していません。OpenSSLとほかの暗号libraryの関係は[build optionの比較](update-build-options.md)を参照してください。
 
 ## 利用者の判断（2026-11-19、#9）

@@ -4,6 +4,8 @@
 
 ## 何を置換するか
 
+旧一覧以降のRAUC/LUKS依存とhost/target、全stageの不足は[選定の追加計画](selection-gaps.md)、各recipe・実効引数は[compileの4段階PR](../component-options/audit-gaps.md)で追う。host工具をtargetから削る話と混同しない。
+
 Buildrootの構成要素には、製品で実行するlibraryだけでなく、hostで動く生成器・parser・build helperが含まれます。小さなtarget libraryに差し替えても、hostの依存が消えるとは限りません。67構成要素との対応は[比較台帳](coverage.csv)に示します。基準版は台帳の出所を参照し、以下を新しい製品構成とは扱いません。代替構成のbuild・実行は本リポジトリでは試していません。
 
 ## 圧縮の形式、API、利用場所を分ける
