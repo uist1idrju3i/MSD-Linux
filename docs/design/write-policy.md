@@ -107,7 +107,7 @@ backendのgetは修復せず、p1・slot・/dataにmkdirしない。mount用dire
 readbackは署名済みの長さ・SHA-256から両imageを全長照合する。印・JSON・計数用file・pipeとinfoのdata-directoryはRAMだけに置く。infoに固定confを渡すだけでは永続directoryが作られるため、data-directoryを明示的に上書きする。
 ⑤bではRAUCを唯一のwriterとし、旧command・旧公開鍵・旧version path・旧tar生成を撤去した。
 入口は同意後にRAMへbundleをコピーし、署名・版下限の検査、install、両imageの全長readback、trying保存、tryboot要求を同じRAM lock内で行う。
-各段に英日併記の開始・完了・経過秒と中断可否を表示する。画像別のbyte率やstreamingのcancelは未対応である。
+各段に英日併記の開始・完了・経過秒と中断可否を表示する。画像別のbyte率は未対応。⑥aで中断をinstall/readback終了まで保留し、trying保存開始後は受付を止める処理を接続した。
 通常起動のS99は必要性の読取りだけを行い、必要な回復時だけlock・progressの下で保存する。
 単体helperの呼出しを製品の更新入口として案内しない。fake argv・実host RAUC・hostの保存失敗と無書込みを検査し、QEMUの受入は[⑤bの記録](../experiments/2026-11-29-rauc-writer-switch.md)に分ける。実SDの電断は未確認である。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
@@ -117,8 +117,8 @@ RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結�
 | RAUC install | 通信前と署名済み版を示した書込み前の2回同意し、署名・版下限・manifest hashを固定した後だけinactiveのboot・rootfsへwrite。status/indexも操作中に保存 | callbackの段階・割合と経過秒を英日表示。割合はnetwork受信率ではない。SIGINT/SIGTERMはinstall終了まで保留し、その後は非0・非activate | ⑥aでHTTPS入口を追加。全量fallbackなし。target install・full/adaptiveの量比較は利用者確認後の別PR⑥b |
 | 利用者によるRAUC status | 既存の`/data/rauc`がなければdirectoryを作成。FS metadataを含む量は未測定 | 利用者が明示実行。progress管理は未対応 | sourceで作成経路を確認。通常起動からは呼ばず、S99はtrying確認後のmark-goodに限る |
 | read-back | 入口がRAMへ保存した検証済みmetadataで両imageの全長・hashを照合。URLは再取得しない。単体の旧file入力はRAMのdata-directoryでinfoする | 英日progressを表示。SIGINT/SIGTERMはreadback終了まで保留し、その後は非0・非activate | metadata・lock・log・読取り済みmarkerはRAMだけ。readback失敗からtryingへ進まない |
-| status・adaptive index | `/data/rauc`。更新操作の間だけstatusと4 KiB block hash indexを生成・再利用・必要時再生成。indexは概算32 byte/4 KiB、metadataとjournalの量は別途測定 | index処理も更新のprogress区間に含める | 計画。background再生成・起動ごとの再生成なし。cold/warm/corruptを測る |
-| custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。小さい状態fileだがfsync・rename・directory同期とFSのwrite量は未測定 | 次回が試し起動であることと、中断可否を英日表示。表示との接続は未対応 | backendとread-back helperを実装。印はRAM上だけに作る。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続storageへのwrite 0 |
+| status・adaptive index | `/data/rauc`。更新操作中にstatusと4 KiB block hash indexを生成・再利用。概算32 byte/4 KiB、FS metadata量は別 | 更新のprogress区間に含める | adaptive指定は実装済み。cold/warm/corruptの量は未確認。background再生成なし |
+| custom backendのtrying | 両imageの同期・全長read-back後、`/data/rauc/bootstate`へ候補を保存。fsync・rename・directory同期とFSの量は未測定 | 試し起動と中断不可を英日表示。LCDは未確認 | ⑤b/⑥aで表示・中断制御を接続。印はRAMのみ。`set-primary`ではp1の確定primaryを書かない。get-primary/get-state/get-pendingは永続write 0 |
 | health後の自動mark-good | tryingと実slotが一致しhealth成功後だけp1とp7を確定 | ⑤bで段階・経過秒と中断・電源断不可を英語表示 | 更新を完結する自動write。[③の実測](../experiments/2026-11-29-rauc-backend.md)は349,184 bytes、bootstate 23→22 bytes、新規fileなし。install履歴なしの値でstatus/index量とは別。実SD電断は未実施 |
 | 内部版の永続下限 | 初回/data初期化中に`min-version`を実行中の版で作り、mark-good後に引上げる。`format=1`と`version=<正整数>`の2行 | 初期化・確定のprogress内。boot中は英語、起動後は英日 | ⑤bでboot coordinatorのinitとS99のraiseを接続。同値は無書込み、欠損・破損はcheck拒否。initは破損を上書きせず、raiseは下げない。一時file・fsync・rename・directory同期。実SD電断は未確認 |
 | 起動時reconcile | 実行中の版が下限を超え、三者照合・p1 primaryが一致し、trybootでないときだけ引上げ | 同じRAM lock内の回復progressと電源断不可を英語表示 | ⑤bで接続。`--check`は必要0・不要1・不正2、既存/mntへp1をRO mountし、directoryを作らない。不要なら下限・RAM logとも無書込み。実SD電断は未確認 |
@@ -192,7 +192,7 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 |---|---|---|
 | seedの保存 | 永続保存しない方針を実装。hwrngが弱い場合に保存seedのbackupはありません | 対応済み。crng初期化時刻はQEMUで採取しましたが、実機の時刻・品質、jitterの供給経路と起動時の保証は未確認です |
 | zram | 初回からbuilt-in zramを採用し、RAM約50%、zstd優先、console開始後にbackgroundで有効化 | 対応済み。QEMUの圧縮可能な負荷でswap使用とOOMなしを確認。[y対m比較](../experiments/2026-11-15-zram-builtin-vs-module.md)はm側swap無効で機能非等価です。現行yを維持しますが、明示load後の利得は未測定。実機CPU負荷・thrash・metadata RAMの評価も未実施です |
-| `/data` のmount・journal | 既存実験を材料にrw・journal・commit方針を決め、追加試験で耐電断性と書き込み量を一緒に評価します | 未対応、具体値は未決定。idleが0でも常時roの代わりにはなりません |
+| `/data` のmount・transaction | LUKS2+Btrfsへの移行は実装済み。rw期間・遅延transactionのwrite窓と例外を判断します | 実SD量・耐電断性は未確認。旧ext4のjournal/commit値を流用せず、idle 0を常時roの代用にしません |
 | format・grow・fsck・tryboot commit・powerfail | 初期設定や更新のprogress付き処理へまとめるか、理由付き例外にするか。緊急flushと回復を黙って無効にしない案を推奨します | 未対応。今回の計測で例外を承認したとは扱いません |
 
 実SD、FTL、Wi-FiやSSHの導入後、tryboot、shutdown、crash・電源断の書き込みは未確認です。

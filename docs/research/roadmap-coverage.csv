@@ -78,3 +78,4 @@ topic:loginと可変policy,docs/research/roadmap.md,topic:loginと可変policy,R
 topic:将来/不採用/条件付き,docs/research/roadmap.md,topic:将来/不採用/条件付き,R36|R37|R38|R39|R40|R41
 topic:保守期限と監視,docs/research/roadmap.md,topic:保守期限と監視,R24|R25
 topic:公式image/名称/出典,docs/research/roadmap.md,topic:公式image/名称/出典,R42|R43
+decision:対話toolとかな表示,docs/design/product-decisions.md,2026-11-03,R45
