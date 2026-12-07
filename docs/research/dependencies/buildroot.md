@@ -9,7 +9,10 @@
 shallow submoduleを維持し、vendor内のsourceは編集しない。
 full buildと比較は[実験記録](../../experiments/2026-12-07-buildroot-202611.md)、
 新機能・option・既定値の採否は[設定の表](../component-options/buildroot-202611.md)へ分ける。
-検証が終わるまでは採用完了とは扱わない。
+build・host暗号suite・QEMU A/Bと成果物/CVE比較は成功した。
+利用者はOpenSSL・cryptsetupのoverride撤去を承認した。
+SDKの全中間履歴は[別記の監査](buildroot-202611-sdk.md)を続けており、
+更新作業全体はまだ完了としていない。
 
 | 部品 | 旧製品の実効版 | 新構成 | 監査・比較する点 |
 |---|---|---|---|

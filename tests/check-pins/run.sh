@@ -834,6 +834,28 @@ with patch.object(module, 'fetch', fake_fetch):
     assert module.cryptsetup_rows(crypt_root)[0][1] == '2.8.7'
 print('ok - cryptsetup override, stable-series updates, retirement and missing/error inputs')
 
+def retired_crypt_fetch(url, listing):
+    if url.endswith('/cryptsetup.mk'):
+        return 'CRYPTSETUP_VERSION = 2.8.9\n'
+    return listing
+
+
+for listing, latest, state in (
+        ('<a href="cryptsetup-2.8.9.tar.xz">stable</a>', '2.8.9', '最新'),
+        ('<a href="cryptsetup-2.8.10.tar.xz">stable</a>'
+         '<a href="cryptsetup-2.9.0.tar.xz">other series</a>'
+         '<a href="cryptsetup-2.8.99-rc1.tar.xz">rc</a>', '2.8.10', '更新あり'),
+        ('', '確認できず', '確認できず'),
+        ('<a href="cryptsetup-2.8.10-rc1.tar.xz">rc</a>', '確認できず', '確認できず')):
+    with patch.object(module, 'fetch', lambda url: retired_crypt_fetch(url, listing)):
+        rows = module.cryptsetup_rows(crypt_root)
+        assert len(rows) == 1
+        assert rows[0][1:4] == ('2.8.9', latest, state)
+with patch.object(module, 'fetch', side_effect=OSError('offline')):
+    rows = module.cryptsetup_rows(crypt_root)
+    assert len(rows) == 1 and rows[0][3] == '確認できず'
+print('ok - retired cryptsetup override uses the recipe and keeps updates and failures visible')
+
 def rauc_fetch(url, recipe='RAUC_VERSION = 1.15.2\n', releases='[{"tag_name":"v1.15.2"}]'):
     return recipe if url.endswith('/rauc.mk') else releases
 

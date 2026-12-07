@@ -1,5 +1,25 @@
 # Buildroot 2026.11更新候補のWIP引継ぎ
 
+## 最新checkpoint：override撤去の承認後
+
+利用者はOpenSSL 3.5.10とcryptsetup 2.8.9のrecipeへの移行、
+外部override/hashの撤去を承認済み。network実binary未指定のskipは追加実行不要。
+以前の区間の未受入れ記述は過去の状態である。
+両build、legal-info、暗号host suite、QEMU A/B、成果物、同一NVD比較は再実行不要。
+
+- `buildroot-202611-sdk.md`へ26件中20件の変更範囲とlicense差を記録した。
+  14のNEWS原文と固定SDK archiveのmemberをbyte照合した。
+- 新旧licenseの宣言と原文を比較した。glibc・binutilsの宣言拡張、
+  readline新規、headersの欠測解消を「すべて不変」と扱わない。
+- SDK残件はPython、Linux headers、ncurses、builder、MPC、autoconf-archive。
+  Pythonの全NEWS、archiveのChangeLog、MPC 1.4.0の別資料が必要。
+  Buildroot本体のhost package履歴も最終照合が残る。
+- CSV33行・metadata・SDK証拠archiveを追加。失敗試行4件とskipを保持した。
+- R24は実施済みと残件を分離した。全体の完了扱いとHANDOFF撤去はまだしない。
+
+最後にSDK監査、固定版本文の同期、全体検査を完成し、このfileと台帳の参照を削除する。
+非WIPの日本語commitを追加して通常pushする。CIは監視しない。
+
 [監査本文](buildroot.md) / [実験記録](../../experiments/2026-12-07-buildroot-202611.md)
 
 採用完了ではない。コンテキストを切り替えても継続できるよう、更新候補と確認済み範囲を保存する。

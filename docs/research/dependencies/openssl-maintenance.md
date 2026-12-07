@@ -4,19 +4,24 @@
 
 Buildroot 2026.11の固定commit
 `fdd5941e9753447802dc5fdcd67da3fc31f86659`では、上流recipeが
-target/hostとも3.5.10 LTSを選びます。外部の3.5.9 overrideと追加hashは撤去候補です。
+target/hostとも3.5.10 LTSを選びます。利用者は2026-12-07に、
+外部の3.5.9 overrideと追加hashの撤去を承認しました。
 3.5系列の保守期限2030-04-08と、4系へ移行しない判断は維持します。
 旧recipeの3.6.5からの変更と、実際の製品3.5.9から3.5.10への更新を区別します。
 hash・licenseとbuild・暗号の完了条件は
 [更新実験](../../experiments/2026-12-07-buildroot-202611.md)で管理します。
-完了前にoverride撤去を受入れ済みとはしません。
+recipeのsource・license hash、強制hash、full build、legal-info、
+OpenSSL 3.5.10のhost暗号suite、QEMU A/Bの結果を撤去の根拠とします。
+実機での暗号性能・電源断とSDK全体の監査は、この撤去判断とは分けます。
 
 3.5.9から3.5.10のCHANGESは全項目を対象にします。ConfigureとLICENSE.txtは
 byte一致です。既存の148 tokenの採取表を書き換えず、
 [追加Kconfigと既定値の判断](../component-options/buildroot-202611.md)を分けます。
 CMSはML-DSA-87とSHA-512限定を維持し、ML-KEMと
 `SecP384r1MLKEM1024`を削りません。host-raucを3.5.10で再buildし、
-署名・PKI・release runtimeの正負試験をやり直します。
+署名・PKI・release runtimeの正負試験を実施しました。
+signing-digestは14件中1件が旧比較binaryの機能不足でskip、
+PKI 42件・release-signing 46件は成功です。
 
 監視はBuildroot recipeの版とOpenSSL公式配布表を照合します。
 override撤去後も採用中の3.5系列、他系列の最新公開版、保守期限を別々に示します。

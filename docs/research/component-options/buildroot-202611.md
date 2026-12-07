@@ -55,6 +55,8 @@ kernelのfs-verity機能や、既存RAUCのbundle用verity metadataと同じ設�
 | pyproject-hooks 1.3/1.3.3のbackend警告・例外・in-tree path検証 | 修正を採用候補とし、backend変更はしない。Python 3.8以上の最低要件は満たす。subprocess_runnerをthread-safeと仮定しない。1.3.3は版・配布tagの同期だけでcode変更なし | frontendや並列backend呼出を変更する場合 |
 
 upstreamのoption追加をKconfigで新しく公開したoptionと数え直さない。
+SDK内包物の追加API・option・既定値も[SDK監査表](../dependencies/buildroot-202611-sdk.md)で
+採否と再確認の対象を分ける。表が途中である部品を監査完了と数えない。
 OpenSSL 3.5.9と3.5.10のConfigureはbyte一致し、既存の
 [Configure表](openssl-configure.csv)と[最小化表](openssl-minimal-options.csv)の
 3.5.9採取値を書き換えない。148 tokenの母集団と既定宣言は3.5.10にも共通である。
