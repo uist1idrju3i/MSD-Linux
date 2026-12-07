@@ -13,7 +13,7 @@ URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-up
 
 発行するroot CAとrelease鍵・証明書はML-DSA-87、CMS content digestはSHA-512とする。
 固定OpenSSL 3.5.9と、digest指定patchを適用したRAUC 1.15.2を使う。
-本番のML-DSA-87公開証明書は未登録である。既存のP-256公開fileは交換せず残しているが、releaseの署名には使えない。
+本番のML-DSA-87公開CA・release証明書を登録した。P-256とML-DSA-87の混在は引き続き拒否する。
 公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行と本番署名を止める。
 旧端末はSD imageを焼き直す。橋渡しbundleと両CAの併置は作らない。
 実機の受入れは[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)で別に管理する。
@@ -102,9 +102,21 @@ CAの更新後は以前のdev bundleを新CAで検証できないため、rootfs
 ## 公開証明書とproductionの署名
 
 公開情報は`board/cardputerzero/keys/rauc-ca.pem`と`board/cardputerzero/keys/rauc-release.pem`である。
-現在のfileは旧P-256であり、本番ML-DSA-87の登録完了を表さない。release処理は未登録を明示して停止し、dev鍵へ代替しない。
-利用者がofflineで発行した両公開fileをbyte一致で配置する。移送前後で両証明書のDERのSHA-512 fingerprintを別経路の記録と照合し、ML-DSA-87の公開鍵・署名算法、chain、codeSigning用途と期限を確認する。
-登録PRでは`tests/rauc-pki`の固定fingerprintと「旧証明書を拒否する」試験を新証明書の受入試験へ更新し、秘密鍵なしで公開情報だけをcommitする。
+利用者がofflineで発行・照合した両公開fileをbyte一致で配置した。固定OpenSSL 3.5.9でもchain、codeSigning用途、ML-DSA-87の公開鍵・署名算法を確認した。
+`tests/rauc-pki`は両証明書のDERのSHA-512を固定し、本番公開証明書の受入れとP-256・混在・dev trustの拒否を検査する。公開証明書の登録による停止は解消したが、Secretとの不一致や不正なtrustを許すものではない。dev鍵へ代替しない。
+
+| 公開証明書 | 有効期間（UTC） | 制約 |
+|---|---|---|
+| root CA | 2026-12-07 11:39:26〜2036-12-04 11:39:26 | ML-DSA-87、CA:TRUE、pathlen:0 |
+| release | 2026-12-07 11:41:42〜2027-12-07 11:41:42 | ML-DSA-87、CA:FALSE、codeSigning |
+
+root CAのSHA-512 fingerprint:
+`A5:C4:DD:03:C7:A9:B3:66:9E:EE:60:27:C8:66:A1:E4:6A:EF:FD:54:6B:43:E9:50:12:E1:08:44:B5:1C:1C:62:8A:0B:3D:7D:44:CD:00:22:DD:BC:03:F5:9A:A6:D7:73:F2:B5:72:F9:78:97:F0:00:15:12:56:EE:7C:98:F0:D8`
+
+releaseのSHA-512 fingerprint:
+`34:6B:AC:D3:C3:70:EA:E2:68:F7:20:83:FC:4C:97:15:C7:F8:FA:17:8C:A5:FA:B6:E3:4E:BE:59:ED:D2:8C:B2:2F:F6:DB:4E:7D:DB:C0:1B:3E:DD:EE:D8:F0:98:08:CA:3D:9A:64:90:A9:B2:47:11:FF:46:4E:2D:83:C4:9D:89`
+
+更新時も両公開証明書のfingerprintを別経路で照合し、秘密鍵なしで公開情報だけをcommitする。
 本番root秘密鍵を受領したりGitHubへ登録したりはしない。
 週次workflowは公開release証明書がなければ成功して何もしない。残り30日以内と期限切れを通知し、同じ期限のIssueは閉じたものも含めて重複作成しない。
 未登録・workflow停止・GitHub障害時は通知されないため、offlineの管理台帳にも期限と担当者を記録する。
