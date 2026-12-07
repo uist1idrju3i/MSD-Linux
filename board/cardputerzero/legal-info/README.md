@@ -12,9 +12,11 @@
 
 ## 未収集
 
-Bootlinの23 source archive、約335 MiBは収集していません。各URL・参照hash・当時のbyte数をmanifestへ列挙しました。GCC初期段と最終段は同じsourceを参照します。数値は独立archiveを数えたもので、component数ではありません。
+Bootlin 2026.08-1の24 source archive、373,369,524 bytesは補足archiveに含めていません。各URL・参照hash・取得時のbyte数をmanifestへ列挙します。pin更新時には本文のhashも照合しましたが、CIのcollectorがsource本文を収集する機能ではありません。GCC初期段と最終段は同じsourceを参照します。数値は独立archiveを数えたもので、26 componentとは別です。
 
-patch本文・seriesと適用順序、Bootlin builder tree全体、Linux headers 5.4.296のlicense原文も未収集です。directoryとbuilder recipeの参照を、必要なpatchを全部保存した証拠とはしません。製品の外部tree全体のarchiveも含まず、project commitとcollectorのhashだけを記録しています。
+patch本文・seriesと適用順序、Bootlin builder tree全体も未収集です。directoryとbuilder recipeの参照を、必要なpatchを全部保存した証拠とはしません。製品の外部tree全体のarchiveも含まず、project commitとcollectorのhashだけを記録しています。
+
+2025.08-1では未収集だったLinux headersのlicenseは、2026.08-1のsummaryに宣言された5.10.269の3 fileを固定hashで収集します。別版からの流用ではありません。全体は48 license fileです。旧pinは当時の記録として保持します。
 
 Buildroot archiveの追加で元の「Buildroot source未保存」のREADMEが消えたように扱いません。Bootlin licenseの補足も、元packageのLICENSE_FILES定義を変更したものではありません。対応sourceの充足、toolchain再構築、全配布物の許諾条件は別に点検してください。
 

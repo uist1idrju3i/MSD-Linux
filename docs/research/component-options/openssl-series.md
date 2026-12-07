@@ -1,5 +1,12 @@
 # OpenSSL 3.6.5から3.5.9への系列変更
 
+本書とCSVは2026-11の系列変更時の比較である。2026-12-07の更新候補は
+Buildroot 2026.11が選ぶ3.5.10で、版overrideの撤去を検証している。
+[保守記録](../dependencies/openssl-maintenance.md)、
+[Configureのbyte一致と追加Kconfig](buildroot-202611.md)、
+[更新実験](../../experiments/2026-12-07-buildroot-202611.md)を参照する。
+旧版の採取値や当時未公開だった修正の記述は、当時の記録として残す。
+
 2026-11-12。版・保守・4系の判断は[保守記録](../dependencies/openssl-maintenance.md)、生成物と回帰は[実験記録](../../experiments/2026-11-12-openssl-3.5-lts.md)に分けます。3.5 LTS採用は利用者の決定です。別TLS library、自作暗号実装への置換は[既存の暗号比較](../alternatives/crypto.md)と単一OpenSSL方針により今回の対象外です。
 
 ## 全変更履歴の比較範囲

@@ -463,6 +463,14 @@ assert module.parse_buildroot_point_release(
     "2026.08.x",
 ) == ("2026.08.1", "d" * 40)
 assert module.parse_buildroot_point_release("", "2026.08.x") == ("", "")
+assert module.parse_buildroot_point_release(
+    f"{'a' * 40}\trefs/tags/2026.11\n"
+    f"{'b' * 40}\trefs/tags/2026.11^{{}}\n"
+    f"{'c' * 40}\trefs/tags/2026.11-rc3\n"
+    f"{'d' * 40}\trefs/tags/2027.02.1^{{}}\n",
+    "2026.11.x",
+) == ("2026.11", "b" * 40)
+assert module.parse_buildroot_point_release("", "2026.11.x") == ("", "")
 assert module.parse_runner_labels("| `ubuntu-24.04` | beta image |\n") == [
     ("ubuntu-24.04", "beta")
 ]
@@ -704,6 +712,21 @@ with patch.object(module, 'fetch', side_effect=OSError('offline')), contextlib.r
 override_file.unlink()
 print('ok - monitors the override series, supported retirement candidates and invalid/offline inputs')
 
+with patch.object(module, 'fetch', lambda url: (
+        'LIBOPENSSL_VERSION = 3.5.10\n' if url.endswith('/package/libopenssl/libopenssl.mk')
+        else openssl_fetch(url).replace('openssl-3.5.9.tar.gz', 'openssl-3.5.10.tar.gz'))):
+    rows = module.openssl_rows(passed, date(2026, 12, 7))
+    assert rows[0][1:4] == ('3.5.10', '4.1.0', '更新あり')
+    assert rows[2][1:4] == ('3.5.10', '3.5.10', '最新')
+    assert not any('retirement' in row[0] for row in rows)
+with patch.object(module, 'fetch', lambda url: (
+        'LIBOPENSSL_VERSION = 3.5.8\n' if url.endswith('/package/libopenssl/libopenssl.mk')
+        else openssl_fetch(url))):
+    assert module.openssl_rows(passed, date(2026, 12, 7))[2][1:4] == ('3.5.8', '3.5.9', '更新あり')
+with patch.object(module, 'fetch', side_effect=OSError('offline')), contextlib.redirect_stderr(io.StringIO()):
+    assert module.upstream_summary(module.openssl_rows(passed, date(2026, 12, 7))) == '監視失敗（未確認）'
+print('ok - after override retirement, monitors both the adopted OpenSSL series and newer series')
+
 for bad in (
     '', openssl_downloads.replace('End-of-Life', 'Unknown'),
     openssl_downloads.replace('openssl-4.1.0', 'openssl-4.1.0-rc1'),
@@ -810,6 +833,28 @@ crypt_override.unlink()
 with patch.object(module, 'fetch', fake_fetch):
     assert module.cryptsetup_rows(crypt_root)[0][1] == '2.8.7'
 print('ok - cryptsetup override, stable-series updates, retirement and missing/error inputs')
+
+def retired_crypt_fetch(url, listing):
+    if url.endswith('/cryptsetup.mk'):
+        return 'CRYPTSETUP_VERSION = 2.8.9\n'
+    return listing
+
+
+for listing, latest, state in (
+        ('<a href="cryptsetup-2.8.9.tar.xz">stable</a>', '2.8.9', '最新'),
+        ('<a href="cryptsetup-2.8.10.tar.xz">stable</a>'
+         '<a href="cryptsetup-2.9.0.tar.xz">other series</a>'
+         '<a href="cryptsetup-2.8.99-rc1.tar.xz">rc</a>', '2.8.10', '更新あり'),
+        ('', '確認できず', '確認できず'),
+        ('<a href="cryptsetup-2.8.10-rc1.tar.xz">rc</a>', '確認できず', '確認できず')):
+    with patch.object(module, 'fetch', lambda url: retired_crypt_fetch(url, listing)):
+        rows = module.cryptsetup_rows(crypt_root)
+        assert len(rows) == 1
+        assert rows[0][1:4] == ('2.8.9', latest, state)
+with patch.object(module, 'fetch', side_effect=OSError('offline')):
+    rows = module.cryptsetup_rows(crypt_root)
+    assert len(rows) == 1 and rows[0][3] == '確認できず'
+print('ok - retired cryptsetup override uses the recipe and keeps updates and failures visible')
 
 def rauc_fetch(url, recipe='RAUC_VERSION = 1.15.2\n', releases='[{"tag_name":"v1.15.2"}]'):
     return recipe if url.endswith('/rauc.mk') else releases

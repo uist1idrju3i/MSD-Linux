@@ -153,7 +153,11 @@ def collect(repo, legal, sdk, pins_path, readme_path, license_dir=None):
                 "source_archive_bytes": sum(a["bytes"] for a in archives.values()),
                 "patches": [c["patch_location"] for c in components],
                 "bootlin_builder_tree": pins["builder_commit"],
-                "linux_headers_license": "5.4.296; no license file declared in SDK summary",
+                "linux_headers_license": next((
+                    c["version"] + "; no license file declared in SDK summary"
+                    for c in components
+                    if c["component"] == "linux-headers" and not c["licenses"]
+                ), None),
                 "external_tree_archive": "not collected; project commit and collector hash recorded",
             },
         }
@@ -193,7 +197,7 @@ def main():
     args = parser.parse_args()
     try:
         result = collect(ROOT, args.output / "legal-info", args.output / "host/opt/ext-toolchain",
-                         INPUTS / "bootlin-2025.08-1.json", INPUTS / "README.md", args.license_dir)
+                         INPUTS / "bootlin-2026.08-1.json", INPUTS / "README.md", args.license_dir)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f"error: legal-info supplement: {error}", file=sys.stderr)
         return 1
@@ -201,7 +205,10 @@ def main():
     print(f"ok - supplement: Buildroot {result['buildroot']['gitlink_commit']}, "
           f"{len(result['components'])} components, {count} verified license files")
     print(f"uncollected - {len(result['uncollected']['source_archives'])} source archives; "
-          "patches; Bootlin builder tree; Linux headers 5.4.296 license")
+          "patches; Bootlin builder tree")
+    if result["uncollected"]["linux_headers_license"]:
+        print("uncollected - Linux headers license: "
+              + result["uncollected"]["linux_headers_license"])
     return 0
 
 

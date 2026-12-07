@@ -702,9 +702,9 @@ class Release(Fixture):
 
     def test_runtime_rejects_unpatched_rauc_and_wrong_openssl(self):
         with mock.patch.object(RELEASE.PKI, "run", return_value=b"OpenSSL 3.5.8 "):
-            with self.assertRaisesRegex(ValueError, "OpenSSL 3.5.9"):
+            with self.assertRaisesRegex(ValueError, "OpenSSL 3.5.10"):
                 RELEASE.validate_tools("openssl", "rauc")
-        with mock.patch.object(RELEASE.PKI, "run", side_effect=[b"OpenSSL 3.5.9 ", b"rauc 1.15.2", b"bundle help"]):
+        with mock.patch.object(RELEASE.PKI, "run", side_effect=[b"OpenSSL 3.5.10 ", b"rauc 1.15.2", b"bundle help"]):
             with self.assertRaisesRegex(ValueError, "signing-digest patch"):
                 RELEASE.validate_tools("openssl", "rauc")
 

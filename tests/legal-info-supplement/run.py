@@ -113,6 +113,8 @@ class Collector(unittest.TestCase):
         self.assertEqual(result["components"][1]["license_status"], "uncollected")
         self.assertEqual(len(result["uncollected"]["source_archives"]), 2)
         self.assertEqual(result["uncollected"]["source_archive_bytes"], 30)
+        self.assertEqual(result["uncollected"]["linux_headers_license"],
+                         "5.4.296; no license file declared in SDK summary")
         with (output / "manifest.csv").open() as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(rows[0]["source_sha256"], "")
@@ -122,6 +124,19 @@ class Collector(unittest.TestCase):
         for line in (output / "SHA256SUMS").read_text().splitlines():
             digest, path = line.split("  ", 1)
             self.assertEqual(module.sha256(output / path), digest)
+
+    def test_headers_license_is_not_reported_missing_when_collected(self):
+        path = "linux-headers-5.4.296/COPYING"
+        put(self.licenses / path, "headers license\n")
+        self.data["components"][1]["licenses"] = [{
+            "path": path,
+            "url": "https://toolchains.bootlin.com/downloads/releases/licenses/" + path,
+            "sha256": module.sha256(self.licenses / path),
+        }]
+        self.save()
+        result = self.collect()
+        self.assertIsNone(result["uncollected"]["linux_headers_license"])
+        self.assertEqual(result["components"][1]["license_status"], "collected/hash-verified")
 
     def test_hash_mismatch_never_publishes_supplement(self):
         put(self.licenses / "compiler-1/COPYING", "tampered\n")
@@ -202,11 +217,11 @@ class Collector(unittest.TestCase):
             module.download("http://example.invalid/license")
 
     def test_pinned_inventory_and_ci_order(self):
-        pins = json.loads((module.INPUTS / "bootlin-2025.08-1.json").read_text())
-        self.assertEqual(len(pins["components"]), 25)
-        self.assertEqual(sum(len(c["licenses"]) for c in pins["components"]), 41)
+        pins = json.loads((module.INPUTS / "bootlin-2026.08-1.json").read_text())
+        self.assertEqual(len(pins["components"]), 26)
+        self.assertEqual(sum(len(c["licenses"]) for c in pins["components"]), 48)
         self.assertEqual(len({c["source_url"] for c in pins["components"]
-                              if c["source_archive"] != "not saved"}), 23)
+                              if c["source_archive"] != "not saved"}), 24)
         workflow = (ROOT / ".github/workflows/build.yml").read_text()
         self.assertIn("make -C output legal-info\n            python3 .github/scripts/legal-info-supplement.py --output output", workflow)
         self.assertIn('"legal-info-supplement"', (ROOT / ".github/scripts/run-host-tests.py").read_text())

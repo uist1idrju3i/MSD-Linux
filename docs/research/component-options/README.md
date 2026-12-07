@@ -10,6 +10,7 @@
 
 | 主題 | 本文 |
 |---|---|
+| Buildroot 2026.11とBootlin 2026.08-1への更新 | [新option・既定値・defconfig正規化の採否](buildroot-202611.md)、[比較実験](../../experiments/2026-12-07-buildroot-202611.md)。完了条件と未確認は実験記録で区別 |
 | cryptsetup 2.8.9のsecurity修正・新option・OPAL互換性 | [全release noteの分類と採否](cryptsetup-2.8.9.md)、[更新検証](../../experiments/2026-11-26-cryptsetup-2.8.9.md) |
 | OpenSSLのCMP・QUIC・SSL trace・compressionの限定比較 | [利用者・全38 symbol](openssl-features.md)、[cold full build実験](../../experiments/2026-11-23-openssl-features.md) |
 | kbdのtool配送・loadkeys保持とBusyBoxの区別 | [選択肢と採否](kbd.md)、[容量・QEMU比較](../../experiments/2026-11-23-kbd-tools.md) |

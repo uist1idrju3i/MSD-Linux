@@ -1,6 +1,33 @@
 # OpenSSLの版と保守期限の監視
 
-## 現在の判断（2026-11-12）
+## 現在の構成（2026-12-07）
+
+Buildroot 2026.11の固定commit
+`fdd5941e9753447802dc5fdcd67da3fc31f86659`では、上流recipeが
+target/hostとも3.5.10 LTSを選びます。2026-12-07にbuild・試験の結果を根拠として、
+外部の3.5.9 overrideと追加hashの撤去を採用しました。
+3.5系列の保守期限2030-04-08と、4系へ移行しない判断は維持します。
+旧recipeの3.6.5からの変更と、実際の製品3.5.9から3.5.10への更新を区別します。
+hash・licenseとbuild・暗号の完了条件は
+[更新実験](../../experiments/2026-12-07-buildroot-202611.md)で管理します。
+recipeのsource・license hash、強制hash、full build、legal-info、
+OpenSSL 3.5.10のhost暗号suite、QEMU A/Bの結果を撤去の根拠とします。
+実機での暗号性能・電源断とSDK全体の監査は、この撤去判断とは分けます。
+
+3.5.9から3.5.10のCHANGESは全項目を対象にします。ConfigureとLICENSE.txtは
+byte一致です。既存の148 tokenの採取表を書き換えず、
+[追加Kconfigと既定値の判断](../component-options/buildroot-202611.md)を分けます。
+CMSはML-DSA-87とSHA-512限定を維持し、ML-KEMと
+`SecP384r1MLKEM1024`を削りません。host-raucを3.5.10で再buildし、
+署名・PKI・release runtimeの正負試験を実施しました。
+signing-digestは14件中1件が旧比較binaryの機能不足でskip、
+PKI 42件・release-signing 46件は成功です。
+
+監視はBuildroot recipeの版とOpenSSL公式配布表を照合します。
+override撤去後も採用中の3.5系列、他系列の最新公開版、保守期限を別々に示します。
+3.5.10が現行でも4系の更新を黙って隠さず、取得失敗は「確認できず」とします。
+
+## 2026-11-12の選定・override導入記録
 
 利用者の決定により、Buildroot 2026.08.xの固定commitは動かさず、target `libopenssl` と `host-libopenssl` を外部treeで**3.5.9 LTS**に固定します。保守期限は2030-04-08です。[機能・option・既定値の比較](../component-options/openssl-series.md)と[build・QEMUの記録](../../experiments/2026-11-12-openssl-3.5-lts.md)を分けます。同一majorのAPI/ABI方針だけで、CLIやproviderの動作まで同じとは判断しません。
 
@@ -37,11 +64,11 @@
 
 ### 外部overrideの仕組みと廃止条件
 
-[defconfig](../../../configs/msd_cardputerzero_defconfig)の`BR2_PACKAGE_OVERRIDE_FILE`から[package-overrides.mk](../../../board/cardputerzero/package-overrides.mk)を読み、`override LIBOPENSSL_VERSION = 3.5.9`を指定します。BuildrootのMakefileはこのfileを組込みrecipeより前に読みます。通常の代入では後のrecipeに上書きされるため`override`を使います。hostの版はtargetを継承します。
+[当時のdefconfig](https://github.com/uist1idrju3i/MSD-Linux/blob/a063ec6bcf149944497b55dbdb6dd71f65985d31/configs/msd_cardputerzero_defconfig)の`BR2_PACKAGE_OVERRIDE_FILE`から[当時のpackage-overrides.mk](https://github.com/uist1idrju3i/MSD-Linux/blob/a063ec6bcf149944497b55dbdb6dd71f65985d31/board/cardputerzero/package-overrides.mk)を読み、`override LIBOPENSSL_VERSION = 3.5.9`を指定します。BuildrootのMakefileはこのfileを組込みrecipeより前に読みます。通常の代入では後のrecipeに上書きされるため`override`を使います。hostの版はtargetを継承します。
 
 `external.mk`でrecipe評価後に版だけを変えたり、`*_OVERRIDE_SRCDIR`でdownload/hash処理を迂回したりしません。独自のOpenSSL providerやrecipe全体の複製も不要です。`vendor/`は変更しません。
 
-既存`BR2_GLOBAL_PATCH_DIR`を使い、[追加hash](../../../board/cardputerzero/patches/libopenssl/libopenssl.hash)に[公式sha256](https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz.sha256)と照合したtarballの値を記録します。
+既存`BR2_GLOBAL_PATCH_DIR`を使い、[当時の追加hash](https://github.com/uist1idrju3i/MSD-Linux/blob/a063ec6bcf149944497b55dbdb6dd71f65985d31/board/cardputerzero/patches/libopenssl/libopenssl.hash)に[公式sha256](https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz.sha256)と照合したtarballの値を記録します。
 
 ```text
 openssl-3.5.9.tar.gz  603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a

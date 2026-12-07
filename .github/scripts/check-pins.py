@@ -257,6 +257,15 @@ def openssl_rows(root: Path, today: date) -> list[tuple[str, str, str, str, str]
         ("OpenSSL (Buildroot target/host)", pin, latest, version_state, downloads_url),
         ("OpenSSL upstream support", pin, expiry, support_state, support_source),
     ]
+    if not override_pin and pin != "未設定":
+        release = releases.get(pin.rsplit(".", 1)[0])
+        series_latest = release[0] if release else "確認できず"
+        series_state = (
+            ("最新" if pin == series_latest else "更新あり")
+            if release else "確認できず"
+        )
+        rows.append(("OpenSSL adopted series", pin, series_latest,
+                     series_state, downloads_url))
     if override_pin:
         branch = parse_buildroot_branch((root / ".gitmodules").read_text())
         for ref, upstream_pin in (("pinned", recipe_pin), (branch, "")):

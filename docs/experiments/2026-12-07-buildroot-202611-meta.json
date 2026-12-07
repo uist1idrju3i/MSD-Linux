@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "record_state": "release-interval audit complete; emulation and source-collection limits retained",
+  "audit_counts": {"sdk_components": 26, "changed_host_packages_excluding_buildroot": 16},
+  "sdk_final_evidence": {
+    "archive": "2026-12-07-buildroot-202611-sdk-final-06.tar.gz",
+    "sha256": "2d53df09e41e693a6b8195c833ac86f0d643b411607db5292be4aa16fe44fec5",
+    "files": 76,
+    "bytes": 1815515
+  },
+  "result_source": "manual transcription of checkpoint-03 archived measurements and exit files",
+  "csv_sha256": "9402246f6953702bca06703aeb1ad66ba48c7f75eceef019af2e8a18f2ab0f2f",
+  "baseline_source_commit": "a063ec6bcf149944497b55dbdb6dd71f65985d31",
+  "candidate_resume_checkout": "03c802f25465505ccae56ddec60c1dc3959f8fe8",
+  "candidate_initial_compile": "dirty working tree before the WIP commits; not a clean checkout rebuild",
+  "buildroot": {
+    "baseline": "bbbdab36565d4941b6b0449a0eedb5aac8a10c2e",
+    "candidate": "fdd5941e9753447802dc5fdcd67da3fc31f86659"
+  },
+  "bootlin": {
+    "baseline": "2025.08-1",
+    "candidate": "2026.08-1",
+    "candidate_builder": "48bfc2c656979dbbb24277ffc6746ea7a6af4a50"
+  },
+  "development_image": "sha256:b6518c02d3f8f84f45ecbca805b649632ba5687a50a86a6d6b8fb2b6e1c54483",
+  "tools": {
+    "qemu": "11.1.3",
+    "kernel": "6.18.64",
+    "candidate_gcc": "15.3.0",
+    "candidate_binutils": "2.45.1",
+    "candidate_openssl": "3.5.10",
+    "candidate_rauc": "1.15.2",
+    "pki_release_python": "/usr/bin/python3 inside development image"
+  },
+  "candidate_host_binary_sha256": {
+    "rauc": "24df0db46d0d11a4fd72232044e56cd93573bf1f1576f0df14b743138bc0e39f",
+    "openssl": "48d21c79790bf188c92b038942c696a58fb868d33f09221f0dc840ffc441731e",
+    "mksquashfs": "0f6a524f7a843bf6e6a62ec43c5e8b84ee07d550100983485bbfbfebbc9608d4"
+  },
+  "outputs": {
+    "baseline": "output-buildroot-202611/baseline-02",
+    "candidate": "output-buildroot-202611/candidate",
+    "comparison": "output-buildroot-202611/comparison-01"
+  },
+  "cache_state": "independent fresh output trees with shared downloads and ccache; candidate resumed after post-build failure",
+  "repetitions": "one build acceptance comparison and one fresh/restart pair per slot; no performance inference",
+  "instrument_controls": "comparison script self-tests cover identical, mutated, empty, missing, malformed and overflowing fixtures",
+  "nvd_snapshot": "279868d56a4fb01f19387afe98e643b18c56dba233e1e5995994750f9aec34ab",
+  "evidence_archive": "2026-12-07-buildroot-202611-checkpoint-03.tar.gz",
+  "evidence_sha256": "4ddc8a25762420bdb40d43e8c6b575fd4cd28e3b9e13084a9553a8322e3c1d85",
+  "evidence_files": 223,
+  "retirement_acceptance": {
+    "date": "2026-12-07",
+    "authority": "agent assessment based on build and test evidence",
+    "openssl": "recipe 3.5.10",
+    "cryptsetup": "recipe 2.8.9"
+  },
+  "limits": [
+    "network-binary skips retained by user decision",
+    "old baseline RAUC lacks the optional digest comparison patch",
+    "external SDK internals are not individually covered by product SBOM CPE matching",
+    "emulation does not verify firmware tryboot, peripheral hardware or power loss",
+    "no A53 hardware performance measurement"
+  ]
+}

@@ -46,7 +46,7 @@ offlineでの発行、CLI登録、365日の有効期間、期限1か月前の更
 登録済みroot CAの有効期間は2026-12-07 11:39:26〜2036-12-04 11:39:26 UTC、releaseは2026-12-07 11:41:42〜2027-12-07 11:41:42 UTCです。
 両証明書のSHA-512 fingerprintは[PKIの公開証明書記録](RAUC-PKI.md#公開証明書とproductionの署名)を正本とします。利用者は次の順序で切り替えます。
 
-1. 固定OpenSSL 3.5.9を用意したoffline機で、[PKIの発行手順](RAUC-PKI.md#offlineでの発行)に従い暗号化root鍵・CAとrelease鍵・codeSigning証明書を新規発行します。root秘密鍵はofflineから出しません。
+1. 固定OpenSSL 3.5.10を用意したoffline機で、[PKIの発行手順](RAUC-PKI.md#offlineでの発行)に従い暗号化root鍵・CAとrelease鍵・codeSigning証明書を新規発行します。root秘密鍵はofflineから出しません。
 2. 両公開証明書のDERのSHA-512 fingerprintを移送前後・別経路で照合し、chain、算法、用途、期限を確認します。今回の公開fileとhost試験の固定値は更新済みです。次回の証明書交換でも同じ照合を行います。
 3. Environment `production`の`MSD_RAUC_SIGNING_KEY`と`MSD_RAUC_RELEASE_CERT`を、照合したrelease鍵・証明書の組で差し替えます。[登録コマンド](RAUC-PKI.md#公開証明書とproductionの署名)を使い、RepositoryやOrganizationのSecretへは置きません。
 4. 保護設定とhost検証・target受入れを確認してから、tagの発行と署名を再開します。SDを焼き直す旧端末のbackupと復旧も先に確認します。
@@ -64,7 +64,7 @@ productionの承認後、署名直前にもtag・台帳・Environmentの保護�
 
 build jobはcommit済みの公開CAを渡し、dev鍵がなく、targetのCAと由来releaseが一致することを確認します。
 同時に、targetに旧commandと旧trust directoryが無いことを検査します。Ed25519の公開鍵配置・秘密鍵・署名は使いません。
-raw FATとSquashFS、機種・versionのmetadata、digest指定patch済みhost RAUC 1.15.2と固定OpenSSL 3.5.9のruntimeを同一runのartifactでsign jobへ渡します。
+raw FATとSquashFS、機種・versionのmetadata、digest指定patch済みhost RAUC 1.15.2と固定OpenSSL 3.5.10のruntimeを同一runのartifactでsign jobへ渡します。
 受渡しのhash、権限分離、runtimeを選んだ理由は[PKIの手順](RAUC-PKI.md#sign-jobのhost-rauc)を参照してください。
 
 sign jobはSecretの証明書とcommit済み証明書の一致、秘密鍵との対応を検査します。
