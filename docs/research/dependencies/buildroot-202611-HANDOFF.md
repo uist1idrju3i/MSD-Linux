@@ -14,10 +14,36 @@ rebase・force pushは行っていない。追跡差分の保全stashは削除�
 | baseline | `b8285cf67b7d` | `output-buildroot-202611/baseline-02.log` |
 | candidate | `d0ebc9739c25` | `output-buildroot-202611/candidate-build.log` |
 
-両者は独立出力で継続中である。終了event監視のtool shell IDは`04f3e4`。
+baselineは終了0を取得した。candidateは引き続きkernelをcompile中である。
+どちらも再起動していない。終了event監視のtool shell IDは`04f3e4`。
 終了時に同directoryの`baseline-02-docker-exit.json`と`candidate-docker-exit.json`へ
 保存する。実際の終了値は`Actor.Attributes.exitCode`を読む。
 古いbuildの成功を推定せず、この値と最終logを確認する。
+
+## 次の区間で追加確認したこと
+
+- baselineの実際の終了値は`baseline-02-docker-exit.json`の`exitCode=0`。
+- baselineのlegal-infoは`baseline-legal-info-02.log`、終了0。
+  hash errorはなく、Buildroot sourceと外部SDK licenseの標準warningは残った。
+- baselineの補足collectorは`baseline-collector-01.log`、終了0。
+  旧Buildroot `bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`、
+  25 component、41 license fileを照合した。
+  23 source archive・patch・builder tree・旧Linux headers licenseは未収集のまま明示する。
+- baseline legal-infoの初回はrootless DockerのUID指定を誤り、終了2。
+  `baseline-legal-info-01.log`に保存した。環境診断でrootlessを確認し、
+  wrapperと同じcontainer内UID 0へ直した。product設定を変更した回避ではない。
+- baselineの生成済みMakefileはhost絶対pathを持つ。同じ開発image・rootless UID・
+  security設定でrepoを元のpathと`/work`の両方へbindするDocker実行を使用した。
+  imageは`sha256:b6518c02d3f8f84f45ecbca805b649632ba5687a50a86a6d6b8fb2b6e1c54483`のまま。
+- [比較script](../../experiments/2026-12-07-buildroot-202611.py)を追加した。
+  自己試験は正常・変更・空・欠落・形式不正・容量超過の3試験で成功した。
+  実成果物への実行はまだ行っていない。rootfsの256 MiBだけを機械判定し、
+  boot partitionの64 MiBは別途照合する。
+
+candidateの終了値、legal-info、補足collectorはまだない。
+以降はcandidate完了を待ち、そのlegal-infoと補足を収集してから、
+host-rauc、QEMU、成果物比較、同一NVD、SDK監査の順に進める。
+既存raw資料を取得しただけでSDKの全中間履歴を読了したとはしない。
 
 baselineのsourceはa063ec6の独立worktreeである。
 新mainとの製品入力差分はなく、開発imageも両者共通なので再buildしない。
