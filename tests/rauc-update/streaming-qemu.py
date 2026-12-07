@@ -30,6 +30,101 @@ SPEC = importlib.util.spec_from_file_location(
     "streaming_qemu", ROOT / "board/cardputerzero/tools/bench/rauc-streaming-qemu.py")
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
+EXTERNAL = M.load("external_acceptance", ROOT / "board/cardputerzero/tools/bench/rauc-writer-external.py")
+
+
+class ExternalAcceptanceTest(unittest.TestCase):
+    def test_reboot_replacement_preserves_link_target_and_rejects_escaped_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "root"
+            (root / "sbin").mkdir(parents=True)
+            outside = Path(temporary) / "outside"
+            outside.mkdir()
+            busybox = outside / "reboot"
+            busybox.write_text("unchanged executable")
+            (root / "sbin/reboot").hardlink_to(busybox)
+            EXTERNAL.replace_reboot(root)
+            self.assertIn("MSD_TRYBOOT_REQUEST", (root / "sbin/reboot").read_text())
+            self.assertEqual(busybox.read_text(), "unchanged executable")
+            (root / "sbin/reboot").unlink()
+            with self.assertRaises(FileNotFoundError):
+                EXTERNAL.replace_reboot(root)
+            (root / "sbin").rmdir()
+            (root / "sbin").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "escapes"):
+                EXTERNAL.replace_reboot(root)
+            self.assertEqual(busybox.read_text(), "unchanged executable")
+
+    def test_image_files_reject_missing_symlinks_and_escaped_parent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "root"
+            root.mkdir()
+            (root / "file").write_text("public CA")
+            (Path(temporary) / "external").write_text("outside image")
+            self.assertEqual(EXTERNAL.image_file(root, "file"), root / "file")
+            (root / "link").symlink_to(root / "file")
+            (root / "outside").symlink_to(Path(temporary), target_is_directory=True)
+            for name in ("missing", "link", "outside/external"):
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    EXTERNAL.image_file(root, name)
+
+    def test_initial_version_is_strictly_older_without_weakening_floor(self):
+        self.assertEqual(EXTERNAL.initial_version("100", None), (100, 99))
+        self.assertEqual(EXTERNAL.initial_version("100", 50), (100, 50))
+        for version, initial in (("", None), ("00100", 99), ("1", None), ("100", 100),
+                                 ("100", 101), ("100", 0), ("100", -1), ("x", None)):
+            with self.subTest(version=version, initial=initial), self.assertRaises(ValueError):
+                EXTERNAL.initial_version(version, initial)
+
+    def test_partition_copy_and_comparison_reject_empty_truncated_or_mismatched_inputs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            image, payload, copied = root / "image", root / "payload", root / "copied"
+            image.write_bytes(b"a" * 512 + b"b" * 512)
+            entry = {"start": 1, "size": 1}
+            EXTERNAL.copy_partition(image, entry, copied)
+            self.assertEqual(copied.read_bytes(), b"b" * 512)
+            for data, expected in ((b"b" * 512, True), (b"a", False), (b"", False), (b"b" * 513, False)):
+                payload.write_bytes(data)
+                self.assertEqual(EXTERNAL.matches(image, entry, payload), expected)
+            with self.assertRaises(ValueError):
+                EXTERNAL.copy_partition(image, {"start": 2, "size": 1}, root / "truncated")
+            self.assertEqual(image.read_bytes(), b"a" * 512 + b"b" * 512)
+
+    def test_partition_map_rejects_missing_overlapping_and_outside_entries(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            image = Path(temporary) / "image"
+            image.write_bytes(bytes(512 * 100))
+            entries = [{"node": str(image) + str(number), "start": (index + 1) * 10, "size": 5}
+                       for index, number in enumerate((1, 2, 3, 5, 6, 7))]
+            def check(items):
+                data = {"partitiontable": {"label": "dos", "sectorsize": 512, "partitions": items}}
+                with patch.object(EXTERNAL, "command", return_value=json.dumps(data)):
+                    return EXTERNAL.partitions(image)
+            self.assertEqual(set(check(entries)), {1, 2, 3, 5, 6, 7})
+            for items in ([], entries[:-1], entries + [entries[0]],
+                          entries[:-1] + [dict(entries[-1], start=10)],
+                          entries[:-1] + [dict(entries[-1], start=99)]):
+                with self.subTest(items=items), self.assertRaises(ValueError):
+                    check(items)
+
+    def test_kill_requires_positive_unambiguous_write_observation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for output in ("", "MSD_EXTERNAL_MIDWRITE=0\n", "MSD_EXTERNAL_MIDWRITE=1\n" * 2):
+                probe = EXTERNAL.Probe(Path(temporary), "cut", "A", 99, 99, "interrupt", 10)
+                with patch.object(probe, "call", side_effect=["", output]), patch.object(
+                        EXTERNAL.os, "killpg") as kill, self.assertRaises(ValueError):
+                    probe(MagicMock(), None)
+                kill.assert_not_called()
+            probe = EXTERNAL.Probe(Path(temporary), "cut", "A", 99, 99, "interrupt", 10)
+            session = MagicMock()
+            session.process.pid = 123
+            with patch.object(probe, "call", side_effect=["", "MSD_EXTERNAL_MIDWRITE=512\n"]), patch.object(
+                    EXTERNAL.os, "killpg") as kill, self.assertRaises(EXTERNAL.CutComplete):
+                probe(session, None)
+            kill.assert_called_once_with(123, signal.SIGKILL)
+            self.assertTrue(probe.cut)
+            self.assertEqual(probe.receipt["status"], "injected")
 
 
 def transcript(success=True):

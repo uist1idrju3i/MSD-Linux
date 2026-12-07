@@ -43,7 +43,10 @@ def remaining_timeout(timeout, deadline=None):
 
 
 def login(session, mode, timeout, prompt_seen=False):
-    session.login(mode, timeout, prompt_seen=prompt_seen)
+    if mode == "legacy-root":
+        serial_helpers().legacy_root_login(session.send, lambda marker: session.receive(marker, timeout))
+    else:
+        session.login(mode, timeout, prompt_seen=prompt_seen)
 
 
 def inspect_data(session, timeout, deadline=None):
@@ -88,11 +91,11 @@ def inspect_powerfail_data(session, timeout):
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
-              login_mode=None, before_authenticate=None):
+              login_mode=None, before_authenticate=None, admin_commands=None):
     login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "user")
-    if login_mode not in ("root-dev", "user"):
+    if login_mode not in ("legacy-root", "root-dev", "user"):
         raise ValueError("invalid login mode")
-    if login_mode == "user" and inspector is not None:
+    if login_mode == "user" and inspector is not None and admin_commands is None:
         raise ValueError("user mode does not expose an arbitrary inspector")
     shared = helpers()
     serial = serial_helpers()
@@ -136,7 +139,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         if result["interrupted"] is not None:
             raise ValueError("harness interrupted")
         session = serial.Session(process, serial_path, credentials, fresh,
-                                 **({"account_setup": True} if login_mode == "user" else {}))
+                                 **({"account_setup": True, **({"admin_commands": admin_commands}
+                                    if admin_commands is not None else {})} if login_mode == "user" else {}))
         session.before_authenticate = before_authenticate
         result["pid"] = process.pid
         try:
@@ -259,6 +263,9 @@ def main():
     for key in ("QEMU_DRIVE_FILE", "QEMU_DRIVE_FORMAT"):
         environment.pop(key, None)
     arguments = sys.argv[1:]
+    if environment.get("QEMU_LOGIN_MODE", "user") not in ("user", "root-dev"):
+        print("Invalid product login mode.", file=sys.stderr)
+        return 2
     gpio = "--gpio-smoke" in arguments
     if gpio:
         arguments.remove("--gpio-smoke")

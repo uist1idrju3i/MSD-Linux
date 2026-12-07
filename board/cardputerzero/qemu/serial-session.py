@@ -167,7 +167,7 @@ class Capture:
 
 class Session:
     def __init__(self, process, address, credentials, fresh, capture_limit=8 * 1024 * 1024,
-                 account_setup=False):
+                 account_setup=False, admin_commands=None):
         self.process = process
         self.address = address
         self.capture = Capture(credentials, fresh, capture_limit)
@@ -184,6 +184,9 @@ class Session:
         self.account_step = 0
         self.auth_cursor = 0
         self.login_mode = None
+        if admin_commands and ADMIN_COMMANDS.keys() & admin_commands.keys():
+            raise ValueError("custom operations cannot replace fixed administration commands")
+        self.admin_commands = dict(ADMIN_COMMANDS, **(admin_commands or {}))
         self.selector.register(process.stdout, selectors.EVENT_READ, "stdout")
         self.selector.register(process.stderr, selectors.EVENT_READ, "stderr")
 
@@ -259,12 +262,12 @@ class Session:
         self.login_mode = mode
 
     def admin(self, operation, timeout=30):
-        if self.login_mode != "user" or operation not in ADMIN_COMMANDS:
+        if self.login_mode != "user" or operation not in self.admin_commands:
             raise ValueError("unavailable product administration operation")
         nonce = secrets.token_hex(12).encode()
         marker = b"MSD_SUDO_" + nonce
         start = len(self.text)
-        command = b" ".join(shlex.quote(arg).encode() for arg in ADMIN_COMMANDS[operation])
+        command = shlex.join(self.admin_commands[operation]).encode()
         options = b" -i" if operation == "root-shell" else b""
         self._send(b"sudo -k -p '" + SUDO_PROMPT + b"'" + options + b" -- " + command +
                   b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
