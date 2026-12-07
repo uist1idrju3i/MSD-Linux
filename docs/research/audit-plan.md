@@ -16,7 +16,7 @@ P0-1は[PR #343](https://github.com/uist1idrju3i/MSD-Linux/pull/343)で台帳と
 |---|---|---|---|
 | P0-1 | R01/R05/R09〜11/R25/R37/R41/R45。台帳・決定・READMEとwrite記録の同期 | #343で反映済み。本Dは残った計画の記録 | 小・文書のみ |
 | P0-2 | R02 PR2とR03。root lock、muromi、初回password、sudo、shadow/home永続化、S03 allowlistと旧dataの拒否・移行 | P0-1。R02/R03を同じ境界設計で進める。一般service分離はP0-4 | 大・実装/host可、製品login・復旧の受入は別 |
-| P0-3 | R10/R41。PKI/CMSのhost成立確認と移行契約、旧rootの交換・失効 | Q1のhost結果で標準ML-DSA署名は不成立。次はP-384/SHA-384を実装。Q2のTLS設定は別PR、Q3は現状維持 | 中〜大・host可。本番鍵・配布運用は管理者 |
+| P0-3 | R10/R41。PKI/CMSのhost成立確認と移行契約、旧rootの交換・失効 | Q1のhost署名失敗は保持し、追加決定でRAUC digest指定patchとML-DSA-87/CMS SHA-512への直接移行を実装。root CAも新調し旧端末はSD焼き直し。Q2のTLS設定は別PR、Q3は現状維持 | 中〜大・host可。本番鍵・配布運用は管理者 |
 | P0-4 | R04/R08。探索・通信parserと認可writerの分離、専用UID、固定FD/device/argv、profile・capability | P0-2。RAUCのwriterを再実装しない。検証済みbytesと実入力を認可側で結ぶ | 大・実装/host可 |
 | P0-5 | R07。通信開始前の既定拒否、IPv4/IPv6、失敗時停止と復旧 | P0-4。policyが読めない時に通信を始めない。R05/R06へ接続 | 中・隔離したhost拒否試験まで可 |
 | P1-1 | R05/R06。wpa_supplicant(OpenSSL)+dhcpcd、資格情報・station・再接続、RAM lease/DUID/DNS、RTC/NTPと信頼時刻 | P0-4/P0-5。時刻未確定で更新を許可しない。選定をiwdからやり直さない | 大・実装/host可、Wi-Fi実機接続は別 |

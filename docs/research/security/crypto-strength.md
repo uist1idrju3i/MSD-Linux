@@ -6,7 +6,7 @@
 
 2026-12-07の利用者決定を、監査C3の未判断と区別する。この表の記録だけでは製品設定を変更しない。
 
-- Q1: 固定hostのML-DSA-87で証明書発行・bundle生成・検証、可能ならinstallを確認し、成立なら直接移行、不成立ならP-384/SHA-384へ移る。[host結果](https://github.com/uist1idrju3i/MSD-Linux/blob/549c9b1d8c081ad4fd3c73000ffa95a1b9538e5b/docs/experiments/2026-12-07-mldsa87-host.md)は標準bundle署名が不成立。次の移行実装はP-384/SHA-384。外部で作ったML-DSA CMSの診断用検証成功は、標準署名経路の成功とはしない。install完了はloop不足で未確認。
+- Q1追加決定: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直す。CMS content digestはSHA-512。P-384は経由せず、旧端末はSD imageを焼き直し、橋渡し経路は作らない。[host結果](https://github.com/uist1idrju3i/MSD-Linux/blob/549c9b1d8c081ad4fd3c73000ffa95a1b9538e5b/docs/experiments/2026-12-07-mldsa87-host.md)は標準bundle署名が不成立。次の移行実装で標準署名経路をpatchする。X.509署名もML-DSA-87で、証明書署名へ外部SHA-512を加える意味ではない。内部SHAKE256とCMS SHA-512を区別する。外部で作ったML-DSA CMSの診断用検証成功は、標準署名経路の成功とはしない。install完了はloop不足で未確認。
 - Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768の順。相手非対応ならX25519、P-256/384等の古典方式も許す。証明書は現行SECLEVEL=2のまま。TLS設定変更は別PR。
 - Q3: LUKSのKDFとBtrfs checksumは変更しない。Argon2idの現行指定とxxhash64を維持する。
 
@@ -22,8 +22,8 @@
 
 | 対象 | 現在値 | 固定版で選べる強度・制限 | 影響・判断の状態 |
 |---|---|---|---|
-| RAUC CMS | P-256/SHA-256。発行/受入helperもP-256に限定 | OpenSSLはP-384/P-521、ML-DSA-87を提供。RAUCのCMS_signはdigest未指定で、EC既定は曲線に関係なくSHA-256。標準ML-DSA生成はhostで失敗 | Q1: P-384/SHA-384へ。鍵交換だけでは足りずdigest指定又は外部署名の結合、受入script変更を実装する |
-| root CA/release証明書 | offline root P-256/SHA-256・3650日、release同算法・365日、codeSigning。pathlen:0、中間CAなし | P-384/P-521とSHA-384/512、ML-DSA X.509/CSRは提供。中間CAはchain/pathlen/失効の再設計。SKIのSHA-1識別子を署名digestと混同しない | Q1に含むroot交換。公開CA/fingerprint、旧端末の受入、Secret/期限、回復を一組にする。CAはofflineを維持 |
+| RAUC CMS | P-256/SHA-256。発行/受入helperもP-256に限定 | OpenSSLはP-384/P-521、ML-DSA-87を提供。RAUCのCMS_signはdigest未指定で、EC既定は曲線に関係なくSHA-256。標準ML-DSA生成はhostで失敗 | Q1追加決定: br2-externalのRAUC digest指定patchでML-DSA-87/CMS SHA-512へ直接移行。発行/受入scriptも更新する |
+| root CA/release証明書 | offline root P-256/SHA-256・3650日、release同算法・365日、codeSigning。pathlen:0、中間CAなし | P-384/P-521とSHA-384/512、ML-DSA X.509/CSRは提供。中間CAはchain/pathlen/失効の再設計。SKIのSHA-1識別子を署名digestと混同しない | Q1に含むroot交換。公開CA/fingerprint、Secret/期限、新imageの回復を一組にする。旧端末はSD焼き直しで移行経路を作らない。CAはofflineを維持 |
 | RAUC image/readback/adaptive/verity | SHA-256。4 KiB indexは32 byte/4 KiB | 固定RAUCのformat/index/consumerに依存し、標準設定だけでSHA-384/512へ一括変更不可 | Q1のCMSとは別。index/CPU/容量、互換と上流追従を提示してから範囲を決める |
 | LUKS2 cipher | AES-XTS plain64、総鍵64 bytes、sector512、integrityなし | AES-256を2本使用するが512-bit安全性ではない。PQCをdm-cryptへ指定不可。Serpent/Twofish/Camellia/Adiantumはkernelの実装/mode/用途次第 | 今回変更なし。XTSは認証しない。認証追加はwrite量・容量・復旧の別判断。A53実測なし |
 | LUKS2 KDF/slot/digest | Argon2id、time_ms=2000、max_memory_kb=65536、threads=1。実iterationはbenchmarkで決定。keyslot既定AES-XTS512、PBKDF2 digest既定SHA-256 | time/memory/parallelの増加は可能だが512 MiB RAMと待ち時間を消費。header/AF/digestのSHA-512化はArgon2強化と別 | Q3でKDF維持。64 MiBは上限指定で、実メモリ・iterationの新測定ではない。短PINのentropyやRAM限定10回counterは変わらない |
