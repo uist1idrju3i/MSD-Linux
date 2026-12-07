@@ -1,0 +1,43 @@
+{
+  "base": "a063ec6bcf149944497b55dbdb6dd71f65985d31",
+  "input_sha256": {
+    ".github/zizmor-requirements.txt": "653059e333235408723865b86de28a3a40ab2b71b392bca2d77184a58ca8701b",
+    "docs/logo/tools/requirements.txt": "498e0eabef493010049cb04660d927aaeef30e8b874210a141b6a4b7780d8d6f",
+    ".github/workflows/publish-dev-image.yml": "f7b220274ca35ba2d7a5cd5170056cd14149ba1d446169d01aee9747cc53ea4a",
+    ".github/workflows/dev-image-scan.yml": "617ad4a8e388406c15a4bf4c927bad962fe1b48938b4b3a0ca0b52353e09c78f",
+    "docs/logo/tools/generate.py": "2bfcc321a324cb15054e5b6ebcea54dc7a59f11856a8ba967d542fcdae0d97b3",
+    "docs/logo/render.sh": "c90dee5620ed2ee564cb9c5c539f46d449b5e1148684a8bf18b32c991d105744"
+  },
+  "output_sha256": {
+    "2026-12-07-tool-deps-update.csv": "3786257c6e1c81e2ec115898ef0747fbf653193d5b1405bebe0cd27edfd53ed8",
+    "2026-12-07-tool-deps-update-evidence.tar.gz": "51d16b2b10b4e0d812cc17f453cff555bf56b891d4eb043440f9d2b962350925",
+    "2026-12-07-tool-deps-update.py": "10bf9cf8ca4f86abe451bb73ca1ad3ae28debf01faa6fcf563c72dbf10f7d7f4"
+  },
+  "tools": "rsvg-convert version 2.54.7\nVersion: ImageMagick 6.9.11-60 Q16 x86_64 2021-01-25 https://imagemagick.org\n1.2.4\nPython 3.11.2\ne0b1c4de011de8dd077cf21f97919fc31158eb290ee1176cbae06d500a6304bc  Lato-Bold.ttf\nfonts-lato\t2.0-2.1\nimagemagick\t8:6.9.11.60+dfsg-1.6+deb12u16\nlibrsvg2-bin\t2.54.7+dfsg-1~deb12u2\nwebp\t1.2.4-0.2+deb12u1\n",
+  "audits": {
+    "zizmor_before": 0,
+    "zizmor_after": 0,
+    "logo_byte_matches": 17,
+    "canonical_byte_matches": 17
+  },
+  "trivy_manifest": "sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "raw_log_sha256": {
+    "actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logo-pip-before.log": "5fd77022029fff767d5983ba74144e8d7937317ed46ff1df8c405237322ab00e",
+    "trivy-tests.log": "3455946e68c776f2362b6e24c211d9b60a003ffce86f14a20598c5e6fd38392d",
+    "logo-packages.log": "8572e8b0ec839c9fb4cbdd8723d9840012fdba4f0a829a245c191a24e74b0b36",
+    "render-packages.log": "685346a65f1b26ca2318db23b91bf6a8dbc0030e5da324c840952709e5bd8d46",
+    "pip-after.log": "e8970baec54d215ff1e76038fd23beb06a43459dc0291f2346e3dd00c0c12b42",
+    "logo-run.log": "5cda9768d2cdef8fbc58ea0b5cd285283ad5b15192fe3262c9416c8fe6f15e01",
+    "pip-before.log": "e6c2c66bc3990fb638ecbaaed7b842b596cf8c24fd508728522f4c8d61568b83",
+    "trivy-fixture.log": "d9c8ebf7c271e1f361d4d8afd74f6a1117435c541464d8b59c486b7eb80c9dae",
+    "zizmor-run.log": "1b50c2a9b705f721c4cef4b5dbc4eaaf6dea54f3b8ba6547e4ffcf80018b3908",
+    "sbom-tests.log": "e5cb2740c3f7a31fb10b8d09c5dacdc36c58e4a6e584c85e9e9a5eb076e480f7",
+    "pins-tests.log": "974e25a046e6b342948e087089d522d8f1fdb3ab39665e307b17ea514266a821",
+    "logo-pip-after.log": "fcfc30046873147c56a2d39da5fde47ad80c2be251a2fea4f99c0da18b8eabff",
+    "pins.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "shellcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scope-tests.log": "0a73d7a2085524e612a38eed6f5bc066862992dc7bdaa1dc8351ff277eb45750",
+    "trivy-pull.log": "9f12889119df12976f918e3556302d0863ab207fe1aad9ba7c70343593bfed3d"
+  }
+}
