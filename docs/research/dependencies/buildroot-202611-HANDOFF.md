@@ -7,7 +7,49 @@ branchは`devin/1796651421-buildroot-2026.11`。
 最新main `e120b6b05f0887ce6da42558d4e4f84d4f466794`はcommit前に取り込んだ。
 rebase・force pushは行っていない。追跡差分の保全stashは削除していない。
 
-## 実行中のbuildを再起動しない
+## 最新checkpoint
+
+既存containerは両方とも終了した。watcher `04f3e4`も終了済みであり、もう待たない。
+baselineは終了0。candidateはcompile完了後、post-buildの開発鍵保護で終了2だった。
+実験用出力先がGitのignore対象でなかったためで、旧baseline sourceにも同じ保護がある。
+ローカルの`.git/info/exclude`へ`/output-buildroot-202611/`を追加し、
+既存出力から再開した結果は`candidate-build-resume-01.exit`の0。
+保護・製品設定・本番PEMは変更していない。
+以降のmakeでは共有cacheを明示する。
+`BR2_DL_DIR="$PWD/dl" BR2_CCACHE_DIR="$PWD/.ccache" docker/msd-dev make -C output-buildroot-202611/candidate ...`
+
+- candidate legal-infoは02試行で終了0、hash errorなし。初回は共有download先の
+  環境変数を引き継がずarchiveを見つけられず終了2。部分出力も保存した。
+- candidate collectorは終了0、新gitlink、26 component、48 license fileを照合。
+  24 source archive・patch・builder treeはcollectorでは未収集と明示。
+- host signing-digestは14件、失敗0、1 skip。指定した旧比較binaryに0002 patchがなく、
+  任意のbaseline digest比較だけskip。署名・検証の拒否試験は成功した。
+- PKIは42件、release-signingは46件で成功。初回はPATH内のBuildroot Pythonに
+  `_ssl`がなくimport失敗。固定imageの`/usr/bin/python3`で両suiteを実行した。
+  OpenSSL・RAUCはcandidate host/binを指定している。
+- candidateのQEMU 11.1.3はA/Bとも成功。Aはfresh 422秒・再起動52秒、
+  Bはfresh 420秒・再起動51秒。実機確認ではない。
+- `comparison-01`は終了0。Imageは19,286,528から19,220,992 bytes、
+  rootfsは26,898,432から27,058,176 bytes、sdcardは双方1,241,513,984 bytes。
+  rootfs 256 MiB、boot 64 MiBの予算内。
+- kernel全差分はcompiler/assembler/linkerの版とGCCの能力検出だけ。
+  targetは双方2,645 path、版付きlibraryの10追加・10削除、symlink先10変更。
+  種別・modeの変化なし。共通pathのhash変化1,251件はELF 196、module 1,047、
+  その他8。全一覧・manifest差分は比較出力にある。
+- 同じ新NVDと同じ判定器でSBOM/VEX生成・state・PR gateが終了0。
+  VEXのexploitableは149から148、in_triageは4から2。新規findingは0、
+  解消findingはhost python-setuptoolsのCVE-2026-59890の1件。
+  CPE照合の結果であり、実到達性やSDK内包物の網羅を証明しない。
+
+rawは[checkpoint証拠](../../experiments/2026-12-07-buildroot-202611-checkpoint-03.tar.gz)へ保存した。
+次はSDK全中間履歴・license監査の残り、network実binary試験の未指定分、
+最終experiment metadata・CSV・台帳・全体検査、override撤去の採否判断である。
+受入れは未完了なのでHANDOFFとWIPを残す。compileやQEMUを再実行する必要はない。
+以前のSDK資料は一部だけ読んだ状態であり、全件読了として扱わない。
+
+## 以下は03c802f時点の記録
+
+### 当時のbuild状態
 
 | 対象 | container | log |
 |---|---|---|
