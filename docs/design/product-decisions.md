@@ -12,12 +12,12 @@
 
 ## 認証の決定と暗号強化の要望（記録: 2026-12-07）
 
-R02の認証方針は承認済み。暗号強化の要望のうち、上記Q1〜Q3は決定済み。残る適用範囲と現行設定の変更は分けて扱う。
+R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../research/security/crypto-strength.md)で具体化した。未判断の追加項目と現行設定の変更を分ける。
 
 | 区分 | 方針・要望 | 状態 | 関連 |
 |---|---|---|---|
 | 承認済み | 製品のrootを`*`でロックし、通常操作は`muromi`（UID/GID 1000、home `/data/home/muromi`）で行う。初回起動でpasswordを2回入力し、永続化・同期する。管理には固定Buildrootのsudo 1.9.17p2を使う。muromiのpasswordで再認証後は`sudo -i`を含むすべての管理操作を許可し、`NOPASSWD`は使わない。明示的な開発構成と物理操作を伴う復旧は、製品の通常loginから分離する。 | R02 PR1で開発profileとlogin試験APIを実装。製品のroot lock・muromi・初回password・sudo設定はPR2で実装し、R03の永続化境界と接続する。実機は未確認 | [R02の設計](r02-login.md)、[残件R02/R03](../research/pending-work.csv) |
-| 追加要望（一部決定済み） | 署名と暗号をP-384以上にし、可能ならPQCにする。速度とのtrade-offがあれば利用者が判断する。 | RAUC・TLS・dataは上記Q1〜Q3に従う。残る適用範囲・具体算法・互換性は未決定であり、この要望の記録だけでは現行設定を変更しない | [残件R10/R41](../research/pending-work.csv)、[既承認のML-DSA-87移行計画](rauc-update-contract.md#将来計画-ml-dsa-87への移行) |
+| 暗号強化の要望と後日の決定 | 署名と暗号をP-384以上にし、可能ならPQCにする。速度とのtrade-offは利用者が判断する。 | Q1は追加決定でbr2-externalのRAUC digest指定patchを採用し、root CAを含めML-DSA-87/CMS SHA-512へ直接移行予定。P-384を経由せず旧端末はSD焼き直し。Q2は強いhybrid優先と古典fallback・SECLEVEL2維持、Q3はKDF/Btrfs checksum維持。追加の未判断と実装を分ける | [Q1〜Q3・固定版の制限・未判断](../research/security/crypto-strength.md)、[R10/R41](../research/pending-work.csv) |
 
 ## 現行のdata暗号化の決定（2026-11-26）
 

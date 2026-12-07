@@ -34,6 +34,10 @@
 
 ## 書けるetcは読み取り専用rootfsの外側にある
 
+2026-12監査の現行注記: 以下の旧updaterがetcの鍵を読む説明は当時の記録。現在のRAUC keyringは`/usr/lib/rauc`、版は`/usr/lib/msd`のRO側へ移動済み。一方、S03の`/data/etc:/etc`全体のlowerdirは残り、認可・shadow・init・TLS設定の境界は未実装である。R02 PR2とR03をP0-2で同時設計する。
+
+可変fileをallowlist化し、早期読込みとS03後の参照先、shadow/homeの限定永続化・owner/mode/同期、古いdataの不正shadow・symlink・欠損の拒否、更新/rollback/復旧を確認する。不変のsudo policy、init、TLS設定、trust anchorをdataで隠せないようにする。通常userのsudo許可とdaemonへ渡す権限は別であり、全serviceへ万能sudo APIを公開する計画ではない。
+
 [S03](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay)のlowerdirは`/data/etc:/etc`で、upper/workは`/run`です。このためrootfs内に配置したfileでも、可変層の同名fileで隠せることがあります。更新公開鍵は[post-build](../../../board/cardputerzero/post-build.sh)でetc配下へ配置され、[updater](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)は実行時の設定・環境からpathを受け取ります。
 
 これはrootfs全体のRO化が無効という意味でも、未確認の非特権攻撃が成立したという意味でもありません。**誰が可変層を書けるか、鍵・policyの正本をどこから読むか**を別途保証する必要があるという設計上の境界です。
@@ -41,6 +45,8 @@
 - 更新trust anchor、必須policy、特権helperの実行file・設定は、一般userやdownloaderが隠せない場所を正本にする案です。read-only image側の正本を参照する経路と、正規の鍵更新手順を先に設計します。
 - user設定、接続の秘密、更新状態、乱数seed、logは所有者と保存先を分けます。全serviceで書ける`/data`や`/data/etc`を共有しません。
 - `/data`の`nodev,nosuid`や将来の`noexec`は、rootが読む設定の改変や、interpreterがdata上のscriptを読むことを一般には止めません。noexecを「データが実行されない保証」と呼びません。
+
+現Btrfs mountはnodev/nosuid/noatimeとcompress=zstd:3で、noexec未指定。homeからの実行と復旧toolの用途を先に整理し、全data又は領域別のnoexecを候補として比較する。interpreter読込みやetc overlayの制限とは別の対策とする。`/dev/shm`のmode1777だけで十分か、nosuid/nodev/noexecの必要性もconsumer単位で調べる。seed非保存の決定は維持し、保存先設計の例をseedの新規保存指示にしない。
 - test用の`MSD_*`環境変数は現行host試験で使われています。将来管理helperを公開する時は、呼出し側のPATH、TMPDIR、鍵、version、device・state path等をそのまま引き継がない契約にします。現行CLIに非特権昇格機構があると主張しているわけではありません。
 
 ## 更新を分離しても認可を失わない

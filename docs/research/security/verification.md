@@ -4,6 +4,23 @@
 
 ## 導入順序と採用条件
 
+R02の認証方針は現在承認済みで、未実装なのはPR2の製品接続。[監査後のPR計画](../audit-plan.md)のP0-2→P0-4→P0-5を優先し、kernel機能の存在だけで制限済みとしない。
+
+## 2026-12監査の設定見直し候補
+
+| 対象 | 根拠と不足 | 実装前の確認・次の計画 |
+|---|---|---|
+| DEVMEM | 旧測定用最終configではy。fragmentだけで最終値を断定できない | R17/P2-2でconsumer、device mode/capability、必要な診断/復旧を確認し無効化又は制限を比較 |
+| DEBUG_FS_ALLOW_ALL、DEBUG_FS/KALLSYMS_ALL | 旧configで有効。mount/access/runtime到達性は未確認 | debugfs consumerと権限を調べ、不要debug面の削減・制限を候補にする。設定だけで外部攻撃成立とは断定しない |
+| BPF/JIT | 旧configでBPF/JIT関連が有効。全用途/権限の採否記録が不足 | 未特権BPFの到達性、capability、実service/計測依存、JITの攻撃面と性能を確認 |
+| SysRq/serial | 旧configにserial SysRq。GPIO6のsync/roにはlocal patch経路もある | serialからの権限と必要機能を区別し、電源異常通知/復旧を壊さず制限を比較 |
+| BusyBox/init/getty/network | su/sulogin/mkpasswd、wget/udhcpc/remote syslog等の参考値。待受の稼働証拠ではない | sudo/dhcpcd移行後にSUID/重複appと自動通信開始を棚卸し。firewall/LSM読込失敗では通信を開始しない |
+| e2fsprogsの残り | 製品dataはBtrfsだがdefconfigにfsck/resize2fs選択が残る | 旧ext4初期化は復活させず、救援用途・依存・btrfs convertとの関係を確認して削減候補を決める |
+
+参考configは最新mainの生成物ではない。識別と全compile optionの4段階PRは[不足の記録](../component-options/audit-gaps.md)。OpenSSLの旧算法/provider、cryptsetup OPAL/token/reencryption、Btrfs convert/zoned、curl protocol/JIT等も同じ棚卸しで扱う。今回、設定変更やruntime試験はしていない。
+
+## 段階導入の表
+
 以下は未実装部分の実施計画で、試験が通った一覧ではありません。製品機能・ログイン・復旧方式の判断を済ませてから対象を実装します。小さい対策も、実効性と復旧可能性を検証して採用します。
 
 | 段階 | 成果物 | 次へ進む条件 |
@@ -49,4 +66,4 @@ serviceが起動したこと、`aa-status`や`Seccomp: 2`等の値だけでは�
 
 検査の条件・commands・終了値・警告・失敗試行は[静的監査の記録](../../experiments/2026-11-02-security-design-audit.md)に保存しています。自動の文書検査と、設計した権限制限のruntime拒否試験は別です。
 
-未実装の専用user・helper・policy・通信開始制御と、上記のruntime拒否試験・新規image/QEMU・実機試験は残っています。製品版のログイン方式、SemVerと内部番号、鍵運用の決定も別途必要です。これらが済む前に「最小特権化済み」「AppArmorで保護済み」「Wi-Fi利用可能」とは報告しません。
+未実装の専用user・helper・policy・通信開始制御と、上記のruntime拒否試験・新規image/QEMU・実機試験は残っています。製品loginと版番号は承認済みの契約へ接続し、鍵運用の残る判断は分けます。これらが済む前に「最小特権化済み」「AppArmorで保護済み」「Wi-Fi利用可能」とは報告しません。

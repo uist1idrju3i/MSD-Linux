@@ -1,5 +1,7 @@
 # Buildroot・外部ツールチェーンの設定と引数
 
+R17/R18の追加監査は[全compile optionの不足と4段階PR](audit-gaps.md)。旧一覧・共通flagsだけでは、最新の全packageの採否や実効compile/linkを網羅しない。
+
 [調査の入口](../../../RESEARCH.md)へ戻る。
 
 ## 設定を読む順序

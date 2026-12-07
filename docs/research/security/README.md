@@ -2,6 +2,8 @@
 
 [RESEARCH](../../../RESEARCH.md) / [物理アクセスと費用](threat-model.md) / [接続管理の比較](../alternatives/network.md)
 
+2026-12監査の補足は[暗号・hashの強度と判断](crypto-strength.md)、[compile optionの不足](../component-options/audit-gaps.md)、[PR計画](../audit-plan.md)。以下の2026-11-02の照合値は当時の証拠として保持し、最新mainの実効設定へ読み替えない。
+
 ## この調査の結論
 
 OpenBSDから取り入れるのは、**危険な入力を扱う処理に大きな権限を渡さず、必要な初期化が済めば権限を捨て、不要な機能を既定で動かさない設計**です。小さいbinaryや少ないdaemonの数だけを安全性の基準にはしません。入力の解析、認可、deviceへの書き込みを分け、その境界を負の試験で確認します。
@@ -40,6 +42,6 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 3. 既存daemonの特権分離、[更新framework](../alternatives/updates.md)、既存sandboxの利用を先に評価し、自作のroot IPCや万能launcherを安易に増やしません。
 4. 実装する機能に必要な制限と試験を定義し、QEMU・実機・配布の確認を通してから有効化します。
 
-製品版の一般userと管理操作、初回設定・復旧方法は要件確認待ちです。無認証rootコンソールを製品版の安全な既定値として追認せず、開発用と分ける案を提示していますが、ログイン設定は変更していません。公開SemVerと内部更新番号の対応は承認済みです（内部番号はtag commitのcommit時刻。対応表は[Release対応表](../../releases/README.md)）。更新鍵の運用は未決定です。
+当時は一般user・初回設定・復旧方法が要件確認待ちでした。現在は[R02の7決定](../../design/product-decisions.md)が承認済みで、root lock、muromi、passwordによるsudo再認証後の全管理操作（sudo -iを含む、NOPASSWDなし）をPR2で製品へ実装します。開発と物理復旧は分離し、PR1は製品loginを変更していません。公開SemVerと内部番号の対応は承認済みです（内部番号はtag commitのcommit時刻。[Release対応表](../../releases/README.md)）。鍵交換・失効の運用は残件です。
 
 hardware secure bootの文書化された経路がないBCM2837を前提に、署名更新をsecure bootとは呼びません。カード全体を交換できる攻撃者、同じカード上の公開鍵・検証処理・root digest、rootを既に得た攻撃者に対する限界は[脅威モデル](threat-model.md)を参照してください。

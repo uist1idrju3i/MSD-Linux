@@ -10,7 +10,8 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
-| [ML-DSA-87のhost成立確認](2026-12-07-mldsa87-host.md) | [CSV](2026-12-07-mldsa87-host.csv) | 2026-12-07 | 標準bundle生成は失敗、診断用CMSの検証成功 | Q1の分岐でP-384/SHA-384へ。install完了はloop不足で未確認 |
+| [ML-DSA-87のhost成立確認](2026-12-07-mldsa87-host.md) | [CSV](2026-12-07-mldsa87-host.csv) | 2026-12-07 | 標準bundle生成は失敗、診断用CMSの検証成功 | 当時のQ1分岐と後日の直接ML-DSA移行決定を区別。install完了はloop不足で未確認 |
+| [rauc-signing-digest](2026-12-07-rauc-signing-digest.md) | 対象外 | 2026-12-07 | 完了（host限定） | RAUCのdigest指定patchでML-DSA-87／SHA-512署名・検証と正負10試験。製品PKIは未変更 |
 | [RAUC helperの停止・回収の修正](2026-12-06-rauc-timeout-reap.md) | [CSV](2026-12-06-rauc-timeout-reap.csv) | 2026-12-06 | 修正後・2負荷条件・各50回 | RAUCとcommand-driverの失敗0。旧版の起動・PID保存前の停止は負の対照で拒否 |
 | [PR #335のCI失敗の反復](2026-12-06-pr335-ci-flake.md) | [CSV](2026-12-06-pr335-ci-flake.csv) | 2026-12-06 | 両commit・2負荷条件・各50回 | RAUCは残ったsleepのpipe保持、Cは負の対照のstdio仮定を確認。製品・既存試験・CIの修正は未実施 |
 | [healthのprogress停止待ち](2026-11-30-health-progress-stop.md) | なし | 2026-11-30 | host負荷試験・別branch修正 | 200回中131回のtimer待ちを保存。修正後は同じ基本負荷の200回が成功。実機・元CIの同一原因は未確認 |

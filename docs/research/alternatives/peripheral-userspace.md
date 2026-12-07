@@ -4,6 +4,8 @@
 
 ## 比較の前提
 
+起動後のRuby系対話toolとかなの表示はR45。[選定記録の不足](selection-gaps.md)でCRuby/mruby/mruby-cとfont/consoleを別々に比較し、512字形・かなの範囲、GC/RAM/起動、license、秘密入力・復旧、英日表示を検討する。bootのC helperと混ぜず、実LCDは別受入とする。
+
 ここでは上位アプリが利用するAPIとdaemonを比べます。IC・配線・DeviceTree・driverの一致は[BSP比較](peripherals.md)が正本です。取得した上流資料と固定Buildrootのrecipeを根拠とし、代替構成のbuild・実行は本リポジトリでは試していません。端末の全機能を実機確認した記録でもありません。
 
 | 候補 | 観測した公開版・固定Buildrootの版 | 機能と置換の条件 | licenseの確認範囲 |

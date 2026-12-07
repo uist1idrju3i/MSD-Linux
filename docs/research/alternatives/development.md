@@ -4,6 +4,8 @@
 
 ## 結論
 
+[監査後の比較軸](selection-gaps.md)と[compile記録の不足](../component-options/audit-gaps.md)をP1-5/P2-3へ接続する。OCI全stage/arm64、source/wheel/実ELF、Actions dist bundle/runnerを分け、固定SHAとfinal imageの検査だけで全依存確認済みとはしない。
+
 製品を作る基盤、検査を実行する環境、検査tool、公開する証拠は別々に選びます。Buildrootから別基盤への移行やtoolの統合を、依存数の減少だけでは評価しません。MSD/Linuxの機能、再現性、秘密値の境界、失敗の検出、保守・実行費用が同等以上であることを条件にします。以下は2026-11-02 UTCに取得した資料による提案です。製品設定・固定版・workflowは変更しておらず、代替構成のbuild・実行は本リポジトリでは試していません。
 
 ## 構築基盤と実行環境
