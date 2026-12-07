@@ -6,13 +6,26 @@
 
 2026-12-07の利用者決定を、監査C3の未判断と区別する。この表の記録だけでは製品設定を変更しない。
 
-- Q1追加決定: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直す。CMS content digestはSHA-512。P-384は経由せず、旧端末はSD imageを焼き直し、橋渡し経路は作らない。[host結果](https://github.com/uist1idrju3i/MSD-Linux/blob/549c9b1d8c081ad4fd3c73000ffa95a1b9538e5b/docs/experiments/2026-12-07-mldsa87-host.md)は標準bundle署名が不成立。次の移行実装で標準署名経路をpatchする。X.509署名もML-DSA-87で、証明書署名へ外部SHA-512を加える意味ではない。内部SHAKE256とCMS SHA-512を区別する。外部で作ったML-DSA CMSの診断用検証成功は、標準署名経路の成功とはしない。install完了はloop不足で未確認。
+- Q1追加決定: br2-externalのRAUC patchでroot CA・release証明書をML-DSA-87、CMS content digestをSHA-512へ直接移行する。P-384は経由せず、旧端末はSD imageを焼き直し、橋渡し経路は作らない。[初期host結果](https://github.com/uist1idrju3i/MSD-Linux/blob/549c9b1d8c081ad4fd3c73000ffa95a1b9538e5b/docs/experiments/2026-12-07-mldsa87-host.md)の標準署名失敗は当時の記録として保持する。現在の実装と残る受入は本書の追加決定に記す。X.509署名へ外部SHA-512を加える意味ではなく、内部SHAKE256とも区別する。
 - Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768の順。相手非対応ならX25519、P-256/384等の古典方式も許す。証明書は現行SECLEVEL=2のまま。TLS設定変更は別PR。
 - Q3: LUKSのKDFとBtrfs checksumは変更しない。Argon2idの現行指定とxxhash64を維持する。
 
 **未判断**はrootfs dm-verityのhash、recoveryのbit数、password hash、GitHub attestationの適用範囲。kernel module鍵や独自metadata等、Q1のCMS/CAの範囲外まで同時変更する承認とも解釈しない。RSA2048/Ed25519を自分の新しい署名鍵候補に戻さない一方、Q2が許す第三者証明書や古典fallbackを一律拒否へ変更しない。
 
 ## 根拠の版と尺度
+
+### CMS digestの追加決定
+
+現在はML-DSA-87/CMS SHA-512のhelperと公開証明書を登録済み。RAUCの製品patchでML-DSA-44/65/87の署名・検証ともSHA-512以外を拒否し、未指定ならSHA-512を選ぶ。非ML-DSAは従来どおり。releaseの明示指定は維持する。
+
+| 候補 | 判断 |
+|---|---|
+| SHA-512 | 採用。RFC 9882の実装必須、CNSAのSHA-384/512方針、既存経路との互換とhost速度を優先 |
+| SHA3-512 | RFCではML-DSA-87に適切だが不採用。今回のhostではSHA-512より遅く、対応範囲を広げない |
+| SHAKE256 | RFCは実装推奨だが製品では不採用。内部SHAKE256とは別。host速度と互換を優先 |
+| SHA3-384 / SHA-256 | ML-DSA-87に適切なdigestの表に含まれず拒否 |
+
+[比較と一次資料](../../experiments/2026-12-07-rauc-mldsa-sha512-only.md)に生データ、初回失敗、上流の確認範囲を記録した。1.16-devに同等digest/PQC実装は見つからず、OpenSSL 4.0 build修正はRAUC #1913、複数署名は#1802とOpenSSL 4.1予定のCMS_VERIFY_PARTIAL対応の議論を追跡する。製品はRAUC 1.15.2/OpenSSL 3.5.9を維持し、上流へ提案しない。host値をA53の性能とはしない。
 
 監査基準は`ee661c7d27392af886367ebb688fdbf40ca63bee`。固定版はOpenSSL 3.5.9、RAUC 1.15.2、cryptsetup 2.8.9。実装根拠は[PKI helper](../../../board/cardputerzero/tools/rauc-pki.py)、[LUKS backend](../../../package/msd-data-unlock/crypt-backend.c)、[boot処理](../../../package/msd-data-unlock/boot-main.c)、[kernel fragment](../../../board/cardputerzero/linux.fragment)、固定Buildrootの各recipeとsource。選択肢の提供と製品の組合せ成立は別である。
 
@@ -22,8 +35,8 @@
 
 | 対象 | 現在値 | 固定版で選べる強度・制限 | 影響・判断の状態 |
 |---|---|---|---|
-| RAUC CMS | P-256/SHA-256。発行/受入helperもP-256に限定 | OpenSSLはP-384/P-521、ML-DSA-87を提供。RAUCのCMS_signはdigest未指定で、EC既定は曲線に関係なくSHA-256。標準ML-DSA生成はhostで失敗 | Q1追加決定: br2-externalのRAUC digest指定patchでML-DSA-87/CMS SHA-512へ直接移行。発行/受入scriptも更新する |
-| root CA/release証明書 | offline root P-256/SHA-256・3650日、release同算法・365日、codeSigning。pathlen:0、中間CAなし | P-384/P-521とSHA-384/512、ML-DSA X.509/CSRは提供。中間CAはchain/pathlen/失効の再設計。SKIのSHA-1識別子を署名digestと混同しない | Q1に含むroot交換。公開CA/fingerprint、Secret/期限、新imageの回復を一組にする。旧端末はSD焼き直しで移行経路を作らない。CAはofflineを維持 |
+| RAUC CMS | ML-DSA-87/CMS SHA-512。発行/受入helperもML-DSA-87に限定 | 製品patchでML-DSA-44/65/87の他digestを拒否。非ML-DSAの既定値は不変 | host生成・info・extractと拒否試験済み。Secret照合と実機install受入は残る |
+| root CA/release証明書 | offline root・releaseともML-DSA-87。pathlen:0、中間CAなし、releaseはcodeSigning。公開証明書登録済み | 中間CAはchain/pathlen/失効の再設計。SKIのSHA-1識別子を署名digestと混同しない | [PKI手順](../../RAUC-PKI.md)にfingerprintと実際の期限。Secretとの対応は利用者が確認。旧端末はSD焼き直し |
 | RAUC image/readback/adaptive/verity | SHA-256。4 KiB indexは32 byte/4 KiB | 固定RAUCのformat/index/consumerに依存し、標準設定だけでSHA-384/512へ一括変更不可 | Q1のCMSとは別。index/CPU/容量、互換と上流追従を提示してから範囲を決める |
 | LUKS2 cipher | AES-XTS plain64、総鍵64 bytes、sector512、integrityなし | AES-256を2本使用するが512-bit安全性ではない。PQCをdm-cryptへ指定不可。Serpent/Twofish/Camellia/Adiantumはkernelの実装/mode/用途次第 | 今回変更なし。XTSは認証しない。認証追加はwrite量・容量・復旧の別判断。A53実測なし |
 | LUKS2 KDF/slot/digest | Argon2id、time_ms=2000、max_memory_kb=65536、threads=1。実iterationはbenchmarkで決定。keyslot既定AES-XTS512、PBKDF2 digest既定SHA-256 | time/memory/parallelの増加は可能だが512 MiB RAMと待ち時間を消費。header/AF/digestのSHA-512化はArgon2強化と別 | Q3でKDF維持。64 MiBは上限指定で、実メモリ・iterationの新測定ではない。短PINのentropyやRAM限定10回counterは変わらない |
@@ -35,7 +48,7 @@
 | TLS sigalgs/ciphers/SECLEVEL | TLS1.2以上、DEFAULT:@SECLEVEL=2。sigalgs/Groups/Ciphersuitesは未固定 | ECDSA P384/SHA384、P521/SHA512、ML-DSAを提供。TLS1.3 AES256-GCM-SHA384/ChaCha20-Poly1305-SHA256等。cipher/KDF hashと証明書署名は別 | Q2で証明書SECLEVEL2維持。SECLEVEL4一括強制やTLS1.3 cipherへの任意SHA512追加はしない。全consumerのcnf尊重は検証が必要 |
 | password hash/mkpasswd | muromi製品実装なし。Buildroot既定SHA-256、製品root password空。参考BusyBoxはyescrypt対応 | Buildroot host mkpasswdのmethod一覧はSHA256/SHA512等でyescryptなし。host-libxcryptやlogin側対応だけで生成/復旧経路も対応済みとしない | 未判断。PR2でyescryptとSHA512-cryptのRAM/時間、生成・検証・sudo再認証・復旧を比較。rounds増とmemory-hardは別 |
 | seed/release/SBOM/識別hash | 測定seed、release SHA256SUMS、SBOM補助hash、OCI digestはSHA-256 | 自分のmetadataへSHA-384/512/SHA3追加は可。RAUC/OCI/GitHubのformatや既存source hashを一斉置換できない | hashだけで認証としない。CMS対象外のsdcard/SBOMを誰が署名/検証するか、追加CPUと互換を先に決める |
-| GitHub Actions署名 | 自主管理bundleはRAUC P-256。OCIはattest-sbom/build-provenance、OIDC、subject sha256 | managed鍵/証明書/実署名digestはrepoから固定できない。実attestation bundleの算法は未取得で未確認 | 適用範囲は未判断。managed証拠と自主管理の強い独立署名を区別し、live確認を管理者へ分ける |
+| GitHub Actions署名 | 自主管理bundleはRAUC ML-DSA-87/CMS SHA-512。OCIはattest-sbom/build-provenance、OIDC、subject sha256 | managed鍵/証明書/実署名digestはrepoから固定できない。実attestation bundleの算法は未取得で未確認 | 適用範囲は未判断。managed証拠と自主管理の強い独立署名を区別し、live確認を管理者へ分ける |
 | SSH（未導入） | OpenSSH優先候補、採用なし | 候補のML-KEM/sntrup+X25519 KEXとECDSA P384/P521鍵。OpenSSLのTLS hybridやML-DSAをSSHへ指定できるとはしない | client-only/暗号依存/保存writeの比較が先。新しい鍵候補にRSA2048/Ed25519を選ばない。導入必須にはしない |
 
 ## 性能資料の限界

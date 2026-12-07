@@ -4,6 +4,14 @@
 [旧P-256の検証記録](experiments/2026-11-29-rauc-pki.md) /
 [ML-DSA-87のdigest指定試験](experiments/2026-12-07-rauc-signing-digest.md)
 
+## CMS digestの制限
+
+ML-DSA-87のCMS digestはSHA-512だけを採用する。RAUCの製品patchはML-DSA-44/65にも同じ制限を適用し、通常署名・署名追加と検証の双方で他のdigestを拒否する。未指定ならML-DSAだけSHA-512を選ぶが、release/helperは引き続き`--signing-digest=sha512`を必ず渡す。非ML-DSAの既定動作は変えない。
+
+SHA3-512とSHAKE256は評価したが、RFC 9882のSHA-512実装必須、CNSAの方針、既存経路との互換、host速度を理由に見送った。SHA3-384とSHA-256もML-DSA-87では拒否する。これはCMS content digestの制限であり、ML-DSA内部のSHAKE256やX.509署名へ外部digestを加える変更ではない。
+
+[比較・正負試験と上流状況](experiments/2026-12-07-rauc-mldsa-sha512-only.md)を参照。info・extract・resignの拒否はhostで確認済み。installの共通検証経路はsourceで確認したが、target install全体は未確認である。製品policyとして保持し、上流へ提案しない。
+
 ④aのdev署名に続き、④bでは公開CA・release証明書とproductionのSecretをrelease workflowへ接続する。
 release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
 ⑤bではRAUCを唯一のwriterとし、ローカルbundle用の更新入口を有効にした。

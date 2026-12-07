@@ -1,0 +1,94 @@
+Subject: [PATCH] signature: enforce SHA-512 CMS digests for ML-DSA
+
+Apply the product's SHA-512-only policy to all ML-DSA parameter sets.
+Select SHA-512 when omitted for ML-DSA, reject other explicit digests,
+and check every verified SignerInfo against its authenticated certificate.
+Non-ML-DSA keys retain their previous digest behavior.
+
+Based on RAUC v1.15.2 (4fb7c798d6ae412344fb8f8d310d773046af3441),
+after 0002-signature-explicit-signing-digest.patch.
+License: LGPL-2.1-or-later, same as RAUC's meson.build.
+Upstream-Status: Inappropriate [MSD-Linux product cryptographic policy]
+No upstream submission is planned or authorized.
+--- a/src/signature.c
++++ b/src/signature.c
+@@ -555,6 +555,50 @@
+ 	return g_steal_pointer(&store);
+ }
+ 
++static gboolean is_mldsa(EVP_PKEY *key)
++{
++	return EVP_PKEY_is_a(key, "ML-DSA-44") ||
++	       EVP_PKEY_is_a(key, "ML-DSA-65") ||
++	       EVP_PKEY_is_a(key, "ML-DSA-87");
++}
++
++static gboolean enforce_mldsa_signing_digest(EVP_PKEY *key, const EVP_MD **md, GError **error)
++{
++	if (!is_mldsa(key))
++		return TRUE;
++	if (*md == NULL)
++		*md = EVP_sha512();
++	if (EVP_MD_get_type(*md) != NID_sha512) {
++		g_set_error_literal(error, R_SIGNATURE_ERROR, R_SIGNATURE_ERROR_CREATE_SIG,
++				"ML-DSA requires SHA-512 CMS digest");
++		return FALSE;
++	}
++	return TRUE;
++}
++
++static gboolean enforce_mldsa_verification_digest(CMS_ContentInfo *cms, GError **error)
++{
++	STACK_OF(CMS_SignerInfo) *infos = CMS_get0_SignerInfos(cms);
++
++	for (int i = 0; i < sk_CMS_SignerInfo_num(infos); i++) {
++		X509 *cert = NULL;
++		X509_ALGOR *digest = NULL;
++
++		CMS_SignerInfo_get0_algs(sk_CMS_SignerInfo_value(infos, i), NULL, &cert, &digest, NULL);
++		if (cert == NULL || digest == NULL) {
++			g_set_error_literal(error, R_SIGNATURE_ERROR, R_SIGNATURE_ERROR_INVALID,
++					"missing verified CMS signer certificate or digest");
++			return FALSE;
++		}
++		if (is_mldsa(X509_get0_pubkey(cert)) && OBJ_obj2nid(digest->algorithm) != NID_sha512) {
++			g_set_error_literal(error, R_SIGNATURE_ERROR, R_SIGNATURE_ERROR_INVALID,
++					"ML-DSA requires SHA-512 CMS digest");
++			return FALSE;
++		}
++	}
++	return TRUE;
++}
++
+ static gboolean get_signing_digest(const EVP_MD **md, GError **error)
+ {
+ 	const gchar *name = r_context()->signing_digest;
+@@ -607,6 +651,8 @@
+ 	}
+ 
+ 	intercerts = sk_X509_new_null();
++	if (!enforce_mldsa_signing_digest(pkey, &md, error))
++		goto out;
+ 
+ 	for (gchar **intercertpath = interfiles; intercertpath && *intercertpath != NULL; intercertpath++) {
+ 		X509 *intercert = load_cert(*intercertpath, &ierror);
+@@ -785,6 +831,9 @@
+ 		}
+ 	}
+ 
++	if (!enforce_mldsa_signing_digest(pkey, &md, error))
++		goto out;
++
+ 	if (!CMS_add1_signer(cms, signcert, pkey, md, flags)) {
+ 		g_set_error(
+ 				error,
+@@ -1577,6 +1626,9 @@
+ 		goto out;
+ 	}
+ 
++	if (!enforce_mldsa_verification_digest(icms, error))
++		goto out;
++
+ 	if (!cms_check_signer_cns(icms, &ierror)) {
+ 		g_propagate_error(error, ierror);
+ 		goto out;
