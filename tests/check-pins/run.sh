@@ -848,6 +848,25 @@ with tempfile.TemporaryDirectory() as directory:
     assert "| QEMU | `11.0.2` | `11.1.2` | 更新あり |" in report_path.read_text()
 print("ok - reports a newer QEMU source release as an update")
 
+qemu_held = fixture()
+dockerfile = qemu_held / "docker/msd-dev.Dockerfile"
+dockerfile.write_text(dockerfile.read_text().replace(
+    "ARG QEMU_VERSION=11.1.2", "ARG QEMU_VERSION=11.1.3",
+))
+for release, held in (("11.1.4", True), ("11.1.5", False), ("", False)):
+    with tempfile.TemporaryDirectory() as directory:
+        report_path = pathlib.Path(directory) / "pins.md"
+        listing = f'<a href="qemu-{release}.tar.xz">{release}</a>' if release else ""
+        with patch.object(module, "fetch_qemu_releases", return_value=listing):
+            with contextlib.redirect_stdout(io.StringIO()):
+                result = module.upstream(report_path, qemu_held, today=date(2026, 10, 19))
+                assert result == (0 if release else 2)
+        report = report_path.read_text()
+        assert ("既知の保留: icount fresh 600秒timeout" in report) == held
+        if release:
+            assert f"| QEMU | `11.1.3` | `{release}` | 更新あり |" in report
+print("ok - QEMU known-held trial stays visible and the next release is not hidden")
+
 module.run = fake_run_without_point_tags
 with tempfile.TemporaryDirectory() as directory:
     report_path = pathlib.Path(directory) / "pins.md"

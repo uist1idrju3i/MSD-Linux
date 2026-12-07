@@ -1,5 +1,9 @@
 # 開発環境とCIの依存監査
 
+## 2026-12-07の開発image更新
+
+Debian snapshot・base digestを更新し、QEMUは11.1.3を維持する。11.1.4はicount timeoutにより既知の保留とした。[全中間履歴の分類と採否](dev-image-20261207.md)、[実験と新旧比較](../../experiments/2026-12-07-dev-image-update.md)、[現行245件のAPT一覧](development-apt-20261207.csv)を参照。以下の231件と当時のscanner結果は履歴として保持する。
+
 ## 2026-11-26のhost試験用header追加
 
 開発imageに`libcryptsetup-dev`を追加し、LUKS2 helperの実library試験をCIで必須にする。snapshotと製品用cryptsetupの版は変えない。[選択理由・設定・license・確認範囲](data-unlock-host.md)を別記し、以下の過去の監査とAPT一覧は保持する。

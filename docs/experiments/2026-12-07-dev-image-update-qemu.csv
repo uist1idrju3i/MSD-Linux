@@ -1,0 +1,154 @@
+commit,subject,classification,decision,reason
+56129c6b0d2cec187b60a6ffe4fe32d2a2b853ec,target/s390x: externalize feat dependency array,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+fa8439a94e6d30f6a9818654f00d225f8092a5df,target/s390x: mark feats dependent on deprecated feats as deprecated,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+0570063df5eef801cdc13fa86c858e6e2007adc9,"linux-user/loongarch64: In extframe_alloc, align before subtracting sctx_info size",保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+ce0b7658edc0aafc077cd922d4bb5c9b55c12c13,s390x/pci: reclaim DMA slots upon IOMMU disable,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+0c4de34737c2f26b9d1fbd098897aaa15c6afa0e,linux-user: Use QemuSemaphore to wait for clone child thread,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+900493d1f8c9accfa8f8d4435545218c98822b46,hw/riscv/riscv-iommu: fix entry leak with ioatc-limit=0,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+b5a937568ce04245d3a16c224e75c0beffafb1c0,target/riscv: fix uninitialised upper half in pmu_timer_trigger_irq(),security又は防御修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+fbcd991c9ec21deb2e3fb5b5dd7f34be64053721,hw/pci-host/pnv_phb4: fix guest-triggerable abort on 8-byte config access,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+2a2477f04ce2681ae534569fc6e3b7426421a417,hw/sd/sdcard: Keep high-capacity memory blocks at 512 bytes,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+fc6781e4541c53262f44ac6597b43458059ed3c5,hw/watchdog/wdt_imx2: Preserve own locked bits in WCR,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+94281be84293b21c9c1189333c7a298ed249ca31,hw/watchdog/wdt_imx2: Fix handling of write one once WCR bits,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+e061425b797d75e04d6660aa62934e52c9dbfbcd,hw/watchdog/wdt_imx2: Clear WDT lock on reset,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+585495d235bf6b1e1ab790522a076aa69f1a2c41,hw/arm/imx8mm-evk: Fix reference count of SoC object,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+1ae7603290b0a8af46eb282c8c92a7cc452e1bd5,hw/pci-host/aspeed_pcie: Fix global MSI setting during class initialization,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+86dfb2b66fa4536d80e38beb3426e2b75f54c6b1,hw/net/can/flexcan: Fix FLEXCAN_CRCR_MBCRC definition,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+86bf4cc37405ddc9460d09c31780696e1843439e,hw/net/cadence_gem: Check guest-provided queue numbers in screening registers,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+198700abeec31cb047d770c4dc87bb688f2a51e9,qga/vss: fix provider handling of snapshots,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+b795f61dfe8577dd62091f8fc324194c07075d3b,hw/cxl: destroy primary CCI before re-initialization on reset,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+91f17cc33d1cc47b1684916c69a7b7d7fcec8dcb,hw/ufs: Fail SCSI commands that move data without a PRDT,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+2773ed7bac9e9b465b5e179b2f778b86fe194866,hw/ufs: Pass SYNCHRONIZE CACHE(16) to scsi-hd as SYNCHRONIZE CACHE(10),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+17e19e133545497261ef47734b175c4e3807fbdd,hw/ufs: Check the PRDT size against the transfer length of the CDB,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7fcdad376b355d29f101214059cd894e6ba70105,target/hppa: Use 32-bit load of PSW in rsm and ssm,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+66463e073452c89ef6dea8b2a06ab4128986e2e6,accel/tcg: Do not flush and retry in place in tb_gen_code,security又は防御修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+8b123e37e96396b493a62316aa11242846152783,qed: fix incorrect denominator in qed_bytes_to_clusters() (CVE-2026-118594),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+b4d0b32156a828014d9a2e68fa4c721fe7b44c71,qga: set FreeBSD virtio-serial channel to raw mode,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+5d85148463b6170997ca08e6a4caa6fd90324bd9,s390x/pci: Free FMB timer on zPCI device unplug,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+ca1ac0bca1acab381dfcdc11c4ff9feb946da54a,s390x/pci: Change reset method from legacy to resettable exit,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+58cc2b0e317e1e9286deb6b42bd8e9fe81077cff,hw/dma/xlnx_dpdma: Don't allow DMA off end of host buffers,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+38bf3bdc5ffca05031009854eb8c10b768470785,"target/arm: For linux-user, prioritize PC misalignment fault over insn abort",保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+ade4ee37c56a71645ce728fcdd7ed0106127c154,target/arm: hold bql when SEV sets the event_register,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+27775ff442d7e471bd3bd6681698f1bf537b4cca,usb-host: reset the open retry count after a successful open,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+735d540467e2976668b81dde6c1b3326fe09b227,hw/usb/hcd-xhci: fail Address Device when the DCBAA entry is unreadable,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+8f49ce44d56b6f0cc2f392754aa345a7510716cf,tests/qtest/usb-hcd-xhci: test Address Device with an unreadable DCBAA,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+11ecc538c5b2f878b61b38719f800c932ac27e7a,pcie_sriov: register user created virtual function before realizing it,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7ea5b00371150504ac5316cab32b051f6e89770a,pci: fix null pointer dereference on pci device registration failure,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+0fd737b1acb8c970b9ece7eab661b75c374f7ad6,pcie_sriov: perform additional checks after pci device realization,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+ec7f5d2f521a01f1b801cfe449ff22a4e78d34f9,pcie_sriov: fix null pointer dereference when initializing PFs in a system with user and device created VFs,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+1a1441fc6c3c3f6c6ebb546a877059c60bfb492a,target/i386/tcg: reject VEX.NP for MMX instructions,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+ac97a85e8e568d26b9c89e23ce9e242a5ebcc1f9,target/loongarch: Fix memory access address with fldle,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+33e3b2667c8e55d912a9087814235d0664ca594e,target/loongarch: Clear PAGE_READ when PTE.NR is set,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+45128719229b20a92658485cd70106a89990f3f2,virtio-net: validate IHL in virtio_net_rsc_extract_unit4 before use,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+e9ff981261a915cd23f9b0cb752ba0335a58f56a,target/arm/ptw: check XN for ARMv6 in get_S1prot(),保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+b8ece73731834cd28e9acc2833fc12e80df21805,arm/cpu: fix GIC v3 flag for a64fx,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+3746abbaa0be8e3eb3fe8a472d53f2f868d1abc4,hw/intc/arm_gic: move num-priority-bits check,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+ca14d15eadc6e9145db344236482bd540d46978b,hw/intc/arm_gic: do not hardcode GICv2 minimum binary point,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+c8a1f06a5c68d8fd2f2d66f812df67aaa3d317ba,target/arm: Clear the local monitor on AArch32 (v8) exception returns,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+2138d3c95fe560338f8448d54fae2f66a7cc93c5,target/riscv: Fix CPU state access on big-endian hosts,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+2f04bd7f789c0d371f936c5643ace6210665a7f6,block/vmdk: Avoid assertion if image file has no extents,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+57c227e91c5b83b0494c727fb2a315eef33a385d,block/vmdk: Avoid reading off the end of descriptor memory,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+a73c3aa027b0ca22ab6df74d33cfd8f3b6170676,block/vmdk: Use larger types for byte counts in vmdk_read_extent(),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+08e154dd4f498f529d9909d1613bbe7646058a3f,block/vmdk: Reject a zero cluster_sectors parameter,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+0c63e8351318cccfa999296b12cb199ab175ff83,block/vmdk: Avoid overflowing multiplication in vmdk_open_vmdk4(),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7fb95b6854ba146adc7e2ae0be5e70209fc34fbb,iotests/290: add test case to check 'discard-no-unref' option behavior,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+d5224415b82f889a5d393aca4ec216b248f26992,qcow2: fix snapshot data corruption with discard-no-unref=on,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+bd67b62a017f33f507b7c50db409a50d2beef74f,iotests/290: add 'discard' and 'write -z -u' case with a snapshot,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+539984108ccad139a7afaabf49ecef6fb9aec138,block/vhdx: Prevent out-of-bounds BAT accesses with malicious vhdx files,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+d9f56b574224d33f1cad1a0f6e360ecd05b521ff,spapr-vscsi: clamp adapter info DMA write length to struct size,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+b09f928e96d9c5b97a0b0c290bf88742b6354e3c,docs: Mention security considerations for NBD,security又は防御修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+b60dd8776fe312c13cb1c0233c6e4744e3594ee1,iotests: Refactor python NBD server setup,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+59a9cfd6a48b490d393c3eb949fc4de0232f3a3c,nbd/server: Reject rather than assert on non-compliant BLOCK_STATUS,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+bc9d094ecf73c21c2c3a47c464df2f04c487f8f5,iotests: Add new nbd-robustness test,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+3acea01a25bea6c5be206fec020222c2cc477823,nbd/server: Reject rather than assert on non-compliant NBD_OPT_SET_META_CONTEXT,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+6b3ae8caea01c5d8d3fb561667c905d4a041d138,iotests: Add another nbd-robustness test,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+e8fee690bb06c7b091464b38c0191abc476d6305,hw/intc/arm_gicv5: Use correct type for value in lpi_cache_get_hppi(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+2c1ad496165d06a024ec4c526b40044d46a81efe,hw/core/qdev-properties-system.c: Don't leak str in set_drive_helper(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+fa5c62e6b82f9972338a610db63502894acca38f,hw/net/net_rx_pkt: Handle bogus l4hdr_off when validating SCTP checksum,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+b1bf74c98c2b9a64f701e893ac4e5e230331848e,net/eth.c: Check for undersized L2 headers in eth_get_protocols(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+f95de9023dd5864a7d86b5984909ea40a85e79fe,net/eth.c: Check for undersized IPv4 headers in eth_get_protocols(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+fd2dfd649ef23cdcec7ad005a16b1be43c2696c5,"net/eth.c: In eth_get_protocols(), don't report TCP data offset off end of packet",security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+5eb21ccf2b23e87ccccedf6c23242b0118578b85,"net/eth.c: In eth_get_protocols(), don't report SCTP header off end of packet",保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+9b0a1c31e12ab28f6d34f870eb0acb43604e9734,"net/eth.c: In eth_parse_ipv6_hdr(), fix check of input size",security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+42609f1aa80d945fb54f13b4d635474c5cd5b764,net/eth.c: Move the Routing Header Hdr Ext Len check,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+6e5784fb2bc2cbd5096e4ef95f2a69644487de70,net/eth.c: Harden _eth_tcp_has_data() against short lengths,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+534ea6aa7b9d37f49656d345dbf9dfae93618402,net/eth.c: Tighten size checks in eth_get_l3_proto(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+179340b151f6f61998fe0746a96576cd15dc7a8e,include/net/eth.h: Make eth_get_l2_hdr_length_iov() check protocol,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+6b6eb93c1d7f2393b0352b6a2457a187219efa88,hw/net/net_tx_pkt: Sanity check GSO headers in net_tx_pkt_build_vheader(),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+674b725d9ab41a9234122df9c0f30c3d846b731d,hw/net/net_tx_pkt: Sanity check virt hdr len in net_tx_tcp_fragment_init,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+249f1b0490044d87dca8c7c21dfd2c7cc0a9c2d7,hw/net/net_tx_pkt: Sanity check L2+L3 header len in net_tx_pkt_parse_headers(),保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+a451cf2ac6186487a85e60275e10cdf00030fe0d,hw/net/net_rx_pkt: Check for overflow in _net_rx_pkt_calc_l4_csum(),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+3e7902ebea014a6908603dc327a5afea6d229a16,tests/qtest: Make netfilter tests accept padded ethernet packets,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+301fe359728a74d9965e8604c4df6587f6150bbe,net: Pad short packets consistently regardless of backend,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+3815b380fe694a4e5e92a3d7fd77bec91ff6dbbb,hw/net/eepro100: fix use-after-free on reset after hot-unplug,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+ead91b300162d0776df69c9749ebcfe7df196b3a,"docs/about/deprecated: Add missing ""since"" marker for OABI/NWFPE",保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+405b0a2f19bcef99db133285add59adac8e85f04,hw/nvme: prevent cq_pending underflow,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+f63c9ea8086d6468650c14edcd86dd90e2a5a79c,hw/nvme: fix missed CQ updates,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+1ba5e7f70387afa7bff54d57d7b51ac748243c04,hw/nvme: clear interrupts on controller reset,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+0813d409ef30df44ef3cb12faf2f9fe391d1312c,hw/nvme: verify source and destination lba size for copy,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+4c3ba109cb766fa66d518f42624c7ed53905938b,hw/nvme: reject fdp.runs smaller than the lba data size,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+d283d7d958f490f5e53f1eaa173ed5dc857bdbe1,hw/nvme: fix fdp reclaim unit accounting,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+9be1d79a339bdfb68841cd06fc37d9b0c2092a33,hw/nvme: fix broadcast fdp events handling,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+e8d928c5932bbe2117fd0adc8beab1848596c735,tcg/riscv64: Fix logical vector immediate matching and emission,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+a51bfb39c806ea88654f9229ab37b764b17d91a7,tests/tcg/aarch64: Add vector immediate regression tests,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+c3c4989c30dca208967bf8d46c844de78725a579,hw/usb/u2f: validate ring buffer indices on migration load,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+c8c03d8c9d651baaf7eda7f0322bf37a363e20d3,hw/usb/dev-mtp: Fix recursive delete of directories,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+1e0319fdd61ca1af8e71869bb2c2c93d176b5d5a,hw/usb/dev-mtp: Check length of class control request,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+225c77c64ee0877837942414bcfff4e04fe48176,hw/usb/dev-mtp: Stop processing SendObjectInfo after an error,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+afbfee335bae7245cd6047c165fa600f78d3d8d4,hw/block/m25p80: fix write enable latch after WRSR2,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+c08890239948e0d47bc0f76c6ca73da94cd6839e,hw/xen: Mark legacy Xen backends as hotpluggable,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+91e10a3b70d9b050eccb68606b4fb68474a0a062,hw/virtio/virtio-iommu: Fix IOVA address lookup,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+5f8a7907ad3aad1dabb36e127d604706f173ccce,target/arm: Get HVC UNDEF cases for Secure mode right,security又は防御修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+c6ea981001cff97fe5a8be9cc3a34c480d760121,target/riscv: Fix RCsc ordering of Zalasr store-release,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+3391d0d0d8db14ae0a83ff355ea00f406215f998,target/arm: Fix RCsc ordering of store-release instructions,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+cb0ea83ad240f414bd1d0410fbd553c2d2c1f0a6,target/arm: Fix barrier polarity of A32 LDA load-acquire,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+68748e0c4583358a8872c3fe547af4d8a1fa2757,block/bochs: validate bitmap size and compute extent_blocks after validation,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+83b86b7f956fd5edc2b36381631f3c31c25edfe8,hw/i386/amd_iommu: Mask address when calculating large PTE page size,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+8e6ea8599a88319adb0d96e481f98775b7b676ef,block/vhdx-log: Improve sanity checks to avoid OOB accesses with bad images,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+41cdc7adc282502f3bb4d1618a04a13d9233a972,block/vhdx: Add alignment checks for region tables,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+328cfbdc4f553852aa040723e6d4c0eeb1ccc07b,target/i386/kvm: fix latched INIT lost in kvm_put_vcpu_events(),保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+bd064668598e2acda2d81466fbbdb7ba24ab6449,target/i386: raise #DE for INT_MIN / -1 in IDIV helpers,security又は防御修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+37cd6b845a61bf9b9e347cca87e467fec56e7ea3,target/i386/tcg: treat ENTER's size operand as unsigned,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+c1fca70d99ad8b312d3a452f7e0f705829a06717,target/i386/tcg: fix lea address calculation for CS register,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+5e86ecc69ce6125ac8de17bbbf821c7afbadf9a5,tests/tcg: fix load/restore for test-avx and test-mmx,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない
+3f54609a1a49badd47ccfc2a5886da9144a8aea5,target/i386/kvm: set VM ioctl KVM_SET_TSC_KHZ to maintain TSC synchronization,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+96196238b94989c9b374909b2eb48a7fd2e88518,virtio: Reset free_head on shadow virtqueue start,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+6fc0b5ad64bf4d3560251591412d4ef3b1977c3f,virtio-crypto: clean up every data queue,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+9da5784a4c389b28c5b5d8f1c487fa9dca5aca36,hw/virtio/virtio-crypto: Drain in-flight operations before unrealizing (CVE-2026-50625),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+ec0e531b6e788303eccde3b75f04eb416f13d4d3,hw/scsi: validate IU buffer bounds in vscsi_preprocess_desc(),security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7a4794870ac37ee79e19e6340bf9b96879e626ff,nbd: Refactor structured payload interpretation,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7fcfd12509d4bf58eeafe5a0d06af47931fc3db6,nbd: Pass back offset/length for all structured read replies,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+387f1dec68f7923944c172c950756032394de35d,nbd/client: Don't leak uninitialized memory on malicious server,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+1920a3ae25e3237fa875be00c5bfcd9bc73510db,qapi/virtio: Restore backend features in x-query-virtio-status,既存API・既定動作の修正,採用,設定面の判断をci-tools.mdの11.1.4追記に記録
+a44f36f919ef406e44c4ac51b88d8d51cde218e2,qapi/monitor: Handle missing vhost-user protocol features,既存API・既定動作の修正,採用,設定面の判断をci-tools.mdの11.1.4追記に記録
+714d0390dc754eddd6ced6bf10845bf95c21e174,linux-user: copy nanosleep's remaining time on EINTR,security又は防御修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+81a542f28889f1b6eb5868962a9be2c33c239ce6,hw/nvme: report data transfer error on failed dma,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+b549c62ced5c4aed4656d2488bb774569175738c,hw/nvme: fix zone descriptor extension allocation overflow,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+85e6176d1fd38091d44367c5d8ffc148e7fee7f3,hw/nvme: fix open zone zrwa allocation,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+860d307ecb4033ae1d33dfad25db6fda0b2317c7,hw/nvme: bound zrwa flush by the write area and zone write boundary,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+3cf984d0caac62d162fe0b277342eca1c4be52ef,hw/nvme: advance zone write pointer only once the write is committed,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+16cdcf1b9a13d526b59179b04aa2b186b3aedaa1,host/include/loongarch64: Fix build with 128-bit LL/SC enabled,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+671a29b1ca2d1be32ac36832784613be7d9db298,linux-user: do not emulate PI futexes given endianness mismatch,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+4fc2fbb1450d8b834d07e360e370bc61c6a5b78e,net/checksum.c: Correct handling of IP header length,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+b55cf98a4b91069d4172144956b669989a1024d4,net/checksum: Correct handling of checksums when IP options present,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+522408e1941f26f913e736ccb5e0f914696b2ca1,hw/net/rtl8139: Limit DMA transfers to plain memory,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+97ba31f8cc632a4ebd6b0143cc88f2f599714909,hw/intc/arm_gicv3_cpuif: Don't count a virtual EOI in EOImode 1,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+967babddee4314d35f7c5f245e0cafb4d998a174,hw/intc/arm_gicv5: Fix value of the IRS_DEVARCH register,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+06cd7d58ca793eb4f8f940a8db58cb8b61b5ac3d,gitlab-ci: Switch the msys2 job to use ucrt,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+36a4ed1c63eb8e1fb861325b8826d2618318b83f,fdmon-io_uring: avoid idle event loop being accounted as IO wait,既存API・既定動作の修正,採用,設定面の判断をci-tools.mdの11.1.4追記に記録
+5f02ea4a989781a1b0cb14e8c2773771806fae75,hw/sd/sdcard: Do not abort when writing DAT lines on invalid cmd state,保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+adc896b726932eb3faadfc200af000622241f451,hw/sd/sdcard: Validate migrated blk_len in post_load,security又は防御修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+4cb8ef60d02e8311f4e1154a4c140504441ac53f,hw/sd/sdcard: Fill SPI R1 response for rejected commands,security又は防御修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+f97229adef1b2006774372736ed12c9ca0a2e1a7,hw/sd/sdcard: Reject zero block length (CMD16),保守修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+ad1bf811151d69cc274fea01c5455b8b06e2c49e,hw/sd/sdhci: Report Auto CMD12 response timeout in error status,security又は防御修正,採用,ARM・TCG・SDの既存モデルの修正を採用。引数は維持する
+7b52779a50c5b3e829a09e9f0ff8f44c8052a11b,hw/ide/atapi: fix abort on CD-ROM reads past LBA 2^31,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+fd82ed6ae75d675905af016c9187a9d42c9c4526,hw/display/vmware_vga: Zero-initialize scratch space,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+e04b72bad6a8ca105b0ebc25cf60ce4571aa296e,hw/display/vmware_vga: Check for bogus FIFO_STOP and FIFO_NEXT values,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+f3fba8146efe6c774000d93b142c76919f93eb8c,hw/display/vmware_vga: Reject attempts to set resolution outside VRAM size,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+7992ce0cfdcc4b570bb14335597b3389d9ac92e3,hw/display/vmware-vga: Check incoming migration width and height,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+0734caf0bbeb18f742a164eb64589b9280772924,hw/block/pflash_cfi01: Register VM change handler once,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+a1dedd2d0880f35c253d27a2f95c9c9ddae337da,hw/block/pflash_cfi01: Allow zero-count buffer write,保守修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+9c26c16743d01d41eeae586ae221fcdf6a99e201,hw/block/pflash_cfi01: Reject out-of-range blk_offset on load,security又は防御修正,採用,既存機能の修正を採用。全モデルの実行や脆弱性の到達を確認した意味ではない
+8567ad917d412dcfca18d4d293c75aa4d1dce667,hw/ppc/amigaone: Invalidate TBs on NVRAM write,保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+26935e83be56019ca455dda05273222b0f87cd7c,"target/ppc: Test CF_NO_GOTO_PTR in cflags, not in TB flags",保守修正,対象外,sourceの修正は取り込むがaarch64-softmmuとLinux amd64のbuildでは対象外
+d82d183997549b1c62836a19621dad1cb48fbaf5,Update version for 11.1.4 release,保守修正,採用,保守情報又は上流の回帰試験。製品設定を増やさない

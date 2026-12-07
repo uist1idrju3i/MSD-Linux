@@ -1,0 +1,37 @@
+{
+  "base_commit": "41ef973d4cacb3c45c40ab85d38e8755e6d7ace1",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "input_sha256": {
+    "docker/msd-dev.Dockerfile": "04d19ee36566c8b09dc10fc404d9ab04b3dd485b76a3f1bbac8efff945fc75c5",
+    "docker/qemu-patches/0002-hw-gpio-bcm2835_gpio-add-input-irq.patch": "c4ac4c0631547fceaab25ebfb68db634023256de1469b8e64d21d06786a9f792",
+    "docker/qemu-patches/0004-hw-misc-bcm2835_thermal-make-temperature-settable.patch": "4e6e1196bf230a87dd4a108c2d86a0bf0c65e368152d5737e57d051c701760af",
+    "docker/qemu-patches/0001-hw-arm-bcm2835_peripherals-add-unimp-ASB.patch": "ea532197e2670344d25a53fc3b954e8afe8a5b4b9a5a0b243a3ef66e60a3cafe",
+    "docker/qemu-patches/0003-hw-misc-bcm2835_powermgt-add-watchdog-timer.patch": "5d862d388860b73738a780b5ec7bca14ac97b69282eadfc0e37cb3142ef2627c",
+    "output-rauc-streaming-qemu-1796010422/build/images/Image": "15060ae3f7f7901c79e8f188ed68cb51a2a3a18f8696f791fbe52af370f2714f",
+    "output-rauc-streaming-qemu-1796010422/build/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f",
+    "output-rauc-streaming-qemu-1796010422/build/images/sdcard.img": "174a8bbc924387e3c582e6357022ff5ed0b8e82cb59320f6ea6a1b589fe0fbba"
+  },
+  "status": "complete: Debian updated; QEMU 11.1.3 retained; 11.1.4 held; initial host flakes unresolved",
+  "runtime_log_dir": "output-dependency-update",
+  "csv_sha256": "2dc74c4494250f923a7eff6fd605e01bc4ece8419baff97afbc473ee604434bf",
+  "candidate_input_sha256": {
+    "docker/msd-dev.Dockerfile": "a4e6e27aa840e2342c4e65762032506ef31bef3cad321ca59d9c251bfb89847b",
+    "docker/qemu-patches/0002-hw-gpio-bcm2835_gpio-add-input-irq.patch": "c4ac4c0631547fceaab25ebfb68db634023256de1469b8e64d21d06786a9f792",
+    "docker/qemu-patches/0004-hw-misc-bcm2835_thermal-make-temperature-settable.patch": "4e6e1196bf230a87dd4a108c2d86a0bf0c65e368152d5737e57d051c701760af",
+    "docker/qemu-patches/0001-hw-arm-bcm2835_peripherals-add-unimp-ASB.patch": "ea532197e2670344d25a53fc3b954e8afe8a5b4b9a5a0b243a3ef66e60a3cafe",
+    "docker/qemu-patches/0003-hw-misc-bcm2835_powermgt-add-watchdog-timer.patch": "5d862d388860b73738a780b5ec7bca14ac97b69282eadfc0e37cb3142ef2627c",
+    "output-rauc-streaming-qemu-1796010422/build/images/Image": "15060ae3f7f7901c79e8f188ed68cb51a2a3a18f8696f791fbe52af370f2714f",
+    "output-rauc-streaming-qemu-1796010422/build/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f",
+    "output-rauc-streaming-qemu-1796010422/build/images/sdcard.img": "174a8bbc924387e3c582e6357022ff5ed0b8e82cb59320f6ea6a1b589fe0fbba"
+  },
+  "selected_image": "sha256:b6518c02d3f8f84f45ecbca805b649632ba5687a50a86a6d6b8fb2b6e1c54483",
+  "output_sha256": {
+    "docs/experiments/2026-12-07-dev-image-update.csv": "0c4ac433b6ad71a1d89fe9d3b4beec14a2b6f24f315bc95efbac1d32c084a909",
+    "docs/experiments/2026-12-07-dev-image-update-evidence.tar.gz": "d2f10280311674586a098d71ae758ec435ff9cf7f94eb13e8897c0ae8e637461",
+    "output-dependency-update/build.log": "5b4fac3ac2f86c37265d66d37d1f329eecc57f4cf9538f74804c28548da78ba6",
+    "output-dependency-update/build-held-1113.log": "53f85433457933881e81e42c8d5f611c57557226707f6ff7deeb1d0d739a7776",
+    "output-dependency-update/boot-held-1113.log": "393c7d4a13bedac6e8e3baea90fbe1c68ca5043d41abcd1ac9c960b9f06b1a88",
+    "output-dependency-update/early-io-held-1113.log": "b4eac22e8a7a81830d95882039ac9a1868960ea0e8429e3700623dc38077176b",
+    "output-dependency-update/fs-held-1113.log": "5b1ef5f34eb22535b733df877893e817643139f829f2bfbffe1e7ae20fd1fe9d"
+  }
+}

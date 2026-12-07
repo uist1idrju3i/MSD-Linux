@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [12月の開発image更新](2026-12-07-dev-image-update.md) | [CSV](2026-12-07-dev-image-update.csv) | 2026-12-07 | Debian更新・QEMU据え置き | 11.1.4のicount fresh 600秒timeoutを保存し、11.1.3と新Debian baseを採用。初回のhost 2 suiteのflakyは未解消 |
 | [ML-DSA-87のhost成立確認](2026-12-07-mldsa87-host.md) | [CSV](2026-12-07-mldsa87-host.csv) | 2026-12-07 | 標準bundle生成は失敗、診断用CMSの検証成功 | 当時のQ1分岐と後日の直接ML-DSA移行決定を区別。install完了はloop不足で未確認 |
 | [rauc-signing-digest](2026-12-07-rauc-signing-digest.md) | 対象外 | 2026-12-07 | 完了（host限定） | RAUCのdigest指定patchでML-DSA-87／SHA-512署名・検証と正負10試験。製品PKIは未変更 |
 | [RAUC helperの停止・回収の修正](2026-12-06-rauc-timeout-reap.md) | [CSV](2026-12-06-rauc-timeout-reap.csv) | 2026-12-06 | 修正後・2負荷条件・各50回 | RAUCとcommand-driverの失敗0。旧版の起動・PID保存前の停止は負の対照で拒否 |

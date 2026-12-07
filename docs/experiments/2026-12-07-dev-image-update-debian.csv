@@ -1,0 +1,13 @@
+stage,source,versions,entries,sha256,review
+go-compare,base-files,13.8+deb13u8,1,4fcca88634ca1d15401210e2469f2879c322aa05b964a36e045e5c4ef09601f2,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,glibc,2.41-12+deb13u5,1,b3ee55c0b802226806dd2b2012aa83df63df461910f5124044e088d8399f8884,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,krb5,1.21.3-5+deb13u2,1,2da3731fad4cb0dd09ab498c28d18fe0700950984b1a0ecf56105503d409bd7d,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,linux,6.12.118-1;6.12.117-1,2,c7637a12725e85cb9ccb78d30892fb9cd880ea18067dead1f38dc3fbad264ff7,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,nghttp2,1.64.0-1.1+deb13u2,1,b73588304254c9694fd2e392ea6cbbb89c27c8867adf006866905933589b0dc6,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,openssl,3.5.9-1~deb13u1,1,2e4b3cb1e34c048c8148fb69df467a3a84d9f01399a496cbc54b123ae01db5cd,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+go-compare,zlib,1:1.3.dfsg+really1.3.1-1+deb13u1,1,a8c922609a2746bf195d18830cfc88531817f675b8692c1a3db0f5cdc73983c6,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+dev-compare-02,base-files,13.8+deb13u8,1,4fcca88634ca1d15401210e2469f2879c322aa05b964a36e045e5c4ef09601f2,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+dev-compare-02,linux,6.12.121-1;6.12.120-1,2,8897c7741935dafe9729b66dea994556744c479f958994cd137c4405666696dc,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+dev-compare-02,openssl,3.5.10-1~deb13u1,1,87a1a88bec941e11aab498843967cc3457c20840b423cc2b649429148a29b343,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+qemu-compare-02,base-files,13.8+deb13u8,1,4fcca88634ca1d15401210e2469f2879c322aa05b964a36e045e5c4ef09601f2,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない
+qemu-compare-02,linux,6.12.121-1;6.12.120-1,2,8897c7741935dafe9729b66dea994556744c479f958994cd137c4405666696dc,Debian保守履歴・security・追加機能と既定値・licenseを確認。Linuxはheaderだけを採用しdriver設定は追加しない

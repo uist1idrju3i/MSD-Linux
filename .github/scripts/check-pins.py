@@ -890,6 +890,12 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
         print(f"QEMU: upstream check unavailable: {exc}", file=sys.stderr)
         latest_qemu, qemu_status = "確認できず", "確認できず"
     rows.append(("QEMU", qemu_pin, latest_qemu or "確認できず", qemu_status, qemu_url))
+    if qemu_pin == "11.1.3" and latest_qemu == "11.1.4":
+        rows.append((
+            "QEMU held trial", qemu_pin, latest_qemu,
+            "既知の保留: icount fresh 600秒timeout。次releaseで再確認・bisectは後日",
+            "docs/experiments/2026-12-07-dev-image-update.md",
+        ))
     snapshot = docker_arg(root, "DEBIAN_SNAPSHOT") or "未設定"
     rows.append(
         (
