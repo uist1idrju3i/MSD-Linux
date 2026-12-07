@@ -2,6 +2,8 @@
 
 ## ワークフロー
 
+[R02 PR1](design/r02-login.md)では、製品imageと既存のroot接続を維持します。開発profileと新しいlogin APIはhost fixtureで検査し、追加の開発image buildは通常CIへ載せません。download/ccacheの世代と保存方法は変更しません。製品のmuromi/sudo接続とpromptはPR2で切り替えます。
+
 | ワークフロー | 実行条件 | 内容と扱い |
 |---|---|---|
 | `build.yml` | PR、`main` への push、毎週月曜 03:47 UTC、手動実行 | PR と `main` への push は変更箇所で Buildroot ビルドを絞り、週次と手動実行は常にビルドします。テスト、Buildroot ビルド、QEMU 起動確認は開発用イメージ内で実行し、ビルドと起動確認はゲートです。キャッシュと成果物の受け渡しは runner で行います。 |

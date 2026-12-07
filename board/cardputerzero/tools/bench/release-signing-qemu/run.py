@@ -12,6 +12,9 @@ import shutil
 import subprocess
 import time
 
+if __name__ == "__main__":
+    raise SystemExit("Historical msd-update harness retired / 旧msd-updateの測定器は実行できません")
+
 
 ROOT = Path(__file__).resolve().parents[5]
 

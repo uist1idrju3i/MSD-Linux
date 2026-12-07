@@ -2,8 +2,13 @@
 """Privacy controls independent of the serial detector's format list."""
 
 import importlib.util
+import json
 from pathlib import Path
+import re
+import subprocess
+import sys
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +21,35 @@ DISPLAY = b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567"
 NEGATIVES = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
              b"ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567",
              b"ABCD-EFGH-IJKL-MNOP-QRST-UVWX-YZ23-4567")
+
+
+class DevelopmentImageTest(unittest.TestCase):
+    def test_image_identity_and_rootfs_offset(self):
+        table = json.dumps({"partitiontable": {"unit": "sectors", "sectorsize": 512,
+                                             "partitions": [{"start": 2048}] * 5}})
+        for release in ('VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test-dev"\n',
+                        'PRETTY_NAME="MSD/Linux test"\n', '',
+                        'VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test"\n'):
+            with self.subTest(release=release), patch.object(
+                    M.subprocess, "check_output", side_effect=[table, release]) as command:
+                if release.startswith('VARIANT_ID=dev\nPRETTY_NAME="MSD/Linux test-dev"'):
+                    M.require_development_image(Path("image.img"))
+                else:
+                    with self.assertRaisesRegex(ValueError, "development image required"):
+                        M.require_development_image(Path("image.img"))
+                self.assertEqual(command.call_args.args[0], [
+                    "unsquashfs", "-cat", "-o", "1048576", "image.img", "usr/lib/os-release"])
+
+    def test_missing_invalid_or_unreadable_image_is_rejected(self):
+        for failure in (FileNotFoundError(), "", "{}", '{"partitiontable": {"unit": "bytes"}}',
+                        subprocess.CalledProcessError(1, "unsquashfs")):
+            with self.subTest(failure=failure), patch.object(M.subprocess, "check_output") as command:
+                if isinstance(failure, Exception):
+                    command.side_effect = failure
+                else:
+                    command.return_value = failure
+                with self.assertRaisesRegex(ValueError, "development image required"):
+                    M.require_development_image(Path("image.img"))
 
 
 class CaptureTest(unittest.TestCase):
@@ -116,6 +150,186 @@ class CaptureTest(unittest.TestCase):
         with self.assertRaises(M.PrivacyError):
             capture.feed("stdout", b"x")
         self.assertIn(b"transcript withheld", capture.render())
+
+
+class LoginGuest:
+    def __init__(self, mode, variant="dev", uid=None, status=b"0", password_prompt=True):
+        uid = uid or (b"0" if mode == "root-dev" else b"1000")
+        self.mode, self.variant, self.uid, self.status = mode, variant, uid, status
+        self.password_prompt = password_prompt
+        self.sent = []
+        self.pending = [b"login:"]
+        self.session = object.__new__(M.Session)
+        self.session.capture = M.Capture(M.Credentials(), False)
+        self.session.cursor = 0
+        self.session.data_auth_done = self.session.account_setup_done = True
+        self.session.login_mode = None
+        self.session.send = self.send
+        self.session._send = self.send
+        self.session.receive = self.receive
+
+    def send(self, value):
+        self.sent.append(value)
+        if value == b"muromi":
+            self.pending.append(b"Password:")
+        elif value == self.session.capture.credentials.password:
+            if self.sent[-2].startswith(b"sudo "):
+                marker = re.search(rb"MSD_SUDO_[a-f0-9]+", self.sent[-2])[0]
+                self.pending.append(b"\n" + marker + b":" + self.status + b"\n")
+            else:
+                self.pending.append(b"$ ")
+        elif value == b"root" or value == b"stty -echo":
+            self.pending.append(b"# " if self.mode == "root-dev" else b"$ ")
+        elif value.startswith(b"sudo "):
+            if self.password_prompt:
+                self.pending.append(M.SUDO_PROMPT)
+        elif b"MSD_LOGIN_" in value:
+            marker = re.search(rb"MSD_LOGIN_[a-f0-9]+", value)[0]
+            self.pending.append(b"\n" + marker + b":" + self.uid + b":" + self.uid + b":product\n")
+        elif b"MSD_DEV_" in value:
+            marker = re.search(rb"MSD_DEV_[a-f0-9]+", value)[0]
+            self.pending.append(b"\n" + marker + (b":0:dev" if self.variant == "dev" and self.uid == b"0" else b":rejected"))
+
+    def receive(self, marker, _timeout=30):
+        while marker not in self.session.text[self.session.cursor:]:
+            if not self.pending:
+                raise TimeoutError("fake guest did not provide expected response")
+            self.session.capture.feed("serial", self.pending.pop(0))
+        self.session.cursor = self.session.text.index(marker, self.session.cursor) + len(marker)
+
+
+class LoginTest(unittest.TestCase):
+    def test_retired_harnesses_refuse_before_argument_parsing(self):
+        for path in ("openssl-cnf/run.py", "openssl-features/probe.py", "release-signing-qemu/run.py"):
+            result = subprocess.run([sys.executable, str(ROOT / "board/cardputerzero/tools/bench" / path)],
+                                    capture_output=True, timeout=3)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"Historical msd-update harness retired", result.stderr)
+
+    def test_user_login_and_fixed_sudo_argv(self):
+        guest = LoginGuest("user")
+        guest.session.login("user")
+        guest.session.admin("identity")
+        commands = [value for value in guest.sent if value.startswith(b"sudo ")]
+        self.assertEqual(len(commands), 1)
+        self.assertTrue(commands[0].startswith(b"sudo -k -p '[msd-sudo] Password: ' -- /usr/bin/id -u;"))
+        self.assertNotIn(b"sudo -i", commands[0])
+        self.assertNotIn(guest.session.capture.credentials.password, guest.session.capture.render())
+        with self.assertRaises(ValueError):
+            guest.session.admin("sh")
+        self.assertNotIn(b"root", guest.sent)
+        with self.assertRaises(ValueError):
+            M.Session.send(guest.session, b"sh")
+
+    def test_wrong_identity_sudo_failure_missing_prompt_and_no_fallback(self):
+        guest = LoginGuest("user", uid=b"0")
+        with self.assertRaises(ValueError):
+            guest.session.login("user")
+        self.assertNotIn(b"root", guest.sent)
+        for status, prompt in ((b"1", True), (b"0", False)):
+            guest = LoginGuest("user", status=status, password_prompt=prompt)
+            guest.session.login("user")
+            with self.assertRaises((ValueError, TimeoutError)):
+                guest.session.admin("identity")
+            self.assertNotIn(b"root", guest.sent)
+
+    def test_root_dev_and_product_rejection(self):
+        for variant in ("dev", "product"):
+            guest = LoginGuest("root-dev", variant)
+            if variant == "dev":
+                guest.session.login("root-dev")
+                self.assertEqual(guest.session.login_mode, "root-dev")
+            else:
+                with self.assertRaises(TimeoutError):
+                    guest.session.login("root-dev")
+            with self.assertRaises(ValueError):
+                guest.session.admin("identity")
+        guest = LoginGuest("root-dev", uid=b"1000")
+        with self.assertRaises(TimeoutError):
+            guest.session.login("root-dev")
+
+    def test_password_leakage_all_channels_and_splits(self):
+        for channel in ("serial", "stdout", "stderr"):
+            for split in range(49):
+                credentials = M.Credentials()
+                capture = M.Capture(credentials, False)
+                value = credentials.password
+                with self.assertRaises(M.PrivacyError):
+                    capture.feed(channel, value[:split])
+                    capture.feed(channel, value[split:])
+                self.assertNotIn(value, capture.render())
+
+    def test_fresh_account_setup_split_repeated_prompts_and_restart(self):
+        for split in range(len(M.PASSWORD_PROMPTS[0]) + 1):
+            guest = LoginGuest("user")
+            session = guest.session
+            session.capture = M.Capture(session.capture.credentials, True)
+            session.auth = 3
+            session.auth_cursor = session.account_step = 0
+            session.fresh = session.account_setup = True
+            session.account_setup_done = False
+            sent = []
+            session.send = sent.append
+            for prompt in M.PASSWORD_PROMPTS:
+                for part in (prompt[:split], prompt[split:], prompt):
+                    session.capture.feed("serial", part)
+                    session.authenticate()
+            self.assertEqual(sent, [session.capture.credentials.password] * 2)
+            self.assertTrue(session.data_auth_done)
+            self.assertTrue(session.account_setup_done)
+            previous = session.capture.credentials
+            restart = LoginGuest("user")
+            restart.session.capture = M.Capture(previous, False)
+            restart.session.login("user")
+            self.assertIn(previous.password, restart.sent)
+
+    def test_unknown_mode_and_unfinished_setup(self):
+        guest = LoginGuest("user")
+        with self.assertRaises(ValueError):
+            guest.session.login("invalid")
+        guest.session.account_setup_done = False
+        with self.assertRaises(ValueError):
+            guest.session.login("user")
+        self.assertEqual(guest.sent, [])
+
+    def test_login_password_rejection_eof_and_timeout_never_fall_back(self):
+        for failure in (ValueError("guest EOF"), TimeoutError("login rejected")):
+            guest = LoginGuest("user")
+            original = guest.session.receive
+
+            def receive(marker, timeout=30):
+                if marker == b"$ ":
+                    raise failure
+                original(marker, timeout)
+
+            guest.session.receive = receive
+            with self.assertRaises(type(failure)):
+                guest.session.login("user")
+            self.assertIsNone(guest.session.login_mode)
+            self.assertNotIn(b"root", guest.sent)
+
+    def test_all_boot_prompts_bytewise_and_duplicate_display(self):
+        guest = LoginGuest("user")
+        session = guest.session
+        session.capture = M.Capture(session.capture.credentials, True)
+        session.auth = session.auth_cursor = session.account_step = 0
+        session.data_auth_done = session.account_setup_done = False
+        session.fresh = session.account_setup = True
+        sent = []
+        session.send = sent.append
+        sequence = (b"Set a new PIN (4-64 printable ASCII characters):" * 2,
+                    b"Enter the new PIN again:" * 2,
+                    M.NOTICE + DISPLAY + b"\n",
+                    b"Enter the recovery key to check your copy, or an empty line to skip:" * 2,
+                    M.PASSWORD_PROMPTS[0] * 2, M.PASSWORD_PROMPTS[1] * 2)
+        for prompt in sequence:
+            for byte in prompt:
+                session.capture.feed("serial", bytes([byte]))
+                session.authenticate()
+        credentials = session.capture.credentials
+        self.assertEqual(sent, [credentials.pin, credentials.pin, KEY,
+                                credentials.password, credentials.password])
+        self.assertTrue(session.data_auth_done and session.account_setup_done)
 
 
 if __name__ == "__main__":

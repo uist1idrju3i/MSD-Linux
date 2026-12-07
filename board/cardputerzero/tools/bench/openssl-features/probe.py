@@ -22,6 +22,9 @@ import tempfile
 import time
 import uuid
 
+if __name__ == "__main__":
+    raise SystemExit("Historical msd-update harness retired / 旧msd-updateの測定器は実行できません")
+
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]

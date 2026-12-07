@@ -127,7 +127,7 @@ class Capture(SERIAL.Capture):
                 a, b = self.display
                 text = text[:a] + b"[recovery display removed]" + text[b:]
             for credentials in self.registry:
-                values = [credentials.pin]
+                values = [credentials.pin, credentials.password]
                 if credentials.recovery:
                     key = credentials.recovery
                     groups = [key[i:i + 4] for i in range(0, 32, 4)]
@@ -187,6 +187,7 @@ class Guest:
         serial = temporary / "serial.sock"
         self.started = time.monotonic()
         environment = dict(os.environ)
+        environment["OUTPUT_DIR"] = environment.get("OUTPUT_DIR") or str(ROOT / "output-r02-dev")
         for key in ("QEMU_DRIVE_FILE", "QEMU_DRIVE_FORMAT"):
             environment.pop(key, None)
         environment.update(QEMU_QMP_SOCKET=str(self.qmp), QEMU_SERIAL_SOCKET=str(serial),
@@ -208,8 +209,8 @@ class Guest:
         self.wait(b"login:")
         require(b"MSD/Linux ready" in self.session.text, "login before readiness")
         require(self.session.auth == len(self.session.script), "authentication incomplete")
-        self.session.send(b"root")
-        self.wait(b"# ", 30)
+        self.session.data_auth_done = True
+        self.session.login("root-dev", 30, prompt_seen=True)
         self.session.send(b"stty -echo")
         self.wait(b"# ", 30)
 
@@ -589,6 +590,10 @@ def main():
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=2)
     args = parser.parse_args()
     fixture, output = args.fixture.resolve(), args.destination.resolve()
+    try:
+        SERIAL.require_development_image(fixture)
+    except ValueError as error:
+        parser.error(str(error))
     output.mkdir()
     cases = [case for case in (args.case or list(MATRIX + SPECIAL)) if case not in args.exclude]
     require(len(set(cases)) == len(cases), "duplicate cases")

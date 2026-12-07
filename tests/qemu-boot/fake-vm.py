@@ -4,6 +4,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import socket
 import sys
@@ -16,6 +17,7 @@ if "--version" in sys.argv:
     sys.exit(0)
 
 mode = os.environ.get("FAKE_VM_MODE", "normal")
+login_mode = os.environ.get("QEMU_LOGIN_MODE", "legacy-root")
 if mode == "inspect":
     dtb = sys.argv[sys.argv.index("-dtb") + 1]
     append = sys.argv[sys.argv.index("-append") + 1]
@@ -71,6 +73,13 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
             emit("ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567\n")
             emit("Enter the recovery key to check your copy, or an empty line to skip:\n")
             assert line() == b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+            if login_mode == "user":
+                emit("Set a new password for muromi:")
+                password = line()
+                assert len(password) == 48
+                emit("Enter the new password again:")
+                assert line() == password
+                assert password.decode() not in json.dumps([sys.argv, dict(os.environ)])
             with disk.open("r+b") as stream:
                 stream.write(b"ready")
         else:
@@ -109,15 +118,44 @@ if mode in ("no-server", "refused", "timeout", "interrupt", "no-login"):
     while True:
         time.sleep(1)
 
-if serial is not None and not fresh:
+if serial is not None and login_mode == "user":
+    assert line() == b"muromi"
+    emit("Password:")
+    supplied = line()
+    assert len(supplied) == 48
+    if fresh:
+        assert supplied == password
+    assert supplied.decode() not in json.dumps([sys.argv, dict(os.environ)])
+    emit("$ ")
+    assert line() == b"stty -echo"
+    emit("$ ")
+    identity = line()
+    marker = re.search(rb"MSD_LOGIN_[a-f0-9]+", identity)[0]
+    uid = b"0" if mode == "wrong-user" else b"1000"
+    emit((b"\n" + marker + b":" + uid + b":" + uid + b":product\n$ ").decode())
+    command = line()
+    assert command.startswith(b"sudo -k -p '[msd-sudo] Password: ' -- /usr/sbin/msd-data-boot health;")
+    emit("[msd-sudo] Password: ")
+    assert line() == supplied
+    marker = re.search(rb"MSD_SUDO_[a-f0-9]+", command)[0]
+    emit((b"\n" + marker + b":0\n$ ").decode())
+elif serial is not None and (not fresh or login_mode == "root-dev"):
     assert line() == b"root"
     emit("# ")
-    assert line() == b"stty -echo"
-    emit("# ")
-    assert b"btrfs inspect-internal" in line()
-    emit("MSD_DATA_INSPECT_BEGIN\ncsum_type\t1 (xxhash64)\nData,DUP:\nMetadata,DUP:\n")
-    emit("/dev/mapper/msd-data /data btrfs rw,noatime,nodev,nosuid,compress=zstd:3 0 0\n")
-    emit("MSD_DATA_INSPECT_OK\r\n# ")
+    if login_mode == "root-dev":
+        assert line() == b"stty -echo"
+        emit("# ")
+        identity = line()
+        marker = re.search(rb"MSD_DEV_[a-f0-9]+", identity)[0]
+        variant = b":rejected" if mode == "product-profile" else b":0:dev"
+        emit((b"\n" + marker + variant + b"\n# ").decode())
+    if not fresh:
+        assert line() == b"stty -echo"
+        emit("# ")
+        assert b"btrfs inspect-internal" in line()
+        emit("MSD_DATA_INSPECT_BEGIN\ncsum_type\t1 (xxhash64)\nData,DUP:\nMetadata,DUP:\n")
+        emit("/dev/mapper/msd-data /data btrfs rw,noatime,nodev,nosuid,compress=zstd:3 0 0\n")
+        emit("MSD_DATA_INSPECT_OK\r\n# ")
 
 if mode == "cryptsetup":
     for _ in range(2):

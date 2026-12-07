@@ -240,13 +240,16 @@ class GuestProbe:
 
 def probe_environment(disk):
     return dict(os.environ, ROOT_DEVICE="/dev/mmcblk0p5", ROOT_FSTYPE="squashfs",
+                OUTPUT_DIR=os.environ.get("OUTPUT_DIR") or str(ROOT / "output-r02-dev"),
+                QEMU_LOGIN_MODE="root-dev",
                 QEMU_COPY_IMAGE="0", QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
                 QEMU_EXTRA_ARGS="", QEMU_EXTRA_APPEND="")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--image", type=Path, default=ROOT / "output/images/sdcard.img")
+    parser.add_argument("--image", type=Path,
+                        default=Path(os.environ.get("OUTPUT_DIR") or ROOT / "output-r02-dev") / "images/sdcard.img")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--idle-seconds", type=float, default=60)
     parser.add_argument("--boot-timeout", type=float, default=1800)
@@ -254,10 +257,14 @@ def main():
     if not (math.isfinite(args.idle_seconds) and 0 < args.idle_seconds <= 600
             and math.isfinite(args.boot_timeout) and 0 < args.boot_timeout <= 3600):
         parser.error("invalid observation or boot timeout")
-    args.output_dir.mkdir(parents=True, exist_ok=False)
     spec = importlib.util.spec_from_file_location("rauc_probe_boot", BOOT)
     boot = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(boot)
+    try:
+        boot.serial_helpers().require_development_image(args.image)
+    except ValueError as error:
+        parser.error(str(error))
+    args.output_dir.mkdir(parents=True, exist_ok=False)
     disk = args.output_dir.resolve() / "disk.img"
     shutil.copyfile(args.image, disk)
     size = disk.stat().st_size

@@ -129,8 +129,7 @@ def boot_seed(image, output, credential, fresh, log, dtb, timeout=600, grace=5, 
             session.before_authenticate = None
             if fresh:
                 supervisor.save_credentials(credential, secret)
-            session.send(b"root")
-            receive(b"# ")
+            session.login("root-dev", max(0.1, deadline - time.monotonic()), prompt_seen=True)
             session.send(b"stty -echo; mkdir -p /run/fscmp-seed")
             for name in ("fs-compare-probe", "fs-compare-seed-probe"):
                 payload = base64.b64encode((seed.HERE / name).read_bytes())

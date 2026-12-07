@@ -82,8 +82,8 @@ def main():
                     process.stdin.flush()
 
                 receive(b"login:")
-                send("root\n")
-                receive(b"# ")
+                serial = supervisor.serial_helpers()
+                serial.stream_login(lambda value: send(value.decode() + "\n"), receive)
                 send("stty -echo\n")
                 receive(b"# ")
                 send("printf '\\n'; cryptsetup --version; rc=$?; printf '\\nCRYPTSETUP_STATUS=%s\\n' \"$rc\"\n")

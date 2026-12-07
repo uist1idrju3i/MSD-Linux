@@ -197,6 +197,9 @@ def provenance_finish(start, output):
 
 
 def provenance(path, output):
+    config = Path(output) / ".config"
+    require(config.is_file() and "BR2_MSD_DEVELOPMENT_IMAGE=y" in config.read_text().splitlines(),
+            "development profile required; use a fresh development O=")
     value = load(path)
     require(set(value) == {"schema", "source", "files"} and value["schema"] == BUILD_SCHEMA,
             "seed_build_provenance_invalid")

@@ -42,9 +42,14 @@ def remaining_timeout(timeout, deadline=None):
     return remaining
 
 
+def login(session, mode, timeout, prompt_seen=False):
+    if mode == "legacy-root":
+        serial_helpers().legacy_root_login(session.send, lambda marker: session.receive(marker, timeout))
+    else:
+        session.login(mode, timeout, prompt_seen=prompt_seen)
+
+
 def inspect_data(session, timeout, deadline=None):
-    session.send(b"root")
-    session.receive(b"# ", remaining_timeout(timeout, deadline))
     session.send(b"stty -echo")
     session.receive(b"# ", remaining_timeout(timeout, deadline))
     session.send(b"printf '\\nMSD_DATA_INSPECT_BEGIN\\n'; "
@@ -84,7 +89,13 @@ def inspect_powerfail_data(session, timeout):
 
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
-              credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None):
+              credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
+              login_mode=None):
+    login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "legacy-root")
+    if login_mode not in ("legacy-root", "root-dev", "user"):
+        raise ValueError("invalid login mode")
+    if login_mode == "user" and inspector is not None:
+        raise ValueError("user mode does not expose an arbitrary inspector")
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
@@ -126,7 +137,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             spawning = False
         if result["interrupted"] is not None:
             raise ValueError("harness interrupted")
-        session = serial.Session(process, serial_path, credentials, fresh)
+        session = serial.Session(process, serial_path, credentials, fresh,
+                                 **({"account_setup": True} if login_mode == "user" else {}))
         result["pid"] = process.pid
         try:
             session.receive(b"login:", remaining_timeout(timeout, deadline))
@@ -137,7 +149,11 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise ValueError("login before readiness")
         if session.auth != (3 if fresh else 1):
             raise ValueError("readiness without authentication")
-        if not fresh or inspector is not None:
+        if login_mode != "legacy-root" or not fresh or inspector is not None:
+            login(session, login_mode, remaining_timeout(timeout, deadline), prompt_seen=True)
+        if login_mode == "user":
+            session.admin("data-health", remaining_timeout(timeout, deadline))
+        elif not fresh or inspector is not None:
             if deadline is None:
                 inspect_data(session, timeout)
             else:

@@ -14,7 +14,7 @@ BOOT_INFO = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/msd-boot-
 
 class ReadyTests(unittest.TestCase):
     def run_ready(self, slot, partition=None, trial=None, cmdline="", sweep=False,
-                  lcd=True, action="start", root_partition=None):
+                  lcd=True, action="start", root_partition=None, development=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             dt = root / "dt"
@@ -27,6 +27,7 @@ class ReadyTests(unittest.TestCase):
             if not cmdline and partition in (2, 3):
                 cmdline = f"rauc.slot={'A' if partition == 2 else 'B'}"
             (root / "cmdline").write_text(cmdline)
+            (root / "os-release").write_text('PRETTY_NAME="MSD/Linux v0.1.0-dev"\nVARIANT_ID=dev\n' if development else '')
             sys_block = root / "sys"
             for number in (5, 6):
                 device = sys_block / f"mmcblk0p{number}"
@@ -49,12 +50,15 @@ class ReadyTests(unittest.TestCase):
                 "MSD_READY_CONSOLE": str(root / "console"),
                 "MSD_READY_KMSG": str(root / "kmsg"),
                 "MSD_READY_TTY1": str(root / "tty1"),
+                "MSD_READY_OS_RELEASE": str(root / "os-release"),
             })
             result = subprocess.run(["sh", str(READY), action], env=env,
                                     capture_output=True, text=True, check=True)
             self.assertEqual(result.stderr, "")
             self.assertEqual(result.stdout, "")
             expected = f"Boot from slot {slot}\nMSD/Linux ready\n"
+            if development:
+                expected = "MSD/Linux v0.1.0-dev\n" + expected
             console = (root / "console").read_text()
             kmsg = (root / "kmsg").read_text()
             if action != "start":
@@ -112,6 +116,9 @@ class ReadyTests(unittest.TestCase):
 
     def test_stop_does_not_emit_or_mark_ready(self):
         self.run_ready("?", action="stop")
+
+    def test_development_banner_comes_from_ro_release(self):
+        self.run_ready("A", 2, 0, development=True)
 
 
 if __name__ == "__main__":

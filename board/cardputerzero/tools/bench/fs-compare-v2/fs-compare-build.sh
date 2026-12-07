@@ -26,13 +26,17 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 if [[ ! -s "${OUTPUT_DIR}/.config" ]]; then
-	cat "${REPO_ROOT}/configs/msd_cardputerzero_defconfig" "$BR2_FRAGMENT" \
-		>"${OUTPUT_DIR}/fs-compare_defconfig"
+	python3 "${REPO_ROOT}/board/cardputerzero/tools/configure-dev.py" "$OUTPUT_DIR" \
+		--fragment "$BR2_FRAGMENT" --compose-only
 	make -C "$BUILDROOT" BR2_EXTERNAL="$REPO_ROOT" O="$OUTPUT_DIR" \
-		BR2_DEFCONFIG="${OUTPUT_DIR}/fs-compare_defconfig" defconfig
+		BR2_DEFCONFIG="${OUTPUT_DIR}/development_defconfig" defconfig
 elif ! grep -Fq 'fs-compare-v2/fs-compare.fragment' "${OUTPUT_DIR}/.config"; then
 	printf 'Refusing to reuse %s without the fs-compare config fragment\n' \
 		"${OUTPUT_DIR}/.config" >&2
+	exit 1
+fi
+if ! grep -qx 'BR2_MSD_DEVELOPMENT_IMAGE=y' "${OUTPUT_DIR}/.config"; then
+	printf 'fs-compare requires a development profile; use a new OUTPUT_DIR\n' >&2
 	exit 1
 fi
 

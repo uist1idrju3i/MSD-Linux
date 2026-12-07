@@ -49,6 +49,16 @@ tryboot=1') slot=A; trial=' (try)' ;;
 tryboot=1') slot=B; trial=' (try)' ;;
 esac
 banner="Boot from slot $slot$trial"
+release="${MSD_READY_OS_RELEASE:-/usr/lib/os-release}"
+if [ -r "$release" ] && grep -qx 'VARIANT_ID=dev' "$release"; then
+	dev_version=$(sed -n 's/^PRETTY_NAME="\([^"]*\)"$/\1/p' "$release")
+	case "$dev_version" in
+		*'-dev')
+			banner="$dev_version
+$banner"
+			;;
+	esac
+fi
 case " $cmdline " in
 	*" msd.sweep=1 "*)
 		{

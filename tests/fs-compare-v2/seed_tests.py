@@ -16,6 +16,7 @@ from unittest import mock
 
 import seed
 import seed_vm
+import rootfs_cache
 from seed_fixture import fields, frames, PIN_RECOVERY
 
 
@@ -34,6 +35,7 @@ class SeedFixture(unittest.TestCase):
             path = self.output / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("test-kernel\n" if name.endswith("kernel.release") else name)
+        (self.output / ".config").write_text("BR2_MSD_DEVELOPMENT_IMAGE=y\n")
         self.store = self.root / "store"
         self.master = self.root / "master"
         self.work = self.root / "credentials"
@@ -91,6 +93,26 @@ class SeedFixture(unittest.TestCase):
 
 
 class SeedContracts(SeedFixture):
+    def test_product_build_is_rejected_before_reuse_or_seed_plan(self):
+        config = self.output / ".config"
+        for contents in ("", "# BR2_MSD_DEVELOPMENT_IMAGE is not set\n", None):
+            with self.subTest(contents=contents):
+                if contents is None:
+                    config.unlink()
+                else:
+                    config.write_text(contents)
+                    self.build.unlink()
+                    seed.write(self.build, dict(schema=seed.BUILD_SCHEMA, source=self.identity,
+                                                files=seed.inputs(self.output)))
+                self.plan.unlink(missing_ok=True)
+                with mock.patch.object(seed, "tools") as tools:
+                    with self.assertRaisesRegex(ValueError, "development profile required"):
+                        seed.plan(self.output, self.build, "full", self.store, self.master, self.plan)
+                    tools.assert_not_called()
+                with self.assertRaisesRegex(ValueError, "development profile required"):
+                    rootfs_cache.reuse_build(self.output)
+                self.assertFalse(self.plan.exists())
+
 
     def test_01_manifest_normal_empty_malformed_schema_required_and_duplicate(self):
         directory, expected = self.make_seed()

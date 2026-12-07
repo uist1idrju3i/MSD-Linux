@@ -27,6 +27,38 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 
 class Measurements(unittest.TestCase):
+    def test_default_input_uses_development_output(self):
+        for selected in ("", "/chosen/development output"):
+            expected = Path(selected) if selected else ROOT / "output-r02-dev"
+            with self.subTest(selected=selected), tempfile.TemporaryDirectory() as temporary, \
+                    patch.dict(os.environ, {"OUTPUT_DIR": selected}, clear=True), \
+                    patch.object(sys, "argv", ["probe", "--output-dir", temporary + "/probe"]), \
+                    patch.object(PROBE.importlib.util, "module_from_spec") as module, \
+                    patch.object(PROBE.importlib.util, "spec_from_file_location"), \
+                    patch.object(PROBE.shutil, "copyfile", side_effect=RuntimeError("stop before boot")):
+                with self.assertRaisesRegex(RuntimeError, "stop before boot"):
+                    PROBE.main()
+                module.return_value.serial_helpers.return_value.require_development_image.assert_called_once_with(
+                    expected / "images/sdcard.img")
+                self.assertEqual(Path(PROBE.probe_environment(Path("disk.img"))["OUTPUT_DIR"]), expected)
+
+    def test_product_image_is_rejected_before_copy_or_boot(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "probe"
+            def reject(_image):
+                raise ValueError("development image required")
+
+            serial = SimpleNamespace(require_development_image=reject)
+            with patch.object(sys, "argv", ["probe", "--image", "product.img", "--output-dir", str(destination)]), \
+                    patch.object(PROBE.importlib.util, "module_from_spec") as module, \
+                    patch.object(PROBE.importlib.util, "spec_from_file_location"), \
+                    patch.object(PROBE.shutil, "copyfile") as copy:
+                module.return_value.serial_helpers.return_value = serial
+                with self.assertRaises(SystemExit):
+                    PROBE.main()
+                copy.assert_not_called()
+            self.assertFalse(destination.exists())
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -57,6 +89,7 @@ class Measurements(unittest.TestCase):
                 self.assertEqual(environment["QEMU_EXTRA_APPEND"], "")
                 self.assertEqual(environment["ROOT_DEVICE"], "/dev/mmcblk0p5")
                 self.assertEqual(environment["ROOT_FSTYPE"], "squashfs")
+                self.assertEqual(environment["OUTPUT_DIR"], str(ROOT / "output-r02-dev"))
                 self.assertEqual(dict(os.environ), values)
 
     def options(self):
@@ -202,7 +235,9 @@ class ProbeSockets(unittest.TestCase):
                         log.write_text("fixture serial")
                         return status, 1
 
-                    boot = SimpleNamespace(supervise=supervise, check_boot_log=lambda *_: True)
+                    serial = SimpleNamespace(require_development_image=lambda _: None)
+                    boot = SimpleNamespace(supervise=supervise, check_boot_log=lambda *_: True,
+                                           serial_helpers=lambda: serial)
                     spec = SimpleNamespace(loader=SimpleNamespace(exec_module=lambda _: None))
                     with patch.object(PROBE.importlib.util, "spec_from_file_location", return_value=spec), \
                          patch.object(PROBE.importlib.util, "module_from_spec", return_value=boot), \
@@ -436,6 +471,7 @@ class GuestInspector(unittest.TestCase):
                     patch.object(module, "serial_helpers", return_value=serial), \
                     patch.object(module.subprocess, "Popen", return_value=process), \
                     patch.object(module.signal, "signal"), \
+                    patch.object(module, "login"), \
                     patch.object(module, "inspect_data", side_effect=lambda *_: events.append("data")):
                 code, _ = module.supervise(log, sock, ["fake-qemu"], 1, 0.1, {},
                                            credentials=object(), fresh=fresh, inspector=inspector)

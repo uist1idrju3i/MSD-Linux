@@ -26,6 +26,55 @@ R = load("accept_run_test", HERE / "run.py")
 
 
 class Acceptance(unittest.TestCase):
+    def test_default_guest_kernel_uses_development_output(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.dict(R.os.environ, {}, clear=True), \
+                patch.object(R.subprocess, "Popen", side_effect=RuntimeError("stop before boot")) as process:
+            guest = R.Guest(Path(temporary) / "guest", Path("disk.img"), None, None)
+            try:
+                with self.assertRaisesRegex(RuntimeError, "stop before boot"):
+                    guest.__enter__()
+                self.assertEqual(process.call_args.kwargs["env"]["OUTPUT_DIR"], str(ROOT / "output-r02-dev"))
+            finally:
+                guest.temporary.cleanup()
+
+    def test_default_fixture_source_matches_development_configuration(self):
+        configure = load("accept_configure_default", ROOT / "board/cardputerzero/tools/configure-dev.py")
+        for selected in ("", "/chosen/development output"):
+            expected = Path(selected) if selected else configure.DEFAULT_OUTPUT
+            with self.subTest(selected=selected), patch.dict(R.os.environ, {"OUTPUT_DIR": selected}, clear=True):
+                with patch("sys.argv", ["configure"]), patch.object(configure, "compose") as compose:
+                    configure.main()
+                    self.assertEqual(compose.call_args.args[0], expected)
+                with tempfile.TemporaryDirectory() as temporary, \
+                        patch("sys.argv", ["build", "--destination", temporary + "/fixture"]), \
+                        patch.object(B, "build") as build:
+                    B.main()
+                    self.assertEqual(build.call_args.args[1], expected)
+
+    def test_product_input_is_rejected_before_fixture_creation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "product"
+            destination = Path(temporary) / "fixture"
+            with patch.object(B.SERIAL, "require_development_image", side_effect=ValueError("development image required")) as check, \
+                    patch.object(B.subprocess, "run") as command:
+                with self.assertRaisesRegex(ValueError, "development image required"):
+                    B.build(destination, output)
+                check.assert_called_once_with(output / "images/sdcard.img")
+                command.assert_not_called()
+            self.assertFalse(destination.exists())
+
+    def test_product_fixture_is_rejected_before_acceptance_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "run"
+            with patch("sys.argv", ["accept", "--fixture", "product.img", "--destination", str(destination)]), \
+                    patch.object(R.SERIAL, "require_development_image", side_effect=ValueError("development image required")), \
+                    patch.object(R, "ProcessPoolExecutor") as executor:
+                with self.assertRaises(SystemExit):
+                    R.main()
+                executor.assert_not_called()
+            self.assertFalse(destination.exists())
+
     def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
         for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD",
                      b"Finalizing trial slot: 100%."):
