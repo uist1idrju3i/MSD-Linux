@@ -557,7 +557,7 @@ class Release(Fixture):
     def test_signing_check_verifies_actual_signer_digest_and_nonrelease_marker(self):
         self.sign(signing_check=True)
         self.assertEqual(set(RELEASE.files(self.destination)),
-                         {"msd-signing-check.raucb", "VERIFICATION.txt", "COMMIT", "SHA256SUMS"})
+                         {"VERIFICATION.txt", "COMMIT", "SHA256SUMS"})
         log = (self.destination / "VERIFICATION.txt").read_text()
         expected = hashlib.sha512(PKI.run("openssl", "x509", "-in", self.expected_leaf,
                                           "-outform", "DER")).hexdigest()
@@ -568,7 +568,27 @@ class Release(Fixture):
         self.assertIn(RELEASE.CHECK_DESCRIPTION, log)
         self.assertNotIn("PRIVATE KEY", log)
         PKI.no_private_keys(self.destination)
-        bundle = self.destination / "msd-signing-check.raucb"
+        self.assertIn("compatible=msd_cardputerzero-signing-check\n", log)
+        self.assertRegex(log, r"bundle-sha256=[0-9a-f]{64}\n")
+        self.assertRegex(log, r"bundle-size-bytes=[1-9][0-9]*\n")
+        bundle = self.root / "captured-test-only.raucb"
+        original = RELEASE.PKI.bundle
+        def capture(*args, **kwargs):
+            original(*args, **kwargs)
+            shutil.copyfile(args[3] / "msd-update.raucb", bundle)
+        with mock.patch.object(RELEASE.PKI, "bundle", side_effect=capture):
+            RELEASE.sign(self.payload, self.root / "direct-check", self.private, self.certificate,
+                         self.digest, self.commit, ca=self.ca, leaf=self.expected_leaf, signing_check=True)
+        conf = PKI.host_config(self.root, self.ca)
+        info = json.loads(subprocess.check_output(
+            [str(self.payload / "runtime/bin/rauc"), f"--conf={conf}", "info", "--output-format=json", str(bundle)]))
+        product = PKI.configparser.ConfigParser()
+        product.read(self.target / "usr/lib/rauc/system.conf")
+        self.assertEqual(info["compatible"], product["system"]["compatible"] + "-signing-check")
+        self.assertNotEqual(info["compatible"], product["system"]["compatible"])
+        direct_log = (self.root / "direct-check/VERIFICATION.txt").read_text()
+        self.assertIn(f"bundle-sha256={RELEASE.digest(bundle)}\n", direct_log)
+        self.assertIn(f"bundle-size-bytes={bundle.stat().st_size}\n", direct_log)
         other = PKI.new_directory(self.root / "other-leaf")
         PKI.issue("openssl", self.credentials, other)
         directory = PKI.new_directory(self.root / "wrong-signer")

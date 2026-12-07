@@ -594,6 +594,13 @@ class ReleaseSigning(unittest.TestCase):
         self.assertIn("retention-days: 1", check)
         self.assertIn("production-signing-check-${{ github.run_id }}-${{ github.run_attempt }}", check)
         self.assertIn('"$RUNNER_TEMP/signing-check"', check)
+        upload = check.split("- uses: actions/upload-artifact@", 1)[1]
+        self.assertIn("/signing-check/VERIFICATION.txt", upload)
+        self.assertIn("/signing-check/COMMIT", upload)
+        self.assertIn("/signing-check/SHA256SUMS", upload)
+        self.assertNotIn(".raucb", upload)
+        self.assertNotIn("*", upload)
+        self.assertNotIn("path: ${{ runner.temp }}/signing-check/\n", upload)
         self.assertIn("if: always()", check)
         self.assertNotIn("MSD_UPDATE_VERSION", workflow)
         self.assertNotIn("contents: write", workflow)

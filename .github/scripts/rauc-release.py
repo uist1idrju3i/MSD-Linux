@@ -194,6 +194,11 @@ def verify_signing_check(bundle, rauc, openssl, ca, leaf, directory):
         [str(rauc), f"--conf={conf}", "info", "--output-format=json", str(bundle)], stderr=subprocess.PIPE))
     if info.get("description") != CHECK_DESCRIPTION:
         raise ValueError("missing signed non-release description")
+    config = PKI.configparser.ConfigParser()
+    config.read(conf)
+    compatible = config["system"]["compatible"] + "-signing-check"
+    if info.get("compatible") != compatible:
+        raise ValueError("signing check must be incompatible with product devices")
     signer = directory / "signer.pem"
     PKI.run(openssl, "cms", "-verify", "-inform", "DER", "-in", cms,
             "-CAfile", ca, "-no-CApath", "-no-CAstore", "-purpose", "any",
@@ -208,7 +213,7 @@ def verify_signing_check(bundle, rauc, openssl, ca, leaf, directory):
     actual, expected = fingerprint(signer), fingerprint(leaf)
     if actual != expected:
         raise ValueError("CMS signer differs from registered release certificate")
-    return (f"purpose={CHECK_DESCRIPTION}\nsignature=valid\n"
+    return (f"purpose={CHECK_DESCRIPTION}\ncompatible={compatible}\nsignature=valid\n"
             f"signer-certificate-sha512={actual}\nregistered-release-sha512={expected}\n"
             "cms-digest=SHA-512\ncms-signer=ML-DSA-87\n")
 
@@ -241,20 +246,22 @@ def sign(payload, destination, private, certificate, expected_digest, commit, ca
             for name in IMAGES:
                 shutil.copyfile(payload / "images" / name, images / name)
             if signing_check:
-                PKI.bundle(openssl, work, payload / "target", images, rauc, description=CHECK_DESCRIPTION)
+                PKI.bundle(openssl, work, payload / "target", images, rauc, description=CHECK_DESCRIPTION,
+                           compatible_suffix="-signing-check")
                 verification = verify_signing_check(images / "msd-update.raucb", rauc, openssl,
                                                     ca, leaf, work)
             else:
                 PKI.bundle(openssl, work, payload / "target", images, rauc)
             PKI.no_private_keys(images)
             destination.mkdir(mode=0o700)
-            name = "msd-signing-check.raucb" if signing_check else "msd-update.raucb"
-            shutil.copyfile(images / "msd-update.raucb", destination / name)
             if signing_check:
                 version = (payload / "target/usr/lib/msd/version").read_text().strip()
                 (destination / "VERIFICATION.txt").write_text(
                     verification + f"commit={commit}\nupdate-number={version}\n"
-                    + f"bundle-sha256={digest(destination / name)}\n")
+                    + f"bundle-sha256={digest(images / 'msd-update.raucb')}\n"
+                    + f"bundle-size-bytes={(images / 'msd-update.raucb').stat().st_size}\n")
+            else:
+                shutil.copyfile(images / "msd-update.raucb", destination / "msd-update.raucb")
             (destination / "COMMIT").write_text(commit + "\n")
             sums = "".join(f"{digest(path)}  {name}\n" for name, path in sorted(files(destination).items()))
             (destination / "SHA256SUMS").write_text(sums)

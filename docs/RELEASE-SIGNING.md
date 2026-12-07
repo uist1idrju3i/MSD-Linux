@@ -83,9 +83,10 @@ CAとrelease証明書の公開鍵・X.509署名はML-DSA-87に限定し、RAUC�
 例えば対象commitの`%ct`が`1796666222`なら、その数値を使います。run番号や将来の大きな番号を予約すると、
 単調増加の下限を押し上げて次の通常更新を拒むため採用しません。
 公開SemVerは割り当てず、imageの表示は`unreleased`のままです。
-署名対象manifestのdescriptionは`Production signing check; not a release`、
-bundle名は`msd-signing-check.raucb`とし、release成果物と区別します。
-**本番鍵による有効な署名なので、端末はこの印だけでは拒否しません。配布せず、使い捨てQEMU imageだけで使います。**
+署名対象manifestのdescriptionは`Production signing check; not a release`とします。
+compatibleは製品の`msd_cardputerzero`に対して`msd_cardputerzero-signing-check`とし、
+製品のsystem.confとは一致させません。descriptionだけに拒否を頼りません。
+**生成bundleは一時directory内だけで検証して削除し、artifactへ出しません。公開するのは検証ログ、bundleのSHA-256とsizeだけです。**
 
 1. productionのRequired reviewers・管理者迂回禁止を維持したまま、Selected branches and tagsへ、
    既存のTag `v*`に加えてBranch `main`を一時的に追加します。`*`や他のbranchは許可しません。
@@ -101,7 +102,7 @@ bundle名は`msd-signing-check.raucb`とし、release成果物と区別します
 3. productionの承認後、Secretの証明書・秘密鍵の対応を確認して署名します。
    同じrunのruntimeで、登録CAによるRAUC検証、codeSigning用途、実際のCMS signerのDER SHA-512 fingerprintと
    登録release証明書の一致、CMSのdigest集合とSignerInfoのSHA-512、単一のML-DSA-87 signerを検査します。
-   確認用descriptionも署名済みmanifestから読みます。失敗すれば署名確認artifactはuploadしません。
+   確認用descriptionと製品とは異なるcompatibleも署名済みmanifestから読みます。失敗すれば署名確認artifactはuploadしません。
 4. run IDとattemptを指定して取得します。以下の数値は対象runへ置き換えます。
 
    ```sh
@@ -111,21 +112,20 @@ bundle名は`msd-signing-check.raucb`とし、release成果物と区別します
      --name "production-signing-check-${run_id}-${attempt}" --dir signing-check
    (cd signing-check && sha256sum -c SHA256SUMS)
    cat signing-check/VERIFICATION.txt
-   gh run download "$run_id" --repo uist1idrju3i/MSD-Linux \
-     --name "release-unsigned-${run_id}-${attempt}" --dir matching-build
-   (cd matching-build && sha256sum -c SHA256SUMS)
    ```
 
-   署名確認artifactの保持は1日です。内容はbundle、`VERIFICATION.txt`、COMMIT、SHA256SUMSです。
-   ログには検証結果、公開fingerprint、commit、内部番号、bundle hashだけを記録します。
-   同じrunのunsigned artifactは従来どおり7日保持し、対応する`sdcard.img.xz`とruntimeを含みます。
-   両COMMITと対象SHAを照合してください。SHA256SUMSは転送時の照合であり、SD image全体の署名ではありません。
+   署名確認artifactの保持は1日です。内容は`VERIFICATION.txt`、COMMIT、SHA256SUMSだけです。
+   ログには検証結果、compatible、公開fingerprint、commit、内部番号、bundleのSHA-256とbyte数を記録します。
+   uploadはこの3 fileの明示列挙に限定し、`.raucb`を含めません。
+   同じrunのunsigned artifactは従来どおり7日保持しますが、確認bundleは含まず、SD image全体の署名でもありません。
+   COMMITと対象SHAを照合してください。SHA256SUMSはログの転送時の照合です。
 5. 成否にかかわらず、一時的なBranch `main`許可を削除してTag `v*`だけへ戻します。
    mainがbuild後に進んだ場合や版tagが付いた場合も署名前の再検査で止まります。許可を広げず、対象を確認して再実行します。
 
 この操作でtag、GitHub Release、Release台帳は作成・変更しません。
-対応image自身とbundleの内部番号は同じなので、そのままのimageへの自己installは同版拒否になります。
-旧版の初期slot・下限を持つ隔離seedが必要です。[QEMU harnessの適用範囲と必要な変更](research/production-signing-qemu.md)を参照してください。
+本番鍵の接続・CMS検証の証拠はこのcheckで取り、install・A/B・中断のQEMU受入れは使い捨てML-DSA-87 CAを
+最初から持つ対応imageとbundleで分けて検査します。[QEMU harnessの適用範囲](research/production-signing-qemu.md)を参照してください。
+本番checkのcompatibleを端末へ追加したり、版下限を緩めてinstallしたりしないでください。
 host試験は使い捨て鍵だけを使います。本番Secretでのworkflow実行、QEMU install、実機確認を実施済みとは扱いません。
 
 ## 4. 公開する成果物と焼き直し

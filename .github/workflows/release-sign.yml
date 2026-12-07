@@ -244,6 +244,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: production-signing-check-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/signing-check/
+          path: |
+            ${{ runner.temp }}/signing-check/VERIFICATION.txt
+            ${{ runner.temp }}/signing-check/COMMIT
+            ${{ runner.temp }}/signing-check/SHA256SUMS
           if-no-files-found: error
           retention-days: 1

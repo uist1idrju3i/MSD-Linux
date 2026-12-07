@@ -196,7 +196,7 @@ def host_config(directory, ca):
     return path
 
 
-def bundle(openssl, base, target, images, rauc, *, description=None):
+def bundle(openssl, base, target, images, rauc, *, description=None, compatible_suffix=""):
     origin = (target / "usr/lib/rauc/key-origin").read_text().strip()
     dev = base / "msd-rauc-dev"
     output = images / "msd-update.raucb"
@@ -230,7 +230,7 @@ def bundle(openssl, base, target, images, rauc, *, description=None):
         raise ValueError("invalid bundle version")
     config = configparser.ConfigParser()
     config.read(target / "usr/lib/rauc/system.conf")
-    compatible = config["system"]["compatible"]
+    compatible = config["system"]["compatible"] + compatible_suffix
     with tempfile.TemporaryDirectory(prefix="msd-rauc-", dir=base) as temporary, \
             tempfile.TemporaryDirectory(prefix="msd-rauc-context-", dir="/dev/shm") as context:
         work = Path(temporary)

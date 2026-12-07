@@ -162,7 +162,7 @@ mksquashfsがrootfs用sort wrapperに置き換わっている場合は、元のm
 artifactで失われる実行権限はhash照合後に復元する。runtimeは署名入力と同じくbuild jobの成果物を信頼する設計であり、独立したtoolchainの証明を追加したものではない。
 署名scriptは`.github/scripts/rauc-release.py`である。署名jobのSecretはそのstepだけに渡し、containerへは一時directoryをmountする。鍵のPEM本文をcontainerの環境変数へ転送しない。
 tag経路の署名済みartifactは.raucb、COMMIT、SHA256SUMSだけであり、旧tarを含まない。
-手動確認は別名のbundleと公開fingerprint・CMS検証ログを1日保持する。[実行・取得手順](RELEASE-SIGNING.md#tagを作らない本番署名確認)を参照する。
+手動確認は製品とは異なるcompatibleで署名し、bundleは削除して公開しない。公開fingerprint・CMS検証ログとbundleのSHA-256・sizeを1日保持する。[実行・取得手順](RELEASE-SIGNING.md#tagを作らない本番署名確認)を参照する。
 焼き直し用sdcard.img.xzはunsigned build artifactに残すが、SD image全体を署名した意味ではない。
 
 ## 年次更新
