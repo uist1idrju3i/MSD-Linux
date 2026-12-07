@@ -1,5 +1,5 @@
 surface,scope,option,meaning_ja,upstream_default,available_1_15_2,latest_change,msd_value,decision,reason_ja,source
-local-patch,signing,--signing-digest,CMS content digest指定,鍵の既定digest,製品patchで追加,調査時masterにも明示指定なし,移行①はhost試験だけ・後続でsha512固定,採用,ML-DSA-87署名に明示SHA-512が必要。空・未知・再利用の不一致は拒否し未指定は従来どおり,../../../board/cardputerzero/patches/rauc/0002-signature-explicit-signing-digest.patch
+local-patch,signing,--signing-digest,CMS content digest指定,鍵の既定digest,製品patchで追加,調査時masterにも明示指定なし,releaseはsha512明示・ML-DSAの他digestは署名と検証で拒否,採用,ML-DSA-44/65/87は未指定でもSHA-512。空・未知・再利用の不一致は拒否し非ML-DSAは従来どおり,../../../board/cardputerzero/patches/rauc/0003-signature-require-sha512-for-mldsa.patch
 local-patch,nbd,redirect-protocols,redirect先のprotocol,HTTPとHTTPS,製品patchで制限,調査時masterに同等変更なし,HTTPSだけ,採用,公開assetに限定し認証header転送とnetrcも無効にする,../../../board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch
 local-patch,nbd,retry-after,429再試行の待ち,固定1秒,製品patchで追加,調査時masterに同等変更なし,最低1秒・上限30秒・最大5回retry,採用,秒数とHTTP-dateを読み上限超は短縮せず失敗。全量fallbackなし,../../../board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch
 meson,project,service,D-Bus常駐service,true,あり,最新stableも1.15.2・差なし,false,不採用,BusyBox initで操作時だけ起動し、service起動時のboot ID保存を避ける,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L2

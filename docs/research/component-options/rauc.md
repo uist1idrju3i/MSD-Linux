@@ -47,6 +47,9 @@ CRLとsigner CN制限は引き続き未設定であり、期限更新だけで�
 移行①のlocal patchで`--signing-digest`を追加した。
 指定値は通常署名と`resign --append`の両方へ渡し、空・未知の値と再利用するdigestの不一致を拒否する。
 未指定は従来のOpenSSLの鍵の既定値を使い、P-256ではSHA-256のままである。
+追加の製品policyでML-DSA-44/65/87は未指定でもSHA-512を選び、署名・検証とも他のdigestを拒否する。
+CLIやMesonの項目は増やさず、非ML-DSAは変更しない。[比較と採否](../../experiments/2026-12-07-rauc-mldsa-sha512-only.md)に
+SHA3-512/SHAKE256/SHA3-384/SHA-256の見送り、license、上流へ提案しない判断を記録した。
 製品helper・本番PKIの切替えは後続PRとし、今回はhostでML-DSA-87／CMS SHA-512を確認した。
 patchの理由、license、適用前後の比較と負対照は
 [署名digestの実験記録](../../experiments/2026-12-07-rauc-signing-digest.md)に記載した。

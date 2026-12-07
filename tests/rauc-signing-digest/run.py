@@ -19,6 +19,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "board/cardputerzero/patches/rauc/0002-signature-explicit-signing-digest.patch"
+POLICY_PATCH = ROOT / "board/cardputerzero/patches/rauc/0003-signature-require-sha512-for-mldsa.patch"
 
 
 def sha256(path):
@@ -52,7 +53,8 @@ class SigningDigest(unittest.TestCase):
             "base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "buildroot_commit": subprocess.check_output(["git", "-C", str(ROOT / "vendor/buildroot"),
                                                          "rev-parse", "HEAD"], text=True).strip(),
-            "patch_sha256": sha256(PATCH), "runner_sha256": sha256(Path(__file__)),
+            "patch_sha256": sha256(PATCH), "policy_patch_sha256": sha256(POLICY_PATCH),
+            "runner_sha256": sha256(Path(__file__)),
             "versions": versions, "platform": platform.platform(),
             "binary_sha256": {name: sha256(cls.host / name) for name in ("rauc", "openssl", "mksquashfs")},
             "work_dir": str(cls.work_dir),
@@ -255,9 +257,81 @@ class SigningDigest(unittest.TestCase):
                 self.call("append-bad-" + (digest or "empty"),
                           *self.signing("mldsa87", digest, "second"), "resign", "--append",
                           self.bundles["mldsa87"], output,
-                          reject="no matching digest" if digest == "sha256"
+                          reject="ML-DSA requires SHA-512 CMS digest" if digest == "sha256"
                           else "unknown or empty signing digest")
                 self.assertFalse(output.exists())
+
+    def test_mldsa_default_and_all_parameter_sets_require_sha512(self):
+        for variant, algorithm in (("mldsa44", "ML-DSA-44"), ("mldsa65", "ML-DSA-65"),
+                                   ("mldsa87-default", "ML-DSA-87")):
+            self.authority(variant, algorithm)
+            bundle = self.bundle(variant, None, variant)
+            self.verify(bundle, variant, variant)
+            self.assertEqual(self.cms(bundle, variant)[0], ["sha512"])
+            self.bundle(variant, "sha256", variant + "-bad", reject="ML-DSA requires SHA-512 CMS digest")
+
+    def test_mldsa_signing_rejects_other_digests(self):
+        for digest in ("sha3-512", "shake256", "sha3-384", "sha256"):
+            with self.subTest(digest=digest):
+                self.bundle("mldsa87", digest, "forbidden-" + digest,
+                            reject="ML-DSA requires SHA-512 CMS digest")
+                output = self.work / ("forbidden-append-" + digest + ".raucb")
+                self.call("forbidden-append-" + digest, *self.signing("mldsa87", digest, "second"),
+                          "resign", "--append", self.bundles["mldsa87"], output,
+                          reject="ML-DSA requires SHA-512 CMS digest")
+                self.assertFalse(output.exists())
+
+    def test_verified_external_cms_with_other_digests_is_rejected(self):
+        self.cms(self.bundles["mldsa87"], "external-source")
+        manifest = self.work / "external-manifest"
+        directory = self.work / "mldsa87"
+        self.call("external-manifest", self.openssl, "cms", "-verify", "-inform", "DER",
+                  "-in", self.results / "external-source.cms", "-CAfile", directory / "ca.pem",
+                  "-purpose", "any", "-out", manifest)
+        original = self.bundles["mldsa87"].read_bytes()
+        length = struct.unpack(">Q", original[-8:])[0]
+        for digest in ("sha3-512", "shake256", "sha3-384", "sha256"):
+            with self.subTest(digest=digest):
+                cms = self.results / ("external-" + digest + ".cms")
+                self.call("external-sign-" + digest, self.openssl, "cms", "-sign", "-binary",
+                          "-nodetach", "-nosmimecap", "-md", digest, "-signer", directory / "release.pem",
+                          "-inkey", directory / "release.key", "-in", manifest, "-outform", "DER", "-out", cms)
+                self.call("external-verify-" + digest, self.openssl, "cms", "-verify", "-inform", "DER",
+                          "-in", cms, "-CAfile", directory / "ca.pem", "-purpose", "any", "-out", self.work / "verified")
+                bundle = self.work / ("external-" + digest + ".raucb")
+                signature = cms.read_bytes()
+                bundle.write_bytes(original[:-length - 8] + signature + struct.pack(">Q", len(signature)))
+                self.assertEqual(self.cms(bundle, "external-" + digest)[0], [digest])
+                for operation in ("info", "extract", "resign"):
+                    output = self.work / ("rejected-" + digest + "-" + operation)
+                    prefix = self.signing("mldsa87", "sha512") if operation == "resign" else [
+                        self.rauc, f"--conf={directory / 'system.conf'}"]
+                    args = [*prefix, operation, bundle]
+                    if operation != "info":
+                        args.append(output)
+                    self.call("external-" + digest + "-" + operation, *args,
+                              reject="ML-DSA requires SHA-512 CMS digest")
+                    self.assertFalse(output.exists())
+
+    def test_baseline_digest_comparison(self):
+        if self.baseline is None:
+            return
+        if "--signing-digest" not in self.call("comparison-help", self.baseline, "bundle", "--help").stdout:
+            self.skipTest("digest comparison requires a baseline with the 0002 patch")
+        for digest in ("sha512", "sha3-512", "shake256", "sha3-384", "sha256"):
+            bundle = self.bundle("mldsa87", digest, "comparison-" + digest, executable=self.baseline)
+            self.assertEqual(self.cms(bundle, "comparison-" + digest)[0], [digest])
+            for repeat in range(5):
+                self.call(f"comparison-{digest}-info-{repeat + 1}", self.baseline,
+                          f"--conf={self.work / 'mldsa87/system.conf'}", "info", bundle)
+        for digest in ("sha512", "sha3-512", "shake256"):
+            for repeat in range(5):
+                result = self.call(f"speed-{digest}-{repeat + 1}", self.openssl, "speed",
+                                   "-bytes", "1024", "-seconds", "1", "-evp", digest)
+                line = next(line for line in result.stdout.splitlines() if line.startswith(digest + " "))
+                value = float(line.split()[1].removesuffix("k")) * 1000
+                self.writer.writerow((self.run_id, "speed-" + digest, repeat + 1, "throughput",
+                                      value, "bytes/s", 1, "1024 bytes; OpenSSL speed"))
 
     def test_resign_replaces_digest_without_reuse(self):
         output = self.work / "p256-resigned.raucb"
@@ -265,6 +339,10 @@ class SigningDigest(unittest.TestCase):
                   self.bundles["p256"], output)
         self.assertEqual(self.cms(output, "p256-resigned")[0], ["sha512"])
         self.verify(output, "p256", "p256-resigned")
+        rejected = self.work / "p256-append-mismatch.raucb"
+        self.call("p256-append-mismatch", *self.signing("p256", "sha256"), "resign", "--append",
+                  output, rejected, reject="no matching digest")
+        self.assertFalse(rejected.exists())
 
 
 def main():
