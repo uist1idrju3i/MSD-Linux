@@ -40,7 +40,7 @@ CardputerZero を、電源を入れたらすぐに使えて、乱暴に扱って
 
 製品 SBOM と開発用 image の脆弱性を監視しています（詳細は[セキュリティポリシー](SECURITY.md#現在の監視)）。
 
-CI とは別に、QEMU で実験を重ねています。watchdog による再起動、QEMU の強制終了で模した電源断からの回復、`/data` の ext4 の設定、dm-verity による改ざんの検出、zram などです。条件、生の値、結論は [docs/experiments/](docs/experiments/) にあります。dm-verity と zram は QEMU で試しただけで、製品の設定には入れていません。
+CI とは別に、QEMU で実験を重ねています。watchdog による再起動、QEMU の強制終了で模した電源断からの回復、旧ext4の`/data`設定、dm-verityによる破損検出、zramなどです。条件、生の値、結論は [docs/experiments/](docs/experiments/) にあります。現在の製品構成はLUKS2+Btrfsの`/data`とbuilt-in zram（RAM約50%、zstd優先、console開始後に遅延有効化）です。dm-verity/FECはkernelで有効ですが、製品rootfsへの接続は未実装です。実機での確認は未実施です。
 
 QEMU では GPU firmware の `tryboot`、LCD、キーボード、M5 の I2C デバイス、実際の電源断を再現できません。これらは実機で確かめます。CardputerZero の出荷は 2026 年 11 月に始まる予定です（M5Stack の Kickstarter の更新 13 による。[最新動向](docs/research/hardware/scope-and-hardware.md#9-最新動向2026-10-18-時点)）。実機での起動はまだ試していません。
 
@@ -50,8 +50,9 @@ QEMU では GPU firmware の `tryboot`、LCD、キーボード、M5 の I2C デ�
 |---|---|
 | ビルド | Buildroot 2026.08 |
 | カーネル | Raspberry Pi `rpi-6.18.y` |
-| rootfs | Zstandard 圧縮の読み取り専用 SquashFS。書き込み領域に ext4 の `/data` を使用 |
-| A/B 更新 | Raspberry Pi `autoboot.txt` と `tryboot` を使う構成を追加。実機での確認は未実施 |
+| rootfs/data | Zstandard圧縮の読み取り専用SquashFS。書き込み領域はLUKS2+Btrfsの`/data`（data/metadata DUP、xxhash64、zstd） |
+| zram | built-in、RAM約50%、zstd優先。console開始後にbackgroundで有効化 |
+| A/B 更新 | RAUCとRaspberry Pi `autoboot.txt`・`tryboot`への接続を実装。実機での確認は未実施 |
 
 ## 共通の開発環境
 
