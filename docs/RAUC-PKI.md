@@ -19,6 +19,10 @@ release workflowが署名・配布する更新物はRAUCの.raucbだけとし、
 ⑥aの現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
 URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)に従う。
 
+外部の署名済みbundleと対応SD imageを検査する場合は、[QEMU受入れ手順](research/rauc-external-qemu.md)を使う。
+image自身のCAを保持した旧番号seedで、通常更新と中断後の回復を確認する。
+本番鍵の署名check専用bundleとは用途を分け、install・A/B・中断の事前確認には使い捨てCAを持つ開発imageを使う。
+
 発行するroot CAとrelease鍵・証明書はML-DSA-87、CMS content digestはSHA-512とする。
 固定OpenSSL 3.5.10と、digest指定patchを適用したRAUC 1.15.2を使う。
 本番のML-DSA-87公開CA・release証明書を登録した。P-256とML-DSA-87の混在は引き続き拒否する。

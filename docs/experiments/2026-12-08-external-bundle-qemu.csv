@@ -1,0 +1,27 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+01,acceptance,1,exit,137,status,false,host preparation stopped; fakeroot daemon wait; no QEMU
+02,acceptance,1,exit,1,status,false,exclusive payload verification unavailable on bind mount; no QEMU
+03,acceptance,1,exit,1,status,false,normal passed; midwrite probe failed; no intentional SIGKILL
+03-midwrite,midwrite,1,phase_passed,0,bool,false,failed
+03-normal-install,normal-install,1,phase_passed,1,bool,true,passed
+03-normal-normal,normal-normal,1,phase_passed,1,bool,true,passed
+03-normal-trial-mark-good,normal-trial-mark-good,1,phase_passed,1,bool,true,passed
+03-seed,seed,1,phase_passed,1,bool,true,passed
+04-interrupted-install,interrupted-install,1,phase_passed,1,bool,true,passed
+04-interrupted-normal,interrupted-normal,1,phase_passed,1,bool,true,passed
+04-interrupted-trial-mark-good,interrupted-trial-mark-good,1,phase_passed,1,bool,true,passed
+04-midwrite,midwrite,1,phase_passed,1,bool,true,injected
+04-cut-bytes,midwrite,1,root_write_bytes_before_kill,2097152,bytes,true,writer stopped before intentional QEMU SIGKILL; incomplete payload checked
+04-normal-install,normal-install,1,phase_passed,1,bool,true,passed
+04-normal-normal,normal-normal,1,phase_passed,1,bool,true,passed
+04-normal-trial-mark-good,normal-trial-mark-good,1,phase_passed,1,bool,true,passed
+04-recovered-old-primary,recovered-old-primary,1,phase_passed,1,bool,true,passed
+04-seed,seed,1,phase_passed,1,bool,true,passed
+negative-empty,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+negative-tampered,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+negative-same-version,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+negative-mismatched,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+negative-signature,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+negative-other-ca,preflight,1,rejected_before_qemu,1,bool,true,exit=1
+04-seed-floor,seed,1,version_floor,1796647306,version,true,A primary; original S99 initialization
+04-final-floor,interrupted-normal,1,version_floor,1796647307,version,true,B primary; original S99 health/mark-good

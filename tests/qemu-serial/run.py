@@ -164,6 +164,7 @@ class LoginGuest:
         self.session.cursor = 0
         self.session.data_auth_done = self.session.account_setup_done = True
         self.session.login_mode = None
+        self.session.admin_commands = dict(M.ADMIN_COMMANDS)
         self.session.send = self.send
         self.session._send = self.send
         self.session.receive = self.receive
@@ -199,6 +200,21 @@ class LoginGuest:
 
 
 class LoginTest(unittest.TestCase):
+    def test_explicit_acceptance_operations_remain_authenticated_and_quoted(self):
+        guest = LoginGuest("user")
+        guest.session.admin_commands["acceptance"] = ("/bin/sh", "-c", "printf '%s' 'one argument'")
+        guest.session.login("user")
+        guest.session.admin("acceptance")
+        command = next(value for value in guest.sent if value.startswith(b"sudo "))
+        self.assertIn(b"sudo -k -p '[msd-sudo] Password: ' -- /bin/sh -c ", command)
+        self.assertNotIn("acceptance", M.ADMIN_COMMANDS)
+        with self.assertRaises(ValueError):
+            M.Session.send(guest.session, b"sh")
+        with patch.object(M.selectors, "DefaultSelector"):
+            with self.assertRaisesRegex(ValueError, "cannot replace"):
+                M.Session(guest.session, Path("serial.sock"), M.Credentials(), False,
+                          admin_commands={"data-health": ("/bin/false",)})
+
     def test_retired_harnesses_refuse_before_argument_parsing(self):
         for path in ("openssl-cnf/run.py", "openssl-features/probe.py", "release-signing-qemu/run.py"):
             result = subprocess.run([sys.executable, str(ROOT / "board/cardputerzero/tools/bench" / path)],

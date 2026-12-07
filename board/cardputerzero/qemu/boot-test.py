@@ -90,11 +90,11 @@ def inspect_powerfail_data(session, timeout):
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
-              login_mode=None):
+              login_mode=None, admin_commands=None):
     login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "legacy-root")
     if login_mode not in ("legacy-root", "root-dev", "user"):
         raise ValueError("invalid login mode")
-    if login_mode == "user" and inspector is not None:
+    if login_mode == "user" and inspector is not None and admin_commands is None:
         raise ValueError("user mode does not expose an arbitrary inspector")
     shared = helpers()
     serial = serial_helpers()
@@ -138,7 +138,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         if result["interrupted"] is not None:
             raise ValueError("harness interrupted")
         session = serial.Session(process, serial_path, credentials, fresh,
-                                 **({"account_setup": True} if login_mode == "user" else {}))
+                                 **({"account_setup": True, **({"admin_commands": admin_commands}
+                                    if admin_commands is not None else {})} if login_mode == "user" else {}))
         result["pid"] = process.pid
         try:
             session.receive(b"login:", remaining_timeout(timeout, deadline))

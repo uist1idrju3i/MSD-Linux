@@ -228,11 +228,21 @@ class Probe:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--image", type=Path)
+    parser.add_argument("--initial-version", type=int)
+    parser.add_argument("--login-mode", choices=("user", "root-dev", "legacy-root"), default="user")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--boot-timeout", type=int, default=1800)
     args = parser.parse_args()
     if not 0 < args.boot_timeout <= 3600:
         parser.error("invalid timeout")
+    if args.bundle is not None or args.image is not None:
+        if args.bundle is None or args.image is None:
+            parser.error("external acceptance requires both --bundle and --image")
+        return load("writer_external", ROOT / "board/cardputerzero/tools/bench/rauc-writer-external.py").run(args)
+    if args.initial_version is not None:
+        parser.error("--initial-version requires --bundle and --image")
     build, output = args.build.resolve(), args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
     rows = []
