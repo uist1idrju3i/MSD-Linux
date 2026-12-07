@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import selectors
 import socket
 import subprocess
@@ -18,6 +19,11 @@ DISPLAY = re.compile(rb"([A-Z2-7]{4}(?: [A-Z2-7]{4}){7})\r?\n")
 PASSWORD_PROMPTS = (b"Set a new password for muromi:", b"Enter the new password again:")
 SUDO_PROMPT = b"[msd-sudo] Password: "
 ADMIN_COMMANDS = {"data-health": ("/usr/sbin/msd-data-boot", "health"),
+                  "powerfail-write": ("/bin/touch", "/data/.msd-powerfail-ro-check"),
+                  "root-locked": ("/bin/grep", "-q", "^root:[*]:", "/etc/shadow"),
+                  "policy-readonly": ("/usr/bin/awk", 'BEGIN {split("/etc/passwd /etc/group /etc/sudoers /etc/init.d /etc/ssl /usr/lib/rauc",p)} {for(i in p) if($5=="/" || $5==p[i] || index(p[i],$5 "/")==1) if(length($5)>=n[i]) {n[i]=length($5);ro[i]=($6~/(^|,)ro(,|$)/)}} END {bad=0;for(i in p) if(!ro[i]) {print "MSD_POLICY_FAILURE:" p[i];bad=1} exit bad}', "/proc/self/mountinfo"),
+                  "no-nopasswd": ("/bin/grep", "-Eq", "NOPASSWD|!authenticate|rootpw|targetpw|runaspw", "/etc/sudoers"),
+                  "root-shell": ("/usr/bin/id", "-u"),
                   "identity": ("/usr/bin/id", "-u")}
 
 
@@ -173,7 +179,7 @@ class Session:
         self.serial_eof = False
         self.before_authenticate = None
         self.data_auth_done = False
-        self.account_setup_done = not fresh or not account_setup
+        self.account_setup_done = not account_setup
         self.account_setup = account_setup
         self.account_step = 0
         self.auth_cursor = 0
@@ -222,6 +228,8 @@ class Session:
     def login(self, mode, timeout=30, prompt_seen=False):
         if mode not in ("root-dev", "user"):
             raise ValueError("invalid login mode")
+        if not self.fresh and self.account_step == 0:
+            self.account_setup_done = True
         if not self.data_auth_done or not self.account_setup_done:
             raise ValueError("login before credential setup")
         if not prompt_seen:
@@ -256,17 +264,53 @@ class Session:
         nonce = secrets.token_hex(12).encode()
         marker = b"MSD_SUDO_" + nonce
         start = len(self.text)
-        command = b" ".join(arg.encode() for arg in ADMIN_COMMANDS[operation])
-        self._send(b"sudo -k -p '" + SUDO_PROMPT + b"' -- " + command +
+        command = b" ".join(shlex.quote(arg).encode() for arg in ADMIN_COMMANDS[operation])
+        options = b" -i" if operation == "root-shell" else b""
+        self._send(b"sudo -k -p '" + SUDO_PROMPT + b"'" + options + b" -- " + command +
                   b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
         self.receive(SUDO_PROMPT, timeout)
         self._send(self.capture.credentials.password)
         self.receive(marker + b":", timeout)
         self.receive(b"\n", timeout)
         statuses = re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", self.text[start:])
-        if statuses != [b"0"]:
+        if statuses != ([b"1"] if operation in ("powerfail-write", "no-nopasswd") else [b"0"]):
             raise ValueError("sudo administration failed")
         return self.text[start:]
+
+    def require_sudo_password(self, timeout=30):
+        if self.login_mode != "user":
+            raise ValueError("product user login required")
+        marker = b"MSD_NOPASS_" + secrets.token_hex(12).encode()
+        start = len(self.text)
+        self._send(b"sudo -k -n -- /usr/bin/id -u >/dev/null 2>&1; "
+                   b"printf '\\n" + marker + b":%s\\n' \"$?\"")
+        self.receive(marker + b":", timeout)
+        self.receive(b"\n", timeout)
+        statuses = re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", self.text[start:])
+        if statuses != [b"1"]:
+            raise ValueError("sudo accepted without password or probe failed")
+
+    def verify_busybox_auth(self, timeout=30):
+        if self.login_mode != "user":
+            raise ValueError("product user login required")
+        probes = ((b"su muromi -c '/usr/bin/id -u'", b"Password:", b"0"),
+                  (b"su root -c '/usr/bin/id -u'", b"Password:", b"1"),
+                  (b"passwd", b"Old password:", b"1"))
+        for command, prompt, expected in probes:
+            start = len(self.text)
+            marker = b"MSD_APPLET_" + secrets.token_hex(12).encode()
+            self._send(b"/bin/busybox " + command + b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
+            self.receive(prompt, timeout)
+            self._send(self.capture.credentials.password)
+            if command == b"passwd":
+                self.receive(b"New password:", timeout)
+                self._send(b"\x04")
+            self.receive(marker + b":", timeout)
+            self.receive(b"\n", timeout)
+            text = self.text[start:]
+            statuses = re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", text)
+            if statuses != [expected] or (expected == b"0" and not re.search(rb"(?:^|\n)1000\r?\n", text)):
+                raise ValueError("BusyBox password verification or root lock failed")
 
     def pump(self, timeout=0.05):
         if self.connection is None and self.address.exists():

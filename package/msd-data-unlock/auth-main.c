@@ -6,6 +6,8 @@
 #include <crypt.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,6 +15,7 @@
 #include <sys/mman.h>
 #include <sys/mount.h>
 #include <sys/stat.h>
+#include <sys/sysmacros.h>
 #include <unistd.h>
 
 static int regular(int fd, mode_t mode)
@@ -168,23 +171,45 @@ static int password(struct msd_ui *ui, struct msd_secret *s, struct crypt_data *
 	return msd_interrupted ? -EINTR : r;
 }
 
+static int private_descriptors(void)
+{
+	int fd = open("/dev/null", O_RDWR | O_NOFOLLOW | O_CLOEXEC);
+	if (fd < 0)
+		return -errno;
+	struct stat st;
+	if (fstat(fd, &st) || !S_ISCHR(st.st_mode) || st.st_rdev != makedev(1, 3)) {
+		close(fd);
+		return -EPERM;
+	}
+	for (int target = 0; target < 3; target++) {
+		if (dup2(fd, target) < 0) {
+			int error = -errno;
+			close(fd);
+			return error;
+		}
+	}
+	return close_range(3, UINT_MAX, 0) ? -errno : 0;
+}
+
 int main(int argc, char **argv)
 {
+	if (msd_security_init() < 0 || !setlocale(LC_ALL, "C"))
+		return 1;
 	uid_t caller = getuid();
 	const char *name = strrchr(argv[0], '/');
 	bool change = !strcmp(name ? name + 1 : argv[0], "passwd");
+	if (change && private_descriptors() < 0)
+		return 1;
 	bool compose = !change && argc == 2 && !strcmp(argv[1], "compose");
 	bool initialize = !change && argc == 3 && !strcmp(argv[1], "initialize") &&
 		(!strcmp(argv[2], "product") || !strcmp(argv[2], "qemu"));
 	if (geteuid() || (caller != 0 && caller != 1000) ||
-	    (change && (argc > 2 || (argc == 2 && strcmp(argv[1], "muromi")) || (!caller && argc == 1))) ||
+	    (change && (caller != 1000 || argc != 1)) ||
 	    (!change && (caller || (!compose && !initialize)))) {
 		fputs(change ? "msd-auth: operation refused / この操作は許可されていません。\n" :
 			"msd-auth: operation refused.\n", stderr);
 		return 2;
 	}
-	if (msd_security_init() < 0)
-		return 1;
 	umask(077);
 	int runtime = trusted_directory(AT_FDCWD, "/run/msd-auth", false);
 	int data = trusted_directory(AT_FDCWD, "/data", false);
@@ -223,7 +248,7 @@ int main(int argc, char **argv)
 		goto release;
 	}
 	terminal.bilingual = change;
-	r = password(&ui, secret, crypt, change && caller == 1000 ? current : NULL, hash, initialize);
+	r = password(&ui, secret, crypt, change ? current : NULL, hash, initialize);
 	if (!r)
 		r = home(data);
 	if (!r && !msd_interrupted)

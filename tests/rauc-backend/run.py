@@ -1282,7 +1282,7 @@ class Measurement(unittest.TestCase):
                          mock.patch.object(boot, "inspect_data"):
                         code, _ = boot.supervise(directory / "serial.log", directory / "qmp.sock", ["fake"],
                                                  1, 0.1, {}, credentials=object(), fresh=False,
-                                                 on_interrupt=observed.append)
+                                                 on_interrupt=observed.append, login_mode="root-dev")
                     self.assertNotEqual(code, 0)
                     self.assertEqual(observed, [number])
                     self.assertIsNotNone(process.returncode)

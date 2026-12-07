@@ -17,7 +17,7 @@ if "--version" in sys.argv:
     sys.exit(0)
 
 mode = os.environ.get("FAKE_VM_MODE", "normal")
-login_mode = os.environ.get("QEMU_LOGIN_MODE", "legacy-root")
+login_mode = os.environ.get("QEMU_LOGIN_MODE", "user")
 if mode == "inspect":
     dtb = sys.argv[sys.argv.index("-dtb") + 1]
     append = sys.argv[sys.argv.index("-append") + 1]
@@ -74,18 +74,32 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
             emit("Enter the recovery key to check your copy, or an empty line to skip:\n")
             assert line() == b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
             if login_mode == "user":
+                if mode == "password-cut":
+                    with disk.open("r+b") as stream:
+                        stream.write(b"r")
                 emit("Set a new password for muromi:")
                 password = line()
                 assert len(password) == 48
                 emit("Enter the new password again:")
                 assert line() == password
                 assert password.decode() not in json.dumps([sys.argv, dict(os.environ)])
+                if mode == "password-cut":
+                    emit("Saving password: starting. Do not power off.\n")
+                    while True:
+                        time.sleep(1)
             with disk.open("r+b") as stream:
                 stream.write(b"ready")
         else:
             emit("Enter PIN:\n")
             pin = line()
             assert pin.decode() not in json.dumps([sys.argv, dict(os.environ)])
+            if mode == "password-cut" and disk.read_bytes()[:5] != b"ready":
+                emit("Set a new password for muromi:")
+                password = line()
+                emit("Enter the new password again:")
+                assert line() == password
+                with disk.open("r+b") as stream:
+                    stream.write(b"ready")
         if mode == "pin-echo":
             emit(pin.decode() + "\n")
         if mode == "recovery-echo":
@@ -133,12 +147,29 @@ if serial is not None and login_mode == "user":
     marker = re.search(rb"MSD_LOGIN_[a-f0-9]+", identity)[0]
     uid = b"0" if mode == "wrong-user" else b"1000"
     emit((b"\n" + marker + b":" + uid + b":" + uid + b":product\n$ ").decode())
+    for expected in (b"su muromi", b"su root", b"passwd"):
+        command = line()
+        assert command.startswith(b"/bin/busybox " + expected)
+        emit("Old password: " if expected == b"passwd" else "Password: ")
+        assert line() == supplied
+        if expected == b"passwd":
+            emit("New password: ")
+            assert line() == b"\x04"
+        marker = re.search(rb"MSD_APPLET_[a-f0-9]+", command)[0]
+        status = b"0" if expected == b"su muromi" else b"1"
+        emit((b"\n1000\n" + marker + b":" + status + b"\n$ ").decode())
     command = line()
-    assert command.startswith(b"sudo -k -p '[msd-sudo] Password: ' -- /usr/sbin/msd-data-boot health;")
-    emit("[msd-sudo] Password: ")
-    assert line() == supplied
-    marker = re.search(rb"MSD_SUDO_[a-f0-9]+", command)[0]
-    emit((b"\n" + marker + b":0\n$ ").decode())
+    assert command.startswith(b"sudo -k -n -- /usr/bin/id -u")
+    marker = re.search(rb"MSD_NOPASS_[a-f0-9]+", command)[0]
+    emit((b"\n" + marker + b":1\n$ ").decode())
+    for expected in (b"/bin/grep -q", b"/usr/bin/awk", b"/bin/grep -Eq", b"-i -- /usr/bin/id -u", b"/usr/sbin/msd-data-boot health"):
+        command = line()
+        assert command.startswith(b"sudo -k -p '[msd-sudo] Password: '") and expected in command
+        emit("[msd-sudo] Password: ")
+        assert line() == supplied
+        marker = re.search(rb"MSD_SUDO_[a-f0-9]+", command)[0]
+        status = b"1" if b"/bin/grep -Eq" in command else b"0"
+        emit((b"\n" + marker + b":" + status + b"\n$ ").decode())
 elif serial is not None and (not fresh or login_mode == "root-dev"):
     assert line() == b"root"
     emit("# ")

@@ -43,10 +43,7 @@ def remaining_timeout(timeout, deadline=None):
 
 
 def login(session, mode, timeout, prompt_seen=False):
-    if mode == "legacy-root":
-        serial_helpers().legacy_root_login(session.send, lambda marker: session.receive(marker, timeout))
-    else:
-        session.login(mode, timeout, prompt_seen=prompt_seen)
+    session.login(mode, timeout, prompt_seen=prompt_seen)
 
 
 def inspect_data(session, timeout, deadline=None):
@@ -71,7 +68,8 @@ def inspect_data(session, timeout, deadline=None):
 
 def inspect_powerfail_data(session, timeout):
     start = len(session.text)
-    session.send(b"printf '\\nMSD_POWERFAIL_DATA_BEGIN\\n'; "
+    send = session._send if getattr(session, "login_mode", None) == "user" else session.send
+    send(b"printf '\\nMSD_POWERFAIL_DATA_BEGIN\\n'; "
                  b"(i=0; while [ \"$i\" -lt 15 ]; do "
                  b"if awk '$2==\"/data\" && $3==\"btrfs\" && "
                  b"$4 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/mounts; then "
@@ -90,9 +88,9 @@ def inspect_powerfail_data(session, timeout):
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
-              login_mode=None):
-    login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "legacy-root")
-    if login_mode not in ("legacy-root", "root-dev", "user"):
+              login_mode=None, before_authenticate=None):
+    login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "user")
+    if login_mode not in ("root-dev", "user"):
         raise ValueError("invalid login mode")
     if login_mode == "user" and inspector is not None:
         raise ValueError("user mode does not expose an arbitrary inspector")
@@ -139,6 +137,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise ValueError("harness interrupted")
         session = serial.Session(process, serial_path, credentials, fresh,
                                  **({"account_setup": True} if login_mode == "user" else {}))
+        session.before_authenticate = before_authenticate
         result["pid"] = process.pid
         try:
             session.receive(b"login:", remaining_timeout(timeout, deadline))
@@ -149,10 +148,14 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise ValueError("login before readiness")
         if session.auth != (3 if fresh else 1):
             raise ValueError("readiness without authentication")
-        if login_mode != "legacy-root" or not fresh or inspector is not None:
-            login(session, login_mode, remaining_timeout(timeout, deadline), prompt_seen=True)
+        login(session, login_mode, remaining_timeout(timeout, deadline), prompt_seen=True)
         if login_mode == "user":
+            session.verify_busybox_auth(remaining_timeout(timeout, deadline))
+            session.require_sudo_password(remaining_timeout(timeout, deadline))
+            for operation in ("root-locked", "policy-readonly", "no-nopasswd", "root-shell"):
+                session.admin(operation, remaining_timeout(timeout, deadline))
             session.admin("data-health", remaining_timeout(timeout, deadline))
+            result["account_setup_steps"] = session.account_step
         elif not fresh or inspector is not None:
             if deadline is None:
                 inspect_data(session, timeout)
@@ -172,6 +175,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             session.receive(b"msd-powerfail: power-fail event received", 15)
             session.cursor = cursor
             session.receive(b"SysRq U: emergency remount filesystems readonly", 15)
+            if login_mode == "user":
+                session.admin("powerfail-write", 30)
             inspect_powerfail_data(session, 30)
         if process.poll() is not None:
             raise ValueError("QEMU exited before quit")
@@ -257,6 +262,12 @@ def main():
     gpio = "--gpio-smoke" in arguments
     if gpio:
         arguments.remove("--gpio-smoke")
+    password_cut = "--password-cut" in arguments
+    if password_cut:
+        arguments.remove("--password-cut")
+        if environment.get("QEMU_LOGIN_MODE", "user") != "user":
+            print("Password interruption requires product user mode.", file=sys.stderr)
+            return 2
     root_device = environment.get("ROOT_DEVICE") or "/dev/mmcblk0p5"
     modules = environment.get("QEMU_MODULE_TEST", "usbnet,bcm2835-unicam,imx219")
     if modules:
@@ -282,8 +293,26 @@ def main():
             stream.truncate(1 << max(0, size - 1).bit_length())
         environment["QEMU_COPY_IMAGE"] = "0"
         credentials = serial_helpers().Credentials()
-        for fresh in (True, False):
-            suffix = "-fresh" if fresh else ""
+        if password_cut:
+            injected = False
+            def cut_during_password(session):
+                nonlocal injected
+                if not injected and b"Saving password: starting." in session.text:
+                    injected = True
+                    os.killpg(session.process.pid, signal.SIGKILL)
+                    raise ValueError("injected first-password power cut")
+            cut_log = directory / "password-cut.log"
+            status, _ = supervise(cut_log, Path(temporary) / "qmp.sock",
+                                  [str(HERE / "run-qemu.sh"), str(disk)], timeout, grace,
+                                  environment, credentials, True, before_authenticate=cut_during_password)
+            record = json.loads(cut_log.with_suffix(".process.json").read_text())
+            if not injected or not status or record["returncode"] != -signal.SIGKILL or not record["reaped"]:
+                print("First-password interruption was not injected and reaped.", file=sys.stderr)
+                return 1
+            print("QEMU first-password SIGKILL injected and reaped.")
+        phases = ((False, "-password-retry", "password retry"), (False, "", "ready restart")) if password_cut else (
+            (True, "-fresh", "fresh"), (False, "", "ready restart"))
+        for fresh, suffix, label in phases:
             log_path = directory / f"serial-{Path(root_device).name}{suffix}.log"
             status, elapsed = supervise(log_path, Path(temporary) / "qmp.sock",
                                         [str(HERE / "run-qemu.sh"), str(disk)],
@@ -292,7 +321,12 @@ def main():
             if status:
                 print(log_path.read_text(errors="replace"), end="")
                 return status
-            print(f"QEMU {'fresh' if fresh else 'ready restart'} reached ready after {elapsed} seconds.")
+            if password_cut and suffix:
+                record = json.loads(log_path.with_suffix(".process.json").read_text())
+                if record.get("account_setup_steps") != 2:
+                    print("Password retry did not repeat both setup prompts.", file=sys.stderr)
+                    return 1
+            print(f"QEMU {label} reached ready after {elapsed} seconds.")
             if not check_boot_log(log_path, root_device, modules):
                 return 1
         if gpio:

@@ -153,10 +153,13 @@ class CaptureTest(unittest.TestCase):
 
 
 class LoginGuest:
-    def __init__(self, mode, variant="dev", uid=None, status=b"0", password_prompt=True):
+    def __init__(self, mode, variant="dev", uid=None, status=b"0", password_prompt=True, nopass_status=b"1", applet_failure=None):
         uid = uid or (b"0" if mode == "root-dev" else b"1000")
         self.mode, self.variant, self.uid, self.status = mode, variant, uid, status
         self.password_prompt = password_prompt
+        self.nopass_status = nopass_status
+        self.applet_failure = applet_failure
+        self.applet = None
         self.sent = []
         self.pending = [b"login:"]
         self.session = object.__new__(M.Session)
@@ -164,6 +167,8 @@ class LoginGuest:
         self.session.cursor = 0
         self.session.data_auth_done = self.session.account_setup_done = True
         self.session.login_mode = None
+        self.session.fresh = False
+        self.session.account_step = 0
         self.session.send = self.send
         self.session._send = self.send
         self.session.receive = self.receive
@@ -173,13 +178,32 @@ class LoginGuest:
         if value == b"muromi":
             self.pending.append(b"Password:")
         elif value == self.session.capture.credentials.password:
-            if self.sent[-2].startswith(b"sudo "):
+            if self.applet:
+                if self.applet == "passwd" and self.applet_failure != "passwd":
+                    self.pending.append(b"New password:")
+                else:
+                    status = b"0" if self.applet == "su-self" else b"1"
+                    if self.applet == self.applet_failure:
+                        status = b"1" if status == b"0" else b"0"
+                    self.pending.append(b"\n1000\n" + self.applet_marker + b":" + status + b"\n")
+                    self.applet = None
+            elif self.sent[-2].startswith(b"sudo "):
                 marker = re.search(rb"MSD_SUDO_[a-f0-9]+", self.sent[-2])[0]
                 self.pending.append(b"\n" + marker + b":" + self.status + b"\n")
             else:
                 self.pending.append(b"$ ")
         elif value == b"root" or value == b"stty -echo":
             self.pending.append(b"# " if self.mode == "root-dev" else b"$ ")
+        elif b"MSD_NOPASS_" in value:
+            marker = re.search(rb"MSD_NOPASS_[a-f0-9]+", value)[0]
+            self.pending.append(b"\n" + marker + b":" + self.nopass_status + b"\n")
+        elif value.startswith(b"/bin/busybox "):
+            self.applet = "su-self" if b"su muromi" in value else ("su-root" if b"su root" in value else "passwd")
+            self.applet_marker = re.search(rb"MSD_APPLET_[a-f0-9]+", value)[0]
+            self.pending.append(b"Old password:" if self.applet == "passwd" else b"Password:")
+        elif value == b"\x04":
+            self.pending.append(b"\n" + self.applet_marker + b":1\n")
+            self.applet = None
         elif value.startswith(b"sudo "):
             if self.password_prompt:
                 self.pending.append(M.SUDO_PROMPT)
@@ -232,6 +256,70 @@ class LoginTest(unittest.TestCase):
             with self.assertRaises((ValueError, TimeoutError)):
                 guest.session.admin("identity")
             self.assertNotIn(b"root", guest.sent)
+
+    def test_powerfail_requires_authenticated_root_write_rejection(self):
+        for status, accepted in ((b"0", False), (b"1", True), (b"2", False)):
+            guest = LoginGuest("user", status=status)
+            guest.session.login("user")
+            if accepted:
+                guest.session.admin("powerfail-write")
+            else:
+                with self.assertRaises(ValueError):
+                    guest.session.admin("powerfail-write")
+            self.assertTrue(any(b"-- /bin/touch /data/.msd-powerfail-ro-check;" in value
+                                for value in guest.sent))
+
+    def test_passwordless_sudo_and_policy_probes_fail_closed(self):
+        for status in (b"0", b"1", b"127", b""):
+            guest = LoginGuest("user", nopass_status=status)
+            guest.session.login("user")
+            if status == b"1":
+                guest.session.require_sudo_password()
+            else:
+                with self.assertRaises(ValueError):
+                    guest.session.require_sudo_password()
+        guest = LoginGuest("user")
+        guest.session.login("user")
+        guest.session.admin("root-locked")
+        guest.session.admin("policy-readonly")
+        self.assertTrue(any(b"'^root:[*]:'" in line for line in guest.sent))
+        guest.session.admin("root-shell")
+        self.assertTrue(any(b" -i -- /usr/bin/id -u" in line for line in guest.sent))
+        guest = LoginGuest("user", status=b"1")
+        guest.session.login("user")
+        guest.session.admin("no-nopasswd")
+
+    def test_busybox_same_hash_verification_and_root_refusal(self):
+        for failure in (None, "su-self", "su-root", "passwd"):
+            guest = LoginGuest("user", applet_failure=failure)
+            guest.session.login("user")
+            if failure:
+                with self.assertRaises(TimeoutError if failure == "passwd" else ValueError):
+                    guest.session.verify_busybox_auth()
+            else:
+                guest.session.verify_busybox_auth()
+                self.assertIn(b"\x04", guest.sent)
+                self.assertNotIn(guest.session.capture.credentials.password, guest.session.capture.render())
+
+    def test_readonly_policy_probe_rejects_failure_or_empty_status(self):
+        for status in (b"1", b"127", b""):
+            guest = LoginGuest("user", status=status)
+            guest.session.login("user")
+            with self.assertRaises(ValueError):
+                guest.session.admin("policy-readonly")
+
+    def test_readonly_policy_uses_most_specific_mount_flags(self):
+        base = "1 0 0:1 / / ro - squashfs root ro\n2 1 0:2 / /etc rw - overlay overlay rw\n"
+        paths = ("/etc/passwd", "/etc/group", "/etc/sudoers", "/etc/init.d", "/etc/ssl")
+        mounts = base + "".join(f"{i} 2 0:1 / {path} ro - squashfs root ro\n"
+                                for i, path in enumerate(paths, 3))
+        cases = ((mounts, 0), ("", 1), (base, 1),
+                 (mounts.replace("/etc/passwd ro", "/etc/passwd rw"), 1),
+                 (mounts + "9 1 0:3 / /usr/lib/rauc rw - tmpfs tmpfs rw\n", 1))
+        for text, expected in cases:
+            result = subprocess.run(["awk", M.ADMIN_COMMANDS["policy-readonly"][1]],
+                                    input=text, text=True, capture_output=True)
+            self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
 
     def test_root_dev_and_product_rejection(self):
         for variant in ("dev", "product"):
@@ -287,6 +375,7 @@ class LoginTest(unittest.TestCase):
         guest = LoginGuest("user")
         with self.assertRaises(ValueError):
             guest.session.login("invalid")
+        guest.session.fresh = True
         guest.session.account_setup_done = False
         with self.assertRaises(ValueError):
             guest.session.login("user")

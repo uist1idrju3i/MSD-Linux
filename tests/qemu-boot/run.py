@@ -75,7 +75,7 @@ class BootTest(unittest.TestCase):
             self.assertEqual(code, 2, output)
 
     def exercise(self, mode="normal", entry="test-boot.sh", interrupt=False,
-                 keep_log=True, trial=None, **overrides):
+                 keep_log=True, trial=None, password_cut=False, **overrides):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             image = directory / "sdcard.img"
@@ -99,6 +99,8 @@ class BootTest(unittest.TestCase):
                 environment["QEMU_LOG_DIR"] = str(directory / "logs")
             environment.update(overrides)
             command = [str(QEMU / entry), str(image)]
+            if password_cut:
+                command.append("--password-cut")
             with subprocess.Popen(command, env=environment, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True) as process:
                 try:
@@ -130,6 +132,8 @@ class BootTest(unittest.TestCase):
                     saved = directory / "logs" / f"serial-{root}.process.json"
                     if not saved.exists():
                         saved = directory / "logs" / f"serial-{root}-fresh.process.json"
+                    if not saved.exists() and password_cut:
+                        saved = directory / "logs/password-cut.process.json"
                     self.assertEqual(json.loads(saved.read_text()), record)
                 else:
                     state = json.loads(state_path.read_text())
@@ -157,6 +161,21 @@ class BootTest(unittest.TestCase):
         code, result, output = self.exercise("wrong-user", QEMU_LOGIN_MODE="user")
         self.assertNotEqual(code, 0, output)
         self.assertFalse(result["qmp_quit"])
+
+    def test_product_entry_rejects_legacy_root(self):
+        code, result, output = self.exercise(QEMU_LOGIN_MODE="legacy-root")
+        self.assertNotEqual(code, 0, output)
+        self.assertIsNone(result)
+
+    def test_password_cut_retries_setup_and_rejects_missing_cut(self):
+        code, result, output = self.exercise("password-cut", password_cut=True)
+        self.assertEqual(code, 0, output)
+        self.assertIn("QEMU first-password SIGKILL injected and reaped.", output)
+        self.assertIn("QEMU password retry reached ready", output)
+        self.assertEqual(result["account_setup_steps"], 0)
+        code, _, output = self.exercise(password_cut=True)
+        self.assertNotEqual(code, 0, output)
+        self.assertIn("interruption was not injected", output)
 
     def test_existing_trial_property_is_preserved_and_invalid_value_rejected(self):
         code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=1)
@@ -307,6 +326,13 @@ class InspectionTest(unittest.TestCase):
                     session.text = response
                 session.receive = receive
                 if accepted:
+                    module.inspect_powerfail_data(session, 1)
+                    session.login_mode = "user"
+                    session._send = lambda _: None
+                    def refused(_):
+                        raise ValueError("arbitrary user send forbidden")
+                    session.send = refused
+                    session.text = b""
                     module.inspect_powerfail_data(session, 1)
                 else:
                     with self.assertRaises(ValueError):

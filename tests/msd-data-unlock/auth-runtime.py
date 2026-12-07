@@ -52,6 +52,13 @@ class AuthRuntime(unittest.TestCase):
     def run_helper(self, mode, answers=(), uid=0, expected=0):
         pid, fd = pty.fork()
         if not pid:
+            if mode == "native":
+                os.setgroups([])
+                os.setresgid(uid, uid, uid)
+                os.setresuid(uid, uid, uid)
+                os.environ.update(LD_PRELOAD=str(self.build.name + "/poison.so"),
+                                  LD_AUDIT=str(self.build.name + "/poison.so"),
+                                  LD_LIBRARY_PATH="/untrusted", LC_ALL="untrusted", LOCPATH="/untrusted")
             os.execl(str(self.binary), str(self.binary), str(self.root), mode, str(uid))
         transcript = b""
         pending = list(answers)
@@ -152,10 +159,60 @@ class AuthRuntime(unittest.TestCase):
 
     def test_refuses_root_password_unknown_accounts_and_secret_arguments(self):
         for mode, uid in (("passwd", 0), ("root", 0), ("root", 1000), ("inject", 0),
-                          ("compose", 1000), ("passwd", 1001)):
+                          ("compose", 1000), ("passwd", 1001), ("target", 0),
+                          ("target", 1000), ("option", 1000)):
             with self.subTest(mode=mode, uid=uid):
                 self.run_helper(mode, uid=uid, expected=2)
         self.assertFalse(self.hash.exists())
+
+    def test_closed_standard_fds_are_replaced_and_bad_null_is_rejected(self):
+        self.initialize()
+        old = self.hash.read_bytes()
+        for mode, old_password, new_password in (("closed-fds", PASSWORD, NEW),
+                                                  ("redirect-fds", NEW, PASSWORD)):
+            self.run_helper(mode, [(b"Current password", old_password),
+                                   (b"Set a new password for muromi", new_password),
+                                   (b"Enter the new password again", new_password)], uid=1000)
+        current = self.hash.read_bytes()
+        self.assertNotEqual(old, current)
+        self.run_helper("bad-null", uid=1000, expected=1)
+        self.assertEqual(self.hash.read_bytes(), current)
+        self.assertEqual((self.root / "readonly-shadow").read_bytes(), SHADOW)
+
+    @unittest.skipUnless(os.environ.get("MSD_TEST_SETUID") == "1", "requires isolated setuid-capable container")
+    def test_native_setuid_loader_and_real_uid(self):
+        self.initialize()
+        poison = Path(self.build.name) / "poison.so"
+        subprocess.run(["cc", "-shared", "-fPIC", "-x", "c", "-", "-o", str(poison)],
+                       input='#include <unistd.h>\n__attribute__((constructor)) static void probe(void) { _exit(99); }\n',
+                       text=True, check=True)
+        negative = subprocess.run([str(self.binary)], env=dict(os.environ, LD_PRELOAD=str(poison)))
+        self.assertEqual(negative.returncode, 99)
+        self.binary.chmod(0o4755)
+        Path(self.build.name).chmod(0o755)
+        self.root.chmod(0o755)
+        try:
+            self.run_helper("native", [(b"Current password", PASSWORD),
+                                       (b"Set a new password for muromi", NEW),
+                                       (b"Enter the new password again", NEW)], uid=1000)
+            self.run_helper("native", uid=1001, expected=2)
+            value = self.hash.read_bytes().strip()
+            self.assertEqual(self.crypt.crypt(NEW, value), value)
+        finally:
+            self.binary.chmod(0o755)
+
+    def test_state_directory_swap_never_follows_the_replacement_symlink(self):
+        self.initialize()
+        old = self.hash.read_bytes()
+        outside = self.root / "outside"
+        outside.mkdir(mode=0o700)
+        (outside / "muromi.hash").write_bytes(old)
+        (outside / "muromi.hash").chmod(0o600)
+        self.run_helper("race", [(b"Current password", PASSWORD),
+                                 (b"Set a new password for muromi", NEW),
+                                 (b"Enter the new password again", NEW)], uid=1000, expected=1)
+        self.assertEqual((outside / "muromi.hash").read_bytes(), old)
+        self.assertEqual((self.root / "data/etc/held/muromi.hash").read_bytes(), old)
 
     def test_invalid_readonly_shadow_is_not_published(self):
         (self.root / "readonly-shadow").chmod(0o644)

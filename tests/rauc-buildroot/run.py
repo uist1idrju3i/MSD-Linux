@@ -439,6 +439,9 @@ class ProductConfiguration(unittest.TestCase):
             if path.is_file():
                 if path.name == "S99msd-health":
                     self.assertIn(b"rauc --conf=/usr/lib/rauc/system.conf status mark-good booted", path.read_bytes())
+                elif path.name == "S03msd-etc-overlay":
+                    self.assertNotRegex(path.read_bytes(), rb"(?m)^\s*(?:/usr/bin/)?rauc\s")
+                    self.assertIn(b"ssl rauc", path.read_bytes())
                 elif path.name != "S98msd-ready":
                     self.assertNotIn(b"rauc", path.read_bytes().lower(), str(path))
 
@@ -474,7 +477,7 @@ class GuestInspector(unittest.TestCase):
                     patch.object(module, "login"), \
                     patch.object(module, "inspect_data", side_effect=lambda *_: events.append("data")):
                 code, _ = module.supervise(log, sock, ["fake-qemu"], 1, 0.1, {},
-                                           credentials=object(), fresh=fresh, inspector=inspector)
+                                           credentials=object(), fresh=fresh, inspector=inspector, login_mode="root-dev")
             record = json.loads(log.with_suffix(".process.json").read_text())
             return code, events, record
 
