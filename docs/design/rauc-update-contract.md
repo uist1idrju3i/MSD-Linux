@@ -263,13 +263,15 @@ root CA漏洩時はrelease鍵だけの交換では足りず、新CAへの信頼�
 ⑤bでRAUCを唯一のwriterにし、msd-update本体・旧公開鍵・S99の旧経路をまとめて削除する。
 writerの排他・永続下限の接続と復旧経路も⑤bで試す。④bで端末側だけを先に削除しない。
 
-### 将来計画: ML-DSA-87への移行
+<a id="将来計画-ml-dsa-87への移行"></a>
 
-2026-12-07のhost成立確認後の追加決定（Q1）: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直し、CMS content digestをSHA-512にする。P-384は経由しない。[成立確認](../experiments/2026-12-07-mldsa87-host.md)の失敗記録は保持する。製品鍵・設定の実変更は次PRで行い、host/targetの受入を確認する。ML-DSA内部のSHAKE256とCMS content digest、image/hashの変更範囲は分ける。X.509の署名算法はML-DSA-87であり、証明書の署名へ外部SHA-512を追加する意味ではない。
+### ML-DSA-87への移行と残る受入
+
+Q1追加決定: root CAとrelease証明書はML-DSA-87へ直接移行し、CMS content digestはSHA-512だけを採用する。P-384は経由しない。br2-externalのpatchでML-DSA-44/65/87の署名・検証の両側に制限し、未指定時もSHA-512とする。releaseは明示指定を維持する。内部SHAKE256、X.509署名、image/hashは別である。[比較・拒否試験](../experiments/2026-12-07-rauc-mldsa-sha512-only.md)にSHA3/SHAKEの不採用理由と上流状況を記録した。製品policyを上流へ提案しない。
 
 Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768を優先し、X25519やP-256/384等も許す。証明書はSECLEVEL=2を維持し、設定変更は次PR。Q3: LUKS KDFとBtrfs checksumは現状維持する。[決定記録](product-decisions.md#暗号移行の決定2026-12-07)を正本とし、移行計画だけで現行設定は変更しない。
 
-host結果ではdigest未指定の標準bundle署名が不成立。次PRではdigestを明示するpatchを実装・検証する。診断用ML-DSA CMSの検証成功を標準bundleの成立に読み替えない。install完了はloop不足で未確認。
+[初期host結果](../experiments/2026-12-07-mldsa87-host.md)の標準署名失敗は保持する。現在はpatch済みhostで生成・info・extractと他digest拒否を確認し、公開証明書も登録済み。target install全体は未確認で、Secret照合と実機受入は残る。
 
 2026-11-29時点の一次資料による確認は次のとおり。実行試験ではなく、製品の移行可能判定でもない。
 
@@ -280,7 +282,7 @@ host結果ではdigest未指定の標準bundle署名が不成立。次PRではdi
 | Buildroot 2026.08.2 | 固定commitは`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`。[Makefile](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/Makefile)で版、[recipe](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/libopenssl/libopenssl.mk)でOpenSSL 3.6.5を確認。ただし製品は上記3.5.9へoverrideする | 製品のbuild option・providerを含めたhost/target双方のML-DSA-87対応と、更新・回復までの動作 |
 
 OpenSSL単体の対応記述だけで、3部品を組み合わせた移行条件を満たしたとは扱わない。
-RAUCの署名は`CMS_sign`系の経路で、CMSの既定のdigestに頼る。一方、OpenSSLのML-DSAのCMS試験は`-md sha512`を明示する。hostで既定値による失敗を確認したため、br2-externalのpatchでSHA-512を明示できるようにする。upstreamの同等機能と追従方法も調べる。
+上表は当時の未patch版の調査であり、現在の製品patchと受入状態は本節冒頭と[PKI手順](../RAUC-PKI.md)を参照する。
 今回の端末の信頼切替えは次の方針とする。
 
 - 旧Ed25519版・現行P-256版ともSD imageを焼き直す。旧CA署名の橋渡しbundle、旧新CAの併置・段階移行の経路は作らない。
