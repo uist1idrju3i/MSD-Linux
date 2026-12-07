@@ -99,7 +99,10 @@ compatibleは製品の`msd_cardputerzero`に対して`msd_cardputerzero-signing-
    gh run list --workflow release-sign.yml --event workflow_dispatch --limit 5 --repo uist1idrju3i/MSD-Linux
    ```
 
-3. productionの承認後、Secretの証明書・秘密鍵の対応を確認して署名します。
+3. productionの承認後、署名の直前にjob tokenでGitHub APIへ問い合わせます。
+   remoteの全tagをpaginationで確認し、軽量tagと注釈付きtagのどちらも対象SHAを指していないこと、
+   remote mainのSHAが対象SHAのままであることを要求します。localのorigin/mainやtag一覧だけには頼りません。
+   取得失敗・不正な応答・pagination上限超過は拒否します。その後、Secretの証明書・秘密鍵の対応を確認して署名します。
    同じrunのruntimeで、登録CAによるRAUC検証、codeSigning用途、実際のCMS signerのDER SHA-512 fingerprintと
    登録release証明書の一致、CMSのdigest集合とSignerInfoのSHA-512、単一のML-DSA-87 signerを検査します。
    確認用descriptionと製品とは異なるcompatibleも署名済みmanifestから読みます。失敗すれば署名確認artifactはuploadしません。

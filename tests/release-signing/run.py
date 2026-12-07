@@ -594,6 +594,8 @@ class ReleaseSigning(unittest.TestCase):
         self.assertIn("retention-days: 1", check)
         self.assertIn("production-signing-check-${{ github.run_id }}-${{ github.run_attempt }}", check)
         self.assertIn('"$RUNNER_TEMP/signing-check"', check)
+        self.assertIn("check-release-policy.py --signing-check --remote", check)
+        self.assertLess(check.index("--signing-check --remote"), check.index("RAUC_PRIVATE_KEY:"))
         upload = check.split("- uses: actions/upload-artifact@", 1)[1]
         self.assertIn("/signing-check/VERIFICATION.txt", upload)
         self.assertIn("/signing-check/COMMIT", upload)

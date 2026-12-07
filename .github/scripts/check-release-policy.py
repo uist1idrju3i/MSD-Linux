@@ -98,6 +98,28 @@ def check_signing_check():
         raise ValueError("signing check requires an untagged commit")
 
 
+def check_remote_signing_check(fetch=get_json):
+    repository = f"repos/{os.environ['GITHUB_REPOSITORY']}"
+    target = os.environ["GITHUB_SHA"]
+    for page in range(1, 101):
+        tags = fetch(f"{repository}/tags?per_page=100&page={page}")
+        if not isinstance(tags, list) or len(tags) > 100:
+            raise ValueError("invalid remote tag list")
+        for tag in tags:
+            revision = tag["commit"]["sha"]
+            if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+                raise ValueError("invalid remote tag commit")
+            if revision == target:
+                raise ValueError("remote tag points at signing-check commit")
+        if len(tags) < 100:
+            break
+    else:
+        raise ValueError("remote tag pagination limit exceeded")
+    main = fetch(f"{repository}/git/ref/heads/main")["object"]
+    if main["type"] != "commit" or main["sha"] != target:
+        raise ValueError("remote main moved from signing-check commit")
+
+
 def check_version(tag):
     check = runpy.run_path(str(Path(__file__).with_name("check-releases.py")))
     pattern, version_key = check["TAG_RE"], check["version_key"]
@@ -132,9 +154,11 @@ def check_version(tag):
 
 def main():
     try:
-        if sys.argv[1:] == ["--signing-check"]:
+        if sys.argv[1:] in (["--signing-check"], ["--signing-check", "--remote"]):
             check_signing_check()
             check_production(signing_check=True)
+            if "--remote" in sys.argv[1:]:
+                check_remote_signing_check()
         elif sys.argv[1:]:
             raise ValueError("unknown release policy option")
         else:
