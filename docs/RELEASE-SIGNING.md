@@ -14,7 +14,7 @@ URLの制限と処理の順序は[更新入口の契約](design/rauc-update-entr
 本番秘密鍵はEnvironment `production`のSecretだけから、承認後のsign jobへ渡します。
 build job、cache、artifact、repositoryへ秘密鍵を渡しません。root CA秘密鍵はofflineだけに置きます。
 ML-DSA-87の本番公開CA・release証明書を登録しました。Secretの値やliveの保護設定はこちらから確認していません。
-公開CA・release証明書とSecretの切替え、host検証とtarget受入れが終わるまで、version tagを作らず、本番署名を止めてください。
+公開CA・release証明書とSecretの切替え、host検証とtarget受入れが終わるまで、version tagを作らず、以下の手動確認だけで本番署名を試してください。
 公開証明書の未登録による停止は解消しました。P-256とML-DSA-87の混在、Secretの証明書・秘密鍵の不一致は引き続き拒否します。dev鍵で本番署名を代替しません。
 
 ## 1. 管理権限とReleaseの保護
@@ -54,7 +54,8 @@ offlineでの発行、CLI登録、365日の有効期間、期限1か月前の更
 ## 3. tagと署名jobの実行
 
 tagとReleaseを作るのは利用者だけです。agentは作成しません。
-[release-sign.yml](../.github/workflows/release-sign.yml)はversion tagのpushだけで起動し、手動起動や通常branchのpushでは署名しません。
+[release-sign.yml](../.github/workflows/release-sign.yml)のrelease経路はversion tagのpushで起動します。
+通常branchのpushでは署名しません。tagなしの手動確認は次節の別jobに分けます。
 正式版は`vX.Y.Z`、RCは`vX.Y.Z-rc.N`です。tagはmainの履歴上のcommitを指す必要があります。
 CHANGELOGに版の見出しがあり、[Release台帳](releases/README.md)の既存版よりSemVerと内部更新番号が増えていることを検査します。
 内部更新番号はtag commitのcommit時刻です。同じcommitに別tagを付けて正式版へ昇格させません。
@@ -70,6 +71,62 @@ sign jobはSecretの証明書とcommit済み証明書の一致、秘密鍵との
 CAとrelease証明書の公開鍵・X.509署名はML-DSA-87に限定し、RAUCには`--signing-digest=sha512`を必ず渡します。X.509署名へ外部SHA-512を指定する意味ではありません。
 署名後はcommit済みのCA、codesign用途検査、`use-bundle-signing-time=true`でrauc infoを通します。
 失敗時にdev鍵へ代替しません。一時の秘密鍵と証明書はalwaysの後始末で削除し、入力・出力のPEM秘密鍵残留も検査します。
+
+### tagを作らない本番署名確認
+
+この変更をmainへmergeした後、管理者が`workflow_dispatch`で起動します。
+対象は**版tagが付いていないmainのcommitだけ**です。branch・tag・版番号の入力欄は設けません。
+同じbuild jobと公開CAを使い、productionで承認した`signing-check` jobだけへ本番Secretを渡します。
+元のtag経路は別の`sign` jobのままで、tag・Releaseを作成・変更する処理は追加しません。
+
+内部更新番号は対象commitの`%ct`を使い、`MSD_UPDATE_VERSION`で上書きしません。
+例えば対象commitの`%ct`が`1796666222`なら、その数値を使います。run番号や将来の大きな番号を予約すると、
+単調増加の下限を押し上げて次の通常更新を拒むため採用しません。
+公開SemVerは割り当てず、imageの表示は`unreleased`のままです。
+署名対象manifestのdescriptionは`Production signing check; not a release`、
+bundle名は`msd-signing-check.raucb`とし、release成果物と区別します。
+**本番鍵による有効な署名なので、端末はこの印だけでは拒否しません。配布せず、使い捨てQEMU imageだけで使います。**
+
+1. productionのRequired reviewers・管理者迂回禁止を維持したまま、Selected branches and tagsへ、
+   既存のTag `v*`に加えてBranch `main`を一時的に追加します。`*`や他のbranchは許可しません。
+   手動経路はこの2規則だけを検査します。tag経路は従来のTag `v*`だけを要求するので、
+   main許可を戻すまではtag署名を開始しないでください。live設定を自動変更する処理はありません。
+2. mainの未tag commitを確認して起動します。承認時にも対象SHAを確認します。
+
+   ```sh
+   gh workflow run release-sign.yml --ref main --repo uist1idrju3i/MSD-Linux
+   gh run list --workflow release-sign.yml --event workflow_dispatch --limit 5 --repo uist1idrju3i/MSD-Linux
+   ```
+
+3. productionの承認後、Secretの証明書・秘密鍵の対応を確認して署名します。
+   同じrunのruntimeで、登録CAによるRAUC検証、codeSigning用途、実際のCMS signerのDER SHA-512 fingerprintと
+   登録release証明書の一致、CMSのdigest集合とSignerInfoのSHA-512、単一のML-DSA-87 signerを検査します。
+   確認用descriptionも署名済みmanifestから読みます。失敗すれば署名確認artifactはuploadしません。
+4. run IDとattemptを指定して取得します。以下の数値は対象runへ置き換えます。
+
+   ```sh
+   run_id=123456789
+   attempt=1
+   gh run download "$run_id" --repo uist1idrju3i/MSD-Linux \
+     --name "production-signing-check-${run_id}-${attempt}" --dir signing-check
+   (cd signing-check && sha256sum -c SHA256SUMS)
+   cat signing-check/VERIFICATION.txt
+   gh run download "$run_id" --repo uist1idrju3i/MSD-Linux \
+     --name "release-unsigned-${run_id}-${attempt}" --dir matching-build
+   (cd matching-build && sha256sum -c SHA256SUMS)
+   ```
+
+   署名確認artifactの保持は1日です。内容はbundle、`VERIFICATION.txt`、COMMIT、SHA256SUMSです。
+   ログには検証結果、公開fingerprint、commit、内部番号、bundle hashだけを記録します。
+   同じrunのunsigned artifactは従来どおり7日保持し、対応する`sdcard.img.xz`とruntimeを含みます。
+   両COMMITと対象SHAを照合してください。SHA256SUMSは転送時の照合であり、SD image全体の署名ではありません。
+5. 成否にかかわらず、一時的なBranch `main`許可を削除してTag `v*`だけへ戻します。
+   mainがbuild後に進んだ場合や版tagが付いた場合も署名前の再検査で止まります。許可を広げず、対象を確認して再実行します。
+
+この操作でtag、GitHub Release、Release台帳は作成・変更しません。
+対応image自身とbundleの内部番号は同じなので、そのままのimageへの自己installは同版拒否になります。
+旧版の初期slot・下限を持つ隔離seedが必要です。[QEMU harnessの適用範囲と必要な変更](research/production-signing-qemu.md)を参照してください。
+host試験は使い捨て鍵だけを使います。本番Secretでのworkflow実行、QEMU install、実機確認を実施済みとは扱いません。
 
 ## 4. 公開する成果物と焼き直し
 

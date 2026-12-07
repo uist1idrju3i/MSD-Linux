@@ -22,7 +22,8 @@ URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-up
 発行するroot CAとrelease鍵・証明書はML-DSA-87、CMS content digestはSHA-512とする。
 固定OpenSSL 3.5.9と、digest指定patchを適用したRAUC 1.15.2を使う。
 本番のML-DSA-87公開CA・release証明書を登録した。P-256とML-DSA-87の混在は引き続き拒否する。
-公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行と本番署名を止める。
+公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行を止める。
+本番署名の確認だけは、[tagなしの手動経路](RELEASE-SIGNING.md#tagを作らない本番署名確認)で行う。
 旧端末はSD imageを焼き直す。橋渡しbundleと両CAの併置は作らない。
 実機の受入れは[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)で別に管理する。
 
@@ -137,8 +138,9 @@ gh secret set MSD_RAUC_SIGNING_KEY --env production --repo uist1idrju3i/MSD-Linu
 gh secret set MSD_RAUC_RELEASE_CERT --env production --repo uist1idrju3i/MSD-Linux < "$RELEASE/release.pem"
 ```
 
-`release-sign.yml`は利用者が作るversion tagだけで動く。build jobは公開CAだけを指定し、dev鍵なし・由来releaseを確認する。
-sign jobだけがproductionの二つのSecretを受け、鍵と証明書の一時fileをRUNNER_TEMPに0600で置く。
+`release-sign.yml`のrelease経路は利用者が作るversion tagで動く。mainの未tag commitからの手動確認は別jobである。
+build jobは共通で公開CAだけを指定し、dev鍵なし・由来releaseを確認する。
+production承認後の`sign`又は`signing-check` jobだけが二つのSecretを受け、鍵と証明書の一時fileをRUNNER_TEMPに0600で置く。
 Secretの証明書を正規化したPEMがcommit済みの証明書と一致し、秘密鍵から導いた公開鍵も一致することを検査する。改行の表現差以外の別証明書へ代替しない。
 署名後はcommit済みCAとcodesign用途検査・署名時刻検査を使うrauc infoを通す。失敗したbundleは配布しない。
 一時fileはalwaysの後始末で削除し、署名前の入力と署名後の出力にもPEM秘密鍵が残っていないことを検査する。
@@ -159,7 +161,9 @@ mksquashfsがrootfs用sort wrapperに置き換わっている場合は、元のm
 同一runのartifact名、COMMIT、各fileのSHA256SUMS、その一覧自体のbuild outputのhashを署名前に照合する。
 artifactで失われる実行権限はhash照合後に復元する。runtimeは署名入力と同じくbuild jobの成果物を信頼する設計であり、独立したtoolchainの証明を追加したものではない。
 署名scriptは`.github/scripts/rauc-release.py`である。署名jobのSecretはそのstepだけに渡し、containerへは一時directoryをmountする。鍵のPEM本文をcontainerの環境変数へ転送しない。
-署名済みartifactは.raucb、COMMIT、SHA256SUMSだけであり、旧tarを含まない。焼き直し用sdcard.img.xzはunsigned build artifactに残すが、SD image全体を署名した意味ではない。
+tag経路の署名済みartifactは.raucb、COMMIT、SHA256SUMSだけであり、旧tarを含まない。
+手動確認は別名のbundleと公開fingerprint・CMS検証ログを1日保持する。[実行・取得手順](RELEASE-SIGNING.md#tagを作らない本番署名確認)を参照する。
+焼き直し用sdcard.img.xzはunsigned build artifactに残すが、SD image全体を署名した意味ではない。
 
 ## 年次更新
 

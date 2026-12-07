@@ -13,6 +13,42 @@ POLICY = runpy.run_path(str(Path(__file__).resolve().parents[2] /
 
 
 class ProductionPolicyTest(unittest.TestCase):
+    def test_manual_check_requires_main_dispatch_and_an_untagged_checkout(self):
+        check = POLICY["check_signing_check"]
+        env = {"GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_REF": "refs/heads/main",
+               "GITHUB_REF_NAME": "main", "GITHUB_SHA": "a" * 40}
+        def git(*args):
+            return "" if args[0] == "tag" else "a" * 40
+        with patch.dict(check.__globals__, {"git": git}), patch.dict(os.environ, env):
+            check()
+            for invalid in ({"GITHUB_EVENT_NAME": "push"}, {"GITHUB_REF": "refs/heads/topic"},
+                            {"GITHUB_REF_NAME": "topic"}, {"GITHUB_SHA": "b" * 40}):
+                with self.subTest(invalid=invalid), patch.dict(os.environ, invalid):
+                    with self.assertRaises(ValueError):
+                        check()
+            with patch.dict(check.__globals__, {"git": lambda *args: "a" * 40}):
+                with self.assertRaisesRegex(ValueError, "untagged"):
+                    check()
+
+    def test_manual_check_requires_exact_temporary_main_allowlist(self):
+        environment = {"can_admins_bypass": False,
+                       "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
+                       "protection_rules": [{"type": "required_reviewers", "reviewers": [{}]}]}
+        entries = [{"type": "tag", "name": "v*"}, {"type": "branch", "name": "main"}]
+        def check(policies, **kwargs):
+            def fetch(endpoint):
+                return environment if endpoint.endswith("/environments/production") else policies
+            with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo"}):
+                POLICY["check_production"](fetch, **kwargs)
+        good = {"total_count": 2, "branch_policies": entries}
+        check(good, signing_check=True)
+        with self.assertRaises(ValueError):
+            check(good)
+        for invalid in ([], entries[:1], entries + [{"type": "branch", "name": "*"}],
+                        [{"type": "tag", "name": "v*"}, {"type": "branch", "name": "topic"}]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check({"total_count": len(invalid), "branch_policies": invalid}, signing_check=True)
+
     def test_requires_exact_production_policy(self):
         good_environment = {
             "can_admins_bypass": False,

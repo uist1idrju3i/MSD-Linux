@@ -53,7 +53,7 @@ def get_json(endpoint):
         return json.load(response)
 
 
-def check_production(fetch=get_json):
+def check_production(fetch=get_json, *, signing_check=False):
     endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/environments/production"
     data = fetch(endpoint)
     branch_policy = data["deployment_branch_policy"]
@@ -72,13 +72,30 @@ def check_production(fetch=get_json):
 
     policies = fetch(f"{endpoint}/deployment-branch-policies?per_page=100")
     entries = policies["branch_policies"]
+    expected = [("tag", "v*")]
+    if signing_check:
+        expected.append(("branch", "main"))
     if (
         type(policies["total_count"]) is not int
-        or policies["total_count"] != 1
+        or policies["total_count"] != len(expected)
         or not isinstance(entries, list)
-        or [(rule["type"], rule["name"]) for rule in entries] != [("tag", "v*")]
+        or sorted((rule["type"], rule["name"]) for rule in entries) != sorted(expected)
     ):
-        raise ValueError("production must only allow the v* tag")
+        raise ValueError("production must allow only the v* tag and main branch" if signing_check
+                         else "production must only allow the v* tag")
+
+
+def check_signing_check():
+    env = os.environ
+    if (env["GITHUB_EVENT_NAME"] != "workflow_dispatch"
+            or env["GITHUB_REF"] != "refs/heads/main"
+            or env["GITHUB_REF_NAME"] != "main"):
+        raise ValueError("signing check requires a manual main dispatch")
+    commit = git("rev-parse", "HEAD")
+    if commit != env["GITHUB_SHA"] or commit != git("rev-parse", "refs/remotes/origin/main"):
+        raise ValueError("signing check checkout must match main and the event")
+    if git("tag", "--points-at", commit, "--list", "v*"):
+        raise ValueError("signing check requires an untagged commit")
 
 
 def check_version(tag):
@@ -115,10 +132,14 @@ def check_version(tag):
 
 def main():
     try:
-        if sys.argv[1:]:
+        if sys.argv[1:] == ["--signing-check"]:
+            check_signing_check()
+            check_production(signing_check=True)
+        elif sys.argv[1:]:
             raise ValueError("unknown release policy option")
-        check_version(check_tag())
-        check_production()
+        else:
+            check_version(check_tag())
+            check_production()
     except (KeyError, IndexError, TypeError, ValueError, OSError,
             subprocess.CalledProcessError) as error:
         print(f"::error::Cannot verify release policy: {error}", file=sys.stderr)

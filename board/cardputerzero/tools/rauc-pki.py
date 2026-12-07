@@ -196,7 +196,7 @@ def host_config(directory, ca):
     return path
 
 
-def bundle(openssl, base, target, images, rauc):
+def bundle(openssl, base, target, images, rauc, *, description=None):
     origin = (target / "usr/lib/rauc/key-origin").read_text().strip()
     dev = base / "msd-rauc-dev"
     output = images / "msd-update.raucb"
@@ -240,7 +240,9 @@ def bundle(openssl, base, target, images, rauc):
             shutil.copyfile(images / source, content / name)
         no_private_keys(content)
         (content / "manifest.raucm").write_text(
-            f"[update]\ncompatible={compatible}\nversion={version}\n[bundle]\nformat=verity\n"
+            f"[update]\ncompatible={compatible}\nversion={version}\n"
+            + (f"description={description}\n" if description is not None else "")
+            + "[bundle]\nformat=verity\n"
             "[image.boot]\nfilename=boot.img\nadaptive=block-hash-index\n"
             "[image.rootfs]\nfilename=rootfs.squashfs\nadaptive=block-hash-index\n")
         conf = host_config(Path(context), target / "usr/lib/rauc/ca.pem")
