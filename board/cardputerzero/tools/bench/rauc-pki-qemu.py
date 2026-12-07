@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify P-256 bundles in one isolated authenticated target guest."""
+"""Verify ML-DSA-87/SHA-512 bundles in one isolated authenticated target guest."""
 
 import argparse
 import hashlib

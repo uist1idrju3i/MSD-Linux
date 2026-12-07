@@ -49,10 +49,14 @@ def files(directory):
 
 
 def runtime(host, destination):
+    validate_tools(host / "bin/openssl", host / "bin/rauc")
+    patchelf = host / "bin/patchelf"
+    if not patchelf.is_file():
+        raise ValueError("runtime packaging requires the Buildroot host-patchelf tool")
     binary, libraries = destination / "bin", destination / "lib"
     binary.mkdir(parents=True)
     libraries.mkdir()
-    for name in ("rauc", "mksquashfs"):
+    for name in ("rauc", "mksquashfs", "openssl"):
         source = host / "bin" / name
         if name == "mksquashfs" and source.read_bytes().startswith(b"#!"):
             source = source.with_name("mksquashfs.orig")
@@ -67,8 +71,30 @@ def runtime(host, destination):
             match = re.match(r"\s*(\S+) => (\S+) \(", line)
             if match and Path(match[2]).resolve().is_relative_to(host.resolve()):
                 shutil.copyfile(match[2], libraries / match[1])
+    for path in binary.iterdir():
+        subprocess.run([str(patchelf), "--set-rpath", "$ORIGIN/../lib", str(path)], check=True)
+    for path in libraries.iterdir():
+        subprocess.run([str(patchelf), "--set-rpath", "$ORIGIN", str(path)], check=True)
     (binary / "rauc").write_text(WRAPPER)
     (binary / "rauc").chmod(0o755)
+
+
+def validate_tools(openssl, rauc):
+    if not PKI.run(openssl, "version").startswith(b"OpenSSL 3.5.9 "):
+        raise ValueError("release requires fixed OpenSSL 3.5.9")
+    if PKI.run(rauc, "--version").strip() != b"rauc 1.15.2":
+        raise ValueError("release requires RAUC 1.15.2")
+    if b"--signing-digest" not in PKI.run(rauc, "bundle", "--help"):
+        raise ValueError("release requires the RAUC signing-digest patch")
+
+
+def registered_trust(openssl, ca, leaf):
+    try:
+        PKI.certificate(openssl, ca)
+        PKI.certificate(openssl, leaf)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        raise ValueError("production ML-DSA-87 public certificates are not registered; "
+                         "本番のML-DSA-87公開証明書が未登録です。P-256との混在は拒否します") from error
 
 
 def validate_target(target, ca, openssl):
@@ -81,7 +107,10 @@ def validate_target(target, ca, openssl):
         raise ValueError("unexpected RAUC system policy")
 
 
-def prepare(base, destination, commit, ca=CA, openssl="openssl"):
+def prepare(base, destination, commit, ca=CA, openssl=None):
+    openssl = openssl or base / "host/bin/openssl"
+    if ca == CA:
+        registered_trust(openssl, ca, LEAF)
     target = base / "target"
     validate_target(target, ca, openssl)
     if PKI.dev_keys(base / "msd-rauc-dev"):
@@ -120,7 +149,7 @@ def verify_payload(payload, expected_digest, commit):
     for name, expected in recorded.items():
         if digest(actual[name]) != expected:
             raise ValueError("release payload hash mismatch")
-    required = {"COMMIT", "runtime/bin/rauc", "runtime/bin/rauc.real", "runtime/bin/mksquashfs"}
+    required = {"COMMIT", "runtime/bin/rauc", "runtime/bin/rauc.real", "runtime/bin/mksquashfs", "runtime/bin/openssl"}
     required |= {"target/" + name for name in TARGET_FILES} | {"images/" + name for name in IMAGES}
     if not required.issubset(recorded):
         raise ValueError("incomplete release payload")
@@ -134,8 +163,14 @@ def verify_payload(payload, expected_digest, commit):
     PKI.no_private_keys(payload)
 
 
-def sign(payload, destination, private, certificate, expected_digest, commit, ca=CA, leaf=LEAF, openssl="openssl"):
+def sign(payload, destination, private, certificate, expected_digest, commit, ca=CA, leaf=LEAF, openssl=None):
     verify_payload(payload, expected_digest, commit)
+    for name in ("rauc", "rauc.real", "mksquashfs", "openssl"):
+        (payload / "runtime/bin" / name).chmod(0o755)
+    openssl = openssl or payload / "runtime/bin/openssl"
+    rauc = payload / "runtime/bin/rauc"
+    validate_tools(openssl, rauc)
+    registered_trust(openssl, ca, leaf)
     validate_target(payload / "target", ca, openssl)
     if PKI.certificate(openssl, certificate) != PKI.certificate(openssl, leaf):
         raise ValueError("secret release certificate differs from committed certificate")
@@ -143,12 +178,6 @@ def sign(payload, destination, private, certificate, expected_digest, commit, ca
     derived = PKI.run(openssl, "pkey", "-in", private, "-passin", "pass:", "-pubout")
     if public != derived:
         raise ValueError("release private key does not match certificate")
-    for name in ("rauc", "rauc.real", "mksquashfs"):
-        (payload / "runtime/bin" / name).chmod(0o755)
-    rauc = payload / "runtime/bin/rauc"
-    version = subprocess.check_output([str(rauc), "--version"], text=True).strip()
-    if version != "rauc 1.15.2":
-        raise ValueError("release requires RAUC 1.15.2")
     environment = {"MSD_RAUC_CA_CERT": str(ca), "MSD_RAUC_SIGNING_KEY": str(private),
                    "MSD_RAUC_RELEASE_CERT": str(certificate)}
     previous = {key: os.environ.get(key) for key in environment}

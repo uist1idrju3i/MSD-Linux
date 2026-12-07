@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline P-256 issuance and isolated development RAUC build inputs."""
+"""Offline ML-DSA-87 issuance and isolated development RAUC build inputs."""
 
 import argparse
 import configparser
@@ -37,7 +37,7 @@ def new_directory(path, offline=False):
 
 
 def key(openssl, path, encrypted=False):
-    args = ["genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256"]
+    args = ["genpkey", "-algorithm", "ML-DSA-87"]
     if encrypted:
         args += ["-aes-256-cbc"]
     run(openssl, *args, "-out", path, interactive=encrypted)
@@ -46,7 +46,7 @@ def key(openssl, path, encrypted=False):
 
 def root_ca(openssl, directory, encrypted=False):
     key(openssl, directory / "ca.key", encrypted)
-    run(openssl, "req", "-new", "-x509", "-sha256", "-days", "3650",
+    run(openssl, "req", "-new", "-x509", "-days", "3650",
         "-key", directory / "ca.key", "-out", directory / "ca.pem",
         "-subj", "/CN=MSD Linux RAUC Root",
         "-addext", "basicConstraints=critical,CA:TRUE,pathlen:0",
@@ -56,14 +56,15 @@ def root_ca(openssl, directory, encrypted=False):
 
 def issue(openssl, ca, directory, interactive=False):
     key(openssl, directory / "release.key")
-    run(openssl, "req", "-new", "-sha256", "-key", directory / "release.key",
+    certificate(openssl, ca / "ca.pem")
+    run(openssl, "req", "-new", "-key", directory / "release.key",
         "-out", directory / "release.csr", "-subj", "/CN=MSD Linux RAUC Release")
     extensions = directory / "release.ext"
     extensions.write_text("basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
                           "extendedKeyUsage=codeSigning\nsubjectKeyIdentifier=hash\n"
                           "authorityKeyIdentifier=keyid,issuer\n")
     serial = run(openssl, "rand", "-hex", "16").decode().strip()
-    run(openssl, "x509", "-req", "-sha256", "-days", "365", "-in", directory / "release.csr",
+    run(openssl, "x509", "-req", "-days", "365", "-in", directory / "release.csr",
         "-CA", ca / "ca.pem", "-CAkey", ca / "ca.key", "-set_serial", "0x" + serial,
         "-extfile", extensions, "-out", directory / "release.pem", interactive=interactive)
     (directory / "release.pem").chmod(0o644)
@@ -73,10 +74,11 @@ def certificate(openssl, path):
     data = path.read_bytes()
     if PRIVATE.search(data) or data.count(b"-----BEGIN CERTIFICATE-----") != 1:
         raise ValueError("certificate input must contain one public certificate and no private key")
-    public = run(openssl, "x509", "-in", path, "-pubkey", "-noout")
-    text = run(openssl, "pkey", "-pubin", "-text", "-noout", data=public)
-    if b"ASN1 OID: prime256v1" not in text:
-        raise ValueError("RAUC certificates must use P-256")
+    text = run(openssl, "x509", "-in", path, "-text", "-noout")
+    if (b"Public Key Algorithm: ML-DSA-87" not in text
+            or not re.search(rb"Signature Algorithm: ML-DSA-87\s", text)
+            or re.search(rb"Signature Algorithm: (?!ML-DSA-87\s)", text)):
+        raise ValueError("RAUC certificates must use ML-DSA-87 keys and signatures; P-256 reuse is forbidden")
     return run(openssl, "x509", "-in", path, "-outform", "PEM")
 
 
@@ -144,6 +146,12 @@ def provision(openssl, base, target):
             if name.endswith(".key"):
                 path.chmod(0o600)
         dev.chmod(0o700)
+        for name in ("ca", "release"):
+            certificate(openssl, dev / f"{name}.pem")
+            public = run(openssl, "x509", "-in", dev / f"{name}.pem", "-pubkey", "-noout")
+            derived = run(openssl, "pkey", "-in", dev / f"{name}.key", "-passin", "pass:", "-pubout")
+            if public != derived:
+                raise ValueError("development private key does not match ML-DSA-87 certificate; use a clean output")
         if expires_soon(openssl, dev / "ca.pem", 365 + 30):
             root_ca(openssl, dev)
             issue(openssl, dev, dev)
@@ -153,7 +161,12 @@ def provision(openssl, base, target):
             issue(openssl, dev, dev)
             print("RAUC: development release certificate renewed")
         origin, source = "dev", dev / "ca.pem"
-    public = certificate(openssl, source)
+    try:
+        public = certificate(openssl, source)
+    except ValueError as error:
+        if origin == "release":
+            raise ValueError("本番のML-DSA-87公開CAが未登録、または無効です。P-256との混在は拒否します") from error
+        raise
     description = run(openssl, "x509", "-in", source, "-text", "-noout")
     if b"CA:TRUE" not in description or b"Certificate Sign" not in description:
         raise ValueError("trust anchor must be a CA with keyCertSign")
@@ -205,6 +218,12 @@ def bundle(openssl, base, target, images, rauc):
         return
     if not leaf:
         raise ValueError("RAUC signing requires a release certificate")
+    certificate(openssl, target / "usr/lib/rauc/ca.pem")
+    certificate(openssl, Path(leaf))
+    public = run(openssl, "x509", "-in", leaf, "-pubkey", "-noout")
+    derived = run(openssl, "pkey", "-in", signing, "-passin", "pass:", "-pubout")
+    if public != derived:
+        raise ValueError("RAUC signing private key does not match ML-DSA-87 certificate")
     no_private_keys(target)
     version = (target / "usr/lib/msd/version").read_text().strip()
     if not version.isdecimal():
@@ -226,7 +245,7 @@ def bundle(openssl, base, target, images, rauc):
             "[image.rootfs]\nfilename=rootfs.squashfs\nadaptive=block-hash-index\n")
         conf = host_config(Path(context), target / "usr/lib/rauc/ca.pem")
         try:
-            subprocess.run([str(rauc), f"--conf={conf}", f"--cert={leaf}", f"--key={signing}",
+            subprocess.run([str(rauc), "--signing-digest=sha512", f"--conf={conf}", f"--cert={leaf}", f"--key={signing}",
                             "bundle", str(content), str(output)], check=True)
             subprocess.run([str(rauc), f"--conf={conf}", "info", str(output)], check=True)
         except BaseException:
