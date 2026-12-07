@@ -43,6 +43,16 @@ sourceの`configure.ac`の`AC_ARG_ENABLE`/`AC_ARG_WITH`、`meson_options.txt`の
 
 ## 監視と撤去
 
-`check-pins.py upstream`でoverrideの実値、固定series内のstable archive、固定Buildroot recipeを照合する。rcは候補にせず、取得失敗や不正・重複した版は未確認とする。固定Buildrootのcryptsetupが2.8.9以上になったら、override撤去を「更新あり」で通知する。新しいseriesの採用とBuildroot全体の更新は別判断とする。
+2026-12-07、Buildroot 2026.11のrecipe 2.8.9への移行と、
+外部override・追加hashの撤去を採用した。上記のsource・license照合、
+強制hash、full build、legal-info、host暗号suite、QEMU A/Bの成功を根拠とする。
+新しいrecipeでもOpenSSL backend・libargon2と既存のLUKS設定を維持する。
+実機のLUKS操作・OPAL・電源断を新しく確認した意味ではない。
+
+`check-pins.py upstream`は撤去後も固定gitlinkのrecipeを読み、
+採用series内のstable archiveと比較する。rcと別seriesを混ぜず、
+取得失敗や不正・重複した版を「確認できず」とする。
+overrideがない現在は撤去通知を出さない。新しいseriesの採用は別判断とする。
 
 build・target・QEMU・licenseの結果は[実験記録](../../experiments/2026-11-26-cryptsetup-2.8.9.md)に残す。
+今回のrecipeへの移行は[Buildroot更新記録](../../experiments/2026-12-07-buildroot-202611.md)を参照する。

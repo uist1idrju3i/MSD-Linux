@@ -3,6 +3,14 @@
 [OpenSSL削減案](openssl-minimal.md) / [実行時設定](openssl-minimal-runtime.md) / [索引](README.md)。
 2026-11-13の資料です。**同日19:52 JSTに利用者がDEFAULT groupsとML-KEMの維持を決定しました。ML-DSA／SLH-DSAの削除は署名移行の計画時に判断します。製品のConfigure引数・openssl.cnf・署名形式は変更していません。**
 
+## 現行版と過去の採取値
+
+Buildroot 2026.11ではrecipeの3.5.10を採用し、build・試験を根拠とするagent判断で外部overrideを撤去した。
+[Configureと追加Kconfigの判断](buildroot-202611.md)、
+[host暗号試験とfull buildの記録](../../experiments/2026-12-07-buildroot-202611.md)へ分ける。
+ML-DSA-87、ML-KEM、`SecP384r1MLKEM1024`を削除しない。
+以下は3.5.9を入力とした当時の調査・測定であり、後日の版で再測定した値ではない。
+
 ## 3.5.9の既定groups
 
 外部overrideが選ぶ3.5.9の`ssl/t1_lib.c`は、`DEFAULT`を次へ展開します。

@@ -1,5 +1,34 @@
 # 固定値チェッカーの取得結果
 
+## 2026-12-07のBuildroot固定値
+
+`.gitmodules`は2026.11.x、gitlinkは
+`fdd5941e9753447802dc5fdcd67da3fc31f86659`へ更新した。
+Bootlin stable 2026.08-1はこの固定Buildrootで選べるため、
+以下の旧表の「Buildroot安定版待ち」は現在の構成には当てはまらない。
+全依存を最新のupstream版へ個別上書きする判断ではない。
+[toolchainとpackageの実効版](buildroot.md)、
+[比較結果と未確認](../../experiments/2026-12-07-buildroot-202611.md)を参照する。
+
+| 現在の製品側固定値 | 値 |
+|---|---|
+| Buildroot gitlink / series | `fdd5941e9753447802dc5fdcd67da3fc31f86659` / `2026.11.x` |
+| Bootlin stable / GCC / binutils | `2026.08-1` / `15.3.0` / `2.45.1` |
+| SDK Linux headers | `5.10.269`。製品kernelの版とは別 |
+| OpenSSL / cryptsetup | recipeの`3.5.10` / `2.8.9`。外部overrideと追加hashは撤去 |
+| RAUC | `1.15.2`。外部patch 0001〜0003を維持 |
+
+override撤去はbuild・試験を根拠として採用した。
+[SDK監査](buildroot-202611-sdk.md)と配布物全体の完全性・実機確認は分ける。
+下の11月の取得表は履歴であり、この現在値表への更新で再取得した意味ではない。
+
+版overrideの撤去後も、OpenSSLは採用3.5系列と最新公開系列、
+cryptsetupは採用系列とrecipe、RAUCはrecipeと正式releaseを監視する。
+hash・実体・取得不能を区別する既存の負対照を維持し、OpenSSLの採用系列監視を追加した。
+2026.08.xのEOLは2026年12月で、次のLTS 2027.02への移行判断は別作業である。
+
+## 2026-11の取得記録
+
 2026-11-02 UTCの取得結果。kernel-hardening-checkerのRelease取得失敗は最新版と扱わない。タグによる追加照合と各行の意味は[開発環境・CIの監査](development-and-ci.md)を参照する。Debian snapshotの日付だけは2026-11-03に再確認した。
 
 2026-11-12の現況：Dockerfileのsnapshotは`20261107T075304Z`へ更新しました。下表の`20261103T023120Z`は11月3日の取得記録として保持します。[新しい実験記録](../../experiments/2026-11-12-dev-image-snapshot.md)に選択根拠と差分を分けて記載します。固定版監視はDockerfileのARGを読み、30日超を通知する方式のままです。この追記でほかの固定値を再取得した意味ではありません。
