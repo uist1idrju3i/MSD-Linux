@@ -265,11 +265,11 @@ writerの排他・永続下限の接続と復旧経路も⑤bで試す。④bで
 
 ### 将来計画: ML-DSA-87への移行
 
-利用者の決定により、RAUC・OpenSSL・Buildrootの固定版がML-DSA-87のCMS署名・検証とX.509の発行に対応し、
-製品のhost/targetの組合せでも利用可能と確認できた時点で移行する。
-root CAを含む鍵・証明書を新しく作り直し、digestも同時に最新化する。
-digestの具体的な算法と対象範囲（CMSのcontent digest、imageのhash等）、移行時期は未決定である。
-ML-DSA内部のhashと、CMS等のdigestは区別して選ぶ。現行のP-256・SHA-256は、この計画の記録だけでは変更しない。
+2026-12-07のhost成立確認後の追加決定（Q1）: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直し、CMS content digestをSHA-512にする。P-384は経由しない。[成立確認](../experiments/2026-12-07-mldsa87-host.md)の失敗記録は保持する。製品鍵・設定の実変更は次PRで行い、host/targetの受入を確認する。ML-DSA内部のSHAKE256とCMS content digest、image/hashの変更範囲は分ける。X.509の署名算法はML-DSA-87であり、証明書の署名へ外部SHA-512を追加する意味ではない。
+
+Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768を優先し、X25519やP-256/384等も許す。証明書はSECLEVEL=2を維持し、設定変更は次PR。Q3: LUKS KDFとBtrfs checksumは現状維持する。[決定記録](product-decisions.md#暗号移行の決定2026-12-07)を正本とし、移行計画だけで現行設定は変更しない。
+
+host結果ではdigest未指定の標準bundle署名が不成立。次PRではdigestを明示するpatchを実装・検証する。診断用ML-DSA CMSの検証成功を標準bundleの成立に読み替えない。install完了はloop不足で未確認。
 
 2026-11-29時点の一次資料による確認は次のとおり。実行試験ではなく、製品の移行可能判定でもない。
 
@@ -280,12 +280,12 @@ ML-DSA内部のhashと、CMS等のdigestは区別して選ぶ。現行のP-256�
 | Buildroot 2026.08.2 | 固定commitは`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`。[Makefile](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/Makefile)で版、[recipe](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/libopenssl/libopenssl.mk)でOpenSSL 3.6.5を確認。ただし製品は上記3.5.9へoverrideする | 製品のbuild option・providerを含めたhost/target双方のML-DSA-87対応と、更新・回復までの動作 |
 
 OpenSSL単体の対応記述だけで、3部品を組み合わせた移行条件を満たしたとは扱わない。
-RAUCの署名は`CMS_sign`系の経路で、CMSの既定のdigestに頼る。一方、OpenSSLのML-DSAのCMS試験は`-md sha512`を明示している。このため、RAUCの署名経路で既定のdigestがML-DSA-87の鍵に使えるかどうかを、移行前に確かめる。使えない場合は、RAUCでdigestを指定する手段を、変更点の確認またはupstreamへの提案で用意する。
-端末の信頼切替えでは、次を検討し、方式を決めてから実装する。
+RAUCの署名は`CMS_sign`系の経路で、CMSの既定のdigestに頼る。一方、OpenSSLのML-DSAのCMS試験は`-md sha512`を明示する。hostで既定値による失敗を確認したため、br2-externalのpatchでSHA-512を明示できるようにする。upstreamの同等機能と追従方法も調べる。
+今回の端末の信頼切替えは次の方針とする。
 
-- 現在信頼する旧CAで検証可能なbundleに、新CAの公開部分と対応する検証runtimeを同梱する案を検討する。どのbundleで届けるかは未決定。新CAだけで署名したbundleは、新CAをまだ信頼しない端末への切替えの起点にはできない。
-- 両CAの併置期間、旧CAを外す時機、A/Bの切戻し・中断回復・版下限との整合は未決定である。
-- 旧Ed25519版の端末をSD imageの焼き直しで移行する既定方針は変えない。RAUCをwriterとして使う端末の将来のCA切替えも焼き直しにするか、上記の段階的なbundle更新にするかは未決定である。
+- 旧Ed25519版・現行P-256版ともSD imageを焼き直す。旧CA署名の橋渡しbundle、旧新CAの併置・段階移行の経路は作らない。
+- 新imageに新CAと対応runtimeを同梱し、A/B両slotを新しい信頼構成で揃える。新構成内の中断回復・版下限・切戻しは引き続き検証する。
+- root CAはofflineで再発行し、公開CA/fingerprintとrelease証明書・GitHub Secretを対応させる。秘密鍵はrepoへ置かず、利用者の手作業とする。
 
 [固定版の更新確認](../../.github/workflows/pins-check.yml)は、[check-pins.py](../../.github/scripts/check-pins.py)で版・保守期限の表を生成する。
 機能要件を登録する確認一覧はないため、今回はworkflowや自動判定を追加しない。

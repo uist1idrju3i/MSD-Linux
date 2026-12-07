@@ -2,6 +2,14 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## 暗号移行の決定（2026-12-07）
+
+| 判断 | 決定 | 状態 |
+|---|---|---|
+| Q1: RAUC署名とroot CA | host成立確認後の追加決定: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直す。CMS content digestはSHA-512とし、P-384は経由しない | [成立確認](../experiments/2026-12-07-mldsa87-host.md)の標準bundle署名失敗は保持し、patchで解決する計画へ変更。旧端末はSD imageを焼き直し、橋渡し経路は作らない。製品鍵・設定の変更は次PR |
+| Q2: TLS | groupsの優先順をSecP384r1MLKEM1024、X25519MLKEM768とし、古典方式のX25519やP-256/384等も許す。証明書要件はSECLEVEL=2のまま | 設定変更は次PR。全通信でP-384以上を強制する方針にはしない |
+| Q3: data | LUKSのKDFとBtrfs checksumは変更しない | Argon2idの現行parameterとxxhash64を維持。recovery bit数やpassword hashの追加判断とは分ける |
+
 ## 認証の決定と暗号強化の要望（記録: 2026-12-07）
 
 R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../research/security/crypto-strength.md)で具体化した。未判断の追加項目と現行設定の変更を分ける。
