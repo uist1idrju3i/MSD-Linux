@@ -102,6 +102,50 @@ class Build(Fixture):
         with self.assertRaisesRegex(ValueError, "ML-DSA-87"):
             PKI.certificate("openssl", mixed)
 
+    def rejected_bundle(self, pattern):
+        images = self.root / "images"
+        images.mkdir()
+        output = images / "msd-update.raucb"
+        output.write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, pattern):
+            PKI.bundle("openssl", self.root, self.target, images, self.root / "unavailable-rauc")
+        self.assertFalse(output.exists())
+
+    def test_bundle_rejects_legacy_development_output_without_provision(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        self.legacy_ca(dev)
+        PKI.run("openssl", "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
+                "-noenc", "-subj", "/CN=Legacy release", "-keyout", dev / "release.key",
+                "-out", dev / "release.csr")
+        PKI.run("openssl", "x509", "-req", "-in", dev / "release.csr", "-CA", dev / "ca.pem",
+                "-CAkey", dev / "ca.key", "-set_serial", "1", "-extfile", dev / "release.ext",
+                "-out", dev / "release.pem")
+        shutil.copyfile(dev / "ca.pem", self.target / "usr/lib/rauc/ca.pem")
+        self.rejected_bundle("ML-DSA-87")
+
+    def test_bundle_rejects_legacy_leaf_without_provision(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        PKI.run("openssl", "req", "-new", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256",
+                "-noenc", "-subj", "/CN=Legacy release", "-keyout", dev / "release.key",
+                "-out", dev / "release.pem")
+        self.rejected_bundle("ML-DSA-87")
+
+    def test_bundle_rejects_unmatched_private_keys_without_provision(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        key = dev / "release.key"
+        original = key.read_bytes()
+        for algorithm in (("ML-DSA-87",), ("EC", "-pkeyopt", "ec_paramgen_curve:P-256")):
+            with self.subTest(algorithm=algorithm):
+                PKI.run("openssl", "genpkey", "-algorithm", *algorithm, "-out", key)
+                images = self.root / "images"
+                if images.exists():
+                    images.rmdir()
+                self.rejected_bundle("private key does not match")
+                key.write_bytes(original)
+
     def test_documented_output_is_ignored_before_key_generation(self):
         procedure = (ROOT / "docs/experiments/2026-11-29-rauc-pki.md").read_text().split("## 再実行", 1)[1]
         self.assertIn("O=/work/output ", procedure)

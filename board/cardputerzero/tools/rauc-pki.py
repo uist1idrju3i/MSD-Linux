@@ -218,6 +218,12 @@ def bundle(openssl, base, target, images, rauc):
         return
     if not leaf:
         raise ValueError("RAUC signing requires a release certificate")
+    certificate(openssl, target / "usr/lib/rauc/ca.pem")
+    certificate(openssl, Path(leaf))
+    public = run(openssl, "x509", "-in", leaf, "-pubkey", "-noout")
+    derived = run(openssl, "pkey", "-in", signing, "-passin", "pass:", "-pubout")
+    if public != derived:
+        raise ValueError("RAUC signing private key does not match ML-DSA-87 certificate")
     no_private_keys(target)
     version = (target / "usr/lib/msd/version").read_text().strip()
     if not version.isdecimal():
