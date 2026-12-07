@@ -137,8 +137,13 @@ static int password(struct msd_ui *ui, struct msd_secret *s, struct crypt_data *
 		if ((r = ui->message(ui->ctx, prompt)) < 0)
 			return r;
 		r = ui->line(ui->ctx, s->pin, sizeof(s->pin));
-		if (r == -EINVAL || !r)
+		if (r == -EINVAL || !r) {
+			if ((r = ui->message(ui->ctx, boot ?
+				"Password must contain 1-64 printable ASCII characters. Try again.\n" :
+				"Password must contain 1-64 printable ASCII characters / passwordは印字可能なASCIIの1-64文字で入力してください。\n")) < 0)
+				return r;
 			continue;
+		}
 		if (r < 0)
 			return r;
 		if ((r = ui->message(ui->ctx, boot ? "Enter the new password again:\n" :

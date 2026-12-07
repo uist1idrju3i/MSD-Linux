@@ -61,6 +61,7 @@ class AuthRuntime(unittest.TestCase):
                                   LD_LIBRARY_PATH="/untrusted", LC_ALL="untrusted", LOCPATH="/untrusted")
             os.execl(str(self.binary), str(self.binary), str(self.root), mode, str(uid))
         transcript = b""
+        complete = b""
         pending = list(answers)
         deadline = time.monotonic() + 15
         status = None
@@ -74,6 +75,7 @@ class AuthRuntime(unittest.TestCase):
                             raise
                         chunk = b""
                     transcript += chunk
+                    complete += chunk
                 for secret in (PASSWORD, NEW):
                     self.assertNotIn(secret, transcript, "password disclosure")
                 if pending and pending[0][0] in transcript:
@@ -88,7 +90,7 @@ class AuthRuntime(unittest.TestCase):
                     self.assertEqual(os.waitstatus_to_exitcode(status), expected,
                                      transcript.decode(errors="replace"))
                     self.assertFalse(pending, "helper exited before prompts")
-                    return transcript
+                    return complete
             self.fail("helper did not finish")
         finally:
             os.close(fd)
@@ -140,6 +142,26 @@ class AuthRuntime(unittest.TestCase):
         self.assertFalse((self.root / "runtime/recovery-used").exists())
         value = self.hash.read_bytes().strip()
         self.assertEqual(self.crypt.crypt(NEW, value), value)
+
+    def test_invalid_boot_password_explains_length_and_charset_in_english(self):
+        transcript = self.run_helper("initialize", [
+            (b"Set a new password for muromi:", b"x" * 65),
+            (b"Set a new password for muromi:", b"\xc3\xa9"),
+            (b"Set a new password for muromi:", PASSWORD),
+            (b"Enter the new password again:", PASSWORD)])
+        self.assertEqual(transcript.count(b"Password must contain 1-64 printable ASCII characters. Try again."), 2)
+        transcript.decode("ascii")
+
+    def test_invalid_passwd_password_explains_length_and_charset_bilingually(self):
+        self.initialize()
+        transcript = self.run_helper("passwd", [
+            (b"Current password", PASSWORD),
+            (b"Set a new password for muromi", b"x" * 65),
+            (b"Set a new password for muromi", b"\xc3\xa9"),
+            (b"Set a new password for muromi", NEW),
+            (b"Enter the new password again", NEW)], uid=1000)
+        self.assertEqual(transcript.count(b"Password must contain 1-64 printable ASCII characters /"), 2)
+        self.assertEqual(transcript.count("passwordは印字可能なASCIIの1-64文字で入力してください。".encode()), 2)
 
     def test_missing_invalid_and_unknown_state_do_not_override_root(self):
         self.run_helper("compose")
