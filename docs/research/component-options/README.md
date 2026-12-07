@@ -10,6 +10,7 @@
 
 | 主題 | 本文 |
 |---|---|
+| R02 PR2のsudo・yescrypt・認証状態（作業中、製品未接続） | [採否の途中結果](sudo-auth.md)、[未評価option一覧](sudo-auth-options.csv) |
 | Buildroot 2026.11とBootlin 2026.08-1への更新 | [新option・既定値・defconfig正規化の採否](buildroot-202611.md)、[比較実験](../../experiments/2026-12-07-buildroot-202611.md)。完了条件と未確認は実験記録で区別 |
 | cryptsetup 2.8.9のsecurity修正・新option・OPAL互換性 | [全release noteの分類と採否](cryptsetup-2.8.9.md)、[更新検証](../../experiments/2026-11-26-cryptsetup-2.8.9.md) |
 | OpenSSLのCMP・QUIC・SSL trace・compressionの限定比較 | [利用者・全38 symbol](openssl-features.md)、[cold full build実験](../../experiments/2026-11-23-openssl-features.md) |

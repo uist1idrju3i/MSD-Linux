@@ -36,6 +36,7 @@ cc=${CC:-cc}
 	-o "$work/terminal-driver"
 python3 "$root/tests/msd-data-unlock/terminal.py" "$work/terminal-driver"
 python3 "$root/tests/msd-data-unlock/requirements.py"
+python3 "$root/tests/msd-data-unlock/auth-state.py"
 if [ -f "$include/libcryptsetup.h" ]; then
 	"$cc" -std=c11 -Wall -Wextra -Werror -pthread -ffunction-sections -fdata-sections \
 		-I"$src" -I"$include" "$root/tests/msd-data-unlock/command-driver.c" \
