@@ -1,0 +1,145 @@
+Subject: [PATCH] signature: allow an explicit signing digest
+
+ML-DSA needs an explicit CMS content digest with OpenSSL 3.5. Keep
+the key default when omitted, reject empty/unknown names, and use the
+same digest for signature append. CMS_REUSE_DIGEST rejects a digest
+which is absent from the existing signers; do not retry with a default.
+
+Based on RAUC v1.15.2 (4fb7c798d6ae412344fb8f8d310d773046af3441).
+License: LGPL-2.1-or-later, same as RAUC's meson.build.
+Upstream-Status: Pending
+Upstream master 1e6ff0d6ae6a02c2919c554547eb5245e91d5599 still passes
+NULL for the digest. No matching ML-DSA feature found in public issues.
+No upstream submission has been made.
+
+--- a/include/context.h
++++ b/include/context.h
+@@ -51,6 +51,7 @@
+ 	gchar *keyringpath;
+ 	gchar *keyringdirectory;
+ 	gchar *signing_keyringpath;
++	gchar *signing_digest;
+ 	gchar *encryption_key;
+ 	gchar *mksquashfs_args;
+ 	gchar *casync_args;
+--- a/src/context.c
++++ b/src/context.c
+@@ -886,6 +886,7 @@
+ 		g_clear_pointer(&context->keyringpath, g_free);
+ 		g_clear_pointer(&context->keyringdirectory, g_free);
+ 		g_clear_pointer(&context->signing_keyringpath, g_free);
++		g_clear_pointer(&context->signing_digest, g_free);
+ 		g_clear_pointer(&context->encryption_key, g_free);
+ 		g_clear_pointer(&context->mksquashfs_args, g_free);
+ 		g_clear_pointer(&context->casync_args, g_free);
+--- a/src/main.c
++++ b/src/main.c
+@@ -46,6 +46,7 @@
+ gchar *certpath = NULL;
+ gchar **intermediate = NULL;
+ gchar *signing_keyring = NULL;
++gchar *signing_digest = NULL;
+ gchar *mksquashfs_args = NULL;
+ gchar *casync_args = NULL;
+ gchar **convert_ignore_images = NULL;
+@@ -2661,6 +2662,7 @@
+ };
+ 
+ static GOptionEntry entries_signing[] = {
++	{"signing-digest", '\0', 0, G_OPTION_ARG_STRING, &signing_digest, "digest for bundle signing (default: key default)", "ALGORITHM"},
+ 	{"cert", '\0', G_OPTION_FLAG_NOALIAS, G_OPTION_ARG_FILENAME, &certpath, "signing cert file or PKCS#11 URL", "PEMFILE|PKCS11-URL"},
+ 	{"key", '\0', G_OPTION_FLAG_NOALIAS, G_OPTION_ARG_FILENAME, &keypath, "signing key file or PKCS#11 URL", "PEMFILE|PKCS11-URL"},
+ 	{"intermediate", '\0', G_OPTION_FLAG_NOALIAS, G_OPTION_ARG_FILENAME_ARRAY, &intermediate, "intermediate CA file or PKCS#11 URL", "PEMFILE|PKCS11-URL"},
+@@ -3003,6 +3005,8 @@
+ 			r_context_conf()->keyringpath = keyring;
+ 		if (signing_keyring)
+ 			r_context_conf()->signing_keyringpath = signing_keyring;
++		if (signing_digest)
++			r_context_conf()->signing_digest = signing_digest;
+ 		if (mksquashfs_args)
+ 			r_context_conf()->mksquashfs_args = mksquashfs_args;
+ 		if (casync_args)
+--- a/src/signature.c
++++ b/src/signature.c
+@@ -555,6 +555,23 @@
+ 	return g_steal_pointer(&store);
+ }
+ 
++static gboolean get_signing_digest(const EVP_MD **md, GError **error)
++{
++	const gchar *name = r_context()->signing_digest;
++
++	*md = NULL;
++	if (name == NULL)
++		return TRUE;
++	if (*name != '\0')
++		*md = EVP_get_digestbyname(name);
++	if (*md == NULL) {
++		g_set_error(error, R_SIGNATURE_ERROR, R_SIGNATURE_ERROR_CREATE_SIG,
++				"unknown or empty signing digest: '%s'", name);
++		return FALSE;
++	}
++	return TRUE;
++}
++
+ GBytes *cms_sign(GBytes *content, gboolean detached, const gchar *certfile, const gchar *keyfile, gchar **interfiles, GError **error)
+ {
+ 	GError *ierror = NULL;
+@@ -566,12 +583,16 @@
+ 	g_autoptr(CMS_ContentInfo) cms = NULL;
+ 	GBytes *res = NULL;
+ 	int flags = CMS_BINARY | CMS_NOSMIMECAP;
++	const EVP_MD *md = NULL;
+ 	const gchar *keyring_path = NULL, *keyring_dir = NULL;
+ 
+ 	g_return_val_if_fail(content != NULL, NULL);
+ 	g_return_val_if_fail(certfile != NULL, NULL);
+ 	g_return_val_if_fail(keyfile != NULL, NULL);
+ 	g_return_val_if_fail(error == NULL || *error == NULL, NULL);
++
++	if (!get_signing_digest(&md, error))
++		goto out;
+ 
+ 	signcert = load_cert(certfile, &ierror);
+ 	if (signcert == NULL) {
+@@ -600,7 +621,14 @@
+ 	if (detached)
+ 		flags |= CMS_DETACHED;
+ 
+-	cms = CMS_sign(signcert, pkey, intercerts, incontent, flags);
++	if (md) {
++		cms = CMS_sign(NULL, NULL, intercerts, NULL, flags | CMS_PARTIAL);
++		if (cms && (!CMS_add1_signer(cms, signcert, pkey, md, flags) ||
++		            !CMS_final(cms, incontent, NULL, flags)))
++			g_clear_pointer(&cms, CMS_ContentInfo_free);
++	} else {
++		cms = CMS_sign(signcert, pkey, intercerts, incontent, flags);
++	}
+ 	if (cms == NULL) {
+ 		g_set_error(
+ 				error,
+@@ -707,11 +735,15 @@
+ 	g_autoptr(EVP_PKEY) pkey = NULL;
+ 	GBytes *output_sig = NULL;
+ 	int flags = CMS_BINARY | CMS_NOSMIMECAP | CMS_REUSE_DIGEST;
++	const EVP_MD *md = NULL;
+ 
+ 	g_return_val_if_fail(input_sig != NULL, NULL);
+ 	g_return_val_if_fail(certfile != NULL, NULL);
+ 	g_return_val_if_fail(keyfile != NULL, NULL);
+ 	g_return_val_if_fail(error == NULL || *error == NULL, NULL);
++
++	if (!get_signing_digest(&md, error))
++		goto out;
+ 
+ 	if (!(cms = d2i_CMS_bio(insig, NULL))) {
+ 		g_set_error(
+@@ -753,7 +785,7 @@
+ 		}
+ 	}
+ 
+-	if (!CMS_add1_signer(cms, signcert, pkey, NULL, flags)) {
++	if (!CMS_add1_signer(cms, signcert, pkey, md, flags)) {
+ 		g_set_error(
+ 				error,
+ 				R_SIGNATURE_ERROR,
