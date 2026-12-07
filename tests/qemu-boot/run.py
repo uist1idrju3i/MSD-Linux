@@ -75,7 +75,7 @@ class BootTest(unittest.TestCase):
             self.assertEqual(code, 2, output)
 
     def exercise(self, mode="normal", entry="test-boot.sh", interrupt=False,
-                 keep_log=True, trial=None, password_cut=False, **overrides):
+                 keep_log=True, trial=None, password_cut=False, password_case=None, **overrides):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             image = directory / "sdcard.img"
@@ -101,6 +101,9 @@ class BootTest(unittest.TestCase):
             command = [str(QEMU / entry), str(image)]
             if password_cut:
                 command.append("--password-cut")
+            if password_case:
+                command.append(password_case)
+                environment["FAKE_PASSWORD_CHANGE"] = "1" if password_case == "--password-change" else "0"
             with subprocess.Popen(command, env=environment, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True) as process:
                 try:
@@ -130,6 +133,8 @@ class BootTest(unittest.TestCase):
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"
                     saved = directory / "logs" / f"serial-{root}.process.json"
+                    if not saved.exists() and password_case == "--recovery-reset":
+                        saved = directory / "logs" / f"serial-{root}-recovery.process.json"
                     if not saved.exists():
                         saved = directory / "logs" / f"serial-{root}-fresh.process.json"
                     if not saved.exists() and password_cut:
@@ -176,6 +181,25 @@ class BootTest(unittest.TestCase):
         code, _, output = self.exercise(password_cut=True)
         self.assertNotEqual(code, 0, output)
         self.assertIn("interruption was not injected", output)
+
+    def test_password_change_and_recovery_reset_reject_old_after_restart(self):
+        for option in ("--password-change", "--recovery-reset"):
+            with self.subTest(option=option):
+                code, result, output = self.exercise(password_case=option)
+                self.assertEqual(code, 0, output)
+                self.assertTrue(result["old_password_rejected"])
+                self.assertEqual(result["account_setup_steps"], 0)
+                self.assertIn("new password login and sudo probes passed", output)
+
+    def test_password_scenarios_fail_closed_on_guest_regressions(self):
+        for option, mode in (("--password-change", "not-persist-password"),
+                             ("--password-change", "passwd-status"),
+                             ("--password-change", "accept-old-password"),
+                             ("--recovery-reset", "no-forced-reset"),
+                             ("--recovery-reset", "accept-old-password")):
+            with self.subTest(option=option, mode=mode):
+                code, _, output = self.exercise(mode, password_case=option, QEMU_BOOT_TIMEOUT="0.7")
+                self.assertNotEqual(code, 0, output)
 
     def test_existing_trial_property_is_preserved_and_invalid_value_rejected(self):
         code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=1)

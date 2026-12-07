@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A QEMU CLI and QMP peer for boot-harness regression tests."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -60,6 +61,12 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
         return terminal.readline().rstrip(b"\n")
 
     disk = Path(sys.argv[sys.argv.index("-drive") + 1].split(",")[0].removeprefix("file="))
+    def password_hash(value=None):
+        with disk.open("r+b") as stream:
+            stream.seek(64)
+            if value is None:
+                return stream.read(32)
+            stream.write(hashlib.sha256(value).digest())
     with disk.open("rb") as stream:
         fresh = stream.read(1) != b"r"
     if mode not in ("timeout", "interrupt", "unauthenticated"):
@@ -68,7 +75,7 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
             pin = line()
             emit("Enter the new PIN again:\n")
             assert line() == pin
-            assert pin.decode() not in json.dumps([sys.argv, dict(os.environ)])
+            assert not pin or pin.decode() not in json.dumps([sys.argv, dict(os.environ)])
             emit("Write down this recovery key on paper and keep it outside the SD card.\n")
             emit("ABCD EFGH IJKL MNOP QRST UVWX YZ23 4567\n")
             emit("Enter the recovery key to check your copy, or an empty line to skip:\n")
@@ -87,12 +94,28 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
                     emit("Saving password: starting. Do not power off.\n")
                     while True:
                         time.sleep(1)
+                password_hash(password)
             with disk.open("r+b") as stream:
                 stream.write(b"ready")
         else:
             emit("Enter PIN:\n")
             pin = line()
-            assert pin.decode() not in json.dumps([sys.argv, dict(os.environ)])
+            assert not pin or pin.decode() not in json.dumps([sys.argv, dict(os.environ)])
+            if not pin:
+                emit("Use the recovery key? Type yes to confirm:\n")
+                assert line() == b"yes"
+                emit("Enter recovery key:\n")
+                assert line() == b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+                emit("Set a new PIN (4-64 printable ASCII characters):\n")
+                pin = line()
+                emit("Enter the new PIN again:\n")
+                assert line() == pin
+                if mode != "no-forced-reset":
+                    emit("Set a new password for muromi:")
+                    password = line()
+                    emit("Enter the new password again:")
+                    assert line() == password
+                    password_hash(password)
             if mode == "password-cut" and disk.read_bytes()[:5] != b"ready":
                 emit("Set a new password for muromi:")
                 password = line()
@@ -100,6 +123,7 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
                 assert line() == password
                 with disk.open("r+b") as stream:
                     stream.write(b"ready")
+                password_hash(password)
         if mode == "pin-echo":
             emit(pin.decode() + "\n")
         if mode == "recovery-echo":
@@ -133,12 +157,14 @@ if mode in ("no-server", "refused", "timeout", "interrupt", "no-login"):
         time.sleep(1)
 
 if serial is not None and login_mode == "user":
-    assert line() == b"muromi"
-    emit("Password:")
-    supplied = line()
-    assert len(supplied) == 48
-    if fresh:
-        assert supplied == password
+    while True:
+        assert line() == b"muromi"
+        emit("Password:")
+        supplied = line()
+        assert len(supplied) == 48
+        if hashlib.sha256(supplied).digest() == password_hash() or mode == "accept-old-password":
+            break
+        emit("Login incorrect\nmsd login:")
     assert supplied.decode() not in json.dumps([sys.argv, dict(os.environ)])
     emit("$ ")
     assert line() == b"stty -echo"
@@ -170,6 +196,20 @@ if serial is not None and login_mode == "user":
         marker = re.search(rb"MSD_SUDO_[a-f0-9]+", command)[0]
         status = b"1" if b"/bin/grep -Eq" in command else b"0"
         emit((b"\n" + marker + b":" + status + b"\n$ ").decode())
+    if os.environ.get("FAKE_PASSWORD_CHANGE") == "1" and fresh:
+        command = line()
+        assert command.startswith(b"/usr/bin/passwd;")
+        emit("Current password / 現在のpassword:")
+        assert line() == supplied
+        emit("Set a new password for muromi / muromiの新しいpassword:")
+        replacement = line()
+        emit("Enter the new password again / 新しいpasswordを再入力:")
+        assert line() == replacement
+        if mode != "not-persist-password":
+            password_hash(replacement)
+        marker = re.search(rb"MSD_PASSWD_[a-f0-9]+", command)[0]
+        status = b"1" if mode == "passwd-status" else b"0"
+        emit("Password saved / passwordを保存しました。\n" + (marker + b":" + status + b"\n$ ").decode())
 elif serial is not None and (not fresh or login_mode == "root-dev"):
     assert line() == b"root"
     emit("# ")

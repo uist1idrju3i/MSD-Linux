@@ -44,6 +44,9 @@ setuid passwdはreal UID 1000・引数なしに限定し、環境消去・C loca
 openat/O_NOFOLLOWを実装した。隔離hostで実setuidとloaderの負の対照も確認した。
 詳細は[R02 PR2](../../design/r02-login.md)と[認証実験](../../experiments/2026-12-07-r02-r03-auth.md)を参照する。
 製品QEMUでpolicyのRO mount、A/B fresh・restart、初回設定中断からの再設定を確認した。
+追加の[実QEMU試験](../../experiments/2026-12-08-auth-password-recovery.md)でpasswd変更とrecovery強制resetを確認し、
+それぞれの次bootで旧password拒否・新passwordのloginとsudoを確認した。
+S03は未知のfileがある場合だけ無視する旨を警告する。検査はread-onlyで永続書込みを増やさない。
 早期・後期の全参照点、rollback、実機は未確認であり、R03を解決済みとはしない。
 
 [S03](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay)のlowerdirは`/data/etc:/etc`で、upper/workは`/run`です。このためrootfs内に配置したfileでも、可変層の同名fileで隠せることがあります。更新公開鍵は[post-build](../../../board/cardputerzero/post-build.sh)でetc配下へ配置され、[updater](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)は実行時の設定・環境からpathを受け取ります。

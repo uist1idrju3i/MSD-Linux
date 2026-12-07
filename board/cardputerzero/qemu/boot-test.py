@@ -91,12 +91,15 @@ def inspect_powerfail_data(session, timeout):
 
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
-              login_mode=None, before_authenticate=None, admin_commands=None):
+              login_mode=None, before_authenticate=None, admin_commands=None,
+              password_change=False, recovery_unlock=False, rejected_password=None):
     login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "user")
     if login_mode not in ("legacy-root", "root-dev", "user"):
         raise ValueError("invalid login mode")
     if login_mode == "user" and inspector is not None and admin_commands is None:
         raise ValueError("user mode does not expose an arbitrary inspector")
+    if (password_change or recovery_unlock or rejected_password is not None) and login_mode != "user":
+        raise ValueError("password scenarios require product user mode")
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
@@ -142,6 +145,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                                  **({"account_setup": True, **({"admin_commands": admin_commands}
                                     if admin_commands is not None else {})} if login_mode == "user" else {}))
         session.before_authenticate = before_authenticate
+        session.recovery_unlock = recovery_unlock
         result["pid"] = process.pid
         try:
             session.receive(b"login:", remaining_timeout(timeout, deadline))
@@ -150,9 +154,16 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             raise
         if b"MSD/Linux ready" not in session.text:
             raise ValueError("login before readiness")
-        if session.auth != (3 if fresh else 1):
+        if session.auth != (5 if recovery_unlock else 3 if fresh else 1):
             raise ValueError("readiness without authentication")
-        login(session, login_mode, remaining_timeout(timeout, deadline), prompt_seen=True)
+        if recovery_unlock and session.account_step != 2:
+            raise ValueError("recovery did not force both password setup prompts")
+        if rejected_password is not None:
+            session.login(login_mode, remaining_timeout(timeout, deadline), prompt_seen=True,
+                          rejected_password=rejected_password)
+            result["old_password_rejected"] = True
+        else:
+            login(session, login_mode, remaining_timeout(timeout, deadline), prompt_seen=True)
         if login_mode == "user":
             session.verify_busybox_auth(remaining_timeout(timeout, deadline))
             session.require_sudo_password(remaining_timeout(timeout, deadline))
@@ -160,6 +171,11 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                 session.admin(operation, remaining_timeout(timeout, deadline))
             session.admin("data-health", remaining_timeout(timeout, deadline))
             result["account_setup_steps"] = session.account_step
+            result["recovery_unlock"] = recovery_unlock
+            result["authentication_steps"] = session.auth
+            if password_change:
+                session.change_password(remaining_timeout(timeout, deadline))
+                result["password_changed"] = True
         elif not fresh or inspector is not None:
             if deadline is None:
                 inspect_data(session, timeout)
@@ -266,13 +282,21 @@ def main():
     if environment.get("QEMU_LOGIN_MODE", "user") not in ("user", "root-dev"):
         print("Invalid product login mode.", file=sys.stderr)
         return 2
+    password_case = None
+    for option in ("--password-change", "--recovery-reset"):
+        if option in arguments:
+            arguments.remove(option)
+            if password_case is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
+                print("Select one password scenario in product user mode.", file=sys.stderr)
+                return 2
+            password_case = option
     gpio = "--gpio-smoke" in arguments
     if gpio:
         arguments.remove("--gpio-smoke")
     password_cut = "--password-cut" in arguments
     if password_cut:
         arguments.remove("--password-cut")
-        if environment.get("QEMU_LOGIN_MODE", "user") != "user":
+        if password_case is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
             print("Password interruption requires product user mode.", file=sys.stderr)
             return 2
     root_device = environment.get("ROOT_DEVICE") or "/dev/mmcblk0p5"
@@ -300,6 +324,7 @@ def main():
             stream.truncate(1 << max(0, size - 1).bit_length())
         environment["QEMU_COPY_IMAGE"] = "0"
         credentials = serial_helpers().Credentials()
+        previous_password = credentials.password
         if password_cut:
             injected = False
             def cut_during_password(session):
@@ -319,15 +344,32 @@ def main():
             print("QEMU first-password SIGKILL injected and reaped.")
         phases = ((False, "-password-retry", "password retry"), (False, "", "ready restart")) if password_cut else (
             (True, "-fresh", "fresh"), (False, "", "ready restart"))
+        if password_case == "--recovery-reset":
+            phases = ((True, "-fresh", "fresh"), (False, "-recovery", "recovery reset"),
+                      (False, "", "reset restart"))
         for fresh, suffix, label in phases:
+            recovery = suffix == "-recovery"
+            if recovery:
+                credentials.password = credentials.replacement_password()
+                credentials.replace_pin()
             log_path = directory / f"serial-{Path(root_device).name}{suffix}.log"
             status, elapsed = supervise(log_path, Path(temporary) / "qmp.sock",
                                         [str(HERE / "run-qemu.sh"), str(disk)],
                                         timeout, grace, environment, credentials, fresh,
-                                        gpio and not fresh)
+                                        gpio and not fresh,
+                                        password_change=password_case == "--password-change" and fresh,
+                                        recovery_unlock=recovery,
+                                        rejected_password=previous_password if password_case and not fresh
+                                        and not recovery else None)
             if status:
                 print(log_path.read_text(errors="replace"), end="")
                 return status
+            if password_case and not fresh and not recovery:
+                record = json.loads(log_path.with_suffix(".process.json").read_text())
+                if record.get("account_setup_steps") != 0 or not record.get("old_password_rejected"):
+                    print("Password restart did not reject old credentials without setup.", file=sys.stderr)
+                    return 1
+                print("QEMU old password rejected; new password login and sudo probes passed.")
             if password_cut and suffix:
                 record = json.loads(log_path.with_suffix(".process.json").read_text())
                 if record.get("account_setup_steps") != 2:

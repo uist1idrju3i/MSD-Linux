@@ -71,6 +71,8 @@ hashはlibxcryptのyescryptを選び、BusyBoxのinternal cryptを無効にし�
 S03はRO /etcとRAM upperだけを使い、永続状態から適用するのは
 `/data/etc/msd-auth/muromi.hash`一つである。root行は必ずRO shadowからコピーする。
 未知の/etc fileは適用せず、欠損・不正hashを警告して初回設定へ進む。
+S03の「その他のfileを無視する」警告は、allowlist外のfileやsymlinkが実在するときだけ表示する。
+空directoryと許可されたhashだけなら、この警告は出さない。
 unsafeな親directoryは自動修復せず、保存を拒否して安全停止する。
 
 S04はS03後・getty前にpasswordを2回求め、homeとhashを同期し、再読取りしてからbootを進める。
@@ -93,5 +95,8 @@ GPIO6のroot書込み拒否は再認証後に確認し、製品APIへraw block�
 PR1表の補助benchはこの製品受入には使わない。
 
 製品buildとtargetのyescrypt照合、A/Bのfresh・restart、初回設定中断後の再設定を確認した。
-RO mountは固定したmountinfo probeで確認した。起動後passwd変更とrecovery resetはhostで確認し、
-実QEMUでの変更・recovery入力と実機全般は未確認として区別する。
+RO mountは固定したmountinfo probeで確認した。
+[追加QEMU試験](../experiments/2026-12-08-auth-password-recovery.md)ではmuromiのpasswd変更と、
+recovery-key unlockによる同じbootの強制password resetを確認した。
+両方とも次bootで旧passwordを拒否し、新passwordのlogin・sudoを確認した。再設定promptは0回だった。
+home所有者のtarget stat、開発imageの実build、実機全般は未確認として区別する。

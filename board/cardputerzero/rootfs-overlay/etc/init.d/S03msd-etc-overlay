@@ -25,5 +25,7 @@ for policy in passwd group gshadow sudoers sudoers.d sudo.conf nsswitch.conf bus
 	mount -o bind "/run/msd-auth/readonly/$policy" "/etc/$policy" || stop_boot
 	mount -o remount,bind,ro "/etc/$policy" || stop_boot
 done
-printf '%s\n' 'msd-auth: only /data/etc/msd-auth/muromi.hash is allowed; all other /data/etc files are ignored.' >&2
+if [ -n "$(find /data/etc -mindepth 1 ! -type d ! -path /data/etc/msd-auth/muromi.hash -print -quit 2>/dev/null)" ]; then
+	printf '%s\n' 'msd-auth: only /data/etc/msd-auth/muromi.hash is allowed; all other /data/etc files are ignored.' >&2
+fi
 /usr/sbin/msd-auth compose || stop_boot

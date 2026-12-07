@@ -26,7 +26,7 @@ consoleへ届くkernel log、fbconとserial consoleの出力も同じ扱いで�
 文書とマニュアルは引き続き日本語だけです。起動完了後の対話toolの画面はこの例外に含めず、英日併記を維持します。
 この決定は表示言語だけの例外であり、永続storageへの書込みやprogress・中断可否の表示義務を免除しません。
 
-## R02 PR2のpassword保存（実装中）
+## R02 PR2のpassword保存（製品QEMUで確認・実機未確認）
 
 利用者による初回設定・変更と、通常起動の読取りを分けた[認証の書込み台帳](auth-write-policy.md)を参照してください。
 target・QEMUでは未確認であり、製品受入済みではありません。

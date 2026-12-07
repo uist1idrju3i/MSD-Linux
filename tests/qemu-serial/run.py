@@ -167,6 +167,7 @@ class LoginGuest:
         self.session.cursor = 0
         self.session.data_auth_done = self.session.account_setup_done = True
         self.session.login_mode = None
+        self.session.recovery_unlock = False
         self.session.fresh = False
         self.session.account_step = 0
         self.session.admin_commands = dict(M.ADMIN_COMMANDS)
@@ -361,6 +362,19 @@ class LoginTest(unittest.TestCase):
                 with self.assertRaises(M.PrivacyError):
                     capture.feed(channel, value[:split])
                     capture.feed(channel, value[split:])
+                self.assertNotIn(value, capture.render())
+
+    def test_rotated_and_old_passwords_and_pins_remain_private(self):
+        for channel in ("serial", "stdout", "stderr"):
+            for index in range(4):
+                credentials = M.Credentials()
+                old_password, old_pin = credentials.password, credentials.pin
+                credentials.password = credentials.replacement_password()
+                credentials.replace_pin()
+                value = (old_password, old_pin, credentials.password, credentials.pin)[index]
+                capture = M.Capture(credentials, False)
+                with self.assertRaises(M.PrivacyError):
+                    capture.feed(channel, value)
                 self.assertNotIn(value, capture.render())
 
     def test_fresh_account_setup_split_repeated_prompts_and_restart(self):

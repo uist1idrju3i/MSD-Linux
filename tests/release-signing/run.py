@@ -135,9 +135,9 @@ class ReleaseSigning(unittest.TestCase):
         self.post_build()
         self.assertEqual((self.target / "etc/sudoers").stat().st_mode & 0o777, 0o440)
         self.assertEqual((self.target / "etc/sudoers.d").stat().st_mode & 0o777, 0o750)
-        for password in ("", "$6$legacy$hash", "!"):
-            with self.subTest(password=password):
-                put(self.target / "etc/shadow", f"root:{password}:0:0:99999:7:::\n")
+        for hash_field in ("", "$6$legacy$hash", "!"):
+            with self.subTest(hash_field=hash_field):
+                put(self.target / "etc/shadow", f"root:{hash_field}:0:0:99999:7:::\n")
                 self.post_build(ok=False)
 
     def test_development_root_login_is_preserved(self):

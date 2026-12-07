@@ -47,7 +47,7 @@ def require_development_image(image):
 
 
 def legacy_root_login(send, receive):
-    """PR1-only compatibility for the unchanged product image; remove in PR2."""
+    """Compatibility for explicitly selected legacy measurement images only."""
     send(b"root")
     receive(b"# ")
 
@@ -82,7 +82,18 @@ class Credentials:
     def __init__(self):
         self.pin = secrets.token_hex(12).encode()
         self.password = secrets.token_hex(24).encode()
+        self.passwords = [self.password]
+        self.pins = [self.pin]
         self.recovery = None
+
+    def replacement_password(self):
+        value = secrets.token_hex(24).encode()
+        self.passwords.append(value)
+        return value
+
+    def replace_pin(self):
+        self.pin = secrets.token_hex(12).encode()
+        self.pins.append(self.pin)
 
 
 class Capture:
@@ -129,10 +140,10 @@ class Capture:
             if channel == "serial" and self.display is not None:
                 a, b = self.display
                 text = text[:a] + b"[recovery display removed]" + text[b:]
-            if self.credentials.pin in text:
+            if any(pin in text for pin in [self.credentials.pin, *self.credentials.pins]):
                 self.failed = True
                 raise PrivacyError("PIN echo detected")
-            if self.credentials.password in text:
+            if any(password in text for password in [self.credentials.password, *self.credentials.passwords]):
                 self.failed = True
                 raise PrivacyError("login password disclosure detected")
             key = self.credentials.recovery
@@ -184,6 +195,7 @@ class Session:
         self.account_step = 0
         self.auth_cursor = 0
         self.login_mode = None
+        self.recovery_unlock = False
         if admin_commands and ADMIN_COMMANDS.keys() & admin_commands.keys():
             raise ValueError("custom operations cannot replace fixed administration commands")
         self.admin_commands = dict(ADMIN_COMMANDS, **(admin_commands or {}))
@@ -209,10 +221,16 @@ class Session:
                     b"Enter the new PIN again:",
                     b"Enter the recovery key to check your copy, or an empty line to skip:")
                    if self.fresh else (b"Enter PIN:",))
+        values = ((self.capture.credentials.pin, self.capture.credentials.pin,
+                   self.capture.credentials.recovery) if self.fresh else (self.capture.credentials.pin,))
+        if self.recovery_unlock:
+            prompts = (b"Enter PIN:", b"Use the recovery key? Type yes to confirm:", b"Enter recovery key:",
+                       b"Set a new PIN (4-64 printable ASCII characters):", b"Enter the new PIN again:")
+            values = (b"", b"yes", self.capture.credentials.recovery,
+                      self.capture.credentials.pin, self.capture.credentials.pin)
         while self.auth < len(prompts) and prompts[self.auth] in self.text[self.auth_cursor:]:
             self.auth_cursor = self.text.index(prompts[self.auth], self.auth_cursor) + len(prompts[self.auth])
-            value = (self.capture.credentials.recovery if self.fresh and self.auth == 2
-                     else self.capture.credentials.pin)
+            value = values[self.auth]
             if value is None:
                 raise PrivacyError("missing recovery display")
             self.send(value)
@@ -228,7 +246,7 @@ class Session:
                 self.account_step += 1
             self.account_setup_done = self.account_step == len(PASSWORD_PROMPTS)
 
-    def login(self, mode, timeout=30, prompt_seen=False):
+    def login(self, mode, timeout=30, prompt_seen=False, rejected_password=None):
         if mode not in ("root-dev", "user"):
             raise ValueError("invalid login mode")
         if not self.fresh and self.account_step == 0:
@@ -236,6 +254,14 @@ class Session:
         if not self.data_auth_done or not self.account_setup_done:
             raise ValueError("login before credential setup")
         if not prompt_seen:
+            self.receive(b"login:", timeout)
+        if rejected_password is not None:
+            if mode != "user" or rejected_password == self.capture.credentials.password:
+                raise ValueError("distinct old password and product user mode required")
+            self.send(b"muromi")
+            self.receive(b"Password:", timeout)
+            self.send(rejected_password)
+            self.receive(b"Login incorrect", timeout)
             self.receive(b"login:", timeout)
         if mode == "root-dev":
             root_dev_login(self.send, lambda marker: self.receive(marker, timeout))
@@ -260,6 +286,27 @@ class Session:
         if len(matches) != 1 or matches[0][:2] != (b"1000", b"1000"):
             raise ValueError("login identity mismatch")
         self.login_mode = mode
+
+    def change_password(self, timeout=30):
+        if self.login_mode != "user":
+            raise ValueError("product user login required")
+        credentials = self.capture.credentials
+        replacement = credentials.replacement_password()
+        marker = b"MSD_PASSWD_" + secrets.token_hex(12).encode()
+        start = len(self.text)
+        self._send(b"/usr/bin/passwd; printf '\\n" + marker + b":%s\\n' \"$?\"")
+        self.receive(b"Current password /", timeout)
+        self._send(credentials.password)
+        self.receive(b"Set a new password for muromi /", timeout)
+        self._send(replacement)
+        self.receive(b"Enter the new password again /", timeout)
+        self._send(replacement)
+        self.receive(b"Password saved /", timeout)
+        self.receive(marker + b":", timeout)
+        self.receive(b"\n", timeout)
+        if re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", self.text[start:]) != [b"0"]:
+            raise ValueError("password change failed")
+        credentials.password = replacement
 
     def admin(self, operation, timeout=30):
         if self.login_mode != "user" or operation not in self.admin_commands:

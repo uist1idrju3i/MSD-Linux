@@ -107,6 +107,32 @@ do
 done
 
 data_init="${TEST_DIR}/S02msd-data"
+ln -s "$(command -v find)" "$STUB_DIR/find"
+check_etc_warning() {
+	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
+		/bin/sh "$TEST_DIR/S03msd-etc-overlay" start >"$TEST_DIR/etc.log" 2>&1 || fail 'S03 failed'
+	if grep -Fq 'files are ignored.' "$TEST_DIR/etc.log"; then
+		[ "$1" = yes ] || fail 'S03 warned without ignored files'
+	else
+		[ "$1" = no ] || fail 'S03 did not warn about ignored files'
+	fi
+}
+check_etc_warning no
+mkdir -p "$TEST_DIR/data/etc/msd-auth" "$TEST_DIR/data/etc/empty"
+check_etc_warning no
+touch "$TEST_DIR/data/etc/msd-auth/muromi.hash"
+check_etc_warning no
+for extra in shadow .hidden msd-auth/extra; do
+	touch "$TEST_DIR/data/etc/$extra"
+	check_etc_warning yes
+	rm "$TEST_DIR/data/etc/$extra"
+done
+ln -s /nonexistent "$TEST_DIR/data/etc/unknown-link"
+check_etc_warning yes
+rm "$TEST_DIR/data/etc/unknown-link"
+check_etc_warning no
+printf 'ok - S03 warns only for unknown files, including hidden, nested and dangling symlinks\n'
+
 run_data_init() {
 	: > "$STUB_LOG"
 	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \

@@ -16,7 +16,7 @@ R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../researc
 
 | 区分 | 方針・要望 | 状態 | 関連 |
 |---|---|---|---|
-| 承認済み | 製品のrootを`*`でロックし、通常操作は`muromi`（UID/GID 1000、home `/data/home/muromi`）で行う。初回起動でpasswordを2回入力し、永続化・同期する。管理には固定Buildrootのsudo 1.9.17p2を使う。muromiのpasswordで再認証後は`sudo -i`を含むすべての管理操作を許可し、`NOPASSWD`は使わない。明示的な開発構成と物理操作を伴う復旧は、製品の通常loginから分離する。 | PR2/R03を製品buildへ接続。隔離hostの実setuid、target yescrypt、製品QEMUのuser A/B・restart・sudo再認証・RO mount・初回設定中断を確認。起動後passwd変更とrecovery resetはhostのみ。実機は未確認 | [R02の設計](r02-login.md)、[残件R02/R03](../research/pending-work.csv) |
+| 承認済み | 製品のrootを`*`でロックし、通常操作は`muromi`（UID/GID 1000、home `/data/home/muromi`）で行う。初回起動でpasswordを2回入力し、永続化・同期する。管理には固定Buildrootのsudo 1.9.17p2を使う。muromiのpasswordで再認証後は`sudo -i`を含むすべての管理操作を許可し、`NOPASSWD`は使わない。明示的な開発構成と物理操作を伴う復旧は、製品の通常loginから分離する。 | PR2/R03を製品buildへ接続。隔離hostの実setuid、target yescrypt、製品QEMUのuser A/B・restart・sudo再認証・RO mount・初回設定中断を確認。起動後passwd変更とrecovery強制resetも実QEMUで次bootの旧password拒否・新password loginを確認。実機は未確認 | [R02の設計](r02-login.md)、[残件R02/R03](../research/pending-work.csv) |
 | 暗号強化の要望と後日の決定 | 署名と暗号をP-384以上にし、可能ならPQCにする。速度とのtrade-offは利用者が判断する。 | Q1は追加決定でbr2-externalのRAUC digest指定patchを採用し、root CAを含めML-DSA-87/CMS SHA-512へ直接移行予定。P-384を経由せず旧端末はSD焼き直し。Q2は強いhybrid優先と古典fallback・SECLEVEL2維持、Q3はKDF/Btrfs checksum維持。追加の未判断と実装を分ける | [Q1〜Q3・固定版の制限・未判断](../research/security/crypto-strength.md)、[R10/R41](../research/pending-work.csv) |
 
 ## 現行のdata暗号化の決定（2026-11-26）
