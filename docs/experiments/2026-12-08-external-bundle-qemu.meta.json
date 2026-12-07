@@ -1,0 +1,119 @@
+{
+  "inputs": {
+    "image": {
+      "sha256": "47f4d07b417d04a182a98b0a5133804d4af3857ce598a2fc31b8330b3160c732",
+      "size": 1241513984
+    },
+    "bundle": {
+      "sha256": "468252d7a222569a13df8cdfe651c218064352ee93f089ba1e45b86f48091fce",
+      "size": 36307668
+    }
+  },
+  "version": 1796647307,
+  "initial_version": 1796647306,
+  "compatible": "msd_cardputerzero",
+  "image_keyring_sha256": "98068a5ecee7d29e6fb507eb43dfb609a546cde829c829a13692215c27953b7c",
+  "system_conf_sha256": "13b52667f1a4c4afc27cdca4113d3813f3c4be1d213db56e622fd0b8360a32c2",
+  "kernel_sha256": "3aa75b690cf09fc2e1d4a5d4eca864f4024936768fdf2554590c1584d2137a2b",
+  "dtb_sha256": "f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
+  "baseline_commit": "e120b6b05f0887ce6da42558d4e4f84d4f466794",
+  "harness_files_sha256": {
+    "board/cardputerzero/tools/bench/rauc-writer-external.py": "b1884a5a59bc2c2b1ef53006bfdaab02dfaa21483d0ebb5fe9ae8ba47bd2ef52",
+    "board/cardputerzero/tools/bench/rauc-writer-qemu.py": "4b0960441bd8573f32c58356f05b7fb51f7ee13cd1808f4f0f57bcc08c994cc8",
+    "board/cardputerzero/tools/bench/rauc-streaming-qemu.py": "e62dff40d9bf8be3a6410f236ba99400507a1f80a5a029107b797ea7d4761189",
+    "board/cardputerzero/tools/bench/rauc-backend-qemu.py": "5b5f0ab56d1ecad7c83c69f2cbc7ffae8ebd0d31827670817a50cc9be6e7b554",
+    "board/cardputerzero/qemu/boot-test.py": "1d798eb9a4f65abbd9cd2b237f5bbcf2a09edfc883fbc1f00a74b1b88246a512",
+    "board/cardputerzero/qemu/serial-session.py": "0eaf499c0342913f36837e872b49e50fc707a9fd88412530a285b490f60e8f81",
+    "board/cardputerzero/qemu/run-qemu.sh": "c0c2a39b7b995a1809f4b4703e609ea7e4f81ac28f1bb4883f1c1b298ef1552f"
+  },
+  "image_build_id": "a063ec6bcf149944497b55dbdb6dd71f65985d31",
+  "image_key_origin": "dev",
+  "ca_algorithm": "ML-DSA-87",
+  "cms_digest": "SHA-512",
+  "cms_signer_algorithm": "ML-DSA-87",
+  "buildroot_version": "2026.08.2",
+  "buildroot_gitlink": "bbbdab36565d4941b6b0449a0eedb5aac8a10c2e",
+  "target_gcc_version": "14.3.0",
+  "guest_kernel_version": "6.18.64-v8",
+  "host_kernel": "7.0.0-44-generic",
+  "container_os": "Debian 13",
+  "container_image": "sha256:b6518c02d3f8f84f45ecbca805b649632ba5687a50a86a6d6b8fb2b6e1c54483",
+  "qemu_version": "11.1.3",
+  "qemu_sha256": "2a08672a2d96c736dfdd748cf70ae55fdda50dd6f0d07b4efdba799c5ced8867",
+  "host_openssl_version": "3.5.9",
+  "host_rauc_version": "1.15.2",
+  "source_build_state": "warm; no reconfigure; only seed repacked",
+  "login_mode": "legacy-root",
+  "boot_timeout_seconds": 1800,
+  "negative_controls": [
+    {
+      "case": "empty",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    },
+    {
+      "case": "tampered",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    },
+    {
+      "case": "same-version",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    },
+    {
+      "case": "mismatched",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    },
+    {
+      "case": "signature",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    },
+    {
+      "case": "other-ca",
+      "exit": 1,
+      "no_qemu": true,
+      "passed": true
+    }
+  ],
+  "run_id": "04",
+  "status": "passed",
+  "acceptance": {
+    "status": "passed",
+    "started": 1796672002.5628443,
+    "login_mode": "legacy-root",
+    "inputs": {
+      "image": {
+        "sha256": "47f4d07b417d04a182a98b0a5133804d4af3857ce598a2fc31b8330b3160c732",
+        "size": 1241513984
+      },
+      "bundle": {
+        "sha256": "468252d7a222569a13df8cdfe651c218064352ee93f089ba1e45b86f48091fce",
+        "size": 36307668
+      }
+    },
+    "version": 1796647307,
+    "initial_version": 1796647306,
+    "compatible": "msd_cardputerzero",
+    "image_keyring_sha256": "98068a5ecee7d29e6fb507eb43dfb609a546cde829c829a13692215c27953b7c",
+    "system_conf_sha256": "13b52667f1a4c4afc27cdca4113d3813f3c4be1d213db56e622fd0b8360a32c2",
+    "kernel_sha256": "3aa75b690cf09fc2e1d4a5d4eca864f4024936768fdf2554590c1584d2137a2b",
+    "dtb_sha256": "f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094",
+    "finished": 1796674523.6555958
+  },
+  "source_inputs_unchanged": true,
+  "csv_rows": 26,
+  "csv_sha256": "59286c0da774315e72ef5db2bb6f9812e88186fd281123febc6c4b47d8af4e0d",
+  "evidence_archive": "2026-12-08-external-bundle-qemu.tar.gz",
+  "evidence_sha256": "548f45747f77a2e038eb99ed0d65ade493101f7258e23528b787bdb0dbdf4a83",
+  "evidence_files": 74,
+  "failed_trial_code_hashes": "not captured; guest commands retained in phase JSON",
+  "root_payload_size": 26898432
+}

@@ -858,7 +858,8 @@ class QemuHarnessTests(unittest.TestCase):
             root = Path(temporary)
             (root / "build/images").mkdir(parents=True)
             (root / "build/images/sdcard.img").write_bytes(b"source image")
-            args = m.argparse.Namespace(build=root / "build", output_dir=root / "out", boot_timeout=1)
+            args = m.argparse.Namespace(build=root / "build", output_dir=root / "out", boot_timeout=1,
+                                        bundle=None, image=None, initial_version=None, login_mode="user")
             with mock.patch.object(m.argparse.ArgumentParser, "parse_args", return_value=args), \
                     mock.patch.object(m.subprocess, "check_output",
                                       side_effect=["fixture\n", FileNotFoundError("compiler")]), \
