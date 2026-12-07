@@ -2,11 +2,20 @@
 
 ## 現在の範囲
 
-[SBOMとlegal-infoの調査](sbom-coverage.md)に続く選択肢Aの実装です。collectorは[固定pin](../../../board/cardputerzero/legal-info/bootlin-2025.08-1.json)を使い、製品のrootfsではなくbuild host上で動きます。CIでは`make legal-info`成功後に[collector](../../../.github/scripts/legal-info-supplement.py)を実行し、その後のlegal-info tarへsupplementも含めます。
+[SBOMとlegal-infoの調査](sbom-coverage.md)に続く選択肢Aの実装です。collectorは[2026.08-1の固定pin](../../../board/cardputerzero/legal-info/bootlin-2026.08-1.json)を使い、製品のrootfsではなくbuild host上で動きます。CIでは`make legal-info`成功後に[collector](../../../.github/scripts/legal-info-supplement.py)を実行し、その後のlegal-info tarへsupplementも含めます。
+
+2026-12-07の更新候補はBootlin `aarch64--glibc--stable-2026.08-1`です。
+builderは`48bfc2c656979dbbb24277ffc6746ea7a6af4a50`、26 component、
+48 license file、24 source archiveを記録します。sourceは合計373,369,524 bytesです。
+pin作成時にはlicenseとsource本文を全件取得してhashを照合しました。
+collectorが毎回source archive本文も収集する、という意味ではありません。
+Linux headers 5.10.269の3 license fileは今回のsummaryに宣言されたものを収集し、
+旧SDKの未宣言状態を別版の本文で埋めません。
+[更新実験](../../experiments/2026-12-07-buildroot-202611.md)へ検証範囲を分けます。
 
 [実験](../../experiments/2026-11-13-legal-info-supplement.md)では、元のREADMEと全261 fileを保持し、製品側BuildrootのarchiveとBootlinの41 license fileを追加しました。元の`legal-info.sha256`は変更せず、補足内の`SHA256SUMS`で追加fileを照合します。これは元packageの警告を解決する変数定義ではありません。
 
-## 一次資料と固定
+## 2026-11-13の旧SDKの一次資料と固定
 
 - SDKのREADME・summary・configは、Buildrootが固定する`aarch64--glibc--stable-2025.08-1`のものです。3 fileのSHA-256をpinし、別のtoolchainを黙って収集しないようにしました。
 - SDKの`summary.csv`はheaderを除いて27 recordです。`gcc-final`と`gdb`が各2回現れるため、同じcomponent/versionをまとめたcollectorの25 componentとは数え方が違います。source配布の23 archiveとも別の単位です。

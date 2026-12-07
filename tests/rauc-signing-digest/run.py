@@ -47,8 +47,8 @@ class SigningDigest(unittest.TestCase):
                                  ("mksquashfs", cls.host / "mksquashfs")):
             option = {"openssl": "version", "rauc": "--version", "mksquashfs": "-version"}[name]
             versions[name] = cls.call("version-" + name, executable, option).stdout.strip()
-        if "3.5.9" not in versions["openssl"] or "1.15.2" not in versions["rauc"]:
-            raise AssertionError("requires OpenSSL 3.5.9 and RAUC 1.15.2")
+        if "3.5.10" not in versions["openssl"] or "1.15.2" not in versions["rauc"]:
+            raise AssertionError("requires OpenSSL 3.5.10 and RAUC 1.15.2")
         metadata = {
             "base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "buildroot_commit": subprocess.check_output(["git", "-C", str(ROOT / "vendor/buildroot"),

@@ -20,7 +20,7 @@ release workflowが署名・配布する更新物はRAUCの.raucbだけとし、
 URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)に従う。
 
 発行するroot CAとrelease鍵・証明書はML-DSA-87、CMS content digestはSHA-512とする。
-固定OpenSSL 3.5.9と、digest指定patchを適用したRAUC 1.15.2を使う。
+固定OpenSSL 3.5.10と、digest指定patchを適用したRAUC 1.15.2を使う。
 本番のML-DSA-87公開CA・release証明書を登録した。P-256とML-DSA-87の混在は引き続き拒否する。
 公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行と本番署名を止める。
 旧端末はSD imageを焼き直す。橋渡しbundleと両CAの併置は作らない。
@@ -41,7 +41,7 @@ RAUCの由来はtargetの`/usr/lib/rauc/key-origin`へ`dev`または`release`と
 
 ## offlineでの発行
 
-Python 3.9以降と固定OpenSSL 3.5.9を用意する。信頼できるsource一式をoffline機へ移し、scriptのhashを別経路で照合する。
+Python 3.9以降と固定OpenSSL 3.5.10を用意する。信頼できるsource一式をoffline機へ移し、scriptのhashを別経路で照合する。
 以下の`OPENSSL`は、その固定版binaryの絶対pathとする。runnerやOSの別版へ代替しない。
 以下の`SOURCE`はsource一式の根、`OFFLINE`はrepositoryとbuild出力の外にある保管先とする。
 発行先directoryは新規に作る。既存の鍵を上書きしない。rootの作成と利用にはpassphraseをTTYで入力する。
@@ -147,14 +147,14 @@ Secretの証明書を正規化したPEMがcommit済みの証明書と一致し�
 
 | 方法 | 採否と理由 |
 |---|---|
-| 同じbuild jobのhost RAUCを渡す | 採用。digest指定patch済み1.15.2、OpenSSL 3.5.9、mksquashfsとBuildroot hostの共有libraryをruntimeへ複製する。鍵はbuildへ渡さない |
+| 同じbuild jobのhost RAUCを渡す | 採用。digest指定patch済み1.15.2、OpenSSL 3.5.10、mksquashfsとBuildroot hostの共有libraryをruntimeへ複製する。鍵はbuildへ渡さない |
 | sign jobでhost RAUCを再buildする | 今回は不採用。依存も含む二重buildと15分のsign job制限を避ける |
 | runnerのRAUCや別のOCIを導入する | 今回は不採用。固定版・既存optionとの不一致や新しい依存を増やさない |
 
 buildとsignは同じsourceの開発OCIを使い、runtimeのsystem libraryとの互換性を保つ。
 runtimeの作成時にBuildroot固定版のhost-patchelfを使い、ELFのRPATHをbinaryは`$ORIGIN/../lib`、libraryは`$ORIGIN`に変える。元のbuildのlibraryを許可するだけの修正はしない。
 patchelfはruntimeの作成だけに使い、sign jobには渡さない。無変更の絶対RPATHを許す案は再配置を満たさず、sign側の再buildは二重buildになるため採用しない。
-sign jobは同じartifactのOpenSSL 3.5.9、RAUC 1.15.2と`--signing-digest`の有無を検査し、署名時には必ず`--signing-digest=sha512`を渡す。
+sign jobは同じartifactのOpenSSL 3.5.10、RAUC 1.15.2と`--signing-digest`の有無を検査し、署名時には必ず`--signing-digest=sha512`を渡す。
 mksquashfsがrootfs用sort wrapperに置き換わっている場合は、元のmksquashfs.origのELFを渡し、build treeへの絶対pathを持ち込まない。
 同一runのartifact名、COMMIT、各fileのSHA256SUMS、その一覧自体のbuild outputのhashを署名前に照合する。
 artifactで失われる実行権限はhash照合後に復元する。runtimeは署名入力と同じくbuild jobの成果物を信頼する設計であり、独立したtoolchainの証明を追加したものではない。

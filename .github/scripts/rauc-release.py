@@ -80,8 +80,8 @@ def runtime(host, destination):
 
 
 def validate_tools(openssl, rauc):
-    if not PKI.run(openssl, "version").startswith(b"OpenSSL 3.5.9 "):
-        raise ValueError("release requires fixed OpenSSL 3.5.9")
+    if not PKI.run(openssl, "version").startswith(b"OpenSSL 3.5.10 "):
+        raise ValueError("release requires fixed OpenSSL 3.5.10")
     if PKI.run(rauc, "--version").strip() != b"rauc 1.15.2":
         raise ValueError("release requires RAUC 1.15.2")
     if b"--signing-digest" not in PKI.run(rauc, "bundle", "--help"):

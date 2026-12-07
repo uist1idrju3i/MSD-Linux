@@ -4,9 +4,18 @@
 
 2026-11-13に[利用者の方針](../../design/product-decisions.md)が追加された。legacy EAP／TLS-PSK互換は維持せず、標準更新frameworkへの移行比較が終わるまではCMSと現行CLIを残す。速度を容量より優先し、asmを維持する。同日19:52 JSTにDEFAULT groupsとML-KEMの維持を決定した。[PQCの決定と残件](openssl-pqc-groups.md)を参照する。以下はその方針に沿う削減候補で、製品設定への反映は未実施。保存済み採取値とCSVの2026-11-12時点の採否は変更しない。
 
-## 現在の入力と保存済みrootfs
+## 2026-12-07の更新候補
 
-固定Buildrootは`8b238854d909c9cce32ef9671d968b03e323b55d`、recipe上は3.6.5。[外部override](../../../board/cardputerzero/package-overrides.mk)がtarget/hostの版を3.5.9へ固定する。[系列判断](openssl-series.md)と[保守記録](../dependencies/openssl-maintenance.md)は変更しない。3.5.9に未収録のadvisory修正を、機能削減で代替したとは扱わない。
+現在の更新候補はBuildroot 2026.11のrecipeが選ぶOpenSSL 3.5.10であり、
+外部版overrideの撤去を検証中である。
+[新KconfigとConfigureの照合](buildroot-202611.md)と
+[full buildの比較](../../experiments/2026-12-07-buildroot-202611.md)を別に記録する。
+以下の3.5.9の数値・148 token表・保存済みrootfsは当時の実験入力であり、
+3.5.10の測定値へ書き換えない。
+
+## 2026-11-12の入力と保存済みrootfs
+
+当時の固定Buildrootは`8b238854d909c9cce32ef9671d968b03e323b55d`、recipe上は3.6.5。[当時の外部override](https://github.com/uist1idrju3i/MSD-Linux/blob/a063ec6bcf149944497b55dbdb6dd71f65985d31/board/cardputerzero/package-overrides.mk)がtarget/hostの版を3.5.9へ固定する。[系列判断](openssl-series.md)と[保守記録](../dependencies/openssl-maintenance.md)へ経緯を残す。3.5.9に未収録だったadvisory修正を、機能削減で代替したとは扱わない。
 
 サイズと実引数は[3.5 LTS実験](../../experiments/2026-11-12-openssl-3.5-lts.md)の保存済み`output-openssl-lts`から再採取した。現在のHEADから新しく構築したrootfsではない。[今回の採取値・hash](../../experiments/2026-11-12-openssl-minimal-plan.csv)は過去のfile一覧と一致する。圧縮率、RAM、速度の比較はしていない。
 

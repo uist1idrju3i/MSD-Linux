@@ -1,6 +1,49 @@
 # Buildrootと外部toolchainの依存監査
 
-## 固定した入力とSBOM実物
+## 2026-12-07の更新候補
+
+2026.08.xの保守終了は2026年12月である。2026-12-03公開の2026.11へ更新する。
+製品のmain基準は`a063ec6bcf149944497b55dbdb6dd71f65985d31`、
+旧gitlinkは`bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`、
+新gitlinkは`fdd5941e9753447802dc5fdcd67da3fc31f86659`である。
+shallow submoduleを維持し、vendor内のsourceは編集しない。
+full buildと比較は[実験記録](../../experiments/2026-12-07-buildroot-202611.md)、
+新機能・option・既定値の採否は[設定の表](../component-options/buildroot-202611.md)へ分ける。
+検証が終わるまでは採用完了とは扱わない。
+
+| 部品 | 旧製品の実効版 | 新構成 | 監査・比較する点 |
+|---|---|---|---|
+| Bootlin AArch64 glibc stable | 2025.08-1 | 2026.08-1 | 最大の互換性リスク。独立したfresh出力を用い、ABI・kernel設定・全target file差分を比較 |
+| GCC | 14.3.0 | 15.3.0 | C23既定、union初期化、最適化とA53。LP64を維持 |
+| binutils | 2.43.1 | 2.45.1 | 2.44・2.45のlink/assembler変更、LTO、SFrame ABI。別architectureのoptionをA53へ流用しない |
+| GDB | 15.2 | 16.3 | SDKのhost debugger。製品rootfsへdebuggerを追加する変更ではない |
+| glibc | 2.41-70-g1502c248d58cb99a203731707987a4342926e830 | 2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3 | C23、termios、allocator、thread・loader・security変更。版表記だけで旧SDKのbackport有無を断定しない |
+| Linux headers | 5.4.296 | 5.10.269 | toolchain UAPI。製品の固定Raspberry Pi kernelとは別 |
+| OpenSSL | override 3.5.9 | recipe 3.5.10 | 旧recipe自体は3.6.5。override・追加hash撤去の条件、ML-DSA-87/SHA-512とhybrid groupを再確認 |
+| cryptsetup | override 2.8.9 | recipe 2.8.9 | 旧recipeは2.8.7。[撤去条件](../component-options/cryptsetup-2.8.9.md)を満たして版overrideとhashを撤去する |
+| zstd | 1.5.7 | 1.6.0 | memory-safety修正、legacy形式、host pzstdとtargetの未採用optionを区別 |
+| kbd / kmod | 2.9.0 / 34.2 | 2.10.0 / 34.3 | console tool・keymap、module依存解析とerror path。配送方針は維持 |
+| RAUC | 1.15.2 | 1.15.2 | 0001〜0003 patchを変更せず適用し、3.5.10に対するhost署名・検証・runtimeを再試験 |
+
+Buildrootの中間commit、CHANGES、infra、採用targetとhost依存を対象にする。
+hostのccache、expat、GLib、Meson、libconfuse、json-c、Python build/installer/
+packaging/setuptools/wheel、xxhash等の変更も製品の再現性・供給経路に影響する。
+target packageだけの版表では監査完了としない。
+hash fileなしを失敗にする変更は採用し、downloadする外部packageを含めて検査する。
+既定architecture変更で別CPUを選んだとは扱わず、解決済みconfigを比較する。
+
+Bootlinの[新pin](../../../board/cardputerzero/legal-info/bootlin-2026.08-1.json)は
+26 component、48 license file、24 source archiveを列挙する。
+SDK archiveのSHA-256は
+`0213efac9b5577f20d58de9431960a191347ffc2257b27ffe7250522bf1f7867`、
+builderは`48bfc2c656979dbbb24277ffc6746ea7a6af4a50`である。
+licenseとsource本文のhash照合、製品legal-info、補足collectorは別の検査とする。
+新SDK内包物のlicense宣言の増減を、一律なlicense変更なしという表現で省略しない。
+SBOMで外部toolchainが一行になる限界も残るため、CVE件数を内包libc等の網羅検査とはしない。
+
+以下の表と数値は2026-11の取得記録である。過去の候補表を新構成の測定値に書き換えない。
+
+## 2026-11の固定入力とSBOM実物
 
 基準はBuildroot commit `8b238854d909c9cce32ef9671d968b03e323b55d` とMSD/Linux commit `1395e9d142a0970fc68e57818e51af02e2d99f2f`。通常buildの[run 41486595026](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026)が保存した[artifact](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026/artifacts/13163313182)の `sbom.cdx.json` と `buildroot-show-info.json` を読んだ。取得した入力のhash・byte数は[source-record.json](source-record.json)にある。
 

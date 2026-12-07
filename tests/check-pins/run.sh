@@ -463,6 +463,14 @@ assert module.parse_buildroot_point_release(
     "2026.08.x",
 ) == ("2026.08.1", "d" * 40)
 assert module.parse_buildroot_point_release("", "2026.08.x") == ("", "")
+assert module.parse_buildroot_point_release(
+    f"{'a' * 40}\trefs/tags/2026.11\n"
+    f"{'b' * 40}\trefs/tags/2026.11^{{}}\n"
+    f"{'c' * 40}\trefs/tags/2026.11-rc3\n"
+    f"{'d' * 40}\trefs/tags/2027.02.1^{{}}\n",
+    "2026.11.x",
+) == ("2026.11", "b" * 40)
+assert module.parse_buildroot_point_release("", "2026.11.x") == ("", "")
 assert module.parse_runner_labels("| `ubuntu-24.04` | beta image |\n") == [
     ("ubuntu-24.04", "beta")
 ]
@@ -703,6 +711,21 @@ with patch.object(module, 'fetch', side_effect=OSError('offline')), contextlib.r
     assert module.upstream_summary(module.openssl_rows(passed, date(2026, 11, 12))) == '監視失敗（未確認）'
 override_file.unlink()
 print('ok - monitors the override series, supported retirement candidates and invalid/offline inputs')
+
+with patch.object(module, 'fetch', lambda url: (
+        'LIBOPENSSL_VERSION = 3.5.10\n' if url.endswith('/package/libopenssl/libopenssl.mk')
+        else openssl_fetch(url).replace('openssl-3.5.9.tar.gz', 'openssl-3.5.10.tar.gz'))):
+    rows = module.openssl_rows(passed, date(2026, 12, 7))
+    assert rows[0][1:4] == ('3.5.10', '4.1.0', '更新あり')
+    assert rows[2][1:4] == ('3.5.10', '3.5.10', '最新')
+    assert not any('retirement' in row[0] for row in rows)
+with patch.object(module, 'fetch', lambda url: (
+        'LIBOPENSSL_VERSION = 3.5.8\n' if url.endswith('/package/libopenssl/libopenssl.mk')
+        else openssl_fetch(url))):
+    assert module.openssl_rows(passed, date(2026, 12, 7))[2][1:4] == ('3.5.8', '3.5.9', '更新あり')
+with patch.object(module, 'fetch', side_effect=OSError('offline')), contextlib.redirect_stderr(io.StringIO()):
+    assert module.upstream_summary(module.openssl_rows(passed, date(2026, 12, 7))) == '監視失敗（未確認）'
+print('ok - after override retirement, monitors both the adopted OpenSSL series and newer series')
 
 for bad in (
     '', openssl_downloads.replace('End-of-Life', 'Unknown'),

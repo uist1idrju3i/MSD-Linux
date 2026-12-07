@@ -1,0 +1,746 @@
+{
+  "schema": 1,
+  "toolchain": "aarch64--glibc--stable-2026.08-1",
+  "toolchain_archive_sha256": "0213efac9b5577f20d58de9431960a191347ffc2257b27ffe7250522bf1f7867",
+  "builder_commit": "48bfc2c656979dbbb24277ffc6746ea7a6af4a50",
+  "metadata_sha256": {
+    "summary.csv": "da71ea6f278ae7314e122fb382a8860b19e88252bc89a730eea2a7f8d3c95621",
+    "README.txt": "2573dd10c35ca429c3521b2d1c102a7288625597e923f9709172a9f107c3321f",
+    "buildroot.config": "73a3ebb0b7724bf74187a79eec53dee816038fb47027b5b5320618f533403bba"
+  },
+  "components": [
+    {
+      "component": "gcc-final",
+      "version": "15.3.0",
+      "license_labels": [
+        "GPL-3.0-with-GCC-exception",
+        "GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0"
+      ],
+      "licenses": [
+        {
+          "path": "gcc-final-15.3.0/COPYING.RUNTIME",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-final-15.3.0/COPYING.RUNTIME",
+          "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+        },
+        {
+          "path": "gcc-final-15.3.0/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-final-15.3.0/COPYING",
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        },
+        {
+          "path": "gcc-final-15.3.0/COPYING3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-final-15.3.0/COPYING3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "gcc-final-15.3.0/COPYING.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-final-15.3.0/COPYING.LIB",
+          "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+        },
+        {
+          "path": "gcc-final-15.3.0/COPYING3.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-final-15.3.0/COPYING3.LIB",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+        }
+      ],
+      "source_archive": "gcc-15.3.0.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gcc/gcc.hash",
+      "hash_metadata_sha256": "541b66e9e32fcfa894d29c9345212186a5c5768f11f1fa910ecfcc83d02c986a",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/gcc-final-15.3.0/gcc-15.3.0.tar.xz",
+      "source_hashes": {
+        "sha512": "0de9e296153b52c021b1c7e63c9c62151d7a0ac03f23ce6e9f772c1b0eb783f6acdd81cc4567bfe4128a6f64968c2cfc8eff40b36229cba7425349f7d637c654"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/gcc-final-15.3.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gcc",
+      "source_bytes": 101253696
+    },
+    {
+      "component": "glibc",
+      "version": "2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3",
+      "license_labels": [
+        "GPL-2.0+ (programs), LGPL-2.1+, BSD-2-Clause, BSD-3-Clause, BSL-1.0, FSFAP, ISC, other permissive licenses, public domain (library), LGPL-3.0+ (sysdeps/htl/raise.c, for Hurd only), GPL-3.0+ (scripts/move-if-change), GPL-3.0+ WITH Texinfo-exception (manual/texinfo.tex), GFDL-1.3-or-later (manual)"
+      ],
+      "licenses": [
+        {
+          "path": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYINGv2",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYINGv2",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "path": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYING.LESSERv2",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYING.LESSERv2",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        },
+        {
+          "path": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYINGv3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/COPYINGv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "path": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/LICENSES",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/LICENSES",
+          "sha256": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"
+        },
+        {
+          "path": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/manual/fdl-1.3.texi",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/manual/fdl-1.3.texi",
+          "sha256": "297ad42928811894f3abc955526431b1e7856e6766eecb7de2a5a0aa2915e5cf"
+        }
+      ],
+      "source_archive": "glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3-git4.tar.gz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/glibc/glibc.hash",
+      "hash_metadata_sha256": "8a94717f323bd87465150482e4ccfae2df95622cdbb895de1a4e493fa4ce5e41",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3-git4.tar.gz",
+      "source_hashes": {
+        "sha256": "39f6808e31a02da42f774912c6754ea22d5f076c4e935b1e233f3602d4d772c0"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/glibc-2.44-36-g2d5421ffca8893534d5e02ad38c28acd8e778fa3/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/glibc",
+      "source_bytes": 41529119
+    },
+    {
+      "component": "linux-headers",
+      "version": "5.10.269",
+      "license_labels": [
+        "GPL-2.0"
+      ],
+      "licenses": [
+        {
+          "path": "linux-headers-5.10.269/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/linux-headers-5.10.269/COPYING",
+          "sha256": "fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0"
+        },
+        {
+          "path": "linux-headers-5.10.269/LICENSES/preferred/GPL-2.0",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/linux-headers-5.10.269/LICENSES/preferred/GPL-2.0",
+          "sha256": "f6b78c087c3ebdf0f3c13415070dd480a3f35d8fc76f3d02180a407c1c812f79"
+        },
+        {
+          "path": "linux-headers-5.10.269/LICENSES/exceptions/Linux-syscall-note",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/linux-headers-5.10.269/LICENSES/exceptions/Linux-syscall-note",
+          "sha256": "8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f"
+        }
+      ],
+      "source_archive": "linux-5.10.269.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/linux/before-6.17/linux.hash",
+      "hash_metadata_sha256": "02c9edff8907cd34dfb67116d7db909dc9fa8d5fd2cda3788b5121ac16977d65",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/linux-headers-5.10.269/linux-5.10.269.tar.xz",
+      "source_hashes": {
+        "sha256": "9c5a168119406674ff3bcf366a3a235206eecfa7b79f04629b31a7cc678cc6e9"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/linux-headers-5.10.269/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/linux/before-6.17",
+      "source_bytes": 120931368
+    },
+    {
+      "component": "gdb",
+      "version": "16.3",
+      "license_labels": [
+        "GPL-2.0+, LGPL-2.0+, GPL-3.0+, LGPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "gdb-16.3/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gdb-16.3/COPYING",
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        },
+        {
+          "path": "gdb-16.3/COPYING.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gdb-16.3/COPYING.LIB",
+          "sha256": "56bdea73b6145ef6ac5259b3da390b981d840c24cb03b8e1cbc678de7ecfa18d"
+        },
+        {
+          "path": "gdb-16.3/COPYING3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gdb-16.3/COPYING3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "gdb-16.3/COPYING3.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gdb-16.3/COPYING3.LIB",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+        }
+      ],
+      "source_archive": "gdb-16.3.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gdb/gdb.hash",
+      "hash_metadata_sha256": "e81c591181fa31eb967f6be7747bfa57522e0cd44619dc2d7bd5c37542d6b0bc",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/gdb-16.3/gdb-16.3.tar.xz",
+      "source_hashes": {
+        "sha512": "fffd6689c3405466a179670b04720dc825e4f210a761f63dd2b33027432f8cd5d1c059c431a5ec9e165eedd1901220b5329d73c522f9a444788888c731b29e9c"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/gdb-16.3/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gdb",
+      "source_bytes": 24434444
+    },
+    {
+      "component": "readline",
+      "version": "8.3",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "readline-8.3/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/readline-8.3/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        }
+      ],
+      "source_archive": "readline-8.3.tar.gz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/readline/readline.hash",
+      "hash_metadata_sha256": "a3b64e3cdbdcab60e2389a7da783b1a95bbac68efba1adf110a33df5b79f88ca",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/readline-8.3/readline-8.3.tar.gz",
+      "source_hashes": {
+        "sha256": "fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/readline-8.3/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/readline",
+      "source_bytes": 3419642
+    },
+    {
+      "component": "ncurses",
+      "version": "6.6-20251231",
+      "license_labels": [
+        "MIT with advertising clause"
+      ],
+      "licenses": [
+        {
+          "path": "ncurses-6.6-20251231/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/ncurses-6.6-20251231/COPYING",
+          "sha256": "708999f95527e1ffa670c6fce288c6c600cb477dd04afcc1171422b3dd4ee226"
+        }
+      ],
+      "source_archive": "ncurses-6.6-20251231.tar.gz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/ncurses/ncurses.hash",
+      "hash_metadata_sha256": "e40ac30d2ce2cfcf5ff8878b066e819961baa5f59ccf6c4435cb21e9b486a75d",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/ncurses-6.6-20251231/ncurses-6.6-20251231.tar.gz",
+      "source_hashes": {
+        "sha256": "9796dfb0e790bac2a994a86df83adddc1a96021cbc02c44c4f2ea886069bd91d"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/ncurses-6.6-20251231/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/ncurses",
+      "source_bytes": 3663089
+    },
+    {
+      "component": "buildroot",
+      "version": "toolchains.bootlin.com-2026.08-1",
+      "license_labels": [
+        "GPL-2.0+"
+      ],
+      "licenses": [
+        {
+          "path": "buildroot/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/buildroot/COPYING",
+          "sha256": "9755181e27175cb3510b4da8629caa406fb355a19aa8e7d55f06bf8ab33323c4"
+        }
+      ],
+      "source_archive": "not saved",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/COPYING",
+      "hash_metadata_sha256": "9755181e27175cb3510b4da8629caa406fb355a19aa8e7d55f06bf8ab33323c4",
+      "source_url": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50",
+      "source_hashes": {},
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/buildroot-toolchains.bootlin.com-2026.08-1/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50",
+      "source_bytes": null
+    },
+    {
+      "component": "bison",
+      "version": "3.8.2",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "bison-3.8.2/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/bison-3.8.2/COPYING",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        }
+      ],
+      "source_archive": "bison-3.8.2.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/bison/bison.hash",
+      "hash_metadata_sha256": "1ed347eb55e15976b363778c9e565922fc3c5f614e2747f4a889528a9f263069",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/bison-3.8.2/bison-3.8.2.tar.xz",
+      "source_hashes": {
+        "sha256": "9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/bison-3.8.2/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/bison",
+      "source_bytes": 2817324
+    },
+    {
+      "component": "m4",
+      "version": "1.4.21",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "m4-1.4.21/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/m4-1.4.21/COPYING",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        }
+      ],
+      "source_archive": "m4-1.4.21.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/m4/m4.hash",
+      "hash_metadata_sha256": "218e353e8a8c35b2b6cb08c7427c97c302d4ec09045140e3dde6912d2c718b10",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/m4-1.4.21/m4-1.4.21.tar.xz",
+      "source_hashes": {
+        "sha256": "f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/m4-1.4.21/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/m4",
+      "source_bytes": 2080016
+    },
+    {
+      "component": "tar",
+      "version": "1.35",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "tar-1.35/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/tar-1.35/COPYING",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        }
+      ],
+      "source_archive": "tar-1.35.cpio.gz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/tar/tar.hash",
+      "hash_metadata_sha256": "55369b101c7d3cde320b170737cc960fba35fbb57159879ecb58ca478f1eff40",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/tar-1.35/tar-1.35.cpio.gz",
+      "source_hashes": {
+        "sha256": "c77a38fcf25b21fd8209d20d35638744344ded239cfc7df80138bf46d3c6b16d"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/tar-1.35/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/tar",
+      "source_bytes": 4625633
+    },
+    {
+      "component": "gawk",
+      "version": "5.4.0",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "gawk-5.4.0/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gawk-5.4.0/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        }
+      ],
+      "source_archive": "gawk-5.4.0.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gawk/gawk.hash",
+      "hash_metadata_sha256": "f7f86cdd00a62cc63c1c9c2ba8e82f1c057b3be693210af0b092ec96ed6ec4cb",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/gawk-5.4.0/gawk-5.4.0.tar.xz",
+      "source_hashes": {
+        "sha256": "3dd430f0cd3b4428c6c3f6afc021b9cd3c1f8c93f7a688dc268ca428a90b4ac1"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/gawk-5.4.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gawk",
+      "source_bytes": 3803276
+    },
+    {
+      "component": "gcc-initial",
+      "version": "15.3.0",
+      "license_labels": [
+        "GPL-2.0, GPL-3.0, LGPL-2.1, LGPL-3.0"
+      ],
+      "licenses": [
+        {
+          "path": "gcc-initial-15.3.0/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-initial-15.3.0/COPYING",
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        },
+        {
+          "path": "gcc-initial-15.3.0/COPYING3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-initial-15.3.0/COPYING3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "gcc-initial-15.3.0/COPYING.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-initial-15.3.0/COPYING.LIB",
+          "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+        },
+        {
+          "path": "gcc-initial-15.3.0/COPYING3.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gcc-initial-15.3.0/COPYING3.LIB",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+        }
+      ],
+      "source_archive": "gcc-15.3.0.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gcc/gcc.hash",
+      "hash_metadata_sha256": "541b66e9e32fcfa894d29c9345212186a5c5768f11f1fa910ecfcc83d02c986a",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/gcc-final-15.3.0/gcc-15.3.0.tar.xz",
+      "source_hashes": {
+        "sha512": "0de9e296153b52c021b1c7e63c9c62151d7a0ac03f23ce6e9f772c1b0eb783f6acdd81cc4567bfe4128a6f64968c2cfc8eff40b36229cba7425349f7d637c654"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/gcc-initial-15.3.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gcc",
+      "source_bytes": 101253696
+    },
+    {
+      "component": "binutils",
+      "version": "2.45.1",
+      "license_labels": [
+        "GPL-3.0+, GPL-2.0+, LGPL-2.1+"
+      ],
+      "licenses": [
+        {
+          "path": "binutils-2.45.1/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/binutils-2.45.1/COPYING",
+          "sha256": "231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c"
+        },
+        {
+          "path": "binutils-2.45.1/COPYING3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/binutils-2.45.1/COPYING3",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        },
+        {
+          "path": "binutils-2.45.1/COPYING.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/binutils-2.45.1/COPYING.LIB",
+          "sha256": "56bdea73b6145ef6ac5259b3da390b981d840c24cb03b8e1cbc678de7ecfa18d"
+        }
+      ],
+      "source_archive": "binutils-2.45.1.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/binutils/binutils.hash",
+      "hash_metadata_sha256": "18e954bb7b07efe00972b4baf6c8cedc3e89c646744812d7e971bc94f0542e07",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/binutils-2.45.1/binutils-2.45.1.tar.xz",
+      "source_hashes": {
+        "sha512": "ea030419eba387579ab717be7e3223fc99e93b586860b06003c12489f93441640d4082736f76aa5e98233db4f46e232f536a45e471486de1f5b64e1b827c167e"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/binutils-2.45.1/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/binutils",
+      "source_bytes": 27962312
+    },
+    {
+      "component": "gmp",
+      "version": "6.3.0",
+      "license_labels": [
+        "LGPL-3.0+ or GPL-2.0+"
+      ],
+      "licenses": [
+        {
+          "path": "gmp-6.3.0/COPYING.LESSERv3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gmp-6.3.0/COPYING.LESSERv3",
+          "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+        },
+        {
+          "path": "gmp-6.3.0/COPYINGv2",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/gmp-6.3.0/COPYINGv2",
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        }
+      ],
+      "source_archive": "gmp-6.3.0.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gmp/gmp.hash",
+      "hash_metadata_sha256": "f6d6c6a3ae731b1d8b8a1accb68f292a34e0bb7b4ec19fe55c75d69694ec2b2c",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/gmp-6.3.0/gmp-6.3.0.tar.xz",
+      "source_hashes": {
+        "sha256": "a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/gmp-6.3.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/gmp",
+      "source_bytes": 2094196
+    },
+    {
+      "component": "autoconf",
+      "version": "2.73",
+      "license_labels": [
+        "GPL-3.0+ with exceptions"
+      ],
+      "licenses": [
+        {
+          "path": "autoconf-2.73/COPYINGv3",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/autoconf-2.73/COPYINGv3",
+          "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+        },
+        {
+          "path": "autoconf-2.73/COPYING.EXCEPTION",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/autoconf-2.73/COPYING.EXCEPTION",
+          "sha256": "1f1cde9fb68b9b3cff18c420894bec5bd4defacd700b7d13df54a887301e5350"
+        }
+      ],
+      "source_archive": "autoconf-2.73.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/autoconf/autoconf.hash",
+      "hash_metadata_sha256": "32f4aa0d5be0a269552d06d5dc3deef3b834a13cfd5a8a0712a10773bf897bd0",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/autoconf-2.73/autoconf-2.73.tar.xz",
+      "source_hashes": {
+        "sha256": "9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/autoconf-2.73/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/autoconf",
+      "source_bytes": 1417428
+    },
+    {
+      "component": "libtool",
+      "version": "2.5.4",
+      "license_labels": [
+        "GPL-2.0+ (libtool), LGPL-2.1+ (libltdl)"
+      ],
+      "licenses": [
+        {
+          "path": "libtool-2.5.4/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/libtool-2.5.4/COPYING",
+          "sha256": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6"
+        },
+        {
+          "path": "libtool-2.5.4/libltdl/COPYING.LIB",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/libtool-2.5.4/libltdl/COPYING.LIB",
+          "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+        }
+      ],
+      "source_archive": "libtool-2.5.4.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libtool/libtool.hash",
+      "hash_metadata_sha256": "092648e97da1f3dacef661009264576bf3fc293ba7505168d5ae6a01f84f56eb",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/libtool-2.5.4/libtool-2.5.4.tar.xz",
+      "source_hashes": {
+        "sha256": "f81f5860666b0bc7d84baddefa60d1cb9fa6fceb2398cc3baca6afaa60266675"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/libtool-2.5.4/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libtool",
+      "source_bytes": 1056924
+    },
+    {
+      "component": "automake",
+      "version": "1.16.5",
+      "license_labels": [
+        "GPL-2.0+"
+      ],
+      "licenses": [
+        {
+          "path": "automake-1.16.5/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/automake-1.16.5/COPYING",
+          "sha256": "ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6"
+        }
+      ],
+      "source_archive": "automake-1.16.5.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/automake/automake.hash",
+      "hash_metadata_sha256": "01455eb4410692e219e2e9c843884436539253217636301a45f67b96be302032",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/automake-1.16.5/automake-1.16.5.tar.xz",
+      "source_hashes": {
+        "sha256": "f01d58cd6d9d77fbdca9eb4bbd5ead1988228fdb73d6f7a201f5f8d6b118b469"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/automake-1.16.5/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/automake",
+      "source_bytes": 1601740
+    },
+    {
+      "component": "mpc",
+      "version": "1.4.1",
+      "license_labels": [
+        "LGPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "mpc-1.4.1/COPYING.LESSER",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/mpc-1.4.1/COPYING.LESSER",
+          "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+        }
+      ],
+      "source_archive": "mpc-1.4.1.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/mpc/mpc.hash",
+      "hash_metadata_sha256": "f76125f515cffc812f748d5d28e7aae478f4bbdaa8791df091e1f4523c74a445",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/mpc-1.4.1/mpc-1.4.1.tar.xz",
+      "source_hashes": {
+        "sha256": "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/mpc-1.4.1/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/mpc",
+      "source_bytes": 531992
+    },
+    {
+      "component": "mpfr",
+      "version": "4.2.2",
+      "license_labels": [
+        "LGPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "mpfr-4.2.2/COPYING.LESSER",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/mpfr-4.2.2/COPYING.LESSER",
+          "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+        }
+      ],
+      "source_archive": "mpfr-4.2.2.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/mpfr/mpfr.hash",
+      "hash_metadata_sha256": "1388debcecd59b6ac1f5a1c2d9251b62b894a42871b353f68f0108087a348dc0",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/mpfr-4.2.2/mpfr-4.2.2.tar.xz",
+      "source_hashes": {
+        "sha256": "b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/mpfr-4.2.2/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/mpfr",
+      "source_bytes": 1505596
+    },
+    {
+      "component": "expat",
+      "version": "2.8.4",
+      "license_labels": [
+        "MIT"
+      ],
+      "licenses": [
+        {
+          "path": "expat-2.8.4/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/expat-2.8.4/COPYING",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+        }
+      ],
+      "source_archive": "expat-2.8.4.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/expat/expat.hash",
+      "hash_metadata_sha256": "6290eacd96ada8155fdde129edbac8a58e2e75a8ab7c6bc0876f8a0229111d9d",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/expat-2.8.4/expat-2.8.4.tar.xz",
+      "source_hashes": {
+        "sha256": "656ae1cc8da3b4ea513bb4e254f33e6243938084c0ec6239da873376b09985a7"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/expat-2.8.4/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/expat",
+      "source_bytes": 519688
+    },
+    {
+      "component": "python3",
+      "version": "3.14.7",
+      "license_labels": [
+        "Python-2.0, others"
+      ],
+      "licenses": [
+        {
+          "path": "python3-3.14.7/LICENSE",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/python3-3.14.7/LICENSE",
+          "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+        }
+      ],
+      "source_archive": "Python-3.14.7.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/python3/python3.hash",
+      "hash_metadata_sha256": "d0b0763c6a682e962ab45cac5f201ca64a7e47b12f39625d7ff2a0693b49e64d",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/python3-3.14.7/Python-3.14.7.tar.xz",
+      "source_hashes": {
+        "sha256": "3b48dac8fb59f62eaa67ac83c1eb12bda1b7a08406dd286e252c11a66be27f81"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/python3-3.14.7/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/python3",
+      "source_bytes": 24053924
+    },
+    {
+      "component": "autoconf-archive",
+      "version": "2024.10.16",
+      "license_labels": [
+        "GPL-3.0+ with exception"
+      ],
+      "licenses": [
+        {
+          "path": "autoconf-archive-2024.10.16/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/autoconf-archive-2024.10.16/COPYING",
+          "sha256": "e6037104443f9a7829b2aa7c5370d0789a7bda3ca65a0b904cdc0c2e285d9195"
+        },
+        {
+          "path": "autoconf-archive-2024.10.16/COPYING.EXCEPTION",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/autoconf-archive-2024.10.16/COPYING.EXCEPTION",
+          "sha256": "23ed0b84fa023bfa33433b498192cd08a3bfb1f4864a8ed791a84f3eb48b2dd2"
+        }
+      ],
+      "source_archive": "autoconf-archive-2024.10.16.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/autoconf-archive/autoconf-archive.hash",
+      "hash_metadata_sha256": "ffea7040955f970d8f0592befa1f0d8036b01358e12621eb768fdc74b4472437",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/autoconf-archive-2024.10.16/autoconf-archive-2024.10.16.tar.xz",
+      "source_hashes": {
+        "sha256": "7bcd5d001916f3a50ed7436f4f700e3d2b1bade3ed803219c592d62502a57363"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/autoconf-archive-2024.10.16/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/autoconf-archive",
+      "source_bytes": 677768
+    },
+    {
+      "component": "libffi",
+      "version": "3.8.0",
+      "license_labels": [
+        "MIT"
+      ],
+      "licenses": [
+        {
+          "path": "libffi-3.8.0/LICENSE",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/libffi-3.8.0/LICENSE",
+          "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+        }
+      ],
+      "source_archive": "libffi-3.8.0.tar.gz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libffi/libffi.hash",
+      "hash_metadata_sha256": "060f192cff2d606879666b375c386b1a21202385683d968af4e02d1aaa508960",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/libffi-3.8.0/libffi-3.8.0.tar.gz",
+      "source_hashes": {
+        "sha256": "7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/libffi-3.8.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libffi",
+      "source_bytes": 1581626
+    },
+    {
+      "component": "pkgconf",
+      "version": "2.3.0",
+      "license_labels": [
+        "pkgconf license"
+      ],
+      "licenses": [
+        {
+          "path": "pkgconf-2.3.0/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/pkgconf-2.3.0/COPYING",
+          "sha256": "07ee94b50a41ee3fc4e13a9b9c60b26fc28488494c465639f7e5f07a3952ec04"
+        }
+      ],
+      "source_archive": "pkgconf-2.3.0.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/pkgconf/pkgconf.hash",
+      "hash_metadata_sha256": "43349008c6c1a4eae996abc315bce90da4ac72db6703f697618a349c4961dce8",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/pkgconf-2.3.0/pkgconf-2.3.0.tar.xz",
+      "source_hashes": {
+        "sha256": "3a9080ac51d03615e7c1910a0a2a8df08424892b5f13b0628a204d3fcce0ea8b"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/pkgconf-2.3.0/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/pkgconf",
+      "source_bytes": 316160
+    },
+    {
+      "component": "libzlib",
+      "version": "1.3.2",
+      "license_labels": [
+        "Zlib"
+      ],
+      "licenses": [
+        {
+          "path": "libzlib-1.3.2/LICENSE",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/libzlib-1.3.2/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+        }
+      ],
+      "source_archive": "zlib-1.3.2.tar.xz",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libzlib/libzlib.hash",
+      "hash_metadata_sha256": "0b077e366d405edec1e7747ea44e14d90d2cf1a0af7146ee98c80d9d5c3d53ce",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/libzlib-1.3.2/zlib-1.3.2.tar.xz",
+      "source_hashes": {
+        "sha256": "d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/libzlib-1.3.2/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/libzlib",
+      "source_bytes": 1320064
+    },
+    {
+      "component": "patchelf",
+      "version": "0.13",
+      "license_labels": [
+        "GPL-3.0+"
+      ],
+      "licenses": [
+        {
+          "path": "patchelf-0.13/COPYING",
+          "url": "https://toolchains.bootlin.com/downloads/releases/licenses/patchelf-0.13/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        }
+      ],
+      "source_archive": "patchelf-0.13.tar.bz2",
+      "hash_metadata_url": "https://raw.githubusercontent.com/bootlin/buildroot-toolchains/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/patchelf/patchelf.hash",
+      "hash_metadata_sha256": "57495bd358af0bf729cedb65695475b285421db29032550f77ef100c253fd3c4",
+      "source_url": "https://toolchains.bootlin.com/downloads/releases/sources/patchelf-0.13/patchelf-0.13.tar.bz2",
+      "source_hashes": {
+        "sha256": "4c7ed4bcfc1a114d6286e4a0d3c1a90db147a4c3adda1814ee0eee0f9ee917ed"
+      },
+      "patch_location": "https://toolchains.bootlin.com/downloads/releases/sources/patchelf-0.13/",
+      "builder_recipe": "https://github.com/bootlin/buildroot-toolchains/tree/48bfc2c656979dbbb24277ffc6746ea7a6af4a50/package/patchelf",
+      "source_bytes": 172499
+    }
+  ]
+}
