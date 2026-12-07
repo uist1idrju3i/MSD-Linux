@@ -53,6 +53,7 @@ jobs:
             export MSD_RAUC_CA_CERT=/work/board/cardputerzero/keys/rauc-ca.pem
             make -C vendor/buildroot BR2_EXTERNAL=/work O=/work/output msd_cardputerzero_defconfig
             make -C output -j"$(nproc)"
+            make -C output host-patchelf
             make -C output legal-info
             test ! -e output/msd-rauc-dev
             test ! -e output/images/msd-update.raucb

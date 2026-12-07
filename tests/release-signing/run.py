@@ -58,8 +58,7 @@ class ReleaseSigning(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.work = Path(self.temporary.name)
         self.private = self.work / "private.pem"
-        command("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt",
-                "ec_paramgen_curve:P-256", "-out", self.private)
+        command("openssl", "genpkey", "-algorithm", "ML-DSA-87", "-out", self.private)
         self.env = {k: v for k, v in os.environ.items()
                     if not k.startswith("MSD_UPDATE_")}
 
@@ -95,8 +94,8 @@ class ReleaseSigning(unittest.TestCase):
         (host / "bin").mkdir(parents=True)
         (host / "bin/openssl").symlink_to(shutil.which("openssl"))
         ca = self.work / "rauc-ca.pem"
-        command("openssl", "req", "-new", "-x509", "-newkey", "ec", "-pkeyopt",
-                "ec_paramgen_curve:P-256", "-noenc", "-subj", "/CN=Fixture RAUC CA",
+        command("openssl", "req", "-new", "-x509", "-newkey", "ML-DSA-87",
+                "-noenc", "-subj", "/CN=Fixture RAUC CA",
                 "-addext", "basicConstraints=critical,CA:TRUE", "-addext", "keyUsage=critical,keyCertSign",
                 "-keyout", self.work / "rauc-ca.key", "-out", ca)
         self.base, self.target, self.host = base, target, host

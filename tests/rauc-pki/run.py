@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P-256 build custody, real CMS verification, and certificate monitoring."""
+"""ML-DSA-87 build custody, real CMS verification, and certificate monitoring."""
 
 from datetime import datetime, timedelta, timezone
 import csv
@@ -69,6 +69,39 @@ class Fixture(unittest.TestCase):
 
 
 class Build(Fixture):
+    def legacy_ca(self, directory):
+        PKI.run("openssl", "req", "-new", "-x509", "-newkey", "ec", "-pkeyopt",
+                "ec_paramgen_curve:P-256", "-noenc", "-subj", "/CN=Legacy fixture",
+                "-keyout", directory / "ca.key", "-out", directory / "ca.pem")
+
+    def test_legacy_development_credentials_are_rejected_without_rotation(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        self.legacy_ca(dev)
+        before = {path.name: path.read_bytes() for path in dev.iterdir()}
+        with self.assertRaisesRegex(ValueError, "ML-DSA-87"):
+            self.provision()
+        self.assertEqual(before, {path.name: path.read_bytes() for path in dev.iterdir()})
+
+    def test_legacy_private_key_cannot_reuse_mldsa_certificates(self):
+        self.provision()
+        dev = self.root / "msd-rauc-dev"
+        PKI.run("openssl", "genpkey", "-algorithm", "EC", "-pkeyopt", "ec_paramgen_curve:P-256",
+                "-out", dev / "release.key")
+        with self.assertRaisesRegex(ValueError, "private key does not match"):
+            self.provision()
+
+    def test_legacy_ca_signature_on_mldsa_leaf_is_rejected(self):
+        self.provision()
+        legacy = PKI.new_directory(self.root / "legacy")
+        self.legacy_ca(legacy)
+        dev = self.root / "msd-rauc-dev"
+        mixed = self.root / "mixed.pem"
+        PKI.run("openssl", "x509", "-req", "-in", dev / "release.csr", "-CA", legacy / "ca.pem",
+                "-CAkey", legacy / "ca.key", "-set_serial", "1", "-out", mixed)
+        with self.assertRaisesRegex(ValueError, "ML-DSA-87"):
+            PKI.certificate("openssl", mixed)
+
     def test_documented_output_is_ignored_before_key_generation(self):
         procedure = (ROOT / "docs/experiments/2026-11-29-rauc-pki.md").read_text().split("## 再実行", 1)[1]
         self.assertIn("O=/work/output ", procedure)
@@ -283,7 +316,9 @@ def signing_time(bundle, key, value):
                 replaced += 1
     assert replaced == 1
     signed = der_write([0x31, attributes[1]])
-    signature = PKI.run("openssl", "dgst", "-sha256", "-sign", key, data=signed)
+    message = bundle.with_suffix(".attributes")
+    message.write_bytes(signed)
+    signature = PKI.run("openssl", "pkeyutl", "-sign", "-rawin", "-inkey", key, "-in", message)
     next(node for node in signer[1] if node[0] == 4)[1] = signature
     cms = der_write(root)
     bundle.write_bytes(data[:-length - 8] + cms + struct.pack(">Q", len(cms)))
@@ -319,6 +354,11 @@ class CMS(Fixture):
         return result
 
     def test_valid_and_tampered_bundle(self):
+        data = self.bundle.read_bytes()
+        length = struct.unpack(">Q", data[-8:])[0]
+        cms = PKI.run("openssl", "cms", "-cmsout", "-print", "-inform", "DER", data=data[-length - 8:-8])
+        self.assertIn(b"algorithm: sha512", cms)
+        self.assertNotIn(b"algorithm: sha256", cms)
         metadata = json.loads(self.info().stdout)
         boot = next(image["boot"] for image in metadata["images"] if "boot" in image)
         self.assertEqual(boot["type"], "raw")
@@ -374,7 +414,7 @@ class CMS(Fixture):
                                                "[bundle]\nformat=verity\n[image.boot]\nfilename=boot.vfat\n"
                                                "[image.rootfs]\nfilename=rootfs.squashfs\n")
         self.bundle.unlink(missing_ok=True)
-        subprocess.run([str(self.rauc), f"--cert={self.dev}/release.pem", f"--key={self.dev}/release.key",
+        subprocess.run([str(self.rauc), "--signing-digest=sha512", f"--cert={self.dev}/release.pem", f"--key={self.dev}/release.key",
                         "bundle", str(content), str(self.bundle)], check=True, capture_output=True)
 
     def test_expired_leaf_uses_signed_time_and_rejects_outside_interval(self):
@@ -384,7 +424,7 @@ class CMS(Fixture):
         config.write_text(f"[ca]\ndefault_ca=issuer\n[issuer]\ndatabase={self.dev}/index\n"
                           f"new_certs_dir={self.dev}\nserial={self.dev}/serial\n"
                           f"certificate={self.dev}/ca.pem\nprivate_key={self.dev}/ca.key\n"
-                          "default_md=sha256\npolicy=names\n[names]\ncommonName=supplied\n"
+                          "default_md=default\npolicy=names\n[names]\ncommonName=supplied\n"
                           "[root]\nbasicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n"
                           "[leaf]\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
                           "extendedKeyUsage=codeSigning\n")
@@ -405,7 +445,7 @@ class CMS(Fixture):
                                                "[bundle]\nformat=verity\n[image.boot]\nfilename=boot.vfat\n"
                                                "[image.rootfs]\nfilename=rootfs.squashfs\n")
         self.bundle.unlink()
-        subprocess.run([str(self.rauc), f"--cert={self.dev}/release.pem", f"--key={self.dev}/release.key",
+        subprocess.run([str(self.rauc), "--signing-digest=sha512", f"--cert={self.dev}/release.pem", f"--key={self.dev}/release.key",
                         "bundle", str(content), str(self.bundle)], check=True, capture_output=True)
         signing_time(self.bundle, self.dev / "release.key", "240601000000Z")
         self.info()
@@ -447,6 +487,7 @@ class Release(Fixture):
             (self.base / "images" / name).write_bytes(os.urandom(8192))
         self.host = self.root / "source-host"
         RELEASE.runtime(rauc.resolve().parent.parent, self.host)
+        (self.host / "bin/patchelf").symlink_to(rauc.resolve().parent / "patchelf")
         (self.host / "bin/rauc").unlink()
         (self.host / "bin/rauc.real").rename(self.host / "bin/rauc")
         (self.base / "host").symlink_to(self.host)
@@ -476,7 +517,7 @@ class Release(Fixture):
         runtime = self.payload / "runtime"
         allowed = [runtime / "lib", *(Path(name).resolve() for name in ("/lib", "/lib64", "/usr/lib", "/usr/lib64"))]
         def check_dependencies():
-            for name in ("rauc.real", "mksquashfs"):
+            for name in ("rauc.real", "mksquashfs", "openssl"):
                 dependencies = subprocess.check_output(["ldd", str(runtime / "bin" / name)], text=True,
                                                       env=dict(os.environ, LD_LIBRARY_PATH=str(runtime / "lib")))
                 verify_runtime_dependencies(dependencies, allowed)
@@ -535,6 +576,24 @@ class Release(Fixture):
                      "--commit", self.commit, "--ca", self.ca, ok=False)
         self.assertFalse((self.root / "bad").exists())
 
+    def test_unregistered_production_trust_stops_prepare_and_sign(self):
+        result = self.command("prepare", "--base", self.base, "--destination", self.root / "bad",
+                              "--commit", self.commit, ok=False)
+        self.assertIn("本番のML-DSA-87公開証明書が未登録", result.stderr.decode())
+        result = self.command("sign", "--payload", self.payload, "--destination", self.destination,
+                              "--private", self.private, "--certificate", self.certificate,
+                              "--expected-digest", self.digest, "--commit", self.commit, ok=False)
+        self.assertIn("本番のML-DSA-87公開証明書が未登録", result.stderr.decode())
+        self.assertFalse(self.destination.exists())
+
+    def test_runtime_rejects_unpatched_rauc_and_wrong_openssl(self):
+        with mock.patch.object(RELEASE.PKI, "run", return_value=b"OpenSSL 3.5.8 "):
+            with self.assertRaisesRegex(ValueError, "OpenSSL 3.5.9"):
+                RELEASE.validate_tools("openssl", "rauc")
+        with mock.patch.object(RELEASE.PKI, "run", side_effect=[b"OpenSSL 3.5.9 ", b"rauc 1.15.2", b"bundle help"]):
+            with self.assertRaisesRegex(ValueError, "signing-digest patch"):
+                RELEASE.validate_tools("openssl", "rauc")
+
 
 class RuntimeDependencies(unittest.TestCase):
     def setUp(self):
@@ -571,10 +630,13 @@ class PublicTrust(unittest.TestCase):
         expected = {RELEASE.CA: "05bfb6baf26d0699e9c37979b419fbe78b33e56057e8d4bcecceff9defbe8665",
                     RELEASE.LEAF: "8ab7e53a9eaa127786ba7a6007ee149bc1ed4e554b00b470b8e3103ce7b442c2"}
         for path, fingerprint in expected.items():
-            PKI.certificate("openssl", path)
+            with self.assertRaisesRegex(ValueError, "ML-DSA-87"):
+                PKI.certificate("openssl", path)
             der = PKI.run("openssl", "x509", "-in", path, "-outform", "DER")
             self.assertEqual(hashlib.sha256(der).hexdigest(), fingerprint)
         PKI.run("openssl", "verify", "-CAfile", RELEASE.CA, RELEASE.LEAF)
+        with self.assertRaisesRegex(ValueError, "本番のML-DSA-87公開証明書が未登録"):
+            RELEASE.registered_trust("openssl", RELEASE.CA, RELEASE.LEAF)
         with mock.patch.object(EXPIRY, "gh", side_effect=AssertionError("no GitHub calls expected")):
             now = EXPIRY.expiry(RELEASE.LEAF) - timedelta(days=31)
             self.assertIn("残り30日超", EXPIRY.monitor(RELEASE.LEAF, None, now=now))
@@ -612,6 +674,21 @@ class Records(unittest.TestCase):
 
 
 class Monitor(unittest.TestCase):
+    def test_mldsa_certificate_notification_and_closed_issue_deduplication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = PKI.new_directory(Path(temporary) / "ca")
+            PKI.root_ca("openssl", directory)
+            PKI.issue("openssl", directory, directory)
+            certificate = directory / "release.pem"
+            PKI.certificate("openssl", certificate)
+            now = EXPIRY.expiry(certificate) - timedelta(days=30)
+            with mock.patch.object(EXPIRY, "gh", side_effect=["[]", "https://github.com/o/r/issues/1"]) as gh:
+                self.assertIn("作成しました", EXPIRY.monitor(certificate, "o/r", now))
+                title = gh.call_args_list[1].args[5]
+            with mock.patch.object(EXPIRY, "gh", return_value=json.dumps([{"title": title, "state": "closed"}])) as gh:
+                self.assertIn("重複", EXPIRY.monitor(certificate, "o/r", now))
+                self.assertEqual(gh.call_count, 1)
+
     def test_missing_and_later_certificate_never_call_github(self):
         with tempfile.TemporaryDirectory() as temporary, mock.patch.object(EXPIRY, "gh") as gh:
             path = Path(temporary) / "missing.pem"

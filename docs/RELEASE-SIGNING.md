@@ -13,7 +13,9 @@ URLの制限と処理の順序は[更新入口の契約](design/rauc-update-entr
 
 本番秘密鍵はEnvironment `production`のSecretだけから、承認後のsign jobへ渡します。
 build job、cache、artifact、repositoryへ秘密鍵を渡しません。root CA秘密鍵はofflineだけに置きます。
-利用者から二つのRAUC Secretを登録済みと申告されていますが、値やliveの保護設定はこちらから確認していません。
+旧P-256のSecretの登録申告はありますが、新しいML-DSA-87の本番公開証明書は未登録です。値やliveの保護設定はこちらから確認していません。
+公開CA・release証明書とSecretの切替え、host検証とtarget受入れが終わるまで、version tagを作らず、本番署名を止めてください。
+現在の公開fileは履歴として残し、P-256とML-DSA-87の混在を拒否して未登録と表示します。dev鍵で本番署名を代替しません。
 
 ## 1. 管理権限とReleaseの保護
 
@@ -33,7 +35,7 @@ build job、cache、artifact、repositoryへ秘密鍵を渡しません。root C
 
 | 名前 | 内容 |
 |---|---|
-| `MSD_RAUC_SIGNING_KEY` | offline CAで発行したrelease証明書に対応するP-256秘密鍵のPEM本文 |
+| `MSD_RAUC_SIGNING_KEY` | offline CAで発行したrelease証明書に対応するML-DSA-87秘密鍵のPEM本文 |
 | `MSD_RAUC_RELEASE_CERT` | commit済みの公開release証明書と同じ証明書のPEM本文 |
 | `MSD_RAUC_CA_CERT` | buildで渡す公開CAのfile path。Secretではない |
 
@@ -41,7 +43,12 @@ build job、cache、artifact、repositoryへ秘密鍵を渡しません。root C
 offlineでの発行、CLI登録、365日の有効期間、期限1か月前の更新・漏洩時の手順は[PKIの手順](RAUC-PKI.md)を使います。
 秘密鍵の本文をチャット、Issue、PRや画面共有へ出しません。Secretを唯一のbackupにしません。
 公開証明書は`board/cardputerzero/keys/rauc-ca.pem`と`board/cardputerzero/keys/rauc-release.pem`です。
-CAのSHA-256 fingerprintは`05:BF:B6:BA:F2:6D:06:99:E9:C3:79:79:B4:19:FB:E7:8B:33:E5:60:57:E8:D4:BC:EC:CE:FF:9D:EF:BE:86:65`です。
+本番ML-DSA-87のfingerprintはまだありません。利用者は次の順序で切り替えます。
+
+1. 固定OpenSSL 3.5.9を用意したoffline機で、[PKIの発行手順](RAUC-PKI.md#offlineでの発行)に従い暗号化root鍵・CAとrelease鍵・codeSigning証明書を新規発行します。root秘密鍵はofflineから出しません。
+2. 両公開証明書のDERのSHA-512 fingerprintを移送前後・別経路で照合し、chain、算法、用途、期限を確認します。公開fileとhost試験の固定値・未登録拒否の期待を登録PRで更新します。
+3. Environment `production`の`MSD_RAUC_SIGNING_KEY`と`MSD_RAUC_RELEASE_CERT`を、照合したrelease鍵・証明書の組で差し替えます。[登録コマンド](RAUC-PKI.md#公開証明書とproductionの署名)を使い、RepositoryやOrganizationのSecretへは置きません。
+4. 保護設定とhost検証・target受入れを確認してから、tagの発行と署名を再開します。SDを焼き直す旧端末のbackupと復旧も先に確認します。
 
 ## 3. tagと署名jobの実行
 
@@ -55,10 +62,11 @@ productionの承認後、署名直前にもtag・台帳・Environmentの保護�
 
 build jobはcommit済みの公開CAを渡し、dev鍵がなく、targetのCAと由来releaseが一致することを確認します。
 同時に、targetに旧commandと旧trust directoryが無いことを検査します。Ed25519の公開鍵配置・秘密鍵・署名は使いません。
-raw FATとSquashFS、機種・versionのmetadata、固定版host RAUCのruntimeを同一runのartifactでsign jobへ渡します。
+raw FATとSquashFS、機種・versionのmetadata、digest指定patch済みhost RAUC 1.15.2と固定OpenSSL 3.5.9のruntimeを同一runのartifactでsign jobへ渡します。
 受渡しのhash、権限分離、runtimeを選んだ理由は[PKIの手順](RAUC-PKI.md#sign-jobのhost-rauc)を参照してください。
 
 sign jobはSecretの証明書とcommit済み証明書の一致、秘密鍵との対応を検査します。
+CAとrelease証明書の公開鍵・X.509署名はML-DSA-87に限定し、RAUCには`--signing-digest=sha512`を必ず渡します。X.509署名へ外部SHA-512を指定する意味ではありません。
 署名後はcommit済みのCA、codesign用途検査、`use-bundle-signing-time=true`でrauc infoを通します。
 失敗時にdev鍵へ代替しません。一時の秘密鍵と証明書はalwaysの後始末で削除し、入力・出力のPEM秘密鍵残留も検査します。
 

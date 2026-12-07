@@ -1,7 +1,8 @@
 # RAUCのCAとrelease証明書
 
 [文書の案内](README.md) / [導入契約](design/rauc-update-contract.md) /
-[P-256の検証記録](experiments/2026-11-29-rauc-pki.md)
+[旧P-256の検証記録](experiments/2026-11-29-rauc-pki.md) /
+[ML-DSA-87のdigest指定試験](experiments/2026-12-07-rauc-signing-digest.md)
 
 ④aのdev署名に続き、④bでは公開CA・release証明書とproductionのSecretをrelease workflowへ接続する。
 release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
@@ -10,8 +11,12 @@ release workflowが署名・配布する更新物はRAUCの.raucbだけとし、
 ⑥aの現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
 URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)に従う。
 
-将来は固定版の対応と製品での検証を条件に、root CAを含めML-DSA-87へ移行し、digestも最新化する。
-対応の確認範囲、公開CAを届けるbundleとSD image焼き直しの未決事項は、[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)を参照する。
+発行するroot CAとrelease鍵・証明書はML-DSA-87、CMS content digestはSHA-512とする。
+固定OpenSSL 3.5.9と、digest指定patchを適用したRAUC 1.15.2を使う。
+本番のML-DSA-87公開証明書は未登録である。既存のP-256公開fileは交換せず残しているが、releaseの署名には使えない。
+公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行と本番署名を止める。
+旧端末はSD imageを焼き直す。橋渡しbundleと両CAの併置は作らない。
+実機の受入れは[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)で別に管理する。
 
 ## 保管するもの
 
@@ -28,22 +33,26 @@ RAUCの由来はtargetの`/usr/lib/rauc/key-origin`へ`dev`または`release`と
 
 ## offlineでの発行
 
-Python 3.9以降とP-256対応のOpenSSLを用意する。信頼できるsource一式をoffline機へ移し、scriptのhashを別経路で照合する。
+Python 3.9以降と固定OpenSSL 3.5.9を用意する。信頼できるsource一式をoffline機へ移し、scriptのhashを別経路で照合する。
+以下の`OPENSSL`は、その固定版binaryの絶対pathとする。runnerやOSの別版へ代替しない。
 以下の`SOURCE`はsource一式の根、`OFFLINE`はrepositoryとbuild出力の外にある保管先とする。
 発行先directoryは新規に作る。既存の鍵を上書きしない。rootの作成と利用にはpassphraseをTTYで入力する。
 
 ```sh
 umask 077
-python3 "$SOURCE/board/cardputerzero/tools/rauc-pki.py" root "$OFFLINE/root-01"
-python3 "$SOURCE/board/cardputerzero/tools/rauc-pki.py" issue \
+"$OPENSSL" version
+python3 "$SOURCE/board/cardputerzero/tools/rauc-pki.py" --openssl "$OPENSSL" root "$OFFLINE/root-01"
+python3 "$SOURCE/board/cardputerzero/tools/rauc-pki.py" --openssl "$OPENSSL" issue \
   --ca "$OFFLINE/root-01" "$OFFLINE/release-01"
-openssl x509 -in "$OFFLINE/root-01/ca.pem" -noout -fingerprint -sha256
-openssl x509 -in "$OFFLINE/release-01/release.pem" -noout -dates -text
+"$OPENSSL" x509 -in "$OFFLINE/root-01/ca.pem" -noout -fingerprint -sha512
+"$OPENSSL" x509 -in "$OFFLINE/release-01/release.pem" -noout -fingerprint -sha512 -dates -text
+"$OPENSSL" verify -CAfile "$OFFLINE/root-01/ca.pem" -purpose codesign "$OFFLINE/release-01/release.pem"
 ```
 
-rootはP-256・SHA-256、有効期間3,650日、`CA:TRUE,pathlen:0`、keyUsageは`keyCertSign,cRLSign`で作る。
-releaseは新しいP-256鍵、有効期間365日、`CA:FALSE`、`digitalSignature`、EKUの`codeSigning`で発行する。
-rootの期限より先までreleaseを運用しない。rootを更新する場合は、既存端末が新CAを信頼するためのimage更新と復旧を先に計画する。
+rootはML-DSA-87、有効期間3,650日、`CA:TRUE,pathlen:0`、keyUsageは`keyCertSign,cRLSign`で作る。
+releaseは新しいML-DSA-87鍵、有効期間365日、`CA:FALSE`、`digitalSignature`、EKUの`codeSigning`で発行する。
+X.509とCSRの署名はpure ML-DSA-87であり、外部digestを指定しない。SHA-512はRAUCのCMS content digestで、HashML-DSAへの変更ではない。
+rootの期限より先までreleaseを運用しない。CAを交換する端末のbackupとSD焼き直し・復旧を先に計画する。
 scriptはrepositoryとBuildroot出力への本番鍵の作成を拒否するが、保管先のbackupや移送の管理までは代行しない。
 
 offline機から出すのは公開CA・公開release証明書と、そのrelease秘密鍵だけである。root秘密鍵とpassphraseは出さない。
@@ -52,6 +61,7 @@ release秘密鍵は暗号化した移送媒体等で署名管理者へ渡し、�
 ## buildと開発用の再署名
 
 公開CAを指定しなければ、post-buildがdev CA・release鍵と証明書を生成または再利用する。
+旧P-256のdev鍵と証明書、ML-DSA-87証明書に対応しない秘密鍵は再利用せず拒否する。旧出力を保存した上で新しい出力先を使う。
 post-imageはbootとrootfsを含むverity形式の`images/msd-update.raucb`を作る。
 compatibleは`msd_cardputerzero`、versionは旧方式と同じ内部更新番号である。
 両imageに`adaptive=block-hash-index`を指定するが、adaptive installの動作確認とは別である。
@@ -92,13 +102,14 @@ CAの更新後は以前のdev bundleを新CAで検証できないため、rootfs
 ## 公開証明書とproductionの署名
 
 公開情報は`board/cardputerzero/keys/rauc-ca.pem`と`board/cardputerzero/keys/rauc-release.pem`である。
-利用者がofflineで発行した公開fileをbyte一致で配置し、証明書DERのSHA-256をhost testで固定する。
-CAのfingerprintは`05:BF:B6:BA:F2:6D:06:99:E9:C3:79:79:B4:19:FB:E7:8B:33:E5:60:57:E8:D4:BC:EC:CE:FF:9D:EF:BE:86:65`である。
-CAの期限は2036-11-26、release証明書の期限は2027-11-29である。root秘密鍵を受領したりGitHubへ登録したりはしていない。
+現在のfileは旧P-256であり、本番ML-DSA-87の登録完了を表さない。release処理は未登録を明示して停止し、dev鍵へ代替しない。
+利用者がofflineで発行した両公開fileをbyte一致で配置する。移送前後で両証明書のDERのSHA-512 fingerprintを別経路の記録と照合し、ML-DSA-87の公開鍵・署名算法、chain、codeSigning用途と期限を確認する。
+登録PRでは`tests/rauc-pki`の固定fingerprintと「旧証明書を拒否する」試験を新証明書の受入試験へ更新し、秘密鍵なしで公開情報だけをcommitする。
+本番root秘密鍵を受領したりGitHubへ登録したりはしない。
 週次workflowは公開release証明書がなければ成功して何もしない。残り30日以内と期限切れを通知し、同じ期限のIssueは閉じたものも含めて重複作成しない。
 未登録・workflow停止・GitHub障害時は通知されないため、offlineの管理台帳にも期限と担当者を記録する。
 
-利用者から次の二つを登録済みと申告されている。値やEnvironmentの保護設定をこちらから読み取ったという意味ではない。
+以前の二つのSecretの登録申告は、新ML-DSA-87鍵への切替え完了を意味しない。公開証明書の照合後、利用者が対応する組で次の二つを差し替える。値をこちらから確認したという意味ではない。
 登録先はEnvironment `production`に限定し、repositoryやOrganizationのSecretには登録しない。
 
 ```sh
@@ -116,11 +127,14 @@ Secretの証明書を正規化したPEMがcommit済みの証明書と一致し�
 
 | 方法 | 採否と理由 |
 |---|---|
-| 同じbuild jobのhost RAUCを渡す | 採用。固定版1.15.2とmksquashfs、Buildroot hostの共有libraryだけをruntimeへ複製する。鍵はbuildへ渡さない |
+| 同じbuild jobのhost RAUCを渡す | 採用。digest指定patch済み1.15.2、OpenSSL 3.5.9、mksquashfsとBuildroot hostの共有libraryをruntimeへ複製する。鍵はbuildへ渡さない |
 | sign jobでhost RAUCを再buildする | 今回は不採用。依存も含む二重buildと15分のsign job制限を避ける |
 | runnerのRAUCや別のOCIを導入する | 今回は不採用。固定版・既存optionとの不一致や新しい依存を増やさない |
 
 buildとsignは同じsourceの開発OCIを使い、runtimeのsystem libraryとの互換性を保つ。
+runtimeの作成時にBuildroot固定版のhost-patchelfを使い、ELFのRPATHをbinaryは`$ORIGIN/../lib`、libraryは`$ORIGIN`に変える。元のbuildのlibraryを許可するだけの修正はしない。
+patchelfはruntimeの作成だけに使い、sign jobには渡さない。無変更の絶対RPATHを許す案は再配置を満たさず、sign側の再buildは二重buildになるため採用しない。
+sign jobは同じartifactのOpenSSL 3.5.9、RAUC 1.15.2と`--signing-digest`の有無を検査し、署名時には必ず`--signing-digest=sha512`を渡す。
 mksquashfsがrootfs用sort wrapperに置き換わっている場合は、元のmksquashfs.origのELFを渡し、build treeへの絶対pathを持ち込まない。
 同一runのartifact名、COMMIT、各fileのSHA256SUMS、その一覧自体のbuild outputのhashを署名前に照合する。
 artifactで失われる実行権限はhash照合後に復元する。runtimeは署名入力と同じくbuild jobの成果物を信頼する設計であり、独立したtoolchainの証明を追加したものではない。
