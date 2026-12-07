@@ -1,0 +1,3 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+signing-digest-01,version-rauc,1,exit_code,1,status,0,001-version-rauc.log
+signing-digest-01,version-rauc,1,elapsed,0.003711,seconds,0,001-version-rauc.log

@@ -1,0 +1,19 @@
+{
+  "base_commit": "ee661c7d27392af886367ebb688fdbf40ca63bee",
+  "buildroot_commit": "bbbdab36565d4941b6b0449a0eedb5aac8a10c2e",
+  "patch_sha256": "58d526cd3f4d4a97ed67e01a19cfc3ef5b4cfa98a5250150b60fb5da16339c68",
+  "runner_sha256": "beb188df2899a21fc496a6a742b81864fe09c1b05f066935aef3f859d4f54b39",
+  "versions": {
+    "rauc": "rauc 1.15.2",
+    "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+    "mksquashfs": "mksquashfs version 4.7.5 (2026/03/01)\ncopyright (C) 2026 Phillip Lougher <phillip@squashfs.org.uk>\n\nThis program is free software; you can redistribute it and/or\nmodify it under the terms of the GNU General Public License\nas published by the Free Software Foundation; either version 2,\nor (at your option) any later version.\n\nThis program is distributed in the hope that it will be useful,\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\nGNU General Public License for more details."
+  },
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+  "binary_sha256": {
+    "rauc": "86d150702bee24824b2aa6284905eabbb95c2f21c23c33fa2b16b07d04004288",
+    "openssl": "c740bb67a34744038d55b29aa26ec2dc9f126d3e18e6b2058d3aebe24ca17f71",
+    "mksquashfs": "1c4c5a06036ef893668d78262e382d574c3d383688c4bc35b3583d1424c206af"
+  },
+  "work_dir": "/dev/shm",
+  "baseline_rauc_sha256": "fd3a19848f45a565960a4070a27a343417874e4bfaa785efab05903c2970b1bd"
+}

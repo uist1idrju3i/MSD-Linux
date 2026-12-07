@@ -40,9 +40,16 @@ CAはCAとして有効であることを検査し、EKUを持つ場合はcodeSig
 ④aの発行scriptはleafのkeyUsageとEKUを明示し、CAのEKUは付けない。targetとhostの検査設定を同じ値にする。
 CRLとsigner CN制限は引き続き未設定であり、期限更新だけで漏洩鍵を失効できるとは扱わない。
 
-全295行の[採否表CSV](rauc-options.csv)に、面・scope・option token・意味・既定値・
+上流295行とlocal patch 3行、全298行の[採否表CSV](rauc-options.csv)に、面・scope・option token・意味・既定値・
 固定版での利用可否・最新stableとの差・計画値・採否・理由・一次資料の行を記載した。
-採用109、不採用181、保留5である。署名時刻と内部版の採用決定を反映した計画を含む。
+採用112、不採用181、保留5である。署名時刻と内部版の採用決定を反映した計画を含む。
+
+移行①のlocal patchで`--signing-digest`を追加した。
+指定値は通常署名と`resign --append`の両方へ渡し、空・未知の値と再利用するdigestの不一致を拒否する。
+未指定は従来のOpenSSLの鍵の既定値を使い、P-256ではSHA-256のままである。
+製品helper・本番PKIの切替えは後続PRとし、今回はhostでML-DSA-87／CMS SHA-512を確認した。
+patchの理由、license、適用前後の比較と負対照は
+[署名digestの実験記録](../../experiments/2026-12-07-rauc-signing-digest.md)に記載した。
 ②でMeson全18項目、Buildrootの7 symbol、必要kernel設定、RO設定の配置を反映した。
 CLI・backend・PKI・manifest・更新処理の採用行をすべて実装した意味ではない。
 「採用」は計画上の使用又は明示的な制限値の維持であり、製品設定への反映済みを意味しない。
