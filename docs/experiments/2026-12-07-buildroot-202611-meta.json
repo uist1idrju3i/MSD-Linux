@@ -1,8 +1,15 @@
 {
   "schema": 1,
-  "record_state": "SDK audit incomplete",
+  "record_state": "release-interval audit complete; emulation and source-collection limits retained",
+  "audit_counts": {"sdk_components": 26, "changed_host_packages_excluding_buildroot": 16},
+  "sdk_final_evidence": {
+    "archive": "2026-12-07-buildroot-202611-sdk-final-06.tar.gz",
+    "sha256": "2d53df09e41e693a6b8195c833ac86f0d643b411607db5292be4aa16fe44fec5",
+    "files": 76,
+    "bytes": 1815515
+  },
   "result_source": "manual transcription of checkpoint-03 archived measurements and exit files",
-  "csv_sha256": "67156ff57af584a18f6ee2ac5af1452c6271172c8298fbb4b9b047743317c6e1",
+  "csv_sha256": "9402246f6953702bca06703aeb1ad66ba48c7f75eceef019af2e8a18f2ab0f2f",
   "baseline_source_commit": "a063ec6bcf149944497b55dbdb6dd71f65985d31",
   "candidate_resume_checkout": "03c802f25465505ccae56ddec60c1dc3959f8fe8",
   "candidate_initial_compile": "dirty working tree before the WIP commits; not a clean checkout rebuild",

@@ -7,7 +7,7 @@
 2025.08-1から2026.08-1への変更を、固定した
 [旧manifest](../../../board/cardputerzero/legal-info/bootlin-2025.08-1.json)と
 [新manifest](../../../board/cardputerzero/legal-info/bootlin-2026.08-1.json)で照合する。
-以下は途中記録であり、SDK全体の監査完了ではない。
+版変更の監査は26 componentを対象に完了した。対応sourceの完全収集や配布許諾の判定とは分ける。
 GCCは公式の[GCC 15 release changes](https://gcc.gnu.org/gcc-15/changes.html)の全項目、
 それ以外は取得済み新source archive内のNEWS・Changes・READMEの更新範囲を読んだ。
 GCCのBugzilla各ticketを個別に全件読んだとはしない。
@@ -59,12 +59,14 @@ pathのversion部分だけの変更と、本文・宣言の変更を分けた。
 これは取得した宣言とlicense原文の比較である。patch・builder treeの完全収集、
 全sourceの著作権行監査、配布義務の充足とは別であり、SDK全体のlicense監査完了とはしない。
 
-## 未完了の範囲
+## 最終照合と範囲の限界
 
 version・source hashが同一のbison、tar、GMP、automake、pkgconf、patchelfの6件は
-新しいrelease間隔がない。上表の17 componentと合わせ、26件中23件の版変更範囲を整理した。
-残る3件はLinux headers、Bootlin builder、Pythonである。
+新しいrelease間隔がない。上表の17 componentに、
+[Python・Linux headers・builderの最終監査](buildroot-202611-sdk-final.md)の3件を加え、
+26件中26件の版変更範囲を整理した。
 
-- Python 3.13.5 → 3.14.7はMisc/NEWSが取得済みだが、全項目の読了はこれから。
-- Linux headersのUAPI変更、builderの設定・patch差は別途照合する。
-- Buildroot本体が構築するhost packageの履歴は、このSDK内包物の表とは別に確認する。
+- Pythonは版間の安定版NEWSと3.14の変更説明、headersは5.5〜5.10のrelease説明のUAPI・core・arm64関連節を対象とした。
+- builderは両commitのtree・recipe差分とCHANGESを照合した。全commitの個別監査ではない。
+- Buildroot本体の[host package最終監査](buildroot-202611-host.md)はSDK内包物と別に記録した。
+- patch・builder treeの完全収集、全sourceの著作権行、kernel/UAPIの全実行経路は未監査である。

@@ -7,7 +7,7 @@
 
 Buildroot `bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`から
 `fdd5941e9753447802dc5fdcd67da3fc31f86659`への更新である。
-2026.08.xの保守終了に備えて2026.11を候補とし、2027.02 LTSへの更新は別に監査する。
+2026.08.xの保守終了に備えて2026.11を採用し、2027.02 LTSへの更新は別に監査する。
 Yoctoや自前の更新frameworkへは置換しない。RAUC 1.15.2と製品のlayoutを維持する。
 採否の成立確認は実験記録を参照し、optionの表だけで互換性を確認済みとはしない。
 
@@ -47,16 +47,21 @@ kernelのfs-verity機能や、既存RAUCのbundle用verity metadataと同じ設�
 | glibcの`/etc/tunables.conf`、`glibc.elf.thp`、`glibc.cpu.aarch64_bti`、`LD_DEBUG=security`、`LD_PROFILE_OUTPUT` | 追加設定しない。A53にない拡張を要求せず、既定動作をまず比較する。profileやdebug logの永続writeを追加しない | 対象CPU変更、実機RAM・性能測定、管理用診断が必要になった場合 |
 | zstd 1.6のlegacy format既定無効・API整理 | 上流recipeを維持。配布する現行SquashFSやRAUC bundleを過去のzstd frameの互換試験と扱わない | legacy圧縮fileを製品入力に含める場合 |
 | libconfuse 3.4のraw section、include関数、binary/fixed-width整数、JSON形式list | host-genimageの既存config構文を維持。新しいparser機能を必要としない | image layoutやgenimage configの要求が変わる場合 |
-| GLibのC11必須化、nanosecond timeout、GKeyFile masking/drop-in、新しい文字列・FD API | library更新は採用候補。RAUCの既存呼出を独自APIへ書き換えず、新たな設定fileやD-Bus serviceを追加しない | RAUC更新または当該APIを使う製品機能の追加時 |
+| GLibのC11必須化、nanosecond timeout、GKeyFile masking/drop-in、新しい文字列・FD API | library更新を採用。RAUCの既存呼出を独自APIへ書き換えず、新たな設定fileやD-Bus serviceを追加しない | RAUC更新または当該APIを使う製品機能の追加時 |
 | Python build/installer/packaging/setuptools/wheel | host Python 3.14、PEP 517の非隔離buildを維持。Python 3.10最低要件を満たす。`pkg_resources`削除、dry-run廃止、marker/metadata検証強化をfull buildで確認する | 新しいPython consumer・backendを選ぶ場合 |
 | wheel `--local-version`、build `--quiet`・`--metadata`・build constraints・installer環境変数 | 指定しない。Buildrootが固定する非隔離backendを維持し、network installerや別環境を導入しない | frontend/isolated buildの方針を変える場合 |
-| ccacheのremote helper、`@layout=local`、`--dry-run`、SARIF、C23 `#embed`検出 | 安全性修正は採用候補。共有downloadと既存local ccacheを利用し、新たなremote storageは設定しない | cache運用・診断を独立に変更する場合 |
+| ccacheのremote helper、`@layout=local`、`--dry-run`、SARIF、C23 `#embed`検出 | 安全性修正を採用。共有downloadと既存local ccacheを利用し、新たなremote storageは設定しない | cache運用・診断を独立に変更する場合 |
 | host-lzip 1.26の数値separator、`-h`/`--help`、`--list`の末尾data・size表示 | 展開用途を維持。人間向け表示のparseや新たなCLI指定を追加しない | inventory等が表示をparseする場合 |
-| pyproject-hooks 1.3/1.3.3のbackend警告・例外・in-tree path検証 | 修正を採用候補とし、backend変更はしない。Python 3.8以上の最低要件は満たす。subprocess_runnerをthread-safeと仮定しない。1.3.3は版・配布tagの同期だけでcode変更なし | frontendや並列backend呼出を変更する場合 |
+| pyproject-hooks 1.3/1.3.3のbackend警告・例外・in-tree path検証 | 修正を採用し、backend変更はしない。Python 3.8以上の最低要件は満たす。subprocess_runnerをthread-safeと仮定しない。1.3.3は版・配布tagの同期だけでcode変更なし | frontendや並列backend呼出を変更する場合 |
+| SDK Pythonのtail-call、free-threaded、experimental JIT、remote debug、slower-safety | 新しく選択しない。既定の安全flagもdisable-safetyで回避しない。製品にPythonを追加しない | SDKの再buildや新しいPython consumerが必要な時 |
+| Pythonのforkserver・遅延annotation・pickle 5・tar data filter、3.14.5の世代別GC復帰 | 採用版の既定を維持。旧forkや無制限の展開へ戻さない。SDKとBuildroot host Pythonを区別 | 並列処理・annotation introspection・archive consumerを変更する時 |
+| headersのopenat2/pidfd/close_range・GPIO v2・MTE等 | 宣言を含む5.10 UAPIを採用。新しい呼出・権限・kernel機能を有効化せず、A53へMTEを要求しない | 製品consumerが新APIを必要とする時 |
+| builderのGDB LZMA/xxhash分岐、system-readline、Python zstd | 固定済みSDKを使い、独自のSDK再buildやtarget debugger追加はしない | debuggerやSDK構築の要件が変わる時 |
+| host expatの64-bit size API・XML 1.0r5・xmlwfのbuffer/output変更 | 名前文字集合と安全側の既定を採用。Parse64等の新呼出・xmlwfの新入力は追加しない。未修正security警告を解決済みとしない | XML consumerや入力契約を変更する時 |
 
 upstreamのoption追加をKconfigで新しく公開したoptionと数え直さない。
 SDK内包物の追加API・option・既定値も[SDK監査表](../dependencies/buildroot-202611-sdk.md)で
-採否と再確認の対象を分ける。表が途中である部品を監査完了と数えない。
+採否と再確認の対象を分ける。host側の詳細は[最終監査](../dependencies/buildroot-202611-host.md)に記録した。
 OpenSSL 3.5.9と3.5.10のConfigureはbyte一致し、既存の
 [Configure表](openssl-configure.csv)と[最小化表](openssl-minimal-options.csv)の
 3.5.9採取値を書き換えない。148 tokenの母集団と既定宣言は3.5.10にも共通である。

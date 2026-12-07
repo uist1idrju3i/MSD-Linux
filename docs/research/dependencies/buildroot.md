@@ -1,6 +1,6 @@
 # Buildrootと外部toolchainの依存監査
 
-## 2026-12-07の更新候補
+## 2026-12-07の更新
 
 2026.08.xの保守終了は2026年12月である。2026-12-03公開の2026.11へ更新する。
 製品のmain基準は`a063ec6bcf149944497b55dbdb6dd71f65985d31`、
@@ -11,8 +11,9 @@ full buildと比較は[実験記録](../../experiments/2026-12-07-buildroot-2026
 新機能・option・既定値の採否は[設定の表](../component-options/buildroot-202611.md)へ分ける。
 build・host暗号suite・QEMU A/Bと成果物/CVE比較は成功した。
 その結果を根拠としてOpenSSL・cryptsetupのoverride撤去を採用した。
-SDKの全中間履歴は[別記の監査](buildroot-202611-sdk.md)を続けており、
-更新作業全体はまだ完了としていない。
+SDK26 componentの版間変更は[別記の監査](buildroot-202611-sdk.md)、
+Buildroot側のhost packageは[最終監査](buildroot-202611-host.md)に分類と採否を記録した。
+対応sourceの完全収集、全内包依存のruntime/CPE対応、実機確認は別の残件である。
 
 | 部品 | 旧製品の実効版 | 新構成 | 監査・比較する点 |
 |---|---|---|---|

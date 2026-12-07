@@ -4,10 +4,10 @@
 
 2026-11-13に[利用者の方針](../../design/product-decisions.md)が追加された。legacy EAP／TLS-PSK互換は維持せず、標準更新frameworkへの移行比較が終わるまではCMSと現行CLIを残す。速度を容量より優先し、asmを維持する。同日19:52 JSTにDEFAULT groupsとML-KEMの維持を決定した。[PQCの決定と残件](openssl-pqc-groups.md)を参照する。以下はその方針に沿う削減候補で、製品設定への反映は未実施。保存済み採取値とCSVの2026-11-12時点の採否は変更しない。
 
-## 2026-12-07の更新候補
+## 2026-12-07の更新
 
-現在の更新候補はBuildroot 2026.11のrecipeが選ぶOpenSSL 3.5.10であり、
-外部版overrideの撤去を検証中である。
+現在はBuildroot 2026.11のrecipeが選ぶOpenSSL 3.5.10を採用している。
+外部版overrideはbuild・試験を根拠とするagent判断で撤去した。
 [新KconfigとConfigureの照合](buildroot-202611.md)と
 [full buildの比較](../../experiments/2026-12-07-buildroot-202611.md)を別に記録する。
 以下の3.5.9の数値・148 token表・保存済みrootfsは当時の実験入力であり、
