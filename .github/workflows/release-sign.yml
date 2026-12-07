@@ -1,6 +1,7 @@
 name: Build and sign a release update
 
 on:
+  workflow_dispatch:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"]
 
@@ -12,6 +13,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 150
     permissions:
@@ -30,7 +32,13 @@ jobs:
           submodules: true
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify manual signing check policy
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/check-release-policy.py --signing-check
       - name: Verify tag and production policy
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/check-release-policy.py
@@ -85,6 +93,7 @@ jobs:
           retention-days: 7
 
   sign:
+    if: github.event_name == 'push'
     needs: build
     environment: production
     runs-on: ubuntu-26.04
@@ -160,3 +169,84 @@ jobs:
           path: ${{ runner.temp }}/release-signed/
           if-no-files-found: error
           retention-days: 7
+
+  signing-check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    environment: production
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          submodules: true
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          GHCR_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io \
+            --username "$GHCR_ACTOR" --password-stdin
+      - name: Ensure development image
+        uses: ./.github/actions/setup-dev-image # zizmor: ignore[self-repository] -- use the commit-pinned checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Download this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_COMMIT: ${{ needs.build.outputs.commit }}
+          ARTIFACT_NAME: ${{ needs.build.outputs.artifact-name }}
+        run: |
+          test "$BUILD_COMMIT" = "$GITHUB_SHA"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/release-payload"
+          cd "$RUNNER_TEMP/release-payload"
+          test "$(cat COMMIT)" = "$GITHUB_SHA"
+          sha256sum -c SHA256SUMS
+      - name: Recheck manual signing check and live remote policy before signing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/check-release-policy.py --signing-check --remote
+      - name: Sign and verify the production signing check
+        env:
+          RAUC_PRIVATE_KEY: ${{ secrets.MSD_RAUC_SIGNING_KEY }}
+          RAUC_RELEASE_CERT: ${{ secrets.MSD_RAUC_RELEASE_CERT }}
+          PAYLOAD_SHA256: ${{ needs.build.outputs.payload-sha256 }}
+        run: |
+          test -n "$RAUC_PRIVATE_KEY"
+          test -n "$RAUC_RELEASE_CERT"
+          umask 077
+          printf '%s' "$RAUC_PRIVATE_KEY" > "$RUNNER_TEMP/msd-rauc-private.pem"
+          printf '%s' "$RAUC_RELEASE_CERT" > "$RUNNER_TEMP/msd-rauc-release.pem"
+          unset RAUC_PRIVATE_KEY RAUC_RELEASE_CERT
+          OUTPUT_DIR="$RUNNER_TEMP" docker/msd-dev python3 .github/scripts/rauc-release.py sign \
+            --payload "$RUNNER_TEMP/release-payload" --destination "$RUNNER_TEMP/signing-check" \
+            --private "$RUNNER_TEMP/msd-rauc-private.pem" --certificate "$RUNNER_TEMP/msd-rauc-release.pem" \
+            --expected-digest "$PAYLOAD_SHA256" --commit "$GITHUB_SHA" --signing-check
+      - name: Remove the private key
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/msd-rauc-private.pem" "$RUNNER_TEMP/msd-rauc-release.pem"
+      - name: Check outputs for private keys
+        if: always()
+        run: |
+          test ! -e "$RUNNER_TEMP/msd-rauc-private.pem"
+          test ! -e "$RUNNER_TEMP/msd-rauc-release.pem"
+          python3 .github/scripts/rauc-release.py scan \
+            "$RUNNER_TEMP/release-payload" "$RUNNER_TEMP/signing-check"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-signing-check-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/signing-check/VERIFICATION.txt
+            ${{ runner.temp }}/signing-check/COMMIT
+            ${{ runner.temp }}/signing-check/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1

@@ -561,7 +561,7 @@ class ReleaseSigning(unittest.TestCase):
         build, sign = workflow.split("\n  sign:\n")
         self.assertIn('push:\n    tags: ["v[0-9]+.[0-9]+.[0-9]+", '
                       '"v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"]', workflow)
-        self.assertNotIn("workflow_dispatch:", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("run: python3 .github/scripts/check-release-policy.py\n", build)
         self.assertNotIn("secrets.", build)
         self.assertNotIn("environment:", build)
@@ -578,6 +578,38 @@ class ReleaseSigning(unittest.TestCase):
         self.assertIn(".github/scripts/rauc-release.py sign", sign)
         self.assertIn("if: always()\n        run: rm -f", sign)
         self.assertIn(".github/scripts/rauc-release.py scan", sign)
+
+    def test_manual_signing_check_is_isolated_from_tag_signing(self):
+        workflow = (ROOT / ".github/workflows/release-sign.yml").read_text()
+        build, rest = workflow.split("\n  sign:\n")
+        tag, check = rest.split("\n  signing-check:\n")
+        self.assertIn("if: github.event_name == 'push'", tag)
+        self.assertNotIn("--signing-check", tag)
+        self.assertIn("if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'", check)
+        self.assertIn("environment: production", check)
+        self.assertIn("needs: build", check)
+        self.assertIn("--signing-check", check)
+        self.assertLess(check.index("check-release-policy.py --signing-check"),
+                        check.index("secrets.MSD_RAUC_SIGNING_KEY"))
+        self.assertIn("retention-days: 1", check)
+        self.assertIn("production-signing-check-${{ github.run_id }}-${{ github.run_attempt }}", check)
+        self.assertIn('"$RUNNER_TEMP/signing-check"', check)
+        self.assertIn("check-release-policy.py --signing-check --remote", check)
+        self.assertLess(check.index("--signing-check --remote"), check.index("RAUC_PRIVATE_KEY:"))
+        upload = check.split("- uses: actions/upload-artifact@", 1)[1]
+        self.assertIn("/signing-check/VERIFICATION.txt", upload)
+        self.assertIn("/signing-check/COMMIT", upload)
+        self.assertIn("/signing-check/SHA256SUMS", upload)
+        self.assertNotIn(".raucb", upload)
+        self.assertNotIn("*", upload)
+        self.assertNotIn("path: ${{ runner.temp }}/signing-check/\n", upload)
+        self.assertIn("if: always()", check)
+        self.assertNotIn("MSD_UPDATE_VERSION", workflow)
+        self.assertNotIn("contents: write", workflow)
+        self.assertNotIn("gh release", workflow)
+        self.assertNotIn("git tag", workflow)
+        self.assertNotIn("inputs.", workflow)
+        self.assertNotIn("secrets.", build)
 
     def test_docker_does_not_forward_legacy_key_inputs(self):
         put(self.work / "bin/docker",

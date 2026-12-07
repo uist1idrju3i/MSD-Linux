@@ -547,11 +547,79 @@ class Release(Fixture):
         self.assertEqual(result.returncode == 0, ok, result.stderr.decode(errors="replace"))
         return result
 
-    def sign(self, *, private=None, certificate=None, digest=None, commit=None, ok=True):
+    def sign(self, *, private=None, certificate=None, digest=None, commit=None, ok=True, signing_check=False):
         return self.command("sign", "--payload", self.payload, "--destination", self.destination,
                             "--private", private or self.private, "--certificate", certificate or self.certificate,
                             "--expected-digest", digest or self.digest, "--commit", commit or self.commit,
-                            "--ca", self.ca, "--committed-release", self.expected_leaf, ok=ok)
+                            "--ca", self.ca, "--committed-release", self.expected_leaf,
+                            *(["--signing-check"] if signing_check else []), ok=ok)
+
+    def test_signing_check_verifies_actual_signer_digest_and_nonrelease_marker(self):
+        self.sign(signing_check=True)
+        self.assertEqual(set(RELEASE.files(self.destination)),
+                         {"VERIFICATION.txt", "COMMIT", "SHA256SUMS"})
+        log = (self.destination / "VERIFICATION.txt").read_text()
+        expected = hashlib.sha512(PKI.run("openssl", "x509", "-in", self.expected_leaf,
+                                          "-outform", "DER")).hexdigest()
+        self.assertIn(f"signer-certificate-sha512={expected}\n", log)
+        self.assertIn(f"registered-release-sha512={expected}\n", log)
+        self.assertIn("signature=valid\n", log)
+        self.assertIn("cms-digest=SHA-512\ncms-signer=ML-DSA-87\n", log)
+        self.assertIn(RELEASE.CHECK_DESCRIPTION, log)
+        self.assertNotIn("PRIVATE KEY", log)
+        PKI.no_private_keys(self.destination)
+        self.assertIn("compatible=msd_cardputerzero-signing-check\n", log)
+        self.assertRegex(log, r"bundle-sha256=[0-9a-f]{64}\n")
+        self.assertRegex(log, r"bundle-size-bytes=[1-9][0-9]*\n")
+        bundle = self.root / "captured-test-only.raucb"
+        original = RELEASE.PKI.bundle
+        def capture(*args, **kwargs):
+            original(*args, **kwargs)
+            shutil.copyfile(args[3] / "msd-update.raucb", bundle)
+        with mock.patch.object(RELEASE.PKI, "bundle", side_effect=capture):
+            RELEASE.sign(self.payload, self.root / "direct-check", self.private, self.certificate,
+                         self.digest, self.commit, ca=self.ca, leaf=self.expected_leaf, signing_check=True)
+        conf = PKI.host_config(self.root, self.ca)
+        info = json.loads(subprocess.check_output(
+            [str(self.payload / "runtime/bin/rauc"), f"--conf={conf}", "info", "--output-format=json", str(bundle)]))
+        product = PKI.configparser.ConfigParser()
+        product.read(self.target / "usr/lib/rauc/system.conf")
+        self.assertEqual(info["compatible"], product["system"]["compatible"] + "-signing-check")
+        self.assertNotEqual(info["compatible"], product["system"]["compatible"])
+        direct_log = (self.root / "direct-check/VERIFICATION.txt").read_text()
+        self.assertIn(f"bundle-sha256={RELEASE.digest(bundle)}\n", direct_log)
+        self.assertIn(f"bundle-size-bytes={bundle.stat().st_size}\n", direct_log)
+        other = PKI.new_directory(self.root / "other-leaf")
+        PKI.issue("openssl", self.credentials, other)
+        directory = PKI.new_directory(self.root / "wrong-signer")
+        with self.assertRaisesRegex(ValueError, "signer differs"):
+            RELEASE.verify_signing_check(bundle, self.payload / "runtime/bin/rauc", "openssl",
+                                          self.ca, other / "release.pem", directory)
+        run = RELEASE.PKI.run
+        for index, (old, new) in enumerate(((b"sha512", b"sha256"), (b"ML-DSA-87", b"ML-DSA-44"))):
+            def altered(openssl, *args, **kwargs):
+                output = run(openssl, *args, **kwargs)
+                return output.replace(old, new) if args[:2] == ("cms", "-cmsout") else output
+            with self.subTest(algorithm=new), mock.patch.object(RELEASE.PKI, "run", side_effect=altered):
+                with self.assertRaisesRegex(ValueError, "one ML-DSA-87 signer using SHA-512"):
+                    RELEASE.verify_signing_check(bundle, self.payload / "runtime/bin/rauc", "openssl",
+                                                  self.ca, self.expected_leaf,
+                                                  PKI.new_directory(self.root / f"algorithm-{index}"))
+        data = bytearray(bundle.read_bytes())
+        data[-9] ^= 1
+        bundle.write_bytes(data)
+        directory = PKI.new_directory(self.root / "tampered")
+        with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+            RELEASE.verify_signing_check(bundle, self.payload / "runtime/bin/rauc", "openssl",
+                                          self.ca, self.expected_leaf, directory)
+
+    def test_signing_check_rejects_empty_and_invalid_cms_trailers(self):
+        bundle = self.root / "invalid.raucb"
+        for index, data in enumerate((b"", b"12345678", b"payload" + bytes(8))):
+            bundle.write_bytes(data)
+            with self.assertRaises(ValueError):
+                RELEASE.verify_signing_check(bundle, "unused", "openssl", self.ca, self.expected_leaf,
+                                              PKI.new_directory(self.root / f"invalid-{index}"))
 
     def test_relocated_runtime_signs_only_rauc_and_verifies(self):
         self.base.rename(self.root / "hidden-build")
@@ -596,9 +664,11 @@ class Release(Fixture):
         empty = self.root / "empty.pem"
         empty.write_bytes(b"")
         for private in (self.root / "missing.pem", empty, other / "release.key"):
+            self.sign(private=private, ok=False, signing_check=True)
             self.sign(private=private, ok=False)
             self.assertFalse(self.destination.exists())
         for certificate in (empty, other / "release.pem"):
+            self.sign(certificate=certificate, ok=False, signing_check=True)
             self.sign(certificate=certificate, ok=False)
             self.assertFalse(self.destination.exists())
 

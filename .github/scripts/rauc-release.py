@@ -4,10 +4,12 @@
 import argparse
 import hashlib
 import importlib.util
+import json
 import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import tempfile
 
@@ -21,6 +23,7 @@ LEAF = ROOT / "board/cardputerzero/keys/rauc-release.pem"
 TARGET_FILES = ("usr/lib/rauc/ca.pem", "usr/lib/rauc/key-origin", "usr/lib/rauc/system.conf",
                 "usr/lib/msd/version")
 IMAGES = ("boot.vfat", "rootfs.squashfs")
+CHECK_DESCRIPTION = "Production signing check; not a release"
 WRAPPER = """#!/bin/sh
 set -eu
 runtime=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -163,7 +166,60 @@ def verify_payload(payload, expected_digest, commit):
     PKI.no_private_keys(payload)
 
 
-def sign(payload, destination, private, certificate, expected_digest, commit, ca=CA, leaf=LEAF, openssl=None):
+def verify_signing_check(bundle, rauc, openssl, ca, leaf, directory):
+    with bundle.open("rb") as stream:
+        size = stream.seek(0, os.SEEK_END)
+        if size < 8:
+            raise ValueError("missing CMS trailer")
+        stream.seek(-8, os.SEEK_END)
+        length = struct.unpack(">Q", stream.read(8))[0]
+        if not 0 < length <= min(size - 8, 1024 * 1024):
+            raise ValueError("invalid CMS length")
+        stream.seek(-8 - length, os.SEEK_END)
+        cms = directory / "signature.cms"
+        cms.write_bytes(stream.read(length))
+    registered_trust(openssl, ca, leaf)
+    text = PKI.run(openssl, "cms", "-cmsout", "-print", "-inform", "DER", "-in", cms).decode()
+    sections = text.split("signerInfos:", 1)
+    if len(sections) != 2:
+        raise ValueError("missing CMS signer")
+    digests = re.findall(r"digestAlgorithm:\s*\n\s*algorithm: (\S+)", sections[1])
+    algorithms = re.findall(r"signatureAlgorithm:\s*\n\s*algorithm: (\S+)", sections[1])
+    digest_set = text.split("digestAlgorithms:", 1)[-1].split("encapContentInfo:", 1)[0]
+    if (digests != ["sha512"] or algorithms != ["ML-DSA-87"]
+            or re.findall(r"algorithm: (\S+)", digest_set) != ["sha512"]):
+        raise ValueError("expected one ML-DSA-87 signer using SHA-512")
+    conf = PKI.host_config(directory, ca)
+    info = json.loads(subprocess.check_output(
+        [str(rauc), f"--conf={conf}", "info", "--output-format=json", str(bundle)], stderr=subprocess.PIPE))
+    if info.get("description") != CHECK_DESCRIPTION:
+        raise ValueError("missing signed non-release description")
+    config = PKI.configparser.ConfigParser()
+    config.read(conf)
+    compatible = config["system"]["compatible"] + "-signing-check"
+    if info.get("compatible") != compatible:
+        raise ValueError("signing check must be incompatible with product devices")
+    signer = directory / "signer.pem"
+    PKI.run(openssl, "cms", "-verify", "-inform", "DER", "-in", cms,
+            "-CAfile", ca, "-no-CApath", "-no-CAstore", "-purpose", "any",
+            "-signer", signer, "-out", os.devnull)
+    if signer.read_bytes().count(b"-----BEGIN CERTIFICATE-----") != 1:
+        raise ValueError("expected exactly one signer certificate")
+    PKI.certificate(openssl, signer)
+
+    def fingerprint(certificate):
+        return hashlib.sha512(PKI.run(openssl, "x509", "-in", certificate,
+                                      "-outform", "DER")).hexdigest()
+    actual, expected = fingerprint(signer), fingerprint(leaf)
+    if actual != expected:
+        raise ValueError("CMS signer differs from registered release certificate")
+    return (f"purpose={CHECK_DESCRIPTION}\ncompatible={compatible}\nsignature=valid\n"
+            f"signer-certificate-sha512={actual}\nregistered-release-sha512={expected}\n"
+            "cms-digest=SHA-512\ncms-signer=ML-DSA-87\n")
+
+
+def sign(payload, destination, private, certificate, expected_digest, commit, ca=CA, leaf=LEAF, openssl=None,
+         signing_check=False):
     verify_payload(payload, expected_digest, commit)
     for name in ("rauc", "rauc.real", "mksquashfs", "openssl"):
         (payload / "runtime/bin" / name).chmod(0o755)
@@ -189,10 +245,23 @@ def sign(payload, destination, private, certificate, expected_digest, commit, ca
             images.mkdir()
             for name in IMAGES:
                 shutil.copyfile(payload / "images" / name, images / name)
-            PKI.bundle(openssl, work, payload / "target", images, rauc)
+            if signing_check:
+                PKI.bundle(openssl, work, payload / "target", images, rauc, description=CHECK_DESCRIPTION,
+                           compatible_suffix="-signing-check")
+                verification = verify_signing_check(images / "msd-update.raucb", rauc, openssl,
+                                                    ca, leaf, work)
+            else:
+                PKI.bundle(openssl, work, payload / "target", images, rauc)
             PKI.no_private_keys(images)
             destination.mkdir(mode=0o700)
-            shutil.copyfile(images / "msd-update.raucb", destination / "msd-update.raucb")
+            if signing_check:
+                version = (payload / "target/usr/lib/msd/version").read_text().strip()
+                (destination / "VERIFICATION.txt").write_text(
+                    verification + f"commit={commit}\nupdate-number={version}\n"
+                    + f"bundle-sha256={digest(images / 'msd-update.raucb')}\n"
+                    + f"bundle-size-bytes={(images / 'msd-update.raucb').stat().st_size}\n")
+            else:
+                shutil.copyfile(images / "msd-update.raucb", destination / "msd-update.raucb")
             (destination / "COMMIT").write_text(commit + "\n")
             sums = "".join(f"{digest(path)}  {name}\n" for name, path in sorted(files(destination).items()))
             (destination / "SHA256SUMS").write_text(sums)
@@ -222,6 +291,7 @@ def main():
     signing.add_argument("--certificate", type=Path, required=True)
     signing.add_argument("--expected-digest", required=True)
     signing.add_argument("--committed-release", type=Path, default=LEAF)
+    signing.add_argument("--signing-check", action="store_true")
     args = parser.parse_args()
     if args.command == "scan":
         for directory in args.directories:
@@ -232,7 +302,8 @@ def main():
         print(prepare(args.base.resolve(), args.destination.resolve(), args.commit, ca=args.ca.resolve()))
     else:
         sign(args.payload.resolve(), args.destination.resolve(), args.private.resolve(), args.certificate.resolve(),
-             args.expected_digest, args.commit, ca=args.ca.resolve(), leaf=args.committed_release.resolve())
+             args.expected_digest, args.commit, ca=args.ca.resolve(), leaf=args.committed_release.resolve(),
+             signing_check=args.signing_check)
 
 
 if __name__ == "__main__":
