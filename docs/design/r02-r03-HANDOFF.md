@@ -1,5 +1,12 @@
 # R02 PR2とR03の続行記録（WIP）
 
+## 最新checkpoint
+
+手順1と2のsource設定・host確認まで完了。次は手順3の固定path認証helperである。
+**このWIPから製品imageを配布・受入しない。** 初回password設定が未接続なので新規dataではloginできず、
+旧S03も残るため、既存dataからroot shadowや認可fileを隠せる問題も未解消である。
+helper、S03、初回設定、passwd、recoveryを一体で接続してから製品build/QEMUへ進む。
+
 ## 基準と方針
 
 branchは`devin/1796675217-r02-r03-auth`。
@@ -16,9 +23,18 @@ rebase・force-pushはしていない。製品buildとQEMUはまだ始めてい�
 
 - `package/msd-data-unlock/auth-state.[ch]`: hash load、atomic store、RO shadowのmuromi欄だけの合成。
 - `tests/msd-data-unlock/auth-state.py`、`auth-faults.c`: host 15試験。既存`run.sh`から実行する。
-- [sudo調査](../research/component-options/sudo-auth.md): source hash確認、configure helpと188 tokenの未評価一覧。
+- [sudo調査](../research/component-options/sudo-auth.md): sudo 188 tokenを14機能群、libxcrypt 69 tokenを6機能群に分類。
+  両方missing=0、重複0。全tokenをCSVに残し、仮名6個の除外と実引数の綴りを区別した。
+- `board/cardputerzero/auth.mk`と`external.mk`: recipeの後へ追加引数を渡す。
+  remote log client/serverを無効にし、sudoの全状態を/run/sudo配下へ固定。
+  libxcryptはyescrypt/sha512cryptだけを残す。古いhashや旧APIは不要。
+- defconfig、users.txt、busybox.fragment、overlay sudoers、post-build:
+  製品root lock、muromi 1000:1000、sudo group、libc crypt、sudoers 0440を追加した。
+  dev fragmentは変更せず、実際のKconfig生成でdev root login=y、空passwordを保持した。
+- `.github/scripts/check-pins.py`: sudoとlibxcryptのrecipeを固定gitlinkから読み、週次のGitHub releases比較へ追加。
+  sudoのstable p番号も比較する。正負のhost試験を追加した。
 
-libraryは製品へまだlinkしていない。defconfig、S02/S03、post-build、login、passwd、recoveryは未変更。
+libraryは製品へまだlinkしていない。S02/S03、初回設定、passwd、recoveryは未変更。
 したがって、このWIPを製品向けの修正完了として使わない。
 
 ## host試験と環境
@@ -30,12 +46,18 @@ libraryは製品へまだlinkしていない。defconfig、S02/S03、post-build�
 本番のowner判定は変えず、test専用fstat fault injectionへ置き換えた。
 追加capabilityや環境設定の変更はしていない。両logを削除しない。
 
+最新の`host-options-policy-03.log`はoption/collector 9件、hash状態15件、account policy 4件と既存unlock suiteが成功。
+`release-host-03.log`は49件成功。rootの空・旧hash拒否とdev root維持を追加した。
+`auth-effective-options.txt`は製品.configから得たprintvarsで、追加引数の末尾反映を確認した。
+`config-product/`と`config-development/`はKconfig確認用で、target imageやtoolchainのbuildはしていない。
+最初の`pins-auth-03.log`は、新監視対象の応答が既存のmockにないため失敗した。
+mockへ両recipe/releaseを追加した`pins-auth-04.log`を残し、失敗logも保持する。
+
 ## 次の作業
 
-1. sudo/libxcryptの全build・実行時optionを一次資料から分類し、一覧の未評価を解消する。
-   recipeが渡す引数と追加の渡し方、timestamp・syslog・logsrvd等の既定pathも確かめる。
-2. root `*`、muromi users table、sudo、libc crypt、RO sudoersを構成する。
-   dev fragmentは`board/cardputerzero/tools/configure-dev.py`から参照先を探す。
+1. 完了: sudo/libxcryptのbuild option分類と実行時設定群の採否。実効binaryの確認は手順9へ残す。
+2. 完了: RO rootfsに入れるアカウント・sudoers・libc cryptの入力設定。
+   users tableの実生成と開発Kconfigを確認済み。S03のRO保護は手順4へ残す。
 3. libraryを使う固定pathのhelperを実装する。標準入力・argv・環境からhashやpasswordを受け取らない。
    composeの出力FDはRAMの未公開一時fileとし、成功後だけshadowへ公開する。
 4. S03のlowerdirから`/data/etc`を除き、RO由来のetcとtmpfs upperだけにする。

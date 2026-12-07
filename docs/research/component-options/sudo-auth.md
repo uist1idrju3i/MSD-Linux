@@ -6,8 +6,8 @@
 
 rootを`*`でlockし、muromi自身のpasswordでsudoを再認証する方針は利用者承認済みである。
 `sudo -i`を含む全管理操作を許し、NOPASSWD・rootpw・targetpwは使わない。
-この調査途中のcommitは製品構成を変更せず、新しい認証状態libraryも製品へlinkしない。
-sudo・libxcryptの全optionの採否、BusyBox targetでの確認、製品buildは未完了である。
+sudo・libxcryptのbuild optionの採否を機能群で決め、製品構成へ追加した。
+新しい認証状態libraryはまだ製品へlinkしていない。BusyBox targetでの確認と製品buildは未完了である。
 
 ## 代替品と固定source
 
@@ -22,28 +22,59 @@ sudo・libxcryptの全optionの採否、BusyBox targetでの確認、製品build
 [Config.in](https://github.com/buildroot/buildroot/blob/fdd5941e9753447802dc5fdcd67da3fc31f86659/package/sudo/Config.in)はMMUを要求し、glibcでlibxcryptをselectする。
 取得した[公式archive](https://www.sudo.ws/sudo/dist/sudo-1.9.17p2.tar.gz)のSHA-256は
 `4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb`で、recipeのhashと一致した。
-上流最新版との差の照合は未完了である。固定版を更新する判断はしていない。
+本作業のGitHub `releases/latest`照会では、[sudo](https://github.com/sudo-project/sudo/releases/latest)はv1.9.17p2、
+[libxcrypt](https://github.com/besser82/libxcrypt/releases/latest)はv4.5.2で固定版と一致した。
+版の更新や、それに伴うoption・既定値の差はない。
+libxcryptの[公式archive](https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz)のSHA-256は
+`71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071`でrecipeと一致。
+licenseはLGPL-2.1+、個別fileのBSD/public domain等はsourceの`LICENSING`に従う。
+週次のcheck-pinsへ両recipeとGitHub releasesの比較を追加した。sudoのp番号もstableとして比較する。
+Buildroot側のmailer修正patchは保持し、sendmailもrecipeどおり無効にする。
 
 ## build時と実行時を分けた採否
 
 | 項目 | 調査結果・採否 | 残る確認 |
 | --- | --- | --- |
-| `BR2_PACKAGE_SUDO` | 追加予定。固定recipeを使う | defconfigと最終.configはまだ未変更 |
+| `BR2_PACKAGE_SUDO` | defconfigへ追加。固定recipeを使う | 生成.configでsudo/libxcrypt=y、PAM=nを確認 |
 | PAM | 既存製品は未採用。recipeは`--without-pam`になる | 実効configure引数・linkをbuildで確認する |
 | passwd/shadow | 上流は`getspnam`等とcryptによる認証を持つ。shadow認証を維持する | targetのsudoで正負のpasswordを検査する |
-| libxcrypt | 固定recipeは4.5.2。BusyBoxも有効時にbuild依存を追加する | 全configure optionとtargetのlibcryptを照合する |
-| `CONFIG_USE_BB_CRYPT` | 無効にし、libc/libcryptのcryptを使う予定 | BusyBoxのlogin・passwd・suで同じ`$y$`を確認する |
+| libxcrypt | 固定recipeは4.5.2。hashはyescrypt/sha512cryptに限定し、旧APIはrecipeどおり無効 | targetのlibcryptを照合する |
+| `CONFIG_USE_BB_CRYPT` | fragmentで無効にし、libc/libcryptのcryptを使う | BusyBoxのlogin・passwd・suで同じ`$y$`を確認する |
 | yescrypt | 16 byte乱数、count 5の`$y$j9T$`、22文字salt、43文字digestを保存libraryの候補とした | host libcrypt 4.4.38-1で生成・検証済み。target 4.5.2は未確認 |
 | SHA-512 crypt | 今は選ばない | targetでyescryptが使えない場合だけ高roundsと理由を記録する |
-| `%sudo ALL=(ALL:ALL) ALL` | RO sudoersへ配置予定。muromiをsudo groupへ入れる | NOPASSWD・rootpw・targetpwの不在と`sudo -i`を検査する |
+| `%sudo ALL=(ALL:ALL) ALL` | overlayへ配置。users tableはmuromi 1000:1000、sudo group、home=/data/home/muromi、初期hash=* | runtimeのNOPASSWD不在・再認証と`sudo -i`を検査する |
 | timestamp | 上流既定を維持。`--with-timeout`のhelp既定は5分 | 固定sourceと生成config、`sudo -k`での再認証を照合する |
-| log・cache・一時file | 永続領域へ自動配置しない。recipeはsyslogを指定する | timestamp、I/O log、logsrvd等の実効path・既定値は調査中 |
+| log・cache・一時file | syslogのみ。remote log client/serverを無効にし、全状態pathを/run/sudoへ固定した | 実際のwrite先とRAM mountをtargetで確認する |
 
-上流の`configure --help`から188 tokenを抽出した。
-[help原文](sudo-auth-configure.txt)と[未評価を明示した一覧](sudo-auth-options.csv)を保存する。
-抽出した行数を全optionの採否完了とは扱わない。
-recipe固有のtzdir、tmpfiles.d、lecture、sendmail、umask、logging、interfaces、env-editor、
-PAM、zlib、LDAP、OpenSSLと、上流だけの認証・log・path optionを次に照合する。
+上流の`configure --help`から抽出した188 tokenを[14機能群](sudo-auth-options.csv)で照合した。
+libxcryptも[help原文](libxcrypt-auth-configure.txt)から[6機能群](libxcrypt-auth-options.csv)へ分類した。
+各CSVのoption欄に全tokenを残す。説明用の`--enable-`等6個は機能ではないため除外した。
+既存抽出法は英小文字・数字・hyphenだけなので、`--enable-tmpfiles`は実引数の`--enable-tmpfiles.d`を指す。
+元の[sudo help](sudo-auth-configure.txt)を保存し、抽出tokenと実際の引数を混同しない。
+
+追加引数は`external.mk`から`board/cardputerzero/auth.mk`を読み、recipeの後へ加える。
+Buildroot Makefileはpackage群の後にexternalをincludeするため、vendor変更やoverride fileは不要。
+生成した製品.configの`printvars`で、recipe引数を保持したまま追加引数が末尾へ入ることを確認した。
+recipeのtzdir、tmpfiles.d=no、lecture/mail無効、umask維持、syslog、interfaces無効、
+env-editor、without-pam/without-ldap、zlib/OpenSSL選択は変えていない。
+
+## 実行時設定の機能群
+
+| 設定群・入口 | 製品の扱いと理由 |
+| --- | --- |
+| sudo.confのPlugin、Path、Set、Debug | 標準sudoers pluginと保護の既定値を使う。独自plugin、askpass、debug出力を追加しない |
+| sudoersのUser/Host/Runas/Cmnd指定 | ROのroot行と%sudo行だけ。muromi本人のpasswordで全runas・全commandを許す。rootpw/targetpw/runaspw/NOPASSWDを設定しない |
+| Defaultsの認証・timestamp・session | 既定のtty別5分、3回、use_ptyを維持。lectureはrecipeで無効。`sudo -k -p`で再認証を試験する |
+| Defaultsの環境・実行制限 | env_resetと固定secure_pathをRO sudoersへ指定。他の環境保持、NOEXEC、INTERCEPT、command/time/resource制限を追加しない |
+| Defaultsのlog・mail・I/O記録 | syslogだけ。log_input/log_output、logfile、log_servers、mailを有効化しない。予備のI/O/relay pathもRAMへ固定する |
+| NSS、LDAP、PAM、外部group | local passwd/group/shadowだけ。可変dataに認可やplugin設定を置かない |
+| sudo CLI・環境変数 | 標準CLIを維持しsudo -iも許す。testは-nの拒否と-kによる本人認証を使う。SUDO_ASKPASS/SUDO_EDITOR等をinitから設定しない |
+| libxcrypt API | 実行時設定fileやdaemonなし。crypt/crypt_rはhash prefixで検証方式を選ぶ。writerはcrypt_gensalt_rnで$y$/count 5を明示する |
+
+上流はrun=/var/run/sudo、var=/var/adm/sudo、I/O=/var/log/sudo-io、relay=/var/log/sudo_logsrvdが既定。
+run/varを`/run/sudo`、I/Oを`/run/sudo/io`、relayを`/run/sudo/relay`へ変えた。
+SHA-512の生成はBusyBoxの既定・開発互換のため残すが、永続hashのvalidatorはyescryptだけを受理する。
+libxcryptのall/strongによる不要なhash群と旧APIを採らず、同じlibcryptをlogin/su/sudo/helperで使う。
 
 ## 保存libraryの境界
 

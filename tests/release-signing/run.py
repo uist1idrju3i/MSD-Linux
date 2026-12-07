@@ -79,6 +79,9 @@ class ReleaseSigning(unittest.TestCase):
                                          for p in ("/proc", "/sys", "/run", "/tmp")))
         put(target / "etc/mdev.conf", "$MODALIAS=.* 0:0 660 @modprobe\n")
         put(target / "etc/ssl/openssl.cnf", CNF)
+        put(target / "etc/sudoers", (BOARD / "rootfs-overlay/etc/sudoers").read_bytes())
+        put(target / "etc/shadow", "root:*:0:0:99999:7:::\n")
+        put(base / ".config", "# BR2_TARGET_ENABLE_ROOT_LOGIN is not set\n")
         put(target / "usr/share/keymaps/tca8418_keypad_m5stack_keymap.map", "")
         for name in FIRMWARE.REQUIRED:
             put(target / "lib/firmware" / name, "firmware fixture")
@@ -100,6 +103,7 @@ class ReleaseSigning(unittest.TestCase):
                 "-keyout", self.work / "rauc-ca.key", "-out", ca)
         self.base, self.target, self.host = base, target, host
         self.build_env = dict(self.env, BASE_DIR=str(base), HOST_DIR=str(host),
+                              BR2_CONFIG=str(base / ".config"),
                               TARGET_DIR=str(target),
                               MSD_RAUC_CA_CERT=str(ca))
 
@@ -124,6 +128,23 @@ class ReleaseSigning(unittest.TestCase):
         self.post_build()
         for path in ("usr/lib/msd/version",):
             self.assertEqual((self.target / path).read_bytes(), b"1\n")
+
+    def test_product_root_lock_and_sudoers_mode(self):
+        self.fixture()
+        self.post_build()
+        self.assertEqual((self.target / "etc/sudoers").stat().st_mode & 0o777, 0o440)
+        self.assertEqual((self.target / "etc/sudoers.d").stat().st_mode & 0o777, 0o750)
+        for password in ("", "$6$legacy$hash", "!"):
+            with self.subTest(password=password):
+                put(self.target / "etc/shadow", f"root:{password}:0:0:99999:7:::\n")
+                self.post_build(ok=False)
+
+    def test_development_root_login_is_preserved(self):
+        self.fixture()
+        put(self.base / ".config", "BR2_MSD_DEVELOPMENT_IMAGE=y\n")
+        put(self.target / "etc/shadow", "root::0:0:99999:7:::\n")
+        self.post_build()
+        self.assertTrue((self.target / "etc/shadow").read_text().startswith("root::"))
 
     def test_post_build_requires_stat_and_format(self):
         self.fixture()
