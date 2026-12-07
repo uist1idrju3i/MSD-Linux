@@ -11,7 +11,7 @@ APTのfile一覧はsystem imageの全設定ではない。直接導入するbina
 | 対象 | 主な設定・引数 | 現行の確認経路と候補・背反 |
 |---|---|---|
 | OCI/Docker | base digest、stage、ARG/ENV、USER、mount、network、cache、secret、platform、provenance | Dockerfileとwrapper、最終imageの実体を照合する。intermediate stageとruntime bundleを最終APT一覧だけで済ませない |
-| QEMU | buildのtarget/backend/features、実行時のmachine・CPU・RAM・SD・console・network・watchdog・monitor | 固定11.1.2。default試験はraspi3ap。machineの対応と実機のfirmware・I2C等の再現を分ける。不要backend削減は診断能力とbuild費用との比較 |
+| QEMU | buildのtarget/backend/features、実行時のmachine・CPU・RAM・SD・console・network・watchdog・monitor | 11.1.4への更新と新旧比較は[12月の監査](../dependencies/dev-image-20261207.md)。default試験はraspi3ap。machineの対応と実機のfirmware・I2C等の再現を分ける。不要backend削減は診断能力とbuild費用との比較 |
 | actionlint・Go | 対象workflow、shellcheck等との連携、出力・除外、Go buildのCGO・toolchain・trimpath・ldflags | actionlint 1.7.12。Dockerfileは`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath`、`-ldflags='-s -w'`を指定。hostのGoへ暗黙更新しない |
 | ShellCheck | dialect、severity、source探索、外部source、出力format、除外code | 0.11.0。追跡scriptの選定も検査範囲の一部。誤検出の個別説明なしにseverityを下げない |
 | zizmor | offline、format、対象workflow、監査条件・除外 | requirementsとhashで固定。offline検査とGitHub側の権限設定・実行時の信頼境界は別 |
@@ -26,6 +26,26 @@ APTのfile一覧はsystem imageの全設定ではない。直接導入するbina
 固定OCIのhelpを採取しても、別revisionでbuildしたOCIやGitHub hosted runnerの既定値は確認したことにならない。対象image、command、終了状態、出力hashを[採取記録](reproduction.md)で分ける。
 
 ## 優先する改善候補
+
+### QEMU 11.1.4とAPTの設定面
+
+11.1.3から11.1.4の全差分を確認したが、icountのfreshが600秒でtimeoutしたため11.1.3を維持する。次表のQEMU修正の採用は全て保留し、次releaseで再確認する。APT側の変更は採用する。新しいCLI・build optionは追加しない。
+
+| 設定面 | 変更・既定値 | 採否と理由 | 再確認条件 |
+|---|---|---|---|
+| virtioのQMP照会 | x-query応答でvhost内部bitをmaskし、state.sizeのrangeを検査 | 修正を取り込む。本repoに該当応答への依存はなく、新しいQMP要求を追加しない | virtio/QMP collectorを追加するとき |
+| io_uring | idle waitをI/O待ちとして計上しない。liburing 2.10未満はstub | source修正を採用。ただし現行configureはliburingなし・Linux io_uring support NOであり、この機能を有効にする依存追加は見送る | I/O backendを比較するとき |
+| qcow2 discard-no-unref | 共有clusterを無条件にhole punchしない | 破損防止を採用。SDのraw指定は維持し、この既存optionは使わない | qcow2内部snapshotを使うとき |
+| NBD TLS・x509 | 上流のsecurity上の推奨を追記 | NBDの公開・利用を追加しない。TLSなしを許す新設定も設けない | NBDを採用するとき |
+| OpenSSL QUIC | stream当たり不連続rangeを最大1024に制限 | libraryの安全側の上限を採用。本repoはQUICを使わず、調整APIも追加しない | QUICを採用するとき |
+| OpenSSL TLS ticket | clientのticket lifetimeを7日・604800秒で上限とする | RFC 8446に沿う制限を採用。長期ticketを前提にする設定を追加しない | TLS session cacheの運用を変えるとき |
+| Linux header `IORING_ENTER_NO_IOWAIT`・`IORING_FEAT_NO_IOWAIT` | io_uring待機のiowait計上を選択・検出する新定数。明示指定が必要 | headerだけを受け入れ、利用は見送る。QEMUはliburingなし、Go buildはCGOなし | io_uring利用を始めるとき |
+| Linux header `bpf_link_info.perf_event.uprobe.ref_ctr_offset` | uprobeの参照counter offsetを返す追加field | headerだけを受け入れ、BPF probe設定は追加しない | host BPF計測を採用するとき |
+| Go base Linux header `PCI_ERR_UNC_POISON_BLK`・`PCI_ERR_UNC_DMWR_BLK`・`PCI_ERR_UNC_IDE_CHECK`・`PCI_ERR_UNC_MISR_IDE`・`PCI_ERR_UNC_PCRC_CHECK`・`PCI_ERR_UNC_XLAT_BLK` | PCIe AERの追加status定数 | headerだけを受け入れる。CGOなしのactionlint buildは利用しない。iommufdのdirty範囲comment修正も設定変更を伴わない | PCIe診断を追加するとき |
+| Linux header `MDIO_PMA_PMD_BT1_CTRL_TYPE_SEL`・`_100BT1`・`_1000BT1`・`_10BT1L`・`_10BT1S`・`_2P5GBT1`・`_5GBT1`・`_10GBT1` | BASE-T1種別を選ぶ定数。後半は`MDIO_PMA_PMD_BT1_CTRL_TYPE_SEL`のsuffix。旧`MDIO_PMA_PMD_BT1_CTRL_STRAP`・`_B1000`はaliasとして残る | headerだけを受け入れる。Ethernet PHY設定は追加しない | 対応PHYを使うとき |
+| OpenSSL FIPS indicator | `fips=yes`の各algorithmが`fips-indicator`を明示する | library修正は採用。今回FIPS providerを追加・有効化せず、FIPS適合も主張しない | FIPS providerを採用するとき |
+| OpenSSL armcap・compiler | 既存の`OPENSSL_armcap`のmanual追加、icxのassembly選択対応、MSVCの`/Gs0`削除 | CPUの自動検出を維持。GCCのLinux buildなのでicx・MSVCの採用は見送る | compiler・archを変えるとき |
+| Linux header | 6.12.120・6.12.121のUAPIと保守修正 | host build用headerとして採用。製品のKconfig・driverの採否を変更しない | 製品kernelの更新時 |
 
 - 設定値の更新だけでなく、CLIの破壊的変更、既定値の変更、runtime廃止、runner更新を監視する。上流の全major比較と、製品が採用できる系列は別の判定にする。
 - scan・build・reportの取得失敗を成功にしない。pipelineの末尾だけで成否を判断せず、実workflow stepと壊した模擬入力の回帰試験を行う。
