@@ -20,6 +20,7 @@ def digest(path):
 
 
 def generate(stage):
+    WORK.mkdir(exist_ok=True)
     target = WORK / stage
     target.mkdir(exist_ok=False)
     shutil.copytree(ROOT / "docs/logo", target / "docs/logo")
@@ -29,7 +30,7 @@ def generate(stage):
     subprocess.run(["sh", str(target / "docs/logo/render.sh")], check=True)
 
 
-def compare():
+def compare(destination):
     rows = []
     for path in sorted((WORK / "before").rglob("*")):
         if not path.is_file() or path.suffix not in SUFFIXES:
@@ -46,7 +47,6 @@ def compare():
     original = (WORK / "before" / rows[0]["path"]).read_bytes()
     changed = bytes([original[0] ^ 1]) + original[1:]
     assert hashlib.sha256(changed).hexdigest() != rows[0]["before_sha256"]
-    destination = ROOT / "docs/experiments/2026-12-07-tool-deps-update.csv"
     with destination.open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
@@ -60,8 +60,10 @@ def compare():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["before", "after", "compare"])
+    parser.add_argument("--output", type=Path, default=WORK / "comparison.csv",
+                        help="new CSV path (the tracked record is not overwritten)")
     args = parser.parse_args()
     if args.mode == "compare":
-        compare()
+        compare(args.output)
     else:
         generate(args.mode)
