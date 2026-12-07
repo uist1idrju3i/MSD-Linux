@@ -71,6 +71,7 @@ class ReleaseSigning(unittest.TestCase):
         required = re.search(r"required_target_commands='\n(.*?)\n'", source, re.S).group(1)
         for name in required.split():
             put(target / "usr/bin" / name, "#!/bin/sh\nexit 0\n", True)
+        put(target / "usr/sbin/msd-auth", "#!/bin/sh\nexit 0\n", True)
         put(target / "etc/default/seedrng", 'SEEDRNG_ARGS="--seed-dir=/data/seedrng"\n')
         put(target / "etc/init.d/S01seedrng", "#!/bin/sh\nexit 0\n", True)
         put(target / "etc/init.d/S98msd-ready", "#!/bin/sh\nexit 0\n", True)

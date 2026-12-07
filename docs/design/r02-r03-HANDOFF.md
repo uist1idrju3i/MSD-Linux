@@ -2,10 +2,10 @@
 
 ## 最新checkpoint
 
-手順1と2のsource設定・host確認まで完了。次は手順3の固定path認証helperである。
-**このWIPから製品imageを配布・受入しない。** 初回password設定が未接続なので新規dataではloginできず、
-旧S03も残るため、既存dataからroot shadowや認可fileを隠せる問題も未解消である。
-helper、S03、初回設定、passwd、recoveryを一体で接続してから製品build/QEMUへ進む。
+手順3〜7のsource接続とhost試験を追加した。次は手順8の製品QEMU移行である。
+**このWIPから製品imageを配布・受入しない。** 新helper・S03・初回設定・passwd・recoveryは
+targetでは未確認であり、製品build/QEMUも始めていない。
+hostのmountとhome chownはtest専用wrapperで置換しており、実権限の確認には使わない。
 
 ## 基準と方針
 
@@ -34,8 +34,21 @@ rebase・force-pushはしていない。製品buildとQEMUはまだ始めてい�
 - `.github/scripts/check-pins.py`: sudoとlibxcryptのrecipeを固定gitlinkから読み、週次のGitHub releases比較へ追加。
   sudoのstable p番号も比較する。正負のhost試験を追加した。
 
-libraryは製品へまだlinkしていない。S02/S03、初回設定、passwd、recoveryは未変更。
-したがって、このWIPを製品向けの修正完了として使わない。
+`auth-main.c`をpackageへ追加し、libraryとlibxcryptへlinkする構成にした。
+S02がroot 0700のRAM directoryを作り、recovery認証成功後のcallbackがmarkerを置く。
+callbackはPIN再登録より前に実行する。認証失敗時は呼ばれず、marker保存失敗時は先へ進めない。
+子processとS04は同じ/runを使うため、親structの変更に依存しない。
+
+S03はRO由来の/etcとRAM upperだけを使い、認可・trust設定をRO bindで保護する。
+helperは元のshadowからmuromi欄だけを合成し、RAMで成功後にpublishしてRO bindする。
+未知の/data/etc fileを適用しない旨をconsoleへ表示する。hashの欠損・不正はlockedのまま初回設定へ進む。
+S04はdevを除いてpassword設定を呼び、通常の有効hashかつrecovery未使用なら書かずに終了する。
+製品のpasswdは同じbinaryを使うSUID entryとし、一般muromiには現在のpasswordを求める。
+root既定及びroot指定の変更は拒否し、sudo後の`passwd muromi`は許す。devのpasswdは置換しない。
+入力は既存terminalの非echo・mlock・buffer消去を使い、argv、環境、stdinから秘密を受け取らない。
+home、hashの順で同期し、hash再読取りとshadow公開後にだけ成功とする。
+bootは英語だけ、起動後のpasswdは英日併記とし、hash計算・保存中は経過秒を表示する。
+source接続はあるが、このWIPを製品向けの修正完了として使わない。
 
 ## host試験と環境
 
@@ -53,22 +66,26 @@ libraryは製品へまだlinkしていない。S02/S03、初回設定、passwd�
 最初の`pins-auth-03.log`は、新監視対象の応答が既存のmockにないため失敗した。
 mockへ両recipe/releaseを追加した`pins-auth-04.log`を残し、失敗logも保持する。
 
+最新の`unlock-helper-04.log`は既存suite全体と新規runtime 6件が成功。
+RO source拒否・home symlink拒否・init構造検査を加えた`auth-runtime-06.log`は9件成功。
+初回設定、変更時の旧password、再起動時のdata mtime/ctime不変、recovery再設定、root拒否を含む。
+`release-helper-04.log`は49件とShellCheckが成功した。
+`recovery-marker-07.log`ではcallbackによるRAM markerのowner/mode、unsafe directoryとsymlink拒否を確認。
+先行する06はtestの_GNU_SOURCEにより既存変数cryptとlibc宣言が衝突した。POSIX feature指定へ直し、失敗logも保持する。
+製品Kconfigとprintvarsは`config-helper-05.log`に保存し、libxcrypt依存とpasswd 4755指定を確認した。
+
 ## 次の作業
 
 1. 完了: sudo/libxcryptのbuild option分類と実行時設定群の採否。実効binaryの確認は手順9へ残す。
 2. 完了: RO rootfsに入れるアカウント・sudoers・libc cryptの入力設定。
    users tableの実生成と開発Kconfigを確認済み。S03のRO保護は手順4へ残す。
-3. libraryを使う固定pathのhelperを実装する。標準入力・argv・環境からhashやpasswordを受け取らない。
-   composeの出力FDはRAMの未公開一時fileとし、成功後だけshadowへ公開する。
-4. S03のlowerdirから`/data/etc`を除き、RO由来のetcとtmpfs upperだけにする。
-   allowlistは`/data/etc/msd-auth/muromi.hash`一つ。未知・不正なfileは適用せずconsole警告を出す。
-   初回helperは不正な既存hashもuser操作後にatomic replaceできるが、unsafeな親directoryの扱いは未接続である。
-5. S03後・getty前のpassword 2回入力、home 1000:1000/0700、fsync後readyを接続する。
-   password入力を隠し、core/debug・buffer消去を既存terminal helperと同じ水準にする。
-6. recovery利用は`unlock.c`の`MSD_AUTH_RECOVERY`成功からcoordinatorへ伝える。
-   helperはcoordinatorの子processなので、親のstructだけを変更しても伝わらない。
-   既存の制御socket/pipeのprotocolを確認し、RAM markerで初回helperのresetを強制する。
-7. 永続passwd、root password変更拒否、通常muromiとsudo再認証、開発rootを接続する。
+3. source・host確認済み: 固定path helperとRAMのshadow公開。実mountは手順9で確認する。
+4. source・host確認済み: S03のallowlistとRO bind。適用するのは`/data/etc/msd-auth/muromi.hash`一つ。
+   不正hash fileはuser操作後にatomic replaceする。unsafeな親directoryは自動修復せず保存を拒否し、S04は安全停止する。
+5. source・host確認済み: S04のpassword 2回入力、home 1000:1000/0700、同期後の継続。
+   homeの実chownとLCDの可読性は未確認。
+6. source・host確認済み: recovery成功callbackからroot 0600のRAM markerへ接続。実bootは手順9で確認する。
+7. source・host確認済み: 永続passwd、root password変更拒否、dev除外。実SUID、sudo -i、login/suは未確認。
 8. category aの製品QEMUをuserへ切り替え、legacy-rootを製品CIから除く。
    GPIO6のraw block診断を製品受入から分ける。任意root shellの試験APIを製品向けに増やさない。
 9. build/QEMU前にexperiment-recordの計画を追加する。Buildroot 2026.11で製品build、

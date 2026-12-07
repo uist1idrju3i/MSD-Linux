@@ -5,11 +5,25 @@ case "${1:-start}" in
 	*) exit 0 ;;
 esac
 
-mkdir -p /run/etc-overlay/upper /run/etc-overlay/work /run/etc-overlay/merged
-mount -t overlay overlay \
-	-o lowerdir=/data/etc:/etc,upperdir=/run/etc-overlay/upper,workdir=/run/etc-overlay/work \
-	/run/etc-overlay/merged || {
-	printf '%s\n' 'Failed to mount /etc overlay; leaving /etc unchanged' >&2
-	exit 1
+stop_boot() {
+	printf '%s\n' 'Boot stopped. Failed to protect /etc. Safe to power off.' >&2
+	while :; do sleep 60; done
 }
-mount -o bind /run/etc-overlay/merged /etc
+
+umask 077
+mkdir -p /run/msd-auth/readonly /run/etc-overlay/upper /run/etc-overlay/work /run/etc-overlay/merged || stop_boot
+chmod 0700 /run/msd-auth || stop_boot
+chmod 0755 /run/etc-overlay/upper /run/etc-overlay/merged || stop_boot
+mount -o bind /etc /run/msd-auth/readonly || stop_boot
+mount -o remount,bind,ro /run/msd-auth/readonly || stop_boot
+mount -t overlay overlay \
+	-o lowerdir=/run/msd-auth/readonly,upperdir=/run/etc-overlay/upper,workdir=/run/etc-overlay/work \
+	/run/etc-overlay/merged || stop_boot
+mount -o bind /run/etc-overlay/merged /etc || stop_boot
+for policy in passwd group gshadow sudoers sudoers.d sudo.conf nsswitch.conf busybox.conf pam.d pam.conf securetty inittab init.d ssl rauc login.defs shells; do
+	[ -e "/run/msd-auth/readonly/$policy" ] || continue
+	mount -o bind "/run/msd-auth/readonly/$policy" "/etc/$policy" || stop_boot
+	mount -o remount,bind,ro "/etc/$policy" || stop_boot
+done
+printf '%s\n' 'msd-auth: only /data/etc/msd-auth/muromi.hash is allowed; all other /data/etc files are ignored.' >&2
+/usr/sbin/msd-auth compose || stop_boot
