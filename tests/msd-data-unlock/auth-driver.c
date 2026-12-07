@@ -13,10 +13,23 @@ static char root[PATH_MAX];
 static uid_t caller;
 static unsigned mounts;
 static bool changing, swap_state, bad_null;
+static bool native_run;
+static uid_t fixture_uid;
+static gid_t fixture_gid;
 
 extern char **environ;
 
 uid_t __wrap_getuid(void) { return caller; }
+uid_t __real_geteuid(void);
+uid_t __wrap_geteuid(void) { return native_run ? __real_geteuid() : 0; }
+int __real_fstat(int, struct stat *);
+int __wrap_fstat(int fd, struct stat *st)
+{
+	int r = __real_fstat(fd, st);
+	if (!r && !native_run && fixture_uid && st->st_uid == fixture_uid && st->st_gid == fixture_gid)
+		st->st_uid = st->st_gid = 0;
+	return r;
+}
 
 int __real_open(const char *, int, ...);
 int __real_openat(int, const char *, int, ...);
@@ -84,6 +97,8 @@ int __wrap_openat(int fd, const char *path, int flags, ...)
 
 int __wrap_fchown(int fd, uid_t uid, gid_t gid)
 {
+	if (!native_run && fixture_uid && !uid && !gid)
+		return 0;
 	if (uid == 1000) {
 		assert(gid == 1000);
 		struct stat st;
@@ -115,7 +130,10 @@ int main(int argc, char **argv)
 	assert(argc == 4 && strlen(argv[1]) < sizeof(root));
 	strcpy(root, argv[1]);
 	caller = (uid_t)strtoul(argv[3], NULL, 10);
+	fixture_uid = __real_geteuid();
+	fixture_gid = getegid();
 	bool native = !strcmp(argv[2], "native");
+	native_run = native;
 	if (native) {
 		assert(geteuid() == 0 && getauxval(AT_SECURE) == 1);
 		assert(!getenv("LD_PRELOAD") && !getenv("LD_LIBRARY_PATH") && !getenv("LD_AUDIT"));

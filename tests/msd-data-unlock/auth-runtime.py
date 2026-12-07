@@ -29,7 +29,7 @@ class AuthRuntime(unittest.TestCase):
         subprocess.run([os.environ.get("CC", "cc"), "-Wall", "-Wextra", "-Werror", "-pthread",
                         str(ROOT / "tests/msd-data-unlock/auth-driver.c"),
                         str(source / "auth-state.c"), str(source / "terminal.c"), str(source / "unlock.c"),
-                        "-Wl,--wrap=open,--wrap=openat,--wrap=getuid,--wrap=fchown,--wrap=mount,--wrap=umount2",
+                        "-Wl,--wrap=open,--wrap=openat,--wrap=getuid,--wrap=geteuid,--wrap=fstat,--wrap=fchown,--wrap=mount,--wrap=umount2",
                         "-lcrypt", "-o", str(cls.binary)], check=True)
         cls.crypt = ctypes.CDLL("libcrypt.so.1")
         cls.crypt.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
