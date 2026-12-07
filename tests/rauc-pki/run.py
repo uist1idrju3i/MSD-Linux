@@ -620,14 +620,14 @@ class Release(Fixture):
                      "--commit", self.commit, "--ca", self.ca, ok=False)
         self.assertFalse((self.root / "bad").exists())
 
-    def test_unregistered_production_trust_stops_prepare_and_sign(self):
+    def test_production_trust_rejects_development_payload(self):
         result = self.command("prepare", "--base", self.base, "--destination", self.root / "bad",
                               "--commit", self.commit, ok=False)
-        self.assertIn("本番のML-DSA-87公開証明書が未登録", result.stderr.decode())
+        self.assertIn("release trust differs from committed CA", result.stderr.decode())
         result = self.command("sign", "--payload", self.payload, "--destination", self.destination,
                               "--private", self.private, "--certificate", self.certificate,
                               "--expected-digest", self.digest, "--commit", self.commit, ok=False)
-        self.assertIn("本番のML-DSA-87公開証明書が未登録", result.stderr.decode())
+        self.assertIn("release trust differs from committed CA", result.stderr.decode())
         self.assertFalse(self.destination.exists())
 
     def test_runtime_rejects_unpatched_rauc_and_wrong_openssl(self):
@@ -671,19 +671,29 @@ class RuntimeDependencies(unittest.TestCase):
 
 class PublicTrust(unittest.TestCase):
     def test_committed_public_certificates_and_expiry(self):
-        expected = {RELEASE.CA: "05bfb6baf26d0699e9c37979b419fbe78b33e56057e8d4bcecceff9defbe8665",
-                    RELEASE.LEAF: "8ab7e53a9eaa127786ba7a6007ee149bc1ed4e554b00b470b8e3103ce7b442c2"}
+        expected = {RELEASE.CA: "a5c4dd03c7a9b3669eee6027c866a1e46aeffd546b43e95012e10844b51c1c628a0b3d7d44cd0022ddbc03f59aa6d773f2b572f97897f000151256ee7c98f0d8",
+                    RELEASE.LEAF: "346bacd3c370eae268f72083fc4c9715c7f8fa178ca5fab6e34ebe59edd28cb22ff6db4e7ddbc01b3eddeed8f09808ca3d9a6490a9b24711ff464e2d83c49d89"}
         for path, fingerprint in expected.items():
-            with self.assertRaisesRegex(ValueError, "ML-DSA-87"):
-                PKI.certificate("openssl", path)
+            PKI.certificate("openssl", path)
             der = PKI.run("openssl", "x509", "-in", path, "-outform", "DER")
-            self.assertEqual(hashlib.sha256(der).hexdigest(), fingerprint)
-        PKI.run("openssl", "verify", "-CAfile", RELEASE.CA, RELEASE.LEAF)
-        with self.assertRaisesRegex(ValueError, "本番のML-DSA-87公開証明書が未登録"):
-            RELEASE.registered_trust("openssl", RELEASE.CA, RELEASE.LEAF)
+            self.assertEqual(hashlib.sha512(der).hexdigest(), fingerprint)
+        PKI.run("openssl", "verify", "-purpose", "codesign", "-CAfile", RELEASE.CA,
+                "-no-CApath", "-no-CAstore", RELEASE.LEAF)
+        RELEASE.registered_trust("openssl", RELEASE.CA, RELEASE.LEAF)
         with mock.patch.object(EXPIRY, "gh", side_effect=AssertionError("no GitHub calls expected")):
             now = EXPIRY.expiry(RELEASE.LEAF) - timedelta(days=31)
             self.assertIn("残り30日超", EXPIRY.monitor(RELEASE.LEAF, None, now=now))
+
+    def test_production_trust_still_rejects_p256_and_mixed_certificates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            legacy = directory / "legacy.pem"
+            PKI.run("openssl", "req", "-new", "-x509", "-newkey", "ec", "-pkeyopt",
+                    "ec_paramgen_curve:P-256", "-noenc", "-subj", "/CN=Legacy fixture",
+                    "-keyout", directory / "legacy.key", "-out", legacy)
+            for ca, leaf in ((legacy, legacy), (legacy, RELEASE.LEAF), (RELEASE.CA, legacy)):
+                with self.subTest(ca=ca, leaf=leaf), self.assertRaisesRegex(ValueError, "ML-DSA-87"):
+                    RELEASE.registered_trust("openssl", ca, leaf)
 
 
 class Records(unittest.TestCase):
