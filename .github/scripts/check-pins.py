@@ -894,7 +894,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
         rows.append((
             "QEMU held trial", qemu_pin, latest_qemu,
             "既知の保留: icount fresh 600秒timeout。次releaseで再確認・bisectは後日",
-            "docs/experiments/2026-12-07-dev-image-update.md",
+            "https://github.com/uist1idrju3i/MSD-Linux/blob/main/docs/experiments/2026-12-07-dev-image-update.md",
         ))
     snapshot = docker_arg(root, "DEBIAN_SNAPSHOT") or "未設定"
     rows.append(
