@@ -4,6 +4,8 @@
 
 ## 現行と比較の範囲
 
+2026-12の判断は[暗号強度の表](../security/crypto-strength.md)、library比較の残りは[選定記録の不足](selection-gaps.md)。Q1〜Q3を優先し、TLS/CMS/API/PQCとRAUC依存を同等条件で比べる。表の記録だけでは設定を変更しない。
+
 現行のOpenSSLを比較の基準にし、TLS、更新manifestの署名、imageのhashを別々に評価します。小さなライブラリーや新しい実装言語を選んだだけで、認証・入力検査・権限制限まで安全になるとは扱いません。
 
 2026-11-02に、MSD/Linuxの`9f07c3b884ae4c63c22dc196fd02b6ee43932f6e`とBuildrootの`8b238854d909c9cce32ef9671d968b03e323b55d`を基準に確認しました。製品設定・固定版は変更していません。代替構成のbuild・実行・サイズ測定は本リポジトリでは試していません。
