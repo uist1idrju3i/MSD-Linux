@@ -1,0 +1,1078 @@
+{
+  "commit": "ee661c7d27392af886367ebb688fdbf40ca63bee",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.41",
+  "cpu": "",
+  "commands": [
+    {
+      "variant": "tools",
+      "stage": "openssl-version",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "version",
+        "-a"
+      ],
+      "exit": 0,
+      "log": "tools-openssl-version-0.log"
+    },
+    {
+      "variant": "tools",
+      "stage": "rauc-version",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "--version"
+      ],
+      "exit": 0,
+      "log": "tools-rauc-version-0.log"
+    },
+    {
+      "variant": "tools",
+      "stage": "rauc-ldd",
+      "repeat": 0,
+      "argv": [
+        "ldd",
+        "/work/output-mldsa87-host/host/bin/rauc"
+      ],
+      "exit": 0,
+      "log": "tools-rauc-ldd-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "root-key",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "genpkey",
+        "-algorithm",
+        "ML-DSA-87",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/root.key"
+      ],
+      "exit": 0,
+      "log": "mldsa87-root-key-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "release-key",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "genpkey",
+        "-algorithm",
+        "ML-DSA-87",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key"
+      ],
+      "exit": 0,
+      "log": "mldsa87-release-key-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "root-cert",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "req",
+        "-new",
+        "-x509",
+        "-key",
+        "/work/output-mldsa87-proof-02/mldsa87/root.key",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=MSD Disposable Host Root",
+        "-addext",
+        "basicConstraints=critical,CA:TRUE,pathlen:0",
+        "-addext",
+        "keyUsage=critical,keyCertSign,cRLSign",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem"
+      ],
+      "exit": 0,
+      "log": "mldsa87-root-cert-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "release-csr",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "req",
+        "-new",
+        "-key",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key",
+        "-subj",
+        "/CN=MSD Disposable Host Release",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/release.csr"
+      ],
+      "exit": 0,
+      "log": "mldsa87-release-csr-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "release-cert",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/release.csr",
+        "-CA",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-CAkey",
+        "/work/output-mldsa87-proof-02/mldsa87/root.key",
+        "-set_serial",
+        "2",
+        "-days",
+        "1",
+        "-extfile",
+        "/work/output-mldsa87-proof-02/mldsa87/release.ext",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem"
+      ],
+      "exit": 0,
+      "log": "mldsa87-release-cert-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "chain",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "verify",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem"
+      ],
+      "exit": 0,
+      "log": "mldsa87-chain-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "certificate-text",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "x509",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem",
+        "-text",
+        "-noout"
+      ],
+      "exit": 0,
+      "log": "mldsa87-certificate-text-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "bundle",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "--cert",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem",
+        "--key",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key",
+        "bundle",
+        "--mksquashfs-args=-processors 1",
+        "/work/output-mldsa87-proof-02/mldsa87/content",
+        "/work/output-mldsa87-proof-02/mldsa87/test.raucb"
+      ],
+      "exit": 1,
+      "log": "mldsa87-bundle-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-explicit",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-sign",
+        "-binary",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-signer",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem",
+        "-inkey",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key",
+        "-md",
+        "sha512",
+        "-outform",
+        "DER",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-explicit-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "explicit-print",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-cmsout",
+        "-print",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der"
+      ],
+      "exit": 0,
+      "log": "mldsa87-explicit-print-0.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-verify",
+      "repeat": 1,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-verify-1.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-verify",
+      "repeat": 2,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-verify-2.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-verify",
+      "repeat": 3,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-verify-3.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-verify",
+      "repeat": 4,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-verify-4.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "cms-verify",
+      "repeat": 5,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "mldsa87-cms-verify-5.log"
+    },
+    {
+      "variant": "mldsa87",
+      "stage": "raw-sign",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "pkeyutl",
+        "-sign",
+        "-rawin",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/content/rootfs.img",
+        "-inkey",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/raw.sig"
+      ],
+      "exit": 0,
+      "log": "mldsa87-raw-sign-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "root-key",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "genpkey",
+        "-algorithm",
+        "EC",
+        "-pkeyopt",
+        "ec_paramgen_curve:P-384",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/root.key"
+      ],
+      "exit": 0,
+      "log": "p384-root-key-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "release-key",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "genpkey",
+        "-algorithm",
+        "EC",
+        "-pkeyopt",
+        "ec_paramgen_curve:P-384",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/release.key"
+      ],
+      "exit": 0,
+      "log": "p384-release-key-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "root-cert",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "req",
+        "-new",
+        "-x509",
+        "-key",
+        "/work/output-mldsa87-proof-02/p384/root.key",
+        "-sha384",
+        "-days",
+        "2",
+        "-subj",
+        "/CN=MSD Disposable Host Root",
+        "-addext",
+        "basicConstraints=critical,CA:TRUE,pathlen:0",
+        "-addext",
+        "keyUsage=critical,keyCertSign,cRLSign",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/root.pem"
+      ],
+      "exit": 0,
+      "log": "p384-root-cert-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "release-csr",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "req",
+        "-new",
+        "-key",
+        "/work/output-mldsa87-proof-02/p384/release.key",
+        "-subj",
+        "/CN=MSD Disposable Host Release",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/release.csr"
+      ],
+      "exit": 0,
+      "log": "p384-release-csr-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "release-cert",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "x509",
+        "-req",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/release.csr",
+        "-CA",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-CAkey",
+        "/work/output-mldsa87-proof-02/p384/root.key",
+        "-set_serial",
+        "2",
+        "-days",
+        "1",
+        "-sha384",
+        "-extfile",
+        "/work/output-mldsa87-proof-02/p384/release.ext",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/release.pem"
+      ],
+      "exit": 0,
+      "log": "p384-release-cert-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "chain",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "verify",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "/work/output-mldsa87-proof-02/p384/release.pem"
+      ],
+      "exit": 0,
+      "log": "p384-chain-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "certificate-text",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "x509",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/release.pem",
+        "-text",
+        "-noout"
+      ],
+      "exit": 0,
+      "log": "p384-certificate-text-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "bundle",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "--cert",
+        "/work/output-mldsa87-proof-02/p384/release.pem",
+        "--key",
+        "/work/output-mldsa87-proof-02/p384/release.key",
+        "bundle",
+        "--mksquashfs-args=-processors 1",
+        "/work/output-mldsa87-proof-02/p384/content",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-bundle-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-print",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-cmsout",
+        "-print",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/bundle.cms"
+      ],
+      "exit": 0,
+      "log": "p384-cms-print-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "info",
+      "repeat": 1,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-info-1.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "info",
+      "repeat": 2,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-info-2.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "info",
+      "repeat": 3,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-info-3.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "info",
+      "repeat": 4,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-info-4.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "info",
+      "repeat": 5,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 0,
+      "log": "p384-info-5.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "extract",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "extract",
+        "/work/output-mldsa87-proof-02/p384/test.raucb",
+        "/work/output-mldsa87-proof-02/p384/extracted"
+      ],
+      "exit": 1,
+      "log": "p384-extract-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "extract-trusted",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "extract",
+        "--trust-environment",
+        "/work/output-mldsa87-proof-02/p384/test.raucb",
+        "/work/output-mldsa87-proof-02/p384/extracted-trusted"
+      ],
+      "exit": 0,
+      "log": "p384-extract-trusted-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "wrong-ca",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "--keyring",
+        "/work/output-mldsa87-proof-02/mldsa87/root.pem",
+        "info",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 1,
+      "log": "p384-wrong-ca-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "install",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/p384/system.conf",
+        "install",
+        "--override-boot-slot=A",
+        "/work/output-mldsa87-proof-02/p384/test.raucb"
+      ],
+      "exit": 1,
+      "log": "p384-install-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-explicit",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-sign",
+        "-binary",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-signer",
+        "/work/output-mldsa87-proof-02/p384/release.pem",
+        "-inkey",
+        "/work/output-mldsa87-proof-02/p384/release.key",
+        "-md",
+        "sha384",
+        "-outform",
+        "DER",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/detached.der"
+      ],
+      "exit": 0,
+      "log": "p384-cms-explicit-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "explicit-print",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-cmsout",
+        "-print",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der"
+      ],
+      "exit": 0,
+      "log": "p384-explicit-print-0.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-verify",
+      "repeat": 1,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "p384-cms-verify-1.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-verify",
+      "repeat": 2,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "p384-cms-verify-2.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-verify",
+      "repeat": 3,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "p384-cms-verify-3.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-verify",
+      "repeat": 4,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "p384-cms-verify-4.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "cms-verify",
+      "repeat": 5,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-binary",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/detached.der",
+        "-content",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/dev/null"
+      ],
+      "exit": 0,
+      "log": "p384-cms-verify-5.log"
+    },
+    {
+      "variant": "p384",
+      "stage": "raw-sign",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "pkeyutl",
+        "-sign",
+        "-rawin",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/content/rootfs.img",
+        "-inkey",
+        "/work/output-mldsa87-proof-02/p384/release.key",
+        "-out",
+        "/work/output-mldsa87-proof-02/p384/raw.sig"
+      ],
+      "exit": 0,
+      "log": "p384-raw-sign-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "manifest",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-verify",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/p384/bundle.cms",
+        "-CAfile",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "-purpose",
+        "any",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/signed-manifest"
+      ],
+      "exit": 0,
+      "log": "manual-manifest-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "sign",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-sign",
+        "-binary",
+        "-nodetach",
+        "-nosmimecap",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/signed-manifest",
+        "-signer",
+        "/work/output-mldsa87-proof-02/mldsa87/release.pem",
+        "-inkey",
+        "/work/output-mldsa87-proof-02/mldsa87/release.key",
+        "-md",
+        "sha512",
+        "-outform",
+        "DER",
+        "-out",
+        "/work/output-mldsa87-proof-02/mldsa87/inline.der"
+      ],
+      "exit": 0,
+      "log": "manual-sign-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "cms-print",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/openssl",
+        "cms",
+        "-cmsout",
+        "-print",
+        "-inform",
+        "DER",
+        "-in",
+        "/work/output-mldsa87-proof-02/mldsa87/inline.der"
+      ],
+      "exit": 0,
+      "log": "manual-cms-print-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "info",
+      "repeat": 1,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 0,
+      "log": "manual-info-1.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "info",
+      "repeat": 2,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 0,
+      "log": "manual-info-2.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "info",
+      "repeat": 3,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 0,
+      "log": "manual-info-3.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "info",
+      "repeat": 4,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 0,
+      "log": "manual-info-4.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "info",
+      "repeat": 5,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 0,
+      "log": "manual-info-5.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "wrong-ca",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "--keyring",
+        "/work/output-mldsa87-proof-02/p384/root.pem",
+        "info",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 1,
+      "log": "manual-wrong-ca-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "extract",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "extract",
+        "--trust-environment",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb",
+        "/work/output-mldsa87-proof-02/mldsa87/manual-extracted"
+      ],
+      "exit": 0,
+      "log": "manual-extract-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "corrupt-extract",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "extract",
+        "--trust-environment",
+        "/work/output-mldsa87-proof-02/mldsa87/corrupt.raucb",
+        "/work/output-mldsa87-proof-02/mldsa87/corrupt-extracted"
+      ],
+      "exit": 1,
+      "log": "manual-corrupt-extract-0.log"
+    },
+    {
+      "variant": "manual",
+      "stage": "install",
+      "repeat": 0,
+      "argv": [
+        "/work/output-mldsa87-host/host/bin/rauc",
+        "-c",
+        "/work/output-mldsa87-proof-02/mldsa87/system.conf",
+        "install",
+        "--override-boot-slot=A",
+        "/work/output-mldsa87-proof-02/mldsa87/manual.raucb"
+      ],
+      "exit": 1,
+      "log": "manual-install-0.log"
+    }
+  ],
+  "binaries": {
+    "/work/output-mldsa87-host/host/bin/rauc": "fd3a19848f45a565960a4070a27a343417874e4bfaa785efab05903c2970b1bd",
+    "/work/output-mldsa87-host/host/bin/openssl": "c740bb67a34744038d55b29aa26ec2dc9f126d3e18e6b2058d3aebe24ca17f71"
+  },
+  "fixture_sha256": "abe2b63324f362f432193f43c9c09e838b3689b92136724a2e923a6858cc80eb",
+  "mldsa87": {
+    "bundle_exit": 1,
+    "raw_signature_bytes": 4627
+  },
+  "p384": {
+    "bundle_exit": 0,
+    "bundle_bytes": 25795,
+    "cms_bytes": 1211,
+    "raw_signature_bytes": 104
+  },
+  "manual": {
+    "cms_bytes": 12793,
+    "bundle_bytes": 37377
+  }
+}

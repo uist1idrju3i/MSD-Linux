@@ -265,11 +265,11 @@ writerの排他・永続下限の接続と復旧経路も⑤bで試す。④bで
 
 ### 将来計画: ML-DSA-87への移行
 
-利用者の決定により、RAUC・OpenSSL・Buildrootの固定版がML-DSA-87のCMS署名・検証とX.509の発行に対応し、
-製品のhost/targetの組合せでも利用可能と確認できた時点で移行する。
-root CAを含む鍵・証明書を新しく作り直し、digestも同時に最新化する。
-digestの具体的な算法と対象範囲（CMSのcontent digest、imageのhash等）、移行時期は未決定である。
-ML-DSA内部のhashと、CMS等のdigestは区別して選ぶ。現行のP-256・SHA-256は、この計画の記録だけでは変更しない。
+2026-12-07の利用者決定（Q1）: まず固定OpenSSL/RAUCのhostでML-DSA-87のroot CA・codeSigning証明書、bundle生成・検証、可能ならinstallを確認する。成立すれば直接ML-DSA-87へ、不成立ならP-384/SHA-384へ移る。[成立確認](../experiments/2026-12-07-mldsa87-host.md)では製品鍵を変更しない。移行実装はroot CAを含む鍵・証明書を更新し、targetの受入も確認する。CMS content digestとML-DSA内部処理、image/hashの変更範囲は分ける。
+
+Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768を優先し、X25519やP-256/384等も許す。証明書はSECLEVEL=2を維持し、設定変更は次PR。Q3: LUKS KDFとBtrfs checksumは現状維持する。[決定記録](product-decisions.md#暗号移行の決定2026-12-07)を正本とし、移行計画だけで現行設定は変更しない。
+
+host結果はML-DSA-87の標準bundle署名が不成立のため、次の製品移行はP-384/SHA-384。P-384鍵でもRAUCの既定CMS digestはSHA-256だったので、digest指定か外部署名の結合を別PRで実装・検証する。診断用ML-DSA CMSの検証成功を標準bundleの成立に読み替えない。install完了はloop不足で未確認。
 
 2026-11-29時点の一次資料による確認は次のとおり。実行試験ではなく、製品の移行可能判定でもない。
 
