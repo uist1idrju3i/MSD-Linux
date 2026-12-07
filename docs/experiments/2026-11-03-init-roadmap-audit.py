@@ -17,7 +17,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 RESEARCH = 'docs/research/'
 STATES = {
-    'implemented-hw-unverified', 'historical-host-qemu', 'static-only',
+    'implemented-hw-unverified', 'partially-implemented',
+    'historical-host-qemu', 'static-only',
     'design-only', 'not-implemented', 'approval-pending', 'dependency-pending',
     'deferred', 'not-selected', 'conditional',
 }
@@ -141,6 +142,9 @@ def rejected(operation):
 
 
 def self_test(root, work, coverage, sources):
+    accepted = copy.deepcopy(work)
+    accepted[0]['state'] = 'partially-implemented'
+    validate_work(root, accepted)
     bad = copy.deepcopy(work)
     bad[0]['depends_on'] = bad[0]['id']
     rejected(lambda: validate_work(root, bad))
