@@ -127,7 +127,7 @@ fixtureだけをrandom salt付きscrypt（N=16384、r=8、p=1）とconstant-time
 
 dc35f2cのexclusive保存は既存のfs-compare supervisorが先に作ったlogも拒否していた。
 通常bootの上書き拒否は同じQEMU_LOG_DIRで2つのQEMUを順に比較するcompare-icountも妨げた。
-保存保護はpassword-changeとrecovery-resetが明示的に選ぶ方式に直した。
+保存保護はauth scenarioが明示的に選ぶ方式に直した。
 Session.saveの既定と通常bootの既存callerは従来どおりにし、caller側への回避策は加えていない。
 
 host 58はserial 28件とfs-compare 207件が成功した。
@@ -143,6 +143,17 @@ host 60はboot 37件が成功した。製品のyescryptと実QEMU測定50のimag
 これらの追加試験と失敗を[CSV](2026-12-08-auth-password-recovery-scope.csv)・
 [metadata](2026-12-08-auth-password-recovery-scope.metadata.json)・
 [生log archive](2026-12-08-auth-password-recovery-scope-evidence.tar.gz)に保存した。
+
+## first-password cutの保存保護
+
+追加reviewで、password-cutも独立したauth scenarioとして保護した。
+中断・再設定・最後の再起動はすべてslot名とpassword-cutを含む別名にし、既存のlog・JSON・symlinkがあれば起動前に拒否する。
+中断phaseも含む3 phaseでexclusive保存を選ぶ。password変更・recovery専用の認証動作は混ぜていない。
+host 61はboot 38件が成功した。A/B各slotで同じcutの再実行を拒否し、その後の通常bootも6つのcut記録を変更しなかった。
+compare-icountの共有directory試験も維持した。製品imageと実QEMU測定50の証拠は変更しない。
+[CSV](2026-12-08-auth-password-recovery-cut.csv)・
+[metadata](2026-12-08-auth-password-recovery-cut.metadata.json)・
+[生log archive](2026-12-08-auth-password-recovery-cut-evidence.tar.gz)に追加試験を保存した。
 
 ## 限界
 

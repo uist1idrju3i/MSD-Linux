@@ -157,14 +157,16 @@ class BootTest(unittest.TestCase):
                 self.assertTrue(record["reaped"], output)
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"
-                    root += password_case[1:] if password_case else ""
+                    root += password_case[1:] if password_case else "-password-cut" if password_cut else ""
                     saved = directory / "logs" / f"serial-{root}.process.json"
                     if not saved.exists() and password_case == "--recovery-reset":
                         saved = directory / "logs" / f"serial-{root}-recovery.process.json"
                     if not saved.exists():
                         saved = directory / "logs" / f"serial-{root}-fresh.process.json"
                     if not saved.exists() and password_cut:
-                        saved = directory / "logs/password-cut.process.json"
+                        saved = directory / "logs" / f"serial-{root}-password-retry.process.json"
+                        if not saved.exists():
+                            saved = directory / "logs" / f"serial-{root}-cut.process.json"
                     self.assertEqual(json.loads(saved.read_text()), record)
                 else:
                     state = json.loads(state_path.read_text())
@@ -173,16 +175,21 @@ class BootTest(unittest.TestCase):
                 evidence = {p: p.read_bytes() for p in (directory / "logs").iterdir()}
                 if repeat:
                     again = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
-                    self.assertEqual(again.returncode, 2 if password_case else 0, again.stdout + again.stderr)
-                    if password_case:
+                    self.assertEqual(again.returncode, 2 if password_case or password_cut else 0,
+                                     again.stdout + again.stderr)
+                    if password_case or password_cut:
                         self.assertIn("Refusing to overwrite", again.stderr)
                 if alternate:
                     environment["FAKE_PASSWORD_CHANGE"] = "1" if alternate == "--password-change" else "0"
-                    other = subprocess.run([*command[:-1], alternate], env=environment,
+                    other_command = [*command[:-1], alternate]
+                    if alternate == "normal":
+                        other_command = command[:-1]
+                        environment["FAKE_VM_MODE"] = "normal"
+                    other = subprocess.run(other_command, env=environment,
                                            capture_output=True, text=True, timeout=10)
                     self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
                     self.assertEqual(len(list((directory / "logs").iterdir())), 10)
-                if password_case:
+                if password_case or password_cut:
                     for path, data in evidence.items():
                         self.assertEqual(path.read_bytes(), data)
             return process.returncode, record, output
@@ -236,6 +243,12 @@ class BootTest(unittest.TestCase):
     def test_password_scenarios_preserve_existing_evidence(self):
         for option in ("--password-change", "--recovery-reset"):
             code, _, output = self.exercise(password_case=option, repeat=True)
+            self.assertEqual(code, 0, output)
+
+    def test_password_cut_evidence_survives_repeat_and_normal_boot(self):
+        for entry in ("test-boot.sh", "test-ab.sh"):
+            code, _, output = self.exercise("password-cut", entry=entry, password_cut=True,
+                                           repeat=True, alternate="normal")
             self.assertEqual(code, 0, output)
 
     def test_non_auth_multi_boot_callers_can_reuse_log_directory(self):

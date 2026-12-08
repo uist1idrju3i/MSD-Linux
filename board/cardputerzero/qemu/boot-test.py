@@ -330,16 +330,17 @@ def main():
     if scenario == "--recovery-reset":
         phases = ((True, "-fresh", "fresh"), (False, "-recovery", "recovery reset"),
                   (False, "", "reset restart"))
-    prefix = f"serial-{Path(root_device).name}" + (scenario[1:] if scenario else "")
+    evidence_scenario = scenario or ("--password-cut" if password_cut else None)
+    prefix = f"serial-{Path(root_device).name}" + (evidence_scenario[1:] if evidence_scenario else "")
     with tempfile.TemporaryDirectory(prefix="qemu-boot-") as temporary:
         directory = Path(environment.get("QEMU_LOG_DIR") or temporary)
         directory.mkdir(parents=True, exist_ok=True)
         expected = [directory / f"{prefix}{suffix}.log" for _, suffix, _ in phases]
         if password_cut:
-            expected.append(directory / "password-cut.log")
+            expected.append(directory / f"{prefix}-cut.log")
         for log in expected:
             for path in (log, log.with_suffix(".process.json")):
-                if scenario and (path.exists() or path.is_symlink()):
+                if evidence_scenario and (path.exists() or path.is_symlink()):
                     print(f"Refusing to overwrite QEMU evidence: {path}", file=sys.stderr)
                     return 2
         images = Path(environment.get("OUTPUT_DIR") or HERE.parents[2] / "output") / "images"
@@ -360,10 +361,11 @@ def main():
                     injected = True
                     os.killpg(session.process.pid, signal.SIGKILL)
                     raise ValueError("injected first-password power cut")
-            cut_log = directory / "password-cut.log"
+            cut_log = directory / f"{prefix}-cut.log"
             status, _ = supervise(cut_log, Path(temporary) / "qmp.sock",
                                   [str(HERE / "run-qemu.sh"), str(disk)], timeout, grace,
-                                  environment, credentials, True, before_authenticate=cut_during_password)
+                                  environment, credentials, True, before_authenticate=cut_during_password,
+                                  preserve_evidence=True)
             record = json.loads(cut_log.with_suffix(".process.json").read_text())
             if not injected or not status or record["returncode"] != -signal.SIGKILL or not record["reaped"]:
                 print("First-password interruption was not injected and reaped.", file=sys.stderr)
@@ -380,7 +382,7 @@ def main():
                                         timeout, grace, environment, credentials, fresh,
                                         gpio and not fresh,
                                         password_change=scenario == "--password-change" and fresh,
-                                        preserve_evidence=bool(scenario),
+                                        preserve_evidence=bool(evidence_scenario),
                                         recovery_unlock=recovery,
                                         rejected_password=previous_password if scenario and not fresh
                                         and not recovery else None)
