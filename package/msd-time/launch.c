@@ -24,6 +24,7 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#include "msd_time_state.h"
 
 #define CAP_BIT(cap) (UINT64_C(1) << (cap))
 
@@ -209,6 +210,13 @@ int main(int argc, char **argv)
 	while (!network_available())
 		sleep(5);
 	firewall_check();
+	if (unlink("/run/msd-time/sync-state") && errno != ENOENT)
+		fail("remove old NTS state");
+	int state = open("/run/msd-time/sync-state", O_CREAT | O_EXCL | O_RDWR | O_NOFOLLOW, 0644);
+	if (state < 0 || fchmod(state, 0644) || dup2(state, MSD_TIME_STATE_FD) < 0)
+		fail("NTS state descriptor");
+	if (state != MSD_TIME_STATE_FD)
+		close(state);
 	capabilities(daemon_caps);
 	execl("/usr/sbin/ntpd", "ntpd", "-n", "-g", "-u", "ntp:ntp",
 	      "-c", "/etc/msd-time.conf", "-p", "/run/msd-time/ntpd.pid", NULL);

@@ -8,7 +8,7 @@
 URLは`https://github.com/uist1idrju3i/MSD-Linux/releases/download/<tag>/<name>.raucb`だけを受け付ける。
 tagとasset名は英数字・ピリオド・下線・ハイフンに限り、空のtag、`.`、`..`、`latest`、空のasset名は拒否する。
 token、query、fragment、percent escape、private release、最新版検索、stdin、旧tar、`--allow-downgrade`は扱わない。
-順序はRAM lock、三者照合とtrial拒否、通信前の同意、TLSとCMSを検証する`rauc info`、
+HTTPSではNTS同期を先に確認する。その後はRAM lock、三者照合とtrial拒否、通信前の同意、TLSとCMSを検証する`rauc info`、
 署名済み版・size・checksum・manifest hashのRAM保存、版下限検査、署名済み版を示した書込み同意、
 `rauc install --require-manifest-hash=<hash>`、両imageの全長readback、trying保存、tryboot要求とする。
 同意はローカルでも2回で、非対話は拒否する。`--test-confirm`は試験に限り両方を承認する。
@@ -29,6 +29,16 @@ callbackの割合はRAUC内部の進捗であり、networkの受信率でも転�
 詳細は[更新手順](../UPDATE.md)を参照する。
 
 ## 通信と再試行
+
+HTTPSだけはntpdのsys同期を要求する。leapは0/1/2、stratumは1〜15で、選択されたNTS peerが必要である。
+kernelのSTA_UNSYNC解除はRTCの条件であり、HTTPSの条件にはしない。
+`msd-time-state`がroot所有のRAM状態と生存するntpdを確認し、鮮度切れ・欠損・不正形式・書換え可能な状態を拒否する。
+記録秒との差が3を超えれば鮮度切れとする。秒未満は切り捨てるため上限は4秒未満である。
+入力の判定後と、同意後のinfo・install開始直前に検査し、通信前に終了75と
+`NTS time synchronization required before HTTPS install; wait and retry / HTTPS更新にはNTS時刻同期が必要です。同期後に再実行してください`
+を表示する。helperの欠損・読取り失敗も同じ拒否にする。local .raucbにはこの検査を適用しない。
+検査後の通信中まで同期の継続を保証するものではなく、TLSの時刻・CA検証は省かない。
+状態の公開方法と権限は[時刻設計](time-sync.md#更新との境界)、測定は[gateの実験](../experiments/2026-12-08-rauc-nts-gate.md)を参照する。
 
 TLSは`/etc/ssl/certs/ca-certificates.crt`、CMSは`/usr/lib/rauc/ca.pem`を使う。
 TLS groupはRAUC streamingのcurl handleだけに

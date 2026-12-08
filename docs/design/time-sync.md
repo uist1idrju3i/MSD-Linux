@@ -66,12 +66,22 @@ client cookieはntpdのpeer構造体にだけ保持される。`nts cookie`の/r
 
 ## 更新との境界
 
-RAUC HTTPS installを同期済み時刻がない場合に拒否するかは未決定とする。
-推奨はHTTPS通信前に信頼時刻を要求すること。ただし毎bootのNTSを必須にするか、
-妥当なRTCを許すか、同期の鮮度をどう扱うかを先に決める必要がある。
-既存の証明書検証と署名検証を維持し、今回新しい同期marker必須条件を加えない。
-妥当なRTCでoffline起動した直後やlocal bundle更新まで一律に拒否するかは、
-[更新入口](rauc-update-entry.md)の同意・offline・復旧契約と合わせて別に決める。
+RAUCのHTTPS installはこのbootでのNTS sys同期が成立するまで拒否する。RTCだけでは許可しない。
+local .raucbのinstallは影響を受けない。leap 0/1/2、stratum 1〜15、選択NTS peerを要求する。
+初期校正で遅れるkernelのSTA_UNSYNC解除は要求しない。kernel同期は引き続きRTC用の条件である。
+
+launcherがroot所有・0644の`/run/msd-time/sync-state`を作り、書込みFD 198だけをntpdへ渡す。
+ntpdの毎秒処理がsys状態・NTS設定とAEAD確立済みの選択peer・PID・CLOCK_BOOTTIMEを128 byteで上書きする。
+ntpdにpathの書換え権限やcapabilityは追加しない。通常userはroot所有directoryとfileを更新できない。
+読取器`msd-time-state`にはsetuid・file capabilityを付けず、既存の更新権限のまま読む。
+root所有・書込み制限・通常file・単一link・128 byte・連続2回の一致を検査する。
+先頭byteは書込み中に無効化し、本文を書き切った後だけ有効化する。
+記録秒との差が3を超えた状態、未来の時刻、消えたPID、実行fileが製品ntpdと異なるPIDは拒否する。
+時刻は秒未満を切り捨てて比較するため、公開後の鮮度上限は4秒未満となる。
+fileのmtimeとrealtime時計、log、同期回数だけでは許可しない。停止・再起動時もこの鮮度と生存確認で拒否する。
+判定はntpdとroot launcherを信頼し、侵害されたrootや時計操作権限を持つntpdまで検証するものではない。
+新しいdaemon、ntpq、特権、SD上の状態は加えない。
+[更新入口](rauc-update-entry.md)に拒否の時機・英日表示・終了75を定める。
 
 ## 検証
 

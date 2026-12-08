@@ -6,6 +6,12 @@ MSD_NTPSEC_LICENSE_FILES = $(NTPSEC_LICENSE_FILES)
 MSD_NTPSEC_CPE_ID_VENDOR = ntpsec
 MSD_NTPSEC_CPE_ID_PRODUCT = ntpsec
 MSD_NTPSEC_DEPENDENCIES = host-bison host-pkgconf libcap libseccomp openssl
+
+define MSD_NTPSEC_COPY_TIME_STATE_HEADER
+	$(INSTALL) -m 0644 $(BR2_EXTERNAL_MSD_PATH)/package/msd-time/msd_time_state.h $(@D)/include/msd_time_state.h
+endef
+MSD_NTPSEC_POST_PATCH_HOOKS += MSD_NTPSEC_COPY_TIME_STATE_HEADER
+
 MSD_NTPSEC_CONF_ENV = CC="$(HOSTCC)" CFLAGS="$(HOST_CFLAGS)"
 MSD_NTPSEC_CONF_OPTS = \
 	--cross-compiler="$(TARGET_CC)" \

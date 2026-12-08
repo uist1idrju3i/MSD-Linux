@@ -34,6 +34,13 @@ stop_progress() {
 	fi
 }
 
+require_nts() {
+	if ! "$LIBEXEC_DIR/msd-time-state"; then
+		printf '%s\n' 'NTS time synchronization required before HTTPS install; wait and retry / HTTPS更新にはNTS時刻同期が必要です。同期後に再実行してください' >&2
+		exit 75
+	fi
+}
+
 stop_watchdog() {
 	if [ -n "$WATCH_PID" ]; then
 		start_cleanup_progress
@@ -237,6 +244,8 @@ if [ "$remote" -eq 0 ]; then
 	[ -f "$bundle" ] && [ -r "$bundle" ] && [ ! -L "$bundle" ] ||
 	die "Bundle must be a readable regular file, not a symlink" \
 		"bundleは読取り可能な通常fileを指定してください。symlinkは拒否します"
+else
+	require_nts
 fi
 unset http_proxy https_proxy all_proxy no_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY NO_PROXY
 unset RAUC_CURL_VERBOSE RAUC_TEST_NBD_SERVER
@@ -285,6 +294,7 @@ if [ "$remote" -eq 0 ]; then
 	bundle=$WORK_DIR/bundle.raucb
 fi
 NETWORK_STAGE=$remote
+[ "$remote" -eq 0 ] || require_nts
 run_stage "Verifying bundle signature" "bundleの署名検証" "$safe" \
 	rauc --conf=/usr/lib/rauc/system.conf --keyring=/usr/lib/rauc/ca.pem \
 		--confopt="system:data-directory=$WORK_DIR/rauc" \
@@ -300,6 +310,7 @@ manifest=$(awk -v output=manifest-hash -f "$LIBEXEC_DIR/rauc-image-info.awk" "$W
 run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
 consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
+[ "$remote" -eq 0 ] || require_nts
 DEFER=1
 CALLBACK=1
 NETWORK_STAGE=$remote
