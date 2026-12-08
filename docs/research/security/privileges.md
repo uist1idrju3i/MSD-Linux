@@ -98,7 +98,7 @@ userを分けただけでLandlock、seccomp、network制限を実施済みとは
 | 通常CLI・アプリ | 一般user、割り当てたconsoleと必要な周辺device | user自身のdata領域。通信は機能ごとに判断 | raw block、全GPIO/I2C、module load、mount、更新鍵変更。単なる同一groupを管理操作の無条件な許可にしない |
 | Wi-Fi認証 | stage 1はUID 202、NET_ADMIN/RAW、空RAM設定と限定socket | 必要な無線認証・control socketのみ | root shell hook、AP/P2P/WPS等は無効。資格情報保存と実機認証は後続stage |
 | IP設定・DHCP | 上流のprivsep userと限定helper | lease/DUID、必要なinterfaceとroute操作 | DHCP入力から任意file・shell操作をさせない。helperへの要求はinterface・操作・長さを制限する |
-| DNS・時刻 | DNSはglibc stubとRAM hook。NTPsecはlocked・homeなしの固定UID/GID 204のntp | 定常ntpdはSYS_TIME・NET_BIND_SERVICEだけ、NNPと上流seccomp。drift・cookie・logは/runだけ | DNS hookへ時刻変更権限を渡さない。quorumとRTCは[時刻設計](../../design/time-sync.md)、実測は[NTS実験](../../experiments/2026-12-08-nts-time-sync.md) |
+| DNS・時刻 | DNSはglibc stubと固定RAM hook。NTPsecはlocked・homeなしの固定UID/GID 204のntp | 定常ntpdはSYS_TIME・NET_BIND_SERVICEだけ、NNPと上流seccomp。drift・cookie・logは/runだけ | DNS hookへ時刻変更権限を渡さない。quorumとRTCは[時刻設計](../../design/time-sync.md)、実測は[NTS実験](../../experiments/2026-12-08-nts-time-sync.md) |
 | 更新候補発見・download | 非特権user、CA・最小設定 | modeを限定したstaging領域、HTTPS | block device、boot file、管理socketの任意操作。ReleasesのAPI応答を更新認可にしない |
 | 更新検証・展開 | networkなしの隔離process、上限付き入力 | boundedな作業領域と必要な出力FD | active slot、全data、mount、再起動、外向きsocket。展開内容・sizeを検査前に信用しない |
 | 更新認可・writer | 短命の特権helper、信頼する公開鍵、認可済みtuple | 検査したinactive slot、限定した状態file | parserが選んだ任意device・offset・鍵・command。署名済みのhash/lengthと実際の入力bytesを独立に照合する |
