@@ -399,7 +399,8 @@ class Session:
             self.pump(0)
 
     def save(self, path, channels=None):
-        path.write_bytes(self.capture.render(channels))
+        with path.open("xb") as stream:
+            stream.write(self.capture.render(channels))
         if self.capture.failed:
             raise PrivacyError("transcript withheld")
 

@@ -98,6 +98,16 @@ main merge時の競合はboot-test.py、serial-session.py、tests/qemu-serial/ru
 製品entryはuser既定でlegacy-rootを拒否し、旧measurement imageの互換経路はbenchの明示指定だけに残す。
 merge時のboot 30件・serial 26件とRAUC update関連host試験が成功した。
 
+## 証拠の上書き拒否（追加review）
+
+測定50の後に、password-changeとrecovery-resetをserial log・process JSONの名前へ加えた。
+既存のlog・JSON・symlinkが一つでもあれば、scenarioの起動前に拒否する。
+直接のsupervise呼出しでも検査し、最後のfile作成もexclusiveにする。
+測定50の旧名称の証拠は変更していない。
+host 56はboot 35件・serial 27件・streaming 59件・backend 82件が成功した（backendは1件skip）。
+同一directoryで両scenarioの10 fileが共存し、同じscenarioの再実行が既存内容を変えずに拒否される。
+serialだけ・JSONだけが既存の場合とdangling symlinkも、QEMUを起動せず拒否した。
+
 ## 限界
 
 QEMUのserial経由の機能確認であり、LCD・実keyboard・I2C・firmware tryboot・実電源断の確認ではない。

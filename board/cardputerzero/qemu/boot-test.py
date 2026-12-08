@@ -100,6 +100,10 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         raise ValueError("user mode does not expose an arbitrary inspector")
     if (password_change or recovery_unlock or rejected_password is not None) and login_mode != "user":
         raise ValueError("password scenarios require product user mode")
+    record_path = log_path.with_suffix(".process.json")
+    for path in (log_path, record_path):
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(f"QEMU evidence already exists: {path}")
     shared = helpers()
     serial = serial_helpers()
     credentials = credentials or serial.Credentials()
@@ -232,17 +236,23 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                     session.save(log_path)
                 except (OSError, ValueError) as error:
                     result["error"] = type(error).__name__
-                    log_path.write_bytes(session.capture.render())
+                    try:
+                        with log_path.open("xb") as stream:
+                            stream.write(session.capture.render())
+                    except FileExistsError:
+                        pass
                 finally:
                     session.close()
             elif not log_path.exists():
-                log_path.write_text("harness: QEMU did not start\n")
+                with log_path.open("x") as stream:
+                    stream.write("harness: QEMU did not start\n")
         finally:
             if launch_temp is not None:
                 launch_temp.cleanup()
             for number, handler in handlers.items():
                 signal.signal(number, handler)
-    log_path.with_suffix(".process.json").write_text(json.dumps(result, indent=2) + "\n")
+    with record_path.open("x") as stream:
+        stream.write(json.dumps(result, indent=2) + "\n")
     print("QEMU process result: " + json.dumps(result), flush=True)
     if (result["interrupted"] is not None or result["fallback"] or not result["reaped"] or not result["qmp_quit"]
             or result["returncode"] != 0 or result["error"] is not None):
@@ -312,9 +322,23 @@ def main():
     except ValueError as error:
         print(f"QEMU boot test: {error}", file=sys.stderr)
         return 2
+    phases = ((False, "-password-retry", "password retry"), (False, "", "ready restart")) if password_cut else (
+        (True, "-fresh", "fresh"), (False, "", "ready restart"))
+    if password_case == "--recovery-reset":
+        phases = ((True, "-fresh", "fresh"), (False, "-recovery", "recovery reset"),
+                  (False, "", "reset restart"))
+    prefix = f"serial-{Path(root_device).name}" + (password_case[1:] if password_case else "")
     with tempfile.TemporaryDirectory(prefix="qemu-boot-") as temporary:
         directory = Path(environment.get("QEMU_LOG_DIR") or temporary)
         directory.mkdir(parents=True, exist_ok=True)
+        expected = [directory / f"{prefix}{suffix}.log" for _, suffix, _ in phases]
+        if password_cut:
+            expected.append(directory / "password-cut.log")
+        for log in expected:
+            for path in (log, log.with_suffix(".process.json")):
+                if path.exists() or path.is_symlink():
+                    print(f"Refusing to overwrite QEMU evidence: {path}", file=sys.stderr)
+                    return 2
         images = Path(environment.get("OUTPUT_DIR") or HERE.parents[2] / "output") / "images"
         source = Path(arguments[0]) if arguments else images / "sdcard.img"
         disk = Path(temporary) / "disk.img"
@@ -342,17 +366,12 @@ def main():
                 print("First-password interruption was not injected and reaped.", file=sys.stderr)
                 return 1
             print("QEMU first-password SIGKILL injected and reaped.")
-        phases = ((False, "-password-retry", "password retry"), (False, "", "ready restart")) if password_cut else (
-            (True, "-fresh", "fresh"), (False, "", "ready restart"))
-        if password_case == "--recovery-reset":
-            phases = ((True, "-fresh", "fresh"), (False, "-recovery", "recovery reset"),
-                      (False, "", "reset restart"))
         for fresh, suffix, label in phases:
             recovery = suffix == "-recovery"
             if recovery:
                 credentials.password = credentials.replacement_password()
                 credentials.replace_pin()
-            log_path = directory / f"serial-{Path(root_device).name}{suffix}.log"
+            log_path = directory / f"{prefix}{suffix}.log"
             status, elapsed = supervise(log_path, Path(temporary) / "qmp.sock",
                                         [str(HERE / "run-qemu.sh"), str(disk)],
                                         timeout, grace, environment, credentials, fresh,

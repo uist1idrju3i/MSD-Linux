@@ -20,6 +20,28 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_existing_log_or_exit_record_refused_before_launch(self):
+        spec = importlib.util.spec_from_file_location("boot", QEMU / "boot-test.py")
+        boot = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(boot)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for name in ("serial.log", "serial.process.json"):
+                for symlink in (False, True):
+                    path = directory / name
+                    if symlink:
+                        path.symlink_to(directory / "absent")
+                    else:
+                        path.write_bytes(b"previous evidence")
+                    with self.assertRaises(FileExistsError):
+                        boot.supervise(directory / "serial.log", directory / "qmp.sock",
+                                       ["must-not-start"], 1, 1, {})
+                    if symlink:
+                        self.assertTrue(path.is_symlink())
+                    else:
+                        self.assertEqual(path.read_bytes(), b"previous evidence")
+                    path.unlink()
+
     def test_isolated_supervisor_loading_restores_search_path(self):
         code = """
 import importlib.util
@@ -75,7 +97,8 @@ class BootTest(unittest.TestCase):
             self.assertEqual(code, 2, output)
 
     def exercise(self, mode="normal", entry="test-boot.sh", interrupt=False,
-                 keep_log=True, trial=None, password_cut=False, password_case=None, **overrides):
+                 keep_log=True, trial=None, password_cut=False, password_case=None,
+                 repeat=False, alternate=None, **overrides):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             image = directory / "sdcard.img"
@@ -132,6 +155,7 @@ class BootTest(unittest.TestCase):
                 self.assertTrue(record["reaped"], output)
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"
+                    root += password_case[1:] if password_case else ""
                     saved = directory / "logs" / f"serial-{root}.process.json"
                     if not saved.exists() and password_case == "--recovery-reset":
                         saved = directory / "logs" / f"serial-{root}-recovery.process.json"
@@ -143,6 +167,20 @@ class BootTest(unittest.TestCase):
                 else:
                     state = json.loads(state_path.read_text())
                     self.assertFalse(Path(state["socket"]).parent.exists())
+            if repeat or alternate:
+                evidence = {p: p.read_bytes() for p in (directory / "logs").iterdir()}
+                if repeat:
+                    again = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(again.returncode, 2, again.stdout + again.stderr)
+                    self.assertIn("Refusing to overwrite", again.stderr)
+                if alternate:
+                    environment["FAKE_PASSWORD_CHANGE"] = "1" if alternate == "--password-change" else "0"
+                    other = subprocess.run([*command[:-1], alternate], env=environment,
+                                           capture_output=True, text=True, timeout=10)
+                    self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
+                    self.assertEqual(len(list((directory / "logs").iterdir())), 10)
+                for path, data in evidence.items():
+                    self.assertEqual(path.read_bytes(), data)
             return process.returncode, record, output
 
     def test_normal_quit_both_slots_and_interleaved_events(self):
@@ -190,6 +228,15 @@ class BootTest(unittest.TestCase):
                 self.assertTrue(result["old_password_rejected"])
                 self.assertEqual(result["account_setup_steps"], 0)
                 self.assertIn("new password login and sudo probes passed", output)
+
+    def test_password_scenarios_preserve_existing_evidence(self):
+        for option in ("--password-change", "--recovery-reset"):
+            code, _, output = self.exercise(password_case=option, repeat=True)
+            self.assertEqual(code, 0, output)
+
+    def test_password_scenarios_have_disjoint_evidence_names(self):
+        code, _, output = self.exercise(password_case="--password-change", alternate="--recovery-reset")
+        self.assertEqual(code, 0, output)
 
     def test_password_scenarios_fail_closed_on_guest_regressions(self):
         for option, mode in (("--password-change", "not-persist-password"),
