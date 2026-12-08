@@ -310,10 +310,10 @@ manifest=$(awk -v output=manifest-hash -f "$LIBEXEC_DIR/rauc-image-info.awk" "$W
 run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
 consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
+[ "$remote" -eq 0 ] || require_nts
 DEFER=1
 CALLBACK=1
 NETWORK_STAGE=$remote
-[ "$remote" -eq 0 ] || require_nts
 run_stage "Installing inactive slot" "非実行slotへの書込み" "$unsafe" \
 	rauc --conf=/usr/lib/rauc/system.conf install --require-manifest-hash="$manifest" "$bundle"
 NETWORK_STAGE=0
