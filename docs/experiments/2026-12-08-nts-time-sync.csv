@@ -1,0 +1,74 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+public-01-four,four,1,selected,1,boolean,1,passed
+public-01-four,four,1,nts_ke_good,4,count,1,passed
+public-01-four,four,1,nts_ke_bad,0,count,1,passed
+public-01-four,four,1,cookie_peers,4,count,1,passed
+public-01-one-blocked,one-blocked,1,selected,1,boolean,1,passed
+public-01-one-blocked,one-blocked,1,nts_ke_good,3,count,1,passed
+public-01-one-blocked,one-blocked,1,nts_ke_bad,1,count,1,passed
+public-01-one-blocked,one-blocked,1,cookie_peers,3,count,1,passed
+public-01-plain-only,plain-only,1,fixture_completed,0,boolean,0,fixture異常。raw consoleとtracebackを参照
+public-01-two-blocked,two-blocked,1,selected,0,boolean,1,passed
+public-01-two-blocked,two-blocked,1,nts_ke_good,2,count,1,passed
+public-01-two-blocked,two-blocked,1,nts_ke_bad,2,count,1,passed
+public-01-two-blocked,two-blocked,1,cookie_peers,2,count,1,passed
+public-01-wrong-ca,wrong-ca,1,selected,0,boolean,0,not-observed
+public-01-wrong-ca,wrong-ca,1,nts_ke_good,0,count,0,not-observed
+public-01-wrong-ca,wrong-ca,1,nts_ke_bad,0,count,0,not-observed
+public-01-wrong-ca,wrong-ca,1,cookie_peers,0,count,0,not-observed
+public-02-four,four,1,selected,1,boolean,1,passed
+public-02-four,four,1,nts_ke_good,4,count,1,passed
+public-02-four,four,1,nts_ke_bad,0,count,1,passed
+public-02-four,four,1,cookie_peers,4,count,1,passed
+public-02-one-blocked,one-blocked,1,selected,1,boolean,1,passed
+public-02-one-blocked,one-blocked,1,nts_ke_good,3,count,1,passed
+public-02-one-blocked,one-blocked,1,nts_ke_bad,1,count,1,passed
+public-02-one-blocked,one-blocked,1,cookie_peers,3,count,1,passed
+public-02-plain-only,plain-only,1,selected,0,boolean,0,not-observed
+public-02-plain-only,plain-only,1,nts_ke_good,0,count,0,not-observed
+public-02-plain-only,plain-only,1,nts_ke_bad,0,count,0,not-observed
+public-02-plain-only,plain-only,1,cookie_peers,0,count,0,not-observed
+public-02-plain-only,plain-only,1,plain_requests,0,count,0,not-observed
+public-02-two-blocked,two-blocked,1,selected,0,boolean,1,passed
+public-02-two-blocked,two-blocked,1,nts_ke_good,2,count,1,passed
+public-02-two-blocked,two-blocked,1,nts_ke_bad,2,count,1,passed
+public-02-two-blocked,two-blocked,1,cookie_peers,2,count,1,passed
+public-02-wrong-ca,wrong-ca,1,selected,0,boolean,1,passed
+public-02-wrong-ca,wrong-ca,1,nts_ke_good,0,count,1,passed
+public-02-wrong-ca,wrong-ca,1,nts_ke_bad,4,count,1,passed
+public-02-wrong-ca,wrong-ca,1,cookie_peers,0,count,1,passed
+public-03-plain-only,plain-only,1,selected,0,boolean,1,passed
+public-03-plain-only,plain-only,1,nts_ke_good,0,count,1,passed
+public-03-plain-only,plain-only,1,nts_ke_bad,1,count,1,passed
+public-03-plain-only,plain-only,1,cookie_peers,0,count,1,passed
+public-03-plain-only,plain-only,1,plain_requests,0,count,1,passed
+qemu-A-01-fresh,qemu-A-01,1,synchronized,0,boolean,0,照会helperの測定不成立
+qemu-A-01-fresh,qemu-A-01,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-A-01-restart,qemu-A-01,1,synchronized,0,boolean,0,照会helperの測定不成立
+qemu-A-01-restart,qemu-A-01,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-A-02-fresh,qemu-A-02,1,synchronized,0,boolean,1,mode6照会
+qemu-A-02-fresh,qemu-A-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-A-02-restart,qemu-A-02,1,synchronized,0,boolean,1,mode6照会
+qemu-A-02-restart,qemu-A-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-A-03-fresh,qemu-A-03,1,synchronized,1,boolean,1,mode6照会
+qemu-A-03-fresh,qemu-A-03,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-A-03-restart,qemu-A-03,1,synchronized,0,boolean,1,mode6照会
+qemu-A-03-restart,qemu-A-03,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-01-fresh,qemu-B-01,1,synchronized,0,boolean,0,照会helperの測定不成立
+qemu-B-01-fresh,qemu-B-01,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-01-restart,qemu-B-01,1,synchronized,0,boolean,0,照会helperの測定不成立
+qemu-B-01-restart,qemu-B-01,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-02-fresh,qemu-B-02,1,synchronized,0,boolean,1,mode6照会
+qemu-B-02-fresh,qemu-B-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-02-restart,qemu-B-02,1,synchronized,0,boolean,1,mode6照会
+qemu-B-02-restart,qemu-B-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-03-fresh,qemu-B-03,1,synchronized,1,boolean,1,mode6照会
+qemu-B-03-fresh,qemu-B-03,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-B-03-restart,qemu-B-03,1,synchronized,1,boolean,1,mode6照会
+qemu-B-03-restart,qemu-B-03,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-invalid-A-01,qemu-invalid-A-01,1,fixture_completed,0,boolean,0,image準備失敗。VMは未起動
+qemu-invalid-A-02-fresh,qemu-invalid-A-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-invalid-A-02-restart,qemu-invalid-A-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-invalid-B-01,qemu-invalid-B-01,1,fixture_completed,0,boolean,0,image準備失敗。VMは未起動
+qemu-invalid-B-02-fresh,qemu-invalid-B-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否
+qemu-invalid-B-02-restart,qemu-invalid-B-02,1,acceptance_status,0,exit,1,資格情報・SD write・RTC待機またはfirewall拒否

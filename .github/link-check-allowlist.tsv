@@ -1,6 +1,7 @@
 docs/research/alternatives/sources.json	docs/README-linux.md	取得したSDL repository内の原文pathであり、本リポジトリの文書ではない
 docs/research/alternatives/sources.json	docs/README-kmsbsd.md	取得したSDL repository内の原文pathであり、本リポジトリの文書ではない
 # path	token	reason
+package/msd-ntpsec/msd-ntpsec.hash	docs/copyright.adoc	NTPsec 1.2.6のsource内でlicense照合する上流のcopyright文書であり、本リポジトリの文書ではない
 docs/experiments/2026-12-07-dev-image-update-qemu.csv	docs/about/deprecated	QEMU上流commitの原題に含まれる上流内のpathであり、本リポジトリの文書ではない
 docs/experiments/2026-11-26-cryptsetup-2.8.9.csv	docs/licenses/COPYING.Apache-2.0	cryptsetup上流source内のlicense照合の記録であり、本リポジトリの文書ではない
 docs/experiments/2026-11-26-cryptsetup-2.8.9.csv	docs/licenses/COPYING.CC-BY-SA-4.0	cryptsetup上流source内のlicense照合の記録であり、本リポジトリの文書ではない

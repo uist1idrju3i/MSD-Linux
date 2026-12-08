@@ -4,7 +4,7 @@
 
 ## 何を防ぐ設計か
 
-Wi-Fiのdriver・firmwareが存在しても、認証・IP・DNS・時刻・HTTPSとpolicyが稼働した証拠にはなりません。R07でnftables userland・RO ruleset・通信前gateを実装しました。接続管理、時刻同期、AppArmor profileは別の残件です。[採否](../component-options/nftables.md)と[検証記録](../../experiments/2026-12-08-r07-firewall.md)で確認範囲を分けます。
+Wi-Fiのdriver・firmwareが存在しても、認証・IP・DNS・時刻・HTTPSとpolicyが稼働した証拠にはなりません。R07でnftables userland・RO ruleset・通信前gateを実装しました。P1の起動基盤とNTSは下記に記録し、接続profile、実機時刻同期、AppArmor profileは残件です。[採否](../component-options/nftables.md)と[検証記録](../../experiments/2026-12-08-r07-firewall.md)で確認範囲を分けます。
 
 | 入力・故障 | 影響 | 必要な境界 |
 |---|---|---|
@@ -67,9 +67,15 @@ root所有の0700 directory・0600 file、schema制限とatomic writeを使う�
 実装はstage 3であり、現在のS03は引き続き未知の/data/etc fileを取り込まない。
 stage 1は/dataへのdirectory作成・chmod・保存を追加しない。
 
-NTSは異なる4運用者のうち3者のquorumを要求する。clientは未選定。
-RTCが不正なら利用者が概略時刻を設定し、平文NTPへのfallbackと証明書時刻検証の迂回はしない。
-NTS同期成功後にRTCへ書く。今回のdaemonは時計もRTCも変更しない。
+NTSはNTPsec 1.2.6でCloudflare・Netnod・PTB・TimeNLの4運用者を使い、`tos minsane 3`を要求する。
+全peerに`nts`を指定する。TLS下限は1.3、指定のhybrid優先group、製品trust storeを使う。
+NTS-KEはTCP 4460、時刻応答のUDP endpoint・portはNTS-KEで認証される。
+Netnodがhost試験で指定したUDP 4123も、固定の123だけに読み替えない。
+RTC不正・不在ではS47が英語で`sudo date -s`による概略時刻設定を求め、ntpdを起動せず待つ。
+平文NTPへのfallbackと証明書時刻検証の迂回はしない。
+認証済みquorumによる同期後のRTC writeはkernelの11分modeを使う。
+drift・cookie・PID・log・統計directoryは/runに限定し、統計を無効にする。
+[時刻設計](../../design/time-sync.md)と[NTS実験](../../experiments/2026-12-08-nts-time-sync.md)を参照する。
 
 [権限とnetfilter制限](privileges.md)、[全build option](../component-options/network-stage1.md)、
 [試験条件と未確認](../../experiments/2026-12-08-p1-network-privsep.md)を参照する。
@@ -113,7 +119,7 @@ SecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256の順で、
 system全体のGroups、SECLEVEL=2、CA・名前・時刻の検証は変更しない。
 [方式比較](../component-options/rauc-tls-groups.md)と
 [接続試験](../../experiments/2026-12-08-rauc-tls-groups.md)を参照する。
-これはDNSやNTSの分離・実装を完了した意味ではない。
+DNSはglibc stubとRAM hook、NTSは専用UIDとseccompで分けるが、filesystem sandboxの完了を意味しない。
 
 DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署名metadataは別の保証です。単一の公開resolverを使うだけで安全性が完成したとはしません。DoT等を採る場合は平文fallbackを禁止する設定を上流文書で確認し、packetで検証します。特定の`do-udp`設定だけを、全ての平文上流通信を止める根拠にしません。
 

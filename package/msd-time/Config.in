@@ -1,0 +1,11 @@
+config BR2_PACKAGE_MSD_TIME
+	bool "msd-time"
+	depends on BR2_USE_MMU
+	depends on BR2_USE_WCHAR
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on !BR2_STATIC_LIBS
+	depends on BR2_PACKAGE_LIBSECCOMP_ARCH_SUPPORTS
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_17
+	select BR2_PACKAGE_MSD_NTPSEC
+	help
+	  Firewall-gated NTS client and RTC initial-time gate.

@@ -1,0 +1,49 @@
+#!/bin/sh
+
+time_running() {
+	start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch ||
+		start-stop-daemon -K -t -q -x /usr/sbin/ntpd -u ntp
+}
+
+stop_time() {
+	start-stop-daemon -K -q -x /usr/libexec/msd/msd-time-launch
+	start-stop-daemon -K -q -x /usr/sbin/ntpd -u ntp
+	tries=0
+	while time_running; do
+		if [ "$tries" -ge 5 ]; then
+			start-stop-daemon -K -q -s KILL -x /usr/libexec/msd/msd-time-launch
+			start-stop-daemon -K -q -s KILL -x /usr/sbin/ntpd -u ntp
+			sleep 1
+			time_running && return 1
+			break
+		fi
+		sleep 1
+		tries=$((tries + 1))
+	done
+	return 0
+}
+
+case "${1:-}" in
+	start)
+		printf '%s\n' 'Starting authenticated time: 0%. Safe to power off.'
+		if ! /usr/libexec/msd/msd-firewall check; then
+			stop_time
+			printf '%s\n' 'Firewall unavailable. NTS refused; boot will continue.' >&2
+			exit 0
+		fi
+		time_running && exit 0
+		umask 077
+		mkdir -p /run/msd-time/ntp || exit 1
+		chmod 0755 /run/msd-time || exit 1
+		chmod 0700 /run/msd-time/ntp || exit 1
+		chown ntp:ntp /run/msd-time/ntp || exit 1
+		/usr/libexec/msd/msd-time-launch || exit 1
+		printf '%s\n' 'Starting authenticated time: 100%. Synchronization may still be pending.'
+		;;
+	stop) stop_time ;;
+	restart|reload)
+		"$0" stop || exit 1
+		"$0" start
+		;;
+	*) exit 1 ;;
+esac

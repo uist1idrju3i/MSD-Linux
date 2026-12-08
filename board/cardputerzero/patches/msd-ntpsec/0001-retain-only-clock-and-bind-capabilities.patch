@@ -1,0 +1,16 @@
+From: MSD-Linux maintainers <noreply@example.invalid>
+Subject: [PATCH] sandbox: do not retain scheduler privileges
+
+The product uses normal scheduler priority. Keep only clock control and,
+when dynamic interface tracking needs it, privileged port binding.
+
+Upstream-Status: Inappropriate [product least-privilege policy]
+Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
+---
+--- a/ntpd/ntp_sandbox.c
++++ b/ntpd/ntp_sandbox.c
+@@ -244,2 +244,2 @@
+-				      ? "cap_sys_nice,cap_sys_time,cap_net_bind_service=pe"
+-				      : "cap_sys_nice,cap_sys_time=pe";
++				      ? "cap_sys_time,cap_net_bind_service=pe"
++				      : "cap_sys_time=pe";

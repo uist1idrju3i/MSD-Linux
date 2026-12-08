@@ -1,5 +1,7 @@
 # 訂正済み事項
 
+[NTS](../../design/time-sync.md)
+
 [2026-11-19 差分訂正](../alternatives/update-delivery.md)
 
 ## [2026-11-29 RAUCのS99計数](../../experiments/2026-11-29-rauc-backend.md#計測器)
