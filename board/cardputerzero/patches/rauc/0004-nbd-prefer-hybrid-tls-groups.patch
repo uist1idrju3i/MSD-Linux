@@ -1,0 +1,18 @@
+Subject: [PATCH] nbd: scope the product TLS group policy to streaming transfers
+
+Prefer the approved ML-KEM hybrids, retaining classical interoperability.
+Set the list on each curl handle rather than changing unrelated OpenSSL users.
+Keep certificate verification, security level and cipher suites unchanged.
+
+Upstream-Status: Inappropriate [product policy]
+---
+--- a/src/nbd.c
++++ b/src/nbd.c
+@@ -488,4 +488,7 @@
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_FOLLOWLOCATION, 1L);
++	code |= curl_easy_setopt(xfer->easy, CURLOPT_SSL_EC_CURVES,
++			"SecP384r1MLKEM1024:X25519MLKEM768:secp384r1:X25519:secp256r1");
++
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_MAXREDIRS, 8L);
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
+ 	code |= curl_easy_setopt(xfer->easy, CURLOPT_UNRESTRICTED_AUTH, 0L);
