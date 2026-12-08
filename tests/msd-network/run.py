@@ -139,6 +139,14 @@ class Network(unittest.TestCase):
         self.assertIn("pmf=2", source)
         self.assertNotIn("network=", source)
 
+    def test_dns_options_are_requested_without_search_domains(self):
+        config = (OVERLAY / "etc/msd-network/dhcpcd.conf").read_text()
+        options = set()
+        for line in config.splitlines():
+            if line.startswith("option "):
+                options.update(line[7:].replace(",", " ").split())
+        self.assertEqual(options, {"domain_name_servers", "dhcp6_name_servers"})
+
     def test_qemu_dual_stack_and_bidirectional_capture(self):
         args = qemu.network_arguments(Path("/run"), "fresh")
         self.assertIn("ipv4=on,ipv6=on", args)
