@@ -138,7 +138,7 @@ int main(void)
 		source = "v4";
 		lease = 1;
 	} else if (!strcmp(reason, "BOUND6") || !strcmp(reason, "RENEW6") ||
-	    !strcmp(reason, "REBIND6") || !strcmp(reason, "REBOOT6")) {
+	    !strcmp(reason, "REBIND6") || !strcmp(reason, "REBOOT6") || !strcmp(reason, "INFORM6")) {
 		source = "v6";
 		lease = 1;
 	} else if (!strcmp(reason, "ROUTERADVERT")) {

@@ -81,6 +81,12 @@ class Network(unittest.TestCase):
         self.hook(status=1)
         self.assertTrue(self.resolv.is_dir())
 
+    def test_dhcp6_information_reply_updates_dns(self):
+        self.hook(servers="192.0.2.53")
+        self.hook(reason="INFORM6", servers="", new_dhcp6_name_servers="2001:db8::53")
+        self.assertEqual(set(self.resolv.read_text().splitlines()),
+                         {"nameserver 192.0.2.53", "nameserver 2001:db8::53"})
+
     def test_dns_sources_do_not_clear_other_leases(self):
         self.hook(servers="192.0.2.53")
         self.hook(reason="ROUTERADVERT", servers="")
