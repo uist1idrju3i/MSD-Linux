@@ -110,6 +110,24 @@ class Network(unittest.TestCase):
         self.hook(reason="NOCARRIER", servers="")
         self.assertEqual(self.resolv.read_text(), "")
 
+    def test_duplicate_dns_does_not_consume_backup_slots(self):
+        self.hook(reason="BOUND6", servers="",
+                  new_dhcp6_name_servers="2001:db8::53 2001:db8::54 2001:db8::55")
+        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="101",
+                  nd1_rdnss1_lifetime="60", nd1_rdnss1_servers="2001:db8::53")
+        self.assertEqual(self.resolv.read_text(),
+                         "nameserver 2001:db8::53\nnameserver 2001:db8::54\n"
+                         "nameserver 2001:db8::55\n")
+
+    def test_duplicate_link_local_dns_keeps_distinct_scopes(self):
+        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="fe80::53%eth0")
+        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="101",
+                  nd1_rdnss1_lifetime="60", nd1_rdnss1_servers="fe80::53%eth0")
+        self.hook(reason="BOUND6", interface="eth1", servers="",
+                  new_dhcp6_name_servers="fe80::53%eth1")
+        self.assertEqual(self.resolv.read_text(),
+                         "nameserver fe80::53%eth0\nnameserver fe80::53%eth1\n")
+
     def test_dns_record_symlink_not_followed(self):
         self.resolv.write_text("unchanged")
         (self.run / "resolver/eth1.v4").symlink_to(self.resolv)

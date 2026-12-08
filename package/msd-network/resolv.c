@@ -199,6 +199,7 @@ merge:
 		goto done;
 	}
 	int servers = 0;
+	char selected[3][128];
 	for (int i = 0; i < count && servers < 3; i++) {
 		char path[512], line[128];
 		if (!record_name(entries[i]->d_name))
@@ -213,11 +214,17 @@ merge:
 			goto done;
 		}
 		while (servers < 3 && fgets(line, sizeof(line), in)) {
+			int duplicate = 0;
+			for (int j = 0; j < servers; j++)
+				if (!strcmp(selected[j], line))
+					duplicate = 1;
+			if (duplicate)
+				continue;
 			if (fputs(line, out) == EOF) {
 				fclose(in);
 				goto done;
 			}
-			servers++;
+			strcpy(selected[servers++], line);
 		}
 		if (ferror(in)) {
 			fclose(in);
