@@ -678,6 +678,20 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertIn("required firewall policy", self.health_result.stderr)
         self.assertNotIn("reboot", log)
 
+    def test_health_data_failure_with_firewall_failure_reboots(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.env["MSD_RAUC_TEST_FIREWALL_STATUS"] = "1"
+        self.env["MSD_RAUC_TEST_HEALTH_STATUS"] = "1"
+        log = self.health_run(success=False)
+        self.assertIn("data-health health", log)
+        self.assertIn("reboot", log)
+        self.assertNotIn("status mark-good", log)
+        self.assertIn("root filesystem, data, or readiness health", self.health_result.stderr)
+        self.assertNotIn("Boot finalization deferred", self.health_result.stderr)
+
     def test_health_stops_progress_when_term_is_ignored(self):
         self.prepare_health()
         self.current("B", 1)

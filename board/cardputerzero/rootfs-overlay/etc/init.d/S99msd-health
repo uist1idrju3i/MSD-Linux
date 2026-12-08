@@ -108,14 +108,14 @@ fi
 pending=$("$LIBEXEC_DIR/rauc-bootloader" get-pending 2>/dev/null) ||
 	fail "pending slot validation"
 [ "$pending" = "$slot" ] || fail "trial slot is not pending"
-if ! run_stage "Checking required firewall policy" "$LIBEXEC_DIR/msd-firewall" check; then
-	printf '%s\n' 'Boot finalization deferred: required firewall policy. Network disabled; boot will continue.' >&2
-	exit 1
-fi
 if ! awk '$2 == "/" && $3 == "squashfs" { found = 1 } END { exit !found }' /proc/mounts ||
 	! /usr/sbin/msd-data-boot health ||
 	[ ! -f /run/msd-ready ]; then
 	fail "root filesystem, data, or readiness health"
+fi
+if ! run_stage "Checking required firewall policy" "$LIBEXEC_DIR/msd-firewall" check; then
+	printf '%s\n' 'Boot finalization deferred: required firewall policy. Network disabled; boot will continue.' >&2
+	exit 1
 fi
 run_stage "Finalizing trial slot" \
 	rauc --conf=/usr/lib/rauc/system.conf status mark-good booted ||
