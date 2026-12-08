@@ -2,7 +2,7 @@
 
 [文書の案内へ戻る](../README.md)
 
-[AGENTS.md §10](../../AGENTS.md) の規則（利用者が意図しない時に書き込まない、2秒以上かかり得る処理ではprogressを表示する）について、現行の製品で永続storage（SDカード）に書き込む箇所と、その扱いを記録します。手順は「product-io-policy」スキル（`.agents/skills/product-io-policy/SKILL.md`）にあります。
+[AGENTS.md §10](../../AGENTS.md) の規則（利用者が意図しない時には書き込まない、2秒以上かかり得る処理はprogressを表示）に基づき、SDカードへの書込みを記録します。手順は[product-io-policy](../../.agents/skills/product-io-policy/SKILL.md)、firewallは[network契約](../research/security/network.md)を参照します。
 
 書き込みの経路を調べた過去の記録は、[書き込み経路・read-only policy案・S3](../research/storage/write-policy-and-s3.md) にあります。この台帳では、現行の扱いと置換前の記録を分けて示します。
 

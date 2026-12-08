@@ -161,7 +161,7 @@ helper自身はslotのwriteやactivateを行わない。⑤bの入口が呼出�
 
 S99は三者照合を行い、tryboot=1ではget-pendingと実行中slotの一致、squashfs root、`msd-data-boot health`、`/run/msd-ready`を要求する。
 同じRAM lockを取得し、成功時だけRAUCの`status mark-good booted`を呼ぶ。その後に`rauc-version raise <実行中の版>`を行う。
-health・状態・mark-good・保存の失敗は成功とせずrebootする。旧installed・旧commitへの分岐は無い。
+health・状態・mark-good・保存の失敗は成功とせずrebootする。R07のfirewall故障だけは、networkを開始せずbootを続ける利用者方針に従い、自動rebootせずmark-goodを保留する。trialは未確定のままで、次回起動のfallback契約は変えない。旧installed・旧commitへの分岐は無い。
 mark-good後はその起動中のDTがtryboot=1のままなので、再実行して確定を繰り返す手順は案内しない。
 通常起動は`reconcile --check`の必要0・不要1・不正2を区別し、必要時だけlockとprogressの下で`reconcile`する。
 不要なら下限・RAM log・directoryを作成も保存もしない。不正なら失敗する。
