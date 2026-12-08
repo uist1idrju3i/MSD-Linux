@@ -1,6 +1,8 @@
-# R02 PR1: 開発profileとlogin試験
+# R02: 開発profileと製品認証
 
 [構築手順へ戻る](../BUILD.md)
+
+PR1の節と分類表は当時の記録である。現在の製品実装は末尾のPR2節にまとめる。
 
 ## 承認済みの製品方針とPR1の範囲
 
@@ -56,3 +58,45 @@ PR1ではhostで構成合成、製品版表示のbyte一致、開発表示、log
 指定host suiteはfake processとfixtureで実行し、実QEMUを起動しない。RAUC更新suiteのnetwork host依存7件は、専用のhost RAUCを指定していないためskipである。GPIO6のraw block診断を製品受入から分離する作業はPR2に残る。互換接続の試験成功を、製品のuser接続の検証とは扱わない。
 
 開発imageの実build、実QEMU、製品imageでのmuromi/sudo login、製品promptは未確認で、PR2で確認する。実機のLCD・keyboard・電源断はQEMUの結果と区別する。
+
+## PR2: 製品認証とR03の接続
+
+製品defconfigでrootを`*`に固定し、users tableからmuromi 1000:1000とsudo groupを作る。
+homeは/data/home/muromi、modeは0700。開発profileのroot loginは変更しない。
+sudoersはROの`%sudo ALL=(ALL:ALL) ALL`であり、本人passwordで再認証後はsudo -iも許す。
+PAMは使わず、sudoの状態は/run/sudoへ置き、既定のtimestampを維持する。
+[sudo/libxcryptの採否](../research/component-options/sudo-auth.md)にbuild optionをまとめた。
+
+hashはlibxcryptのyescryptを選び、BusyBoxのinternal cryptを無効にした。
+S03はRO /etcとRAM upperだけを使い、永続状態から適用するのは
+`/data/etc/msd-auth/muromi.hash`一つである。root行は必ずRO shadowからコピーする。
+未知の/etc fileは適用せず、欠損・不正hashを警告して初回設定へ進む。
+S03の「その他のfileを無視する」警告は、allowlist外のfileやsymlinkが実在するときだけ表示する。
+空directoryと許可されたhashだけなら、この警告は出さない。
+unsafeな親directoryは自動修復せず、保存を拒否して安全停止する。
+
+S04はS03後・getty前にpasswordを2回求め、homeとhashを同期し、再読取りしてからbootを進める。
+recovery key使用時は/runのmarkerで同じbootの再設定を要求する。
+有効hashがありrecovery未使用なら、S04は永続状態を書かない。
+保存方法と失敗時の扱いは[認証の書込み台帳](auth-write-policy.md)に示す。
+
+製品の/usr/bin/passwdはsetuid helperである。real UID 1000・引数なしだけを受け付け、
+現在passwordを検証する。root実行や`passwd muromi`等のtarget指定、optionは拒否する。
+環境を消去しlocaleをCへ固定する。検証した/dev/nullでfd 0〜2を置換し、余分なfdも閉じる。
+passwordは改めて開いたcontrolling ttyだけから読む。stateはFDとopenat/O_NOFOLLOWで辿る。
+実setuid・AT_SECUREを含むhost試験は[認証実験](../experiments/2026-12-07-r02-r03-auth.md)に記録する。
+
+製品のtest-boot・test-ab・test-powerfailはuser既定とし、legacy-rootを拒否する。
+root-devは開発imageだけに限定する。試験の固定操作で、sudo -nの拒否、root lock、
+NOPASSWD等の不在、sudo -i、healthを確認する。BusyBox suの本人照合とroot拒否も試す。
+BusyBox passwdは現在passwordを照合し、新passwordの入力前にEOFで中断するため保存しない。
+`test-boot.sh --password-cut`はhash生成開始でQEMUをSIGKILLし、同じdiskで再設定と再起動を試す。
+GPIO6のroot書込み拒否は再認証後に確認し、製品APIへraw block診断は足さない。
+PR1表の補助benchはこの製品受入には使わない。
+
+製品buildとtargetのyescrypt照合、A/Bのfresh・restart、初回設定中断後の再設定を確認した。
+RO mountは固定したmountinfo probeで確認した。
+[追加QEMU試験](../experiments/2026-12-08-auth-password-recovery.md)ではmuromiのpasswd変更と、
+recovery-key unlockによる同じbootの強制password resetを確認した。
+両方とも次bootで旧passwordを拒否し、新passwordのlogin・sudoを確認した。再設定promptは0回だった。
+home所有者のtarget stat、開発imageの実build、実機全般は未確認として区別する。

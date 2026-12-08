@@ -5,6 +5,22 @@
 - 担当: Devin
 - 関連: [調査](../research/security/kernel-hardening-2026-12.md)
 
+## mainの認証実装取込み後の注意
+
+2026-12-08、PR #355を含むmain `b2d0bc7`を取り込んだ。
+以下の採取値・CSV・checker結果は引き続き基準`edd1c431`の記録であり、
+認証実装後のmainの全option表ではない。今回は再build・再採取・再生成を行わない。
+
+新mainのdefconfigは`BR2_TARGET_ENABLE_ROOT_LOGIN=n`、
+`BR2_ROOTFS_USERS_TABLES`への製品user表指定、`BR2_PACKAGE_SUDO=y`を追加した。
+外部Kconfigの`BR2_PACKAGE_MSD_DATA_UNLOCK`にはglibc依存とlibxcryptのselectが加わった。
+BR2の値・依存評価・明示指定の分類に影響するため、現在の製品設定が必要なら別runで照合する。
+元CSVのcandidate-change等も当時の判断として保持し、新しい値へ書き換えない。
+
+kernel固定source・linux.fragment・Buildrootのgitlinkに差分はない。
+ただし、新mainで生成する最終kernel configと実効状態は再照合しておらず、
+古いchecker結果を新imageの受入れ証拠には使わない。
+
 ## 目的と採否の基準
 
 製品の設定を変えず、候補の依存と利用箇所を調べる。性能の比較実験ではない。

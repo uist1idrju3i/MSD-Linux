@@ -446,7 +446,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                     patch.object(shared, "qmp_quit"):
                 status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
                     [sys.executable, "-c", "import time; time.sleep(30)"], 10, 0.05, dict(os.environ),
-                    credentials=object(), fresh=False, deadline=time.monotonic() + 10)
+                    credentials=object(), fresh=False, deadline=time.monotonic() + 10, login_mode="root-dev")
             self.assertEqual(status, 1)
             result = json.loads((directory / "serial.process.json").read_text())
             self.assertEqual(result["error"], "TimeoutError")
@@ -630,7 +630,8 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                     patch.object(shared, "qmp_quit") as quit_qmp:
                 status, _ = M.BOOT.supervise(directory / "serial.log", directory / "qmp.sock",
                     [sys.executable, "-c", "import time; time.sleep(30)"], 2, 0.2, dict(os.environ),
-                    credentials=object(), fresh=False, inspector=inspector, deadline=time.monotonic() + 0.2)
+                    credentials=object(), fresh=False, inspector=inspector, deadline=time.monotonic() + 0.2,
+                    login_mode="root-dev")
                 quit_qmp.assert_not_called()
             self.assertTrue(called)
             self.assertNotEqual(status, 0)
@@ -736,7 +737,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                 status, _ = M.BOOT.supervise(
                     directory / "serial.log", directory / "qmp.sock",
                     [sys.executable, "-c", "import time; time.sleep(30)"], 2, 0.2, dict(os.environ),
-                    credentials=object(), fresh=False, deadline=started + 0.25)
+                    credentials=object(), fresh=False, deadline=started + 0.25, login_mode="root-dev")
             elapsed = time.monotonic() - started
             result = json.loads((directory / "serial.process.json").read_text())
             self.assertNotEqual(status, 0)

@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
+#define _POSIX_C_SOURCE 200809L
 #include "crypt-backend.h"
 #include "terminal.h"
 
@@ -6,20 +7,26 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 struct msd_crypt { bool closed; };
 static struct msd_crypt crypt;
 static struct msd_secret secret;
 static bool mapped;
+static bool recovering;
+static char recovery_directory[128];
 static int operation_error, restore_error, cleanup_error, deactivations;
 int msd_helper_main(int, char **);
 int __real_open(const char *, int, ...);
 
 int __wrap_open(const char *path, int flags, ...)
 {
+	if (!strcmp(path, "/run/msd-auth"))
+		return __real_open(recovery_directory, flags);
 	assert(!strcmp(path, "/dev/ttyAMA1"));
 	return __real_open("/dev/null", flags);
 }
@@ -84,6 +91,14 @@ int msd_unlock(struct msd_backend *b, struct msd_ui *u, struct msd_secret *s)
 	if (mapped)
 		return -EEXIST;
 	mapped = true;
+	if (recovering) {
+		assert(u->recovered);
+		int r = u->recovered(u->ctx);
+		if (r) {
+			deactivate(b->ctx);
+			return r;
+		}
+	}
 	return 0;
 }
 
@@ -120,6 +135,24 @@ int main(void)
 	assert(invoke(true, 0, -EIO, 0) == 0 && mapped && !deactivations);
 	mapped = false;
 	assert(invoke(true, -EIO, -ENOSPC, -EBUSY) == 1 && !mapped && !deactivations);
+	if (!geteuid()) {
+		strcpy(recovery_directory, "/tmp/msd-recovery-XXXXXX");
+		assert(mkdtemp(recovery_directory));
+		recovering = true;
+		assert(invoke(false, 0, 0, 0) == 0 && mapped);
+		char marker[160];
+		snprintf(marker, sizeof(marker), "%s/recovery-used", recovery_directory);
+		struct stat st;
+		assert(!lstat(marker, &st) && S_ISREG(st.st_mode) && !st.st_uid &&
+		       !st.st_gid && (st.st_mode & 07777) == 0600);
+		assert(!unlink(marker));
+		mapped = false;
+		assert(!chmod(recovery_directory, 0777));
+		assert(invoke(false, 0, 0, 0) == 1 && !mapped && deactivations == 1);
+		assert(!chmod(recovery_directory, 0700) && !symlink("/dev/null", marker));
+		assert(invoke(false, 0, 0, 0) == 1 && !mapped && deactivations == 1);
+		assert(!unlink(marker) && !rmdir(recovery_directory));
+	}
 	puts("ok - main: terminal restore failure cleanup, retry, existing mapping, prepare completion");
 	return 0;
 }

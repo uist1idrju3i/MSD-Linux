@@ -4,6 +4,10 @@
 
 ## 範囲と判断の扱い
 
+**PR #355取込み後のmainでは認証関係のBR2入力が変わった。**
+本書と全option表は以下の採取基準を保持し、再生成していない。
+[入力変更と再確認の範囲](../../experiments/2026-12-08-kernel-hardening.md)を参照する。
+
 **設定は変更していない。** 基準はmain `edd1c4316fc6f3cebb5d3a55c9bf718f2bd959e8`、Buildroot 2026.11、Raspberry Pi kernel 6.18.64-v8。
 kernel固定sourceは`a40f735325391b1705161b07f36ed45e1bf04521`。
 `.config`の設定、sourceで分かるconsumer、実行中の実効状態を分ける。今回は起動中のmount・sysctl・LSM一覧を測っていない。

@@ -19,6 +19,7 @@ struct fake {
 	int checkpoints, checkpoint_fail, random_error, message_error, display_error;
 	int message_fail_at, messages;
 	int progress_error, progress_calls, progress_fail_at;
+	int recovered_calls, recovered_error;
 	char output[32768];
 };
 
@@ -102,6 +103,14 @@ static int progress(void *ctx, const char *phase, bool start)
 	return !f->progress_fail_at || f->progress_calls == f->progress_fail_at ? f->progress_error : 0;
 }
 
+static int recovered(void *ctx)
+{
+	struct fake *f = ctx;
+	assert(f->used && f->ops[f->used - 1] == MSD_AUTH_RECOVERY && f->mapped);
+	f->recovered_calls++;
+	return f->recovered_error;
+}
+
 static int inspect(void *ctx, bool ready)
 {
 	struct fake *f = ctx;
@@ -182,7 +191,7 @@ static int run(struct fake *f, bool prepare)
 	assert(s);
 	memset(s, 0xa5, sizeof(*s));
 	struct msd_backend b = {f, inspect, operate, deactivate};
-	struct msd_ui u = {f, message, read_line, display, random_bytes, checkpoint, progress};
+	struct msd_ui u = {f, message, read_line, display, random_bytes, checkpoint, progress, recovered};
 	int r = prepare ? msd_prepare(&b, &u, s) : msd_unlock(&b, &u, s);
 	if (r < 0 && !f->deactivate_error)
 		assert(!f->mapped);
@@ -382,12 +391,16 @@ static void recovery(void)
 		if (mask == 3) { input(&f, ""); input(&f, "yes"); }
 		recovery_input(&f);
 		assert(run(&f, false) == 0 && f.mask == 3 && f.used == (mask == 3 ? 3 : 2));
+		assert(f.recovered_calls == 1);
 	}
 	init(&f); f.mask = 2; f.bad_recovery = 11;
 	input(&f, "invalid");
 	for (int i = 0; i < 11; i++) input(&f, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
 	recovery_input(&f);
 	assert(run(&f, false) == 0 && f.used == 13);
+	assert(f.recovered_calls == 1);
+	init(&f); f.mask = 2; recovery_input(&f); f.recovered_error = -EIO;
+	assert(run(&f, false) == -EIO && f.used == 1 && f.mask == 2 && f.recovered_calls == 1);
 	for (int at = 1; at <= 3; at++) {
 		init(&f); input(&f, ""); input(&f, "yes"); recovery_input(&f); f.fail_at = at;
 		assert(run(&f, false) == -EIO && f.used == at);

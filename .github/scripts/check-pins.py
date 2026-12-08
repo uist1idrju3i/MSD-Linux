@@ -377,6 +377,45 @@ def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return [("RAUC (Buildroot target/host)", pin, latest, state, source)]
 
 
+def auth_recipe_version(package: str, text: str) -> str:
+    def assignment(name: str, pattern: str) -> str:
+        values = re.findall(rf"^{name}[ \t]*=[ \t]*(.*?)[ \t]*$", text, re.M)
+        if len(values) != 1 or not re.fullmatch(pattern, values[0]):
+            raise ValueError(f"Missing or ambiguous {name}")
+        return values[0]
+
+    if package == "sudo":
+        return (assignment("SUDO_VERSION_MAJOR", r"\d+\.\d+\.\d+")
+                + assignment("SUDO_VERSION_MINOR", r"(?:p\d+)?"))
+    if package == "libxcrypt":
+        return assignment("LIBXCRYPT_VERSION", r"\d+\.\d+\.\d+")
+    raise ValueError("Unknown authentication package")
+
+
+def auth_component_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    rows = []
+    for package, repository in (("sudo", "sudo-project/sudo"), ("libxcrypt", "besser82/libxcrypt")):
+        source = f"https://github.com/{repository}/releases"
+        pin, latest, state = "未設定", "確認できず", "確認できず"
+        try:
+            sha = buildroot_gitlink_sha(root)
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                raise ValueError("Missing Buildroot gitlink")
+            pin = auth_recipe_version(package, fetch(
+                "https://raw.githubusercontent.com/buildroot/buildroot/"
+                f"{sha}/package/{package}/{package}.mk"))
+        except (OSError, URLError, ValueError) as exc:
+            print(f"{package} recipe: unavailable: {exc}", file=sys.stderr)
+        try:
+            latest = latest_github_version(repository, patchlevel=package == "sudo").lstrip("v")
+            if pin != "未設定":
+                state = "最新" if pin == latest else "更新あり"
+        except (OSError, URLError, ValueError) as exc:
+            print(f"{package} releases: unavailable: {exc}", file=sys.stderr)
+        rows.append((f"{package} (Buildroot)", pin, latest, state, source))
+    return rows
+
+
 def branch_key(name: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", name))
 
@@ -650,7 +689,7 @@ def fetch_dockerhub_digest(repository: str, tag: str) -> str:
     return str(data.get("digest") or "")
 
 
-def latest_github_version(repository: str, *, tags: bool = False) -> str:
+def latest_github_version(repository: str, *, tags: bool = False, patchlevel: bool = False) -> str:
     endpoint = "tags" if tags else "releases"
     versions: list[str] = []
     for page in range(1, 101):
@@ -663,7 +702,8 @@ def latest_github_version(repository: str, *, tags: bool = False) -> str:
             if not tags and (entry.get("draft") or entry.get("prerelease")):
                 continue
             version = entry.get("name" if tags else "tag_name")
-            if isinstance(version, str) and re.fullmatch(r"v?\d+(?:\.\d+)+", version):
+            pattern = r"v?\d+(?:\.\d+)+(?:p\d+)?" if patchlevel else r"v?\d+(?:\.\d+)+"
+            if isinstance(version, str) and re.fullmatch(pattern, version):
                 versions.append(version)
         if len(entries) < 100:
             if not versions:
@@ -677,6 +717,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows.extend(openssl_rows(root, today or date.today()))
     rows.extend(cryptsetup_rows(root))
     rows.extend(rauc_rows(root))
+    rows.extend(auth_component_rows(root))
     fixed = "unknown"
     definition = (root / "configs/msd_cardputerzero_defconfig").read_text()
     match = re.search(r"linux-([0-9a-f]{40})\.tar\.gz", definition)

@@ -50,6 +50,8 @@ sh
 sleep
 sync
 swapon
+sudo
+msd-auth
 tar
 touch
 timeout
@@ -88,6 +90,16 @@ for seedrng_file in etc/init.d/S01seedrng etc/init.d/S05seedrng etc/default/seed
 	test ! -e "$target_dir/$seedrng_file"
 done
 test -x "$target_dir/etc/init.d/S99msd-zram"
+
+test -x "$target_dir/usr/bin/sudo"
+chmod 0440 "$target_dir/etc/sudoers"
+mkdir -p "$target_dir/etc/sudoers.d"
+chmod 0750 "$target_dir/etc/sudoers.d"
+if ! grep -qx 'BR2_MSD_DEVELOPMENT_IMAGE=y' "${BR2_CONFIG:?BR2_CONFIG must be set}"; then
+	grep -q '^root:\*:' "$target_dir/etc/shadow"
+	rm -f "$target_dir/usr/bin/passwd"
+	install -m 0755 "$target_dir/usr/sbin/msd-auth" "$target_dir/usr/bin/passwd"
+fi
 
 test -x "$target_dir/etc/init.d/S98msd-ready"
 test -f "$target_dir/etc/fstab"

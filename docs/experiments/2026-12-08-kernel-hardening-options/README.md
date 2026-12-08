@@ -2,6 +2,9 @@
 
 [候補と推奨](../../research/security/kernel-hardening-2026-12.md) / [実験と入力hash](../2026-12-08-kernel-hardening.md) / [件数・CSV hash](inventory.json)
 
+**この表は採取基準`edd1c431`の記録であり、PR #355取込み後のmainのBR2設定ではない。**
+[入力変更の注意](../2026-12-08-kernel-hardening.md)を参照する。CSVとchecker結果は再生成していない。
+
 ## 読み方
 
 固定したmainの製品Buildroot設定と、そのARM64 kernelのKconfig graphをnative parserで読む。

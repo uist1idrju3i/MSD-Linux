@@ -10,7 +10,32 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <unistd.h>
+
+static int recovered(void *ctx)
+{
+	(void)ctx;
+	int directory = open("/run/msd-auth", O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+	if (directory < 0)
+		return -errno;
+	struct stat st;
+	int r = fstat(directory, &st) ? -errno : 0;
+	if (!r && (st.st_uid || st.st_gid || (st.st_mode & 07777) != 0700))
+		r = -EPERM;
+	int fd = r ? -1 : openat(directory, "recovery-used", O_WRONLY | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0600);
+	if (fd < 0 && !r)
+		r = -errno;
+	if (!r && fstat(fd, &st))
+		r = -errno;
+	if (!r && (!S_ISREG(st.st_mode) || st.st_uid || st.st_gid || st.st_nlink != 1 ||
+		   (st.st_mode & 07777) != 0600))
+		r = -EPERM;
+	if (fd >= 0)
+		close(fd);
+	close(directory);
+	return r;
+}
 
 static void lcd_failure(void)
 {
@@ -85,6 +110,7 @@ int main(int argc, char **argv)
 	}
 	if (msd_terminal_open(&terminal, fd, channel, secret, &ui) < 0)
 		goto done;
+	ui.recovered = recovered;
 	if (msd_crypt_open(&crypt, &backend, device, "msd-data") < 0)
 		goto done;
 	r = prepare ? msd_prepare(&backend, &ui, secret) : msd_unlock(&backend, &ui, secret);

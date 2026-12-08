@@ -4,7 +4,7 @@
 
 ## 現行コードから分かること
 
-現行はBusyBox initが起動するshell scriptを中心に構成されています。以下の「提案」は専用user・helper・policyの設計案で、実装済みではありません。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+現行はBusyBox initが起動するshell scriptを中心に構成されています。以下のdaemonの役割分離は専用user・helper・policyの設計案で、実装済みではありません。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
 
 | 処理とソース | 現行の責務・入力 | 提案する最小境界と注意 |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 ## 将来serviceの権限表
 
-名前は役割を表す仮称です。固定UID/GIDの番号、user作成、device rule、profileは未実装であり、一般利用者のログイン方式も確認待ちです。各daemonの上流が既に提供するuser・特権分離を優先して使います。
+daemonの名前は役割を表す仮称です。daemon用の固定UID/GID、user作成、device rule、profileは未実装です。一般利用者のmuromiとsudoはR02 PR2で導入しました。各daemonの上流が既に提供するuser・特権分離を優先して使います。
 
 | 役割 | user・必要な入力/FD | 書込み・通信 | 持たせない権限・IPCの認可 |
 |---|---|---|---|
@@ -34,9 +34,20 @@
 
 ## 書けるetcは読み取り専用rootfsの外側にある
 
-2026-12監査の現行注記: 以下の旧updaterがetcの鍵を読む説明は当時の記録。現在のRAUC keyringは`/usr/lib/rauc`、版は`/usr/lib/msd`のRO側へ移動済み。一方、S03の`/data/etc:/etc`全体のlowerdirは残り、認可・shadow・init・TLS設定の境界は未実装である。R02 PR2とR03をP0-2で同時設計する。
+2026-12監査の現行注記: 以下の旧updaterがetcの鍵を読む説明は当時の記録。現在のRAUC keyringは`/usr/lib/rauc`、版は`/usr/lib/msd`のRO側にある。R02 PR2とR03でS03の`/data/etc:/etc` lowerdirを撤去し、RO由来の/etcとRAM upperだけへ変更した。認可・init・TLS等はRO bindで保護し、適用する永続状態は`/data/etc/msd-auth/muromi.hash`だけである。
 
 可変fileをallowlist化し、早期読込みとS03後の参照先、shadow/homeの限定永続化・owner/mode/同期、古いdataの不正shadow・symlink・欠損の拒否、更新/rollback/復旧を確認する。不変のsudo policy、init、TLS設定、trust anchorをdataで隠せないようにする。通常userのsudo許可とdaemonへ渡す権限は別であり、全serviceへ万能sudo APIを公開する計画ではない。
+
+sourceとhostでは、未知のfile・旧root hash・symlink・不正hashを適用しないことを確認した。
+root行はRO shadowから保ち、初回・recovery・passwdは同じatomic writerへ接続した。
+setuid passwdはreal UID 1000・引数なしに限定し、環境消去・C locale・FD処理・
+openat/O_NOFOLLOWを実装した。隔離hostで実setuidとloaderの負の対照も確認した。
+詳細は[R02 PR2](../../design/r02-login.md)と[認証実験](../../experiments/2026-12-07-r02-r03-auth.md)を参照する。
+製品QEMUでpolicyのRO mount、A/B fresh・restart、初回設定中断からの再設定を確認した。
+追加の[実QEMU試験](../../experiments/2026-12-08-auth-password-recovery.md)でpasswd変更とrecovery強制resetを確認し、
+それぞれの次bootで旧password拒否・新passwordのloginとsudoを確認した。
+S03は未知のfileがある場合だけ無視する旨を警告する。検査はread-onlyで永続書込みを増やさない。
+早期・後期の全参照点、rollback、実機は未確認であり、R03を解決済みとはしない。
 
 [S03](../../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay)のlowerdirは`/data/etc:/etc`で、upper/workは`/run`です。このためrootfs内に配置したfileでも、可変層の同名fileで隠せることがあります。更新公開鍵は[post-build](../../../board/cardputerzero/post-build.sh)でetc配下へ配置され、[updater](https://github.com/uist1idrju3i/MSD-Linux/commit/0e8dc74b499d767528fc31199fbab3c2aa2b1cd8#diff-ddd66b0799c17f11ba9622ee5f9fb28ac6af75b4e128d985b3547ff3d48196ec)は実行時の設定・環境からpathを受け取ります。
 
