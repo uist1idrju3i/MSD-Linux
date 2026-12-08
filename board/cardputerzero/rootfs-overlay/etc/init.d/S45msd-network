@@ -1,0 +1,59 @@
+#!/bin/sh
+
+network_running() {
+	start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
+		start-stop-daemon -K -t -q -x /sbin/dhcpcd
+}
+
+stop_network() {
+	start-stop-daemon -K -q -x /usr/sbin/wpa_supplicant -u msd-wifi
+	start-stop-daemon -K -q -x /sbin/dhcpcd
+	tries=0
+	while network_running; do
+		if [ "$tries" -ge 5 ]; then
+			start-stop-daemon -K -q -s KILL -x /usr/sbin/wpa_supplicant -u msd-wifi
+			start-stop-daemon -K -q -s KILL -x /sbin/dhcpcd
+			sleep 1
+			if network_running; then
+				printf '%s\n' 'Network daemons did not stop.' >&2
+				return 1
+			fi
+			break
+		fi
+		sleep 1
+		tries=$((tries + 1))
+	done
+	return 0
+}
+
+case "${1:-}" in
+	start)
+		printf '%s\n' 'Starting RAM-only network: 0%. Safe to power off.'
+		if ! /usr/libexec/msd/msd-firewall check; then
+			stop_network
+			printf '%s\n' 'Firewall unavailable. Network daemons refused; boot will continue.' >&2
+			exit 0
+		fi
+		if start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi &&
+		   start-stop-daemon -K -t -q -x /sbin/dhcpcd; then
+			exit 0
+		fi
+		stop_network || exit 1
+		umask 077
+		rm -rf /run/msd-network/wifi
+		mkdir -p /run/msd-network/wifi/ctrl /run/msd-network/dhcpcd/db /run/msd-network/resolver || exit 1
+		chmod 0755 /run/msd-network
+		chown msd-wifi:msd-wifi /run/msd-network/wifi /run/msd-network/wifi/ctrl || exit 1
+		cp /etc/msd-network/wpa_supplicant.conf /run/msd-network/wifi.conf || exit 1
+		chmod 0444 /run/msd-network/wifi.conf || exit 1
+		start-stop-daemon -S -q -b -m -p /run/msd-network/wifi.pid -x /usr/libexec/msd/msd-network-launch -- wifi || exit 1
+		start-stop-daemon -S -q -b -m -p /run/msd-network/dhcp.pid -x /usr/libexec/msd/msd-network-launch -- dhcp || { stop_network; exit 1; }
+		printf '%s\n' 'Starting RAM-only network: 100%.'
+		;;
+	stop) stop_network ;;
+	restart|reload)
+		"$0" stop || exit 1
+		"$0" start
+		;;
+	*) exit 1 ;;
+esac

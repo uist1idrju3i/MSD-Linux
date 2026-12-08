@@ -1,0 +1,302 @@
+surface,option,upstream_default,msd_value,reason
+buildroot,BR2_PACKAGE_DHCPCD,n,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_DHCPCD_ENABLE_PRIVSEP,y,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT,n,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_AP_SUPPORT,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_AUTOSCAN,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_CLI,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_CTRL_IFACE,n,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_DBUS,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_DBUS_INTROSPECTION,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_DEBUG_SYSLOG,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_EAP,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_HOTSPOT,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_IBSS_RSN,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_MESH_NETWORKING,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_NL80211,y,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_OVERRIDES,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_PASSPHRASE,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_SMARTCARD,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WEP,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WEXT,y if !BR2_TOOLCHAIN_HAS_THREADS,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WIFI_DISPLAY,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WIRED,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WPA3,n,y,製品station・OpenSSL・control socketとDHCP特権分離のみ選択
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WPA_CLIENT_SO,n,n,製品stage 1に不要
+buildroot,BR2_PACKAGE_WPA_SUPPLICANT_WPS,n,n,製品stage 1に不要
+dhcpcd-configure,--bindir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--build,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--datadir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--dbdir,configure参照,/run/msd-network/dhcpcd/db,全可変状態をRAMへ限定
+dhcpcd-configure,--debug,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-arp,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-arping,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-auth,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-debug,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-dependency-tracking,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-dhcp6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-embedded,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-fork,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-inet,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-inet6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-ipv4,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-ipv4ll,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-ipv6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-maintainer-mode,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-ntp,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-option-checking,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-privsep,configure参照,上流既定/未指定,専用account・組込み特権分離・syscall filterを使用
+dhcpcd-configure,--disable-seccomp,configure参照,上流既定/未指定,専用account・組込み特権分離・syscall filterを使用
+dhcpcd-configure,--disable-silent-rules,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--disable-static,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-arp,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-arping,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-auth,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-debug,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-dhcp6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-embedded,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-fork,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-inet,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-inet6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-ipv4,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-ipv4ll,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-ipv6,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-ntp,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--enable-privsep,configure参照,yes,専用account・組込み特権分離・syscall filterを使用
+dhcpcd-configure,--enable-seccomp,configure参照,yes,専用account・組込み特権分離・syscall filterを使用
+dhcpcd-configure,--enable-static,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--fork,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--help,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--host,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--includedir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--infodir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--libdir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--libexecdir,configure参照,/lib/dhcpcd,BuildrootのLinux/mdev構成と製品の保存先に合わせる
+dhcpcd-configure,--localstatedir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--mandir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--os,configure参照,linux,BuildrootのLinux/mdev構成と製品の保存先に合わせる
+dhcpcd-configure,--prefix,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--privsepuser,configure参照,dhcpcd,専用account・組込み特権分離・syscall filterを使用
+dhcpcd-configure,--rundir,configure参照,/run/msd-network/dhcpcd,全可変状態をRAMへ限定
+dhcpcd-configure,--runstatedir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--sanitise,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--sanitize,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--sbindir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--servicecmd,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--serviceexists,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--servicestatus,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--small,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--statedir,configure参照,/run/msd-network/dhcpcd,全可変状態をRAMへ限定
+dhcpcd-configure,--statusarg,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--sysconfdir,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--target,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--version,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-ccopts,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-default-hostname,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-eghook,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-eghooks,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-hook,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-hooks,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-libpcap,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-openssl,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-poll,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--with-udev,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-arc4random,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-dev,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-hmac,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-libpcap,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-md5,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-openssl,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-pidfile_lock,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-reallocarrray,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-sha2,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-sha256,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-strlcpy,configure参照,上流既定/未指定,手動指定しない。固定版configureの既定・検出に従う
+dhcpcd-configure,--without-udev,configure参照,yes,BuildrootのLinux/mdev構成と製品の保存先に合わせる
+wpa-source,CONFIG_ACS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ANDROID_LOG,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_AP,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_AUTOSCAN_EXPONENTIAL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_AUTOSCAN_PERIODIC,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_BACKEND,file,file,RAM設定・限定control socket・無線未検出時の待機に必要
+wpa-source,CONFIG_BGSCAN_LEARN,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_BGSCAN_SIMPLE,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_BUILD_PASN_SO,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_BUILD_WPA_CLIENT_SO,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_CODE_COVERAGE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_CRYPTO,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_CTRL_IFACE,y,y,RAM設定・限定control socket・無線未検出時の待機に必要
+wpa-source,CONFIG_CTRL_IFACE_DBUS_INTRO,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_CTRL_IFACE_DBUS_NEW,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DEBUG_FILE,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DEBUG_LINUX_TRACING,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DEBUG_SYSLOG,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DEBUG_SYSLOG_FACILITY,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DELAYED_MIC_ERROR_REPORT,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DPP,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DPP2,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DPP3,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_BSD,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_MACSEC_LINUX,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_MACSEC_QCA,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_NDIS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_NL80211,y,y,stationのnl80211経路に限定
+wpa-source,CONFIG_DRIVER_NL80211_QCA,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_NONE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_ROBOSWITCH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_WEXT,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DRIVER_WIRED,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_DYNAMIC_EAP_METHODS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAPOL_TEST,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_AKA,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_AKA_PRIME,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_EKE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_FAST,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_GPSK,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_GPSK_SHA256,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_GTC,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_IKEV2,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_LEAP,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_MD5,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_MSCHAPV2,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_OTP,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_PAX,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_PEAP,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_PROXY,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_PSK,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_PWD,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_SAKE,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_SIM,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_SIM_COMMON,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_TEAP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_TLS,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_TLSV1_3,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_TNC,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_TTLS,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_UNAUTH_TLS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EAP_VENDOR_TEST,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ELOOP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ELOOP_EPOLL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ELOOP_KQUEUE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ELOOP_POLL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ENC_ASSOC,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_ERP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EXT_PASSWORD_FILE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_EXT_PASSWORD_TEST,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FILE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FILS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FILS_SK_PFS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FIPS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FST,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_FST_TEST,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_GETRANDOM,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_HE_OVERRIDES,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_HS20,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_HT_OVERRIDES,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_IBSS_RSN,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_IEEE80211AC,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_IEEE80211AX,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_IEEE80211BE,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_IEEE80211R,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_IEEE8021X_AUTH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_IEEE8021X_EAPOL,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_AES,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_DES,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_DH_GROUP5,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_LIBTOMMATH,未設定,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_LIBTOMMATH_FAST,未設定,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_MD4,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_MD5,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_RC4,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_SHA1,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_SHA256,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_SHA384,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERNAL_SHA512,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_INTERWORKING,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_IPV6,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_L2_PACKET,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_LIBNL20,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_LIBNL32,y,y,stationのnl80211経路に限定
+wpa-source,CONFIG_MACSEC,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_MAIN,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_MATCH_IFACE,未設定,y,RAM設定・限定control socket・無線未検出時の待機に必要
+wpa-source,CONFIG_MBO,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_MESH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_MODULE_TESTS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_MSCHAPV2,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NAN,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NAN_USD,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NATIVE_WINDOWS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NDIS_EVENTS_INTEGRATED,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_CONFIG_BLOBS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_CONFIG_WRITE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_GITVER,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_LINUX_PACKET_SOCKET_WAR,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_LOAD_DYNAMIC_EAP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_OPENSC_ENGINE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_PKCS11_ENGINE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_PKCS11_MODULE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_RANDOM_POOL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_RC4,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_ROAMING,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_ROBUST_AV,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_RRM,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_SCAN_PROCESSING,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_STDOUT_DEBUG,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_TKIP,未設定,y,旧式TKIPを含めない
+wpa-source,CONFIG_NO_WMM_AC,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_WPA,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_NO_WPA_PASSPHRASE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OCV,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OPENSC_ENGINE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OPENSSL_INTERNAL_AES_WRAP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OSX,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_OWE,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_P2P,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_P2P_STRICT,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PASN,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PCSC,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PKCS11_ENGINE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PKCS11_MODULE_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PKCS12,y,y,上流既定を維持。station共通処理であり未使用部は上流条件式に従う
+wpa-source,CONFIG_PMKSA_CACHE_EXTERNAL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PMKSA_PRIVACY,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PR,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PRIVSEP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_PROCESS_COORDINATION,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_RADIUS_TLS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_READLINE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_SAE,y,y,WPA3-Personalに必要
+wpa-source,CONFIG_SAE_PK,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_SIM_SIMULATOR,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_SMARTCARD,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_SUITEB,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_SUITEB192,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TDLS,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TDLS_TESTING,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TESTING_OPTIONS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TLS,未設定,openssl,既存OpenSSLを共用し暗号実装の追加を避ける
+wpa-source,CONFIG_TLSV11,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TLSV12,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TLS_ADD_DL,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TLS_DEFAULT_CIPHERS,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_TLS_ENGINE_TRUSTED_PATH,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_USE_NDISUIO,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_USIM_SIMULATOR,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_VHT_OVERRIDES,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WEP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WIFI_DISPLAY,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WINPCAP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WNM,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WNM_AP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPA_CLI_EDIT,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPA_TRACE,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPA_TRACE_BFD,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS,y,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_ER,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_NFC,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_REG_DISABLE_OPEN,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_STRICT,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_TESTING,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う
+wpa-source,CONFIG_WPS_UPNP,未設定,未設定,任意機能は選択しない。Makefile内の派生値は上流条件式に従う

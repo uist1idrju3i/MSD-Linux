@@ -12,6 +12,7 @@
 
 | 主題 | 本文 |
 |---|---|
+| P1 stage 1のWi-Fi・DHCP・DNS | [候補と採否](network-stage1.md)、[全build option](network-build-options.csv)、[検証記録](../../experiments/2026-12-08-p1-network-privsep.md) |
 | R07の通信前firewall | [nftablesとiptables-nft、build optionとkernelの採否](nftables.md)、[検証記録](../../experiments/2026-12-08-r07-firewall.md) |
 | R02 PR2のsudo・yescrypt・認証状態（target確認中） | [採否と設定](sudo-auth.md)、[sudoの14機能群](sudo-auth-options.csv)、[libxcryptの6機能群](libxcrypt-auth-options.csv) |
 | RAUC streamingのhybrid TLS優先 | [system Groupsとcurl handleの比較・採否](rauc-tls-groups.md)、[実接続とQEMUの記録](../../experiments/2026-12-08-rauc-tls-groups.md)。SECLEVEL=2と証明書検証は維持 |
