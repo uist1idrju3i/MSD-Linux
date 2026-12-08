@@ -4,6 +4,7 @@ import base64
 from datetime import datetime, timezone
 import hashlib
 import gzip
+import http.server
 import importlib.util
 import json
 import os
@@ -11,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/msd-network'))
@@ -102,6 +104,43 @@ printf 'NTS_FIREWALL_REFUSED=1\n'
 '''
 
 
+def trace_probe(probe, seconds, port, digest):
+    if seconds < 0 or seconds % 30:
+        raise ValueError('trace duration must be a nonnegative multiple of 30')
+    if port is not None:
+        install = ('wget -q -O /run/trace-ntpd http://10.0.2.2:' + str(port) + '/ntpd\n'
+                   'printf "' + digest + '  /run/trace-ntpd\\n" | sha256sum -c -\n'
+                   'chmod 755 /run/trace-ntpd\n'
+                   'sha256sum /usr/sbin/ntpd\n'
+                   'mount --bind /run/trace-ntpd /usr/sbin/ntpd\n'
+                   'sha256sum /usr/sbin/ntpd\n')
+        probe = probe.replace("date -u -s '@APPROXIMATE@'", install + "date -u -s '@APPROXIMATE@'")
+    start = probe.index('\nsynced=0\n')
+    end = probe.index('\ntest "$(awk', start)
+    observation = r'''
+synced=0
+elapsed=0
+while :; do
+    printf '\nNTS_TRACE_SAMPLE elapsed=%s\n' "$elapsed"
+    /run/nts-query --trace > /run/nts-status || :
+    cat /run/nts-status
+    if grep -q 'STA_UNSYNC=0' /run/nts-status; then synced=1; fi
+    if [ -f /run/msd-time/ntp/drift ]; then
+        printf 'NTP_DRIFT_PRESENT=1 '
+        cat /run/msd-time/ntp/drift
+    else
+        printf 'NTP_DRIFT_PRESENT=0\n'
+    fi
+    [ "$elapsed" -ge @SECONDS@ ] && break
+    sleep 30
+    elapsed=$((elapsed+30))
+done
+printf 'NTS_QEMU_SYNCHRONIZED=%s\n' "$synced"
+cat /run/msd-time/ntp/ntpd.log
+'''
+    return probe[:start] + observation.replace('@SECONDS@', str(seconds)) + probe[end:]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path, required=True)
@@ -110,7 +149,34 @@ def main():
     parser.add_argument('--broken', action='store_true')
     parser.add_argument('--fresh-only', action='store_true')
     parser.add_argument('--prepare-fault', type=Path)
+    parser.add_argument('--trace', action='store_true')
+    parser.add_argument('--trace-ntpd', type=Path)
+    parser.add_argument('--trace-seconds', type=int, default=1200)
+    parser.add_argument('--fresh-trace-seconds', type=int, default=180)
     args = parser.parse_args()
+    if args.trace_ntpd and not args.trace:
+        parser.error('--trace-ntpd requires --trace')
+    port, binary_digest = None, None
+    if args.trace_ntpd:
+        binary = args.trace_ntpd.read_bytes()
+        binary_digest = hashlib.sha256(binary).hexdigest()
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path != '/ntpd':
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header('Content-Length', str(len(binary)))
+                self.end_headers()
+                self.wfile.write(binary)
+
+            def log_message(self, *_args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        port = server.server_port
+        threading.Thread(target=server.serve_forever, daemon=True).start()
     os.environ['PATH'] = str(args.build.resolve() / 'host/bin') + os.pathsep + os.environ['PATH']
     source = args.build.resolve() / 'images/sdcard.img'
     if args.prepare_fault:
@@ -146,12 +212,16 @@ def main():
         if args.fresh_only and not fresh:
             break
         command = BLOCKED if args.broken else upload + PROBE
+        if args.trace and not args.broken:
+            seconds = args.fresh_trace_seconds if fresh else args.trace_seconds
+            command = upload + trace_probe(PROBE, seconds, port, binary_digest)
         observations = {}
 
         def inspect(session, _qmp):
             session.admin_commands['time-evidence'] = ('/bin/sh', '-c', command.replace(
                 '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
-            text = session.admin('time-evidence', timeout=1000)
+            timeout = max(1000, args.trace_seconds + 180) if args.trace else 1000
+            text = session.admin('time-evidence', timeout=timeout)
             expected = b'NTS_FIREWALL_REFUSED=1' if args.broken else b'NTS_CREDS_AND_ZERO_SD_WRITES=1'
             if expected + b'\r\n' not in text:
                 raise ValueError('NTS evidence missing')

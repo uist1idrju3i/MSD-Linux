@@ -62,3 +62,5 @@ filesystemの障害・速度模擬は[手法と適用範囲](../storage/fault-in
 S番号以外のQEMU記録は[確認範囲](qemu-coverage.md)、当時の実施順は[計画履歴](planning-history.md)に分けています。
 [NTS時刻同期](../../experiments/2026-12-08-nts-time-sync.md)には4運用者のhost試験、
 RTC不正時の待機、専用UIDとRAM状態のQEMU試験を記録します。RX8130実機の代替にはしません。
+[kernel同期の補測](../../experiments/2026-12-08-nts-kernel-sync.md)ではA/B再起動の校正・clamp、
+ntpdのsys同期とSTA_UNSYNCの違いを30秒ごとに記録しました。旧Aの600秒未同期は再現していません。

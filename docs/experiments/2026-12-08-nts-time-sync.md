@@ -4,6 +4,9 @@
 - 日付: 2026-12-08
 - 関連: [option採否](../research/component-options/nts-time.md)、[設計](../design/time-sync.md)
 
+A restartの600秒未同期は[補測](2026-12-08-nts-kernel-sync.md)で追跡した。
+以下は当時の測定値を保持し、ntpdのsys同期とkernel同期の区別は補測を参照する。
+
 ## 目的と採否の基準
 
 NTPsecで4 operatorのNTSを使い、3つの認証済み候補なしでは同期しない。

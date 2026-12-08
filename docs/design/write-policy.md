@@ -180,7 +180,7 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |
 | DHCP / resolver | S45の可変状態は/runのみ。rootfs/data writeなし | glibc stubと`/run/resolv.conf`。[network契約](../research/security/network.md) |
 | Wi-Fi保存 | 明示的な保存だけを将来/data/etc/msd-networkへ許可する[決定](product-decisions.md) | stage 3で実装。現在のsupplicantは空のRAM設定で保存しない |
-| NTS・RTC | runtimeは/run、統計無効。RTC無効時は手動設定待ち | 同期後のkernel 11分modeはI2C更新だけでSD writeなし。実機未確認。[設計・hwclock方針](time-sync.md) |
+| NTS・RTC | runtimeは/run、統計無効。RTC無効時は手動設定待ち | STA_UNSYNC解除後のI2C更新。SD writeなし。実機未確認。[初回の期限と11分mode](time-sync.md) |
 | SSH / host key / known_hosts | Dropbear・OpenSSH・PuTTYは製品未選択。`/etc/dropbear`、host key生成init、SSHのknown_hosts更新は現行経路にありません。[client限定比較](../experiments/2026-11-23-ssh-client-compare.md)はRAM内の別rootで実行しました | 未対応。clientの秘密鍵・known_hostsとserverのhost keyを分け、保存先・利用者の登録操作・progressを設計します。PuTTYのrandomseed更新も対象です。実験で永続writeの例外を承認したものではなく、鍵を毎回RAMで作る案も採用していません |
 | shell history | BusyBox ashの保存機能は有効。既定HISTFILEは `$HOME/.ash_history`、rootのHOMEはSquashFS上の `/root` | 既定pathへ永続書き込みはできません。利用者によるHOME/HISTFILE変更や、アプリの作業directory変更は別扱いです |
 | swap / zram / zswap | `CONFIG_ZRAM=y`、zstd backendとzsmallocもbuilt-in。S99msd-zramのbackground workerがPID 1のconsole getty／login／shell開始を待ち、1秒後にMemTotalの約50%をpriority 100でswaponします | 対応済み。QEMUでlogin prompt後の有効化と負荷時のswap使用を確認。圧縮はzstd優先、なければlzo-rle。writebackはkernelで無効にし、disk swapやbacking deviceを使いません。zswapも既定で無効です |

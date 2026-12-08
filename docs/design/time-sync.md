@@ -9,6 +9,9 @@ PTBの`ptbtime1.ptb.de`、TimeNLの`ntppool1.time.nl`をそれぞれ1 operator�
 `ptbtime2.ptb.de`はPTBと同じoperatorなので4つ目の独立票にはしない。
 全serverに`nts`、`tos minsane 3`を指定する。NTS-KEが成功しただけでは同期成功ではない。
 3つ以上の認証済み時刻候補とntpdの選択・clock disciplineを必要とする。
+networkの受入れでは、固定のNTS/quorum設定に加え、ntpdのleapが3以外、stratumが1〜15、
+選択peerがある状態を確認する。leap 1/2の閏秒予告も同期状態である。
+kernel PLLのSTA_UNSYNC解除は別の状態であり、RTC更新の条件として分けて測る。
 平文NTP、証明書の時刻検証迂回、RTCをquorumの1票として数える構成は採らない。
 
 ## 初期時刻
@@ -28,10 +31,18 @@ build日時や適当な下限値を信頼済み時刻として採用しない。
 
 ## RTCへの書込み
 
-kernel RTC_SYSTOHCの11分modeを選ぶ。認証済みquorumによる同期後、kernelの同期状態に従って
-RTCへ書く。状態を監視してrootのhwclockを繰り返し起動する別daemonを増やさない。
-rootの明示的hwclock方式より即時性は低く、正常でも約11分の未反映期間がある。
-RTC error等があればさらに延びる。同期直後の電断で最新時刻が保持されるとは保証しない。
+kernel RTC_SYSTOHCの11分modeを選ぶ。ntpdの認証済み選択だけではRTCへ書かず、
+kernelのSTA_UNSYNC解除を待つ。解除時はworkerがqueueされ、RTCの更新可能な時刻を待って
+初回を書き、成功後は約11分周期で更新する。状態を監視してrootのhwclockを繰り返し
+起動する別daemonを増やさない。
+
+「ntpdのsys同期から11分以内にRTCへ反映する」という上限はない。
+RAM driftがないbootでは初期周波数の測定とclampが入り、kernelへの移行は受信sampleにも
+依存する。RTC errorや通信断でも延びる。実機でも初回RTC更新まで11分を超え得るが、
+実機での所要時間は未測定である。根拠と時系列は[同期状態の実験](../experiments/2026-12-08-nts-kernel-sync.md)を参照。
+この待機を解除するためにdriftをSDへ保存したり、STA_UNSYNCを強制的に消したりしない。
+現要件には初回RTC更新の期限がないため保守的な条件を維持する。早期反映を必須にする場合は、
+明示writeの認証・時計精度・再試行条件を別に決める。同期直後の電断では未反映になり得る。
 hwclock applet自体はあるが、serviceからは呼ばない。fake-hwclockも選択しない。
 `/etc/adjtime`を作らず、SDへ時刻を保存しない。RX8130CEの保持・VLF・I2C更新は実機未確認。
 これはRTCのI2C register writeであり、SDのfile更新ではない。
