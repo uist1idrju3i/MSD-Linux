@@ -39,6 +39,13 @@ AppArmorを使う案は、固定CI kernelにある機能を再利用できる候
 
 ## DNS・時刻・更新の認可
 
+HTTPS更新のgroup順はRAUC streamingの各curl handleへ限定して指定する。
+SecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256の順で、
+system全体のGroups、SECLEVEL=2、CA・名前・時刻の検証は変更しない。
+[方式比較](../component-options/rauc-tls-groups.md)と
+[接続試験](../../experiments/2026-12-08-rauc-tls-groups.md)を参照する。
+これはfirewall、DNSやNTPの分離・実装を完了した意味ではない。
+
 DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署名metadataは別の保証です。単一の公開resolverを使うだけで安全性が完成したとはしません。DoT等を採る場合は平文fallbackを禁止する設定を上流文書で確認し、packetで検証します。特定の`do-udp`設定だけを、全ての平文上流通信を止める根拠にしません。
 
 TLSとmetadata期限には時刻の問題があり、NTSにも初期TLS接続時の扱いがあります。RTC、前回の信頼時刻、初回設定、極端な過去・未来、切断時の挙動を設計し、証明書検証無効化を常用の回避策にしません。raw Ed25519署名の数学的検証自体に壁時計が必要なわけではなく、TLS・期限・運用判断と分けます。

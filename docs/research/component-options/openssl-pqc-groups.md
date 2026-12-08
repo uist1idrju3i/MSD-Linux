@@ -5,6 +5,9 @@
 
 ## 現行版と過去の採取値
 
+2026-12-08のQ2実装では、[RAUC streamingだけにhybrid優先listを指定](rauc-tls-groups.md)した。
+systemのDEFAULTは維持する。以下の11月のconsumer表と測定値は当時の記録である。
+
 Buildroot 2026.11ではrecipeの3.5.10を採用し、build・試験を根拠とするagent判断で外部overrideを撤去した。
 [Configureと追加Kconfigの判断](buildroot-202611.md)、
 [host暗号試験とfull buildの記録](../../experiments/2026-12-07-buildroot-202611.md)へ分ける。
