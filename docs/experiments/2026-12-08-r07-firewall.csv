@@ -1,0 +1,12 @@
+case,slot,phase,status,seconds,evidence
+normal-A,A,fresh,0,427,qemu/qemu-normal-A/fresh.log
+normal-A,A,restart,1,44,qemu/qemu-normal-A/restart.log
+broken-A-02,A,fresh,1,408,qemu/qemu-broken-A-02/fresh.log
+normal-A-02,A,fresh,0,427,qemu/qemu-normal-A-02/fresh.log
+normal-A-02,A,restart,0,57,qemu/qemu-normal-A-02/restart.log
+normal-B,B,fresh,0,425,qemu/qemu-normal-B/fresh.log
+normal-B,B,restart,0,53,qemu/qemu-normal-B/restart.log
+broken-A-03,A,fresh,0,435,qemu/qemu-broken-A-03/fresh.log
+broken-A-03,A,restart,0,64,qemu/qemu-broken-A-03/restart.log
+broken-B-02,B,fresh,0,413,qemu/qemu-broken-B-02/fresh.log
+broken-B-02,B,restart,0,55,qemu/qemu-broken-B-02/restart.log

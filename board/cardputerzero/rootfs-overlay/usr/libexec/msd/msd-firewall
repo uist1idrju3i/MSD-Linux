@@ -1,0 +1,35 @@
+#!/bin/sh
+
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+LC_ALL=C
+export PATH LC_ALL
+umask 077
+run=/run/msd-firewall
+
+verify() (
+	snapshot=$(mktemp "$run/ruleset.XXXXXX") || exit 1
+	trap 'rm -f "$snapshot"' 0
+	trap 'exit 1' HUP INT TERM
+	timeout 10 /usr/sbin/nft -s list ruleset > "$snapshot" || exit 1
+	awk -f /usr/libexec/msd/firewall-policy.awk "$snapshot"
+)
+
+[ "$#" -eq 1 ] || exit 1
+case "$1" in
+	load)
+		mkdir -p "$run" && chmod 0700 "$run" || exit 1
+		rm -f "$run/ready" || exit 1
+		: > "$run/blocked" || exit 1
+		trap 'exit 1' HUP INT TERM
+		timeout 10 /usr/sbin/nft -f /etc/nftables.conf || exit 1
+		verify || exit 1
+		: > "$run/ready.new" &&
+			mv -f "$run/ready.new" "$run/ready" &&
+			rm -f "$run/blocked"
+		;;
+	check)
+		[ -f "$run/ready" ] && [ ! -e "$run/blocked" ] || exit 1
+		verify
+		;;
+	*) exit 1 ;;
+esac

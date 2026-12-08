@@ -58,7 +58,7 @@ run_stage() {
 	code=0
 	"$@" >> "$RUN_DIR/health.log" 2>&1 || code=$?
 	stop_progress
-	[ "$code" -eq 0 ] || fail "$label (see RAM health.log)"
+	[ "$code" -eq 0 ] || return "$code"
 	printf '%s: 100%%.\n' "$label"
 }
 
@@ -100,20 +100,27 @@ exec 9>"$RUN_DIR/update.lock"
 flock -n 9 || fail "update lock is busy"
 
 if [ "$trial" = 0 ]; then
-	run_stage "Recovering version floor" "$LIBEXEC_DIR/rauc-version" reconcile
+	run_stage "Recovering version floor" "$LIBEXEC_DIR/rauc-version" reconcile ||
+		fail "$label (see RAM health.log)"
 	exit 0
 fi
 
 pending=$("$LIBEXEC_DIR/rauc-bootloader" get-pending 2>/dev/null) ||
 	fail "pending slot validation"
 [ "$pending" = "$slot" ] || fail "trial slot is not pending"
+if ! run_stage "Checking required firewall policy" "$LIBEXEC_DIR/msd-firewall" check; then
+	printf '%s\n' 'Boot finalization deferred: required firewall policy. Network disabled; boot will continue.' >&2
+	exit 1
+fi
 if ! awk '$2 == "/" && $3 == "squashfs" { found = 1 } END { exit !found }' /proc/mounts ||
 	! /usr/sbin/msd-data-boot health ||
 	[ ! -f /run/msd-ready ]; then
 	fail "root filesystem, data, or readiness health"
 fi
 run_stage "Finalizing trial slot" \
-	rauc --conf=/usr/lib/rauc/system.conf status mark-good booted
+	rauc --conf=/usr/lib/rauc/system.conf status mark-good booted ||
+	fail "$label (see RAM health.log)"
 version=$(cat "${MSD_RAUC_VERSION_PATH:-/usr/lib/msd/version}") ||
 	fail "running image version"
-run_stage "Raising version floor" "$LIBEXEC_DIR/rauc-version" raise "$version"
+run_stage "Raising version floor" "$LIBEXEC_DIR/rauc-version" raise "$version" ||
+	fail "$label (see RAM health.log)"

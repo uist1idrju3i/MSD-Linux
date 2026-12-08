@@ -33,6 +33,7 @@ printf '%s\n' \
 	'msd-auth) exit "${INIT_SCRIPT_AUTH_STATUS:-0}" ;;' \
 	'grep) exit "${INIT_SCRIPT_PRODUCT_PROFILE:-0}" ;;' \
 	'msd-data-boot) case "${1:-}" in health) exit "${INIT_SCRIPT_HEALTH_STATUS:-0}" ;; *) exit "${INIT_SCRIPT_BOOT_STATUS:-0}" ;; esac ;;' \
+	'msd-firewall) exit "${INIT_SCRIPT_FIREWALL_STATUS:-0}" ;;' \
 	'sleep) exec /bin/sleep 60 ;;' \
 	'cat) exec /bin/cat "$@" ;;' \
 	'awk) exit 0 ;;' \
@@ -48,7 +49,7 @@ ln -s "$(command -v setsid)" "$STUB_DIR/setsid"
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
 	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-boot-info reboot rauc-bootloader rauc-version rauc flock \
-	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io chmod msd-auth; do
+	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io chmod msd-auth msd-firewall; do
 	ln -s stub "$STUB_DIR/$command"
 done
 
@@ -209,18 +210,21 @@ printf 'ok - S04 selects product/qemu, skips dev and stops on state/helper failu
 health_init="${TEST_DIR}/S99msd-health"
 mkdir -p "$TEST_DIR/rauc-run"
 printf '1\n' > "$TEST_DIR/version"
-for fault in none mount ready commit; do
+for fault in none mount ready commit firewall; do
 	: >"$STUB_LOG"
 	touch "$TEST_DIR/ready"
 	health_status=0
 	commit_status=0
+	firewall_status=0
 	[ "$fault" != mount ] || health_status=1
 	[ "$fault" != commit ] || commit_status=1
+	[ "$fault" != firewall ] || firewall_status=1
 	[ "$fault" != ready ] || rm "$TEST_DIR/ready"
 	set +e
 	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
 		MSD_RAUC_RUN_DIR="$TEST_DIR/rauc-run" \
 		INIT_SCRIPT_TRYBOOT=1 INIT_SCRIPT_HEALTH_STATUS="$health_status" \
+		INIT_SCRIPT_FIREWALL_STATUS="$firewall_status" \
 		INIT_SCRIPT_COMMIT_STATUS="$commit_status" /bin/sh "$health_init"
 	status=$?
 	set -e
@@ -231,7 +235,11 @@ for fault in none mount ready commit; do
 		grep -Fq 'rauc-version <raise> <1>' "$STUB_LOG" || fail 'valid health did not raise floor'
 	else
 		[ "$status" -eq 1 ] || fail "health $fault failure accepted"
-		grep -Fq reboot "$STUB_LOG" || fail "health $fault failure did not reboot"
+		if [ "$fault" = firewall ]; then
+			if grep -Fq reboot "$STUB_LOG"; then fail 'firewall failure rebooted instead of continuing boot'; fi
+		else
+			grep -Fq reboot "$STUB_LOG" || fail "health $fault failure did not reboot"
+		fi
 		if [ "$fault" != commit ] && grep -Fq '<mark-good>' "$STUB_LOG"; then
 			fail "health $fault failure reached commit"
 		fi
@@ -276,4 +284,5 @@ printf 'ok - syncfs helper validates input and reports writeback errors\n'
 
 python3 "$REPO_ROOT/tests/init-scripts/data-image.py"
 python3 "$REPO_ROOT/tests/msd-ready/run.py"
+python3 "$REPO_ROOT/tests/msd-firewall/run.py"
 printf 'All init-script host tests passed.\n'

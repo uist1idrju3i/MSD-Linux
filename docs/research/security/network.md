@@ -4,7 +4,7 @@
 
 ## 何を防ぐ設計か
 
-Wi-Fiのdriver・firmwareが存在しても、認証・IP・DNS・時刻・HTTPSとpolicyが稼働した証拠にはなりません。現行は接続管理とnftables userland・ruleset、AppArmor profile等を製品へ統合していません。この文書は導入前の設計条件です。
+Wi-Fiのdriver・firmwareが存在しても、認証・IP・DNS・時刻・HTTPSとpolicyが稼働した証拠にはなりません。R07でnftables userland・RO ruleset・通信前gateを実装しました。接続管理、時刻同期、AppArmor profileは別の残件です。[採否](../component-options/nftables.md)と[検証記録](../../experiments/2026-12-08-r07-firewall.md)で確認範囲を分けます。
 
 | 入力・故障 | 影響 | 必要な境界 |
 |---|---|---|
@@ -18,10 +18,40 @@ Wi-Fi認証の安全な算法はIC・firmware・driver・supplicant・接続先�
 
 ## firewallの初期要件
 
-提案はnftables一系統でIPv4/IPv6を扱い、**不要な受信と転送を既定拒否**するものです。実行可能な完成rulesetをこの段階で配布していません。[上流のworkstation例](https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_workstation)は入力の基本例であり、製品のDHCP・時刻・DNS・出力制限・USBや無線の全要件を満たす証拠ではありません。
+利用者の決定は**受信と転送を既定拒否、送信は無制限、IPv6は維持**です。nftablesの`inet msd_firewall`でinput/forwardをdrop、outputをacceptにします。送信制限を黙って追加せず、侵害後の流出制限はR04/R08で別に扱います。
 
-- loopbackと確立済み通信だけで足りるとはしません。DHCPv4/v6、ARP、IPv6のRA/ND、ICMP/ICMPv6の到達不能・Packet Too Big等について、使う機能に必要な方向・interface・範囲を設計します。IPv6を使わないなら、その無効化と漏れがないことも試験します。
-- output acceptは入力側防御の最初の比較案ですが、侵害済みprocessの外向き通信を制限しません。専用serviceのUID・LSM・socket制限等を重ね、DNS・時刻・更新等の必要通信と、通常アプリのネットワーク要件を区別します。
+正本はRO rootfsの`/etc/nftables.conf`です。S03がRO bindして、RAMのetc upperや`/data/etc`からの差替えを防ぎます。S35はflushと再定義を同じ`nft -f` transactionで反映します。inet、conntrack/ct、reject、IPv4/IPv6をbuilt-inにしてmodule autoloadに依存しません。
+
+| 許可 | 範囲・理由 |
+|---|---|
+| loopback、確立済み・関連通信 | invalidを先にdrop。echo replyも既存の送信要求に対応するconntrackで受ける。未要求のecho requestは開けない |
+| ICMPv4 | destination-unreachable（frag-neededを含む）、time-exceeded、parameter-problem。PMTUや到達不能通知を妨げない |
+| ICMPv6 error | destination-unreachable、packet-too-big、time-exceeded、parameter-problem。経路上の通知なのでhoplimit 255は要求しない |
+| IPv6 ND | NS/NA/RS/RAはhoplimit 255。RAはlink-local、RSはlink-local又は未指定source。DAD用NSの未指定sourceを妨げない |
+| MLD | link-localからhoplimit 1のqueryのみ。hostの応答は自由なoutputを使い、他hostのreportを必須にしない |
+| DHCP client | IPv4 UDP 67→68、IPv6はlink-localのUDP 547→546。DHCP serverや他の受信serviceは開けない |
+
+ARPや無線管理frameをinet firewallで防げるとはしません。DHCPのclientport許可はserver認証の代替ではありません。sshd・Dropbearのserver packageは選択せず、生成物の確認を検証記録へ残します。
+
+## network開始のgate契約
+
+S35のhelperはroot専用RAM directory `/run/msd-firewall`のreadyを消し、blockedを作ります。
+boot中のprogressと失敗表示は案Cに従い英語とし、永続log・cacheを追加しません。stopでrulesetをflushしません。
+load後に`nft -s list ruleset`からtableが1個、input/forward/outputのfilter hook・priority 0とdrop/drop/acceptが一致することを確認します。
+成功時だけreadyを発行してblockedを消します。list失敗、空ruleset、別table、policy不一致も拒否します。
+markerだけで実効rule全体の同一性を証明する契約ではありません。正本のRO保護とatomic loadを前提にします。
+
+- S40のoverlay版は`/usr/libexec/msd/msd-firewall check`の成功前にifupを呼びません。ready欠損又はblockedがあれば拒否し、marker作成さえ失敗した場合も許可側へ倒しません。
+- **将来のsupplicant・DHCP・DNS・NTS等も、rootの起動wrapperが同じcheckを実行してから、daemonのfork・UID drop・link操作を始めます。** 再起動・hotplug・再接続でも省略しません。blockedの有無だけを見る実装は不可です。
+- checkはRAM markerに加えて実効table/policyも再確認します。markerが残っていてもrulesetを失えば開始を拒否します。通常userはmarkerを変更できません。
+- loadはboot用です。停止時にrulesetをflushせず、network未準備時にも制限を残します。将来reloadを追加する場合は、既存daemonの停止・再開まで含めた別の契約が必要です。既存通信を監視し続けるdaemonは今回追加していません。
+- 失敗は英語で表示し、networkだけを開始せず、local boot・login・readyは継続します。各nft操作は10秒で打ち切り、snapshotとmarkerはRAMだけに置きます。
+- S99のtrial確定は同じcheckを必須にします。firewall故障はRO imageの完全性の問題としてmark-goodを拒否します。この失敗だけは自動rebootせずloginまでbootを続け、trialを未確定のまま残します。次回起動時のfallbackは既存A/B契約に従います。DNS・外部server・Internet到達性は条件にせず、正常なoffline imageは確定できます。
+
+## 今後の通信試験
+
+- loopbackと確立済み通信だけで足りるとはしません。DHCPv4/v6、ARP、IPv6のRA/ND、ICMP/ICMPv6の到達不能・Packet Too Big等について、使う機能に必要な方向・interface・範囲を試験します。IPv6を無効化して未確認を隠しません。
+- output acceptは利用者の固定方針です。侵害済みprocessの外向き通信を制限しないため、専用serviceのUID・LSM・socket制限等と区別します。
 - nftablesのIP/port許可だけでGitHubのdomainやReleaseの真正性を認証できません。CDNの可変IP、redirect、DNS、TLSの名前検証とsigned metadataを別々に扱います。TLS検証を省略してIP固定を安全性の代替にしません。
 - hotplug後のinterface名にも適用されるpolicy、同時に動くwired/wireless、USB gadget、bridge・転送の有無を試験します。未確認のinterfaceを無制限な例外へ落としません。
 - 反映は[nft -fによる一つのtransaction](https://wiki.nftables.org/wiki-nftables/index.php/Atomic_rule_replacement)を基本にし、flushしてから別commandで再設定する空白時間を作りません。syntax check、module・hookの準備、load、実効ruleset確認、負のpacket試験を区別します。syntaxが正しいだけでは稼働の証明になりません。
@@ -44,7 +74,7 @@ SecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256の順で、
 system全体のGroups、SECLEVEL=2、CA・名前・時刻の検証は変更しない。
 [方式比較](../component-options/rauc-tls-groups.md)と
 [接続試験](../../experiments/2026-12-08-rauc-tls-groups.md)を参照する。
-これはfirewall、DNSやNTPの分離・実装を完了した意味ではない。
+これはDNSやNTSの分離・実装を完了した意味ではない。
 
 DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署名metadataは別の保証です。単一の公開resolverを使うだけで安全性が完成したとはしません。DoT等を採る場合は平文fallbackを禁止する設定を上流文書で確認し、packetで検証します。特定の`do-udp`設定だけを、全ての平文上流通信を止める根拠にしません。
 

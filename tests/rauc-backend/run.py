@@ -617,7 +617,8 @@ cat "$MSD_RAUC_TEST_JSON"
         source = (ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health").read_text()
         self.health.write_text(source.replace("/proc/mounts", str(mounts))
                                .replace("/run/msd-ready", str(self.ready))
-                               .replace("/usr/sbin/msd-data-boot", str(self.bin / "msd-data-boot")))
+                               .replace("/usr/sbin/msd-data-boot", str(self.bin / "msd-data-boot"))
+                               .replace('"$LIBEXEC_DIR/msd-firewall"', f'"{self.bin / "msd-firewall"}"'))
         self.version = self.root / "image-version"
         self.version.write_text("100\n")
         self.state.mkdir(exist_ok=True)
@@ -637,6 +638,7 @@ printf 'rauc %s\\n' "$*" >> "$MSD_RAUC_TEST_LOG/health"
 exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
 ''')
         self.write_shim("reboot", '#!/bin/sh\nprintf "reboot\\n" >> "$MSD_RAUC_TEST_LOG/health"\n')
+        self.write_shim("msd-firewall", '#!/bin/sh\nexit "${MSD_RAUC_TEST_FIREWALL_STATUS:-0}"\n')
 
     def health_run(self, success=True):
         command = ["/bin/sh", str(self.health)]
@@ -664,6 +666,17 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertNotIn("reboot", log)
         self.assertEqual(self.unchanged("get-primary"), "B\n")
         self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+
+    def test_health_firewall_failure_prevents_mark_good(self):
+        self.prepare_health()
+        self.current("B", 1)
+        self.bootstate(trying="B")
+        self.env["MSD_RAUC_TEST_TRYBOOT"] = "1"
+        self.env["MSD_RAUC_TEST_FIREWALL_STATUS"] = "1"
+        log = self.health_run(success=False)
+        self.assertNotIn("status mark-good", log)
+        self.assertIn("required firewall policy", self.health_result.stderr)
+        self.assertNotIn("reboot", log)
 
     def test_health_stops_progress_when_term_is_ignored(self):
         self.prepare_health()
