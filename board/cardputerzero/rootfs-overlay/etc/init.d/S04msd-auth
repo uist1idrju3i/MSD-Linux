@@ -1,0 +1,22 @@
+#!/bin/sh
+
+case "${1:-start}" in
+	start) ;;
+	*) exit 0 ;;
+esac
+
+stop_boot() {
+	printf '%s\n' 'Boot stopped. Password setup incomplete. Safe to power off.' >&2
+	while :; do sleep 60; done
+}
+
+if grep -qx 'VARIANT_ID=dev' /usr/lib/os-release; then
+	exit 0
+fi
+state=$(cat /run/msd-early-io/state) || stop_boot
+case "$state" in
+	ready) mode=product ;;
+	hardware-absent-qemu) mode=qemu ;;
+	*) stop_boot ;;
+esac
+/usr/sbin/msd-auth initialize "$mode" || stop_boot

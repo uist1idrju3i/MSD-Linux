@@ -2,6 +2,7 @@
 set -eu
 
 repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
+python3 "$repo_root/tests/check-pins/auth.py"
 
 python3 - "$repo_root" <<'PY'
 import contextlib
@@ -530,6 +531,14 @@ def openssl_table(rows):
 
 def fake_fetch(url):
     fetch_calls.append(url)
+    if url.endswith('/package/sudo/sudo.mk'):
+        return 'SUDO_VERSION_MAJOR = 1.9.17\nSUDO_VERSION_MINOR = p2\n'
+    if url.endswith('/package/libxcrypt/libxcrypt.mk'):
+        return 'LIBXCRYPT_VERSION = 4.5.2\n'
+    if '/repos/sudo-project/sudo/releases?' in url:
+        return '[{"tag_name":"v1.9.17p2"}]'
+    if '/repos/besser82/libxcrypt/releases?' in url:
+        return '[{"tag_name":"v4.5.2"}]'
     if url.endswith('/package/rauc/rauc.mk'):
         return 'RAUC_VERSION = 1.15.2\n'
     if '/repos/rauc/rauc/releases?' in url:
@@ -625,6 +634,8 @@ with tempfile.TemporaryDirectory() as directory:
         in report
     )
     assert '| OpenSSL (Buildroot target/host) | `3.6.5` | `3.6.5` | 最新 |' in report
+    assert '| sudo (Buildroot) | `1.9.17p2` | `1.9.17p2` | 最新 |' in report
+    assert '| libxcrypt (Buildroot) | `4.5.2` | `4.5.2` | 最新 |' in report
     assert '| OpenSSL upstream support | `3.6.5` | `2026-11-01` | 参考 |' in report
     assert "| QEMU | `11.1.2` | `11.1.2` | 最新 |" in report
     assert "| Trivy | `0.76.0` | `v0.76.0` | 最新 |" in report

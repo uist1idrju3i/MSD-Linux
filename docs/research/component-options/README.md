@@ -10,6 +10,7 @@
 
 | 主題 | 本文 |
 |---|---|
+| R02 PR2のsudo・yescrypt・認証状態（target確認中） | [採否と設定](sudo-auth.md)、[sudoの14機能群](sudo-auth-options.csv)、[libxcryptの6機能群](libxcrypt-auth-options.csv) |
 | RAUC streamingのhybrid TLS優先 | [system Groupsとcurl handleの比較・採否](rauc-tls-groups.md)、[実接続とQEMUの記録](../../experiments/2026-12-08-rauc-tls-groups.md)。SECLEVEL=2と証明書検証は維持 |
 | Buildroot 2026.11とBootlin 2026.08-1への更新 | [新option・既定値・defconfig正規化の採否](buildroot-202611.md)、[比較実験](../../experiments/2026-12-07-buildroot-202611.md)。完了条件と未確認は実験記録で区別 |
 | cryptsetup 2.8.9のsecurity修正・新option・OPAL互換性 | [全release noteの分類と採否](cryptsetup-2.8.9.md)、[更新検証](../../experiments/2026-11-26-cryptsetup-2.8.9.md) |

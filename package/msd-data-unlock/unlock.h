@@ -29,6 +29,7 @@ struct msd_ui {
 	int (*random)(void *, unsigned char *, size_t);
 	int (*checkpoint)(void *, enum msd_checkpoint);
 	int (*progress)(void *, const char *, bool);
+	int (*recovered)(void *);
 };
 struct msd_secret {
 	char pin[MSD_PIN_MAX + 1];

@@ -11,6 +11,9 @@ stop_boot() {
 }
 
 /usr/libexec/msd/early-io gate || stop_boot
+umask 077
+mkdir -p /run/msd-auth || stop_boot
+chmod 0700 /run/msd-auth || stop_boot
 state=$(cat /run/msd-early-io/state) || stop_boot
 case "$state" in
 	ready) mode=product ;;

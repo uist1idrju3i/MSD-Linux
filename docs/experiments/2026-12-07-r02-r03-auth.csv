@@ -1,0 +1,27 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+native-10,setuid-host,1,tests,12,count,true,real UID 1000 euid 0 AT_SECURE 1; UID 1001 rejected; loader negative control
+host-18,aggregate-initial,1,failed_suites,4,count,false,19 suites; fixture timeout and legacy diagnostic fixture mismatches
+init-22,fixture-fixed,1,tests,10,count,true,S02 and S04 fixture checks passed
+backend-23,fixture-fixed,1,tests,82,count,true,one optional test skipped
+buildroot-23,fixture-fixed,1,tests,33,count,true,negative guest probe is intentional
+build-12,product-cold-warm-cache,1,exit_code,2,status,false,PKI output ignore guard stopped before development key generation
+build-29,product-resume-public-ca,1,exit_code,0,status,true,registered public CA only; no private key or signed bundle
+qemu-A-31-fresh,user-rootfs-A,1,elapsed,418,seconds,true,two password setup inputs; includes authentication checks and cleanup
+qemu-A-31-restart,user-rootfs-A,1,elapsed,48,seconds,true,zero password setup inputs
+qemu-B-31-fresh,user-rootfs-B,1,elapsed,418,seconds,true,two password setup inputs; includes authentication checks and cleanup
+qemu-B-31-restart,user-rootfs-B,1,elapsed,48,seconds,true,zero password setup inputs
+qemu-cut-32-injection,user-rootfs-A,1,returncode,-9,status,true,SIGKILL after Saving password starting; reaped; intentional ValueError and SIGTERM cleanup attempt
+qemu-cut-32-retry,user-rootfs-A,1,elapsed,64,seconds,true,two password setup inputs; user login and sudo checks passed
+qemu-cut-32-restart,user-rootfs-A,1,elapsed,62,seconds,true,zero password setup inputs; user login and sudo checks passed
+qemu-host-33,user-supervisor,1,tests,30,count,true,fake guest includes BusyBox applets and readonly policy probe
+serial-host-34,user-protocol,1,tests,24,count,true,includes empty and failed readonly probe responses
+qemu-A-33,user-rootfs-A,1,exit_code,1,status,false,root BusyBox test -w cannot measure readonly mounts; etc/rauc assumption also invalid
+qemu-B-33,user-rootfs-B,1,exit_code,1,status,false,same instrument error; root lock succeeded before readonly failure
+qemu-A-35,user-rootfs-A,1,exit_code,1,status,false,diagnostic identified etc/passwd; root test -w ignores mount flags
+qemu-B-35,user-rootfs-B,1,exit_code,1,status,false,same instrument error; no product policy change
+host-36,aggregate-fixed,1,passed_suites,19,count,true,all suite exits zero; retain optional skipped tests
+serial-host-37,mountinfo-instrument,1,tests,25,count,true,empty mountinfo and rw overrides rejected
+qemu-A-37,user-rootfs-A-mountinfo,1,fresh,432,s,true,account setup steps 2; readonly mounts and reauthentication passed
+qemu-A-37,user-rootfs-A-mountinfo,1,restart,58,s,true,account setup steps 0; no password setup on restart
+qemu-B-37,user-rootfs-B-mountinfo,1,fresh,437,s,true,account setup steps 2; readonly mounts and reauthentication passed
+qemu-B-37,user-rootfs-B-mountinfo,1,restart,58,s,true,account setup steps 0; no password setup on restart

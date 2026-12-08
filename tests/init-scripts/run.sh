@@ -29,6 +29,9 @@ printf '%s\n' \
 	'printf "%s\n" "$line" >> "$INIT_SCRIPT_STUB_LOG"' \
 	'case "$name" in' \
 	'early-io) exit "${INIT_SCRIPT_GATE_STATUS:-0}" ;;' \
+	'chmod) exit "${INIT_SCRIPT_AUTH_DIR_STATUS:-0}" ;;' \
+	'msd-auth) exit "${INIT_SCRIPT_AUTH_STATUS:-0}" ;;' \
+	'grep) exit "${INIT_SCRIPT_PRODUCT_PROFILE:-0}" ;;' \
 	'msd-data-boot) case "${1:-}" in health) exit "${INIT_SCRIPT_HEALTH_STATUS:-0}" ;; *) exit "${INIT_SCRIPT_BOOT_STATUS:-0}" ;; esac ;;' \
 	'sleep) exec /bin/sleep 60 ;;' \
 	'cat) exec /bin/cat "$@" ;;' \
@@ -45,7 +48,7 @@ ln -s "$(command -v setsid)" "$STUB_DIR/setsid"
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
 	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-boot-info reboot rauc-bootloader rauc-version rauc flock \
-	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io; do
+	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io chmod msd-auth; do
 	ln -s stub "$STUB_DIR/$command"
 done
 
@@ -61,6 +64,7 @@ for script in \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S02a-msd-early-io \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S02msd-data \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay \
+	board/cardputerzero/rootfs-overlay/etc/init.d/S04msd-auth \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S04msd-keymap \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S97msd-hwinfo \
 	board/cardputerzero/rootfs-overlay/etc/init.d/S98msd-ready \
@@ -80,6 +84,7 @@ do
 		-e "s|/dev/kmsg|${CONSOLE}|g" \
 		-e "s|/etc/init.d|${INIT_DIR}|g" \
 		-e "s|/usr/sbin/msd-data-boot|${STUB_DIR}/msd-data-boot|g" \
+		-e "s|/usr/sbin/msd-auth|${STUB_DIR}/msd-auth|g" \
 		-e "s|/run/msd-early-io/state|${TEST_DIR}/early-state|g" \
 		-e "s|/run/msd-ready|${TEST_DIR}/ready|g" \
 		-e "s|/usr/sbin/msd-syncfs|${STUB_DIR}/msd-syncfs|g" \
@@ -102,6 +107,32 @@ do
 done
 
 data_init="${TEST_DIR}/S02msd-data"
+ln -s "$(command -v find)" "$STUB_DIR/find"
+check_etc_warning() {
+	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
+		/bin/sh "$TEST_DIR/S03msd-etc-overlay" start >"$TEST_DIR/etc.log" 2>&1 || fail 'S03 failed'
+	if grep -Fq 'files are ignored.' "$TEST_DIR/etc.log"; then
+		[ "$1" = yes ] || fail 'S03 warned without ignored files'
+	else
+		[ "$1" = no ] || fail 'S03 did not warn about ignored files'
+	fi
+}
+check_etc_warning no
+mkdir -p "$TEST_DIR/data/etc/msd-auth" "$TEST_DIR/data/etc/empty"
+check_etc_warning no
+touch "$TEST_DIR/data/etc/msd-auth/muromi.hash"
+check_etc_warning no
+for extra in shadow .hidden msd-auth/extra; do
+	touch "$TEST_DIR/data/etc/$extra"
+	check_etc_warning yes
+	rm "$TEST_DIR/data/etc/$extra"
+done
+ln -s /nonexistent "$TEST_DIR/data/etc/unknown-link"
+check_etc_warning yes
+rm "$TEST_DIR/data/etc/unknown-link"
+check_etc_warning no
+printf 'ok - S03 warns only for unknown files, including hidden, nested and dangling symlinks\n'
+
 run_data_init() {
 	: > "$STUB_LOG"
 	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
@@ -112,21 +143,26 @@ printf 'ready\n' >"$TEST_DIR/early-state"
 run_data_init || fail 'product data startup failed'
 grep -Fxq 'msd-data-boot <start> <product>' "$STUB_LOG" ||
 	fail 'product mode not selected'
+grep -Fxq 'chmod <0700> </run/msd-auth>' "$STUB_LOG" ||
+	fail 'RAM auth directory mode not set'
 printf 'hardware-absent-qemu\n' >"$TEST_DIR/early-state"
 run_data_init || fail 'qemu data startup failed'
 grep -Fxq 'msd-data-boot <start> <qemu>' "$STUB_LOG" ||
 	fail 'qemu mode not selected'
-for fault in gate coordinator state; do
+for fault in gate coordinator state auth_directory; do
 	: >"$STUB_LOG"
 	printf 'ready\n' >"$TEST_DIR/early-state"
+	auth_dir_status=0
 	case "$fault" in
 		gate) gate_status=1; boot_status=0 ;;
 		coordinator) gate_status=0; boot_status=1 ;;
 		state) gate_status=0; boot_status=0; printf 'invalid\n' >"$TEST_DIR/early-state" ;;
+		auth_directory) gate_status=0; boot_status=0; auth_dir_status=1 ;;
 	esac
 	set +e
 	timeout 0.3 env PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
 		INIT_SCRIPT_GATE_STATUS="$gate_status" INIT_SCRIPT_BOOT_STATUS="$boot_status" \
+		INIT_SCRIPT_AUTH_DIR_STATUS="$auth_dir_status" \
 		/bin/sh "$data_init" start >"${TEST_DIR}/data.log" 2>&1
 	status=$?
 	set -e
@@ -142,6 +178,33 @@ if awk '$2 == "/data" { found=1 } END { exit !found }' \
 	fail 'fstab still mounts data'
 fi
 printf 'ok - S02 selects fixed product/qemu mode and waits on gate/state/coordinator failure\n'
+
+auth_init="${TEST_DIR}/S04msd-auth"
+for state in ready hardware-absent-qemu; do
+	printf '%s\n' "$state" >"$TEST_DIR/early-state"
+	: >"$STUB_LOG"
+	PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" INIT_SCRIPT_PRODUCT_PROFILE=1 \
+		/bin/sh "$auth_init" start || fail 'auth initialization failed'
+	case "$state" in ready) mode=product ;; *) mode=qemu ;; esac
+	grep -Fxq "msd-auth <initialize> <$mode>" "$STUB_LOG" || fail 'auth mode not selected'
+done
+for fault in state helper; do
+	printf 'ready\n' >"$TEST_DIR/early-state"
+	: >"$STUB_LOG"
+	auth_status=0
+	case "$fault" in state) printf 'invalid\n' >"$TEST_DIR/early-state" ;; helper) auth_status=1 ;; esac
+	set +e
+	timeout 0.3 env PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" INIT_SCRIPT_PRODUCT_PROFILE=1 \
+		INIT_SCRIPT_AUTH_STATUS="$auth_status" /bin/sh "$auth_init" start >"${TEST_DIR}/auth.log" 2>&1
+	status=$?
+	set -e
+	[ "$status" -eq 124 ] || fail 'auth failure continued boot'
+	grep -Fq 'Password setup incomplete. Safe to power off.' "$TEST_DIR/auth.log" || fail 'auth failure not reported'
+done
+: >"$STUB_LOG"
+PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" /bin/sh "$auth_init" start || fail 'dev auth skip failed'
+if grep -Fq 'msd-auth <initialize>' "$STUB_LOG"; then fail 'dev auth initialized product account'; fi
+printf 'ok - S04 selects product/qemu, skips dev and stops on state/helper failure\n'
 
 health_init="${TEST_DIR}/S99msd-health"
 mkdir -p "$TEST_DIR/rauc-run"

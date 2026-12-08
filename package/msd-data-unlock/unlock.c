@@ -265,6 +265,8 @@ static int recover(struct msd_backend *b, struct msd_ui *u, struct msd_secret *s
 			continue;
 		if (r < 0)
 			return r;
+		if (u->recovered && (r = u->recovered(u->ctx)) < 0)
+			return r;
 		break;
 	}
 	if ((r = new_pin(u, s)) < 0)

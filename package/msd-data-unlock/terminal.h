@@ -10,7 +10,7 @@
 struct msd_terminal {
 	int fd, control;
 	struct termios saved;
-	bool active, skip_lf, ticking, stop;
+	bool active, skip_lf, ticking, stop, bilingual;
 	pthread_t thread;
 	pthread_mutex_t mutex;
 	pthread_cond_t condition;

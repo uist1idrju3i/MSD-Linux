@@ -10,8 +10,10 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [製品password変更・recovery](2026-12-08-auth-password-recovery.md) | [CSV](2026-12-08-auth-password-recovery.csv) | 2026-12-08 | 実QEMU成功 | passwd変更とrecovery強制reset後の再起動で旧passwordを拒否し、新passwordでlogin・sudoを確認。S03の警告を未知fileがある時だけに限定 |
 | [RAUCのTLS hybrid優先](2026-12-08-rauc-tls-groups.md) | [CSV](2026-12-08-rauc-tls-groups.csv) | 2026-12-08 | 実接続11条件・製品warm build・QEMU A/B成功 | curl handleへ限定。P-384 hybrid優先・古典fallback・P-224拒否・誤CA拒否。予備試行の計測器失敗も保持 |
 | [外部署名bundle受入れ](2026-12-08-external-bundle-qemu.md) | [CSV](2026-12-08-external-bundle-qemu.csv) | 2026-12-08 | 両scenario成功、失敗試行も保持 | image自身のCAを保持した旧番号seedで通常更新・SIGKILL後の旧A起動・retry・B確定を確認 |
+| [R02 PR2・R03の認証接続](2026-12-07-r02-r03-auth.md) | 対象外 | 2026-12-07 | QEMU確認 | 製品build・yescrypt・user A/B・RO mount・中断再設定を確認。実機は未確認 |
 | [Buildroot 2026.11更新](2026-12-07-buildroot-202611.md) | [CSV](2026-12-07-buildroot-202611.csv) | 2026-12-07 | build・host・QEMU比較と版間監査を完了 | SDK26件と変更host16件を分類。試験を根拠にoverride撤去を採用。失敗試行・skipを保持し、実機と完全source収集は別扱い |
 | [12月の開発image更新](2026-12-07-dev-image-update.md) | [CSV](2026-12-07-dev-image-update.csv) | 2026-12-07 | Debian更新・QEMU据え置き | 11.1.4のicount fresh 600秒timeoutを保存し、11.1.3と新Debian baseを採用。初回のhost 2 suiteのflakyは未解消 |
 | [ML-DSAのSHA-512限定](2026-12-07-rauc-mldsa-sha512-only.md) | [CSV](2026-12-07-rauc-mldsa-sha512-only.csv) | 2026-12-07 | host正負14試験成功、初回の4失敗も保存 | SHA3/SHAKEを比較し不採用。署名・検証ともSHA-512だけを受理、P-256は従来どおり |

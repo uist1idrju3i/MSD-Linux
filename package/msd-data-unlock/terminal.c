@@ -232,8 +232,10 @@ static void *ticker(void *ctx)
 		until.tv_sec++;
 		int r = pthread_cond_timedwait(&t->condition, &t->mutex, &until);
 		if (!t->stop && r == ETIMEDOUT) {
-			char text[160];
-			snprintf(text, sizeof(text), "%s: %u seconds. Do not power off.\n", t->phase, ++elapsed);
+			char text[256];
+			snprintf(text, sizeof(text), t->bilingual ?
+				"%s: %u seconds / 秒. Do not power off / 電源を切らないでください。\n" :
+				"%s: %u seconds. Do not power off.\n", t->phase, ++elapsed);
 			r = message(t, text);
 			if (r < 0) {
 				t->output_error = r;
@@ -251,7 +253,9 @@ static int progress(void *ctx, const char *phase, bool start)
 	if (start) {
 		int r = message(t, phase);
 		if (!r)
-			r = message(t, ": starting. Do not power off.\n");
+			r = message(t, t->bilingual ?
+				": starting / 開始. Do not power off / 電源を切らないでください。\n" :
+				": starting. Do not power off.\n");
 		if (r < 0)
 			return r;
 		t->phase = phase;
@@ -303,7 +307,7 @@ int msd_terminal_open(struct msd_terminal *t, int fd, int control,
 	if (r)
 		goto mutex_fail;
 	*u = (struct msd_ui){ t, message, read_line, display_recovery,
-			     random_bytes, checkpoint, progress };
+			     random_bytes, checkpoint, progress, NULL };
 	return 0;
 mutex_fail:
 	pthread_mutex_destroy(&t->mutex);

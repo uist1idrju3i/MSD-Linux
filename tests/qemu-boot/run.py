@@ -20,6 +20,28 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_existing_log_or_exit_record_refused_before_launch(self):
+        spec = importlib.util.spec_from_file_location("boot", QEMU / "boot-test.py")
+        boot = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(boot)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for name in ("serial.log", "serial.process.json"):
+                for symlink in (False, True):
+                    path = directory / name
+                    if symlink:
+                        path.symlink_to(directory / "absent")
+                    else:
+                        path.write_bytes(b"previous evidence")
+                    with self.assertRaises(FileExistsError):
+                        boot.supervise(directory / "serial.log", directory / "qmp.sock",
+                                       ["must-not-start"], 1, 1, {}, preserve_evidence=True)
+                    if symlink:
+                        self.assertTrue(path.is_symlink())
+                    else:
+                        self.assertEqual(path.read_bytes(), b"previous evidence")
+                    path.unlink()
+
     def test_isolated_supervisor_loading_restores_search_path(self):
         code = """
 import importlib.util
@@ -75,7 +97,8 @@ class BootTest(unittest.TestCase):
             self.assertEqual(code, 2, output)
 
     def exercise(self, mode="normal", entry="test-boot.sh", interrupt=False,
-                 keep_log=True, trial=None, **overrides):
+                 keep_log=True, trial=None, password_cut=False, password_case=None,
+                 repeat=False, alternate=None, **overrides):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             image = directory / "sdcard.img"
@@ -99,6 +122,13 @@ class BootTest(unittest.TestCase):
                 environment["QEMU_LOG_DIR"] = str(directory / "logs")
             environment.update(overrides)
             command = [str(QEMU / entry), str(image)]
+            if entry == "../tools/compare-icount.sh":
+                command = [str(QEMU / entry), str(HERE / "fake-vm.py"), str(HERE / "fake-vm.py"), str(image)]
+            if password_cut:
+                command.append("--password-cut")
+            if password_case:
+                command.append(password_case)
+                environment["FAKE_PASSWORD_CHANGE"] = "1" if password_case == "--password-change" else "0"
             with subprocess.Popen(command, env=environment, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True) as process:
                 try:
@@ -108,7 +138,7 @@ class BootTest(unittest.TestCase):
                             time.sleep(0.01)
                         self.assertTrue(state_path.exists(), "fake VM did not start")
                         process.send_signal(signal.SIGTERM)
-                    output, _ = process.communicate(timeout=10)
+                    output, _ = process.communicate(timeout=20 if entry == "../tools/compare-icount.sh" else 10)
                 finally:
                     if process.poll() is None:
                         process.kill()
@@ -127,13 +157,41 @@ class BootTest(unittest.TestCase):
                 self.assertTrue(record["reaped"], output)
                 if keep_log:
                     root = "mmcblk0p6" if entry == "test-ab.sh" else "mmcblk0p5"
+                    root += password_case[1:] if password_case else "-password-cut" if password_cut else ""
                     saved = directory / "logs" / f"serial-{root}.process.json"
+                    if not saved.exists() and password_case == "--recovery-reset":
+                        saved = directory / "logs" / f"serial-{root}-recovery.process.json"
                     if not saved.exists():
                         saved = directory / "logs" / f"serial-{root}-fresh.process.json"
+                    if not saved.exists() and password_cut:
+                        saved = directory / "logs" / f"serial-{root}-password-retry.process.json"
+                        if not saved.exists():
+                            saved = directory / "logs" / f"serial-{root}-cut.process.json"
                     self.assertEqual(json.loads(saved.read_text()), record)
                 else:
                     state = json.loads(state_path.read_text())
                     self.assertFalse(Path(state["socket"]).parent.exists())
+            if repeat or alternate:
+                evidence = {p: p.read_bytes() for p in (directory / "logs").iterdir()}
+                if repeat:
+                    again = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(again.returncode, 2 if password_case or password_cut else 0,
+                                     again.stdout + again.stderr)
+                    if password_case or password_cut:
+                        self.assertIn("Refusing to overwrite", again.stderr)
+                if alternate:
+                    environment["FAKE_PASSWORD_CHANGE"] = "1" if alternate == "--password-change" else "0"
+                    other_command = [*command[:-1], alternate]
+                    if alternate == "normal":
+                        other_command = command[:-1]
+                        environment["FAKE_VM_MODE"] = "normal"
+                    other = subprocess.run(other_command, env=environment,
+                                           capture_output=True, text=True, timeout=10)
+                    self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
+                    self.assertEqual(len(list((directory / "logs").iterdir())), 10)
+                if password_case or password_cut:
+                    for path, data in evidence.items():
+                        self.assertEqual(path.read_bytes(), data)
             return process.returncode, record, output
 
     def test_normal_quit_both_slots_and_interleaved_events(self):
@@ -157,6 +215,64 @@ class BootTest(unittest.TestCase):
         code, result, output = self.exercise("wrong-user", QEMU_LOGIN_MODE="user")
         self.assertNotEqual(code, 0, output)
         self.assertFalse(result["qmp_quit"])
+
+    def test_product_entry_rejects_legacy_root(self):
+        code, result, output = self.exercise(QEMU_LOGIN_MODE="legacy-root")
+        self.assertNotEqual(code, 0, output)
+        self.assertIsNone(result)
+
+    def test_password_cut_retries_setup_and_rejects_missing_cut(self):
+        code, result, output = self.exercise("password-cut", password_cut=True)
+        self.assertEqual(code, 0, output)
+        self.assertIn("QEMU first-password SIGKILL injected and reaped.", output)
+        self.assertIn("QEMU password retry reached ready", output)
+        self.assertEqual(result["account_setup_steps"], 0)
+        code, _, output = self.exercise(password_cut=True)
+        self.assertNotEqual(code, 0, output)
+        self.assertIn("interruption was not injected", output)
+
+    def test_password_change_and_recovery_reset_reject_old_after_restart(self):
+        for option in ("--password-change", "--recovery-reset"):
+            with self.subTest(option=option):
+                code, result, output = self.exercise(password_case=option)
+                self.assertEqual(code, 0, output)
+                self.assertTrue(result["old_password_rejected"])
+                self.assertEqual(result["account_setup_steps"], 0)
+                self.assertIn("new password login and sudo probes passed", output)
+
+    def test_password_scenarios_preserve_existing_evidence(self):
+        for option in ("--password-change", "--recovery-reset"):
+            code, _, output = self.exercise(password_case=option, repeat=True)
+            self.assertEqual(code, 0, output)
+
+    def test_password_cut_evidence_survives_repeat_and_normal_boot(self):
+        for entry in ("test-boot.sh", "test-ab.sh"):
+            code, _, output = self.exercise("password-cut", entry=entry, password_cut=True,
+                                           repeat=True, alternate="normal")
+            self.assertEqual(code, 0, output)
+
+    def test_non_auth_multi_boot_callers_can_reuse_log_directory(self):
+        code, _, output = self.exercise(repeat=True)
+        self.assertEqual(code, 0, output)
+
+    def test_compare_icount_two_boots_share_log_directory(self):
+        code, _, output = self.exercise(entry="../tools/compare-icount.sh", FAKE_VM_BOOT_DELAY="1.05")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ratio B/A:", output)
+
+    def test_password_scenarios_have_disjoint_evidence_names(self):
+        code, _, output = self.exercise(password_case="--password-change", alternate="--recovery-reset")
+        self.assertEqual(code, 0, output)
+
+    def test_password_scenarios_fail_closed_on_guest_regressions(self):
+        for option, mode in (("--password-change", "not-persist-password"),
+                             ("--password-change", "passwd-status"),
+                             ("--password-change", "accept-old-password"),
+                             ("--recovery-reset", "no-forced-reset"),
+                             ("--recovery-reset", "accept-old-password")):
+            with self.subTest(option=option, mode=mode):
+                code, _, output = self.exercise(mode, password_case=option, QEMU_BOOT_TIMEOUT="0.7")
+                self.assertNotEqual(code, 0, output)
 
     def test_existing_trial_property_is_preserved_and_invalid_value_rejected(self):
         code, _, output = self.exercise("inspect", entry="run-qemu.sh", trial=1)
@@ -307,6 +423,13 @@ class InspectionTest(unittest.TestCase):
                     session.text = response
                 session.receive = receive
                 if accepted:
+                    module.inspect_powerfail_data(session, 1)
+                    session.login_mode = "user"
+                    session._send = lambda _: None
+                    def refused(_):
+                        raise ValueError("arbitrary user send forbidden")
+                    session.send = refused
+                    session.text = b""
                     module.inspect_powerfail_data(session, 1)
                 else:
                     with self.assertRaises(ValueError):
