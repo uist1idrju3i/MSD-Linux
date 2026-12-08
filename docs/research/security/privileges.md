@@ -27,6 +27,10 @@ logは各64 KiBのfile-size limitを持ち、core dumpも禁止する。
 file capabilityは付けず、一般userが実行して追加権限を得る経路を作らない。
 管理操作のsudo再認証は維持し、NOPASSWDは追加しない。
 
+製品QEMUのA/B各fresh/restartで上記のUID/GID/groups・capability・NNP・seccompを実測した。
+DHCPv4とRA/SLAACの取得、RAM leaseの生成、測定区間のrootfs/data block write増分0も確認した。
+条件と旧計測器の失敗は[P1実験記録](../../experiments/2026-12-08-p1-network-privsep.md)に分けて残す。
+
 **NET_ADMINだけならnftablesを変更できる。**
 今回の小さいfilterはsocket/socketpairのAF_NETLINK＋NETLINK_NETFILTERをEPERMにする。
 io_uring_setupも拒否し、別ABIは拒否する。exec/fork後もfilterは継承される。

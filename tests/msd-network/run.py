@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
+import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+import tarfile
 import unittest
+
+import archive
+import qemu
+from capture_diagnostics import instrument
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -132,6 +138,85 @@ class Network(unittest.TestCase):
         self.assertIn("update_config=0", source)
         self.assertIn("pmf=2", source)
         self.assertNotIn("network=", source)
+
+    def test_qemu_dual_stack_and_bidirectional_capture(self):
+        args = qemu.network_arguments(Path("/run"), "fresh")
+        self.assertIn("ipv4=on,ipv6=on", args)
+        self.assertIn("queue=all", args)
+        self.assertIn("ipv4=off,ipv6=on",
+                      qemu.network_arguments(Path("/run"), "fresh", False))
+
+    def capture(self, limit=1024, fresh=False):
+        path = self.root / "privacy.json"
+        serial = qemu.module("diagnostic_serial", ROOT / "board/cardputerzero/qemu/serial-session.py")
+        instrument(serial, path)
+        credentials = serial.Credentials()
+        credentials.pin = b"a1" * 12
+        credentials.pins = [credentials.pin]
+        credentials.password = b"b2" * 24
+        credentials.passwords = [credentials.password]
+        return serial, serial.Capture(credentials, fresh, limit), path
+
+    def test_capture_normal_status_has_no_diagnostic(self):
+        _, capture, path = self.capture()
+        capture.feed("serial", b"CapEff:\t0000000000003000\nNoNewPrivs:\t1\n")
+        self.assertFalse(path.exists())
+        self.assertFalse(capture.failed)
+
+    def test_capture_diagnostic_preserves_guard_and_has_no_secrets(self):
+        serial, capture, path = self.capture()
+        with self.assertRaises(serial.PrivacyError):
+            capture.feed("serial", b"DUID " + capture.credentials.pin + b"\n")
+        record = json.loads(path.read_text())
+        self.assertEqual(record, dict(rule="pin-echo", channel="serial", line=1,
+                                      category="duid", stage="unknown"))
+        self.assertTrue(capture.failed)
+        self.assertNotIn(capture.credentials.pin, path.read_bytes())
+        self.assertNotIn(capture.credentials.password, path.read_bytes())
+        self.assertIn(b"transcript withheld", capture.render())
+
+    def test_capture_limit_classification(self):
+        serial, capture, path = self.capture(limit=1)
+        with self.assertRaises(serial.PrivacyError):
+            capture.feed("serial", b"xx")
+        self.assertEqual(json.loads(path.read_text())["rule"], "capture-limit")
+
+    def test_capture_recovery_classification_skips_authorized_display(self):
+        serial, capture, path = self.capture(fresh=True)
+        key = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+        groups = b" ".join(key[i:i + 4] for i in range(0, 32, 4))
+        capture.feed("serial", serial.NOTICE + groups + b"\n")
+        self.assertFalse(path.exists())
+        with self.assertRaises(serial.PrivacyError):
+            capture.feed("serial", key + b"\n")
+        record = json.loads(path.read_text())
+        self.assertEqual(record["rule"], "recovery-echo")
+        self.assertEqual(record["line"], 3)
+        self.assertNotIn(key, path.read_bytes())
+
+    def test_archive_roundtrip_and_exclusion(self):
+        work = self.root / "evidence"
+        work.mkdir()
+        (work / "probe.log").write_text("passed\n")
+        (work / "disk.img").write_bytes(b"not selected")
+        output = self.root / "evidence.tar.gz"
+        self.assertGreater(archive.create(work, output), 1)
+        with tarfile.open(output) as saved:
+            self.assertEqual(saved.extractfile("raw/probe.log").read(), b"passed\n")
+            self.assertNotIn("raw/disk.img", saved.getnames())
+        with self.assertRaises(FileExistsError):
+            archive.create(work, output)
+
+    def test_archive_empty_and_private_key_refused(self):
+        work = self.root / "evidence"
+        work.mkdir()
+        output = self.root / "evidence.tar.gz"
+        with self.assertRaises(ValueError):
+            archive.create(work, output)
+        (work / "bad.log").write_text("-----BEGIN PRIVATE KEY-----\nfixture")
+        with self.assertRaises(ValueError):
+            archive.create(work, output)
+        self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

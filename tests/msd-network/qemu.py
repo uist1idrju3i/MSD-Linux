@@ -9,8 +9,54 @@ import shutil
 import subprocess
 import sys
 
+from capture_diagnostics import instrument
+
 
 ROOT = Path(__file__).resolve().parents[2]
+
+DEBUG = r'''
+set -eu
+/etc/init.d/S45msd-network stop
+modprobe cdc_ether
+ip link set usb0 up
+sleep 3
+nft -nn list ruleset > /run/original-network-policy
+{ printf 'flush ruleset\n'; sed \
+    -e 's/udp sport 67 udp dport 68 accept/udp sport 67 udp dport 68 counter accept/' \
+    -e 's/ct state invalid drop/ct state invalid counter drop/' \
+    /run/original-network-policy; } > /run/counted-network-policy
+nft -f /run/counted-network-policy
+nft add rule inet msd_firewall input counter comment debug-policy-drop
+nft add table inet network_debug
+nft 'add chain inet network_debug pre { type filter hook prerouting priority -301; policy accept; }'
+nft add rule inet network_debug pre udp sport 67 udp dport 68 counter
+printf '#!/bin/sh\nprintf "DEBUG_DHCP_EVENT=%%s IP=%%s DNS=%%s\\n" "$1" "$ip" "$dns"\n' > /run/network-debug-hook
+chmod 700 /run/network-debug-hook
+for mode in policy no-policy no-rp-filter; do
+    printf 'DEBUG_MODE=%s\n' "$mode"
+    if test "$mode" = no-policy; then nft delete table inet msd_firewall; fi
+    if test "$mode" = no-rp-filter; then
+        for interface in all default usb0; do
+            echo 0 > "/proc/sys/net/ipv4/conf/$interface/rp_filter"
+        done
+    fi
+    for interface in all default usb0; do
+        printf 'RP_FILTER=%s ' "$interface"
+        cat "/proc/sys/net/ipv4/conf/$interface/rp_filter"
+    done
+    status=0
+    /sbin/udhcpc -f -n -q -i usb0 -t 3 -T 3 -s /run/network-debug-hook || status=$?
+    printf 'DEBUG_DHCP_RESULT=%s:%s\n' "$mode" "$status"
+    nft -a -nn list ruleset
+done
+printf 'MSD_NETWORK_DEBUG_DONE=1\n'
+'''
+
+
+def network_arguments(out, phase, ipv4=True):
+    return ("-device usb-net,netdev=fixture "
+            f"-netdev user,id=fixture,restrict=on,ipv4={'on' if ipv4 else 'off'},ipv6=on "
+            f"-object filter-dump,id=trace,netdev=fixture,queue=all,file={out / (phase + '.pcap')}")
 
 
 def module(name, path):
@@ -136,8 +182,13 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--slot", choices=("A", "B"), required=True)
     parser.add_argument("--broken", action="store_true")
+    parser.add_argument("--debug-network", action="store_true")
+    parser.add_argument("--ipv4-debug-off", action="store_true")
+    parser.add_argument("--fresh-only", action="store_true")
     parser.add_argument("--prepare-fault", type=Path)
     args = parser.parse_args()
+    if args.ipv4_debug_off and not args.debug_network:
+        parser.error("--ipv4-debug-off requires --debug-network")
     source = args.build.resolve() / "images/sdcard.img"
     if args.prepare_fault:
         firewall = module("firewall_qemu", ROOT / "tests/msd-firewall/qemu.py")
@@ -154,11 +205,14 @@ def main():
     with image.open("r+b") as stream:
         stream.truncate(1 << (image.stat().st_size - 1).bit_length())
     boot = module("network_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
+    serial_helpers = boot.serial_helpers
+    boot.serial_helpers = lambda: instrument(serial_helpers(), args.out / "privacy.json")
     env = dict(os.environ, OUTPUT_DIR=str(args.build.resolve()), QEMU_COPY_IMAGE="0",
                ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"),
-               QEMU_EXTRA_APPEND="quiet",
-               QEMU_EXTRA_ARGS="-device usb-net,netdev=fixture -netdev user,id=fixture,restrict=on,ipv6=on")
+               QEMU_EXTRA_APPEND="quiet")
     expected = b"MSD_NETWORK_FIREWALL_REFUSED=1" if args.broken else b"MSD_NETWORK_RUNNING_AND_ZERO_WRITES=1"
+    if args.debug_network:
+        expected = b"MSD_NETWORK_DEBUG_DONE=1"
     def inspect(session, _qmp):
         text = session.admin("network-evidence", timeout=300)
         if expected + b"\r\n" not in text:
@@ -166,21 +220,21 @@ def main():
         observations["dhcpv4"] = b"MSD_NETWORK_DHCP4_OBSERVED=1\r\n" in text
         observations["udhcpc_control"] = b"MSD_NETWORK_UDHCPC_CONTROL=0\r\n" in text
         observations["dhcpcd_control"] = b"MSD_NETWORK_DHCPCD_CONTROL=1\r\n" in text
-        if not args.broken and not observations["dhcpv4"] and observations["dhcpcd_control"]:
-            raise ValueError("DHCPv4 works only without the launcher")
+        if not args.broken and not args.debug_network and not observations["dhcpv4"]:
+            raise ValueError("product DHCPv4 lease missing")
     results = []
     credentials = boot.serial_helpers().Credentials()
     for phase, fresh in (("fresh", True), ("restart", False)):
+        if args.fresh_only and not fresh:
+            break
         observations = {}
-        env["QEMU_EXTRA_ARGS"] = (
-            "-device usb-net,netdev=fixture -netdev user,id=fixture,restrict=on,ipv6=on "
-            f"-object filter-dump,id=trace,netdev=fixture,file={args.out.resolve() / (phase + '.pcap')}")
+        env["QEMU_EXTRA_ARGS"] = network_arguments(args.out.resolve(), phase, not args.ipv4_debug_off)
         result, seconds = boot.supervise(
             args.out / (phase + ".log"), args.out / (phase + ".qmp"),
             [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(image)],
             1000, 10, env, credentials=credentials, fresh=fresh, inspector=inspect,
             login_mode="user", admin_commands={
-                "network-evidence": ("/bin/sh", "-c", BLOCKED if args.broken else PROBE)},
+                "network-evidence": ("/bin/sh", "-c", DEBUG if args.debug_network else BLOCKED if args.broken else PROBE)},
             preserve_evidence=True)
         results.append(dict(phase=phase, status=result, seconds=seconds, **observations))
         data = dict(slot=args.slot, broken=args.broken, phases=results,

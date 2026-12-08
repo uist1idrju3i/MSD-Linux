@@ -33,21 +33,21 @@ runnerは既存の認証付きserial試験を使い、通常imageへtest入口�
 
 ## 結果
 
-**総合受入は未完了。commit・pushは行っていない。**
-host、option照合、製品warm buildは成功した。
-正常Bのfresh/restartでは資格情報・RA/SLAAC・書込み増分0を確認したが、
-正常Aの最終試行は認証付きcaptureのPrivacyErrorで停止した。
-DHCPv4は製品経路、別client、launcherを使わない対照のいずれでも取得できていない。
+**正常A/Bのfresh/restart受入は計測器08で成功した。**
+途中実装は`d3163a5`でcommit・通常pushしてから調査を再開した。
+DHCPv4未取得の原因はQEMU計測器のIPv4無効化であり、製品rulesetは変更していない。
+旧A05のPrivacyErrorは再現しておらず、破棄済みtranscriptの詳細分類は復元できない。
+USBありの不正B09もfresh/restartで拒否に成功した。旧stallの原因は未解明のまま分けて記録する。
 
 | 検査 | 結果 |
 |---|---|
-| host | 11件成功。native filter、実nftの負の対照、native dhcpcdのprivsep/seccomp開始を確認 |
+| host | 18件成功。native filter、capture分類、archiveの正常・空・秘密鍵拒否を含む。先行試験で実nftの負の対照とnative dhcpcdのprivsep/seccomp開始を確認 |
 | option | 301行、missing=0、extra=0、最終supplicant設定のpolicy一致 |
 | build | `build-05.log`は終了0。最終source・target・imageのbinary一致をmetadataで照合 |
-| 正常B | fresh 647秒、restart 279秒。資格情報・NNP・seccomp・RA/SLAAC・書込み増分0を確認。DHCPv4は未取得 |
-| 正常A | 先行試行は計測器のassertで停止。最終475秒はPrivacyErrorでtranscriptを保存拒否。最終資格情報・write件数は未確認 |
+| 正常A08 | fresh 560秒、restart 135秒。DHCPv4 `10.0.2.15/24`、RA/SLAAC、資格情報・NNP・seccomp・書込み増分0 |
+| 正常B08 | fresh 556秒、restart 138秒。同じ全項目を確認。launcherなしのDHCP対照は不要で未実行 |
 | firewall不正A | 仮想USB Ethernetあり。fresh 493秒、restart 92秒で拒否、daemon 0 |
-| firewall不正B | USBありの試行はdata mount中のRCU stallで1000秒timeout。USBなしの別fixtureではfresh 408秒、restart 53秒で拒否、daemon 0 |
+| firewall不正B09 | USBありで再試行しfresh 536秒、restart 105秒で拒否、daemon 0。RCU stallは再現せず。旧B04の1000秒timeoutとUSBなしB06の成功も保持 |
 
 製品はBuildroot 2026.11、kernel `6.18.64-v8`、Bootlin GCC 15.3.0、
 wpa_supplicant 2.12、dhcpcd 10.5.2。QEMUは11.1.3、
@@ -55,7 +55,7 @@ OCIのlibslirpは`4.8.0-1+deb13u1`である。
 `product-metadata-checkpoint.json`に版・source・image hashを保存した。
 base sdcard imageと、QEMU用に2の累乗へ拡張したfixtureのhashは別である。
 
-正常Bでは次を`/proc`から取得した。fresh/restartで同じ制約を確認した。
+正常A08/B08の4 phaseで次を`/proc`から取得した。
 
 | process | UID/GID | Groups | CapEff | CapAmb | NNP / Seccomp |
 |---|---|---|---|---|---|
@@ -65,12 +65,13 @@ base sdcard imageと、QEMU用に2の累乗へ拡張したfixtureのhashは別�
 
 同期後、daemon開始・取得待ち・30秒待機の前後で、
 rootfs A/Bとdata partitionのblock write件数・sector増分はいずれも0だった。
-これは正常Bの観測であり、正常Aや実機へ外挿しない。
+これは正常A08/B08の観測であり、実機へ外挿しない。
 DUID/log/設定/socket/pidとresolver宛先はRAM上で確認し、
-lease保存先は設定とlog上のpathを照合した。lease fileの生成は未確認である。
+lease保存先は設定とlog上のpathを照合した。
+08の全phaseでRAM DB内の`usb0.lease`生成も確認した。
 Wi-Fi interface・接続profileはなく、空のsupplicant設定にnetwork blockはない。
 
-### QEMUの取得制限と未完了事項
+### 先行計測器の制限
 
 - 計測器04はIPv4がなくても資格情報の採取へ進むようにしたが、IPv6を`scope global`に限定した誤りが残っていた。既定slirpの`fec0::/64`は`scope site`であり、RAとaddressが存在しても失敗した。PCAPとserialの両方で確認し、計測器05ではfixtureのprefixで照合した。
 - `restrict=on`のslirpはDHCPのgateway/DNS optionを通知しないため、resolver fileが空でも不合格にはしない。最終resolver内容の正常・空・不正入力はhost試験で検査した。glibc stubだけを使う方針は変えていない。
@@ -80,10 +81,74 @@ Wi-Fi interface・接続profileはなく、空のsupplicant設定にnetwork bloc
 - 正常A05のPrivacyErrorは、共有captureがtranscriptを破棄したことだけを確認できる。分類の詳細はprocess metadataに残らず、秘密の漏えい・誤検知・同期不良のどれかは未確認。guardを無効にした再取得や破棄済みtranscriptの復元は行っていない。
 - 不正B04のstallはS35/S45より前のdata mount中に起きた。network initが原因とする根拠はない。USBを外したB06の成功だけで、stall原因をUSBと確定もしない。条件を変えた対照として区別する。
 
+上の未取得・原因未確定という記述は、計測器05までの観測である。
+DHCPv4の原因と正常系の最終結果は次節へ更新した。
 計測器05のstatus 0は資格情報・RA・RAM/write試験の成功であり、
 IPv4を含む当初の総合受入成功ではない。CSVではIPv4の観測値を別列にした。
-正常Aの安全なcaptureとDHCPv4 fixtureの切分けを残し、ここで反復を止めた。
+その時点では正常Aの安全なcaptureとDHCPv4 fixtureの切分けを残して停止した。
 実機Wi-Fi、SAE/PMF交渉、LCD/keyboard、firmware tryboot、実SD電断は未確認である。
+
+### DHCPv4の原因と反証
+
+旧runnerは`-netdev user,id=fixture,restrict=on,ipv6=on`を指定していた。
+[QEMU 11.1.3のnet_init_slirp](https://github.com/qemu/qemu/blob/v11.1.3/net/slirp.c#L1287-L1294)は、
+IPv6だけを明示するとIPv4を無効にする。`ipv4=0`は同じsourceの
+`cfg.in_enabled`へ渡される。libslirpの`ip_input()`はこの値が偽ならIPv4を破棄する。
+このためDISCOVERはnetdevのfilter-dumpへ出るが、DHCP serverまで届かずOFFERがない。
+`restrict=on`、capability不足、製品のinput policyを主因とする説明は次の対照で反証した。
+
+計測器07は製品imageを変えず、認証済みrootの試験commandだけで、
+RAM上のrulesetへcounterを追加した。DHCP accept、input末尾のpolicy-drop直前、
+preroutingを計測し、次に製品tableを削除し、最後にrp_filterを0へ設定した。
+通常製品にcounter・table削除・sysctl変更は含めない。
+
+| 条件 | policyあり | 製品table削除 | rp_filter=0 |
+|---|---|---|---|
+| A07・IPv4無効 | root udhcpc終了1。DHCP accept 0、policy-drop 0、prerouting 0 | 終了1、prerouting 0 | 終了1、prerouting 0 |
+| B07・IPv4/IPv6有効 | 終了0。DHCP accept 2 packet / 1152 byte、policy-drop 0 | 終了0、prerouting累計4 packet | 終了0、累計6 packet |
+
+rp_filterはall/default/usb0とも変更前から0だった。
+host側filter-dumpは`queue=all`で両方向を採る。
+A07はDISCOVER 12件だけ、B07は初期daemonの交換も含めDISCOVER/OFFER/REQUEST/ACKを各4件観測した。
+OFFER/ACKは実測では`10.0.2.2:67 → 255.255.255.255:68`だった。
+想定していた`10.0.2.15`宛てunicastではない。
+製品ruleは宛先IPを限定せずIPv4 UDP 67→68を許可するため、どちらの宛先にも一致する。
+先行するestablished/relatedではなく、DHCP専用acceptのcounterが2件増えた。
+unicast OFFERの実パケット試験を行ったという意味ではない。
+
+修正は計測器で`ipv4=on,ipv6=on`を両方明示することだけである。
+07のIPv4無効条件は、旧暗黙無効化と同じslirp設定を明示的に再現した。
+08では製品dhcpcdのIPv4取得を必須assertへ戻した。
+固定版source・旧argv・host PCAP・firewall削除による反証・修正後4 phaseの成功から、
+今回のDHCPv4欠落は計測器の設定が原因と判断する。
+
+### capture guardの分類
+
+共有guardはPIN/passwordの完全一致、recovery keyの表記違い、
+recovery notice/displayの不整合、capture量を検査する。
+capabilityの16桁maskやseccompの数値を一般的なhex/base64として拒否するpatternはない。
+PINは24桁、passwordは48桁のランダムhexであり、通常の16桁maskだけでは一致しない。
+これだけで旧A05を誤検知と断定はできない。
+
+旧A05の保存物は「transcript withheld」とerror名だけであり、
+どのrule・行が原因だったかを静的に一意には決められない。
+破棄済み本文を復元せず、guardのpatternも無効化・緩和していない。
+試験専用wrapperは同じguardを呼び、例外時だけ固定rule名・channel・行番号・行の分類・処理名を
+`privacy.json`へ残す。秘密の値や本文は保存しない。
+host試験でPIN漏えいと許可済み表示後のrecovery再露出を拒否し、
+分類fileに値が入らずtranscriptも拒否されることを確認した。
+正常A08 fresh/restart・正常B08 fresh/restartでは例外も分類file生成もなく、安全なcaptureで成功した。
+
+### USBあり不正Bの再試行
+
+依頼どおりB09を1組だけ再試行した。fresh/restartともlogin/readyに達し、daemon 0で拒否した。
+旧B04のdata mount中RCU stallは再現しなかったが、原因解明・修正済みとは扱わない。
+旧B04のlogとprocess metadataを残し、network起動gateとは別の未解明事象とする。
+USBを外したB06だけを根拠にUSB modelの不具合とすることも避ける。
+故障fixtureの再packでは、既存sortlistのimage内にないentryに対する
+`Cannot stat sortlist entry`警告が出た。
+Buildroot hostの固定toolを使用できており、PATH未設定ではない。
+試験用再packのsort順指定に限る警告で、製品imageは再生成・変更していない。
 
 ### 先行試行と計測器の修正
 
@@ -96,8 +161,32 @@ IPv4を含む当初の総合受入成功ではない。CSVではIPv4の観測値
 - native dhcpcdは同じ6 capability・NNP・filterでprivsepを開始し、proxyとseccompを確認した。20秒後のtimeout TERMまで動作した。ただしnetworkなしの条件であり、address取得の権限不足を否定する試験ではない。最初のfixture account作成はcap不足で失敗し、setup中だけ通常Docker権限にしてlauncher内でbounding setを絞った。
 
 数値と失敗phaseは[CSV](2026-12-08-p1-network-privsep.csv)に残す。
-生log・各試行runner・PCAP・metadataは`output/p1-network-work/`に保持した。
-この保存先は作業中のcheckpointであり、公開用の証拠archiveはまだ作っていない。
+生log・PCAP・metadata・入力sourceは
+[証拠archive](2026-12-08-p1-network-privsep-evidence.tar.gz)へ保存する。
+生成時点のfile一覧と各SHA-256はarchive内の`manifest.json`へ収録し、全memberを再読して照合する。
+暗号化disk・socket・PKIの鍵fileは選択対象にしない。
+元の`output/p1-network-work/`も削除しない。
 先行03の実行中に元runnerを編集したため、そのrunner hashは実行source全体の
 証明には使わない。保存した写しと失敗logを残し、受入の証拠には数えない。
 計測器04を実行中に編集せず、05とB06は別の写しで実行した。
+07/08/09も実行終了までrunnerと参照helperを編集していない。
+07のrunnerは保存した変更差分から再構成し、result.jsonのhashとの一致を確認した。
+08のrunnerは実行後に保存し、A/B 4 phaseとB09の記録hashに一致する。
+
+## 再実行と証拠の生成
+
+上のQEMU commandにはBuildroot host toolのPATHを加える。
+通常系は`--slot A`と`--slot B`で各1回ずつ、毎回新しい`--out`を使う。
+debug対照は`--debug-network --fresh-only`、IPv4無効対照だけ`--ipv4-debug-off`も加える。
+実験の条件を変えるこれらの引数はtest runnerだけにあり、製品initへは渡さない。
+
+```sh
+docker/msd-dev env PATH=/work/output/r04-build/host/bin:/work/output/r04-build/host/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin QEMU_SYSTEM_AARCH64=/usr/local/bin/qemu-system-aarch64 python3 tests/msd-network/qemu.py --build output/r04-build --out output/p1-network-work/qemu-a-new --slot A
+python3 tests/msd-network/archive.py --work output/p1-network-work --output docs/experiments/2026-12-08-p1-network-privsep-evidence.tar.gz
+```
+
+archive生成は既存出力があれば停止する。CSVは旧14行を保存した入力と
+07/08/09のresult.json・logから`raw/aggregate-results.py`で22行へ集計した。
+正常08の別client対照は未実行であり、CSVの空欄を失敗0へ置き換えない。
+最終archiveのSHA-256は同じdirectoryのchecksum fileへ記録する。
+archive生成後の最終文書check logは作業directoryへ別に保存する。

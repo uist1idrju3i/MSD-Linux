@@ -50,6 +50,10 @@ network blockはなく、資格情報を持たずAPへ接続しない。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
 stage 1のDUID-LLとSLAAC hwaddrは永続secretを生成しない。privacyと複数linkの優先度はR06の残件。
 
+QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永続write増分0を確認した。
+旧fixtureのIPv4未取得はQEMUの`ipv6=on`だけを明示したためで、計測器で両protocolを有効にして解消した。
+製品のDHCP accept ruleは変更していない。[実験記録](../../experiments/2026-12-08-p1-network-privsep.md)にPCAPとcounterの対照を示す。
+
 利用者はDNSを**glibc stubのみ**と決めた。
 dhcpcdの標準hookを使わず、専用helperがaddressだけを検証してRAMのresolver状態を更新する。
 interface別に保存し、切断時に該当情報を消す。`/run/resolv.conf`は一時fileからrenameし、最大3 serverをinterface名順に集約する。
