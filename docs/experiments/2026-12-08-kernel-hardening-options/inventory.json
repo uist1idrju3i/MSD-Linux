@@ -1,0 +1,92 @@
+{
+  "kernel": {
+    "symbols": 18430,
+    "recorded": 6847,
+    "not_recorded": 11583,
+    "missing": 0,
+    "parser_feature_mismatches": 0,
+    "security_relevant": 1432,
+    "context_identity_difference": {},
+    "decisions": {
+      "keep": 18350,
+      "needs-user-decision": 80
+    },
+    "files": [
+      "kernel-01.csv",
+      "kernel-02.csv",
+      "kernel-03.csv",
+      "kernel-04.csv",
+      "kernel-05.csv",
+      "kernel-06.csv",
+      "kernel-07.csv",
+      "kernel-08.csv",
+      "kernel-09.csv",
+      "kernel-10.csv",
+      "kernel-11.csv",
+      "kernel-12.csv",
+      "kernel-13.csv",
+      "kernel-14.csv",
+      "kernel-15.csv",
+      "kernel-16.csv",
+      "kernel-17.csv",
+      "kernel-18.csv",
+      "kernel-19.csv"
+    ]
+  },
+  "buildroot": {
+    "symbols": 9323,
+    "recorded": 3440,
+    "not_recorded": 5883,
+    "missing": 0,
+    "parser_feature_mismatches": 0,
+    "security_relevant": 438,
+    "context_identity_difference": {},
+    "decisions": {
+      "keep": 9320,
+      "candidate-change": 3
+    },
+    "files": [
+      "buildroot-01.csv",
+      "buildroot-02.csv",
+      "buildroot-03.csv",
+      "buildroot-04.csv",
+      "buildroot-05.csv",
+      "buildroot-06.csv",
+      "buildroot-07.csv",
+      "buildroot-08.csv",
+      "buildroot-09.csv",
+      "buildroot-10.csv"
+    ]
+  },
+  "sha256": {
+    "kernel-01.csv": "51b1e0e4fecba34ff66cd0726abc1aa12137740607d48b43f27e988fe9d87a07",
+    "kernel-02.csv": "d1cbb91f25a88c14786ec55bc13ab2036dd24268e42e76378b313b76d77abc6e",
+    "kernel-03.csv": "b28f012ea14e6c077c1d5d41ef17a1adb08afe09102a790149378022f408e82a",
+    "kernel-04.csv": "301696e7ea7c6477b4f7907aeb1970f2ada4e51ff3c6110128944c359fc8bf57",
+    "kernel-05.csv": "4827e23aa1892748d5554a4c169311a4b56fa3c8940c55b53a78ab3980c6bea9",
+    "kernel-06.csv": "6484c894c4be5624c47ff2c98909e02d0fba107595b0a6c06883fbc24139eeb3",
+    "kernel-07.csv": "20e797a1cd7cc809cd6116d6483e4aa1ad5d984de6ef6ecc51f7d3745371dd18",
+    "kernel-08.csv": "c00b8f01cdeebf1518d1b9896d64ecd8416d09088a122e0c3776f515221ad323",
+    "kernel-09.csv": "24a520a31b7d1bc6da2be9bd60fef33eaadba02ecbe6a551818bcb90e982ce23",
+    "kernel-10.csv": "1be51957fdaa614783a1b3880de31c56922fd0c1e50eeeded42b5346b79c7dfe",
+    "kernel-11.csv": "c812c7589d72c9b34056819afb28ad8bbfba9cdc6dd17eebbdba98113a2bf24c",
+    "kernel-12.csv": "dd13508c4e26b03336724bb3f3ea119b2818843a93cd424fb430aa6f07b3e91e",
+    "kernel-13.csv": "a9426ccf508e4f1c4b97514c740c7a03508abc0b5d72560aa4680599374e87ad",
+    "kernel-14.csv": "add8a7f0241c69a11446f703bbd0d0265729e42a2b9df68f82ba3f3d775aca7d",
+    "kernel-15.csv": "2620016e71dd71361df34ce96cc437cf951e9a579db2cffc949d63c2b0f2df9c",
+    "kernel-16.csv": "43718f0aec9d5b41f73a694ab167f6587a7af36409075291e5ae4c27d048451b",
+    "kernel-17.csv": "09e0a03ab2ac05157b4020749c72e39ad40e0342b7d456938f12d0853207eb81",
+    "kernel-18.csv": "88a9ed9839f7b854aaeaed380f716d9de3162d857f7dbfafc50743a2250dbc9d",
+    "kernel-19.csv": "4164d1c89290e2b1bbe9f1dc390b8997d0356628d42892ca440be5176a267bb5",
+    "buildroot-01.csv": "6ef3673b913b1ebab29c4a3c6355f2adc85e6abdf0c6b1e9dbed9800581f8a30",
+    "buildroot-02.csv": "ae9933dba3c5380f14261afaec9d3db472632b23721742bdc21b71bda8b0883f",
+    "buildroot-03.csv": "4baf16b4031f68cdd5da96322d573f393bdf8ff3476b94b22696204d10fd871e",
+    "buildroot-04.csv": "21ba8fdb758d1eb314c1a7dcff98f6eacc7c1a184cf5900467cb33f6f9643a9d",
+    "buildroot-05.csv": "af98f8230f78704172a29349a6f21176a497eab80c965a4b76292ac2bbb05a89",
+    "buildroot-06.csv": "de6857476ac810d997f3be59711c4b6b58794062a444a7b516ec7c9d5376454a",
+    "buildroot-07.csv": "7c17a5108add8fa206132d69a80305b2a5638b2367c683eb726b434bda1527d0",
+    "buildroot-08.csv": "2130346cab2821872fd8b4596ee7ca6bbb7136a31317f89c144ac03027b2228e",
+    "buildroot-09.csv": "dea3835dc7732ef16187005039f819862242a6715e679923256ff215dabbb397",
+    "buildroot-10.csv": "dd35e1fff8ac44c2bac4e69d26160e72eec578aae8816b1609b902ea382c9aa6"
+  }
+}
