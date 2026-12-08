@@ -59,6 +59,18 @@ static int addresses(FILE *out, const char *value, const char *interface)
 	return result;
 }
 
+static int record_name(const char *name)
+{
+	char interface[IFNAMSIZ];
+	const char *suffix = strrchr(name, '.');
+	if (!suffix || (strcmp(suffix, ".v4") && strcmp(suffix, ".v6") && strcmp(suffix, ".ra")) ||
+	    (size_t)(suffix - name) >= sizeof(interface))
+		return 0;
+	memcpy(interface, name, suffix - name);
+	interface[suffix - name] = '\0';
+	return interface_name(interface);
+}
+
 static int publish(FILE *out, int fd, const char *temporary, const char *target)
 {
 	int result = fflush(out);
@@ -119,26 +131,52 @@ int main(void)
 	FILE *out = NULL;
 	if (!interface_name(interface) || !reason || strlen(reason) > 32)
 		return EXIT_FAILURE;
+	const char *source = NULL;
+	int lease = 0;
+	if (!strcmp(reason, "BOUND") || !strcmp(reason, "RENEW") ||
+	    !strcmp(reason, "REBIND") || !strcmp(reason, "REBOOT") || !strcmp(reason, "INFORM")) {
+		source = "v4";
+		lease = 1;
+	} else if (!strcmp(reason, "BOUND6") || !strcmp(reason, "RENEW6") ||
+	    !strcmp(reason, "REBIND6") || !strcmp(reason, "REBOOT6")) {
+		source = "v6";
+		lease = 1;
+	} else if (!strcmp(reason, "ROUTERADVERT")) {
+		source = "ra";
+		lease = 1;
+	} else if (!strcmp(reason, "EXPIRE") || !strcmp(reason, "RELEASE") ||
+	    !strcmp(reason, "STOP") || !strcmp(reason, "FAIL") || !strcmp(reason, "IPV4LL")) {
+		source = "v4";
+	} else if (!strcmp(reason, "EXPIRE6") || !strcmp(reason, "RELEASE6") || !strcmp(reason, "STOP6")) {
+		source = "v6";
+	} else if (strcmp(reason, "NOCARRIER") && strcmp(reason, "DEPARTED") && strcmp(reason, "STOPPED")) {
+		return EXIT_SUCCESS;
+	}
 	int lock = open(NETWORK_RUN "/resolver.lock", O_RDONLY | O_CREAT | O_NOFOLLOW, 0600);
 	if (lock < 0 || flock(lock, LOCK_EX))
 		return EXIT_FAILURE;
-	snprintf(record, sizeof(record), NETWORK_RUN "/resolver/%s", interface);
+	if (!source) {
+		const char *sources[] = {"v4", "v6", "ra"};
+		for (int i = 0; i < 3; i++) {
+			snprintf(record, sizeof(record), NETWORK_RUN "/resolver/%s.%s", interface, sources[i]);
+			if (unlink(record) && errno != ENOENT)
+				goto done;
+		}
+		goto merge;
+	}
+	snprintf(record, sizeof(record), NETWORK_RUN "/resolver/%s.%s", interface, source);
 	fd = mkstemp(temporary);
 	if (fd < 0 || !(out = fdopen(fd, "w"))) {
 		if (fd >= 0)
 			close(fd);
 		goto done;
 	}
-	int lease = !strcmp(reason, "BOUND") || !strcmp(reason, "RENEW") ||
-		!strcmp(reason, "REBIND") || !strcmp(reason, "REBOOT") ||
-		!strcmp(reason, "BOUND6") || !strcmp(reason, "RENEW6") ||
-		!strcmp(reason, "REBIND6") || !strcmp(reason, "REBOOT6") ||
-		!strcmp(reason, "ROUTERADVERT");
 	if (lease) {
-		if (addresses(out, getenv("new_domain_name_servers"), interface) ||
-		    addresses(out, getenv("new_dhcp6_name_servers"), interface))
+		if (!strcmp(source, "v4") && addresses(out, getenv("new_domain_name_servers"), interface))
 			goto done;
-		if (ra_addresses(out, interface))
+		if (!strcmp(source, "v6") && addresses(out, getenv("new_dhcp6_name_servers"), interface))
+			goto done;
+		if (!strcmp(source, "ra") && ra_addresses(out, interface))
 			goto done;
 	}
 	if (publish(out, fd, temporary, record)) {
@@ -146,6 +184,7 @@ int main(void)
 		goto done;
 	}
 	out = NULL;
+merge:
 	count = scandir(NETWORK_RUN "/resolver", &entries, NULL, alphasort);
 	if (count < 0)
 		goto done;
@@ -158,7 +197,7 @@ int main(void)
 	int servers = 0;
 	for (int i = 0; i < count && servers < 3; i++) {
 		char path[512], line[128];
-		if (!interface_name(entries[i]->d_name))
+		if (!record_name(entries[i]->d_name))
 			continue;
 		snprintf(path, sizeof(path), NETWORK_RUN "/resolver/%s", entries[i]->d_name);
 		int input = open(path, O_RDONLY | O_NOFOLLOW);

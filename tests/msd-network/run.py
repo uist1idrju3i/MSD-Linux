@@ -81,9 +81,23 @@ class Network(unittest.TestCase):
         self.hook(status=1)
         self.assertTrue(self.resolv.is_dir())
 
+    def test_dns_sources_do_not_clear_other_leases(self):
+        self.hook(servers="192.0.2.53")
+        self.hook(reason="ROUTERADVERT", servers="")
+        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
+        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="2001:db8::53")
+        self.assertEqual(set(self.resolv.read_text().splitlines()),
+                         {"nameserver 192.0.2.53", "nameserver 2001:db8::53"})
+        self.hook(reason="EXPIRE6", servers="")
+        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
+        self.hook(reason="PREINIT", servers="")
+        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
+        self.hook(reason="NOCARRIER", servers="")
+        self.assertEqual(self.resolv.read_text(), "")
+
     def test_dns_record_symlink_not_followed(self):
         self.resolv.write_text("unchanged")
-        (self.run / "resolver/eth1").symlink_to(self.resolv)
+        (self.run / "resolver/eth1.v4").symlink_to(self.resolv)
         self.hook(status=1)
         self.assertEqual(self.resolv.read_text(), "unchanged")
 
