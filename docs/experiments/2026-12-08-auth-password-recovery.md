@@ -101,8 +101,8 @@ merge時のboot 30件・serial 26件とRAUC update関連host試験が成功し�
 ## 証拠の上書き拒否（追加review）
 
 測定50の後に、password-changeとrecovery-resetをserial log・process JSONの名前へ加えた。
-既存のlog・JSON・symlinkが一つでもあれば、scenarioの起動前に拒否する。
-直接のsupervise呼出しでも検査し、最後のfile作成もexclusiveにする。
+この2つのscenarioでは、既存のlog・JSON・symlinkが一つでもあれば起動前に拒否する。
+superviseに保存保護を明示した場合も検査し、最後のfile作成をexclusiveにする。
 測定50の旧名称の証拠は変更していない。
 host 56はboot 35件・serial 27件・streaming 59件・backend 82件が成功した（backendは1件skip）。
 同一directoryで両scenarioの10 fileが共存し、同じscenarioの再実行が既存内容を変えずに拒否される。
@@ -122,6 +122,19 @@ fixtureだけをrandom salt付きscrypt（N=16384、r=8、p=1）とconstant-time
 このCIと追加reviewの[CSV](2026-12-08-auth-password-recovery-review.csv)・
 [metadata](2026-12-08-auth-password-recovery-review.metadata.json)・
 [生log archive](2026-12-08-auth-password-recovery-review-evidence.tar.gz)を別に保存し、測定50のarchiveは保持する。
+
+## 保存保護の範囲の修正
+
+dc35f2cのexclusive保存は、既存のfs-compare supervisorが先に作ったlogも拒否していた。
+通常bootの上書き拒否は、同じQEMU_LOG_DIRで2つのQEMUを順に比較するcompare-icountも妨げた。
+保存保護はpassword-changeとrecovery-resetが明示的に選ぶ方式に直した。
+Session.saveの既定と通常bootの既存callerは従来どおりにし、caller側への回避策は加えていない。
+
+host 58はserial 28件とfs-compare 207件が成功した。
+compare-icountの新規試験だけは、fixtureのversion照会にも待機を入れ、4 boot全体を10秒に制限したためtimeoutした。
+待機をguest起動だけへ移し、全体timeoutを20秒にしたhost 59はboot 37件が成功した。
+実compare-icountを同じlog directoryで2回起動し、ratioが出ることを確認した。
+fs-compareの正常終了でも、事前作成されたlogの保存とQMP終了を確認した。
 
 ## 限界
 

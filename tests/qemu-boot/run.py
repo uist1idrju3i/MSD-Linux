@@ -35,7 +35,7 @@ class SupervisorLoading(unittest.TestCase):
                         path.write_bytes(b"previous evidence")
                     with self.assertRaises(FileExistsError):
                         boot.supervise(directory / "serial.log", directory / "qmp.sock",
-                                       ["must-not-start"], 1, 1, {})
+                                       ["must-not-start"], 1, 1, {}, preserve_evidence=True)
                     if symlink:
                         self.assertTrue(path.is_symlink())
                     else:
@@ -122,6 +122,8 @@ class BootTest(unittest.TestCase):
                 environment["QEMU_LOG_DIR"] = str(directory / "logs")
             environment.update(overrides)
             command = [str(QEMU / entry), str(image)]
+            if entry == "../tools/compare-icount.sh":
+                command = [str(QEMU / entry), str(HERE / "fake-vm.py"), str(HERE / "fake-vm.py"), str(image)]
             if password_cut:
                 command.append("--password-cut")
             if password_case:
@@ -136,7 +138,7 @@ class BootTest(unittest.TestCase):
                             time.sleep(0.01)
                         self.assertTrue(state_path.exists(), "fake VM did not start")
                         process.send_signal(signal.SIGTERM)
-                    output, _ = process.communicate(timeout=10)
+                    output, _ = process.communicate(timeout=20 if entry == "../tools/compare-icount.sh" else 10)
                 finally:
                     if process.poll() is None:
                         process.kill()
@@ -171,16 +173,18 @@ class BootTest(unittest.TestCase):
                 evidence = {p: p.read_bytes() for p in (directory / "logs").iterdir()}
                 if repeat:
                     again = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
-                    self.assertEqual(again.returncode, 2, again.stdout + again.stderr)
-                    self.assertIn("Refusing to overwrite", again.stderr)
+                    self.assertEqual(again.returncode, 2 if password_case else 0, again.stdout + again.stderr)
+                    if password_case:
+                        self.assertIn("Refusing to overwrite", again.stderr)
                 if alternate:
                     environment["FAKE_PASSWORD_CHANGE"] = "1" if alternate == "--password-change" else "0"
                     other = subprocess.run([*command[:-1], alternate], env=environment,
                                            capture_output=True, text=True, timeout=10)
                     self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
                     self.assertEqual(len(list((directory / "logs").iterdir())), 10)
-                for path, data in evidence.items():
-                    self.assertEqual(path.read_bytes(), data)
+                if password_case:
+                    for path, data in evidence.items():
+                        self.assertEqual(path.read_bytes(), data)
             return process.returncode, record, output
 
     def test_normal_quit_both_slots_and_interleaved_events(self):
@@ -233,6 +237,15 @@ class BootTest(unittest.TestCase):
         for option in ("--password-change", "--recovery-reset"):
             code, _, output = self.exercise(password_case=option, repeat=True)
             self.assertEqual(code, 0, output)
+
+    def test_non_auth_multi_boot_callers_can_reuse_log_directory(self):
+        code, _, output = self.exercise(repeat=True)
+        self.assertEqual(code, 0, output)
+
+    def test_compare_icount_two_boots_share_log_directory(self):
+        code, _, output = self.exercise(entry="../tools/compare-icount.sh", FAKE_VM_BOOT_DELAY="1.05")
+        self.assertEqual(code, 0, output)
+        self.assertIn("ratio B/A:", output)
 
     def test_password_scenarios_have_disjoint_evidence_names(self):
         code, _, output = self.exercise(password_case="--password-change", alternate="--recovery-reset")

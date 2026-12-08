@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import sys
 import unittest
 from unittest.mock import patch
@@ -24,6 +25,20 @@ NEGATIVES = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
 
 
 class DevelopmentImageTest(unittest.TestCase):
+    def test_supervisor_precreated_log_can_be_saved_but_auth_save_is_exclusive(self):
+        session = object.__new__(M.Session)
+        session.capture = M.Capture(M.Credentials(), False)
+        session.capture.feed("serial", b"ready\n")
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "qemu-run.log"
+            with path.open("xb"):
+                session.save(path)
+            before = path.read_bytes()
+            self.assertIn(b"ready", before)
+            with self.assertRaises(FileExistsError):
+                session.save(path, exclusive=True)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_image_identity_and_rootfs_offset(self):
         table = json.dumps({"partitiontable": {"unit": "sectors", "sectorsize": 512,
                                              "partitions": [{"start": 2048}] * 5}})

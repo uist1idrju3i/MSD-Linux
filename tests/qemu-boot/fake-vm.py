@@ -18,6 +18,7 @@ if "--version" in sys.argv:
     print("QEMU emulator version fake")
     sys.exit(0)
 
+time.sleep(float(os.environ.get("FAKE_VM_BOOT_DELAY", "0")))
 mode = os.environ.get("FAKE_VM_MODE", "normal")
 login_mode = os.environ.get("QEMU_LOGIN_MODE", "user")
 if mode == "inspect":

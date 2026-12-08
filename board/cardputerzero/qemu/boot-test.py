@@ -92,7 +92,7 @@ def inspect_powerfail_data(session, timeout):
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
               login_mode=None, before_authenticate=None, admin_commands=None,
-              password_change=False, recovery_unlock=False, rejected_password=None):
+              password_change=False, recovery_unlock=False, rejected_password=None, preserve_evidence=False):
     login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "user")
     if login_mode not in ("legacy-root", "root-dev", "user"):
         raise ValueError("invalid login mode")
@@ -102,7 +102,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         raise ValueError("password scenarios require product user mode")
     record_path = log_path.with_suffix(".process.json")
     for path in (log_path, record_path):
-        if path.exists() or path.is_symlink():
+        if preserve_evidence and (path.exists() or path.is_symlink()):
             raise FileExistsError(f"QEMU evidence already exists: {path}")
     shared = helpers()
     serial = serial_helpers()
@@ -233,11 +233,14 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                     session.capture.failed = True
                 try:
                     session.drain()
-                    session.save(log_path)
+                    if preserve_evidence:
+                        session.save(log_path, exclusive=True)
+                    else:
+                        session.save(log_path)
                 except (OSError, ValueError) as error:
                     result["error"] = type(error).__name__
                     try:
-                        with log_path.open("xb") as stream:
+                        with log_path.open("xb" if preserve_evidence else "wb") as stream:
                             stream.write(session.capture.render())
                     except FileExistsError:
                         pass
@@ -251,7 +254,7 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
                 launch_temp.cleanup()
             for number, handler in handlers.items():
                 signal.signal(number, handler)
-    with record_path.open("x") as stream:
+    with record_path.open("x" if preserve_evidence else "w") as stream:
         stream.write(json.dumps(result, indent=2) + "\n")
     print("QEMU process result: " + json.dumps(result), flush=True)
     if (result["interrupted"] is not None or result["fallback"] or not result["reaped"] or not result["qmp_quit"]
@@ -336,7 +339,7 @@ def main():
             expected.append(directory / "password-cut.log")
         for log in expected:
             for path in (log, log.with_suffix(".process.json")):
-                if path.exists() or path.is_symlink():
+                if password_case and (path.exists() or path.is_symlink()):
                     print(f"Refusing to overwrite QEMU evidence: {path}", file=sys.stderr)
                     return 2
         images = Path(environment.get("OUTPUT_DIR") or HERE.parents[2] / "output") / "images"
@@ -377,6 +380,7 @@ def main():
                                         timeout, grace, environment, credentials, fresh,
                                         gpio and not fresh,
                                         password_change=password_case == "--password-change" and fresh,
+                                        preserve_evidence=bool(password_case),
                                         recovery_unlock=recovery,
                                         rejected_password=previous_password if password_case and not fresh
                                         and not recovery else None)

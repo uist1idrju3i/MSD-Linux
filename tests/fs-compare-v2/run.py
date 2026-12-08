@@ -1038,6 +1038,13 @@ class SerialProcesses(unittest.TestCase):
                 self.assertEqual(self.credential.read_bytes(), secret)
                 self.credential.unlink()
 
+    def test_supervisor_saves_precreated_serial_log_on_normal_exit(self):
+        code, result, output = self.exercise(mode="concatenated")
+        self.assertEqual(code, 0, output)
+        self.assertIsNone(result["error"])
+        self.assertTrue(result["qmp_quit"])
+        self.assertTrue((self.root / "phase-1/qemu-run.log").read_bytes())
+
     def test_rejected_states_eof_deadline_and_disclosures(self):
         for mode, reason in (("pending", "serial_pending_image"), ("unknown", "serial_unknown_image"),
                              ("state", "serial_image_state"), ("eof", "serial_eof"),

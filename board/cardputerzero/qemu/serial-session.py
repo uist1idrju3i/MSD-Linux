@@ -398,8 +398,8 @@ class Session:
         while self.selector.select(0):
             self.pump(0)
 
-    def save(self, path, channels=None):
-        with path.open("xb") as stream:
+    def save(self, path, channels=None, exclusive=False):
+        with path.open("xb" if exclusive else "wb") as stream:
             stream.write(self.capture.render(channels))
         if self.capture.failed:
             raise PrivacyError("transcript withheld")
