@@ -22,6 +22,40 @@ HOST = Path(os.environ.get("MSD_RAUC_HOST_DIR", ROOT / "output-rauc-backend/host
 
 
 class PolicyTests(unittest.TestCase):
+    def test_streaming_groups_are_handle_scoped_and_keep_cipher_policy(self):
+        patch = (ROOT / "board/cardputerzero/patches/rauc/"
+                 "0004-nbd-prefer-hybrid-tls-groups.patch").read_text()
+        additions = "\n".join(line[1:] for line in patch.splitlines()
+                              if line.startswith("+") and not line.startswith("+++"))
+        self.assertIn("CURLOPT_SSL_EC_CURVES", additions)
+        self.assertIn("SecP384r1MLKEM1024:X25519MLKEM768:"
+                      "secp384r1:X25519:secp256r1", additions)
+        for forbidden in ("CIPHER", "SSL_VERIFY", "SECLEVEL", "SSLVERSION"):
+            self.assertNotIn(forbidden, additions)
+
+    def test_group_evidence_uses_negotiated_not_supported_groups(self):
+        spec = importlib.util.spec_from_file_location(
+            "tls_groups", ROOT / "tests/rauc-update/tls-groups.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.negotiated("Supported groups: SecP384r1MLKEM1024\n"), [])
+        self.assertEqual(module.negotiated(""), [])
+        self.assertEqual(module.negotiated("SSL alert: handshake failure\n"), [])
+        self.assertEqual(module.negotiated("Negotiated TLS1.3 group: SecP384r1MLKEM1024\n"),
+                         ["SecP384r1MLKEM1024"])
+        self.assertEqual(module.negotiated("Peer Temp Key: ECDH, secp384r1, 384 bits\n"),
+                         ["secp384r1"])
+        self.assertEqual(module.negotiated("* SSL connection using TLSv1.3 / "
+                                          "TLS_AES_256_GCM_SHA384 / "
+                                          "SecP384r1MLKEM1024 / RSASSA-PSS\n"),
+                         ["SecP384r1MLKEM1024"])
+        self.assertEqual(module.negotiated("* SSL connection using TLSv1.3 / "
+                                          "TLS_AES_256_GCM_SHA384 / "
+                                          "prime256v1 / RSASSA-PSS\n"), ["secp256r1"])
+        self.assertEqual(module.negotiated("* SSL connection using TLSv1.3 / "
+                                          "TLS_AES_256_GCM_SHA384 / "
+                                          "x25519 / RSASSA-PSS\n"), ["X25519"])
+
     def test_legacy_tools_stop_before_old_writer(self):
         for name in ("openssl-cnf/guest.sh", "openssl-features/guest.sh",
                      "release-signing-qemu/guest.sh", "S97zz-s10test"):

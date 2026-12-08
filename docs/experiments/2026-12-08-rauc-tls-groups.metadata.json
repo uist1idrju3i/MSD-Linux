@@ -1,0 +1,231 @@
+{
+  "base_commit": "edd1c4316fc6f3cebb5d3a55c9bf718f2bd959e8",
+  "buildroot_commit": "fdd5941e9753447802dc5fdcd67da3fc31f86659",
+  "dirty_source": true,
+  "versions": {
+    "rauc": "1.15.2",
+    "libcurl": "8.23.0",
+    "openssl": "3.5.10",
+    "qemu": "11.1.3",
+    "gcc": "Bootlin 2026.08-1 GCC 15.3.0"
+  },
+  "qemu_binary_sha256": "d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36",
+  "files": {
+    "board/cardputerzero/patches/rauc/0004-nbd-prefer-hybrid-tls-groups.patch": {
+      "bytes": 831,
+      "sha256": "4d480f42ff05d83d0342f25bc4b8b2937078347993d79993e8f3407229a8b979"
+    },
+    "tests/rauc-update/tls-groups.py": {
+      "bytes": 8755,
+      "sha256": "63c4dac83542dc6be0fd45c8819024805644b58c745c113236c0d1f038230850"
+    },
+    "tests/rauc-update/transport.py": {
+      "bytes": 13616,
+      "sha256": "d4998e27cdf04a8589c1224079f127da4d694c8a239fdfa45baafd7fb9030cae"
+    },
+    "configs/msd_cardputerzero_defconfig": {
+      "bytes": 3200,
+      "sha256": "3d1523821a3c5cad6c9efae5fb32e43679262e794453f7b1d935ac0954af263b"
+    },
+    "board/cardputerzero/linux.fragment": {
+      "bytes": 18720,
+      "sha256": "d11f40ef6bda30722a71f4867d3cb7ef5fa171046817a19821e7f35dbf5071e9"
+    },
+    "output-rauc-tls-product/.config": {
+      "bytes": 137299,
+      "sha256": "7a4240b361b3545a3476bb7f39038557e86cb53e19e78f8dab07ec1a1b9e46b7"
+    },
+    "output-rauc-tls-product/build/linux-custom/.config": {
+      "bytes": 229400,
+      "sha256": "6d13cd84f24845283d5b3e34c66002fcf172e846c676a13459e6479354c3cd66"
+    },
+    "output-rauc-tls-product/build/rauc-1.15.2/src/nbd.c": {
+      "bytes": 43784,
+      "sha256": "da776e0fed771d7e884a939fe056dd730704e31035cf5c3b32e685d4904e6551"
+    },
+    "output-rauc-tls-host/build/host-rauc-1.15.2/src/nbd.c": {
+      "bytes": 43784,
+      "sha256": "da776e0fed771d7e884a939fe056dd730704e31035cf5c3b32e685d4904e6551"
+    },
+    "output-rauc-tls-product/target/etc/ssl/openssl.cnf": {
+      "bytes": 12565,
+      "sha256": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18"
+    },
+    "output-rauc-tls-product/target/usr/bin/rauc": {
+      "bytes": 357384,
+      "sha256": "a881ec2050275157bc503b402857949ffe2078d85075720dbd5742b1fc746226"
+    },
+    "output-rauc-tls-product/target/usr/lib/libssl.so.3": {
+      "bytes": 929336,
+      "sha256": "8af2ba00a2bc3bde8b0ea93a77b6aff4e5b93b0ddb13fef78cc96de5485686d3"
+    },
+    "output-rauc-tls-product/target/usr/lib/libcrypto.so.3": {
+      "bytes": 5184408,
+      "sha256": "bde87f17d07d43522477b4f61801aa3d6a77ac8859d4f7861372aa5e45a83554"
+    },
+    "output-rauc-tls-product/target/usr/lib/libcurl.so.4": {
+      "bytes": 626272,
+      "sha256": "07699fde20961d5878ec7e41da0df723aeca976b143d1cddea6353aa7ca39f52"
+    },
+    "output-rauc-tls-product/target/usr/lib/rauc/ca.pem": {
+      "bytes": 10223,
+      "sha256": "e7b036288ccd756656806c97fae5f33370412a96731d62a9d99524fb7f0d43df"
+    },
+    "output-rauc-tls-host/host/bin/rauc": {
+      "bytes": 445624,
+      "sha256": "4107bd016a046dc0b81625fec070fc1a9fdb82ca3545e8efb2879a1c046d9ae6"
+    },
+    "output-rauc-tls-host/host/bin/openssl": {
+      "bytes": 1227408,
+      "sha256": "48d21c79790bf188c92b038942c696a58fb868d33f09221f0dc840ffc441731e"
+    },
+    "output-rauc-tls-host/host/lib/libcurl.so.4": {
+      "bytes": 984024,
+      "sha256": "2b0bacdcd72bc2a16607679eeac0e918992edf5b55a16c1547f3372e23a9078c"
+    },
+    "output-rauc-tls-host/host/lib/libssl.so.3": {
+      "bytes": 1235232,
+      "sha256": "20a87bdb17c5a31aed36538deedd0a4c174a164a8d81553e1e6a9f48f80b7f46"
+    },
+    "output-rauc-tls-host/host/lib/libcrypto.so.3": {
+      "bytes": 6903984,
+      "sha256": "2b2c982d22e6fe2cc0b3e32ef627afcdc269cb5f838bc11d898dd002fd3b89be"
+    },
+    "output-rauc-tls-product/images/Image": {
+      "bytes": 19220992,
+      "sha256": "6ee07d1307140d5117097482827999b15015a94e7dc9abd7bbdf9d242aa0f326"
+    },
+    "output-rauc-tls-product/images/rootfs.squashfs": {
+      "bytes": 27062272,
+      "sha256": "04883ba93a582fadbaee4c6132e56970a42a9000c4f3216311bc2de483732498"
+    },
+    "output-rauc-tls-product/images/sdcard.img": {
+      "bytes": 1241513984,
+      "sha256": "9edc1ce762dd5200f7948270902d90f530f6618f774e552d5a13a33da0fe008e"
+    }
+  },
+  "archive": {
+    "path": "docs/experiments/2026-12-08-rauc-tls-groups-evidence.tar.gz",
+    "bytes": 132772,
+    "sha256": "a615f0dfcd35af9f18007d859510e6d72be9dbd5e8207e6b63cb8a3f4958b37b",
+    "members": {
+      "output-rauc-tls-backend-tests.log": "2a0db41e30766ef8b93141fba833f29fb4af5480cffef79d4e3d89ca0c5b1ebd",
+      "output-rauc-tls-buildroot-tests.log": "21f7ca79ced66d830f9a6686ba5d01f1dfca1985f2a72719be3aa263112e05ea",
+      "output-rauc-tls-host-build.log": "90fc8ee62f24dc3072e37d4206a79d9d46c02ae53e812e76f14a767808314c86",
+      "output-rauc-tls-policy-final.log": "ca6ee2f43a24db6379ece79cf47043f13d59ec5e63a2fda51d6b9d71d813ada4",
+      "output-rauc-tls-probe-01-driver.log": "b2c3beef84143a6857c7085251b0729c60be969706da697826ee32d601ad5ed7",
+      "output-rauc-tls-probe-02-driver.log": "52bae69f31245a6f5fd89c92a01b11dca7ecd5b7719016dfb945412efb83b6e4",
+      "output-rauc-tls-probe-03-driver.log": "a575497ced71634dad9f4ac01e57e36b0128dd7d80d13483f4ec3f76955107b3",
+      "output-rauc-tls-probe-04-driver.log": "69994698829e75e8f1ea5882510131c588be7d90c5adc6b5fb056f208f4ffa70",
+      "output-rauc-tls-probe-05-driver.log": "1abf779b0ce7c534bbceb3f41292b6bfcc896ee5cc8b21a831b7a78bc3bdb072",
+      "output-rauc-tls-probe-06-driver.log": "ae0c5f1f0fe7efbb271091326f8536a10dba66b2767f6ed7f5f010463b4e4ce4",
+      "output-rauc-tls-product-rebuild.log": "1195cfb087a72b106d18f92bbb5159b028298652cc000a1d80671f8069d570a2",
+      "output-rauc-tls-qemu-a-driver.log": "a39ee6f5476688adae8c38bf9f8b46b254c4ea8658d86b844897bb5d984480b8",
+      "output-rauc-tls-qemu-b-driver.log": "fb7f1ea86a414c751843efcd1e07819ea573d93b0a6938e930c67cbf0ede001a",
+      "output-rauc-tls-transport-tests-02.log": "1140086820a4d3047f043772411558bbf771e54173f332f927ef77f9303b61f0",
+      "output-rauc-tls-transport-tests.log": "9b61a79f363e8ec1c0d4ea7680ec632b4f3f80bd6dfc5c5c82f389f6c2a5a697",
+      "output-rauc-tls-update-tests.log": "a0aeb9379ce5785ae19b9878957e1de73ff658964ae366ae9e90daa618cb21ac",
+      "output-rauc-tls-versions.log": "6029fcfc5e62577a5414baa55ea68cf512553a3c666ad7d5e1b463dd5e7d2588",
+      "output-rauc-tls-yomi-lint.log": "8eb02de672218e3bcf80c2f593515e5c0e81438b9ccc75b986df0241ce8d4438",
+      "output-rauc-tls-probe-01/hybrid384/client.log": "a353e059bcd8d79a4fb5e1c2dd81d0307205c2223b0c1024f51544e0cba13f41",
+      "output-rauc-tls-probe-01/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probe-01/metadata.json": "0ce0981a1079641db0a5c81b50837b31335e90a741e3dad41033eed19dbc5fff",
+      "output-rauc-tls-probe-01/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probe-01/results.json": "e5362a6627fce38cdf61b664c86f455b1a3e81681da9f05875fdd3cccc6111ca",
+      "output-rauc-tls-probes/run02/hybrid384/client.log": "fc2e44ac5347f48785de72e9c03a3ac50e60fcaf5a3dcbf67130d200fc72b09f",
+      "output-rauc-tls-probes/run02/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run02/metadata.json": "46aad9e27ab4131cbc9546687838a5a0557724a17ba9fddf06fa5f3f0f649af9",
+      "output-rauc-tls-probes/run02/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probes/run02/results.json": "c9ccdedc37fc9e7af91c793a8d4b959e00857cee66c752963597c9d479d10fe5",
+      "output-rauc-tls-probes/run03/classical-order/client.log": "5b8a808ff918eda19093216bf46085cd784415fb16c359bf8ad02bf475783dac",
+      "output-rauc-tls-probes/run03/classical-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run03/classical255/client.log": "2b14b7637faf09dd6a96c9447bbcf649f6992c0dc96ae12d519fb06c0b06827a",
+      "output-rauc-tls-probes/run03/classical255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run03/hybrid-order/client.log": "1cea537062a0ea63e367a79dafa32d9ae705daf1efee2ce2f0574010210e17a8",
+      "output-rauc-tls-probes/run03/hybrid-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run03/hybrid255/client.log": "d9f510c92d32a690ad5c7c241d1246ba979a2985fbbbe687da88afe922f17fb3",
+      "output-rauc-tls-probes/run03/hybrid255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run03/hybrid384/client.log": "b1c8654c6d5f1f6a5623783a02af25b27799b209b8daae92edc3476b72aabd8f",
+      "output-rauc-tls-probes/run03/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run03/metadata.json": "ff58e60fb086c20b449eb4b1f007fda490c0db3dc8495b4aa4b7d788bd41c0c7",
+      "output-rauc-tls-probes/run03/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probes/run03/results.json": "75dbe182db7de6a753d86d706d677638af3c46d2c309d027859683b0e2bcfd32",
+      "output-rauc-tls-probes/run04/classical-order/client.log": "5f021ed9d259731e9c387460f183e3f5fed1affd653654919df35893b5f4d513",
+      "output-rauc-tls-probes/run04/classical-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/classical255/client.log": "42cf84372c8849ac9904c00852f42c46b4a93af6705b647f509054b5cb14b644",
+      "output-rauc-tls-probes/run04/classical255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/classical256/client.log": "adbb0bffd2bcecbc461d5f6f519f5146ea4d439944aabf5b09bde5506bff7366",
+      "output-rauc-tls-probes/run04/classical256/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/disallowed224/client.log": "9d8d6f3ac8ea992eba75df3f29c899d2174d4d011cacd50f223c8bc694b9712e",
+      "output-rauc-tls-probes/run04/disallowed224/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/hybrid-order/client.log": "0c9dc12b4211c84ccacf29d836306cb8945d741228fdee34064ce3469624a85f",
+      "output-rauc-tls-probes/run04/hybrid-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/hybrid255/client.log": "1ab22399195746748f5c6534501c06f4d5fbb2baa8a216567819490fd1d63ae3",
+      "output-rauc-tls-probes/run04/hybrid255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/hybrid384/client.log": "2995035758d23956cca2c366ee296513a39002002b4e4feb80652f3972aa9101",
+      "output-rauc-tls-probes/run04/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run04/metadata.json": "f3e1b864cb56ac91d1926ee484017133251ed69f9bb9ce7928990b39c6b15e41",
+      "output-rauc-tls-probes/run04/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probes/run04/results.json": "2adffa1cba2aa0f324c8f79e3fe627687e427cf186711901cb9e8bb68a414f33",
+      "output-rauc-tls-probes/run05/classical-order/client.log": "0871822c3f9fd6fe6a8644c567b59ec1458906d6f8abe9126b6b5b964a3f7618",
+      "output-rauc-tls-probes/run05/classical-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/classical255/client.log": "e41dceee5a211cf62e29bacba60feb6a50c91efa7ba4a8c9afba113f967c0ab3",
+      "output-rauc-tls-probes/run05/classical255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/classical256/client.log": "18b4753f0ad7dd1bb0233fb8757ca5043932753660c275241ddc6240d6b46301",
+      "output-rauc-tls-probes/run05/classical256/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/disallowed224/client.log": "f2510ca317c931ecb5198ac764a2974b25779ac771c9df654ac9845ba25919d7",
+      "output-rauc-tls-probes/run05/disallowed224/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/hybrid-order/client.log": "0eb680813e8d6344ac2d699c092dd1816ae58e1f7e868a1ae99cf7639455b64e",
+      "output-rauc-tls-probes/run05/hybrid-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/hybrid255/client.log": "7674878734afd6dde336ca01172b58333280eae1bcb75ddaee5c4d3cbf73b8b7",
+      "output-rauc-tls-probes/run05/hybrid255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/hybrid384/client.log": "c841c5ff826b451f5f24716ad684410d29235680f992959c9391f5dd289ade09",
+      "output-rauc-tls-probes/run05/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run05/metadata.json": "f3f2153c4cf07e759defd496163898959204781357e4eba1d4debacafb5c3444",
+      "output-rauc-tls-probes/run05/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probes/run05/results.json": "8d2b5bffc89f2808fcd459c1ff7f2d2510b7e90747ef8781f1a3b9dd13456ef6",
+      "output-rauc-tls-probes/run05/wrong-ca/client.log": "8e342bed1bf3139f469f1aa72bec25c3d59932da490a35506f1f7ee4bc5208c5",
+      "output-rauc-tls-probes/run05/wrong-ca/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/classical-order/client.log": "b1cb5c5b6ef61305a786349026bbc3e189d985440162568e0a96c4bf8531e611",
+      "output-rauc-tls-probes/run06/classical-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/classical255/client.log": "6c4faad148dd2ec1d4a3fc3ebfcd9fc68d78341f1e37fe8664e73f81ef16f126",
+      "output-rauc-tls-probes/run06/classical255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/classical256/client.log": "3147fb6cc3c0228832b600197d633d47dd9a1e25e1f5a569efa8d7fff3f905a1",
+      "output-rauc-tls-probes/run06/classical256/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/disallowed224/client.log": "9c7d9ee0eb725c85aca98bc632b47329d33992614f175d975a1fcade15857620",
+      "output-rauc-tls-probes/run06/disallowed224/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/handle-overrides-system/client.log": "843c2267bb632f97022767da41708c26123f3d9735375485bc8d83f6decb9569",
+      "output-rauc-tls-probes/run06/handle-overrides-system/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/hybrid-order/client.log": "8a30ee62819819eb0379e9159278b1dfbc6fef8398da0ea932f33b08dad4209e",
+      "output-rauc-tls-probes/run06/hybrid-order/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/hybrid255/client.log": "a08053ffecc50d4e0a7fdaccfc713891c4e3d31189afd6701af11ad45e4d24b5",
+      "output-rauc-tls-probes/run06/hybrid255/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/hybrid384/client.log": "bb64add8a20e8b76e761bc58b1f5a92e41dbcb02e81bfdabe1c73cf0ec83a268",
+      "output-rauc-tls-probes/run06/hybrid384/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/metadata.json": "da01222be7f4a2c7a5ca04a61e339f9263429674037c8bbc96cc97e71f3f765a",
+      "output-rauc-tls-probes/run06/openssl.cnf": "9ee2f6a86636a5a163c4e4a74bd8ccc6cf6b87b302437ec8373206d23b4eec18",
+      "output-rauc-tls-probes/run06/results.json": "e2fbbca605d48866bd4a51ee45a24a55ca8d6db9e344933b364bc00786ecc825",
+      "output-rauc-tls-probes/run06/system-only-control/client.log": "661ba81cf452276fe3c8ec0c36f3242e2aee8295f3acdde13ec99d35e9458061",
+      "output-rauc-tls-probes/run06/system-only-control/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/weak-group-control/client.log": "f49e907b848c5942003d1f7482c6b5a2a2d404f6262efc07ca6c072076240f08",
+      "output-rauc-tls-probes/run06/weak-group-control/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-probes/run06/wrong-ca/client.log": "4ba82ddd8ad0f9126e95ebb8c401fc56d97dafa19d0627052d1eca0c7625b461",
+      "output-rauc-tls-probes/run06/wrong-ca/server.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output-rauc-tls-qemu-a/serial-mmcblk0p5-fresh.log": "21c4f57dd78fbcb97c9a94ab46bff8a574c83ba6a29f06d6d24c517f2b6cb6c8",
+      "output-rauc-tls-qemu-a/serial-mmcblk0p5-fresh.process.json": "59e30159fe67c4727a13cfbdf3e1c4e18d7db65ad2b3cf9d73168b965b2c9a60",
+      "output-rauc-tls-qemu-a/serial-mmcblk0p5.log": "646b63fbc61dc5e2d3fd4db684fb0eeba1088587d82e4a27e8d9319e4857ea02",
+      "output-rauc-tls-qemu-a/serial-mmcblk0p5.process.json": "1e486d631e88f219348e0b323ab49edabea95ce57c273bbc30fdfec0ca690ff5",
+      "output-rauc-tls-qemu-b/serial-mmcblk0p6-fresh.log": "6f143de2088c3e6a3fdeb4191b9bcda42fadd5997ed125b9655c0f56f833c61b",
+      "output-rauc-tls-qemu-b/serial-mmcblk0p6-fresh.process.json": "59e30159fe67c4727a13cfbdf3e1c4e18d7db65ad2b3cf9d73168b965b2c9a60",
+      "output-rauc-tls-qemu-b/serial-mmcblk0p6.log": "9f5303a994bbab8a5d785d26caeb63fdf0fc9bc3936aee095fbd495a0599c260",
+      "output-rauc-tls-qemu-b/serial-mmcblk0p6.process.json": "1e486d631e88f219348e0b323ab49edabea95ce57c273bbc30fdfec0ca690ff5"
+    }
+  },
+  "csv_sha256": "8731bc4906343ab580a2c4600a3d04cbaf29e90d6c2cfec68ed4a1b59e89bed3",
+  "limitations": [
+    "warm build; no performance conclusion",
+    "inherited disposable development CMS PKI, not release image",
+    "host TLS; QEMU boot only",
+    "preliminary runner snapshots not retained; hashes in raw metadata"
+  ]
+}
