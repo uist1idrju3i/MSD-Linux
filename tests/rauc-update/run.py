@@ -76,6 +76,14 @@ printf 'boot-info\\n' >> "$TEST_LOG"
 [ "${TEST_FAIL:-}" != boot-info ] || exit 12
 printf 'slot=%s\\ntryboot=%s\\n' "${TEST_SLOT:-A}" "${TEST_TRIAL:-0}"
 """)
+        self.shim(self.lib / "msd-time-state", """
+printf 'time-state\n' >> "$TEST_LOG"
+[ "${TEST_TIME_SYNC:-1}" = 1 ]
+case "${TEST_TIME_LOSS:-}" in
+    info) ! grep -q boot-info "$TEST_LOG" ;;
+    install) ! grep -q ' info ' "$TEST_LOG" ;;
+esac
+""")
         for name, operation in (("rauc-readback", "readback"), ("rauc-bootloader", "primary")):
             self.shim(self.lib / name, f"""
 printf '{operation} %s\\n' "$*" >> "$TEST_LOG"
@@ -679,9 +687,37 @@ exec /bin/rm "$@"
         result = self.invoke(url, success=True)
         log = self.log.read_text()
         self.assertEqual(log.count(" info "), 1)
+        self.assertEqual(log.count("time-state\n"), 3)
         self.assertIn(" info --output-format=json " + url, log)
         self.assertIn("readback B --verified-metadata ", log)
         self.assertNotIn("Copying local", result.stdout)
+
+    def test_https_requires_time_sync_before_any_network_fetch(self):
+        self.env["TEST_TIME_SYNC"] = "0"
+        url = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/x.raucb"
+        result = self.invoke(url)
+        self.assertEqual(result.returncode, 75)
+        self.assertIn("NTS time synchronization required", result.stderr)
+        self.assertIn("NTS時刻同期が必要", result.stderr)
+        self.assertEqual(self.log.read_text(), "time-state\n")
+        self.assertFalse(self.run.exists())
+
+    def test_missing_time_helper_fails_closed_and_local_is_unaffected(self):
+        (self.lib / "msd-time-state").unlink()
+        url = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/x.raucb"
+        result = self.invoke(url)
+        self.assertEqual(result.returncode, 75)
+        self.assertEqual(self.log.read_text(), "")
+        self.invoke(success=True)
+
+    def test_time_sync_is_rechecked_before_info_and_install(self):
+        url = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/v1/x.raucb"
+        for stage in ("info", "install"):
+            with self.subTest(stage=stage):
+                self.log.write_text("")
+                self.env["TEST_TIME_LOSS"] = stage
+                self.assertEqual(self.invoke(url).returncode, 75)
+                self.assertNotIn(" " + stage + " ", self.log.read_text())
 
     def test_url_policy_rejects_credentials_queries_escapes_and_moving_tags(self):
         prefix = "https://github.com/uist1idrju3i/MSD-Linux/releases/download/"

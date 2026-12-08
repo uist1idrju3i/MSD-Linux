@@ -1,0 +1,35 @@
+run_id,environment,condition,metric,value,unit,status,notes
+state-host-04,host,all,state_tests,4,count,passed,root metadataの正の対照と実非root偽造拒否・入口との合成
+rauc-host-01,host,lifecycle,tests,8,count,passed,子processの回収
+rauc-host-01,host,entry_and_fixture,tests,48,count,passed_with_skips,2 skipのうちmtoolsの1件は補測した
+rauc-host-01,host,size,tests,2,count,passed,既存回帰
+rauc-host-01,host,qemu_harness,tests,59,count,passed,既知の故障入力も含む
+rauc-host-01,host,matrix,tests,16,count,passed,既知の故障入力も含む
+transport-host-02,container-root,no_capabilities,assertion_failures,12,count,invalid_environment,setgroups failedで通信前に停止
+transport-host-03,container-uid1000,all,tests,7,count,passed,同じbinaryで追加capabilityなし
+fat-fixture-02,container,FAT,tests,1,count,passed,hostでのmtools skipを補った
+time-host-01,host,time,tests,14,count,passed,既存NTS host試験
+query-host-01,host,query,tests,9,count,passed,既存NTS host試験
+archive-host-01,host,archive,tests,5,count,passed,既存NTS host試験
+trace-host-01,host,trace,tests,3,count,passed,既存NTS host試験
+trace-results-host-01,host,trace_results,tests,6,count,passed,既存NTS host試験
+options-01,host,missing_args,exit,2,code,invalid_invocation,採否試験ではない
+options-02,host,wrong_help_name,exit,1,code,invalid_invocation,採否試験ではない
+options-03,host,build_options,rows,150,count,passed,missing=0 extra=0
+build-01,container,warm,exit,0,code,passed,NTPsec dircleanとmsd-time rebuild
+metadata-01,container,warm,squashfs_delta,4096,bytes,passed,前回NTS生成物との比較
+qemu-A-01,QEMU-A,RTC_absent_before_sync,HTTPS_exit,75,code,passed,英日messageと通信前拒否
+qemu-A-01,QEMU-A,sys_sync,leap,0,value,passed,stratum=2 peer=20460 NTS-KE good=4 bad=0
+qemu-A-01,QEMU-A,sys_sync,STA_UNSYNC,1,boolean,passed,kernel条件を追加せず許可
+qemu-A-01,QEMU-A,after_sync,HTTP_status,404,code,passed,実HTTPSへ接続したがinstall完了ではない
+qemu-A-01,QEMU-A,after_sync,HTTPS_exit,1,code,passed,署名検証段へ進行
+qemu-A-01,QEMU-A,STOP_for_5_seconds,state_rejected,1,boolean,passed,CONT後に復帰
+qemu-A-01,QEMU-A,state_file,bytes,128,bytes,passed,owner=0 mode=0644
+qemu-A-01,QEMU-A,forgery,valid_measurement,0,boolean,invalid_fixture,既存shell検出でcommand未起動
+qemu-A-01,QEMU-A,fresh,wall_seconds,923,seconds,passed,同期の正確な時刻ではない
+qemu-A-01,QEMU-A,all_SD,write_sectors_delta,0,sectors,passed,rootfs ROと資格情報も確認
+qemu-A-forgery-02,QEMU-A,forgery_only,UID,1000,uid,passed,command内のidで実測
+qemu-A-forgery-02,QEMU-A,forgery_only,checked_exit,73,code,passed,Permission deniedと専用終了値をassert
+qemu-A-forgery-02,QEMU-A,forgery_only,phase_exit,0,code,passed,同期成立はこの条件では測らない
+qemu-A-forgery-02,QEMU-A,forgery_only,wall_seconds,571,seconds,passed,同期を待たない部分補測
+qemu-A-forgery-02,QEMU-A,all_SD,write_sectors_delta,0,sectors,passed,rootfs ROと資格情報も確認

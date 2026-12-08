@@ -15,7 +15,9 @@
 
 NTS-KEはTLS 1.3以上、指定のhybrid優先groupと製品CAを使う。
 不正・不在のRTCでは英語で`sudo date -s`による概略時刻設定を求めて待ち、証明書時刻検証を迂回しない。
-RAUC HTTPS installに同期済み時刻を必須とするかは未決定で、今回入口の認可条件は変更しない。
+RAUC HTTPS installは毎bootのNTS sys同期が成立するまで拒否する。local .raucbは従来どおり扱う。
+leap 0/1/2・stratum 1〜15・選択NTS peerを要求し、kernelのSTA_UNSYNC解除はRTCだけの条件とする。
+rootが用意したRAM状態を鮮度・所有者・ntpdの生存とともに確認し、通信前に英日表示と終了75で拒否する。
 [時刻設計](time-sync.md)、[option採否](../research/component-options/nts-time.md)、
 [NTS実験](../experiments/2026-12-08-nts-time-sync.md)で実装と確認範囲を分ける。
 

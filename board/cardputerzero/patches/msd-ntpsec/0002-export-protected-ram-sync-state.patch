@@ -1,0 +1,21 @@
+From: MSD Linux developers <msd@example.invalid>
+Subject: [PATCH] Export bounded NTS state through a pre-opened descriptor
+
+The launcher supplies a root-owned RAM file. No path is opened by ntpd.
+
+Signed-off-by: MSD Linux developers <msd@example.invalid>
+---
+ ntpd/ntp_timer.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/ntpd/ntp_timer.c b/ntpd/ntp_timer.c
+--- a/ntpd/ntp_timer.c
++++ b/ntpd/ntp_timer.c
+@@ -14,0 +15 @@
++#include "msd_time_state.h"
+@@ -184,0 +186,5 @@ timer(void)
++		msd_time_publish(sys_vars.sys_leap, sys_vars.sys_stratum,
++		    sys_vars.sys_peer ? sys_vars.sys_peer->associd : 0,
++		    sys_vars.sys_peer &&
++		    (sys_vars.sys_peer->cfg.flags & FLAG_NTS) &&
++		    sys_vars.sys_peer->nts_state.aead != 0);
