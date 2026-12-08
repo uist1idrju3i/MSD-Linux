@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression controls for RAUC option and size measurements."""
 
+import ast
 import configparser
 import hashlib
 import importlib.util
@@ -8,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -27,6 +29,22 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 
 class Measurements(unittest.TestCase):
+    def test_fetch_fixture_contexts_require_tls13(self):
+        for name in ("fetch-user.py", "fetch-user-qemu.py"):
+            with self.subTest(name=name):
+                tree = ast.parse(Path(__file__).with_name(name).read_text())
+                setup = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)
+                         and any(isinstance(target, ast.Name) and target.id == "context"
+                                 or isinstance(target, ast.Attribute)
+                                 and isinstance(target.value, ast.Name)
+                                 and target.value.id == "context"
+                                 and target.attr == "minimum_version" for target in node.targets)]
+                self.assertEqual(len(setup), 2)
+                namespace = {"ssl": ssl}
+                exec(compile(ast.Module(body=setup, type_ignores=[]), name, "exec"), namespace)
+                self.assertEqual(namespace["context"].protocol, ssl.PROTOCOL_TLS_SERVER)
+                self.assertEqual(namespace["context"].minimum_version, ssl.TLSVersion.TLSv1_3)
+
     def test_default_input_uses_development_output(self):
         for selected in ("", "/chosen/development output"):
             expected = Path(selected) if selected else ROOT / "output-r02-dev"
