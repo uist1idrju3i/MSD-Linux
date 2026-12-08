@@ -2,6 +2,7 @@
 """A QEMU CLI and QMP peer for boot-harness regression tests."""
 
 import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -61,12 +62,16 @@ if os.environ.get("QEMU_SERIAL_SOCKET"):
         return terminal.readline().rstrip(b"\n")
 
     disk = Path(sys.argv[sys.argv.index("-drive") + 1].split(",")[0].removeprefix("file="))
+    def password_digest(value, salt):
+        return hashlib.scrypt(value, salt=salt, n=16384, r=8, p=1, dklen=32)
+
     def password_hash(value=None):
         with disk.open("r+b") as stream:
             stream.seek(64)
             if value is None:
-                return stream.read(32)
-            stream.write(hashlib.sha256(value).digest())
+                return stream.read(48)
+            salt = os.urandom(16)
+            stream.write(salt + password_digest(value, salt))
     with disk.open("rb") as stream:
         fresh = stream.read(1) != b"r"
     if mode not in ("timeout", "interrupt", "unauthenticated"):
@@ -162,7 +167,8 @@ if serial is not None and login_mode == "user":
         emit("Password:")
         supplied = line()
         assert len(supplied) == 48
-        if hashlib.sha256(supplied).digest() == password_hash() or mode == "accept-old-password":
+        stored = password_hash()
+        if hmac.compare_digest(password_digest(supplied, stored[:16]), stored[16:]) or mode == "accept-old-password":
             break
         emit("Login incorrect\nmsd login:")
     assert supplied.decode() not in json.dumps([sys.argv, dict(os.environ)])

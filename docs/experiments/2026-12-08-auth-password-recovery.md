@@ -108,6 +108,21 @@ host 56はboot 35件・serial 27件・streaming 59件・backend 82件が成功�
 同一directoryで両scenarioの10 fileが共存し、同じscenarioの再実行が既存内容を変えずに拒否される。
 serialだけ・JSONだけが既存の場合とdangling symlinkも、QEMUを起動せず拒否した。
 
+## 追加CIの失敗と修正
+
+HEAD 8b3c91aの[host CI](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/47949714599)では、
+auth-runtime 14件（native専用1件skip）は成功した。一方、submoduleを取得しないcheckoutで
+`FileNotFoundError: /work/vendor/buildroot/support/scripts/mkusers`となった。
+実mkusersの統合試験だけはsourceがない時に理由付きskipとし、静的policyの3試験は常に実行する。
+初期化済みsubmoduleを持つhost 57では4件成功した。未取得の模擬でも、この1件だけのskipを確認した。
+
+CodeQLの新たな指摘はfake guestのSHA-256 password照合だった。
+fixtureだけをrandom salt付きscrypt（N=16384、r=8、p=1）とconstant-time比較へ変更した。
+製品のyescrypt、image、測定50の入力・出力は変更しない。host boot 57は35件成功した。
+このCIと追加reviewの[CSV](2026-12-08-auth-password-recovery-review.csv)・
+[metadata](2026-12-08-auth-password-recovery-review.metadata.json)・
+[生log archive](2026-12-08-auth-password-recovery-review-evidence.tar.gz)を別に保存し、測定50のarchiveは保持する。
+
 ## 限界
 
 QEMUのserial経由の機能確認であり、LCD・実keyboard・I2C・firmware tryboot・実電源断の確認ではない。

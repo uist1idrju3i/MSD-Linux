@@ -49,6 +49,8 @@ class AuthPolicy(unittest.TestCase):
                        "--with-relaydir=/run/sudo/relay", "--enable-hashes=yescrypt,sha512crypt"):
             self.assertIn(option, options)
 
+    @unittest.skipUnless((ROOT / "vendor/buildroot/support/scripts/mkusers").is_file(),
+                         "Buildroot submodule is not initialized")
     def test_real_mkusers_preserves_locked_root_and_generates_fixed_user(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
