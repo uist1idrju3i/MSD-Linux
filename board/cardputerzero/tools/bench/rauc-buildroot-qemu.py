@@ -172,8 +172,8 @@ class GuestProbe:
         text = self.command(session, "rauc --version")
         if not re.search(rf"^rauc {re.escape(expected)}\r?$", text, re.M):
             raise ValueError("installed RAUC has the wrong version")
-        self.command(session, "id nobody && test \"$(id -u nobody)\" -gt 0 && "
-                     "test \"$(id -g nobody)\" -gt 0")
+        self.command(session, "id msd-fetch && test \"$(id -u msd-fetch)\" -eq 201 && "
+                     "test \"$(id -g msd-fetch)\" -eq 201")
         self.command(session, "modprobe nbd && test -d /sys/module/nbd")
         self.command(session, "command -v pidof >/dev/null")
         self.command(session, "test -f /usr/lib/rauc/system.conf && "

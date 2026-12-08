@@ -61,7 +61,7 @@ def adopted_options(host=False, table=TABLE):
             if host and name in ("network", "streaming"):
                 value = "false"
             values = {"true": True, "false": False, "enabled": "enabled", "disabled": "disabled",
-                      "nobody": "nobody", "未設定": ""}
+                      "nobody": "nobody", "msd-fetch": "msd-fetch", "未設定": ""}
             if value not in values:
                 raise ValueError(f"unrecognized adoption: {name}={value}")
             result[name] = values[value]

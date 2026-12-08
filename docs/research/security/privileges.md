@@ -4,7 +4,40 @@
 
 ## 現行コードから分かること
 
-現行はBusyBox initが起動するshell scriptを中心に構成されています。以下のdaemonの役割分離は専用user・helper・policyの設計案で、実装済みではありません。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+現行はBusyBox initが起動するshell scriptを中心に構成されています。RAUC streamingは下記の専用userへ分離します。その他のdaemonの役割分離は設計案です。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+
+## R04の第一段階: RAUC streamingの専用UID
+
+[users table](../../../board/cardputerzero/users.txt)で`msd-fetch`のUID/GID 201をsystem用に予約します。
+passwordはlocked、shellは`/bin/false`です。homeは作成せず、passwdのhome欄は`/`になります。`/data`にhomeやstagingを増やしません。
+[外部recipe](../../../package/rauc/rauc.mk)からMesonの`streaming_user=msd-fetch`を渡します。
+ROのsystem.confでは`[streaming] sandbox-user`を上書きせず、このbuild既定を使います。
+Buildroot標準のhost RAUCはstreaming無効であり、その既定nobodyとは区別します。
+passwd/groupは引き続きS03のRO bind対象です。vendorの編集、別downloader、別stagingはありません。
+
+RAUC 1.15.2の[`nbd.c`](https://github.com/rauc/rauc/blob/v1.15.2/src/nbd.c)はroot起動時に
+対象userのgroup一覧を取得し、setgroups、setgid、setuidの順に適用します。
+専用userに追加groupを与えないので、親のroot/disk groupは継承せず、primary group 201だけになります。
+childは既存のPR_SET_NO_NEW_PRIVSを設定します。transportのTLS検証、group優先順、時間・容量上限は変更しません。
+非rootの`rauc info`では上流が呼出し元の資格情報を維持するため、必ずUID 201へ再分離する機能ではありません。
+製品のsudo経由の更新はroot親からこの分離を使います。
+
+今回の受入れは利用者が選んだ方針Bです。標準の製品data treeで次を拒否します。
+
+- `/data`配下への書込み、`/data/home/muromi`・`/data/etc/msd-auth`・RAUC stateの読取り。
+- root専用の鍵・LUKS material、root process memoryへのアクセス。
+- `/dev/mmcblk*`・NBD等のblock deviceのopen、RAUC keyring/configの書込み。
+
+**`/data`の一覧取得と、その下のworld-readable fileの読取りは可能なままです。**
+今回の境界は専用UIDと既存DACです。将来rootがworld-writableな場所を作れば書込み拒否も崩れるため、任意のdata treeに対するpath隔離とは呼びません。
+`/data` rootのmode・ownerは変更せず、boot時の永続chmodも追加しません。
+R04はwriter・認可IPC等を含むためpartially-implementedのままです。
+
+完全なpath隔離はR08で扱います。kernelのLandlockは有効ですが、childへrulesetを適用する処理は未実装です。
+候補はRAUC streaming child内へ小さいpatchでLandlock rulesetを適用する方式、又はmount namespaceです。
+許可するCA/config・DNS・socket・FDを整理し、既存FD経由のアクセスも試験します。
+userを分けただけでLandlock、seccomp、network制限を実施済みとは扱いません。
+測定条件・拒否操作・未確認範囲は[専用実験記録](../../experiments/2026-12-08-r04-fetch-user.md)へ分けます。
 
 | 処理とソース | 現行の責務・入力 | 提案する最小境界と注意 |
 |---|---|---|
@@ -19,7 +52,7 @@
 
 ## 将来serviceの権限表
 
-daemonの名前は役割を表す仮称です。daemon用の固定UID/GID、user作成、device rule、profileは未実装です。一般利用者のmuromiとsudoはR02 PR2で導入しました。各daemonの上流が既に提供するuser・特権分離を優先して使います。
+daemonの名前は役割を表す仮称です。RAUC streaming以外のdaemon用固定UID/GID、user作成、device rule、profileは未実装です。一般利用者のmuromiとsudoはR02 PR2で導入しました。各daemonの上流が既に提供するuser・特権分離を優先して使います。
 
 | 役割 | user・必要な入力/FD | 書込み・通信 | 持たせない権限・IPCの認可 |
 |---|---|---|---|

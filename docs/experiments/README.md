@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [R04 streaming専用user](2026-12-08-r04-fetch-user.md) | [CSV](2026-12-08-r04-fetch-user.csv) | 2026-12-08 | 専用UID・host実child確認 | UID/GID 201・groups 201・NoNewPrivs 1・CapEff 0。方針BのDACを測定し、完全path隔離はR08へ分ける |
 | [R07 通信前firewall](2026-12-08-r07-firewall.md) | [CSV](2026-12-08-r07-firewall.csv) | 2026-12-08 | host・QEMU確認、実機未確認 | RO rulesetとnetwork gate。正常・故障A/Bの受入8 phase成功、先行の2失敗も保存 |
 | [kernel全optionと強化候補](2026-12-08-kernel-hardening.md) | [CSV](2026-12-08-kernel-hardening.csv) | 2026-12-08 | 静的棚卸し・設定未変更 | kernel 18,430・BR2 9,323 symbolを採取。checkerは181 OK/90 FAIL。回復・debug・実行場所の変更は判断待ち |
 | [製品password変更・recovery](2026-12-08-auth-password-recovery.md) | [CSV](2026-12-08-auth-password-recovery.csv) | 2026-12-08 | 実QEMU成功 | passwd変更とrecovery強制reset後の再起動で旧passwordを拒否し、新passwordでlogin・sudoを確認。S03の警告を未知fileがある時だけに限定 |
