@@ -52,7 +52,7 @@ CSVの`meaning_upstream`はhelp/man原稿の引用、`source`は出典。既定�
 runtimeは`doc/unbound.conf.rst`の376項目を節名込みで扱う。
 lexerの旧名・節・includeも補い、man・exampleと照合する。`fake-dsa`・`fake-sha1`は指定禁止。
 
-buildはhelpの長短option・別名・環境変数と、Buildrootのsymbol・引数・変数を分ける。
+buildはhelp、configure受付表の両形とcaseの別名、環境変数、Buildroot項目を分ける。
 `--enable-FEATURE`等4つの構文見本も別枠に記録。不完全な説明断片`--enable/--with`だけを除く。
 `--help=short`等の固定値付きtokenは残す。逆形の全組合せを架空のoptionとして追加はしない。
 
@@ -64,7 +64,7 @@ python3 docs/research/component-options/check-unbound-options.py \
 python3 -m unittest discover -s docs/research/component-options -p test_unbound_options.py -v
 ```
 
-対象はbuild 176行、runtime 408行。missing=0は意味や強化成立の証明ではない。
+対象はbuild 523行、runtime 408行。missing=0は意味や強化成立の証明ではない。
 製品build・checkconf・実DoT接続は本段階の対象外である。
 
 ## vendorを変えないbuild案

@@ -38,6 +38,28 @@ def help_options(text):
     return result
 
 
+def accepted_options(text):
+    registered = re.search(r"^ac_user_opts='\n(.*?)\n'", text, re.M | re.S)
+    dispatch = re.search(r'^  case \$ac_dashdash\$ac_option in\n(.*?)^done$', text, re.M | re.S)
+    if not registered or not dispatch:
+        raise ValueError('configure option registry or dispatch not found')
+    result = {}
+    for match in re.finditer(r'^(enable|with)_([a-z0-9_]+)$', registered[1], re.M):
+        name = match[2].replace('_', '-')
+        prefixes = ('enable', 'disable') if match[1] == 'enable' else ('with', 'without')
+        for prefix in prefixes:
+            result[f'--{prefix}-{name}'] = {
+                'meaning_upstream': match[0],
+                'source': f'configure:{text.count(chr(10), 0, registered.start(1) + match.start()) + 1}'}
+    for match in re.finditer(r'^  (-[^\n]*(?:\\\n[^\n]*)*)\)\n', dispatch[1], re.M):
+        header = re.sub(r'\\\n\s*', ' ', match[1])
+        for token in re.findall(r'(?<![\w-])--?[A-Za-z][A-Za-z0-9_-]*(?=[\s|)=]|$)', header):
+            result.setdefault(token, {
+                'meaning_upstream': header,
+                'source': f'configure:{text.count(chr(10), 0, dispatch.start(1) + match.start()) + 1}'})
+    return result
+
+
 def runtime_options(source):
     rst = (source / 'doc/unbound.conf.rst').read_text()
     headings = list(HEAD.finditer(rst))
@@ -82,6 +104,10 @@ def inventory(source, buildroot):
     build = {('configure-template' if key in TEMPLATES else 'configure', key):
              {'meaning_upstream': value, 'source': 'configure --help'}
              for key, value in help_options(help_text).items()}
+    documented = {key for _, key in build}
+    for token, data in accepted_options((source / 'configure').read_text()).items():
+        if token not in documented:
+            build[('configure-accepted', token)] = data
     env = help_text.split('Some influential environment variables:', 1)[1]
     for key, meaning in re.findall(r'^  ([A-Z][A-Z0-9_]*)\s{2,}([^\n]+)', env, re.M):
         build[('environment', key)] = {'meaning_upstream': meaning, 'source': 'configure --help'}

@@ -28,6 +28,32 @@ class UnboundInventoryTests(unittest.TestCase):
     def test_empty_help(self):
         self.assertEqual(inventory.help_options(''), {})
 
+    def test_accepted_options_include_hidden_inverse_and_literal_aliases(self):
+        text = """ac_user_opts='
+with_pic
+with_aix_soname
+enable_debug
+'
+  case $ac_dashdash$ac_option in
+  -prefix | --prefix | --pref)
+    ac_prev=prefix ;;
+  -prefix=* | --prefix=* | --pref=*)
+    prefix=$ac_optarg ;;
+  -with-* | --with-*)
+    generic=yes ;;
+done
+"""
+        options = inventory.accepted_options(text)
+        self.assertEqual(set(options), {'--with-pic', '--without-pic', '--with-aix-soname',
+                                       '--without-aix-soname', '--enable-debug', '--disable-debug',
+                                       '-prefix', '--prefix', '--pref'})
+        self.assertEqual(options['--with-pic'], {'meaning_upstream': 'with_pic', 'source': 'configure:2'})
+        self.assertNotIn('--with-', options)
+
+    def test_missing_configure_registry_is_error(self):
+        with self.assertRaisesRegex(ValueError, 'registry or dispatch'):
+            inventory.accepted_options('')
+
     def runtime_fixture(self, root, man=''):
         (root / 'doc').mkdir()
         (root / 'util').mkdir()
