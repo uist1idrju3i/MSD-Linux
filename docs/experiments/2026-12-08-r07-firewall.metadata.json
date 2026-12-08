@@ -1,0 +1,559 @@
+{
+  "base_commit": "dc93c64dee0b2c0f7dd9535fd970659ebccfc4a8",
+  "dirty_source": true,
+  "cases": {
+    "normal-A": {
+      "slot": "A",
+      "broken": false,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "3b1a4817f600d5b114e58ab3aa63452c7f69c0a5d10455fcf4f2363123494849",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 0,
+          "seconds": 427
+        },
+        {
+          "phase": "restart",
+          "status": 0,
+          "seconds": 57
+        }
+      ],
+      "evidence_directory": "qemu/qemu-normal-A-02"
+    },
+    "normal-B": {
+      "slot": "B",
+      "broken": false,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "3b1a4817f600d5b114e58ab3aa63452c7f69c0a5d10455fcf4f2363123494849",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 0,
+          "seconds": 425
+        },
+        {
+          "phase": "restart",
+          "status": 0,
+          "seconds": 53
+        }
+      ],
+      "evidence_directory": "qemu/qemu-normal-B"
+    },
+    "broken-A": {
+      "slot": "A",
+      "broken": true,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "eb6e9aa06c8aff9c284af75405572329621f56538c8ea59dde1a35b2bcfe40ba",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 0,
+          "seconds": 435
+        },
+        {
+          "phase": "restart",
+          "status": 0,
+          "seconds": 64
+        }
+      ],
+      "evidence_directory": "qemu/qemu-broken-A-03"
+    },
+    "broken-B": {
+      "slot": "B",
+      "broken": true,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "29600f95911c5d9d1184943f406a5be181eb0dfb7e2d06bcf5a0637ad75ecd10",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 0,
+          "seconds": 413
+        },
+        {
+          "phase": "restart",
+          "status": 0,
+          "seconds": 55
+        }
+      ],
+      "evidence_directory": "qemu/qemu-broken-B-02"
+    }
+  },
+  "failed_trials": {
+    "qemu-normal-A": {
+      "slot": "A",
+      "broken": false,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "3b1a4817f600d5b114e58ab3aa63452c7f69c0a5d10455fcf4f2363123494849",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 0,
+          "seconds": 427
+        },
+        {
+          "phase": "restart",
+          "status": 1,
+          "seconds": 44
+        }
+      ]
+    },
+    "qemu-broken-A-02": {
+      "slot": "A",
+      "broken": true,
+      "input_sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc",
+      "test_image_sha256": "29600f95911c5d9d1184943f406a5be181eb0dfb7e2d06bcf5a0637ad75ecd10",
+      "runner_sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c",
+      "phases": [
+        {
+          "phase": "fresh",
+          "status": 1,
+          "seconds": 408
+        }
+      ]
+    }
+  },
+  "artifacts": {
+    "images/Image": {
+      "bytes": 19925504,
+      "sha256": "2e6a28a109d6630e25ddc4d722578c2d568ad5ec67cad5003e380512102d8fa3"
+    },
+    "images/rootfs.squashfs": {
+      "bytes": 27734016,
+      "sha256": "2d8bbf4e1da0b1f4f0ed0f206a389869546811563e2ba2e8df233fdcfd54e846"
+    },
+    "images/sdcard.img": {
+      "bytes": 1241513984,
+      "sha256": "cd5280b9ce69d574903c7daa22d95815fe270d9acb12b70ea8c66e73097945fc"
+    },
+    "target/usr/sbin/nft": {
+      "bytes": 18288,
+      "sha256": "f5bf1c295bb8e64c65800db28bc79a1b9c38e81e52d336ea604040ca71ebd56f"
+    },
+    "target/usr/lib/rauc/ca.pem": {
+      "bytes": 10223,
+      "sha256": "dc6f8f02daa69761e0a3ca1c0b80d06a34e2dc3cee1a410a875c5a3d5b78a182"
+    }
+  },
+  "archive": {
+    "bytes": 407437,
+    "sha256": "16530aaf84f94558413b88eed46b510cb93bcb6ee9c7573c748988501a374c0d"
+  },
+  "members": {
+    "collect-evidence.py": {
+      "bytes": 5405,
+      "sha256": "decd81e5dea29345f017ba92a35a5924257b178eb3c548585a1d5162079cb5e1"
+    },
+    "conditions/image-verification.txt": {
+      "bytes": 2581,
+      "sha256": "778b5a9bd1971f455c299bcea6f696cfe1f49722ff880dacc6b6d804b7fdc433"
+    },
+    "conditions/nft-check-01.log": {
+      "bytes": 3635,
+      "sha256": "ad729f33ed1f772d61c06687c591d36c7a0657ca098f1eec807064206f24e4ae"
+    },
+    "conditions/nftables-configure-help.txt": {
+      "bytes": 7369,
+      "sha256": "06aa67bdd18b109eceb56f86464901914be290c8b3b3cced25a1a60796a7a691"
+    },
+    "conditions/options-coverage.json": {
+      "bytes": 598,
+      "sha256": "b8ebc7ac89e8041c66553e81eca883c461b4152ecf7d0ab0fe3d2051e2f14a49"
+    },
+    "conditions/versions-01-failed.txt": {
+      "bytes": 496,
+      "sha256": "dc01313f10e890888f0ffb6be3a521a8a610d239505b0904675e5487ddee17e5"
+    },
+    "conditions/versions.txt": {
+      "bytes": 999,
+      "sha256": "ff8dc28f147bbb78eeb8c4693fc108905694a686cf1e5e84fae5c507af1a6ad2"
+    },
+    "config/build/linux-custom/.config": {
+      "bytes": 229447,
+      "sha256": "28e180d491f9d47b2098ebc8d87803cf686174ddcff91d17bee03f160634733f"
+    },
+    "config/config": {
+      "bytes": 137361,
+      "sha256": "e219072015efd07c15b6d70429283ff5c6de5065241e2f0a64b99c3fb9e17041"
+    },
+    "logs/build-01.log": {
+      "bytes": 1760809,
+      "sha256": "647ba99f09eb587ec665c01ec727ccfd2a80917cb836c57eec7b9d66e8a2f173"
+    },
+    "logs/build-02.log": {
+      "bytes": 106808,
+      "sha256": "2a9ecf52621225f6e6def08fb2a97b5d9ebbd457cf78ca077bdd7c26e87c2b07"
+    },
+    "logs/check-doc-size-tests.log": {
+      "bytes": 803,
+      "sha256": "52ecabadaa43aad40fc5e9640f9d96fecbc6d506aaf3cdf4ccc4a3c93b5bf56d"
+    },
+    "logs/check-jisx0213-tests.log": {
+      "bytes": 1208,
+      "sha256": "759dba7b239a9f28dedca71aef74850b6c6cc56a74fe0bc3c8f8ed404d0a85f0"
+    },
+    "logs/check-links-tests.log": {
+      "bytes": 838,
+      "sha256": "ca508235dbe15e1702ee7a376a88f0b003affd776745ba2e3552642a258b5768"
+    },
+    "logs/check-releases-tests.log": {
+      "bytes": 2486,
+      "sha256": "f499444400bda54079b8bb39ff0b26fe079628c8b814f705b8b100b6f4c069bc"
+    },
+    "logs/check-site-tests.log": {
+      "bytes": 802,
+      "sha256": "5aaea6fac19b96cda2dbdcc6b84a915499a34e7e0736951d8aedf4d4edad86ac"
+    },
+    "logs/check-skills-tests.log": {
+      "bytes": 105,
+      "sha256": "fd49aba5f35c938be43436424bc3c2f9f2397a091da4f7e2a3cf10e5b4ba5abf"
+    },
+    "logs/code-lint-01.log": {
+      "bytes": 661,
+      "sha256": "1475c67d74d4385db8c097af9b9504b8a5624a36ffbdf115307c4e4975d83f6b"
+    },
+    "logs/component-tests.log": {
+      "bytes": 1140,
+      "sha256": "6356a49b09363d5256e6df85735a668a26b434be33584f5c9711d1c78a2899e1"
+    },
+    "logs/fault-tools-environment.log": {
+      "bytes": 400,
+      "sha256": "36d3aa487b8acb39aa186826a1cbc610351d1ce9f10016de2e5ecf71887d6fde"
+    },
+    "logs/host-auth-runtime-01.log": {
+      "bytes": 125,
+      "sha256": "9b95ed1bc249c3ee78ad2469d1bb1280ef693c4365a883a7fbf42c05fccc5159"
+    },
+    "logs/host-backend-01.log": {
+      "bytes": 1852,
+      "sha256": "9f21f9718d7c68a666c786aef85563f06135090a5a335beed7db0764b8714f83"
+    },
+    "logs/host-backend-02.log": {
+      "bytes": 1852,
+      "sha256": "aa692bac7724a437bd21729c6e655204f7842588d629f5280f0d32615411c55b"
+    },
+    "logs/host-backend-03.log": {
+      "bytes": 1852,
+      "sha256": "42d4f10a845d70ee876ccd6b61abab637555fbef2a9f4fc02ea109be5b596d8b"
+    },
+    "logs/host-buildroot-02.log": {
+      "bytes": 1378,
+      "sha256": "6ab3c23bfe1b298795b4e3817ca05f37f0ee57caff1cca8578cb03d537923349"
+    },
+    "logs/host-buildroot-03.log": {
+      "bytes": 1378,
+      "sha256": "d0afb5a20494ca04f5bb23a33cabcbc465d37098ad87dc98ece47cd785e83bca"
+    },
+    "logs/host-buildroot-auth-01.log": {
+      "bytes": 4032,
+      "sha256": "b69e061d38235bd08f455104b573837378f79fce2338bb051e9f41f740a28e75"
+    },
+    "logs/host-firewall-01.log": {
+      "bytes": 1249,
+      "sha256": "edd9ed8def01cc44e840a557e245ab326bb5753719bbd81c3172a3e2b553d158"
+    },
+    "logs/host-init-01.log": {
+      "bytes": 4039,
+      "sha256": "b10380a52dd5028ae883afd56f35bbf439b64f53f09f0630d322b76d37187805"
+    },
+    "logs/host-init-02.log": {
+      "bytes": 4583,
+      "sha256": "8eb9386a046264d4f9641e43a1e4a89e0d28cd89e06f7d82250f85a93440e212"
+    },
+    "logs/host-init-03.log": {
+      "bytes": 4594,
+      "sha256": "42ba27ee428675234d7f499aae9ac1f80bc390dc765145bfc3a0c6b90f378ea3"
+    },
+    "logs/host-live-ruleset-01.log": {
+      "bytes": 1448,
+      "sha256": "988c5bccf815051dbb0c82f6490be5adc2c0be647ee6d611f172127029811c40"
+    },
+    "logs/pki-ignore.log": {
+      "bytes": 72,
+      "sha256": "1eecd5cdf84f6064196a1ccc79d381b78b08bc4605265d567b3a49d6aad90304"
+    },
+    "logs/qemu-broken-A-02.log": {
+      "bytes": 4658,
+      "sha256": "d2d40e9122a92faaf285fd623da736d78b93042c8766101be285f6a58739e022"
+    },
+    "logs/qemu-broken-A-03.log": {
+      "bytes": 4969,
+      "sha256": "4e9535ee17698959a45919b94999df39d9d014a6de81265b771ca592a8517db7"
+    },
+    "logs/qemu-broken-A.log": {
+      "bytes": 1526,
+      "sha256": "66bd826c616c1bd3a057f7142fa26a3df4d47d374de4f19dd5383bea084221a7"
+    },
+    "logs/qemu-broken-B-02.log": {
+      "bytes": 4969,
+      "sha256": "f05e005463e4e42a93ad4cb15912858c96dd421caf9026cfb2e3974ef65829ab"
+    },
+    "logs/qemu-broken-B.log": {
+      "bytes": 1526,
+      "sha256": "66bd826c616c1bd3a057f7142fa26a3df4d47d374de4f19dd5383bea084221a7"
+    },
+    "logs/qemu-normal-A-02.log": {
+      "bytes": 564,
+      "sha256": "b3a394d602979c8efe8c34715d1205274d9e56f3b28b7ec3d8d746168e752943"
+    },
+    "logs/qemu-normal-A.log": {
+      "bytes": 535,
+      "sha256": "a59ace69b08f692dc3c78c5ba8a3cfb18f2ca1693ea638368449c2fd2036cc38"
+    },
+    "logs/qemu-normal-B.log": {
+      "bytes": 564,
+      "sha256": "da002478e1739f9a6eeccb0207dbd6e7ec4d1a837dcf4f4adf64ecedaef128c7"
+    },
+    "logs/shellcheck-02.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "logs/yomiyasu-component-01.log": {
+      "bytes": 3636,
+      "sha256": "9a88a4169f75df2130f142e2b834d89b164c5ca33e518363efb784e3cb14bfca"
+    },
+    "logs/yomiyasu-component-02.log": {
+      "bytes": 7249,
+      "sha256": "302bf7970d29c1ee354d9bea630491840d105c860259e585d2ab79c12dbd68b4"
+    },
+    "logs/yomiyasu-ledger-01.log": {
+      "bytes": 6397,
+      "sha256": "c9fbcf5ee479ec6370bfe5035c91376f1211c9ce4830791d06d9e28bf1f94105"
+    },
+    "logs/yomiyasu-ledger-02.log": {
+      "bytes": 11069,
+      "sha256": "d6457bce113a56635187bda5c58d1ed28aed6c4770f04b3fab0fccb499067c4b"
+    },
+    "logs/yomiyasu-ledger-03.log": {
+      "bytes": 6972,
+      "sha256": "96a53f9d66241e386e0e6e9a92f8cd7845395d038644d24b08cf4b041e1fa773"
+    },
+    "logs/yomiyasu-ledger-04.log": {
+      "bytes": 19134,
+      "sha256": "56925932509fa42b29bfdad30bc0d3f68f2c74f227325140ea9c642daddac93f"
+    },
+    "logs/yomiyasu-lint-01.log": {
+      "bytes": 512,
+      "sha256": "4861c324aebe5c5a5442e4812a7249bddf98a746bbe6ee2a2af8356d8a331580"
+    },
+    "logs/yomiyasu-lint-02.log": {
+      "bytes": 27244,
+      "sha256": "421ad9a8a22879c6133ac264c36eb7df40e587fad206fa819710f7d117326f9a"
+    },
+    "logs/yomiyasu-network-01.log": {
+      "bytes": 9885,
+      "sha256": "6ccfd65574fab908ae98fcd041eb1e2e8d45134a8ba55aa0053699fc39f2fbf3"
+    },
+    "logs/yomiyasu-network-02.log": {
+      "bytes": 11009,
+      "sha256": "b2e10e8b7e026593249e1df761b4e55736ad1a44400696d035e1d2ebfb1786db"
+    },
+    "logs/yomiyasu-product-02.log": {
+      "bytes": 9257,
+      "sha256": "be6c9a76b3b66f242ed62b31ed0729290e97744edfbc5bbf18a1b99934f42611"
+    },
+    "logs/yomiyasu-rauc-01.log": {
+      "bytes": 19105,
+      "sha256": "fd49a6ebc7677a63dbc8ec7b3d9fe8948a52d13049d0b10adb3b4839c4ff5dfc"
+    },
+    "qemu/qemu-broken-A-02/fresh.log": {
+      "bytes": 56091,
+      "sha256": "312cb0f6e9022de563ffcfdf0d7ededa1b6c7ad83f498bcc50f11b10695c757c"
+    },
+    "qemu/qemu-broken-A-02/fresh.process.json": {
+      "bytes": 191,
+      "sha256": "1d18615e117ffbae3087a2d74c1948490af9f8329a20b8c0a2d26042971e3bea"
+    },
+    "qemu/qemu-broken-A-02/result.json": {
+      "bytes": 395,
+      "sha256": "d1e3520e8b8b741ac33d934482cbe6dcab141a2540456b921ebcd8050b65b1a6"
+    },
+    "qemu/qemu-broken-A-03/fresh.log": {
+      "bytes": 40076,
+      "sha256": "45d65b5bc9d2911aab4730b8e3bd91ee2ac4bdb64c35c10a102f253564c5e3fd"
+    },
+    "qemu/qemu-broken-A-03/fresh.process.json": {
+      "bytes": 216,
+      "sha256": "7b85f50ca3977ac7a65e169ba660fd2308b363a9ef2b840e7bec64867642272c"
+    },
+    "qemu/qemu-broken-A-03/restart.log": {
+      "bytes": 4171,
+      "sha256": "ab72881cd3786f9f71eafee66a3073fa58a8f4a7623dd891fa66a093cfc16678"
+    },
+    "qemu/qemu-broken-A-03/restart.process.json": {
+      "bytes": 216,
+      "sha256": "2498500502b5f59f364526c8726d79e831a89bf1878d5f4894318c41c3f98c82"
+    },
+    "qemu/qemu-broken-A-03/result.json": {
+      "bytes": 473,
+      "sha256": "b8d1a021a6ca28833dbbc99ec9047a2932a3828adcf09dd2767e5eaf5d53ace6"
+    },
+    "qemu/qemu-broken-B-02/fresh.log": {
+      "bytes": 56269,
+      "sha256": "20f41e0cea6271786bb583a323a6b723e8289a79cd2ae46bb9cbca31b1063c3c"
+    },
+    "qemu/qemu-broken-B-02/fresh.process.json": {
+      "bytes": 216,
+      "sha256": "ee9186c676399eef8634c407b37e300524c99bd32ba30b12c5eccdbfaa616b1b"
+    },
+    "qemu/qemu-broken-B-02/restart.log": {
+      "bytes": 21340,
+      "sha256": "508d9d8bf4fa32844193f2aeabdde91fd3e53f3c1ed802e0d5b599627402df8a"
+    },
+    "qemu/qemu-broken-B-02/restart.process.json": {
+      "bytes": 216,
+      "sha256": "2498500502b5f59f364526c8726d79e831a89bf1878d5f4894318c41c3f98c82"
+    },
+    "qemu/qemu-broken-B-02/result.json": {
+      "bytes": 473,
+      "sha256": "f2f4d722c2f12f3f7b2d768f793907bf4786ef426df1ffaeaa28c61092b31efc"
+    },
+    "qemu/qemu-normal-A-02/fresh.log": {
+      "bytes": 57826,
+      "sha256": "f5d5ea98654a76b45b508a6f957f30e2cbe670e39bea0baf400546d9427294e4"
+    },
+    "qemu/qemu-normal-A-02/fresh.process.json": {
+      "bytes": 215,
+      "sha256": "b59821e227bc480f033d4d3a9faa8ec8f39a2d1d5ee7fc479e0d81ed1a668998"
+    },
+    "qemu/qemu-normal-A-02/restart.log": {
+      "bytes": 21692,
+      "sha256": "2041d69435b16dfc9088f0cc8538e28adf841d3975147f3657d877b20f5c1980"
+    },
+    "qemu/qemu-normal-A-02/restart.process.json": {
+      "bytes": 216,
+      "sha256": "2e9f61d8171da6dc380ed695214c89146a6e7eb18ad3f6cdad3f39e402953d65"
+    },
+    "qemu/qemu-normal-A-02/result.json": {
+      "bytes": 474,
+      "sha256": "a5fa03dd29e8e2b8291d29a281239012ae375157298b7a44a1c290b43774924e"
+    },
+    "qemu/qemu-normal-A/fresh.log": {
+      "bytes": 57877,
+      "sha256": "6f6d0af83769d3bb32388696d4396b9bf5b3a6e78d474bf89e83543ee2e1e6bf"
+    },
+    "qemu/qemu-normal-A/fresh.process.json": {
+      "bytes": 215,
+      "sha256": "b59821e227bc480f033d4d3a9faa8ec8f39a2d1d5ee7fc479e0d81ed1a668998"
+    },
+    "qemu/qemu-normal-A/restart.log": {
+      "bytes": 20029,
+      "sha256": "f8b2457c95c5fcd7da52007e228024b1b7aa0e01a8b57a8b4f8e4ed817dc7212"
+    },
+    "qemu/qemu-normal-A/restart.process.json": {
+      "bytes": 191,
+      "sha256": "8e08e00807dd450d2e0f1c679e12ba990fd0841ea1facbd6dc8f79dfe97e9625"
+    },
+    "qemu/qemu-normal-A/result.json": {
+      "bytes": 474,
+      "sha256": "7443a21143ff6d11d2b196c5c625bdbd91360ba459f8e6a149462b1fdee08fa4"
+    },
+    "qemu/qemu-normal-B/fresh.log": {
+      "bytes": 57728,
+      "sha256": "c7661631988d323348861477045e167f23b0ddd82162644b38f577767f582e92"
+    },
+    "qemu/qemu-normal-B/fresh.process.json": {
+      "bytes": 215,
+      "sha256": "1ec7de7f982e7dd60a327a86fb986eae64c30cffa79269883eab60cc6782487e"
+    },
+    "qemu/qemu-normal-B/restart.log": {
+      "bytes": 21682,
+      "sha256": "24ba4fd37d4eadc164704ee295109fd4e352ca7492bf8bf4034b2f05862a28ca"
+    },
+    "qemu/qemu-normal-B/restart.process.json": {
+      "bytes": 216,
+      "sha256": "a61e6272d5440e2a215dd1cfd43483391c403d66dbbdde80813c29a11bcc8a50"
+    },
+    "qemu/qemu-normal-B/result.json": {
+      "bytes": 474,
+      "sha256": "af434749b0ecd5aab9d44f79535d4244f96fdaed878e291c89b3d68d3159b374"
+    },
+    "results.csv": {
+      "bytes": 681,
+      "sha256": "d9d34a703cfad53abe27ff68380649228a508da3f016c406aecab2029da79df0"
+    },
+    "source.patch": {
+      "bytes": 28721,
+      "sha256": "e466eafae928d386bcccd3e672bbf804c283f2756d8875533a9ba42f82a63f20"
+    },
+    "source/board/cardputerzero/linux.fragment": {
+      "bytes": 19132,
+      "sha256": "a08cd66195d4e16972f7c3de5b5b39c2d3078732fcc8c440b61de2f41333efad"
+    },
+    "source/board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay": {
+      "bytes": 1403,
+      "sha256": "19d241552f9cf78433afff5b615284e383ebd5a26a35b7db00c23012d13242b3"
+    },
+    "source/board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables": {
+      "bytes": 325,
+      "sha256": "efac5ec0f99cdd47ebd39774b648b3735772bd278bdcf7a0f2b17315b50812f8"
+    },
+    "source/board/cardputerzero/rootfs-overlay/etc/init.d/S40network": {
+      "bytes": 468,
+      "sha256": "09aa209108e352d878933cbc89b61b2442e5ac500bfbf98815bb05448d5135e5"
+    },
+    "source/board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-health": {
+      "bytes": 3119,
+      "sha256": "0fd1954ae03eb36658c19244666b1a20915ae04b7fb6d84e801524a256ad5d5f"
+    },
+    "source/board/cardputerzero/rootfs-overlay/etc/nftables.conf": {
+      "bytes": 987,
+      "sha256": "6d6b9920828840368c16e9da137419231adfd1b5f43e0113e8e4efe6120dfda5"
+    },
+    "source/board/cardputerzero/rootfs-overlay/usr/libexec/msd/firewall-policy.awk": {
+      "bytes": 546,
+      "sha256": "2e91faec2259b7bb52978379a15c0c807f0f54b96009437f7653ae01fde284b0"
+    },
+    "source/board/cardputerzero/rootfs-overlay/usr/libexec/msd/msd-firewall": {
+      "bytes": 812,
+      "sha256": "0a47b2a08ba96d420763943969b146897ebdd36a478d647b19b9f885840d1b79"
+    },
+    "source/configs/msd_cardputerzero_defconfig": {
+      "bytes": 3445,
+      "sha256": "8a78718b80c67adcc8fe593a3771ae2bba2c50ebacda738a9ddf14c22ea29988"
+    },
+    "source/tests/init-scripts/run.sh": {
+      "bytes": 11919,
+      "sha256": "18c11305bb53bf369df43b239f1f4fb9c7619589ac29fe8dcbc8317d3d9ba78e"
+    },
+    "source/tests/msd-firewall/qemu.py": {
+      "bytes": 6060,
+      "sha256": "e8fd5a0f4447c567e958ec50cc3f1215c972cefa7a3780e1278c78b8e0acad2c"
+    },
+    "source/tests/msd-firewall/run.py": {
+      "bytes": 7654,
+      "sha256": "53d65c7226970bc7181554e1f1c8db404180cd1250ceadc6a80ab3becba056a3"
+    },
+    "source/tests/msd-firewall/run.sh": {
+      "bytes": 56,
+      "sha256": "e46d003493646ba69f2c754106e79b16e949405a54852faf26478f8b715556f2"
+    },
+    "source/tests/rauc-backend/run.py": {
+      "bytes": 87133,
+      "sha256": "2ea9c3f3b665363d564c27e43e35cb6fc8152a41a878077ab7b71ae4532e2662"
+    },
+    "upstream/Makefile.am": {
+      "bytes": 10700,
+      "sha256": "fc0b17fbcfb94a1118c2b526a324d55fe60896aac62c4db8214563d708bbb113"
+    },
+    "upstream/configure.ac": {
+      "bytes": 7040,
+      "sha256": "43b05f3ffcb81c9736d36b1a613ff186f7520ff0e9a226ab634c0561d6d1b9e0"
+    },
+    "upstream/src/main.c": {
+      "bytes": 13631,
+      "sha256": "30fd136d21df4c3d0c7a03fb0bc3a84044e1f2b12c1bfb86e68e9715f90a1c43"
+    }
+  },
+  "upstream": {
+    "nftables-1.1.7.tar.xz": {
+      "bytes": 1062488,
+      "sha256": "a6fbf060d8d4fff001517a2b94f356bb4366bfbf0ba366366f9d27cc38caa58f"
+    }
+  }
+}

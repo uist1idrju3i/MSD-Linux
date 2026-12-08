@@ -13,6 +13,14 @@ Landlockはkernelで有効だがpolicy適用は未実装であり、小さいRAU
 `/data` rootの権限は変更しない。boot時の永続writeを追加せず、TLS検証と既存transport上限も維持する。
 状態は[権限境界](../research/security/privileges.md)と[実験記録](../experiments/2026-12-08-r04-fetch-user.md)で追跡する。
 
+## 通信前firewallの決定（2026-12-08）
+
+| 判断 | 決定 | 状態 |
+|---|---|---|
+| 入力・転送・出力 | 受信と転送を既定拒否、送信は無制限。IPv6は維持する | nftablesのinet table、drop/drop/acceptで実装。[採否](../research/component-options/nftables.md) |
+| 読込み失敗 | networkだけを開始せず、残りのboot・local login・readyは継続する。将来のnetwork daemonも同じgateを守る | RO ruleset、S35、overlayのS40、RAM markerと実効policyのcheck。[起動契約](../research/security/network.md) |
+| A/B確定 | 外部到達性は必須にしない。firewall-load失敗はimageの完全性の問題としてmark-goodを拒否するが、自動rebootせずbootを続ける | S99のtrial healthにcheckを追加し、trial未確定を保つ。他のhealth故障のrebootは変更しない。[試験と未確認](../experiments/2026-12-08-r07-firewall.md) |
+
 ## 暗号移行の決定（2026-12-07）
 
 | 判断 | 決定 | 状態 |

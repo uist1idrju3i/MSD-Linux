@@ -1,0 +1,15 @@
+#!/bin/sh
+
+case "${1:-start}" in
+	start)
+		printf '%s\n' 'Loading firewall: 0%. Safe to power off.'
+		if /usr/libexec/msd/msd-firewall load; then
+			printf '%s\n' 'Loading firewall: 100%.'
+		else
+			printf '%s\n' 'Firewall unavailable. Network disabled; boot will continue.' >&2
+		fi
+		;;
+	stop) ;;
+	*) exit 1 ;;
+esac
+exit 0
