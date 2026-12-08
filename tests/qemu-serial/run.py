@@ -298,8 +298,24 @@ class LoginTest(unittest.TestCase):
             else:
                 with self.assertRaises(ValueError):
                     guest.session.admin("powerfail-write")
-            self.assertTrue(any(b"-- /bin/touch /data/.msd-powerfail-ro-check;" in value
+            self.assertTrue(any(b"-- /bin/touch /data/.msd-powerfail-ro-check 2>/dev/null;" in value
                                 for value in guest.sent))
+
+    def test_only_expected_powerfail_write_error_is_hidden_from_serial_checker(self):
+        for operation in ("powerfail-write", "identity"):
+            guest = LoginGuest("user", status=b"1" if operation == "powerfail-write" else b"0")
+            guest.session.login("user")
+            guest.session.admin(operation)
+            command = next(value for value in guest.sent if value.startswith(b"sudo "))
+            result = subprocess.run(["sh", "-c", "sudo() { printf 'touch: Read-only file system\\n' >&2; return 1; }; " + command.decode()],
+                                    capture_output=True, check=True)
+            self.assertRegex(result.stdout, rb"MSD_SUDO_[a-f0-9]+:1")
+            with tempfile.TemporaryDirectory() as temporary:
+                log = Path(temporary) / "serial.log"
+                log.write_bytes(result.stdout + result.stderr)
+                checked = subprocess.run(["bash", str(ROOT / "board/cardputerzero/qemu/check-serial-log.sh"), str(log)],
+                                         capture_output=True)
+            self.assertEqual(checked.returncode, 0 if operation == "powerfail-write" else 1)
 
     def test_passwordless_sudo_and_policy_probes_fail_closed(self):
         for status in (b"0", b"1", b"127", b""):

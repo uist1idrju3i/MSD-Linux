@@ -316,8 +316,9 @@ class Session:
         start = len(self.text)
         command = shlex.join(self.admin_commands[operation]).encode()
         options = b" -i" if operation == "root-shell" else b""
+        redirect = b" 2>/dev/null" if operation == "powerfail-write" else b""
         self._send(b"sudo -k -p '" + SUDO_PROMPT + b"'" + options + b" -- " + command +
-                  b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
+                  redirect + b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
         self.receive(SUDO_PROMPT, timeout)
         self._send(self.capture.credentials.password)
         self.receive(marker + b":", timeout)
