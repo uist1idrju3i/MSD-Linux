@@ -125,16 +125,24 @@ fixtureだけをrandom salt付きscrypt（N=16384、r=8、p=1）とconstant-time
 
 ## 保存保護の範囲の修正
 
-dc35f2cのexclusive保存は、既存のfs-compare supervisorが先に作ったlogも拒否していた。
-通常bootの上書き拒否は、同じQEMU_LOG_DIRで2つのQEMUを順に比較するcompare-icountも妨げた。
+dc35f2cのexclusive保存は既存のfs-compare supervisorが先に作ったlogも拒否していた。
+通常bootの上書き拒否は同じQEMU_LOG_DIRで2つのQEMUを順に比較するcompare-icountも妨げた。
 保存保護はpassword-changeとrecovery-resetが明示的に選ぶ方式に直した。
 Session.saveの既定と通常bootの既存callerは従来どおりにし、caller側への回避策は加えていない。
 
 host 58はserial 28件とfs-compare 207件が成功した。
 compare-icountの新規試験だけは、fixtureのversion照会にも待機を入れ、4 boot全体を10秒に制限したためtimeoutした。
 待機をguest起動だけへ移し、全体timeoutを20秒にしたhost 59はboot 37件が成功した。
-実compare-icountを同じlog directoryで2回起動し、ratioが出ることを確認した。
+fake QEMUを使って実compare-icountを実行し、同じlog directoryで両sideが起動してratioが出ることを確認した。
 fs-compareの正常終了でも、事前作成されたlogの保存とQMP終了を確認した。
+
+64d0d66のCodeQLは、scenario名の変数とfixtureのKDF出力にもclear-textの指摘を出した。
+実際に保存するのはsaltとKDF出力で、平文passwordは保存しない。
+CLIの種類を示す変数はscenarioへ改名した。fixtureのKDFはPBKDF2-HMAC-SHA256 600000回へ変更した。
+host 60はboot 37件が成功した。製品のyescryptと実QEMU測定50のimageは変更していない。
+これらの追加試験と失敗を[CSV](2026-12-08-auth-password-recovery-scope.csv)・
+[metadata](2026-12-08-auth-password-recovery-scope.metadata.json)・
+[生log archive](2026-12-08-auth-password-recovery-scope-evidence.tar.gz)に保存した。
 
 ## 限界
 

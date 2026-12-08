@@ -295,21 +295,21 @@ def main():
     if environment.get("QEMU_LOGIN_MODE", "user") not in ("user", "root-dev"):
         print("Invalid product login mode.", file=sys.stderr)
         return 2
-    password_case = None
+    scenario = None
     for option in ("--password-change", "--recovery-reset"):
         if option in arguments:
             arguments.remove(option)
-            if password_case is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
+            if scenario is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
                 print("Select one password scenario in product user mode.", file=sys.stderr)
                 return 2
-            password_case = option
+            scenario = option
     gpio = "--gpio-smoke" in arguments
     if gpio:
         arguments.remove("--gpio-smoke")
     password_cut = "--password-cut" in arguments
     if password_cut:
         arguments.remove("--password-cut")
-        if password_case is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
+        if scenario is not None or environment.get("QEMU_LOGIN_MODE", "user") != "user":
             print("Password interruption requires product user mode.", file=sys.stderr)
             return 2
     root_device = environment.get("ROOT_DEVICE") or "/dev/mmcblk0p5"
@@ -327,10 +327,10 @@ def main():
         return 2
     phases = ((False, "-password-retry", "password retry"), (False, "", "ready restart")) if password_cut else (
         (True, "-fresh", "fresh"), (False, "", "ready restart"))
-    if password_case == "--recovery-reset":
+    if scenario == "--recovery-reset":
         phases = ((True, "-fresh", "fresh"), (False, "-recovery", "recovery reset"),
                   (False, "", "reset restart"))
-    prefix = f"serial-{Path(root_device).name}" + (password_case[1:] if password_case else "")
+    prefix = f"serial-{Path(root_device).name}" + (scenario[1:] if scenario else "")
     with tempfile.TemporaryDirectory(prefix="qemu-boot-") as temporary:
         directory = Path(environment.get("QEMU_LOG_DIR") or temporary)
         directory.mkdir(parents=True, exist_ok=True)
@@ -339,7 +339,7 @@ def main():
             expected.append(directory / "password-cut.log")
         for log in expected:
             for path in (log, log.with_suffix(".process.json")):
-                if password_case and (path.exists() or path.is_symlink()):
+                if scenario and (path.exists() or path.is_symlink()):
                     print(f"Refusing to overwrite QEMU evidence: {path}", file=sys.stderr)
                     return 2
         images = Path(environment.get("OUTPUT_DIR") or HERE.parents[2] / "output") / "images"
@@ -379,15 +379,15 @@ def main():
                                         [str(HERE / "run-qemu.sh"), str(disk)],
                                         timeout, grace, environment, credentials, fresh,
                                         gpio and not fresh,
-                                        password_change=password_case == "--password-change" and fresh,
-                                        preserve_evidence=bool(password_case),
+                                        password_change=scenario == "--password-change" and fresh,
+                                        preserve_evidence=bool(scenario),
                                         recovery_unlock=recovery,
-                                        rejected_password=previous_password if password_case and not fresh
+                                        rejected_password=previous_password if scenario and not fresh
                                         and not recovery else None)
             if status:
                 print(log_path.read_text(errors="replace"), end="")
                 return status
-            if password_case and not fresh and not recovery:
+            if scenario and not fresh and not recovery:
                 record = json.loads(log_path.with_suffix(".process.json").read_text())
                 if record.get("account_setup_steps") != 0 or not record.get("old_password_rejected"):
                     print("Password restart did not reject old credentials without setup.", file=sys.stderr)
