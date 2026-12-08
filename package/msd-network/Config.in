@@ -1,0 +1,7 @@
+config BR2_PACKAGE_MSD_NETWORK
+	bool "msd-network"
+	depends on BR2_aarch64
+	depends on BR2_PACKAGE_WPA_SUPPLICANT
+	depends on BR2_PACKAGE_DHCPCD_ENABLE_PRIVSEP
+	help
+	  Firewall-gated, RAM-only product network startup.

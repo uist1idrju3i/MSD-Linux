@@ -4,7 +4,40 @@
 
 ## 現行コードから分かること
 
-現行はBusyBox initが起動するshell scriptを中心に構成されています。RAUC streamingは下記の専用userへ分離します。その他のdaemonの役割分離は設計案です。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+現行はBusyBox initが起動するshell scriptを中心に構成されています。RAUC streamingとP1 stage 1のnetworkを下記の境界へ分離します。他のdaemonの役割分離は設計案です。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+
+## P1 stage 1: Wi-FiとDHCPの境界
+
+UID/GID 202を`msd-wifi`、203を`dhcpcd`へ予約する。
+既存users tableと生成accountとの衝突を検査する。
+両者はlocked・`/bin/false`・home作成なし・追加groupなし。
+passwdのhome欄は`/`となり、dhcpcdのchroot先も`/`である。
+専用の空chrootによるpath隔離は提供しない。dhcpcdの非特権processは上流のRLIMITとseccompも使う。
+UID 0のproxyを残すため、root所有data/deviceの完全な拒否とは扱わない。path/device/FDの制限はR08に残る。
+
+| process | 資格情報・権限 |
+|---|---|
+| supplicant | UID/GID 202、supplementary groups空、ambient/effective/boundingはNET_ADMIN・NET_RAWだけ。NNP=1、seccomp filterあり |
+| dhcpcd manager/proxy | rootから起動。bounding/effectiveをNET_ADMIN・NET_RAW・NET_BIND_SERVICE・SETUID・SETGID・SYS_CHROOTへ限定し、NNP=1。privsepのUID 203 processは上流のsetgroups/setgid/setuidでdropする |
+| resolver hook | dhcpcdの特権経路から固定binaryを呼ぶ。受信文字列をshellとして実行せず、address・interface名と長さを検査する。全出力は/run内 |
+
+root launcherは固定daemonだけをexecし、引数で別programを選ばせない。
+起動環境を消して全継承FDを閉じ、stdinは/dev/null、stdout/stderrはroot所有の固定RAM logへ差し替える。
+logは各64 KiBのfile-size limitを持ち、core dumpも禁止する。
+file capabilityは付けず、一般userが実行して追加権限を得る経路を作らない。
+管理操作のsudo再認証は維持し、NOPASSWDは追加しない。
+
+**NET_ADMINだけならnftablesを変更できる。**
+今回の小さいfilterはsocket/socketpairのAF_NETLINK＋NETLINK_NETFILTERをEPERMにする。
+io_uring_setupも拒否し、別ABIは拒否する。exec/fork後もfilterは継承される。
+NETLINK_ROUTEとNETLINK_GENERICは残し、dhcpcdとnl80211の必要経路を維持する。
+Landlockのfilesystem/TCP制御ではnetlinkのprotocolを選別できず、この代替にはならない。
+
+これは完全なnetwork/path sandboxではない。NET_ADMINのroute/link・interface名の変更、NET_RAWのL2アクセス、
+許可済みsocket、特権processから後で渡されるFDを全て仲介する仕組みではない。
+filesystemのLandlock/mount namespace、より狭いsyscall面、daemon内部の再接続gateはR08/R06に残す。
+このfilterだけでfirewallを迂回できないとは扱わない。
+brokerは追加しない。[試験](../../experiments/2026-12-08-p1-network-privsep.md)でcapability・NNPと拒否を区別する。
 
 ## R04の第一段階: RAUC streamingの専用UID
 
@@ -57,9 +90,9 @@ daemonの名前は役割を表す仮称です。RAUC streaming以外のdaemon用
 | 役割 | user・必要な入力/FD | 書込み・通信 | 持たせない権限・IPCの認可 |
 |---|---|---|---|
 | 通常CLI・アプリ | 一般user、割り当てたconsoleと必要な周辺device | user自身のdata領域。通信は機能ごとに判断 | raw block、全GPIO/I2C、module load、mount、更新鍵変更。単なる同一groupを管理操作の無条件な許可にしない |
-| Wi-Fi認証 | supplicantの必要なnl80211/control FD、秘密のprofile | 必要な無線認証・control socketのみ | root shell hook、AP/P2P/WPS等の不要機能。CAP_NET_ADMINが必要なら保持箇所と起動後dropの可否を上流コードで確認 |
+| Wi-Fi認証 | stage 1はUID 202、NET_ADMIN/RAW、空RAM設定と限定socket | 必要な無線認証・control socketのみ | root shell hook、AP/P2P/WPS等は無効。資格情報保存と実機認証は後続stage |
 | IP設定・DHCP | 上流のprivsep userと限定helper | lease/DUID、必要なinterfaceとroute操作 | DHCP入力から任意file・shell操作をさせない。helperへの要求はinterface・操作・長さを制限する |
-| DNS・時刻 | 各専用user、限定した設定・CA、必要FD | 自身のcache、許可した上流。時刻変更は限定helper/必要capability | DNS parserに時刻変更権限、時刻parserに全data書込み等をまとめない。TLS初期時刻の扱いは[通信設計](network.md)へ分ける |
+| DNS・時刻 | DNSはglibc stubと固定RAM hook。NTS client未選定 | DNS hookに時刻変更権限を渡さない。将来のNTSは限定したCA・必要FDを使う | quorumとRTC初期時刻・更新は[通信設計](network.md)の利用者決定に従う。stage 1は時計を変更しない |
 | 更新候補発見・download | 非特権user、CA・最小設定 | modeを限定したstaging領域、HTTPS | block device、boot file、管理socketの任意操作。ReleasesのAPI応答を更新認可にしない |
 | 更新検証・展開 | networkなしの隔離process、上限付き入力 | boundedな作業領域と必要な出力FD | active slot、全data、mount、再起動、外向きsocket。展開内容・sizeを検査前に信用しない |
 | 更新認可・writer | 短命の特権helper、信頼する公開鍵、認可済みtuple | 検査したinactive slot、限定した状態file | parserが選んだ任意device・offset・鍵・command。署名済みのhash/lengthと実際の入力bytesを独立に照合する |

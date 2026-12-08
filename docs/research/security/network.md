@@ -35,6 +35,40 @@ ARPや無線管理frameをinet firewallで防げるとはしません。DHCPのc
 
 ## network開始のgate契約
 
+### P1 stage 1の起動経路
+
+`S45msd-network`はS40の後で同じhelperを検査し、失敗時はdaemonを開始しない。
+既定のS41dhcpcdとsupplicantのifup hookはtargetから除く。
+root launcherもfork/UID dropの前に再検査する。
+再起動・reloadは停止後に同じ開始経路へ戻る。
+ruleset変更の常時監視、daemon内部の再接続・lease renewを一時停止する仕組みは未実装であり、R06/R08に残る。
+
+supplicantはnl80211 station、OpenSSL、SAEとPMFを有効にする。
+global control socketとinterface matchで無線の出現を待つ。
+設定はROの`/etc/msd-network`からRAMへコピーし、`update_config=0`・`pmf=2`とする。
+network blockはなく、資格情報を持たずAPへ接続しない。
+dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
+stage 1のDUID-LLとSLAAC hwaddrは永続secretを生成しない。privacyと複数linkの優先度はR06の残件。
+
+利用者はDNSを**glibc stubのみ**と決めた。
+dhcpcdの標準hookを使わず、専用helperがaddressだけを検証してRAMのresolver状態を更新する。
+interface別に保存し、切断時に該当情報を消す。`/run/resolv.conf`は一時fileからrenameし、最大3 serverをinterface名順に集約する。
+受信domain/search項目は採らず、IPv6 link-local DNSには検証済みinterfaceのscopeを付ける。
+DHCP/RAのDNSは未認証入力であり、この方式はDNSSEC検証もDoTも提供しない。
+Unbound・dnsmasqは追加しない。
+
+資格情報は将来、利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。
+root所有の0700 directory・0600 file、schema制限とatomic writeを使う決定である。
+実装はstage 3であり、現在のS03は引き続き未知の/data/etc fileを取り込まない。
+stage 1は/dataへのdirectory作成・chmod・保存を追加しない。
+
+NTSは異なる4運用者のうち3者のquorumを要求する。clientは未選定。
+RTCが不正なら利用者が概略時刻を設定し、平文NTPへのfallbackと証明書時刻検証の迂回はしない。
+NTS同期成功後にRTCへ書く。今回のdaemonは時計もRTCも変更しない。
+
+[権限とnetfilter制限](privileges.md)、[全build option](../component-options/network-stage1.md)、
+[試験条件と未確認](../../experiments/2026-12-08-p1-network-privsep.md)を参照する。
+
 S35のhelperはroot専用RAM directory `/run/msd-firewall`のreadyを消し、blockedを作ります。
 boot中のprogressと失敗表示は案Cに従い英語とし、永続log・cacheを追加しません。stopでrulesetをflushしません。
 load後に`nft -s list ruleset`からtableが1個、input/forward/outputのfilter hook・priority 0とdrop/drop/acceptが一致することを確認します。

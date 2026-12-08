@@ -1,0 +1,15 @@
+case,slot,phase,status,seconds,dhcpv4_product,dhcpv4_udhcpc,dhcpv4_dhcpcd_control,evidence
+normal-a-01,A,fresh,1,567,,,,qemu-normal-a-01/fresh.log
+normal-b-01,B,fresh,1,568,,,,qemu-normal-b-01/fresh.log
+diagnose-a-02,A,restart,1,450,,,,qemu-diagnose-a-02/restart.log
+normal-a-03,A,fresh,1,664,,,,qemu-normal-a-03/fresh.log
+normal-a-04,A,fresh,1,577,,,,qemu-normal-a-04/fresh.log
+normal-b-04,B,fresh,1,563,,,,qemu-normal-b-04/fresh.log
+broken-a-04,A,fresh,0,493,,,,qemu-broken-a-04/fresh.log
+broken-a-04,A,restart,0,92,,,,qemu-broken-a-04/restart.log
+broken-b-04,B,fresh,124,1000,,,,qemu-broken-b-04/fresh.log
+normal-a-05,A,fresh,1,475,,,,qemu-normal-a-05/fresh.log
+normal-b-05,B,fresh,0,647,0,0,0,qemu-normal-b-05/fresh.log
+normal-b-05,B,restart,0,279,0,0,0,qemu-normal-b-05/restart.log
+broken-b-06,B,fresh,0,408,,,,qemu-broken-b-06/fresh.log
+broken-b-06,B,restart,0,53,,,,qemu-broken-b-06/restart.log
