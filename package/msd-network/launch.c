@@ -9,6 +9,7 @@
 #include <linux/netlink.h>
 #include <linux/seccomp.h>
 #include <pwd.h>
+#include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -104,13 +105,20 @@ static void capabilities(uint64_t mask, int ambient)
 				fail("raise ambient");
 }
 
+static void runtime_limits(void)
+{
+	struct rlimit zero = {0, 0};
+	struct rlimit log_limit = {65536, 65536};
+	if (signal(SIGXFSZ, SIG_IGN) == SIG_ERR || setrlimit(RLIMIT_CORE, &zero) ||
+	    setrlimit(RLIMIT_FSIZE, &log_limit) || chdir("/"))
+		fail("runtime limits");
+}
+
 int main(int argc, char **argv)
 {
 	int wifi = argc == 2 && strcmp(argv[1], "wifi") == 0;
 	int dhcp = argc == 2 && strcmp(argv[1], "dhcp") == 0;
 	uint64_t mask = (UINT64_C(1) << CAP_NET_ADMIN) | (UINT64_C(1) << CAP_NET_RAW);
-	struct rlimit zero = {0, 0};
-	struct rlimit log_limit = {65536, 65536};
 	struct rlimit descriptors;
 	struct passwd *user;
 	char *wifi_args[] = {"/usr/sbin/wpa_supplicant", "-Dnl80211",
@@ -144,8 +152,7 @@ int main(int argc, char **argv)
 		"/run/msd-network/dhcp.lock", O_RDONLY | O_CREAT | O_NOFOLLOW, 0600);
 	if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB))
 		fail("network lock");
-	if (setrlimit(RLIMIT_CORE, &zero) || setrlimit(RLIMIT_FSIZE, &log_limit) || chdir("/"))
-		fail("runtime limits");
+	runtime_limits();
 	if (dhcp)
 		mask |= (UINT64_C(1) << CAP_NET_BIND_SERVICE) |
 			(UINT64_C(1) << CAP_SETUID) | (UINT64_C(1) << CAP_SETGID) |

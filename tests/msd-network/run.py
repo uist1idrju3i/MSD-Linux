@@ -123,6 +123,17 @@ class Network(unittest.TestCase):
         result = subprocess.run([binary], check=True, text=True, capture_output=True)
         self.assertIn("NETFILTER_DENIED_ROUTE_GENERIC_ALLOWED=1", result.stdout)
 
+    def test_log_limit_survives_exec_and_restart(self):
+        binary = self.root / "log-limit"
+        log = self.root / "daemon.log"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror",
+                        str(ROOT / "tests/msd-network/log-limit.c"), "-o", str(binary)], check=True)
+        for _ in range(2):
+            result = subprocess.run([binary, log], text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("LOG_LIMIT_SURVIVED_EXEC_AND_EFBIG=1", result.stdout)
+            self.assertEqual(log.stat().st_size, 65536)
+
     def init(self, blocked, missing=False):
         calls = self.root / "calls"
         commands = self.root / "bin"
