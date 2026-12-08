@@ -10,7 +10,7 @@ meson,project,json,JSON出力,enabled,あり,最新stableも1.15.2・差なし,e
 meson,project,gpt,GPT操作,auto,あり,最新stableも1.15.2・差なし,disabled,不採用,既存MBRの固定partitionを更新し、表を書き換えない,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L27
 meson,project,composefs,composefs artifact,disabled,あり,最新stableも1.15.2・差なし,disabled,不採用,bootとSquashFSのblock imageだけを更新する,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L32
 meson,project,pkcs11_engine,PKCS#11 engine,true,あり,最新stableも1.15.2・差なし,target=false / host=false,不採用,今回HSMを必須にしない。recipeのOpenSSL ENGINE強制とは別,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L37
-meson,project,streaming_user,streaming helperの実行user,nobody,あり,最新stableも1.15.2・差なし,nobody,採用,network helperを非特権にし、②でuidと権限を確認する,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L44
+meson,project,streaming_user,streaming helperの実行user,nobody,あり,最新stableも1.15.2・差なし,target=msd-fetch / host=nobody,採用,製品は専用UID/GID 201。host標準buildはstreaming無効。R04の資格情報とDAC境界を検査する,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L44
 meson,project,systemdunitdir,systemd unit配置,空文字（自動配置）,あり,最新stableも1.15.2・差なし,未設定,不採用,製品はBusyBox initでservice=false,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L51
 meson,project,systemdcatalogdir,systemd catalog配置,空文字（自動配置）,あり,最新stableも1.15.2・差なし,未設定,不採用,製品はBusyBox initでservice=false,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L56
 meson,project,dbuspolicydir,D-Bus policy配置,空文字（自動配置）,あり,最新stableも1.15.2・差なし,未設定,不採用,常駐D-Busを導入しない,https://github.com/rauc/rauc/blob/v1.15.2/meson_options.txt#L61
@@ -48,7 +48,7 @@ system.conf,keyring,allow-partial-chain,中間CAをtrust anchor化,false,あり,
 system.conf,keyring,allowed-signer-cns,署名者CN制限,なし,あり,最新stableも1.15.2・差なし,OPEN,保留,PKI責任者と命名・rotation手順を④で決める。compatible検査は残す,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L305
 system.conf,keyring,check-crl,CRL検証,false,あり,最新stableも1.15.2・差なし,OPEN（決定までfalse）,保留,CRL自身の期限と配布・clock問題があり運用判断を要する,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L322
 system.conf,keyring,check-purpose,証明書の用途検査,未設定（OpenSSL既定）,あり,最新stableも1.15.2・差なし,codesign,採用,④で専用release証明書の用途とchain拒否を試す,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L332
-system.conf,streaming,sandbox-user,取得helperのuser,nobody,あり,最新stableも1.15.2・差なし,nobody,採用,書込みworkerとは権限を分ける,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L353
+system.conf,streaming,sandbox-user,取得helperのuser,nobody,あり,最新stableも1.15.2・差なし,未設定（build既定msd-fetch）,採用,設定で上書きせず製品のstreaming_userを使う。書込みworkerとは権限を分ける,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L353
 system.conf,streaming,tls-cert,TLS client証明書,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,公開Release取得に相互TLSは不要,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L360
 system.conf,streaming,tls-key,TLS client秘密鍵,なし,あり,最新stableも1.15.2・差なし,未設定,不採用,端末に署名用・TLS client秘密鍵を置かない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L364
 system.conf,streaming,tls-ca,HTTPS信頼CA,system trust store,あり,最新stableも1.15.2・差なし,/etc/ssl/certs/ca-certificates.crt,採用,⑥aでca-certificatesを追加。CMS keyringとは分離し時計の検証も省略しない,https://github.com/rauc/rauc/blob/v1.15.2/docs/reference.rst#L368

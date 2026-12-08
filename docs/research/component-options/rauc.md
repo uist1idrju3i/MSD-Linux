@@ -33,6 +33,11 @@ Buildroot gitlinkと実checkoutはともに`bbbdab36565d4941b6b0449a0eedb5aac8a1
 
 ## 採否表と母集団
 
+R04の第一段階でtargetの`streaming_user`を`msd-fetch`へ変更した。
+外部recipeとusers tableだけで設定し、`[streaming] sandbox-user`は未設定のままbuild既定を使う。
+標準host RAUCはstreaming無効・既定nobodyを維持する。実験用native RAUCのstreaming有効buildとは区別する。
+専用UIDの境界と残件は[権限設計](../security/privileges.md)を参照する。
+
 ④aではRAUC 1.15.2の`src/config_file.c:647–671`と`src/signature.c:50–84,1504–1532`を再確認した。
 `use-bundle-signing-time`の既定値はfalse、`check-purpose`は未指定ならRAUCによる用途の指定なしである。
 `check-purpose=codesign`は内部の`codesign-rauc`へ変換される。leafのEKUにcodeSigningを要求し、keyUsageがあればdigitalSignatureを要求する。

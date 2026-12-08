@@ -1,0 +1,54 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+native01,environment,1,exit,1,status,0,mesonbuild module missing
+native02,environment,1,exit,1,status,0,cross pkg-config sysroot contaminated native includes
+native03,build,1,exit,0,status,1,patched RAUC 1.15.2 source
+child01,environment,1,exit,1,status,0,Buildroot Python has no SSL module
+child02,environment,1,exit,1,status,0,rootless Docker MKNOD denied
+child03,environment,1,exit,1,status,0,proc fd listing EACCES after status assertions
+child04,host,1,exit,0,status,1,required status DAC and controls passed before safety guard
+child05,host,1,exit,0,status,1,final guarded runner
+child05,dedicated,1,uid,201,uid,1,real HTTPS NBD child
+child05,dedicated,1,gid,201,gid,1,real HTTPS NBD child
+child05,dedicated,1,groups,201,gid,1,parent groups 0 and 6 not retained
+child05,dedicated,1,NoNewPrivs,1,boolean,1,parent NoNewPrivs 0
+child05,dedicated,1,CapEff,0,bitmask,1,0000000000000000
+child05,nobody-control,1,uid,65534,uid,1,runtime sandbox-user override
+child05,nobody-control,1,groups,65534,gid,1,different from dedicated UID
+child05,missing-account,1,rejected,1,boolean,1,user not found in user database
+child05,dac,1,denied_opens,7,count,1,private directory and key reads plus protected file writes
+child05,dac,1,data_listing,1,boolean,1,allowed under acceptance B
+child05,dac,1,world_readable,1,boolean,1,public fixture read allowed
+child05,dedicated,1,fd_listing_available,0,boolean,0,rootless Docker EACCES
+child06,host,1,exit,0,status,1,final runner with account and generated header assertions
+child06,dedicated,1,uid,201,uid,1,real HTTPS NBD child
+child06,dedicated,1,gid,201,gid,1,real HTTPS NBD child
+child06,dedicated,1,groups,201,gid,1,parent groups 0 and 6 not retained
+child06,dedicated,1,NoNewPrivs,1,boolean,1,parent NoNewPrivs 0
+child06,dedicated,1,CapEff,0,bitmask,1,0000000000000000
+child06,dedicated,1,generated_streaming_user,msd-fetch,user,1,native config.h assertion
+child06,dac,1,denied_opens,7,count,1,private and immutable fixtures
+product01,build,1,exit,0,status,1,warm product profile with development PKI
+product01,target,1,meson_project_options,18,count,1,adoption table matched generated options
+product01,standard-host,1,meson_project_options,18,count,1,streaming disabled and user nobody
+qemu-a-01,fresh,1,exit,1,status,0,account DAC passed but interface selector rejected cdc_subset
+qemu-a-01,fresh,1,elapsed,497,seconds,0,measurement failure before HTTPS
+qemu-b-01,fresh,1,exit,1,status,0,account DAC passed but interface selector rejected cdc_subset
+qemu-b-01,fresh,1,elapsed,486,seconds,0,measurement failure before HTTPS
+qemu-a-02,fresh,1,exit,1,status,0,guest MAC differed from QEMU fixture MAC selection
+qemu-a-02,fresh,1,elapsed,491,seconds,0,measurement failure before HTTPS
+qemu-b-02,fresh,1,exit,1,status,0,guest MAC differed from QEMU fixture MAC selection
+qemu-b-02,fresh,1,elapsed,487,seconds,0,measurement failure before HTTPS
+qemu-a-03,fresh,1,exit,0,status,1,account DAC and real HTTPS child passed
+qemu-a-03,fresh,1,elapsed,495,seconds,1,not a performance comparison
+qemu-a-03,restart,1,exit,0,status,1,account DAC and real HTTPS child passed
+qemu-a-03,restart,1,elapsed,84,seconds,1,not a performance comparison
+qemu-b-03,fresh,1,exit,0,status,1,account DAC and real HTTPS child passed
+qemu-b-03,fresh,1,elapsed,499,seconds,1,not a performance comparison
+qemu-b-03,restart,1,exit,0,status,1,account DAC and real HTTPS child passed
+qemu-b-03,restart,1,elapsed,82,seconds,1,not a performance comparison
+qemu-03,all-four-phases,1,uid,201,uid,1,real rauc-nbd child
+qemu-03,all-four-phases,1,gid,201,gid,1,real rauc-nbd child
+qemu-03,all-four-phases,1,groups,201,gid,1,only primary group
+qemu-03,all-four-phases,1,NoNewPrivs,1,boolean,1,real child proc status
+qemu-03,all-four-phases,1,CapEff,0,bitmask,1,0000000000000000
+qemu-03,all-four-phases,1,block_fds,0,count,1,fd3 socket and no block descriptors

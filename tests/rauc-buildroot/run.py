@@ -125,7 +125,8 @@ class Measurements(unittest.TestCase):
                                                        "json", "gpt", "pkcs11_engine", "streaming_user")},
                          {"service": False, "create": False, "network": True, "streaming": True,
                           "json": "enabled", "gpt": "disabled", "pkcs11_engine": False,
-                          "streaming_user": "nobody"})
+                          "streaming_user": "msd-fetch"})
+        self.assertEqual(host["streaming_user"], "nobody")
         self.assertTrue(host["create"])
         for key in ("service", "network", "streaming", "pkcs11_engine", "tests"):
             self.assertIs(host[key], False)
@@ -395,6 +396,18 @@ class ConfigurationProbe(unittest.TestCase):
 
 
 class ProductConfiguration(unittest.TestCase):
+    def test_streaming_account_is_dedicated_locked_and_immutable(self):
+        users = [line.split() for line in (ROOT / "board/cardputerzero/users.txt").read_text().splitlines()
+                 if line.strip() and not line.startswith("#")]
+        account, = [row for row in users if row[0] == "msd-fetch"]
+        self.assertEqual(account[:9], ["msd-fetch", "201", "msd-fetch", "201", "*",
+                                      "-", "/bin/false", "-", "RAUC"])
+        self.assertEqual(sum(row[1] == "201" or row[3] == "201" for row in users), 1)
+        recipe = (ROOT / "package/rauc/rauc.mk").read_text()
+        self.assertIn("-Dstreaming_user=msd-fetch", recipe)
+        policy = (ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay").read_text()
+        self.assertRegex(policy, r"for policy in passwd group gshadow ")
+
     def test_read_only_configuration_contract(self):
         overlay = ROOT / "board/cardputerzero/rootfs-overlay"
         config = configparser.ConfigParser()

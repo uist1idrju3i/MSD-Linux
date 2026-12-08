@@ -2,6 +2,17 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## RAUC streamingの専用UID（2026-12-08）
+
+利用者はR04の第一段階として方針Bを選んだ。HTTPS/NBD childは共有nobodyでなく、固定UID/GID 201の`msd-fetch`を使う。
+password locked、login shellなし、home作成なし、追加groupなしとする。RAUC標準のgroup/UID dropとNoNewPrivsを使い、別downloaderやstagingは追加しない。
+
+受入れは、標準data treeへの書込み、private data・鍵・RAUC stateの読取り、block deviceのopen、RAUC keyring/configの書込みを拒否すること。
+`/data`の一覧とworld-readable fileの読取りは残る。完全なpath隔離はR08へ分ける。
+Landlockはkernelで有効だがpolicy適用は未実装であり、小さいRAUC child patch又はmount namespaceを候補にする。
+`/data` rootの権限は変更しない。boot時の永続writeを追加せず、TLS検証と既存transport上限も維持する。
+状態は[権限境界](../research/security/privileges.md)と[実験記録](../experiments/2026-12-08-r04-fetch-user.md)で追跡する。
+
 ## 暗号移行の決定（2026-12-07）
 
 | 判断 | 決定 | 状態 |
