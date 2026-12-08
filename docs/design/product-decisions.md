@@ -9,9 +9,15 @@
 | Wi-Fi・IP | 既決定のwpa_supplicant（OpenSSL）とdhcpcdをstage 1で組み込む。空のRAM設定で待機し、資格情報を保存せずAPへ接続しない。専用UID、capability制限、firewall gateとseccompを使う |
 | DNS | glibc stubのみ。RAMの`/run/resolv.conf`を使う。DHCP DNSは未認証入力であり、DNSSEC検証・DoTを実施したとは扱わない。Unbound・dnsmasqは追加しない |
 | 資格情報 | 利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。root所有、directory 0700・file 0600、schemaで項目を限定しatomic writeを行う。実装はstage 3であり、今回のstage 1は/dataを書かない |
-| NTS quorum | 異なる4運用者のうち3者のquorumを要求する。clientは未選定 |
+| NTS quorum | NTPsec 1.2.6を使い、Cloudflare・Netnod・PTB・TimeNLの4運用者のうち3者を要求する。全peerでNTSを使い、平文fallbackをしない |
 | RTC不正時 | 利用者が概略時刻を設定する。平文NTP fallbackと証明書時刻検証の迂回は採らない |
-| RTC更新 | NTS同期成功後にRTCへ書く。実装・RTC writeの詳細登録と実機確認は今後行い、stage 1は時計を変更しない |
+| RTC更新 | NTS同期後にkernel RTC_SYSTOHCの11分modeで書く。I2C registerの更新であり、SDへの定期writeは加えない。実機の保持とVLFは未確認 |
+
+NTS-KEはTLS 1.3以上、指定のhybrid優先groupと製品CAを使う。
+不正・不在のRTCでは英語で`sudo date -s`による概略時刻設定を求めて待ち、証明書時刻検証を迂回しない。
+RAUC HTTPS installに同期済み時刻を必須とするかは未決定で、今回入口の認可条件は変更しない。
+[時刻設計](time-sync.md)、[option採否](../research/component-options/nts-time.md)、
+[NTS実験](../experiments/2026-12-08-nts-time-sync.md)で実装と確認範囲を分ける。
 
 [networkの境界](../research/security/network.md)、
 [build optionの採否](../research/component-options/network-stage1.md)、

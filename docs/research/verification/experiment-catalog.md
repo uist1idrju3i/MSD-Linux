@@ -60,3 +60,5 @@ filesystemの障害・速度模擬は[手法と適用範囲](../storage/fault-in
 
 [カメラの確認手順](../../VERIFY.md)と[実機測定](hardware-measurements.md)で、sensor ID、media topology、CSI1 2-lane raw capture、Liteのprobe failureを採取します。
 S番号以外のQEMU記録は[確認範囲](qemu-coverage.md)、当時の実施順は[計画履歴](planning-history.md)に分けています。
+[NTS時刻同期](../../experiments/2026-12-08-nts-time-sync.md)には4運用者のhost試験、
+RTC不正時の待機、専用UIDとRAM状態のQEMU試験を記録します。RX8130実機の代替にはしません。

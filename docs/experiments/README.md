@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [NTS時刻同期](2026-12-08-nts-time-sync.md) | [CSV](2026-12-08-nts-time-sync.csv) | 2026-12-08 | host・製品build、QEMU 3/4 phaseでkernel同期 | 4運用者の3-of-4、誤CA・平文only拒否。A再起動のkernel同期と実機RTCは未確認 |
 | [P1 networkの特権分離](2026-12-08-p1-network-privsep.md) | [CSV](2026-12-08-p1-network-privsep.csv) | 2026-12-08 | 正常A/B受入済み | DHCPv4・RA/SLAAC・RAM状態・専用UID・capability・netfilter制限。旧capture分類とUSB不正Bは別記。資格情報保存とNTSは後続段階 |
 | [R04 streaming専用user](2026-12-08-r04-fetch-user.md) | [CSV](2026-12-08-r04-fetch-user.csv) | 2026-12-08 | 専用UID・host実child確認 | UID/GID 201・groups 201・NoNewPrivs 1・CapEff 0。方針BのDACを測定し、完全path隔離はR08へ分ける |
 | [R07 通信前firewall](2026-12-08-r07-firewall.md) | [CSV](2026-12-08-r07-firewall.csv) | 2026-12-08 | host・QEMU確認、実機未確認 | RO rulesetとnetwork gate。正常・故障A/Bの受入8 phase成功、先行の2失敗も保存 |

@@ -146,7 +146,7 @@ esac
 
     def test_immutable_policy_and_init_order(self):
         source = (OVERLAY / "etc/init.d/S03msd-etc-overlay").read_text()
-        self.assertIn("shells nftables.conf msd-network; do", source)
+        self.assertIn("shells nftables.conf msd-network msd-time.conf; do", source)
         self.assertIn("remount,bind,ro", source)
         self.assertLess("S35nftables", "S40network")
         fragment = (ROOT / "board/cardputerzero/linux.fragment").read_text()

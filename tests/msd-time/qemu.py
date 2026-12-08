@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+import argparse
+import base64
+from datetime import datetime, timezone
+import hashlib
+import gzip
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/msd-network'))
+from capture_diagnostics import instrument
+
+
+def module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+
+PROBE = r'''
+set -eu
+id ntp
+test ! -e /usr/bin/python3
+test ! -e /usr/bin/ntpq
+test ! -e /etc/init.d/S49ntpd
+test ! -e /dev/rtc0
+awk '$5=="/etc/msd-time.conf" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/self/mountinfo
+start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch
+if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
+printf 'NTS_RTC_ABSENT_WAIT=1\n'
+modprobe cdc_ether
+i=0
+while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
+    test "$i" -lt 60
+    sleep 1
+    i=$((i+1))
+done
+cat /run/resolv.conf
+/usr/sbin/msd-syncfs /data
+for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
+    printf '%s ' "$part"
+    awk '{print $5, $7}' /sys/class/block/$part/stat
+done > /run/nts-writes-before
+date -u -s '@APPROXIMATE@'
+i=0
+while ! start-stop-daemon -K -t -q -x /usr/sbin/ntpd -u ntp; do
+    test "$i" -lt 30
+    sleep 1
+    i=$((i+1))
+done
+pid=$(cat /run/msd-time/ntpd.pid)
+cat /proc/$pid/status
+awk '/^Uid:/ {if($2!=204 || $3!=204 || $4!=204 || $5!=204) bad=1; n++}
+     /^Gid:/ {if($2!=204 || $3!=204 || $4!=204 || $5!=204) bad=1; n++}
+     /^Groups:/ {for(i=2;i<=NF;i++) if($i!=204) bad=1; n++}
+     /^CapEff:/ {if($2!="0000000002000400") bad=1; n++}
+     /^CapPrm:/ {if($2!="0000000002000400") bad=1; n++}
+     /^CapAmb:/ {if($2!="0000000000000000") bad=1; n++}
+     /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+     /^Seccomp:/ {if($2!=2) bad=1; n++}
+     END {exit bad || n!=8}' /proc/$pid/status
+cat /run/msd-time/launcher.log
+cat /run/msd-time/ntp/ntpd.log
+synced=0
+i=0
+while [ "$i" -lt 120 ]; do
+    if /run/nts-query > /run/nts-status && grep -q 'STA_UNSYNC=0' /run/nts-status; then synced=1; break; fi
+    sleep 5
+    i=$((i+1))
+done
+cat /run/nts-status
+printf 'NTS_QEMU_SYNCHRONIZED=%s\n' "$synced"
+cat /run/msd-time/ntp/ntpd.log
+test "$(awk '/Max file size/ {print $4 ":" $5}' /proc/$pid/limits)" = 65536:65536
+awk '$3=="squashfs" && $4 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/mounts
+for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
+    printf '%s ' "$part"
+    awk '{print $5, $7}' /sys/class/block/$part/stat
+done > /run/nts-writes-after
+cat /run/nts-writes-before /run/nts-writes-after
+cmp /run/nts-writes-before /run/nts-writes-after
+printf 'NTS_CREDS_AND_ZERO_SD_WRITES=1\n'
+'''
+
+BLOCKED = r'''
+set -eu
+test -e /run/msd-firewall/blocked
+if /usr/libexec/msd/msd-firewall check; then exit 1; fi
+if start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch; then exit 1; fi
+if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
+/etc/init.d/S47msd-time start
+if start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch; then exit 1; fi
+if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
+printf 'NTS_FIREWALL_REFUSED=1\n'
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--build', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--slot', choices=('A', 'B'), required=True)
+    parser.add_argument('--broken', action='store_true')
+    parser.add_argument('--fresh-only', action='store_true')
+    parser.add_argument('--prepare-fault', type=Path)
+    args = parser.parse_args()
+    os.environ['PATH'] = str(args.build.resolve() / 'host/bin') + os.pathsep + os.environ['PATH']
+    source = args.build.resolve() / 'images/sdcard.img'
+    if args.prepare_fault:
+        firewall = module('time_firewall_qemu', ROOT / 'tests/msd-firewall/qemu.py')
+        firewall.prepare_fault(source, args.prepare_fault, args.out)
+        return
+    args.out.mkdir(parents=True, exist_ok=False)
+    image = args.out / 'disk.img'
+    if args.broken:
+        subprocess.run(['fakeroot', sys.executable, str(Path(__file__).resolve()), '--build',
+                        str(args.build), '--out', str(args.out), '--slot', args.slot,
+                        '--prepare-fault', str(image)], check=True)
+    else:
+        shutil.copyfile(source, image)
+    with image.open('r+b') as stream:
+        stream.truncate(1 << (image.stat().st_size - 1).bit_length())
+    boot = module('time_boot', ROOT / 'board/cardputerzero/qemu/boot-test.py')
+    serial_helpers = boot.serial_helpers
+    boot.serial_helpers = lambda: instrument(serial_helpers(), args.out / 'privacy.json')
+    credentials = boot.serial_helpers().Credentials()
+    env = dict(os.environ, OUTPUT_DIR=str(args.build.resolve()), QEMU_COPY_IMAGE='0',
+               ROOT_DEVICE='/dev/mmcblk0p' + ('5' if args.slot == 'A' else '6'), QEMU_EXTRA_APPEND='quiet')
+    query = args.out / 'nts-query'
+    subprocess.run([str(args.build.resolve() / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
+                    '-O2', '-s',
+                    str(ROOT / 'tests/msd-time/query.c'), '-o', str(query)], check=True)
+    upload = 'set -eu\nbase64 -d <<\'NTS_QUERY_EOF\' | gzip -dc > /run/nts-query\n'
+    upload += base64.encodebytes(gzip.compress(query.read_bytes(), mtime=0)).decode()
+    upload += 'NTS_QUERY_EOF\nprintf "' + hashlib.sha256(query.read_bytes()).hexdigest()
+    upload += '  /run/nts-query\\n" | sha256sum -c -\nchmod 700 /run/nts-query\n'
+    results = []
+    for phase, fresh in (('fresh', True), ('restart', False)):
+        if args.fresh_only and not fresh:
+            break
+        command = BLOCKED if args.broken else upload + PROBE
+        observations = {}
+
+        def inspect(session, _qmp):
+            session.admin_commands['time-evidence'] = ('/bin/sh', '-c', command.replace(
+                '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
+            text = session.admin('time-evidence', timeout=1000)
+            expected = b'NTS_FIREWALL_REFUSED=1' if args.broken else b'NTS_CREDS_AND_ZERO_SD_WRITES=1'
+            if expected + b'\r\n' not in text:
+                raise ValueError('NTS evidence missing')
+            observations['synchronized'] = b'NTS_QEMU_SYNCHRONIZED=1\r\n' in text
+
+        env['QEMU_EXTRA_ARGS'] = ('-device usb-net,netdev=nts '
+                                  '-netdev user,id=nts,restrict=off,ipv4=on,ipv6=on '
+                                  f'-object filter-dump,id=trace,netdev=nts,queue=all,file={args.out.resolve() / (phase + ".pcap")}')
+        result, seconds = boot.supervise(
+            args.out / (phase + '.log'), args.out / (phase + '.qmp'),
+            [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
+            2000, 10, env, credentials=credentials, fresh=fresh, inspector=inspect,
+            login_mode='user', admin_commands={'time-evidence': ('/bin/sh', '-c', command)},
+            preserve_evidence=True)
+        results.append(dict(phase=phase, status=result, seconds=seconds, **observations))
+        (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, broken=args.broken, phases=results,
+              runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), indent=2) + '\n')
+        print(f'NTS_QEMU slot={args.slot} broken={args.broken} phase={phase} status={result} seconds={seconds}', flush=True)
+        if result:
+            raise SystemExit(result)
+
+
+if __name__ == '__main__':
+    main()
