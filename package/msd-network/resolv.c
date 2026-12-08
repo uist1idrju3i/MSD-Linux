@@ -43,7 +43,11 @@ static int addresses(FILE *out, const char *value, const char *interface)
 		struct in6_addr address;
 		char canonical[INET6_ADDRSTRLEN];
 		int family = strchr(s, ':') ? AF_INET6 : AF_INET;
+		char *scope = strchr(s, '%');
+		if (scope)
+			*scope++ = '\0';
 		if (inet_pton(family, s, &address) != 1 ||
+		    (scope && (family != AF_INET6 || !IN6_IS_ADDR_LINKLOCAL(&address) || strcmp(scope, interface))) ||
 		    !inet_ntop(family, &address, canonical, sizeof(canonical))) {
 			result = -1;
 			break;

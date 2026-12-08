@@ -87,6 +87,15 @@ class Network(unittest.TestCase):
         self.assertEqual(set(self.resolv.read_text().splitlines()),
                          {"nameserver 192.0.2.53", "nameserver 2001:db8::53"})
 
+    def test_link_local_dns_scope_matches_interface(self):
+        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="fe80::53%eth0")
+        self.assertEqual(self.resolv.read_text(), "nameserver fe80::53%eth0\n")
+        before = self.resolv.read_text()
+        for invalid in ("fe80::53%eth1", "2001:db8::53%eth0", "192.0.2.53%eth0",
+                        "fe80::53%", "fe80::53%eth0%eth0"):
+            self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers=invalid, status=1)
+            self.assertEqual(self.resolv.read_text(), before)
+
     def test_dns_sources_do_not_clear_other_leases(self):
         self.hook(servers="192.0.2.53")
         self.hook(reason="ROUTERADVERT", servers="")
