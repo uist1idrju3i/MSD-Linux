@@ -28,6 +28,17 @@ class UnboundInventoryTests(unittest.TestCase):
     def test_empty_help(self):
         self.assertEqual(inventory.help_options(''), {})
 
+    def test_wrapped_option_alias_keeps_description_and_default(self):
+        options = inventory.help_options('''  --with-dynlibmodule     build dynamic library module, or
+                          --without-dynlibmodule to disable it. (default=no)
+  --with-next             next option
+''')
+        description = ('--with-dynlibmodule     build dynamic library module, or '
+                       '--without-dynlibmodule to disable it. (default=no)')
+        self.assertEqual(options['--with-dynlibmodule'], description)
+        self.assertEqual(options['--without-dynlibmodule'], description)
+        self.assertNotIn('next option', options['--with-dynlibmodule'])
+
     def test_accepted_options_include_hidden_inverse_and_literal_aliases(self):
         text = """ac_user_opts='
 with_pic

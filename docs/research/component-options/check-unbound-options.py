@@ -21,20 +21,22 @@ def help_options(text):
     result = {}
     active = []
     for line in text.splitlines():
-        if line.lstrip().startswith('-'):
+        if line.startswith(' ' * 20):
+            for token in active:
+                result[token] += ' ' + line.strip()
+        elif line.lstrip().startswith('-'):
             declaration = re.split(r'\s{2,}', line.strip(), maxsplit=1)[0]
             active = [x for x in re.findall(r'--[A-Za-z][\w-]*(?:=(?:short|recursive)\b)?|(?<!\w)-[hVqCn]\b', declaration)
                       if x not in {'--enable', '--with'}]
             for token in active:
                 result[token] = line.strip()
-        elif line.startswith(' ' * 20):
-            for token in active:
-                result[token] += ' ' + line.strip()
         else:
             active = []
     for token in re.findall(r'--[A-Za-z][\w-]*(?:=(?:short|recursive)\b)?', text):
-        if token not in {'--enable', '--with'}:
-            result.setdefault(token, next(line.strip() for line in text.splitlines() if token in line))
+        if token not in {'--enable', '--with'} and token not in result:
+            result[token] = next((value for value in result.values() if token in
+                                  re.findall(r'--[A-Za-z][\w-]*(?:=(?:short|recursive)\b)?', value)),
+                                 next(line.strip() for line in text.splitlines() if token in line))
     return result
 
 
