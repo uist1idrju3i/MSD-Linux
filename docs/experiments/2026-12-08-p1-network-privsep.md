@@ -207,6 +207,7 @@ dhcpcd 10.5.2の`src/script.c`・`src/ipv6nd.c`・`hooks/20-resolv.conf`を照�
 | INFORM6無視 | `new_dhcp6_name_servers`が既存v4 DNSへ追加されなかった | `04b6a65` |
 | scoped link-local拒否 | `fe80::53%eth0`とinterface `eth0`の組合せが終了1 | `c79fa72` |
 | log上限で終了 | 同じlimit処理を関数へ移したfixtureでexec後に64 KiBを超えてwriteするとSIGXFSZ、終了値-25 | `9e7ac40` |
+| DNS重複 | RAとDHCPv6の同じDNSで3枠を消費し、3番目の予備serverが欠落 | `3c063a4` |
 
 DNS要求は`domain_name_servers`と`dhcp6_name_servers`だけにした。search domainは要求しない。
 RAは`nd*_acquired`・`nd*_now`・`nd*_rdnss*_lifetime`で失効を判定する。
@@ -233,3 +234,9 @@ CSVへ10を1行追記し、先行22行を保持した23行とした。
 
 追加の生log・PCAP・metadataは[レビュー修正の証拠](2026-12-08-p1-network-privsep-review-evidence.tar.gz)へ保存する。
 旧archiveは置換せず、追加分を含むarchiveを別名で作成する。各memberのSHA-256はmanifestに収録する。
+
+追加指摘は`b447bb0`で2件のhost失敗を再現した。
+mergeで正規化済みaddressとscopeが一致する行を除き、修正後は26件成功した。
+scopeが異なるlink-local DNSは別serverとして残す。
+[重複排除の証拠](2026-12-08-p1-network-privsep-dedup-evidence.tar.gz)に失敗・成功logとsourceを保存した。
+この追加修正後の製品build/QEMUは未実施であり、10の測定と区別する。
