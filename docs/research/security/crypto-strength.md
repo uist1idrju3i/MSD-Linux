@@ -7,7 +7,7 @@
 2026-12-07の利用者決定を、監査C3の未判断と区別する。この表の記録だけでは製品設定を変更しない。
 
 - Q1追加決定: br2-externalのRAUC patchでroot CA・release証明書をML-DSA-87、CMS content digestをSHA-512へ直接移行する。P-384は経由せず、旧端末はSD imageを焼き直し、橋渡し経路は作らない。[初期host結果](https://github.com/uist1idrju3i/MSD-Linux/blob/549c9b1d8c081ad4fd3c73000ffa95a1b9538e5b/docs/experiments/2026-12-07-mldsa87-host.md)の標準署名失敗は当時の記録として保持する。現在の実装と残る受入は本書の追加決定に記す。X.509署名へ外部SHA-512を加える意味ではなく、内部SHAKE256とも区別する。
-- Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768の順。相手非対応ならX25519、P-256/384等の古典方式も許す。証明書は現行SECLEVEL=2のまま。TLS設定変更は別PR。
+- Q2: TLS groupsはSecP384r1MLKEM1024、X25519MLKEM768の順。相手非対応なら古典方式も許す。今回、RAUC streamingのcurl handleに限定し、古典部分はP-384、X25519、P-256の順で実装する。証明書は現行SECLEVEL=2のまま。[設定の比較](../component-options/rauc-tls-groups.md)と[試験範囲](../../experiments/2026-12-08-rauc-tls-groups.md)に分ける。
 - Q3: LUKSのKDFとBtrfs checksumは変更しない。Argon2idの現行指定とxxhash64を維持する。
 
 **未判断**はrootfs dm-verityのhash、recoveryのbit数、password hash、GitHub attestationの適用範囲。kernel module鍵や独自metadata等、Q1のCMS/CAの範囲外まで同時変更する承認とも解釈しない。RSA2048/Ed25519を自分の新しい署名鍵候補に戻さない一方、Q2が許す第三者証明書や古典fallbackを一律拒否へ変更しない。
@@ -25,7 +25,7 @@
 | SHAKE256 | RFCは実装推奨だが製品では不採用。内部SHAKE256とは別。host速度と互換を優先 |
 | SHA3-384 / SHA-256 | ML-DSA-87に適切なdigestの表に含まれず拒否 |
 
-[比較と一次資料](../../experiments/2026-12-07-rauc-mldsa-sha512-only.md)に生データ、初回失敗、上流の確認範囲を記録した。1.16-devに同等digest/PQC実装は見つからず、OpenSSL 4.0 build修正はRAUC #1913、複数署名は#1802とOpenSSL 4.1予定のCMS_VERIFY_PARTIAL対応の議論を追跡する。製品はRAUC 1.15.2/OpenSSL 3.5.9を維持し、上流へ提案しない。host値をA53の性能とはしない。
+[比較と一次資料](../../experiments/2026-12-07-rauc-mldsa-sha512-only.md)に生データ、初回失敗、上流の確認範囲を記録した。1.16-devに同等digest/PQC実装は見つからず、OpenSSL 4.0 build修正はRAUC #1913、複数署名は#1802とOpenSSL 4.1予定のCMS_VERIFY_PARTIAL対応の議論を追跡する。当時はRAUC 1.15.2/OpenSSL 3.5.9で固定した。今回のTLS試験は現行の固定版RAUC 1.15.2/OpenSSL 3.5.10を使い、版の更新や上流への提案はしない。host値をA53の性能とはしない。
 
 監査基準は`ee661c7d27392af886367ebb688fdbf40ca63bee`。固定版はOpenSSL 3.5.9、RAUC 1.15.2、cryptsetup 2.8.9。実装根拠は[PKI helper](../../../board/cardputerzero/tools/rauc-pki.py)、[LUKS backend](../../../package/msd-data-unlock/crypt-backend.c)、[boot処理](../../../package/msd-data-unlock/boot-main.c)、[kernel fragment](../../../board/cardputerzero/linux.fragment)、固定Buildrootの各recipeとsource。選択肢の提供と製品の組合せ成立は別である。
 
@@ -44,8 +44,8 @@
 | Btrfs checksum | xxhash64、DUP/DUP、zstd:3 | CRC32C/xxhash/SHA-256/BLAKE2b-256。SHA-384/512/SHA3はそのまま指定不可。csum変更は単なるmount option変更でない | Q3でxxhash64維持。非暗号学的checksum。SHA系でも署名/MACにはならない |
 | rootfs dm-verity/FEC | CRC32C案、kernel対応あり、製品mapper/tree/FEC接続なし | 参考configでSHA-512 built-in、SHA3はmodule。early rootにはbuilt-inとtree生成/署名rootが必要 | hash未判断。CRC32Cは誤り検出だけ。tree寸法、CPU/boot、信頼起点を示す。FECや同SD内のhashは全SD交換の防御にならない |
 | module署名/kernel crypto | SHA-256、署名強制。参考configはRSA鍵、既定生成設定は4096-bit | 固定kernelのcerts/KconfigとMakefileはECDSA P-384、SHA-384/512/SHA3-384/512を提供。ML-DSA kernel鍵対応は確認できず | RSA4096をRSA2048と誤記しない。変更するなら全module/trust更新を設計。userspaceのPQC対応を転用しない |
-| TLS groups | C1のDEFAULT。X25519MLKEM768/X25519先送とP256/X448/P384/P521/ffdhe等 | 固定3.5でSecP384r1MLKEM1024を提供。SSL_CTX_set1_curves文書はCPU負荷増・交換量約1700 bytesを明記。pure ML-KEM APIとTLS groupは別 | Q2の順序と古典fallbackに変更予定。相手が交渉するかは別確認。hybrid-onlyにはしない |
-| TLS sigalgs/ciphers/SECLEVEL | TLS1.2以上、DEFAULT:@SECLEVEL=2。sigalgs/Groups/Ciphersuitesは未固定 | ECDSA P384/SHA384、P521/SHA512、ML-DSAを提供。TLS1.3 AES256-GCM-SHA384/ChaCha20-Poly1305-SHA256等。cipher/KDF hashと証明書署名は別 | Q2で証明書SECLEVEL2維持。SECLEVEL4一括強制やTLS1.3 cipherへの任意SHA512追加はしない。全consumerのcnf尊重は検証が必要 |
+| TLS groups | 更新streamingだけSecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256。その他はsystem既定 | 固定3.5.10で提供。先頭のkeyshareを先送。pure ML-KEM APIとTLS groupは別 | Q2をhandle限定で実装。hybrid-onlyにはしない。実機速度と実networkは未確認 |
+| TLS sigalgs/ciphers/SECLEVEL | TLS1.2以上、DEFAULT:@SECLEVEL=2。sigalgs/Ciphersuitesは未固定。Groupsは更新handleだけ上記の値 | ECDSA P384/SHA384、P521/SHA512、ML-DSAを提供。TLS1.3 AES256-GCM-SHA384/ChaCha20-Poly1305-SHA256等。cipher/KDF hashと証明書署名は別 | Q2で証明書SECLEVEL2維持。SECLEVEL4一括強制やTLS1.3 cipherへの任意SHA512追加はしない。全consumerのcnf尊重は検証が必要 |
 | password hash/mkpasswd | muromi製品実装なし。Buildroot既定SHA-256、製品root password空。参考BusyBoxはyescrypt対応 | Buildroot host mkpasswdのmethod一覧はSHA256/SHA512等でyescryptなし。host-libxcryptやlogin側対応だけで生成/復旧経路も対応済みとしない | 未判断。PR2でyescryptとSHA512-cryptのRAM/時間、生成・検証・sudo再認証・復旧を比較。rounds増とmemory-hardは別 |
 | seed/release/SBOM/識別hash | 測定seed、release SHA256SUMS、SBOM補助hash、OCI digestはSHA-256 | 自分のmetadataへSHA-384/512/SHA3追加は可。RAUC/OCI/GitHubのformatや既存source hashを一斉置換できない | hashだけで認証としない。CMS対象外のsdcard/SBOMを誰が署名/検証するか、追加CPUと互換を先に決める |
 | GitHub Actions署名 | 自主管理bundleはRAUC ML-DSA-87/CMS SHA-512。OCIはattest-sbom/build-provenance、OIDC、subject sha256 | managed鍵/証明書/実署名digestはrepoから固定できない。実attestation bundleの算法は未取得で未確認 | 適用範囲は未判断。managed証拠と自主管理の強い独立署名を区別し、live確認を管理者へ分ける |

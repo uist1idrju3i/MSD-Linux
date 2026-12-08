@@ -31,6 +31,11 @@ callbackの割合はRAUC内部の進捗であり、networkの受信率でも転�
 ## 通信と再試行
 
 TLSは`/etc/ssl/certs/ca-certificates.crt`、CMSは`/usr/lib/rauc/ca.pem`を使う。
+TLS groupはRAUC streamingのcurl handleだけに
+`SecP384r1MLKEM1024:X25519MLKEM768:secp384r1:X25519:secp256r1`を指定する。
+hybridを優先し、非対応の相手へは古典方式を残す。SECLEVEL=2、証明書検証、
+cipherとTLS1.2以上の条件は変更しない。
+systemのGroupsを変えない理由と実測範囲は[設定の比較](../research/component-options/rauc-tls-groups.md)に記す。
 接続済みnetworkと正しい時計を前提にし、接続設定・NTP・proxy対応は追加しない。proxy環境変数は入口で消す。
 `use-bundle-signing-time`はCMSだけに作用し、TLSの時計検証を緩めない。
 製品patchはredirect先をHTTPSに限り、netrcとredirect先への認証情報転送を無効にする。
