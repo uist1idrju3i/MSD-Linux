@@ -1,0 +1,15 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+inventory-main-01,kernel,1,symbols,18430,count,1,static; not a performance result
+inventory-main-01,kernel,1,recorded,6847,count,1,static; not a performance result
+inventory-main-01,kernel,1,not_recorded,11583,count,1,static; not a performance result
+inventory-main-01,kernel,1,missing,0,count,1,static; not a performance result
+inventory-main-01,kernel,1,parser_feature_mismatches,0,count,1,static; not a performance result
+inventory-main-01,kernel,1,security_relevant,1432,count,1,static; not a performance result
+inventory-main-01,buildroot,1,symbols,9323,count,1,static; not a performance result
+inventory-main-01,buildroot,1,recorded,3440,count,1,static; not a performance result
+inventory-main-01,buildroot,1,not_recorded,5883,count,1,static; not a performance result
+inventory-main-01,buildroot,1,missing,0,count,1,static; not a performance result
+inventory-main-01,buildroot,1,parser_feature_mismatches,0,count,1,static; not a performance result
+inventory-main-01,buildroot,1,security_relevant,438,count,1,static; not a performance result
+inventory-main-01,checker,1,ok,181,count,1,static; not a performance result
+inventory-main-01,checker,1,fail,90,count,1,static; not a performance result

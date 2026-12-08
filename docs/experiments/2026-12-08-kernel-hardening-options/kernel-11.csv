@@ -1,0 +1,1001 @@
+symbol,value,origin,category,security_relevant,decision,reason,type,source,line,recorded_in_config,direct_dependency
+CONFIG_NFC_NCI_UART,n,default:Kconfig/select/environment,net/nfc,y,keep,CONFIG_NFC_NCI_UART: NCI over UART protocol support。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/nfc/nci/Kconfig,26,n,0
+CONFIG_NFC_NXP_NCI,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/nxp-nci/Kconfig,3,n,0
+CONFIG_NFC_NXP_NCI_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/nxp-nci/Kconfig,16,n,0
+CONFIG_NFC_PN532_UART,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn533/Kconfig,31,n,0
+CONFIG_NFC_PN533,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn533/Kconfig,2,n,0
+CONFIG_NFC_PN533_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn533/Kconfig,20,n,0
+CONFIG_NFC_PN533_USB,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn533/Kconfig,9,n,0
+CONFIG_NFC_PN544,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn544/Kconfig,4,n,0
+CONFIG_NFC_PN544_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn544/Kconfig,11,n,0
+CONFIG_NFC_PN544_MEI,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/pn544/Kconfig,22,n,0
+CONFIG_NFC_PORT100,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/Kconfig,43,n,0
+CONFIG_NFC_S3FWRN5,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/s3fwrn5/Kconfig,4,n,0
+CONFIG_NFC_S3FWRN5_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/s3fwrn5/Kconfig,11,n,0
+CONFIG_NFC_S3FWRN82_UART,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/s3fwrn5/Kconfig,24,n,0
+CONFIG_NFC_SHDLC,n,default:Kconfig/select/environment,net/nfc,y,keep,CONFIG_NFC_SHDLC: SHDLC link layer for HCI based NFC drivers。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/nfc/hci/Kconfig,13,n,0
+CONFIG_NFC_SIM,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/Kconfig,32,n,0
+CONFIG_NFC_ST21NFCA,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st21nfca/Kconfig,4,n,0
+CONFIG_NFC_ST21NFCA_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st21nfca/Kconfig,11,n,0
+CONFIG_NFC_ST95HF,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st95hf/Kconfig,3,n,0
+CONFIG_NFC_ST_NCI,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st-nci/Kconfig,2,n,0
+CONFIG_NFC_ST_NCI_I2C,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st-nci/Kconfig,10,n,0
+CONFIG_NFC_ST_NCI_SPI,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/st-nci/Kconfig,22,n,0
+CONFIG_NFC_TRF7970A,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/Kconfig,10,n,0
+CONFIG_NFC_VIRTUAL_NCI,n,default:Kconfig/select/environment,drivers/nfc,n,keep,drivers/nfc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nfc/Kconfig,53,n,0
+CONFIG_NFIT_SECURITY_DEBUG,n,default:Kconfig/select/environment,drivers/acpi,n,keep,drivers/acpi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/acpi/nfit/Kconfig,18,n,0
+CONFIG_NFP,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/netronome/Kconfig,20,y,1
+CONFIG_NFP_APP_ABM_NIC,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/ethernet/netronome/Kconfig,45,n,0
+CONFIG_NFP_APP_FLOWER,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/ethernet/netronome/Kconfig,33,n,0
+CONFIG_NFP_DEBUG,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/ethernet/netronome/Kconfig,69,n,0
+CONFIG_NFP_NET_IPSEC,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/ethernet/netronome/Kconfig,58,n,0
+CONFIG_NFSD,m,default:upstream-defconfig,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nfsd/Kconfig,3,y,2
+CONFIG_NFSD_BLOCKLAYOUT,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,98,y,2
+CONFIG_NFSD_FLEXFILELAYOUT,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,125,y,2
+CONFIG_NFSD_LEGACY_CLIENT_TRACKING,y,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,165,y,2
+CONFIG_NFSD_PNFS,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,94,n,2
+CONFIG_NFSD_SCSILAYOUT,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,111,y,2
+CONFIG_NFSD_V2,y,default:upstream-defconfig,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,39,y,1
+CONFIG_NFSD_V2_ACL,y,default:upstream-defconfig,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,50,y,2
+CONFIG_NFSD_V3_ACL,y,default:upstream-defconfig,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,54,y,1
+CONFIG_NFSD_V4,y,default:upstream-defconfig,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,76,y,1
+CONFIG_NFSD_V4_2_INTER_SSC,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,142,y,2
+CONFIG_NFSD_V4_DELEG_TIMESTAMPS,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,181,y,2
+CONFIG_NFSD_V4_SECURITY_LABEL,n,default:Kconfig/select/environment,fs/nfsd,n,keep,fs/nfsd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfsd/Kconfig,152,y,2
+CONFIG_NFS_ACL_SUPPORT,y,default:Kconfig/select/environment,fs/Kconfig,n,keep,fs/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/Kconfig,374,y,2
+CONFIG_NFS_COMMON,y,default:Kconfig/select/environment,fs/Kconfig,n,keep,fs/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/Kconfig,379,y,2
+CONFIG_NFS_COMMON_LOCALIO_SUPPORT,n,default:Kconfig/select/environment,fs/Kconfig,n,keep,fs/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/Kconfig,384,n,0
+CONFIG_NFS_DEBUG,n,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,200,n,0
+CONFIG_NFS_DISABLE_UDP_SUPPORT,y,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,203,y,2
+CONFIG_NFS_FS,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nfs/Kconfig,3,y,2
+CONFIG_NFS_FSCACHE,n,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,173,y,2
+CONFIG_NFS_LOCALIO,n,default:Kconfig/select/environment,fs/Kconfig,n,keep,fs/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/Kconfig,389,y,1
+CONFIG_NFS_SWAP,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,92,y,2
+CONFIG_NFS_USE_KERNEL_DNS,y,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,194,y,2
+CONFIG_NFS_USE_LEGACY_DNS,n,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,182,y,2
+CONFIG_NFS_V2,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nfs/Kconfig,36,y,2
+CONFIG_NFS_V3,y,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nfs/Kconfig,46,y,2
+CONFIG_NFS_V3_ACL,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,56,y,2
+CONFIG_NFS_V4,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nfs/Kconfig,78,y,2
+CONFIG_NFS_V4_1,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,100,y,2
+CONFIG_NFS_V4_1_IMPLEMENTATION_ID_DOMAIN,"""kernel.org""",default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,string,fs/nfs/Kconfig,134,y,2
+CONFIG_NFS_V4_1_MIGRATION,n,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,146,y,2
+CONFIG_NFS_V4_2,y,default:upstream-defconfig,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,110,y,2
+CONFIG_NFS_V4_2_READ_PLUS,y,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,212,y,2
+CONFIG_NFS_V4_2_SSC_HELPER,y,default:Kconfig/select/environment,fs/Kconfig,n,keep,fs/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/Kconfig,406,y,2
+CONFIG_NFS_V4_SECURITY_LABEL,y,default:Kconfig/select/environment,fs/nfs,n,keep,fs/nfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/nfs/Kconfig,159,y,2
+CONFIG_NFTL,n,default:Kconfig/select/environment,drivers/mtd,n,keep,drivers/mtd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/mtd/Kconfig,93,y,1
+CONFIG_NFTL_RW,n,default:Kconfig/select/environment,drivers/mtd,n,keep,drivers/mtd群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/mtd/Kconfig,110,n,0
+CONFIG_NFT_BRIDGE_META,m,default:upstream-defconfig,net/bridge,y,keep,CONFIG_NFT_BRIDGE_META: Netfilter nf_table bridge meta support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/bridge/netfilter/Kconfig,14,y,1
+CONFIG_NFT_BRIDGE_REJECT,m,default:upstream-defconfig,net/bridge,y,keep,CONFIG_NFT_BRIDGE_REJECT: Netfilter nf_tables bridge reject support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/bridge/netfilter/Kconfig,19,y,1
+CONFIG_NFT_COMPAT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_COMPAT: Netfilter x_tables over nf_tables module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,605,y,1
+CONFIG_NFT_COMPAT_ARP,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NFT_COMPAT_ARP: CONFIG_NFT_COMPAT_ARP。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,340,y,1
+CONFIG_NFT_CONNLIMIT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_CONNLIMIT: Netfilter nf_tables connlimit module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,523,y,1
+CONFIG_NFT_CT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_CT: Netfilter nf_tables conntrack module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,504,y,1
+CONFIG_NFT_DUP_IPV4,m,default:upstream-defconfig,net/ipv4,y,keep,CONFIG_NFT_DUP_IPV4: IPv4 nf_tables packet duplication support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,48,y,1
+CONFIG_NFT_DUP_IPV6,m,default:upstream-defconfig,net/ipv6,y,keep,CONFIG_NFT_DUP_IPV6: IPv6 nf_tables packet duplication support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,44,y,1
+CONFIG_NFT_DUP_NETDEV,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_DUP_NETDEV: Netfilter nf_tables netdev packet duplication support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,683,y,1
+CONFIG_NFT_EXTHDR_DCCP,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NFT_EXTHDR_DCCP: Netfilter nf_tables exthdr DCCP support (DEPRECATED)。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/netfilter/Kconfig,510,y,1
+CONFIG_NFT_FIB,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NFT_FIB: CONFIG_NFT_FIB。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,617,y,1
+CONFIG_NFT_FIB_INET,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_FIB_INET: Netfilter nf_tables fib inet support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,624,y,1
+CONFIG_NFT_FIB_IPV4,m,default:upstream-defconfig,net/ipv4,y,keep,CONFIG_NFT_FIB_IPV4: nf_tables fib / ip route lookup support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,55,y,1
+CONFIG_NFT_FIB_IPV6,m,default:upstream-defconfig,net/ipv6,y,keep,CONFIG_NFT_FIB_IPV6: nf_tables fib / ipv6 route lookup support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,51,y,1
+CONFIG_NFT_FIB_NETDEV,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_FIB_NETDEV: Netfilter nf_tables netdev fib lookups support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,697,y,1
+CONFIG_NFT_FLOW_OFFLOAD,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_FLOW_OFFLOAD: Netfilter nf_tables hardware flow offload module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,517,y,1
+CONFIG_NFT_FWD_NETDEV,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_FWD_NETDEV: Netfilter nf_tables netdev packet forwarding support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,689,y,1
+CONFIG_NFT_HASH,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_HASH: Netfilter nf_tables hash module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,612,y,1
+CONFIG_NFT_LIMIT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_LIMIT: Netfilter nf_tables limit module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,538,y,1
+CONFIG_NFT_LOG,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_LOG: Netfilter nf_tables log module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,532,y,1
+CONFIG_NFT_MASQ,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_MASQ: Netfilter nf_tables masquerade support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,546,y,1
+CONFIG_NFT_NAT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_NAT: Netfilter nf_tables nat module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,563,y,1
+CONFIG_NFT_NUMGEN,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_NUMGEN: Netfilter nf_tables number generator module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,497,y,1
+CONFIG_NFT_OSF,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_OSF: Netfilter nf_tables passive OS fingerprint support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,647,y,1
+CONFIG_NFT_QUEUE,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_QUEUE: Netfilter nf_tables queue module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,578,y,1
+CONFIG_NFT_QUOTA,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_QUOTA: Netfilter nf_tables quota module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,584,y,1
+CONFIG_NFT_REDIR,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_REDIR: Netfilter nf_tables redirect support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,555,y,1
+CONFIG_NFT_REJECT,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_REJECT: Netfilter nf_tables reject support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,590,y,1
+CONFIG_NFT_REJECT_INET,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NFT_REJECT_INET: CONFIG_NFT_REJECT_INET。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,600,y,1
+CONFIG_NFT_REJECT_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NFT_REJECT_IPV4: CONFIG_NFT_REJECT_IPV4。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,43,y,1
+CONFIG_NFT_REJECT_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NFT_REJECT_IPV6: CONFIG_NFT_REJECT_IPV6。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,39,y,1
+CONFIG_NFT_REJECT_NETDEV,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NFT_REJECT_NETDEV: Netfilter nf_tables netdev REJECT support。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/netfilter/Kconfig,706,y,1
+CONFIG_NFT_SOCKET,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_SOCKET: Netfilter nf_tables socket match support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,638,y,1
+CONFIG_NFT_SYNPROXY,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_SYNPROXY: Netfilter nf_tables SYNPROXY expression support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,664,y,1
+CONFIG_NFT_TPROXY,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_TPROXY: Netfilter nf_tables tproxy support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,654,y,1
+CONFIG_NFT_TUNNEL,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_TUNNEL: Netfilter nf_tables tunnel module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,571,y,1
+CONFIG_NFT_XFRM,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NFT_XFRM: Netfilter nf_tables xfrm/IPSec security association matching。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,631,y,1
+CONFIG_NF_CONNTRACK,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK: Netfilter connection tracking support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,83,y,2
+CONFIG_NF_CONNTRACK_AMANDA,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_AMANDA: Amanda backup protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,224,y,1
+CONFIG_NF_CONNTRACK_BRIDGE,m,default:upstream-defconfig,net/bridge,y,keep,CONFIG_NF_CONNTRACK_BRIDGE: IPv4/IPV6 bridge connection tracking support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/bridge/netfilter/Kconfig,29,y,1
+CONFIG_NF_CONNTRACK_BROADCAST,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_BROADCAST: CONFIG_NF_CONNTRACK_BROADCAST。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,285,y,1
+CONFIG_NF_CONNTRACK_EVENTS,y,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_EVENTS: Connection tracking events。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,158,y,1
+CONFIG_NF_CONNTRACK_FTP,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_FTP: FTP protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,239,y,1
+CONFIG_NF_CONNTRACK_H323,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_H323: H.323 protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,251,y,1
+CONFIG_NF_CONNTRACK_IRC,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_IRC: IRC protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,271,y,1
+CONFIG_NF_CONNTRACK_LABELS,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_LABELS: Connection tracking labels。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,189,y,1
+CONFIG_NF_CONNTRACK_MARK,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_MARK: Connection mark tracking support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,115,y,1
+CONFIG_NF_CONNTRACK_NETBIOS_NS,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_NETBIOS_NS: NetBIOS name service protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,289,y,1
+CONFIG_NF_CONNTRACK_OVS,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_OVS: CONFIG_NF_CONNTRACK_OVS。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,195,y,1
+CONFIG_NF_CONNTRACK_PPTP,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_PPTP: PPtP protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,323,y,1
+CONFIG_NF_CONNTRACK_PROCFS,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_PROCFS: Supply CT list in procfs (OBSOLETE)。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/netfilter/Kconfig,149,y,1
+CONFIG_NF_CONNTRACK_SANE,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_SANE: SANE protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,342,y,1
+CONFIG_NF_CONNTRACK_SECMARK,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_SECMARK: Connection tracking security mark support。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/netfilter/Kconfig,124,n,0
+CONFIG_NF_CONNTRACK_SIP,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_SIP: SIP protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,355,y,1
+CONFIG_NF_CONNTRACK_SNMP,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_SNMP: SNMP service protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,308,y,1
+CONFIG_NF_CONNTRACK_TFTP,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_TFTP: TFTP protocol support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,367,y,1
+CONFIG_NF_CONNTRACK_TIMEOUT,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_TIMEOUT: Connection tracking timeout。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/netfilter/Kconfig,168,y,1
+CONFIG_NF_CONNTRACK_TIMESTAMP,y,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_TIMESTAMP: Connection tracking timestamping。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,178,y,1
+CONFIG_NF_CONNTRACK_ZONES,y,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CONNTRACK_ZONES: Connection tracking zones。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,137,y,1
+CONFIG_NF_CT_NETLINK,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_CT_NETLINK: Connection tracking netlink interface。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,378,y,1
+CONFIG_NF_CT_NETLINK_HELPER,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CT_NETLINK_HELPER: Connection tracking helpers in user-space via Netlink。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/netfilter/Kconfig,397,n,0
+CONFIG_NF_CT_NETLINK_TIMEOUT,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CT_NETLINK_TIMEOUT: Connection tracking timeout tuning via Netlink。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/netfilter/Kconfig,385,n,0
+CONFIG_NF_CT_PROTO_GRE,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CT_PROTO_GRE: CONFIG_NF_CT_PROTO_GRE。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,198,y,1
+CONFIG_NF_CT_PROTO_SCTP,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CT_PROTO_SCTP: SCTP protocol connection tracking support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,202,y,1
+CONFIG_NF_CT_PROTO_UDPLITE,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_CT_PROTO_UDPLITE: UDP-Lite protocol connection tracking support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,213,y,1
+CONFIG_NF_DEFRAG_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_DEFRAG_IPV4: CONFIG_NF_DEFRAG_IPV4。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,11,y,2
+CONFIG_NF_DEFRAG_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_DEFRAG_IPV6: CONFIG_NF_DEFRAG_IPV6。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,302,y,2
+CONFIG_NF_DUP_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_DUP_IPV4: Netfilter IPv4 packet duplication to alternate destination。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,73,y,1
+CONFIG_NF_DUP_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_DUP_IPV6: Netfilter IPv6 packet duplication to alternate destination。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,62,y,1
+CONFIG_NF_DUP_NETDEV,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_DUP_NETDEV: Netfilter packet duplication support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,677,y,1
+CONFIG_NF_FLOW_TABLE,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_FLOW_TABLE: Netfilter flow table module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,726,y,1
+CONFIG_NF_FLOW_TABLE_INET,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_FLOW_TABLE_INET: Netfilter flow table mixed IPv4/IPv6 module。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,718,y,1
+CONFIG_NF_FLOW_TABLE_PROCFS,n,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_FLOW_TABLE_PROCFS: Supply flow table statistics in procfs。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/netfilter/Kconfig,736,y,1
+CONFIG_NF_LOG_ARP,m,default:upstream-defconfig,net/ipv4,y,keep,CONFIG_NF_LOG_ARP: ARP packet logging。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,80,y,2
+CONFIG_NF_LOG_IPV4,m,default:upstream-defconfig,net/ipv4,y,keep,CONFIG_NF_LOG_IPV4: IPv4 packet logging。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,88,y,2
+CONFIG_NF_LOG_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_LOG_IPV6: IPv6 packet logging。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,73,y,1
+CONFIG_NF_LOG_SYSLOG,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_LOG_SYSLOG: Syslog packet logging。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,99,y,2
+CONFIG_NF_NAT,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT: Network Address Translation support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,419,y,1
+CONFIG_NF_NAT_AMANDA,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_AMANDA: CONFIG_NF_NAT_AMANDA。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,430,y,1
+CONFIG_NF_NAT_FTP,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_FTP: CONFIG_NF_NAT_FTP。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,435,y,1
+CONFIG_NF_NAT_H323,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_NAT_H323: CONFIG_NF_NAT_H323。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,126,y,1
+CONFIG_NF_NAT_IRC,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_IRC: CONFIG_NF_NAT_IRC。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,440,y,1
+CONFIG_NF_NAT_MASQUERADE,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_MASQUERADE: CONFIG_NF_NAT_MASQUERADE。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,455,y,1
+CONFIG_NF_NAT_OVS,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_OVS: CONFIG_NF_NAT_OVS。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,458,y,1
+CONFIG_NF_NAT_PPTP,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_NAT_PPTP: CONFIG_NF_NAT_PPTP。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,121,y,1
+CONFIG_NF_NAT_REDIRECT,y,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_REDIRECT: CONFIG_NF_NAT_REDIRECT。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,452,y,1
+CONFIG_NF_NAT_SIP,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_SIP: CONFIG_NF_NAT_SIP。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,445,y,1
+CONFIG_NF_NAT_SNMP_BASIC,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_NAT_SNMP_BASIC: Basic SNMP-ALG support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,101,y,1
+CONFIG_NF_NAT_TFTP,m,default:Kconfig/select/environment,net/netfilter,y,keep,CONFIG_NF_NAT_TFTP: CONFIG_NF_NAT_TFTP。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,450,y,1
+CONFIG_NF_REJECT_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_REJECT_IPV4: IPv4 packet rejection。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,96,y,2
+CONFIG_NF_REJECT_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_REJECT_IPV6: IPv6 packet rejection。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,69,y,1
+CONFIG_NF_SOCKET_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_SOCKET_IPV4: IPv4 socket lookup support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,25,y,2
+CONFIG_NF_SOCKET_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_SOCKET_IPV6: IPv6 socket lookup support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,21,y,1
+CONFIG_NF_TABLES,m,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_TABLES: Netfilter nf_tables support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/netfilter/Kconfig,467,y,2
+CONFIG_NF_TABLES_ARP,y,default:upstream-defconfig,net/ipv4,y,keep,CONFIG_NF_TABLES_ARP: ARP nf_tables support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/ipv4/netfilter/Kconfig,65,y,1
+CONFIG_NF_TABLES_BRIDGE,m,default:upstream-defconfig,net/bridge,y,keep,CONFIG_NF_TABLES_BRIDGE: Ethernet Bridge nf_tables support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/bridge/netfilter/Kconfig,8,y,1
+CONFIG_NF_TABLES_INET,y,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_TABLES_INET: Netfilter nf_tables mixed IPv4/IPv6 tables support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,485,y,1
+CONFIG_NF_TABLES_IPV4,y,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_TABLES_IPV4: IPv4 nf_tables support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/ipv4/netfilter/Kconfig,36,y,1
+CONFIG_NF_TABLES_IPV6,y,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_TABLES_IPV6: IPv6 nf_tables support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/ipv6/netfilter/Kconfig,32,y,1
+CONFIG_NF_TABLES_NETDEV,y,default:upstream-defconfig,net/netfilter,y,keep,CONFIG_NF_TABLES_NETDEV: Netfilter nf_tables netdev tables support。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/netfilter/Kconfig,492,y,1
+CONFIG_NF_TPROXY_IPV4,m,default:Kconfig/select/environment,net/ipv4,y,keep,CONFIG_NF_TPROXY_IPV4: IPv4 tproxy support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv4/netfilter/Kconfig,31,y,2
+CONFIG_NF_TPROXY_IPV6,m,default:Kconfig/select/environment,net/ipv6,y,keep,CONFIG_NF_TPROXY_IPV6: IPv6 tproxy support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/ipv6/netfilter/Kconfig,27,y,1
+CONFIG_NGBE,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/wangxun/Kconfig,29,y,2
+CONFIG_NGBEVF,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/wangxun/Kconfig,86,y,2
+CONFIG_NI903X_WDT,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,1765,n,0
+CONFIG_NIC7018_WDT,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,1776,n,0
+CONFIG_NILFS2_FS,n,explicit:board/cardputerzero/linux.fragment,fs/nilfs2,n,keep,fs/nilfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nilfs2/Kconfig,3,y,2
+CONFIG_NINTENDO_FF,y,default:upstream-defconfig,drivers/hid,n,keep,drivers/hid群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/hid/Kconfig,837,y,1
+CONFIG_NITRO_ENCLAVES,n,default:Kconfig/select/environment,drivers/virt,n,keep,drivers/virt群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/virt/nitro_enclaves/Kconfig,9,n,0
+CONFIG_NITRO_ENCLAVES_MISC_DEV_TEST,n,default:Kconfig/select/environment,drivers/virt,n,keep,drivers/virt群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/virt/nitro_enclaves/Kconfig,19,n,0
+CONFIG_NIU,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/sun/Kconfig,101,y,2
+CONFIG_NI_XGE_MANAGEMENT_ENET,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/ni/Kconfig,21,y,2
+CONFIG_NL80211_TESTMODE,n,default:Kconfig/select/environment,net/wireless,y,keep,CONFIG_NL80211_TESTMODE: nl80211 testmode command。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/wireless/Kconfig,39,y,1
+CONFIG_NLATTR,y,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig,449,y,2
+CONFIG_NLMON,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/Kconfig,458,y,2
+CONFIG_NLS,y,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,7,y,2
+CONFIG_NLS_ASCII,y,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,313,y,2
+CONFIG_NLS_CODEPAGE_1250,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,290,y,2
+CONFIG_NLS_CODEPAGE_1251,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,301,y,2
+CONFIG_NLS_CODEPAGE_437,y,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,41,y,2
+CONFIG_NLS_CODEPAGE_737,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,53,y,2
+CONFIG_NLS_CODEPAGE_775,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,65,y,2
+CONFIG_NLS_CODEPAGE_850,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,78,y,2
+CONFIG_NLS_CODEPAGE_852,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,94,y,2
+CONFIG_NLS_CODEPAGE_855,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,109,y,2
+CONFIG_NLS_CODEPAGE_857,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,120,y,2
+CONFIG_NLS_CODEPAGE_860,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,131,y,2
+CONFIG_NLS_CODEPAGE_861,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,142,y,2
+CONFIG_NLS_CODEPAGE_862,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,153,y,2
+CONFIG_NLS_CODEPAGE_863,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,164,y,2
+CONFIG_NLS_CODEPAGE_864,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,176,y,2
+CONFIG_NLS_CODEPAGE_865,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,187,y,2
+CONFIG_NLS_CODEPAGE_866,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,199,y,2
+CONFIG_NLS_CODEPAGE_869,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,211,y,2
+CONFIG_NLS_CODEPAGE_874,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,270,y,2
+CONFIG_NLS_CODEPAGE_932,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,246,y,2
+CONFIG_NLS_CODEPAGE_936,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,222,y,2
+CONFIG_NLS_CODEPAGE_949,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,259,y,2
+CONFIG_NLS_CODEPAGE_950,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,234,y,2
+CONFIG_NLS_DEFAULT,"""utf8""",default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,string,fs/nls/Kconfig,22,y,2
+CONFIG_NLS_ISO8859_1,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,320,y,2
+CONFIG_NLS_ISO8859_13,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,402,y,2
+CONFIG_NLS_ISO8859_14,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,412,y,2
+CONFIG_NLS_ISO8859_15,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,423,y,2
+CONFIG_NLS_ISO8859_2,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,332,y,2
+CONFIG_NLS_ISO8859_3,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,343,y,2
+CONFIG_NLS_ISO8859_4,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,353,y,2
+CONFIG_NLS_ISO8859_5,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,363,y,2
+CONFIG_NLS_ISO8859_6,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,374,y,2
+CONFIG_NLS_ISO8859_7,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,383,y,2
+CONFIG_NLS_ISO8859_8,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,281,y,2
+CONFIG_NLS_ISO8859_9,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,392,y,2
+CONFIG_NLS_KOI8_R,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,439,y,2
+CONFIG_NLS_KOI8_U,m,default:upstream-defconfig,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,448,y,2
+CONFIG_NLS_MAC_CELTIC,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,472,y,2
+CONFIG_NLS_MAC_CENTEURO,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,486,y,2
+CONFIG_NLS_MAC_CROATIAN,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,500,y,2
+CONFIG_NLS_MAC_CYRILLIC,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,514,y,2
+CONFIG_NLS_MAC_GAELIC,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,528,y,2
+CONFIG_NLS_MAC_GREEK,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,542,y,2
+CONFIG_NLS_MAC_ICELAND,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,556,y,2
+CONFIG_NLS_MAC_INUIT,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,570,y,2
+CONFIG_NLS_MAC_ROMAN,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,457,y,2
+CONFIG_NLS_MAC_ROMANIAN,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,584,y,2
+CONFIG_NLS_MAC_TURKISH,n,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,598,y,2
+CONFIG_NLS_UCS2_UTILS,m,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,620,y,2
+CONFIG_NLS_UTF8,m,default:Kconfig/select/environment,fs/nls,n,keep,fs/nls群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/nls/Kconfig,612,y,2
+CONFIG_NMI_CHECK_CPU,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,1662,n,0
+CONFIG_NOA1305,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/light/Kconfig,471,y,1
+CONFIG_NODES_SHIFT,0,explicit:board/cardputerzero/linux.fragment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,arch/arm64/Kconfig,1621,n,0
+CONFIG_NOINSTR_VALIDATION,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,572,n,0
+CONFIG_NOKIA_MODEM,n,default:Kconfig/select/environment,drivers/hsi,n,keep,drivers/hsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/hsi/clients/Kconfig,9,n,0
+CONFIG_NOMMU_INITIAL_TRIM_EXCESS,0,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,mm/Kconfig,765,n,0
+CONFIG_NOP_TRACER,n,default:Kconfig/select/environment,kernel/trace,n,keep,kernel/trace群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/trace/Kconfig,10,n,2
+CONFIG_NOP_USB_XCEIV,y,default:upstream-defconfig,drivers/usb,n,keep,drivers/usb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/usb/phy/Kconfig,41,y,2
+CONFIG_NOTIFIER_ERROR_INJECTION,n,default:Kconfig/select/environment,lib/Kconfig.debug,y,keep,CONFIG_NOTIFIER_ERROR_INJECTION: Notifier error injection。現値=n、依存充足。checker cut_attack_surface / OK / 期待=is not set。,tristate,lib/Kconfig.debug,1919,y,2
+CONFIG_NOUVEAU_DEBUG,0,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/gpu/drm/nouveau/Kconfig,43,n,0
+CONFIG_NOUVEAU_DEBUG_DEFAULT,0,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/gpu/drm/nouveau/Kconfig,63,n,0
+CONFIG_NOUVEAU_DEBUG_MMU,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/nouveau/Kconfig,71,n,0
+CONFIG_NOUVEAU_DEBUG_PUSH,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/nouveau/Kconfig,78,n,0
+CONFIG_NOUVEAU_PLATFORM_DRIVER,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/nouveau/Kconfig,35,n,0
+CONFIG_NOVA_CORE,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/gpu/nova-core/Kconfig,2,n,0
+CONFIG_NOZOMI,n,default:Kconfig/select/environment,drivers/tty,n,keep,drivers/tty群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/tty/Kconfig,320,y,2
+CONFIG_NO_DMA,n,default:Kconfig/select/environment,kernel/dma,n,keep,kernel/dma群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/dma/Kconfig,3,n,2
+CONFIG_NO_GENERIC_PCI_IOPORT_MAP,n,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig,82,n,2
+CONFIG_NO_HZ,y,default:upstream-defconfig,kernel/time,n,keep,kernel/time群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/time/Kconfig,185,y,2
+CONFIG_NO_HZ_COMMON,y,default:Kconfig/select/environment,kernel/time,n,keep,kernel/time群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/time/Kconfig,96,y,2
+CONFIG_NO_HZ_FULL,n,default:Kconfig/select/environment,kernel/time,n,keep,kernel/time群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/time/Kconfig,119,y,2
+CONFIG_NO_HZ_IDLE,y,default:Kconfig/select/environment,kernel/time,n,keep,kernel/time群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/time/Kconfig,109,y,2
+CONFIG_NO_IOPORT_MAP,n,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/Kconfig,358,n,2
+CONFIG_NO_PAGE_MAPCOUNT,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,887,n,0
+CONFIG_NPCM7XX_KCS_IPMI_BMC,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/ipmi/Kconfig,130,n,0
+CONFIG_NPCM7XX_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,193,n,2
+CONFIG_NPCM7XX_WATCHDOG,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,695,n,0
+CONFIG_NPCM_ADC,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/adc/Kconfig,1210,n,0
+CONFIG_NR_CPUS,4,default:upstream-defconfig,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,arch/arm64/Kconfig,1593,y,2
+CONFIG_NS83820,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/natsemi/Kconfig,50,y,2
+CONFIG_NSC_GPIO,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/Kconfig,304,n,0
+CONFIG_NSM,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,624,n,0
+CONFIG_NSPIRE_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,243,n,2
+CONFIG_NTB,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/Kconfig,3,y,2
+CONFIG_NTB_AMD,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/hw/amd/Kconfig,3,n,0
+CONFIG_NTB_EPF,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/hw/epf/Kconfig,2,n,0
+CONFIG_NTB_IDT,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/hw/idt/Kconfig,3,n,0
+CONFIG_NTB_INTEL,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/hw/intel/Kconfig,3,n,0
+CONFIG_NTB_MSI,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/ntb/Kconfig,17,n,0
+CONFIG_NTB_MSI_TEST,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/test/Kconfig,31,n,0
+CONFIG_NTB_NETDEV,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/Kconfig,379,n,0
+CONFIG_NTB_PERF,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/test/Kconfig,23,n,0
+CONFIG_NTB_PINGPONG,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/test/Kconfig,3,n,0
+CONFIG_NTB_SWITCHTEC,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/hw/mscc/Kconfig,3,n,0
+CONFIG_NTB_TOOL,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/test/Kconfig,12,n,0
+CONFIG_NTB_TRANSPORT,n,default:Kconfig/select/environment,drivers/ntb,n,keep,drivers/ntb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ntb/Kconfig,32,n,0
+CONFIG_NTFS3_64BIT_CLUSTER,n,default:Kconfig/select/environment,fs/ntfs3,n,keep,fs/ntfs3群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ntfs3/Kconfig,18,y,1
+CONFIG_NTFS3_FS,m,default:upstream-defconfig,fs/ntfs3,n,keep,fs/ntfs3群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/ntfs3/Kconfig,3,y,2
+CONFIG_NTFS3_FS_POSIX_ACL,n,default:Kconfig/select/environment,fs/ntfs3,n,keep,fs/ntfs3群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ntfs3/Kconfig,38,y,1
+CONFIG_NTFS3_LZX_XPRESS,n,default:Kconfig/select/environment,fs/ntfs3,n,keep,fs/ntfs3群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ntfs3/Kconfig,28,y,1
+CONFIG_NTFS_FS,n,default:Kconfig/select/environment,fs/ntfs3,n,keep,fs/ntfs3群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/ntfs3/Kconfig,51,y,2
+CONFIG_NTP_PPS,n,default:Kconfig/select/environment,drivers/pps,n,keep,drivers/pps群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pps/Kconfig,33,n,0
+CONFIG_NTSYNC,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,557,y,2
+CONFIG_NULL_TTY,n,default:Kconfig/select/environment,drivers/tty,n,keep,drivers/tty群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/tty/Kconfig,377,y,2
+CONFIG_NULL_TTY_DEFAULT_CONSOLE,n,default:Kconfig/select/environment,drivers/tty,n,keep,drivers/tty群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/tty/Kconfig,392,n,0
+CONFIG_NUMA,n,explicit:board/cardputerzero/linux.fragment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/Kconfig,1606,y,2
+CONFIG_NUMA_BALANCING,n,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,983,n,0
+CONFIG_NUMA_BALANCING_DEFAULT_ENABLED,n,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,995,n,0
+CONFIG_NUMA_EMU,n,explicit:board/cardputerzero/linux.fragment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,1358,n,0
+CONFIG_NUMA_KEEP_MEMINFO,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,456,n,2
+CONFIG_NUMA_MEMBLKS,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,1354,n,2
+CONFIG_NVDIMM_DAX,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvdimm/Kconfig,78,n,0
+CONFIG_NVDIMM_KEYS,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvdimm/Kconfig,101,n,0
+CONFIG_NVDIMM_KMSAN,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvdimm/Kconfig,105,n,0
+CONFIG_NVDIMM_PFN,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvdimm/Kconfig,63,n,0
+CONFIG_NVDIMM_SECURITY_TEST,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvdimm/Kconfig,137,n,0
+CONFIG_NVDIMM_TEST_BUILD,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvdimm/Kconfig,125,n,0
+CONFIG_NVEC_PAZ00,n,default:Kconfig/select/environment,drivers/staging,n,keep,drivers/staging群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/staging/nvec/Kconfig,46,n,0
+CONFIG_NVEC_POWER,n,default:Kconfig/select/environment,drivers/staging,n,keep,drivers/staging群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/staging/nvec/Kconfig,35,n,0
+CONFIG_NVGRACE_GPU_VFIO_PCI,n,default:Kconfig/select/environment,drivers/vfio,n,keep,drivers/vfio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/vfio/pci/nvgrace-gpu/Kconfig,3,n,0
+CONFIG_NVHE_EL2_DEBUG,n,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/kvm/Kconfig,47,y,2
+CONFIG_NVIDIA_CARMEL_CNP_ERRATUM,y,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/Kconfig,1401,y,2
+CONFIG_NVIDIA_CORESIGHT_PMU_ARCH_SYSTEM_PMU,n,default:Kconfig/select/environment,drivers/perf,n,keep,drivers/perf群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/perf/arm_cspmu/Kconfig,15,n,0
+CONFIG_NVIDIA_SHIELD_FF,n,default:Kconfig/select/environment,drivers/hid,n,keep,drivers/hid群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/hid/Kconfig,871,n,0
+CONFIG_NVIDIA_WMI_EC_BACKLIGHT,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/x86/Kconfig,96,n,0
+CONFIG_NVMEM,y,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvmem/Kconfig,3,y,2
+CONFIG_NVMEM_AN8855_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,32,n,0
+CONFIG_NVMEM_APPLE_EFUSES,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,43,n,0
+CONFIG_NVMEM_APPLE_SPMI,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,54,n,0
+CONFIG_NVMEM_BCM_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,79,n,0
+CONFIG_NVMEM_BRCM_NVRAM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,91,n,0
+CONFIG_NVMEM_IMX_IIM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,100,n,0
+CONFIG_NVMEM_IMX_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,111,n,0
+CONFIG_NVMEM_IMX_OCOTP_ELE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,123,n,0
+CONFIG_NVMEM_IMX_OCOTP_SCU,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,132,n,0
+CONFIG_NVMEM_JZ4780_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,140,n,0
+CONFIG_NVMEM_LAN9662_OTPC,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,152,n,0
+CONFIG_NVMEM_LAYERSCAPE_SFP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,160,n,0
+CONFIG_NVMEM_LAYOUTS,y,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvmem/layouts/Kconfig,3,y,2
+CONFIG_NVMEM_LAYOUT_ONIE_TLV,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/layouts/Kconfig,21,y,2
+CONFIG_NVMEM_LAYOUT_SL28_VPD,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/layouts/Kconfig,12,y,2
+CONFIG_NVMEM_LAYOUT_U_BOOT_ENV,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/layouts/Kconfig,30,y,2
+CONFIG_NVMEM_LPC18XX_EEPROM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,173,n,0
+CONFIG_NVMEM_LPC18XX_OTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,183,n,0
+CONFIG_NVMEM_MAX77759,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,193,n,0
+CONFIG_NVMEM_MESON_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,205,n,0
+CONFIG_NVMEM_MESON_MX_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,215,n,0
+CONFIG_NVMEM_MICROCHIP_OTPC,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,225,n,0
+CONFIG_NVMEM_MTK_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,232,n,0
+CONFIG_NVMEM_MXS_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,243,n,0
+CONFIG_NVMEM_NINTENDO_OTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,255,n,0
+CONFIG_NVMEM_QCOM_QFPROM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,277,n,0
+CONFIG_NVMEM_QCOM_SEC_QFPROM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,288,n,0
+CONFIG_NVMEM_QORIQ_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,478,n,0
+CONFIG_NVMEM_RASPBERRYPI_OTP,y,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,67,y,2
+CONFIG_NVMEM_RAVE_SP_EEPROM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,301,n,0
+CONFIG_NVMEM_RCAR_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,307,n,0
+CONFIG_NVMEM_REBOOT_MODE,n,default:Kconfig/select/environment,drivers/power,n,keep,drivers/power群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/power/reset/Kconfig,333,y,2
+CONFIG_NVMEM_RMEM,m,default:upstream-defconfig,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,318,y,2
+CONFIG_NVMEM_ROCKCHIP_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,329,n,0
+CONFIG_NVMEM_ROCKCHIP_OTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,340,n,0
+CONFIG_NVMEM_S32G_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,267,n,0
+CONFIG_NVMEM_SC27XX_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,351,n,0
+CONFIG_NVMEM_SNVS_LPGPR,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,362,n,0
+CONFIG_NVMEM_SPMI_SDAM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,372,n,0
+CONFIG_NVMEM_SPRD_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,380,n,0
+CONFIG_NVMEM_STM32_BSEC_OPTEE_TA,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvmem/Kconfig,391,n,2
+CONFIG_NVMEM_STM32_ROMEM,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,400,n,0
+CONFIG_NVMEM_SUNPLUS_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,411,n,0
+CONFIG_NVMEM_SUNXI_SID,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,423,n,0
+CONFIG_NVMEM_SYSFS,y,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvmem/Kconfig,16,y,2
+CONFIG_NVMEM_UNIPHIER_EFUSE,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,446,n,0
+CONFIG_NVMEM_U_BOOT_ENV,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,433,y,1
+CONFIG_NVMEM_VF610_OCOTP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,457,n,0
+CONFIG_NVMEM_ZYNQMP,n,default:Kconfig/select/environment,drivers/nvmem,n,keep,drivers/nvmem群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvmem/Kconfig,468,n,0
+CONFIG_NVME_APPLE,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,126,n,0
+CONFIG_NVME_AUTH,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/common/Kconfig,9,n,2
+CONFIG_NVME_CORE,y,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,2,y,2
+CONFIG_NVME_FABRICS,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,48,n,2
+CONFIG_NVME_FC,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,68,y,2
+CONFIG_NVME_HOST_AUTH,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/host/Kconfig,115,y,2
+CONFIG_NVME_HWMON,y,default:upstream-defconfig,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/host/Kconfig,40,y,2
+CONFIG_NVME_KEYRING,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/common/Kconfig,5,n,2
+CONFIG_NVME_MULTIPATH,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/host/Kconfig,18,y,2
+CONFIG_NVME_RDMA,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,53,n,0
+CONFIG_NVME_TARGET,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,4,y,2
+CONFIG_NVME_TARGET_AUTH,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/target/Kconfig,111,n,0
+CONFIG_NVME_TARGET_DEBUGFS,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/target/Kconfig,21,n,0
+CONFIG_NVME_TARGET_FC,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,64,n,0
+CONFIG_NVME_TARGET_FCLOOP,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,75,n,0
+CONFIG_NVME_TARGET_LOOP,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,42,n,0
+CONFIG_NVME_TARGET_PASSTHRU,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/target/Kconfig,30,n,0
+CONFIG_NVME_TARGET_PCI_EPF,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,121,n,0
+CONFIG_NVME_TARGET_RDMA,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,53,n,0
+CONFIG_NVME_TARGET_TCP,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/target/Kconfig,88,n,0
+CONFIG_NVME_TARGET_TCP_TLS,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/target/Kconfig,98,n,0
+CONFIG_NVME_TCP,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvme/host/Kconfig,84,y,2
+CONFIG_NVME_TCP_TLS,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/host/Kconfig,101,n,0
+CONFIG_NVME_VERBOSE_ERRORS,n,default:Kconfig/select/environment,drivers/nvme,n,keep,drivers/nvme群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/nvme/host/Kconfig,32,y,2
+CONFIG_NVRAM,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/Kconfig,323,n,0
+CONFIG_NVSW_SN2201,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/mellanox/Kconfig,109,n,0
+CONFIG_NV_TCO,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,1531,n,0
+CONFIG_NWBUTTON,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/Kconfig,152,n,0
+CONFIG_NWBUTTON_REBOOT,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/char/Kconfig,176,n,0
+CONFIG_NWFLASH,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/Kconfig,188,n,0
+CONFIG_NXP_C45_TJA11XX_PHY,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/phy/Kconfig,358,y,2
+CONFIG_NXP_CBTX_PHY,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/phy/Kconfig,352,y,2
+CONFIG_NXP_ENETC4,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/freescale/enetc/Kconfig,48,n,0
+CONFIG_NXP_ENETC_PF_COMMON,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/freescale/enetc/Kconfig,11,n,0
+CONFIG_NXP_NETC_BLK_CTRL,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/freescale/enetc/Kconfig,119,n,0
+CONFIG_NXP_NETC_LIB,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/freescale/enetc/Kconfig,19,n,0
+CONFIG_NXP_NTMP,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/ethernet/freescale/enetc/Kconfig,26,n,0
+CONFIG_NXP_PIT_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,479,n,2
+CONFIG_NXP_STM_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,779,n,0
+CONFIG_NXP_TJA11XX_PHY,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/phy/Kconfig,366,y,2
+CONFIG_N_GSM,n,default:Kconfig/select/environment,drivers/tty,y,keep,CONFIG_N_GSM: GSM MUX line discipline support (EXPERIMENTAL)。現値=n、依存充足。checker cut_attack_surface / OK / 期待=is not set。,tristate,drivers/tty/Kconfig,313,y,2
+CONFIG_N_HDLC,n,default:Kconfig/select/environment,drivers/tty,n,keep,drivers/tty群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/tty/Kconfig,244,n,0
+CONFIG_OA_TC6,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/Kconfig,163,n,2
+CONFIG_OBJAGG,n,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig,597,n,2
+CONFIG_OBJTOOL,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,543,n,2
+CONFIG_OBJTOOL_WERROR,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,547,n,0
+CONFIG_OCFS2_DEBUG_FS,n,default:Kconfig/select/environment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ocfs2/Kconfig,73,n,0
+CONFIG_OCFS2_DEBUG_MASKLOG,n,default:Kconfig/select/environment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ocfs2/Kconfig,63,n,0
+CONFIG_OCFS2_FS,n,explicit:board/cardputerzero/linux.fragment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/ocfs2/Kconfig,3,y,2
+CONFIG_OCFS2_FS_O2CB,n,default:Kconfig/select/environment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/ocfs2/Kconfig,29,n,0
+CONFIG_OCFS2_FS_STATS,n,default:Kconfig/select/environment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/ocfs2/Kconfig,55,n,0
+CONFIG_OCFS2_FS_USERSPACE_CLUSTER,n,default:Kconfig/select/environment,fs/ocfs2,n,keep,fs/ocfs2群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/ocfs2/Kconfig,43,n,0
+CONFIG_OCTEONEP_VDPA,n,default:Kconfig/select/environment,drivers/vdpa,n,keep,drivers/vdpa群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/vdpa/Kconfig,128,n,0
+CONFIG_OCTEONTX2_AF,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeontx2/Kconfig,10,y,2
+CONFIG_OCTEONTX2_MBOX,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeontx2/Kconfig,6,n,2
+CONFIG_OCTEONTX2_PF,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeontx2/Kconfig,32,y,2
+CONFIG_OCTEONTX2_VF,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeontx2/Kconfig,45,n,0
+CONFIG_OCTEON_EP,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeon_ep/Kconfig,7,y,2
+CONFIG_OCTEON_EP_VF,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/marvell/octeon_ep_vf/Kconfig,7,y,2
+CONFIG_OCTEON_ETHERNET,n,default:Kconfig/select/environment,drivers/staging,n,keep,drivers/staging群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/staging/octeon/Kconfig,3,n,0
+CONFIG_OCTEON_MGMT_ETHERNET,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/cavium/Kconfig,85,n,0
+CONFIG_OCTEON_WDT,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,1882,n,0
+CONFIG_OCXL,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/ocxl/Kconfig,11,n,0
+CONFIG_OCXL_BASE,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/misc/ocxl/Kconfig,8,n,2
+CONFIG_ODD_RT_SIGACTION,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1440,n,2
+CONFIG_OF,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,12,y,2
+CONFIG_OF_ADDRESS,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,92,y,2
+CONFIG_OF_ALL_DTBS,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,55,n,0
+CONFIG_OF_CONFIGFS,y,default:upstream-defconfig,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,134,y,2
+CONFIG_OF_DMA_DEFAULT_COHERENT,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,129,n,2
+CONFIG_OF_DYNAMIC,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,84,y,2
+CONFIG_OF_EARLY_FLATTREE,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,71,y,2
+CONFIG_OF_FLATTREE,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,66,y,2
+CONFIG_OF_FPGA_REGION,n,default:Kconfig/select/environment,drivers/fpga,n,keep,drivers/fpga群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/fpga/Kconfig,154,n,0
+CONFIG_OF_GPIO,y,default:Kconfig/select/environment,drivers/gpio,n,keep,drivers/gpio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpio/Kconfig,33,y,2
+CONFIG_OF_GPIO_MM_GPIOCHIP,n,default:Kconfig/select/environment,drivers/gpio,n,keep,drivers/gpio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpio/Kconfig,45,n,2
+CONFIG_OF_IOMMU,y,default:Kconfig/select/environment,drivers/iommu,n,keep,drivers/iommu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/iommu/Kconfig,148,y,2
+CONFIG_OF_IRQ,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,96,y,2
+CONFIG_OF_KOBJ,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,79,y,2
+CONFIG_OF_KUNIT_TEST,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/of/Kconfig,46,n,0
+CONFIG_OF_MDIO,y,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/mdio/Kconfig,15,y,2
+CONFIG_OF_NUMA,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,126,n,2
+CONFIG_OF_OVERLAY,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,106,y,2
+CONFIG_OF_OVERLAY_KUNIT_TEST,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/of/Kconfig,117,n,0
+CONFIG_OF_PARTITION,n,default:Kconfig/select/environment,block/partitions,n,keep,block/partitions群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,block/partitions/Kconfig,274,y,2
+CONFIG_OF_PMEM,n,default:Kconfig/select/environment,drivers/nvdimm,n,keep,drivers/nvdimm群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/nvdimm/Kconfig,91,n,0
+CONFIG_OF_PROMTREE,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,75,n,2
+CONFIG_OF_RECONFIG_NOTIFIER_ERROR_INJECT,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig.debug,1954,n,0
+CONFIG_OF_RESERVED_MEM,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,100,y,2
+CONFIG_OF_RESOLVE,y,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,102,y,2
+CONFIG_OF_UNITTEST,n,default:Kconfig/select/environment,drivers/of,n,keep,drivers/of群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/of/Kconfig,22,y,2
+CONFIG_OID_REGISTRY,y,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig,500,y,2
+CONFIG_OLD_SIGACTION,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1455,n,2
+CONFIG_OLD_SIGSUSPEND,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1445,n,2
+CONFIG_OLD_SIGSUSPEND3,y,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1450,y,2
+CONFIG_OLPC_EC,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/platform/olpc/Kconfig,2,n,2
+CONFIG_OLPC_XO175,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/platform/olpc/Kconfig,6,n,0
+CONFIG_OLPC_XO175_EC,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/olpc/Kconfig,17,n,0
+CONFIG_OMAP2PLUS_MBOX,n,default:Kconfig/select/environment,drivers/mailbox,n,keep,drivers/mailbox群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/mailbox/Kconfig,106,n,0
+CONFIG_OMAP2PLUS_PRM,n,default:Kconfig/select/environment,drivers/pmdomain,n,keep,drivers/pmdomain群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pmdomain/ti/Kconfig,6,n,0
+CONFIG_OMAP2_DSS_COLLECT_IRQ_STATS,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,38,n,0
+CONFIG_OMAP2_DSS_DEBUG,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,21,n,0
+CONFIG_OMAP2_DSS_DEBUGFS,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,29,n,0
+CONFIG_OMAP2_DSS_DPI,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,49,n,0
+CONFIG_OMAP2_DSS_DSI,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,97,n,0
+CONFIG_OMAP2_DSS_HDMI_COMMON,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,60,n,0
+CONFIG_OMAP2_DSS_MIN_FCK_PER_PCK,0,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/gpu/drm/omapdrm/Kconfig,109,n,0
+CONFIG_OMAP2_DSS_SDI,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,88,n,0
+CONFIG_OMAP2_DSS_SLEEP_AFTER_VENC_RESET,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,127,n,0
+CONFIG_OMAP2_DSS_VENC,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,55,n,0
+CONFIG_OMAP2_VRFB,n,default:Kconfig/select/environment,drivers/video,n,keep,drivers/video群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/video/fbdev/omap2/omapfb/Kconfig,2,n,0
+CONFIG_OMAP3_THERMAL,n,default:Kconfig/select/environment,drivers/thermal,n,keep,drivers/thermal群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/thermal/ti-soc-thermal/Kconfig,23,n,0
+CONFIG_OMAP4_DSS_HDMI,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,64,n,0
+CONFIG_OMAP4_DSS_HDMI_CEC,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,71,n,0
+CONFIG_OMAP4_THERMAL,n,default:Kconfig/select/environment,drivers/thermal,n,keep,drivers/thermal群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/thermal/ti-soc-thermal/Kconfig,38,n,0
+CONFIG_OMAP5_DSS_HDMI,n,default:Kconfig/select/environment,drivers/gpu,n,keep,drivers/gpu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/gpu/drm/omapdrm/Kconfig,79,n,0
+CONFIG_OMAP5_THERMAL,n,default:Kconfig/select/environment,drivers/thermal,n,keep,drivers/thermal群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/thermal/ti-soc-thermal/Kconfig,52,n,0
+CONFIG_OMAP_CF,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,236,n,0
+CONFIG_OMAP_CONTROL_PHY,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,53,n,0
+CONFIG_OMAP_DM_SYSTIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,27,n,2
+CONFIG_OMAP_DM_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,60,n,2
+CONFIG_OMAP_GPMC,n,default:Kconfig/select/environment,drivers/memory,n,keep,drivers/memory群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/memory/Kconfig,104,n,0
+CONFIG_OMAP_GPMC_DEBUG,n,default:Kconfig/select/environment,drivers/memory,n,keep,drivers/memory群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/memory/Kconfig,115,n,0
+CONFIG_OMAP_INTERCONNECT,n,default:Kconfig/select/environment,drivers/bus,n,keep,drivers/bus群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/bus/Kconfig,136,n,0
+CONFIG_OMAP_IOMMU,n,default:Kconfig/select/environment,drivers/iommu,n,keep,drivers/iommu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/iommu/Kconfig,211,n,0
+CONFIG_OMAP_IOMMU_DEBUG,n,default:Kconfig/select/environment,drivers/iommu,n,keep,drivers/iommu群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/iommu/Kconfig,219,n,0
+CONFIG_OMAP_IRQCHIP,n,default:Kconfig/select/environment,drivers/irqchip,n,keep,drivers/irqchip群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/irqchip/Kconfig,248,n,2
+CONFIG_OMAP_OCP2SCP,n,default:Kconfig/select/environment,drivers/bus,n,keep,drivers/bus群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/bus/Kconfig,143,n,0
+CONFIG_OMAP_OTG,n,default:Kconfig/select/environment,drivers/usb,n,keep,drivers/usb群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/usb/phy/Kconfig,91,n,0
+CONFIG_OMAP_REMOTEPROC,n,default:Kconfig/select/environment,drivers/remoteproc,n,keep,drivers/remoteproc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/remoteproc/Kconfig,68,n,0
+CONFIG_OMAP_REMOTEPROC_WATCHDOG,n,default:Kconfig/select/environment,drivers/remoteproc,n,keep,drivers/remoteproc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/remoteproc/Kconfig,87,n,0
+CONFIG_OMAP_SSI,n,default:Kconfig/select/environment,drivers/hsi,n,keep,drivers/hsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/hsi/controllers/Kconfig,8,n,0
+CONFIG_OMAP_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,64,n,0
+CONFIG_OMAP_WATCHDOG,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,621,n,0
+CONFIG_OMFS_FS,n,default:Kconfig/select/environment,fs/omfs,n,keep,fs/omfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/omfs/Kconfig,3,y,2
+CONFIG_OMPIC,n,default:Kconfig/select/environment,drivers/irqchip,n,keep,drivers/irqchip群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/irqchip/Kconfig,239,n,2
+CONFIG_OPENVSWITCH,m,default:upstream-defconfig,net/openvswitch,y,keep,CONFIG_OPENVSWITCH: Open vSwitch。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/openvswitch/Kconfig,7,y,1
+CONFIG_OPENVSWITCH_GENEVE,n,default:Kconfig/select/environment,net/openvswitch,y,keep,CONFIG_OPENVSWITCH_GENEVE: Open vSwitch Geneve tunneling support。現値=n、依存不成立。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/openvswitch/Kconfig,70,n,0
+CONFIG_OPENVSWITCH_GRE,m,default:Kconfig/select/environment,net/openvswitch,y,keep,CONFIG_OPENVSWITCH_GRE: Open vSwitch GRE tunneling support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/openvswitch/Kconfig,45,y,1
+CONFIG_OPENVSWITCH_VXLAN,m,default:Kconfig/select/environment,net/openvswitch,y,keep,CONFIG_OPENVSWITCH_VXLAN: Open vSwitch VXLAN tunneling support。現値=m、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/openvswitch/Kconfig,58,y,1
+CONFIG_OPEN_ALLIANCE_HELPERS,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/phy/Kconfig,52,n,2
+CONFIG_OPEN_DICE,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,544,y,2
+CONFIG_OPT3001,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/light/Kconfig,482,y,1
+CONFIG_OPT4001,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/light/Kconfig,492,y,1
+CONFIG_OPT4060,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/light/Kconfig,503,y,1
+CONFIG_OPTEE,n,default:Kconfig/select/environment,drivers/tee,n,keep,drivers/tee群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/tee/optee/Kconfig,4,n,0
+CONFIG_OPTEE_INSECURE_LOAD_IMAGE,n,default:Kconfig/select/environment,drivers/tee,n,keep,drivers/tee群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/tee/optee/Kconfig,13,n,0
+CONFIG_OPTEE_STATIC_PROTMEM_POOL,n,default:Kconfig/select/environment,drivers/tee,n,keep,drivers/tee群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/tee/optee/Kconfig,32,n,0
+CONFIG_OPTPROBES,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,169,n,0
+CONFIG_OR1K_PIC,n,default:Kconfig/select/environment,drivers/irqchip,n,keep,drivers/irqchip群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/irqchip/Kconfig,244,n,2
+CONFIG_ORANGEFS_FS,n,default:Kconfig/select/environment,fs/orangefs,n,keep,fs/orangefs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/orangefs/Kconfig,3,y,2
+CONFIG_ORION_CLK,n,default:Kconfig/select/environment,drivers/clk,n,keep,drivers/clk群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clk/mvebu/Kconfig,61,n,2
+CONFIG_ORION_IRQCHIP,n,default:Kconfig/select/environment,drivers/irqchip,n,keep,drivers/irqchip群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/irqchip/Kconfig,253,n,2
+CONFIG_ORION_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,125,n,0
+CONFIG_ORION_WATCHDOG,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,663,n,0
+CONFIG_OSF_PARTITION,n,default:Kconfig/select/environment,block/partitions,n,keep,block/partitions群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,block/partitions/Kconfig,86,y,2
+CONFIG_OSNOISE_TRACER,n,default:Kconfig/select/environment,kernel/trace,n,keep,kernel/trace群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,kernel/trace/Kconfig,486,n,0
+CONFIG_OVERFLOW_KUNIT_TEST,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig.debug,2851,n,0
+CONFIG_OVERLAY_FS,y,explicit:board/cardputerzero/linux.fragment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,fs/overlayfs/Kconfig,3,y,2
+CONFIG_OVERLAY_FS_DEBUG,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,130,y,2
+CONFIG_OVERLAY_FS_INDEX,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,47,y,2
+CONFIG_OVERLAY_FS_METACOPY,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,112,y,2
+CONFIG_OVERLAY_FS_NFS_EXPORT,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,66,n,0
+CONFIG_OVERLAY_FS_REDIRECT_ALWAYS_FOLLOW,y,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,32,y,2
+CONFIG_OVERLAY_FS_REDIRECT_DIR,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,16,y,2
+CONFIG_OVERLAY_FS_XINO_AUTO,n,default:Kconfig/select/environment,fs/overlayfs,n,keep,fs/overlayfs群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,fs/overlayfs/Kconfig,94,y,2
+CONFIG_OVMF_DEBUG_LOG,n,default:Kconfig/select/environment,drivers/firmware,n,keep,drivers/firmware群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/firmware/efi/Kconfig,267,y,2
+CONFIG_OVPN,m,default:upstream-defconfig,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/Kconfig,106,y,1
+CONFIG_OWL_DMA,n,default:Kconfig/select/environment,drivers/dma,n,keep,drivers/dma群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/dma/Kconfig,524,n,0
+CONFIG_OWL_EMAC,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/actions/Kconfig,18,n,0
+CONFIG_OWL_PM_DOMAINS,n,default:Kconfig/select/environment,drivers/pmdomain,n,keep,drivers/pmdomain群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pmdomain/actions/Kconfig,8,n,0
+CONFIG_OWL_PM_DOMAINS_HELPER,n,default:Kconfig/select/environment,drivers/pmdomain,n,keep,drivers/pmdomain群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pmdomain/actions/Kconfig,4,n,0
+CONFIG_OWL_TIMER,n,default:Kconfig/select/environment,drivers/clocksource,n,keep,drivers/clocksource群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/clocksource/Kconfig,133,n,2
+CONFIG_OXP_EC,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/x86/Kconfig,1026,n,0
+CONFIG_P2SB,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/platform/x86/Kconfig,1042,n,0
+CONFIG_P54_COMMON,n,default:upstream-defconfig,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wireless/intersil/p54/Kconfig,3,n,0
+CONFIG_P54_LEDS,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/wireless/intersil/p54/Kconfig,72,n,0
+CONFIG_P54_PCI,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wireless/intersil/p54/Kconfig,30,n,0
+CONFIG_P54_SPI,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wireless/intersil/p54/Kconfig,44,n,0
+CONFIG_P54_SPI_DEFAULT_EEPROM,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/wireless/intersil/p54/Kconfig,53,n,0
+CONFIG_P54_USB,n,default:upstream-defconfig,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wireless/intersil/p54/Kconfig,18,n,0
+CONFIG_PA12203001,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/light/Kconfig,516,y,1
+CONFIG_PAC1921,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/adc/Kconfig,1220,y,1
+CONFIG_PAC1934,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/adc/Kconfig,1233,y,1
+CONFIG_PACKET,y,default:upstream-defconfig,net/packet,y,keep,CONFIG_PACKET: Packet socket。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,tristate,net/packet/Kconfig,7,y,2
+CONFIG_PACKET_DIAG,n,default:Kconfig/select/environment,net/packet,y,keep,CONFIG_PACKET_DIAG: Packet: sockets monitoring interface。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/packet/Kconfig,20,y,2
+CONFIG_PACKING,n,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig,26,y,2
+CONFIG_PACKING_KUNIT_TEST,n,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig,44,n,0
+CONFIG_PADATA,n,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,2178,n,2
+CONFIG_PAGE_BLOCK_MAX_ORDER,10,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,mm/Kconfig,1014,y,2
+CONFIG_PAGE_COUNTER,y,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,1021,y,2
+CONFIG_PAGE_EXTENSION,n,default:Kconfig/select/environment,mm/Kconfig.debug,n,keep,mm/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig.debug,3,y,2
+CONFIG_PAGE_IDLE_FLAG,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,1081,n,2
+CONFIG_PAGE_MAPCOUNT,y,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,903,y,2
+CONFIG_PAGE_OWNER,n,default:Kconfig/select/environment,mm/Kconfig.debug,n,keep,mm/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig.debug,106,y,2
+CONFIG_PAGE_POISONING,n,default:Kconfig/select/environment,mm/Kconfig.debug,n,keep,mm/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig.debug,148,y,2
+CONFIG_PAGE_POOL,y,default:Kconfig/select/environment,net/Kconfig,y,keep,CONFIG_PAGE_POOL: CONFIG_PAGE_POOL。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/Kconfig,494,y,2
+CONFIG_PAGE_POOL_STATS,n,default:Kconfig/select/environment,net/Kconfig,y,keep,CONFIG_PAGE_POOL_STATS: Page pool stats。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,net/Kconfig,498,y,2
+CONFIG_PAGE_REPORTING,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,640,y,2
+CONFIG_PAGE_SHIFT,12,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,arch/Kconfig,1359,y,2
+CONFIG_PAGE_SIZE_16KB,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1305,n,2
+CONFIG_PAGE_SIZE_256KB,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1338,n,2
+CONFIG_PAGE_SIZE_32KB,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1316,n,2
+CONFIG_PAGE_SIZE_4KB,y,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1287,y,2
+CONFIG_PAGE_SIZE_64KB,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1326,n,2
+CONFIG_PAGE_SIZE_8KB,n,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1298,n,2
+CONFIG_PAGE_SIZE_LESS_THAN_256KB,y,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1354,y,2
+CONFIG_PAGE_SIZE_LESS_THAN_64KB,y,default:Kconfig/select/environment,arch/Kconfig,n,keep,arch/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/Kconfig,1349,y,2
+CONFIG_PAGE_TABLE_CHECK,n,default:Kconfig/select/environment,mm/Kconfig.debug,y,needs-user-decision,CONFIG_PAGE_TABLE_CHECK: Check for invalid mappings in user page tables。現値=n、依存不成立。checker self_protection / FAIL: is not found / 期待=y。強制変更せず機能・debug・性能との両立を個別に試験する。,bool,mm/Kconfig.debug,123,n,0
+CONFIG_PAGE_TABLE_CHECK_ENFORCED,n,default:Kconfig/select/environment,mm/Kconfig.debug,y,needs-user-decision,CONFIG_PAGE_TABLE_CHECK_ENFORCED: Enforce the page table checking by default。現値=n、依存不成立。checker self_protection / FAIL: is not found / 期待=y。強制変更せず機能・debug・性能との両立を個別に試験する。,bool,mm/Kconfig.debug,137,n,0
+CONFIG_PAHOLE_HAS_BTF_TAG,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,396,n,0
+CONFIG_PAHOLE_HAS_LANG_EXCLUDE,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,404,n,0
+CONFIG_PAHOLE_HAS_SPLIT_BTF,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,393,n,0
+CONFIG_PAHOLE_VERSION,0,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,init/Kconfig,175,y,2
+CONFIG_PALMAS_GPADC,n,default:Kconfig/select/environment,drivers/iio,n,keep,drivers/iio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/iio/adc/Kconfig,1244,n,0
+CONFIG_PANASONIC_LAPTOP,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/x86/Kconfig,790,n,0
+CONFIG_PANEL,n,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/auxdisplay/Kconfig,548,n,0
+CONFIG_PANEL_BOOT_MESSAGE,"""""",default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,string,drivers/auxdisplay/Kconfig,331,n,0
+CONFIG_PANEL_CHANGE_MESSAGE,n,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/auxdisplay/Kconfig,318,y,1
+CONFIG_PANEL_KEYPAD,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,110,n,0
+CONFIG_PANEL_LCD,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,127,n,0
+CONFIG_PANEL_LCD_BWIDTH,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,168,n,0
+CONFIG_PANEL_LCD_CHARSET,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,198,n,0
+CONFIG_PANEL_LCD_HEIGHT,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,150,n,0
+CONFIG_PANEL_LCD_HWIDTH,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,184,n,0
+CONFIG_PANEL_LCD_PIN_BL,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,302,n,0
+CONFIG_PANEL_LCD_PIN_E,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,227,n,0
+CONFIG_PANEL_LCD_PIN_RS,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,242,n,0
+CONFIG_PANEL_LCD_PIN_RW,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,257,n,0
+CONFIG_PANEL_LCD_PIN_SCL,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,272,n,0
+CONFIG_PANEL_LCD_PIN_SDA,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,287,n,0
+CONFIG_PANEL_LCD_PROTO,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,214,n,0
+CONFIG_PANEL_LCD_WIDTH,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,159,n,0
+CONFIG_PANEL_PARPORT,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,77,n,0
+CONFIG_PANEL_PROFILE,0,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,drivers/auxdisplay/Kconfig,88,n,0
+CONFIG_PANIC_ON_OOPS,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,lib/Kconfig.debug,1058,y,2
+CONFIG_PANIC_TIMEOUT,0,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,lib/Kconfig.debug,1071,y,2
+CONFIG_PANTHERLORD_FF,n,default:Kconfig/select/environment,drivers/hid,n,keep,drivers/hid群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/hid/Kconfig,897,y,1
+CONFIG_PARAVIRT,n,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/Kconfig,1644,y,2
+CONFIG_PARAVIRT_TIME_ACCOUNTING,n,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,arch/arm64/Kconfig,1651,y,2
+CONFIG_PARMAN,n,default:Kconfig/select/environment,lib/Kconfig,n,keep,lib/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig,594,n,2
+CONFIG_PARPORT,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,16,y,2
+CONFIG_PARPORT_1284,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/parport/Kconfig,145,n,0
+CONFIG_PARPORT_AMIGA,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,104,n,0
+CONFIG_PARPORT_ATARI,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,122,n,0
+CONFIG_PARPORT_GSC,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,132,n,0
+CONFIG_PARPORT_IP32,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,95,n,0
+CONFIG_PARPORT_MFC3,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,113,n,0
+CONFIG_PARPORT_NOT_PC,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/parport/Kconfig,153,n,0
+CONFIG_PARPORT_PANEL,n,default:Kconfig/select/environment,drivers/auxdisplay,n,keep,drivers/auxdisplay群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/auxdisplay/Kconfig,63,n,0
+CONFIG_PARPORT_PC,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,44,n,0
+CONFIG_PARPORT_PC_FIFO,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/parport/Kconfig,67,n,0
+CONFIG_PARPORT_PC_PCMCIA,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,88,n,0
+CONFIG_PARPORT_PC_SUPERIO,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/parport/Kconfig,80,n,0
+CONFIG_PARPORT_SERIAL,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,59,n,0
+CONFIG_PARPORT_SUNBPP,n,default:Kconfig/select/environment,drivers/parport,n,keep,drivers/parport群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/parport/Kconfig,136,n,0
+CONFIG_PARTITION_ADVANCED,y,default:upstream-defconfig,block/partitions,n,keep,block/partitions群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,block/partitions/Kconfig,8,y,2
+CONFIG_PARTITION_PERCPU,y,default:Kconfig/select/environment,drivers/irqchip,n,keep,drivers/irqchip群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/irqchip/Kconfig,454,y,2
+CONFIG_PASEMI_MAC,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/pasemi/Kconfig,21,n,0
+CONFIG_PATA_ACPI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1173,n,0
+CONFIG_PATA_ALI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,567,y,1
+CONFIG_PATA_AMD,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,577,y,1
+CONFIG_PATA_ARASAN_CF,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,587,n,0
+CONFIG_PATA_ARTOP,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,595,y,1
+CONFIG_PATA_ATIIXP,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,603,y,1
+CONFIG_PATA_ATP867X,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,612,y,1
+CONFIG_PATA_BUDDHA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1038,n,0
+CONFIG_PATA_CMD640_PCI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1006,y,1
+CONFIG_PATA_CMD64X,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,622,y,1
+CONFIG_PATA_CS5520,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,632,n,0
+CONFIG_PATA_CS5530,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,641,n,0
+CONFIG_PATA_CS5535,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,650,n,0
+CONFIG_PATA_CS5536,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,660,n,0
+CONFIG_PATA_CYPRESS,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,669,y,1
+CONFIG_PATA_EFAR,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,679,y,1
+CONFIG_PATA_EP93XX,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,688,n,0
+CONFIG_PATA_FALCON,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1017,n,0
+CONFIG_PATA_FTIDE010,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,698,n,0
+CONFIG_PATA_GAYLE,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1026,n,0
+CONFIG_PATA_HPT366,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,708,y,1
+CONFIG_PATA_HPT37X,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,717,y,1
+CONFIG_PATA_HPT3X2N,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,726,y,1
+CONFIG_PATA_HPT3X3,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,735,y,1
+CONFIG_PATA_HPT3X3_DMA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/ata/Kconfig,744,n,0
+CONFIG_PATA_ICSIDE,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,752,n,0
+CONFIG_PATA_IMX,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,761,n,0
+CONFIG_PATA_ISAPNP,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1050,n,0
+CONFIG_PATA_IT8213,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,771,y,1
+CONFIG_PATA_IT821X,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,780,y,1
+CONFIG_PATA_IXP4XX_CF,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1059,n,0
+CONFIG_PATA_JMICRON,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,790,y,1
+CONFIG_PATA_LEGACY,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1193,y,1
+CONFIG_PATA_MACIO,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,799,n,0
+CONFIG_PATA_MARVELL,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,808,y,1
+CONFIG_PATA_MPC52xx,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,819,n,0
+CONFIG_PATA_MPIIX,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1069,y,1
+CONFIG_PATA_NETCELL,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,829,y,1
+CONFIG_PATA_NINJA32,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,838,y,1
+CONFIG_PATA_NS87410,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1077,y,1
+CONFIG_PATA_NS87415,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,847,y,1
+CONFIG_PATA_OCTEON_CF,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,383,n,0
+CONFIG_PATA_OF_PLATFORM,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1113,y,1
+CONFIG_PATA_OLDPIIX,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,857,y,1
+CONFIG_PATA_OPTI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1087,y,1
+CONFIG_PATA_OPTIDMA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,865,y,1
+CONFIG_PATA_PARPORT,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1157,n,0
+CONFIG_PATA_PARPORT_ATEN,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,7,n,0
+CONFIG_PATA_PARPORT_BPCK,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,15,n,0
+CONFIG_PATA_PARPORT_BPCK6,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,27,n,0
+CONFIG_PATA_PARPORT_COMM,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,40,n,0
+CONFIG_PATA_PARPORT_DSTR,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,47,n,0
+CONFIG_PATA_PARPORT_EPAT,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,71,n,0
+CONFIG_PATA_PARPORT_EPATC8,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/ata/pata_parport/Kconfig,80,n,0
+CONFIG_PATA_PARPORT_EPIA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,88,n,0
+CONFIG_PATA_PARPORT_FIT2,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,54,n,0
+CONFIG_PATA_PARPORT_FIT3,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,62,n,0
+CONFIG_PATA_PARPORT_FRIQ,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,96,n,0
+CONFIG_PATA_PARPORT_FRPW,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,104,n,0
+CONFIG_PATA_PARPORT_KBIC,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,111,n,0
+CONFIG_PATA_PARPORT_KTTI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,120,n,0
+CONFIG_PATA_PARPORT_ON20,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,128,n,0
+CONFIG_PATA_PARPORT_ON26,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/pata_parport/Kconfig,136,n,0
+CONFIG_PATA_PCMCIA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1096,n,0
+CONFIG_PATA_PDC2027X,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,875,y,1
+CONFIG_PATA_PDC_OLD,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,883,y,1
+CONFIG_PATA_PLATFORM,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1105,n,1
+CONFIG_PATA_PXA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,982,n,0
+CONFIG_PATA_QDI,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1124,n,0
+CONFIG_PATA_RADISYS,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,892,y,1
+CONFIG_PATA_RB532,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1131,n,0
+CONFIG_PATA_RDC,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,901,y,1
+CONFIG_PATA_RZ1000,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1140,y,1
+CONFIG_PATA_SC1200,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,911,n,0
+CONFIG_PATA_SCH,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,920,y,1
+CONFIG_PATA_SERVERWORKS,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,929,y,1
+CONFIG_PATA_SIL680,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,938,y,1
+CONFIG_PATA_SIS,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,946,y,1
+CONFIG_PATA_TIMINGS,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/ata/Kconfig,40,n,1
+CONFIG_PATA_TOSHIBA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,954,y,1
+CONFIG_PATA_TRIFLEX,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,963,y,1
+CONFIG_PATA_VIA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,972,y,1
+CONFIG_PATA_WINBOND,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,993,y,1
+CONFIG_PATA_WINBOND_VLB,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,1149,n,0
+CONFIG_PC104,n,default:Kconfig/select/environment,drivers/Kconfig,n,keep,drivers/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/Kconfig,14,y,2
+CONFIG_PC300TOO,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wan/Kconfig,138,n,0
+CONFIG_PC8736x_GPIO,n,default:Kconfig/select/environment,drivers/char,n,keep,drivers/char群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/char/Kconfig,291,n,0
+CONFIG_PC87413_WDT,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,1517,n,0
+CONFIG_PCC,n,default:Kconfig/select/environment,drivers/mailbox,n,keep,drivers/mailbox群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/mailbox/Kconfig,124,n,0
+CONFIG_PCCARD,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,7,y,2
+CONFIG_PCCARD_NONSTATIC,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pcmcia/Kconfig,250,n,0
+CONFIG_PCENGINES_APU2,n,default:Kconfig/select/environment,drivers/platform,n,keep,drivers/platform群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/platform/x86/Kconfig,576,n,0
+CONFIG_PCH_DMA,n,default:Kconfig/select/environment,drivers/dma,n,keep,drivers/dma群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/dma/Kconfig,532,n,0
+CONFIG_PCH_GBE,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/oki-semi/pch_gbe/Kconfig,7,n,0
+CONFIG_PCH_PHUB,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,455,n,0
+CONFIG_PCI,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,22,y,2
+CONFIG_PCI200SYN,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/wan/Kconfig,101,n,0
+CONFIG_PCIEAER,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,29,y,2
+CONFIG_PCIEAER_CXL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,53,n,0
+CONFIG_PCIEAER_INJECT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/pcie/Kconfig,38,y,2
+CONFIG_PCIEASPM,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,77,y,2
+CONFIG_PCIEASPM_DEFAULT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,99,y,2
+CONFIG_PCIEASPM_PERFORMANCE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,120,y,2
+CONFIG_PCIEASPM_POWERSAVE,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,105,y,2
+CONFIG_PCIEASPM_POWER_SUPERSAVE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,112,y,2
+CONFIG_PCIEPORTBUS,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,6,y,2
+CONFIG_PCIE_AL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,30,y,2
+CONFIG_PCIE_ALTERA,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,23,y,2
+CONFIG_PCIE_ALTERA_MSI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,30,n,0
+CONFIG_PCIE_AMD_MDB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,43,y,2
+CONFIG_PCIE_APPLE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,44,n,0
+CONFIG_PCIE_APPLE_MSI_DOORBELL_ADDR,0x0,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,hex,drivers/pci/controller/Kconfig,40,n,0
+CONFIG_PCIE_ARMADA_8K,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,216,n,0
+CONFIG_PCIE_ARTPEC6,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,64,n,2
+CONFIG_PCIE_ARTPEC6_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,78,n,0
+CONFIG_PCIE_ARTPEC6_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,68,n,0
+CONFIG_PCIE_BRCMSTB,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,62,y,2
+CONFIG_PCIE_BT1,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,88,n,0
+CONFIG_PCIE_BUS_DEFAULT,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,263,y,2
+CONFIG_PCIE_BUS_PEER2PEER,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,287,y,2
+CONFIG_PCIE_BUS_PERFORMANCE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,278,y,2
+CONFIG_PCIE_BUS_SAFE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,269,y,2
+CONFIG_PCIE_BUS_TUNE_OFF,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,256,y,2
+CONFIG_PCIE_CADENCE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,6,n,2
+CONFIG_PCIE_CADENCE_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,19,n,0
+CONFIG_PCIE_CADENCE_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,12,n,2
+CONFIG_PCIE_CADENCE_PLAT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/cadence/Kconfig,21,n,2
+CONFIG_PCIE_CADENCE_PLAT_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/cadence/Kconfig,35,n,0
+CONFIG_PCIE_CADENCE_PLAT_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/cadence/Kconfig,25,y,2
+CONFIG_PCIE_DPC,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,131,y,2
+CONFIG_PCIE_DW,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,6,n,2
+CONFIG_PCIE_DW_DEBUGFS,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,10,n,0
+CONFIG_PCIE_DW_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,27,n,2
+CONFIG_PCIE_DW_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,21,n,2
+CONFIG_PCIE_DW_PLAT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,259,n,2
+CONFIG_PCIE_DW_PLAT_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,277,n,0
+CONFIG_PCIE_DW_PLAT_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,263,y,2
+CONFIG_PCIE_ECRC,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,65,y,2
+CONFIG_PCIE_EDR,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,150,n,0
+CONFIG_PCIE_FU740,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,381,n,0
+CONFIG_PCIE_HISI_ERR,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,142,n,0
+CONFIG_PCIE_HISI_STB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,169,n,0
+CONFIG_PCIE_INTEL_GW,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,177,n,0
+CONFIG_PCIE_IPROC,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,73,n,2
+CONFIG_PCIE_IPROC_BCMA,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,91,n,0
+CONFIG_PCIE_IPROC_MSI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,101,n,0
+CONFIG_PCIE_IPROC_PLATFORM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,81,n,0
+CONFIG_PCIE_KEEMBAY,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,187,n,2
+CONFIG_PCIE_KEEMBAY_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,203,n,0
+CONFIG_PCIE_KEEMBAY_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,191,n,0
+CONFIG_PCIE_KIRIN,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,160,y,2
+CONFIG_PCIE_LAYERSCAPE_GEN4,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/mobiveil/Kconfig,16,n,0
+CONFIG_PCIE_MEDIATEK,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,195,n,0
+CONFIG_PCIE_MEDIATEK_GEN3,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,205,n,0
+CONFIG_PCIE_MICROCHIP_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/plda/Kconfig,11,y,2
+CONFIG_PCIE_MOBIVEIL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/mobiveil/Kconfig,6,n,2
+CONFIG_PCIE_MOBIVEIL_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/mobiveil/Kconfig,12,n,2
+CONFIG_PCIE_MOBIVEIL_PLAT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/mobiveil/Kconfig,25,n,0
+CONFIG_PCIE_MT7621,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,219,n,0
+CONFIG_PCIE_PLDA_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/plda/Kconfig,8,n,2
+CONFIG_PCIE_PME,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,127,y,2
+CONFIG_PCIE_PTM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/pcie/Kconfig,141,y,2
+CONFIG_PCIE_QCOM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,295,n,0
+CONFIG_PCIE_QCOM_COMMON,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,291,n,2
+CONFIG_PCIE_QCOM_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,309,n,0
+CONFIG_PCIE_RCAR_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,253,n,0
+CONFIG_PCIE_RCAR_GEN4,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,319,n,2
+CONFIG_PCIE_RCAR_GEN4_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,334,n,0
+CONFIG_PCIE_RCAR_GEN4_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,323,n,0
+CONFIG_PCIE_RCAR_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,244,n,0
+CONFIG_PCIE_ROCKCHIP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,268,n,2
+CONFIG_PCIE_ROCKCHIP_DW,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,344,n,2
+CONFIG_PCIE_ROCKCHIP_DW_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,359,n,0
+CONFIG_PCIE_ROCKCHIP_DW_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,348,n,0
+CONFIG_PCIE_ROCKCHIP_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,285,n,0
+CONFIG_PCIE_ROCKCHIP_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,273,n,0
+CONFIG_PCIE_SG2042_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,46,n,0
+CONFIG_PCIE_SOPHGO_DW,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,410,n,0
+CONFIG_PCIE_SPEAR13XX,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,420,n,0
+CONFIG_PCIE_STARFIVE_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/plda/Kconfig,20,n,0
+CONFIG_PCIE_STM32_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,440,n,0
+CONFIG_PCIE_STM32_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,428,n,0
+CONFIG_PCIE_TEGRA194,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,226,n,2
+CONFIG_PCIE_TEGRA194_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,245,n,0
+CONFIG_PCIE_TEGRA194_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,230,n,0
+CONFIG_PCIE_THERMAL,n,default:Kconfig/select/environment,drivers/thermal,n,keep,drivers/thermal群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/thermal/Kconfig,224,y,2
+CONFIG_PCIE_TPH,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,181,y,2
+CONFIG_PCIE_UNIPHIER,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,390,n,0
+CONFIG_PCIE_UNIPHIER_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,400,n,0
+CONFIG_PCIE_VISCONTI_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,513,n,0
+CONFIG_PCIE_XILINX,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,322,y,2
+CONFIG_PCIE_XILINX_CPM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,354,n,0
+CONFIG_PCIE_XILINX_DMA_PL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,331,n,0
+CONFIG_PCIE_XILINX_NWL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,343,n,0
+CONFIG_PCIPCWATCHDOG,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,2292,y,2
+CONFIG_PCI_AARDVARK,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,11,n,0
+CONFIG_PCI_ATS,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,122,n,2
+CONFIG_PCI_BRIDGE_EMUL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,137,n,2
+CONFIG_PCI_DEBUG,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,72,y,2
+CONFIG_PCI_DOE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,126,y,2
+CONFIG_PCI_DOMAINS,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,32,y,2
+CONFIG_PCI_DOMAINS_GENERIC,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,38,y,2
+CONFIG_PCI_DRA7XX,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,451,n,2
+CONFIG_PCI_DRA7XX_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,471,n,0
+CONFIG_PCI_DRA7XX_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,455,n,0
+CONFIG_PCI_DYNAMIC_OF_NODES,y,default:upstream-defconfig,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,226,y,2
+CONFIG_PCI_ECAM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,131,n,2
+CONFIG_PCI_ENDPOINT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/endpoint/Kconfig,9,y,2
+CONFIG_PCI_ENDPOINT_CONFIGFS,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/endpoint/Kconfig,23,n,0
+CONFIG_PCI_ENDPOINT_MSI_DOORBELL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/endpoint/Kconfig,32,n,0
+CONFIG_PCI_ENDPOINT_TEST,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,510,y,2
+CONFIG_PCI_EPF_MHI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/endpoint/functions/Kconfig,42,n,0
+CONFIG_PCI_EPF_NTB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/endpoint/functions/Kconfig,17,n,0
+CONFIG_PCI_EPF_TEST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/endpoint/functions/Kconfig,7,n,0
+CONFIG_PCI_EPF_VNTB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/endpoint/functions/Kconfig,30,n,0
+CONFIG_PCI_EXYNOS,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,370,n,0
+CONFIG_PCI_FTPCI100,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,127,y,2
+CONFIG_PCI_HISI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,150,y,2
+CONFIG_PCI_HOST_COMMON,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,8,n,2
+CONFIG_PCI_HOST_GENERIC,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,132,y,2
+CONFIG_PCI_HOST_THUNDER_ECAM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,119,y,2
+CONFIG_PCI_HOST_THUNDER_PEM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,111,y,2
+CONFIG_PCI_HYPERV,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/Kconfig,217,n,0
+CONFIG_PCI_HYPERV_INTERFACE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,227,n,0
+CONFIG_PCI_IMX6,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,96,n,2
+CONFIG_PCI_IMX6_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,112,n,0
+CONFIG_PCI_IMX6_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,100,n,0
+CONFIG_PCI_IOV,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,141,y,2
+CONFIG_PCI_IXP4XX,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,148,n,0
+CONFIG_PCI_J721E,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,56,n,2
+CONFIG_PCI_J721E_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,70,n,0
+CONFIG_PCI_J721E_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/cadence/Kconfig,60,n,0
+CONFIG_PCI_KEYSTONE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,485,n,2
+CONFIG_PCI_KEYSTONE_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,501,n,0
+CONFIG_PCI_KEYSTONE_HOST,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,489,n,0
+CONFIG_PCI_LABEL,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,213,y,2
+CONFIG_PCI_LAYERSCAPE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,124,n,0
+CONFIG_PCI_LAYERSCAPE_EP,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/dwc/Kconfig,137,n,0
+CONFIG_PCI_LOCKLESS_CONFIG,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,134,n,2
+CONFIG_PCI_LOONGSON,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,173,n,0
+CONFIG_PCI_MESON,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/dwc/Kconfig,54,y,2
+CONFIG_PCI_MSI,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,46,y,2
+CONFIG_PCI_MSI_ARCH_FALLBACKS,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,60,n,2
+CONFIG_PCI_MVEBU,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/controller/Kconfig,183,n,0
+CONFIG_PCI_NPEM,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,151,y,2
+CONFIG_PCI_P2PDMA,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,190,n,0
+CONFIG_PCI_PASID,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,169,y,2
+CONFIG_PCI_PF_STUB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/Kconfig,102,n,0
+CONFIG_PCI_PRI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,160,y,2
+CONFIG_PCI_PWRCTL_PWRSEQ,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/pwrctrl/Kconfig,33,n,2
+CONFIG_PCI_PWRCTRL,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/pwrctrl/Kconfig,6,n,2
+CONFIG_PCI_PWRCTRL_PWRSEQ,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/pwrctrl/Kconfig,11,n,2
+CONFIG_PCI_PWRCTRL_SLOT,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/pwrctrl/Kconfig,15,y,2
+CONFIG_PCI_QUIRKS,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,64,y,2
+CONFIG_PCI_RCAR_GEN2,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,261,n,0
+CONFIG_PCI_REALLOC_ENABLE_AUTO,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,82,n,0
+CONFIG_PCI_STUB,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/Kconfig,94,y,2
+CONFIG_PCI_SW_SWITCHTEC,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pci/switch/Kconfig,7,y,2
+CONFIG_PCI_SYSCALL,y,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/Kconfig,40,y,2
+CONFIG_PCI_TEGRA,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,235,n,0
+CONFIG_PCI_V3_SEMI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,297,n,0
+CONFIG_PCI_VERSATILE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,58,n,0
+CONFIG_PCI_XGENE,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,303,y,2
+CONFIG_PCI_XGENE_MSI,n,default:Kconfig/select/environment,drivers/pci,n,keep,drivers/pci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pci/controller/Kconfig,312,n,0
+CONFIG_PCMCIA,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,21,n,0
+CONFIG_PCMCIA_3C574,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/3com/Kconfig,46,n,0
+CONFIG_PCMCIA_3C589,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/3com/Kconfig,56,n,0
+CONFIG_PCMCIA_AHA152X,n,default:Kconfig/select/environment,drivers/scsi,n,keep,drivers/scsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/scsi/pcmcia/Kconfig,14,n,0
+CONFIG_PCMCIA_ALCHEMY_DEVBOARD,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,153,n,0
+CONFIG_PCMCIA_AXNET,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/8390/Kconfig,21,n,0
+CONFIG_PCMCIA_BCM63XX,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,172,n,0
+CONFIG_PCMCIA_DEBUG,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pcmcia/Kconfig,214,n,0
+CONFIG_PCMCIA_FDOMAIN,n,default:Kconfig/select/environment,drivers/scsi,n,keep,drivers/scsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/scsi/pcmcia/Kconfig,25,n,0
+CONFIG_PCMCIA_FMVJ18X,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/fujitsu/Kconfig,20,n,0
+CONFIG_PCMCIA_LOAD_CIS,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pcmcia/Kconfig,40,n,0
+CONFIG_PCMCIA_MAX1600,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,68,n,0
+CONFIG_PCMCIA_NINJA_SCSI,n,default:Kconfig/select/environment,drivers/scsi,n,keep,drivers/scsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/scsi/pcmcia/Kconfig,36,n,0
+CONFIG_PCMCIA_NMCLAN,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/amd/Kconfig,124,n,0
+CONFIG_PCMCIA_PCNET,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/8390/Kconfig,148,n,0
+CONFIG_PCMCIA_PROBE,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/pcmcia/Kconfig,233,n,0
+CONFIG_PCMCIA_PXA2XX,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,207,n,0
+CONFIG_PCMCIA_QLOGIC,n,default:Kconfig/select/environment,drivers/scsi,n,keep,drivers/scsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/scsi/pcmcia/Kconfig,70,n,0
+CONFIG_PCMCIA_SA1100,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,182,n,0
+CONFIG_PCMCIA_SA1111,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,194,n,0
+CONFIG_PCMCIA_SA11XX_BASE,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,178,n,0
+CONFIG_PCMCIA_SMC91C92,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/smsc/Kconfig,56,n,0
+CONFIG_PCMCIA_SOC_COMMON,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,175,n,0
+CONFIG_PCMCIA_SYM53C500,n,default:Kconfig/select/environment,drivers/scsi,n,keep,drivers/scsi群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/scsi/pcmcia/Kconfig,80,n,0
+CONFIG_PCMCIA_XIRC2PS,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/xircom/Kconfig,21,n,0
+CONFIG_PCMCIA_XIRCOM,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/dec/tulip/Kconfig,143,n,0
+CONFIG_PCMCIA_XXS1500,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,163,n,0
+CONFIG_PCNET32,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/amd/Kconfig,58,y,2
+CONFIG_PCPU_DEV_REFCNT,y,default:Kconfig/select/environment,net/Kconfig,y,keep,CONFIG_PCPU_DEV_REFCNT: Use percpu variables to maintain network device refcount。現値=y、依存充足。有効な保護・暗号・通信機能の削除はconsumer単位の試験が先。維持は安全性の保証ではない。,bool,net/Kconfig,287,y,2
+CONFIG_PCP_BATCH_SCALE_MAX,5,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,mm/Kconfig,685,y,2
+CONFIG_PCSPKR_PLATFORM,n,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,1752,n,0
+CONFIG_PCS_LYNX,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/pcs/Kconfig,15,n,2
+CONFIG_PCS_MTK_LYNXI,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/pcs/Kconfig,23,n,2
+CONFIG_PCS_RZN1_MIIC,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/pcs/Kconfig,29,n,0
+CONFIG_PCS_XPCS,m,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/pcs/Kconfig,9,y,2
+CONFIG_PCWATCHDOG,n,default:Kconfig/select/environment,drivers/watchdog,n,keep,drivers/watchdog群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/watchdog/Kconfig,2243,n,0
+CONFIG_PD6729,n,default:Kconfig/select/environment,drivers/pcmcia,n,keep,drivers/pcmcia群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/pcmcia/Kconfig,115,n,0
+CONFIG_PDC_ADMA,n,default:Kconfig/select/environment,drivers/ata,n,keep,drivers/ata群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/ata/Kconfig,375,y,1
+CONFIG_PDS_CORE,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/ethernet/amd/Kconfig,190,y,2
+CONFIG_PDS_VDPA,n,default:Kconfig/select/environment,drivers/vdpa,n,keep,drivers/vdpa群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/vdpa/Kconfig,118,n,0
+CONFIG_PDS_VFIO_PCI,n,default:Kconfig/select/environment,drivers/vfio,n,keep,drivers/vfio群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/vfio/pci/pds/Kconfig,5,n,0
+CONFIG_PECI,n,default:Kconfig/select/environment,drivers/peci,n,keep,drivers/peci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/peci/Kconfig,4,y,2
+CONFIG_PECI_ASPEED,n,default:Kconfig/select/environment,drivers/peci,n,keep,drivers/peci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/peci/controller/Kconfig,4,n,0
+CONFIG_PECI_CPU,n,default:Kconfig/select/environment,drivers/peci,n,keep,drivers/peci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/peci/Kconfig,20,n,0
+CONFIG_PECI_NPCM,n,default:Kconfig/select/environment,drivers/peci,n,keep,drivers/peci群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/peci/controller/Kconfig,21,n,0
+CONFIG_PERCPU_STATS,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,1194,y,2
+CONFIG_PERCPU_TEST,n,default:Kconfig/select/environment,lib/Kconfig.debug,n,keep,lib/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,lib/Kconfig.debug,2381,y,1
+CONFIG_PERF_EVENTS,y,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,2029,y,2
+CONFIG_PERF_USE_VMALLOC,n,default:Kconfig/select/environment,init/Kconfig,n,keep,init/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,init/Kconfig,2021,n,2
+CONFIG_PERSISTENT_HUGE_ZERO_FOLIO,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,799,n,0
+CONFIG_PERSISTENT_KEYRINGS,n,default:Kconfig/select/environment,security/keys,y,keep,CONFIG_PERSISTENT_KEYRINGS: Enable register of persistent per-UID keyrings。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,bool,security/keys/Kconfig,44,y,2
+CONFIG_PER_VMA_LOCK,y,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,1336,y,2
+CONFIG_PER_VMA_LOCK_STATS,n,default:Kconfig/select/environment,mm/Kconfig.debug,n,keep,mm/Kconfig.debug群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig.debug,301,y,2
+CONFIG_PFCP,n,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/Kconfig,296,y,2
+CONFIG_PGTABLE_HAS_HUGE_LEAVES,n,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,909,n,2
+CONFIG_PGTABLE_LEVELS,3,default:Kconfig/select/environment,arch/arm64,n,keep,arch/arm64群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,integer,arch/arm64/Kconfig,398,y,2
+CONFIG_PHANTOM,n,default:Kconfig/select/environment,drivers/misc,n,keep,drivers/misc群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/misc/Kconfig,123,y,2
+CONFIG_PHONET,n,default:Kconfig/select/environment,net/phonet,y,keep,CONFIG_PHONET: Phonet protocols family。現値=n、依存充足。この機能を自動追加せず現在の未搭載・非適用状態を維持する。,tristate,net/phonet/Kconfig,7,y,2
+CONFIG_PHYLIB,y,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/phy/Kconfig,21,y,2
+CONFIG_PHYLIB_LEDS,y,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/net/phy/Kconfig,56,y,2
+CONFIG_PHYLINK,y,default:Kconfig/select/environment,drivers/net,n,keep,drivers/net群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/net/phy/Kconfig,13,y,2
+CONFIG_PHYS_ADDR_T_64BIT,y,default:Kconfig/select/environment,mm/Kconfig,n,keep,mm/Kconfig群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,mm/Kconfig,696,y,2
+CONFIG_PHY_AIROHA_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/Kconfig,84,n,0
+CONFIG_PHY_AM654_SERDES,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,25,n,0
+CONFIG_PHY_ATH79_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/qualcomm/Kconfig,6,n,0
+CONFIG_PHY_BCM63XX_USBH,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,8,n,0
+CONFIG_PHY_BCM_NS_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,43,n,0
+CONFIG_PHY_BCM_NS_USB3,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,52,n,0
+CONFIG_PHY_BCM_SR_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,108,n,0
+CONFIG_PHY_BCM_SR_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,25,n,0
+CONFIG_PHY_BERLIN_SATA,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/marvell/Kconfig,12,n,0
+CONFIG_PHY_BERLIN_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/marvell/Kconfig,20,n,0
+CONFIG_PHY_BRCM_SATA,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,84,n,0
+CONFIG_PHY_BRCM_USB,y,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,95,y,2
+CONFIG_PHY_CADENCE_DPHY,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/cadence/Kconfig,16,y,2
+CONFIG_PHY_CADENCE_DPHY_RX,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/cadence/Kconfig,26,y,2
+CONFIG_PHY_CADENCE_SALVO,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/cadence/Kconfig,42,y,2
+CONFIG_PHY_CADENCE_SIERRA,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/cadence/Kconfig,34,y,2
+CONFIG_PHY_CADENCE_TORRENT,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/cadence/Kconfig,7,y,2
+CONFIG_PHY_CAN_TRANSCEIVER,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/Kconfig,74,y,2
+CONFIG_PHY_CPCAP_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/motorola/Kconfig,6,y,1
+CONFIG_PHY_CYGNUS_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/broadcom/Kconfig,16,n,0
+CONFIG_PHY_DA8XX_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,6,n,0
+CONFIG_PHY_DM816X_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,16,n,0
+CONFIG_PHY_EXYNOS4210_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/phy/samsung/Kconfig,58,n,0
+CONFIG_PHY_EXYNOS4X12_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/phy/samsung/Kconfig,63,n,0
+CONFIG_PHY_EXYNOS5250_SATA,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/samsung/Kconfig,95,n,0
+CONFIG_PHY_EXYNOS5250_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/phy/samsung/Kconfig,68,n,0
+CONFIG_PHY_EXYNOS5_USBDRD,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/samsung/Kconfig,81,n,0
+CONFIG_PHY_EXYNOS_DP_VIDEO,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/samsung/Kconfig,6,n,0
+CONFIG_PHY_EXYNOS_MIPI_VIDEO,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/samsung/Kconfig,15,n,0
+CONFIG_PHY_EXYNOS_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/phy/samsung/Kconfig,25,n,0
+CONFIG_PHY_FSL_IMX8MQ_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/freescale/Kconfig,6,n,0
+CONFIG_PHY_FSL_IMX8M_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/freescale/Kconfig,32,n,0
+CONFIG_PHY_FSL_IMX8QM_HSIO,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/freescale/Kconfig,40,n,0
+CONFIG_PHY_FSL_LYNX_28G,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/freescale/Kconfig,55,n,0
+CONFIG_PHY_FSL_SAMSUNG_HDMI_PHY,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/freescale/Kconfig,48,n,0
+CONFIG_PHY_HI3660_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,17,n,0
+CONFIG_PHY_HI3670_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,37,n,0
+CONFIG_PHY_HI3670_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,27,n,0
+CONFIG_PHY_HI6220_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,6,n,0
+CONFIG_PHY_HISI_INNO_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,56,n,0
+CONFIG_PHY_HISTB_COMBPHY,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,47,n,0
+CONFIG_PHY_HIX5HD2_SATA,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/hisilicon/Kconfig,66,n,0
+CONFIG_PHY_INGENIC_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ingenic/Kconfig,6,n,0
+CONFIG_PHY_INTEL_KEEMBAY_EMMC,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/intel/Kconfig,6,n,0
+CONFIG_PHY_INTEL_KEEMBAY_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/intel/Kconfig,18,n,0
+CONFIG_PHY_INTEL_LGM_COMBO,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,bool,drivers/phy/intel/Kconfig,30,n,0
+CONFIG_PHY_INTEL_LGM_EMMC,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/intel/Kconfig,44,n,0
+CONFIG_PHY_J721E_WIZ,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/ti/Kconfig,37,n,0
+CONFIG_PHY_LAN966X_SERDES,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/microchip/Kconfig,16,n,0
+CONFIG_PHY_LANTIQ_RCU_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/lantiq/Kconfig,17,n,0
+CONFIG_PHY_LANTIQ_VRX200_PCIE,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/lantiq/Kconfig,6,n,0
+CONFIG_PHY_LPC18XX_USB_OTG,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/Kconfig,29,n,0
+CONFIG_PHY_MA35_USB,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/nuvoton/Kconfig,6,n,0
+CONFIG_PHY_MAPPHONE_MDM6600,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/motorola/Kconfig,16,y,2
+CONFIG_PHY_MESON8B_USB2,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/amlogic/Kconfig,16,n,0
+CONFIG_PHY_MESON8_HDMI_TX,n,default:Kconfig/select/environment,drivers/phy,n,keep,drivers/phy群: 現在のhardware・toolchain・package選択を維持。性能・容量の優劣は未測定。,tristate,drivers/phy/amlogic/Kconfig,6,n,0
