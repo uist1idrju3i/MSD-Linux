@@ -185,8 +185,51 @@ docker/msd-dev env PATH=/work/output/r04-build/host/bin:/work/output/r04-build/h
 python3 tests/msd-network/archive.py --work output/p1-network-work --output docs/experiments/2026-12-08-p1-network-privsep-evidence.tar.gz
 ```
 
-archive生成は既存出力があれば停止する。CSVは旧14行を保存した入力と
+archive生成は既存出力があれば停止する。先行CSVは旧14行を保存した入力と
 07/08/09のresult.json・logから`raw/aggregate-results.py`で22行へ集計した。
 正常08の別client対照は未実行であり、CSVの空欄を失敗0へ置き換えない。
 最終archiveのSHA-256は同じdirectoryのchecksum fileへ記録する。
 archive生成後の最終文書check logは作業directoryへ別に保存する。
+
+## PR 360のレビュー修正
+
+基準は`292ce2f`。修正前にHEADと追跡fileの差分なしを確認した。
+dhcpcd 10.5.2の`src/script.c`・`src/ipv6nd.c`・`hooks/20-resolv.conf`を照合し、
+実際のhook変数名・reason・RAの時刻とlifetimeをhost fixtureへ渡した。
+採否は各指摘のhost失敗の再現、修正後のhost全件成功、正常A freshの起動と既存検査の成功で決める。
+各再現は機能の成否を確認する1回であり、性能の比較には使わない。
+
+| 指摘 | 修正前の再現 | 修正commit |
+|---|---|---|
+| DNS option未要求 | configにDNS optionなし。先行08のDISCOVERのPRLは`[1,3,28]`でoption 6なし | `8707c10` |
+| RA RDNSS無視 | `nd1_rdnss3_servers`と`nd2_rdnss1_servers`が未反映。失効済みのoptionもfixtureへ含めた | `bb8944b` |
+| 取得元の相互消去 | v4 BOUND後のDNSなしROUTERADVERTでv4 DNSが消えた | `b4cefa2` |
+| INFORM6無視 | `new_dhcp6_name_servers`が既存v4 DNSへ追加されなかった | `04b6a65` |
+| scoped link-local拒否 | `fe80::53%eth0`とinterface `eth0`の組合せが終了1 | `c79fa72` |
+| log上限で終了 | 同じlimit処理を関数へ移したfixtureでexec後に64 KiBを超えてwriteするとSIGXFSZ、終了値-25 | `9e7ac40` |
+
+DNS要求は`domain_name_servers`と`dhcp6_name_servers`だけにした。search domainは要求しない。
+RAは`nd*_acquired`・`nd*_now`・`nd*_rdnss*_lifetime`で失効を判定する。
+v4 lease・DHCPv6・RAはRAM上の別recordへ保存し、RAのDNS欠損やDHCPv6失効でv4を消さない。
+未処理のreasonは変更なしとし、link切断・interface消失・daemon停止では全取得元を消す。
+scopeはlink-localかつhookのinterfaceと同一の場合に限り受け入れる。
+glibcの`resolv/res_init.c`が扱う`nameserver fe80::53%eth0`形式へ出力する。
+異なるinterface・global addressのscope・不正addressは、公開済みのresolverを変更せず拒否した。
+
+logはSIGXFSZを無視し、上限でのwriteをEFBIGにする最小修正を選んだ。
+hostではexec後に上限へ達した場合と、満杯のfileで再起動した場合の両方でprocessが終了0、
+fileが65536 byteのままであることを確認した。満杯以後のlogは保存できない。
+dhcpcdとsupplicantのsourceにSIGXFSZの再設定は見つからなかった。
+
+修正後のhostは24件成功した。製品は既存出力を使ったwarm rebuildで、
+`msd-network-rebuild`の後に全体buildを行い、source・target・image内binaryの一致を再照合した。
+先行08のA/B測定は修正前imageの記録として残し、DNS取得元の共存を検証した証拠にはしない。
+修正後のQEMUは同じ11.1.3・同じdual-stack計測器を使い、正常A freshだけを別の10として再実行した。
+10は622秒・終了0。DHCPv4・RA/SLAAC・資格情報・NNP/seccomp・永続write増分0を確認した。
+修正後のDISCOVERはPRLが`[1,3,6,28]`となり、DNSを要求してsearch domainは要求していない。
+`restrict=on`のためDNS応答の受信試験とは扱わない。取得元の共存とscopeはhost fixtureで確認した。
+実processの`SigIgn`でもSIGXFSZの無視を確認した。Bとrestartは今回再測定していない。
+CSVへ10を1行追記し、先行22行を保持した23行とした。
+
+追加の生log・PCAP・metadataは[レビュー修正の証拠](2026-12-08-p1-network-privsep-review-evidence.tar.gz)へ保存する。
+旧archiveは置換せず、追加分を含むarchiveを別名で作成する。各memberのSHA-256はmanifestに収録する。

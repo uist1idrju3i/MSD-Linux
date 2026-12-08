@@ -56,7 +56,8 @@ QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永�
 
 利用者はDNSを**glibc stubのみ**と決めた。
 dhcpcdの標準hookを使わず、専用helperがaddressだけを検証してRAMのresolver状態を更新する。
-interface別に保存し、切断時に該当情報を消す。`/run/resolv.conf`は一時fileからrenameし、最大3 serverをinterface名順に集約する。
+interfaceと取得元(v4 lease・DHCPv6・RA)別に保存し、期限切れはその取得元だけを消す。
+link切断時はそのinterfaceの全取得元を消す。`/run/resolv.conf`は一時fileからrenameし、最大3 serverをinterface・取得元の名前順に集約する。
 受信domain/search項目は採らず、IPv6 link-local DNSには検証済みinterfaceのscopeを付ける。
 DHCP/RAのDNSは未認証入力であり、この方式はDNSSEC検証もDoTも提供しない。
 Unbound・dnsmasqは追加しない。

@@ -24,6 +24,8 @@ UID 0のproxyを残すため、root所有data/deviceの完全な拒否とは扱�
 root launcherは固定daemonだけをexecし、引数で別programを選ばせない。
 起動環境を消して全継承FDを閉じ、stdinは/dev/null、stdout/stderrはroot所有の固定RAM logへ差し替える。
 logは各64 KiBのfile-size limitを持ち、core dumpも禁止する。
+SIGXFSZは無視し、上限後のwriteはEFBIGで失敗させてdaemonの終了を防ぐ。
+満杯のlogは再起動後も増えず、新しいlog出力を保存できない。回転や永続logは追加しない。
 file capabilityは付けず、一般userが実行して追加権限を得る経路を作らない。
 管理操作のsudo再認証は維持し、NOPASSWDは追加しない。
 
