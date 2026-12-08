@@ -73,6 +73,42 @@ static int publish(FILE *out, int fd, const char *temporary, const char *target)
 	return result;
 }
 
+static int number(const char *name, unsigned long long *value)
+{
+	const char *text = getenv(name);
+	char *end;
+	if (!text || !isdigit((unsigned char)*text))
+		return -1;
+	errno = 0;
+	*value = strtoull(text, &end, 10);
+	return errno || *end ? -1 : 0;
+}
+
+static int ra_addresses(FILE *out, const char *interface)
+{
+	for (char **entry = environ; *entry; entry++) {
+		unsigned int router, option;
+		unsigned long long acquired, now, lifetime;
+		char name[80];
+		int offset = 0;
+		if (sscanf(*entry, "nd%u_rdnss%u_servers=%n", &router, &option, &offset) != 2 ||
+		    !offset || !router || !option)
+			continue;
+		snprintf(name, sizeof(name), "nd%u_acquired", router);
+		if (number(name, &acquired))
+			continue;
+		snprintf(name, sizeof(name), "nd%u_now", router);
+		if (number(name, &now) || now < acquired)
+			continue;
+		snprintf(name, sizeof(name), "nd%u_rdnss%u_lifetime", router, option);
+		if (number(name, &lifetime) || now - acquired >= lifetime)
+			continue;
+		if (addresses(out, *entry + offset, interface))
+			return -1;
+	}
+	return 0;
+}
+
 int main(void)
 {
 	const char *interface = getenv("interface"), *reason = getenv("reason");
@@ -102,12 +138,8 @@ int main(void)
 		if (addresses(out, getenv("new_domain_name_servers"), interface) ||
 		    addresses(out, getenv("new_dhcp6_name_servers"), interface))
 			goto done;
-		for (int i = 1; i <= 16; i++) {
-			char name[32];
-			snprintf(name, sizeof(name), "new_nd%d_rdnss", i);
-			if (addresses(out, getenv(name), interface))
-				goto done;
-		}
+		if (ra_addresses(out, interface))
+			goto done;
 	}
 	if (publish(out, fd, temporary, record)) {
 		out = NULL;

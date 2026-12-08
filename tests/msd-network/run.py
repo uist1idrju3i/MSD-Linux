@@ -58,12 +58,23 @@ class Network(unittest.TestCase):
 
     def test_ipv6_ra_and_multiple_interfaces(self):
         self.hook(reason="ROUTERADVERT", interface="eth1", servers="",
-                  new_nd1_rdnss="fe80::1")
+                  nd1_acquired="100", nd1_now="101", nd1_rdnss1_lifetime="60",
+                  nd1_rdnss1_servers="fe80::1")
         self.assertEqual(self.resolv.read_text(), "nameserver fe80::1%eth1\n")
         self.hook(interface="eth0", servers="192.0.2.1 192.0.2.2")
         self.assertEqual(len(self.resolv.read_text().splitlines()), 3)
         self.hook(reason="EXPIRE", interface="eth0", servers="")
         self.assertEqual(self.resolv.read_text(), "nameserver fe80::1%eth1\n")
+
+    def test_ra_indexed_servers_and_lifetimes(self):
+        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="110",
+                  nd1_rdnss1_lifetime="0", nd1_rdnss1_servers="2001:db8::dead",
+                  nd1_rdnss2_lifetime="10", nd1_rdnss2_servers="2001:db8::bad",
+                  nd1_rdnss3_lifetime="60", nd1_rdnss3_servers="2001:db8::53",
+                  nd2_acquired="100", nd2_now="110", nd2_rdnss1_lifetime="60",
+                  nd2_rdnss1_servers="2001:db8::54")
+        self.assertEqual(self.resolv.read_text(),
+                         "nameserver 2001:db8::53\nnameserver 2001:db8::54\n")
 
     def test_dns_output_error_is_reported(self):
         self.resolv.mkdir()
