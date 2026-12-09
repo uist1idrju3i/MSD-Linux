@@ -2,7 +2,7 @@
 
 ## 目的と前提
 
-MSD/Linux は Muromi Software Distribution / Linux の略で、開発場所の近くを流れる福岡県の室見川から名前をとりました（[名称](#名称)）。M5Stack CardputerZero（標準版・Lite 版の両方）向けに、再現可能な Linux イメージを作ることを目指します。
+MSD/Linux は Muromi Software Distribution / Linux の略で、開発場所の近くを流れる福岡県の室見川から名前をとりました（[名称](docs/logo/README.md#名称)）。M5Stack CardputerZero（標準版・Lite 版の両方）向けに、再現可能な Linux イメージを作ることを目指します。
 
 外部の事前調査を出発点に公開資料で再確認し、確認度は各行の出典に基づいて示しています。
 
@@ -142,7 +142,7 @@ SoC・ストレージ・LCD・キーボード・I2C・音声・USB・電源な�
 
 ## 起動時間（実測値と分析）
 
-詳しくは [起動時間の測定記録](docs/research/boot/measurements.md) を参照してください。実機では未測定です。QEMU での段階ごとの測定では、`CONFIG_FTRACE` を無効にすると `MSD/Linux ready` が icount で 37.88 %、TCG で 5.68 % 早くなりました（[実験記録](docs/experiments/2026-10-20-qemu-boottime.md)。製品の設定は未変更）。
+[本文と根拠](docs/research/boot/measurements.md#起動時間実測値と分析)。
 
 ## 電源断耐性
 
@@ -150,11 +150,7 @@ FS・FTL・powerfail_suo・zramなどの公開資料と当時の案は[電源遮
 
 ## A/B 更新
 
-承認済みの後続PRの条件は[RAUC導入契約](docs/design/rauc-update-contract.md)、
-固定1.15.2の全optionと採否・機械照合は[RAUC棚卸し](docs/research/component-options/rauc.md)を正本とします。
-製品統合は未実施です。時計は署名時刻の評価と単調な内部版（案3）、root CAはofflineだけに置く運用に決めました。鍵保管・発行・失効の担当者と手順は未確定です。
-
-現在の操作は[更新手順](docs/UPDATE.md)、最新の採否比較は[更新framework](docs/research/alternatives/updates.md)と[更新metadata](docs/research/alternatives/update-metadata.md)、当時のtryboot・framework・S10の経緯は[A/Bの設計履歴](docs/research/storage/ab-design-history.md)に分けました。失敗検知の未実装の案とS11の確認範囲は[復旧とwatchdog](docs/research/storage/recovery-and-watchdog.md)、frameworkと暗号libraryの設定は[build option](docs/research/alternatives/update-build-options.md)、更新経路と差分方式は[配信の比較](docs/research/alternatives/update-delivery.md)を参照します。
+[本文と根拠](docs/research/storage/ab-design-history.md#ab-更新)。
 
 ## ストレージとフラッシュの要点
 
@@ -162,9 +158,7 @@ FS・FTL・powerfail_suo・zramなどの公開資料と当時の案は[電源遮
 
 ## セキュリティとハードニングの要点
 
-microSD を物理交換できる攻撃者は Linux より前の起動ファイルを差し替えられます。Raspberry Pi の secure-boot 手順は Pi 4 以降が対象で、BCM2837 向け経路は文書化されていません（物理的に不可能とは断定しません）。現行のRAUC更新はML-DSA-87/CMS SHA-512の署名、署名済みmanifestの版下限とSHA-256 image checksum、書込み後のreadbackを検査します。旧writerの`manifest.sig`は使いません。鍵や dm-verity root digest を同じカードに置いても、カード全体の交換を防げません。【一次】【未確認】[脅威モデルと A/B/C 案](docs/research/security/threat-model.md)
-
-署名検証と読み取り専用 rootfs への公開鍵配置は実装済みです。ただし可変なetcが公開鍵やpolicyを隠す境界も設計対象です。OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを、[処理ごとの権限と検証条件](docs/research/security/README.md)へ具体化しました。現行はfetch UID 201、Wi-Fi/DHCP UID 202/203、NTS UID 204、DNS UID 205を分け、起動前のfirewall検査と機能ごとのhelper分離を実装済みです。全serviceのfilesystem sandboxやAppArmor・Landlock policyが完成したという意味ではありません。鍵のリリース・更新・失効、不要な無線／USB機能、信頼できるdigestを要するdm-verityを引き続き検討し、QEMUと実機の証拠を分けます。【一次】【推測】【未確認】[脅威モデルと費用](docs/research/security/threat-model.md)
+[本文と根拠](docs/research/security/threat-model.md#セキュリティとハードニングの要点)。
 
 ## アイデア総覧
 
@@ -172,7 +166,7 @@ microSD を物理交換できる攻撃者は Linux より前の起動ファイ�
 
 ## QEMU で検証できる範囲
 
-QEMU の `raspi3ap` と `raspi3b` は BCM2837 SoC をエミュレートしますが、Raspberry Pi の GPU ファームウェアや `tryboot`、CardputerZero の LCD・内蔵キーボード・M5 I2C デバイスは再現しません。`test-boot.sh` と `test-ab.sh` は p5／p6 の rootfs 起動後に `MSD/Linux ready` marker と login prompt を確認します。ホストテストでは更新処理の slot 判定・切替ロジックを確認します。ファームウェアによる tryboot、自動 rollback、実機周辺機器は実機検証の対象です。
+[本文と根拠](docs/research/verification/qemu-coverage.md#qemu-で検証できる範囲)。
 
 ## OS ベース比較
 
@@ -196,13 +190,7 @@ SSH・VPN・鍵保管の調査は、 [ssh-vpn-and-keys.md](docs/research/securit
 
 ## 名称
 
-MSD/Linux は Muromi Software Distribution / Linux の略です。
-
-名付け方は、ぷらっとホームの [SSD/Linux](https://www.plathome.co.jp/support/labo/ssdlinux/) にならいました。公式ページによれば、SSD は「BSD (Berkeley Software Distribution) にならい、開発場所である外神田 (Sotokanda) を冠した名称」です。SSD/Linux は、開発者が中学3年生だった 2004 年に初めて触れた Linux です。
-
-MSD/Linux も同じように、開発場所の近くを流れる福岡県の室見川（Muromi）から名前をとりました。ロゴは、室見川が博多湾へ注ぐ姿を描いています（[ロゴの意匠](docs/logo/README.md#意匠)）。ロゴと公式サイトの文様を選んだ調査は、[和柄（日本の伝統文様）の調査](docs/research/presentation/wagara.md)にまとめました。
-
-名前には、もう一つの由来があります。開発者が好きなライトノベル『なれる!SE』（夏海公司、電撃文庫、2010〜2017 年）に登場する、室見立華（むろみ りっか）です。作中では、ネットワーク系のシステムエンジニアとして描かれています。作中の主要な登場人物の苗字は、どれも福岡市地下鉄の駅名からとられていて、室見立華は空港線の室見駅に由来します（[Wikipedia「なれる!SE」](https://ja.wikipedia.org/wiki/%E3%81%AA%E3%82%8C%E3%82%8B!SE)）。
+[本文と根拠](docs/logo/README.md#名称)。
 
 ## 公式サイトの HTML・CSS
 

@@ -98,3 +98,11 @@ USB hub、USB-A、host／device 切替、SR9900A Ethernet の実際の USB ID �
 | 既定の module signing key の自動生成 | [Linux kernel module signing](https://docs.kernel.org/admin-guide/module-signing.html) | “the kernel build will automatically generate a new keypair using openssl if one does not exist” | 【一次】 |
 
 A/B/C の費用・効果・リスクと実装案は、これらの資料および現在のリポジトリ構成に基づく設計上の推論です。実機での性能・攻撃耐性を示す測定結果ではありません。【推測】
+
+[調査の入口へ戻る](../../../RESEARCH.md)。以下は移動前の本文です。状態は記録時点のものとして読みます。
+
+## セキュリティとハードニングの要点
+
+microSD を物理交換できる攻撃者は Linux より前の起動ファイルを差し替えられます。Raspberry Pi の secure-boot 手順は Pi 4 以降が対象で、BCM2837 向け経路は文書化されていません（物理的に不可能とは断定しません）。現行のRAUC更新はML-DSA-87/CMS SHA-512の署名、署名済みmanifestの版下限とSHA-256 image checksum、書込み後のreadbackを検査します。旧writerの`manifest.sig`は使いません。鍵や dm-verity root digest を同じカードに置いても、カード全体の交換を防げません。【一次】【未確認】[脅威モデルと A/B/C 案](threat-model.md)
+
+署名検証と読み取り専用 rootfs への公開鍵配置は実装済みです。ただし可変なetcが公開鍵やpolicyを隠す境界も設計対象です。OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを、[処理ごとの権限と検証条件](README.md)へ具体化しました。現行はfetch UID 201、Wi-Fi/DHCP UID 202/203、NTS UID 204、DNS UID 205を分け、起動前のfirewall検査と機能ごとのhelper分離を実装済みです。全serviceのfilesystem sandboxやAppArmor・Landlock policyが完成したという意味ではありません。鍵のリリース・更新・失効、不要な無線／USB機能、信頼できるdigestを要するdm-verityを引き続き検討し、QEMUと実機の証拠を分けます。【一次】【推測】【未確認】[脅威モデルと費用](threat-model.md)

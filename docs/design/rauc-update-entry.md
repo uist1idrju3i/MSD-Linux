@@ -88,3 +88,11 @@ readbackと確定処理にはnetwork用の期限を適用しない。
 429はRetry-Afterを識別できず、readback中cancelは測定器の注入失敗を保存し、別IDの追試で成功した。
 全条件の受入完了とはせず、破損indexのentryを実際に読んで不一致を検出した経路も未確認である。
 実機のfirmware tryboot・電断・LCD表示は未確認である。
+
+[調査の入口へ戻る](rauc-update-contract.md)。以下は移動前の本文です。状態は記録時点のものとして読みます。
+
+## ローカルfile・HTTPS更新の入口
+
+⑥aは二段階同意、署名済みmanifestへのinstall固定、保存済みmetadataのreadbackを共通RAM lock内で行う。
+入力制限、処理順序、TLS・retryと中断境界は[更新入口の契約](rauc-update-entry.md)にまとめる。
+trying保存開始からtryboot要求までは、ローカルでもHTTPSでも取消を受け付けず、英日で「確定処理中・中断不可」と表示する。

@@ -118,7 +118,7 @@ OpenSSL 4.0互換性・ENGINE削減は[既存調査](../alternatives/update-buil
   `install`のhandler-args/keyring/override-boot-slotと`status`のoverride-boot-slotは非service側。
   非表示のglobal cert/key/keyring/intermediateも互換引数として採取したが、端末の任意鍵指定を許可しない。
 - `--no-check-time`はinfo/resignだけであり、install用ではない。
-  製品では使わず、[署名時刻と単調版](../../design/rauc-update-contract.md#採用決定-署名時刻と単調版)を採用する。
+  製品では使わず、[署名時刻と単調版](../../design/rauc-trust-contract.md#採用決定-署名時刻と単調版)を採用する。
   `use-bundle-signing-time=true`と、署名済みtag commitの`%ct`・永続下限の比較を組み合わせる。
   `min-bundle-version`のSemVer比較で内部版の保存を代用しない。
 - PKIはoffline root CAで手動発行し、GitHub Secretにはrelease鍵と証明書だけを置く。
@@ -130,7 +130,7 @@ OpenSSL 4.0互換性・ENGINE削減は[既存調査](../alternatives/update-buil
 - `perform-pre-check=false`を維持し、入力の必要blockをverityで検証する。
   これを「全payloadをwrite前に読み終えた」という保証にしない。
 - `data-directory`未指定時のper-slot statusはRO rootに不向き。
-  共有p7を選ぶが、index/status/bootstateのwriteを[台帳](../../design/write-policy.md#rauc導入で追加する計画)の操作・確定区間へ限定する。
+  共有p7を選ぶが、index/status/bootstateのwriteを[台帳](../../design/service-write-audit.md#rauc導入で追加する計画)の操作・確定区間へ限定する。
 - bootloaderのbarebox/grub/uboot/efi/noop、plain/crypt、casync/desync、
   composefs/artifact、bundle同梱の任意hookと全install置換handlerは採用しない。
   `bootloader-custom-backend`とは別の機能である。
@@ -147,7 +147,7 @@ RAUC上流licenseはLGPL-2.1-or-later、recipe表記はLGPL-2.1。
 容量、RAM、起動時間、取得量は実測する。indexがimageの約0.8%という上流の説明を実SD write量と混同しない。
 製品build・QEMUの数値測定は未実施。別の[host PoC](../../experiments/2026-11-23-rauc-streaming-poc.md)では
 `info`によるHTTP取得とretryだけを観測しており、installやadaptiveの合格とは扱わない。
-[QEMU測定の行列](../../design/rauc-update-contract.md#qemu測定の試験行列)でfull/adaptive各5回とA/A、
+[QEMU測定の行列](../../design/rauc-integration-history.md#qemu測定の試験行列)でfull/adaptive各5回とA/A、
 cold/warm/corruptを比較し、生値と失敗を保存して採否を再確認する。
 
 ## tokenの機械照合を再実行する
