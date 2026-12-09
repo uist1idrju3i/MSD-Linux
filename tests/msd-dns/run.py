@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import json
 import os
 from pathlib import Path
 import socket
@@ -8,8 +9,9 @@ import subprocess
 import tempfile
 import threading
 import unittest
+import urllib.request
 
-from failover_fixture import answer as fixture_answer
+from failover_fixture import Fixtures, answer as fixture_answer
 
 from pcap import counts
 
@@ -173,6 +175,24 @@ class DNS(unittest.TestCase):
         link.symlink_to(file)
         self.assertEqual(subprocess.run([*command, link]).returncode, 1)
         self.assertEqual(subprocess.run([*command, self.base / 'absent']).returncode, 1)
+
+    def test_failover_fixture_control_loopback(self):
+        fixture = Fixtures(self.base / 'ca', self.base / 'key', self.base / 'ca', self.base / 'key')
+        control = fixture.control()
+        try:
+            self.assertEqual(control.server_address[0], '127.0.0.1')
+            url = f'http://127.0.0.1:{control.server_address[1]}'
+            with urllib.request.urlopen(url + '/events', timeout=5) as response:
+                self.assertEqual(json.load(response), [])
+            with urllib.request.urlopen(url + '/refused', timeout=5) as response:
+                self.assertEqual(json.load(response), dict(case='refused'))
+            self.assertEqual(fixture.mode, ['refused', 'good', 'good'])
+            with urllib.request.urlopen(url + '/events', timeout=5) as response:
+                self.assertEqual(json.load(response)[0]['case'], 'refused')
+        finally:
+            control.shutdown()
+            control.server_close()
+            fixture.close()
 
     def test_failover_fixture_answers(self):
         root = bytes.fromhex('4d53010000010000000000000000060001')

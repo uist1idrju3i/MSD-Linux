@@ -105,7 +105,7 @@ class Fixtures:
             def log_message(self, *args):
                 pass
 
-        server = http.server.ThreadingHTTPServer(('0.0.0.0', 0), Handler)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         return server
 
