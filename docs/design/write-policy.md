@@ -178,7 +178,7 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 | syslogd / klogd | S01syslogdとS02klogdが起動。default引数は空で、klogd→syslogd→`/var/log/messages`、rotation先も同じdirectory | QEMUのprocess一覧で両daemonを確認。RAM配置を維持し、設定変更後の外部log先は再確認します |
 | crond | S50crondが起動。生成BusyBoxの既定は `/etc/cron/crontabs`、logはsyslog | 現行rootfsにjobはありません。後で `/data/etc/cron` に置かれたjobはoverlayのlowerから読めるため、そのjobの書き込み先を別途審査します |
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |
-| DHCP / resolver | S45の可変状態は/runのみ。rootfs/data writeなし | glibc stubと`/run/resolv.conf`。[network契約](../research/security/network.md) |
+| DHCP / resolver | S45/S48のcache・log・profile・resolv.confはRAMのみ。rootfs/data writeなし | 静的anchorは不変rootfs。RFC 5011は段3へ。[DNS契約](network.md) |
 | Wi-Fi保存 | 明示的な保存だけを将来/data/etc/msd-networkへ許可する[決定](product-decisions.md) | stage 3で実装。現在のsupplicantは空のRAM設定で保存しない |
 | NTS・RTC | 同期markerも/run、統計無効。RTC無効時は手動設定待ち | STA_UNSYNC解除後のI2C更新。SD writeなし。実機未確認。[初回の期限と11分mode](time-sync.md) |
 | SSH / host key / known_hosts | Dropbear・OpenSSH・PuTTYは製品未選択。`/etc/dropbear`、host key生成init、SSHのknown_hosts更新は現行経路にありません。[client限定比較](../experiments/2026-11-23-ssh-client-compare.md)はRAM内の別rootで実行しました | 未対応。clientの秘密鍵・known_hostsとserverのhost keyを分け、保存先・利用者の登録操作・progressを設計します。PuTTYのrandomseed更新も対象です。実験で永続writeの例外を承認したものではなく、鍵を毎回RAMで作る案も採用していません |

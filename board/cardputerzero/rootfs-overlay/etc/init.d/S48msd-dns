@@ -1,0 +1,40 @@
+#!/bin/sh
+
+stop_dns() {
+	start-stop-daemon -K -q -x /usr/libexec/msd/msd-dns-launch
+	start-stop-daemon -K -q -x /usr/sbin/unbound -u msd-dns
+	tries=0
+	while start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-dns-launch ||
+	      start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
+		[ "$tries" -lt 10 ] || return 1
+		sleep 1
+		tries=$((tries + 1))
+	done
+	return 0
+}
+
+case "${1:-}" in
+	start)
+		printf '%s\n' 'Starting encrypted DNS: 0%. Safe to power off.'
+		if ! /usr/libexec/msd/msd-firewall check; then
+			stop_dns
+			printf '%s\n' 'DNS unavailable / DNSを利用できません' >&2
+			exit 0
+		fi
+		start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-dns-launch && exit 0
+		umask 077
+		mkdir -p /run/msd-dns || exit 1
+		chmod 0755 /run/msd-dns || exit 1
+		cp /etc/unbound/quad9-853.conf /run/msd-dns/forward.conf.new || exit 1
+		chmod 0644 /run/msd-dns/forward.conf.new || exit 1
+		mv /run/msd-dns/forward.conf.new /run/msd-dns/forward.conf || exit 1
+		start-stop-daemon -S -q -b -m -p /run/msd-dns/launcher.pid -x /usr/libexec/msd/msd-dns-launch || exit 1
+		printf '%s\n' 'Starting encrypted DNS: 100%. Waiting for approximate time and DoT.'
+		;;
+	stop) stop_dns ;;
+	restart|reload)
+		"$0" stop || exit 1
+		"$0" start
+		;;
+	*) exit 1 ;;
+esac

@@ -40,6 +40,7 @@ case "${1:-}" in
 		fi
 		stop_network || exit 1
 		umask 077
+		/usr/libexec/msd/msd-network-resolv init || exit 1
 		rm -rf /run/msd-network/wifi
 		mkdir -p /run/msd-network/wifi/ctrl /run/msd-network/dhcpcd/db /run/msd-network/resolver || exit 1
 		chmod 0755 /run/msd-network

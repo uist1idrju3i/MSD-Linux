@@ -16,6 +16,11 @@ kernel PLLのSTA_UNSYNC解除は別の状態であり、RTC更新の条件とし
 
 ## 初期時刻
 
+S48の[DNS resolver](network.md)もS47のroot所有RAM `time-known`を待つ。
+これはRTC成功又は明示的な概略時刻設定の印であり、NTS同期の印ではない。
+DNS側がNTS sync-stateを待つとserver名の解決が循環するため、条件を分ける。
+glibcはloopbackのUnboundだけを使い、DHCP/RA DNSへのfallbackをしない。
+
 RX8130はv5 overlayの`epson,rx8130`、I2C 0x32、`rtc-ds1307`で扱う。
 driverはVLFを検出するとread_timeで`-EINVAL`を返し、set_time成功時にVLFを消す。
 kernelのHCTOSYSに加え、起動launcherもRTC_RD_TIMEの成否を検査する。

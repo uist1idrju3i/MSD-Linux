@@ -3,3 +3,4 @@ msd-fetch 201 msd-fetch 201 * - /bin/false - RAUC HTTPS streaming
 msd-wifi 202 msd-wifi 202 * - /bin/false - Wi-Fi authentication
 dhcpcd 203 dhcpcd 203 * - /bin/false - DHCP privilege separation
 ntp 204 ntp 204 * - /bin/false - Authenticated time client
+msd-dns 205 msd-dns 205 * - /bin/false - Validating DoT resolver
