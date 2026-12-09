@@ -166,7 +166,7 @@ mark-good後はその起動中のDTがtryboot=1のままなので、再実行し
 通常起動は`reconcile --check`の必要0・不要1・不正2を区別し、必要時だけlockとprogressの下で`reconcile`する。
 不要なら下限・RAM log・directoryを作成も保存もしない。不正なら失敗する。
 p1が新primaryでbootstateに古いtryingが残る場合、backendのgetはprimaryを優先し、修復writeを行わない。
-自動確定・回復の理由・時機・量・表示は[台帳](write-policy.md#rauc導入で追加する計画)に登録する。
+自動確定・回復の理由・時機・量・表示は[台帳](service-write-audit.md#rauc導入で追加する計画)に登録する。
 QEMUで置いたDTのtryboot情報はfirmwareの一回限りの実trybootではなく、実機確認を代用しない。
 
 ## ローカルfile・HTTPS更新の入口
@@ -343,7 +343,7 @@ host試験では`MSD_RAUC_P1_DIR`で既存directoryを指定する。
 
 ⑤aでは部品だけを追加し、⑤bで起動経路・更新commandと表示を接続した。
 初回/data初期化のprogress内でboot coordinatorがinitを呼び、通常起動では呼ばない。S99はmark-good後のraiseと必要なreconcileを表示付きで行う。
-時機・量・表示は[書き込みの計画](write-policy.md#rauc導入で追加する計画)に登録した。
+時機・量・表示は[書き込みの計画](service-write-audit.md#rauc導入で追加する計画)に登録した。
 SDの複製・巻戻しに耐えるhardware単調counterはない。実SDの電断・破損境界は⑥で確認する。
 
 ## progress・中断・書込み

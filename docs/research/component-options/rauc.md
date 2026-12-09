@@ -130,7 +130,7 @@ OpenSSL 4.0互換性・ENGINE削減は[既存調査](../alternatives/update-buil
 - `perform-pre-check=false`を維持し、入力の必要blockをverityで検証する。
   これを「全payloadをwrite前に読み終えた」という保証にしない。
 - `data-directory`未指定時のper-slot statusはRO rootに不向き。
-  共有p7を選ぶが、index/status/bootstateのwriteを[台帳](../../design/write-policy.md#rauc導入で追加する計画)の操作・確定区間へ限定する。
+  共有p7を選ぶが、index/status/bootstateのwriteを[台帳](../../design/service-write-audit.md#rauc導入で追加する計画)の操作・確定区間へ限定する。
 - bootloaderのbarebox/grub/uboot/efi/noop、plain/crypt、casync/desync、
   composefs/artifact、bundle同梱の任意hookと全install置換handlerは採用しない。
   `bootloader-custom-backend`とは別の機能である。

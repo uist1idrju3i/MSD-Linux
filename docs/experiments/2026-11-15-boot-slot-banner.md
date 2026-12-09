@@ -1,6 +1,6 @@
 # 起動slot表示の検証
 
-[実験一覧](README.md) / [03914の判断](../research/verification/session-decisions-2026-11-15.md#03914の判断と最終slot表示) / [画面・書込み方針](../design/write-policy.md#ramに置いているもの)
+[実験一覧](README.md) / [03914の判断](../research/verification/session-decisions-2026-11-15.md#03914の判断と最終slot表示) / [画面・書込み方針](../design/service-write-audit.md#ramに置いているもの)
 
 ## 対象・条件・判定
 
