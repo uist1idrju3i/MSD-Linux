@@ -18,7 +18,7 @@
 | 最終選択 | AES-XTSかAdiantumか、Argon2idのcostは実機測定まで暫定。2000 msは指定値であり実測時間ではない |
 | mount | `/dev/mapper/msd-data`を`/data`へ、`noatime,nodev,nosuid,compress=zstd:3` |
 
-固定確認長`N`は536,870,912 bytesとした。[共通layout](../../board/cardputerzero/data-layout.conf)をimage生成とcoordinatorのbuildで使う。genimageのp7は同じ長さのzero/sparse imageであり、通常のfstabには`/data`行を置かない。S02のcoordinatorだけがmountを行う。partition拡張は初期化時の`grow`要求に限り、filesystemを拡張する旧helperは使わない。
+固定確認長`N`は536,870,912 bytesとした。[共通layout](../../board/cardputerzero/data-layout.conf)をimage生成とcoordinatorのbuildで使う。genimageのp7は同じ長さのzero/sparse imageであり、通常のfstabには`/data`行を置かない。`S02msd-data`のcoordinatorだけがmountを行う。partition拡張は初期化時の`grow`要求に限り、filesystemを拡張する旧helperは使わない。
 
 DUPは同じSD内の2copyであり別媒体の冗長化ではない。xxhash64と通常のAES-XTSは、悪意ある改変への認証やrollback防止を提供しない。これらを対策済みとしない。
 
@@ -80,7 +80,7 @@ headerの初回書込み自体が切れ、LUKS2や`pending`として認識でき
 
 1. PINを2回入力する。
 2. recovery keyを生成・表示し、入力照合、または警告後のskip再確認を終える。
-3. partitionをdiskの最後まで広げる。MBRのp4とp7を扱い、kernelへ反映する。
+3. `msd-data-partition-grow`でpartitionをdiskの最後まで広げる。MBRのp4とp7を扱い、kernelへ反映する。
 4. `pending`を指定してLUKS2をformatし、slot 0へPINを登録する。
 5. slot 1へrecovery keyを追加する。
 6. mapping `msd-data`をopenする。
@@ -113,6 +113,8 @@ recovery解錠後は新PINを2回入力する。slot 0が残っていればslot 
 解錠、format、mkfs、partition拡張、同期では、開始前に処理と中断可否を示し、実行中は進捗を表示する。割合を出せない処理では経過時間を更新する。初期化中は`If power is lost, initialization normally restarts on the next boot. If it cannot, boot stops without formatting.`と表示する。headerを認識できない破損時は前述の(d)で止まり、自動でformatしないことを画面でも伝える。通常の解錠待ちと、書込み処理中に電源を切ってよいかを混同しない。約2秒を想定したArgon2idも実測で上限時間と扱わない。
 
 mapperのnodeはlibdevmapperが作る経路を使う。mdevはS10なのでS02の前提にしない。healthでは`/data`が`/dev/mapper/msd-data`上のBtrfsであることを検査する。`/dev/dm-N`等の表記差はdeviceの同一性で確認し、無関係なBtrfs mountを受け入れない。tryboot時の確定はこの検査と既存のready条件を満たした後に限る。
+
+起動接続のmount optionは`rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2`とする。ext4のfsck・mkfsや旧filesystemの再利用は行わない。
 
 LUKS2 header、keyslot、Btrfsのmetadata・transaction・log replayを含め、書込みは[台帳](write-policy.md)に登録する。解錠しただけで永続書込み0になったとは仮定しない。
 

@@ -119,7 +119,7 @@ watchdog有効前の停止や実SDの障害では電源操作や別媒体が必�
 
 rootfs は Zstandard 圧縮 SquashFS で読み取り専用です。fstab が tmpfs としてマウントするのは `/dev/shm`、`/tmp`、`/run` です。`/var` 自体は tmpfs ではありません。Buildroot の skeleton では `/var/cache`、`/var/log`、`/var/spool`、`/var/tmp` が `/tmp` 配下を指し、`/var/lock`、`/var/run` が `/run` 配下を指します。`/var/lib/misc` も `/tmp` 配下を指します。
 
-`S02msd-data`だけがLUKS2を解錠し、`/dev/mapper/msd-data`上のBtrfsを`/data`へmountします。fstabに`/data`行はありません。data・metadataともDUP、checksumはxxhash64、mount optionは`rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2`です。DUPは同じSD内の2copyであり、別媒体へのバックアップの代わりにはなりません。ext4のfsck・mkfsや旧filesystemの再利用は行いません。
+暗号化dataの形式とmount条件は[/dataの設計](design/data-unlock.md#状態と適用範囲)と[起動接続の契約](design/data-unlock.md#progressmounthealth)に従い、S02だけが解錠・mountします。DUPは同じSD内の2copyであり、別媒体へのバックアップの代わりにはなりません。
 
 `/etc` は overlayfs で構成します。`/etc` と `/data/etc` を lower layer、`/run` 上の tmpfs を upper/work layer とするため、通常の `/etc` への変更は再起動で消えます。再起動後も残す設定ファイルは `/data/etc` に保存してください。サービスがその場所を直接参照しない場合は、個別の bind mount などを追加します。公開CAと由来は`/usr/lib/rauc/`、実行中の版は`/usr/lib/msd/version`に置きます。いずれもROで、`/etc` overlayの外です。永続下限は`/data/rauc/min-version`で、初期化・確定・必要な回復のときだけ保存します。
 
