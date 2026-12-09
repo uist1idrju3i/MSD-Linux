@@ -37,102 +37,41 @@ class Network(unittest.TestCase):
         result = subprocess.run([self.helper], env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, status, result.stderr)
 
-    def test_dns_address_validation_and_disconnect(self):
-        self.hook(servers="192.0.2.1 2001:db8::1")
+    def test_loopback_initialization(self):
+        subprocess.run([self.helper, "init"], check=True)
         self.assertEqual(self.resolv.read_text(),
-                         "nameserver 192.0.2.1\nnameserver 2001:db8::1\n")
-        self.hook(reason="NOCARRIER", servers="")
-        self.assertEqual(self.resolv.read_text(), "")
+                         "nameserver 127.0.0.1\nnameserver ::1\n")
+        self.assertEqual(self.resolv.stat().st_mode & 0o777, 0o644)
 
-    def test_dns_empty_missing_and_invalid(self):
-        self.hook(servers="")
-        self.assertEqual(self.resolv.read_text(), "")
-        self.hook(servers="192.0.2.53")
-        old = self.resolv.read_text()
-        for invalid in ("1.2.3.4;touch /data/file", "1.2.3.4\nsearch evil", "x" * 4097):
-            self.hook(servers=invalid, status=1)
-            self.assertEqual(self.resolv.read_text(), old)
-        self.assertNotEqual(subprocess.run([self.helper], env={}).returncode, 0)
-        self.hook(interface="../bad", status=1)
-        self.assertFalse(list(self.run.glob("**/.new-*")))
+    def test_dhcp_and_ra_never_change_dns(self):
+        subprocess.run([self.helper, "init"], check=True)
+        before = self.resolv.read_bytes()
+        for reason in ("BOUND", "RENEW", "BOUND6", "INFORM6", "ROUTERADVERT",
+                       "EXPIRE", "EXPIRE6", "NOCARRIER", "PREINIT"):
+            with self.subTest(reason=reason):
+                self.hook(reason=reason, servers="malicious\nsearch example",
+                          new_dhcp6_name_servers="2001:db8::53",
+                          nd1_rdnss1_servers="fe80::53")
+                self.assertEqual(self.resolv.read_bytes(), before)
+        self.assertEqual(list((self.run / "resolver").iterdir()), [])
 
-    def test_ipv6_ra_and_multiple_interfaces(self):
-        self.hook(reason="ROUTERADVERT", interface="eth1", servers="",
-                  nd1_acquired="100", nd1_now="101", nd1_rdnss1_lifetime="60",
-                  nd1_rdnss1_servers="fe80::1")
-        self.assertEqual(self.resolv.read_text(), "nameserver fe80::1%eth1\n")
-        self.hook(interface="eth0", servers="192.0.2.1 192.0.2.2")
-        self.assertEqual(len(self.resolv.read_text().splitlines()), 3)
-        self.hook(reason="EXPIRE", interface="eth0", servers="")
-        self.assertEqual(self.resolv.read_text(), "nameserver fe80::1%eth1\n")
+    def test_hook_without_environment_has_no_writes(self):
+        subprocess.run([self.helper], env={}, check=True)
+        self.assertFalse(self.resolv.exists())
 
-    def test_ra_indexed_servers_and_lifetimes(self):
-        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="110",
-                  nd1_rdnss1_lifetime="0", nd1_rdnss1_servers="2001:db8::dead",
-                  nd1_rdnss2_lifetime="10", nd1_rdnss2_servers="2001:db8::bad",
-                  nd1_rdnss3_lifetime="60", nd1_rdnss3_servers="2001:db8::53",
-                  nd2_acquired="100", nd2_now="110", nd2_rdnss1_lifetime="60",
-                  nd2_rdnss1_servers="2001:db8::54")
-        self.assertEqual(self.resolv.read_text(),
-                         "nameserver 2001:db8::53\nnameserver 2001:db8::54\n")
+    def test_initializer_replaces_symlink_without_following(self):
+        victim = self.root / "victim"
+        victim.write_text("unchanged")
+        self.resolv.symlink_to(victim)
+        subprocess.run([self.helper, "init"], check=True)
+        self.assertEqual(victim.read_text(), "unchanged")
+        self.assertFalse(self.resolv.is_symlink())
 
-    def test_dns_output_error_is_reported(self):
+    def test_initializer_reports_output_error(self):
         self.resolv.mkdir()
-        self.hook(status=1)
-        self.assertTrue(self.resolv.is_dir())
-
-    def test_dhcp6_information_reply_updates_dns(self):
-        self.hook(servers="192.0.2.53")
-        self.hook(reason="INFORM6", servers="", new_dhcp6_name_servers="2001:db8::53")
-        self.assertEqual(set(self.resolv.read_text().splitlines()),
-                         {"nameserver 192.0.2.53", "nameserver 2001:db8::53"})
-
-    def test_link_local_dns_scope_matches_interface(self):
-        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="fe80::53%eth0")
-        self.assertEqual(self.resolv.read_text(), "nameserver fe80::53%eth0\n")
-        before = self.resolv.read_text()
-        for invalid in ("fe80::53%eth1", "2001:db8::53%eth0", "192.0.2.53%eth0",
-                        "fe80::53%", "fe80::53%eth0%eth0"):
-            self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers=invalid, status=1)
-            self.assertEqual(self.resolv.read_text(), before)
-
-    def test_dns_sources_do_not_clear_other_leases(self):
-        self.hook(servers="192.0.2.53")
-        self.hook(reason="ROUTERADVERT", servers="")
-        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
-        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="2001:db8::53")
-        self.assertEqual(set(self.resolv.read_text().splitlines()),
-                         {"nameserver 192.0.2.53", "nameserver 2001:db8::53"})
-        self.hook(reason="EXPIRE6", servers="")
-        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
-        self.hook(reason="PREINIT", servers="")
-        self.assertEqual(self.resolv.read_text(), "nameserver 192.0.2.53\n")
-        self.hook(reason="NOCARRIER", servers="")
-        self.assertEqual(self.resolv.read_text(), "")
-
-    def test_duplicate_dns_does_not_consume_backup_slots(self):
-        self.hook(reason="BOUND6", servers="",
-                  new_dhcp6_name_servers="2001:db8::53 2001:db8::54 2001:db8::55")
-        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="101",
-                  nd1_rdnss1_lifetime="60", nd1_rdnss1_servers="2001:db8::53")
-        self.assertEqual(self.resolv.read_text(),
-                         "nameserver 2001:db8::53\nnameserver 2001:db8::54\n"
-                         "nameserver 2001:db8::55\n")
-
-    def test_duplicate_link_local_dns_keeps_distinct_scopes(self):
-        self.hook(reason="BOUND6", servers="", new_dhcp6_name_servers="fe80::53%eth0")
-        self.hook(reason="ROUTERADVERT", servers="", nd1_acquired="100", nd1_now="101",
-                  nd1_rdnss1_lifetime="60", nd1_rdnss1_servers="fe80::53%eth0")
-        self.hook(reason="BOUND6", interface="eth1", servers="",
-                  new_dhcp6_name_servers="fe80::53%eth1")
-        self.assertEqual(self.resolv.read_text(),
-                         "nameserver fe80::53%eth0\nnameserver fe80::53%eth1\n")
-
-    def test_dns_record_symlink_not_followed(self):
-        self.resolv.write_text("unchanged")
-        (self.run / "resolver/eth1.v4").symlink_to(self.resolv)
-        self.hook(status=1)
-        self.assertEqual(self.resolv.read_text(), "unchanged")
+        self.assertNotEqual(subprocess.run([self.helper, "init"]).returncode, 0)
+        self.assertEqual(list(self.root.glob("resolv.conf.*")), [])
+        self.assertNotEqual(subprocess.run([self.helper, "unknown"]).returncode, 0)
 
     def test_filter_and_native_compile(self):
         binary = self.root / "filter"
@@ -156,7 +95,7 @@ class Network(unittest.TestCase):
         calls = self.root / "calls"
         commands = self.root / "bin"
         commands.mkdir()
-        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm"):
+        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm", "msd-network-resolv"):
             path = commands / name
             path.write_text('#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$CALLS"\n'
                             'case " $* " in *" -t "*) exit 1 ;; esac\n')
@@ -168,7 +107,8 @@ class Network(unittest.TestCase):
             gate.unlink()
         init = self.root / "init"
         init.write_text((OVERLAY / "etc/init.d/S45msd-network").read_text().replace(
-            "/usr/libexec/msd/msd-firewall", str(gate)))
+            "/usr/libexec/msd/msd-firewall", str(gate)).replace(
+            "/usr/libexec/msd/msd-network-resolv", str(commands / "msd-network-resolv")))
         result = subprocess.run(["/bin/sh", init, "start"], env=dict(os.environ,
                                 PATH=str(commands), CALLS=str(calls)),
                                 text=True, capture_output=True)
@@ -208,13 +148,14 @@ class Network(unittest.TestCase):
         self.assertIn("pmf=2", source)
         self.assertNotIn("network=", source)
 
-    def test_dns_options_are_requested_without_search_domains(self):
+    def test_dns_options_are_not_requested(self):
         config = (OVERLAY / "etc/msd-network/dhcpcd.conf").read_text()
         options = set()
         for line in config.splitlines():
             if line.startswith("option "):
                 options.update(line[7:].replace(",", " ").split())
-        self.assertEqual(options, {"domain_name_servers", "dhcp6_name_servers"})
+        self.assertEqual(options, set())
+        self.assertIn("nooption domain_name_servers, dhcp6_name_servers, domain_search, domain_name", config)
 
     def test_qemu_dual_stack_and_bidirectional_capture(self):
         args = qemu.network_arguments(Path("/run"), "fresh")

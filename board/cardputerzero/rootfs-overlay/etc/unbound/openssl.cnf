@@ -1,0 +1,15 @@
+openssl_conf = openssl_init
+config_diagnostics = 1
+[openssl_init]
+providers = provider_sect
+ssl_conf = msd_dns_tls
+[provider_sect]
+default = default_sect
+[default_sect]
+activate = 1
+[msd_dns_tls]
+system_default = msd_dns_defaults
+[msd_dns_defaults]
+MinProtocol = TLSv1.3
+CipherString = DEFAULT:@SECLEVEL=2
+Groups = SecP384r1MLKEM1024:X25519MLKEM768:secp384r1:X25519:secp256r1

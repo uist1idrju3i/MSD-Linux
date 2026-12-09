@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+import argparse
+import base64
+from datetime import datetime, timezone
+import gzip
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import threading
+
+import dot_fixture
+from pcap import counts
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests/msd-network'))
+from capture_diagnostics import instrument
+
+
+def module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    result = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+
+def upload(path, content, mode='700'):
+    encoded = base64.encodebytes(gzip.compress(content, mtime=0)).decode()
+    return (f"base64 -d <<'DNS_UPLOAD_EOF' | gzip -dc > {path}\n" + encoded +
+            'DNS_UPLOAD_EOF\n' + f'printf "{hashlib.sha256(content).hexdigest()}  {path}\\n" | sha256sum -c -\n'
+            f'chmod {mode} {path}\n')
+
+
+PROBE = r'''
+set -eu
+uname -a
+sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch /usr/sbin/ntpd
+test ! -e /dev/rtc0
+test ! -e /run/msd-time/time-known
+if start-stop-daemon -K -t -q -x /usr/sbin/unbound; then exit 1; fi
+printf 'DNS_RTC_ABSENT_WAIT=1\n'
+@FIXTURE_SETUP@
+modprobe cdc_ether
+i=0
+while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
+    test "$i" -lt 60
+    sleep 1
+    i=$((i+1))
+done
+ip -4 addr show usb0
+ip -6 addr show usb0 | grep 'inet6 fec0::'
+test -f /run/msd-network/dhcpcd/db/duid
+printf 'DNS_DHCP4_RA_STATE=1\n'
+test "$(cat /etc/resolv.conf)" = "$(printf 'nameserver 127.0.0.1\nnameserver ::1')"
+/usr/sbin/msd-syncfs /data
+for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
+    printf '%s ' "$part"
+    awk '{print $5, $7}' /sys/class/block/$part/stat
+done > /run/dns-writes-before
+date -u -s '@APPROXIMATE@'
+i=0
+while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
+    test "$i" -lt 30
+    sleep 1
+    i=$((i+1))
+done
+sleep 3
+/usr/sbin/unbound-checkconf
+/usr/sbin/unbound -V
+awk '$5=="/etc/unbound" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/self/mountinfo
+id msd-dns
+seen_dns=0
+for file in /proc/[0-9]*/status; do
+    test -r "$file" || continue
+    if grep -q '^Name:[[:space:]]*unbound$' "$file"; then
+        cat "$file"
+        awk '/^Uid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Gid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Groups:/ {if(NF!=1) bad=1; n++}
+             /^CapEff:/ {if($2!="0000000000000400") bad=1; n++}
+             /^CapPrm:/ {if($2!="0000000000000400") bad=1; n++}
+             /^CapBnd:/ {if($2!="0000000000000400") bad=1; n++}
+             /^CapAmb:/ {if($2!="0000000000000400") bad=1; n++}
+             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+             /^VmRSS:/ {if($2>32768) bad=1; print "DNS_RSS_KIB=" $2}
+             END {exit bad || n!=8}' "$file"
+        pid=${file#/proc/}; pid=${pid%/status}
+        test "$(awk '/Max file size/ {print $4 ":" $5}' /proc/$pid/limits)" = 65536:65536
+        test "$(awk '/Max core file size/ {print $5 ":" $6}' /proc/$pid/limits)" = 0:0
+        seen_dns=$((seen_dns+1))
+    fi
+done
+test "$seen_dns" = 1
+seen_monitor=0
+for file in /proc/[0-9]*/status; do
+    test -r "$file" || continue
+    if grep -q '^Name:[[:space:]]*msd-dns-launch$' "$file"; then
+        cat "$file"
+        awk '/^Uid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Gid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Cap(Eff|Prm|Bnd|Amb):/ {if($2!="0000000000000000") bad=1; n++}
+             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+             /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
+             END {exit bad || n!=7}' "$file"
+        seen_monitor=$((seen_monitor+1))
+    fi
+done
+test "$seen_monitor" = 1
+cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6
+cat /run/msd-dns/launcher.log
+/run/dns-query 127.0.0.1 cloudflare.com | tee /run/dns-valid
+grep -q 'rcode=0 ad=1 answers=' /run/dns-valid
+/run/dns-query ::1 cloudflare.com | tee /run/dns-v6
+grep -q 'rcode=0 ad=1 answers=' /run/dns-v6
+/run/dns-query 127.0.0.1 dnssec-failed.org | tee /run/dns-bogus
+grep -q 'rcode=2 ad=0 answers=0' /run/dns-bogus
+printf 'DNS_DOT_DNSSEC=1\n'
+i=0
+while ! /usr/libexec/msd/msd-time-state; do
+    test "$i" -lt 180
+    sleep 5
+    i=$((i+1))
+done
+printf 'DNS_NTS_SYS_SYNC=1\n'
+awk '/^VmRSS:/ {if($2>32768) exit 1; print "DNS_RSS_AFTER_NTS_KIB=" $2}
+     /^VmHWM:/ {print "DNS_PEAK_RSS_KIB=" $2}' /proc/$pid/status
+for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
+    printf '%s ' "$part"
+    awk '{print $5, $7}' /sys/class/block/$part/stat
+done > /run/dns-writes-after
+cat /run/dns-writes-before /run/dns-writes-after
+cmp /run/dns-writes-before /run/dns-writes-after
+printf 'DNS_CREDS_AND_ZERO_SD_WRITES=1\n'
+'''
+
+NEGATIVES = r'''
+set -eu
+/etc/init.d/S48msd-dns stop
+cp /etc/unbound/unbound.conf /run/dns-test.conf
+cp /etc/unbound/quad9-853.conf /run/dns-test-profile.conf
+chmod 644 /run/dns-test.conf /run/dns-test-profile.conf
+mount --bind /run/dns-test.conf /etc/unbound/unbound.conf
+mount --bind /run/dns-test-profile.conf /etc/unbound/quad9-853.conf
+for scenario in wrong-ca fixture-valid wrong-authname tls12; do
+    /etc/init.d/S48msd-dns stop
+    port=@TLS13_PORT@
+    authname=dot.test
+    bundle=/run/dns-fixture-ca.pem
+    if test "$scenario" = wrong-ca; then bundle=/etc/ssl/certs/ca-certificates.crt; fi
+    if test "$scenario" = wrong-authname; then authname=wrong.test; fi
+    if test "$scenario" = tls12; then port=@TLS12_PORT@; fi
+    sed "s|tls-cert-bundle: .*|tls-cert-bundle: \"$bundle\"|" /run/dns-original.conf > /run/dns-test.conf
+    printf 'forward-zone:\n  name: "."\n  forward-first: no\n  forward-tls-upstream: yes\n  forward-addr: 10.0.2.2@%s#%s\n' "$port" "$authname" > /run/dns-test-profile.conf
+    /etc/init.d/S48msd-dns start
+    sleep 5
+    /run/dns-query 127.0.0.1 cloudflare.com > /run/dns-negative-answer || :
+    cat /run/dns-negative-answer
+    cat /run/msd-dns/launcher.log
+    if test "$scenario" = fixture-valid; then
+        grep -q 'rcode=0 ad=1 answers=' /run/dns-negative-answer
+    else
+        if grep -q 'rcode=0 .*answers=[1-9]' /run/dns-negative-answer; then exit 1; fi
+    fi
+    printf 'DNS_TLS_SCENARIO=%s:passed\n' "$scenario"
+done
+/etc/init.d/S48msd-dns stop
+umount /etc/unbound/unbound.conf
+umount /etc/unbound/quad9-853.conf
+/etc/init.d/S48msd-dns start
+printf 'DNS_QEMU_DONE=1\n'
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--build', type=Path, required=True)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--slot', choices=('A', 'B'), required=True)
+    parser.add_argument('--public-only', action='store_true')
+    parser.add_argument('--fixture', action='store_true')
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=False)
+    build = args.build.resolve()
+    os.environ['PATH'] = str(build / 'host/bin') + os.pathsep + os.environ['PATH']
+    query = args.out / 'dns-query'
+    subprocess.run([str(build / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
+                    '-O2', '-s', str(ROOT / 'tests/msd-dns/query.c'), '-o', str(query)], check=True)
+    if args.public_only and args.fixture:
+        parser.error('--public-only and --fixture are incompatible')
+    command = upload('/run/dns-query', query.read_bytes())
+    servers = []
+    fixture_setup = ''
+    if not args.public_only:
+        certificate, key = args.out / 'fixture-ca.pem', args.out / 'fixture.key'
+        subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+                        '-keyout', str(key), '-out', str(certificate), '-days', '1',
+                        '-subj', '/CN=dot.test', '-addext', 'subjectAltName=DNS:dot.test'],
+                       check=True, capture_output=True)
+        import ssl
+        for maximum in (ssl.TLSVersion.TLSv1_3, ssl.TLSVersion.TLSv1_2):
+            server = dot_fixture.create(certificate, key, maximum)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            servers.append(server)
+        command += upload('/run/dns-fixture-ca.pem', certificate.read_bytes(), '644')
+        command += 'cp /etc/unbound/unbound.conf /run/dns-original.conf\n'
+        if args.fixture:
+            fixture_setup = r'''
+/etc/init.d/S48msd-dns stop
+sed 's|tls-cert-bundle: .*|tls-cert-bundle: "/run/dns-fixture-ca.pem"|' /run/dns-original.conf > /run/dns-positive.conf
+printf 'forward-zone:\n  name: "."\n  forward-first: no\n  forward-tls-upstream: yes\n  forward-addr: 10.0.2.2@%s#dot.test\n' '@PORT@' > /run/dns-positive-profile.conf
+chmod 644 /run/dns-positive.conf /run/dns-positive-profile.conf
+mount --bind /run/dns-positive.conf /etc/unbound/unbound.conf
+mount --bind /run/dns-positive-profile.conf /etc/unbound/quad9-853.conf
+/etc/init.d/S48msd-dns start
+printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
+'''.replace('@PORT@', str(servers[0].server_address[1]))
+        command += PROBE.replace('@FIXTURE_SETUP@', fixture_setup)
+        command += NEGATIVES.replace('@TLS13_PORT@', str(servers[0].server_address[1])).replace(
+            '@TLS12_PORT@', str(servers[1].server_address[1]))
+    else:
+        command += PROBE.replace('@FIXTURE_SETUP@', '')
+        command += "printf 'DNS_QEMU_DONE=1\\n'\n"
+    image = args.out / 'disk.img'
+    shutil.copyfile(build / 'images/sdcard.img', image)
+    with image.open('r+b') as stream:
+        stream.truncate(1 << (image.stat().st_size - 1).bit_length())
+    boot = module('dns_boot', ROOT / 'board/cardputerzero/qemu/boot-test.py')
+    original_serial = boot.serial_helpers
+    boot.serial_helpers = lambda: instrument(original_serial(), args.out / 'privacy.json')
+    credentials = boot.serial_helpers().Credentials()
+    env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE='0',
+               ROOT_DEVICE='/dev/mmcblk0p' + ('5' if args.slot == 'A' else '6'),
+               QEMU_EXTRA_APPEND='quiet', QEMU_EXTRA_ARGS=(
+                   '-device usb-net,netdev=dns '
+                   '-netdev user,id=dns,restrict=off,ipv4=on,ipv6=on '
+                   f'-object filter-dump,id=trace,netdev=dns,queue=all,file={args.out.resolve() / "fresh.pcap"}'))
+
+    def inspect(session, _qmp):
+        session.admin_commands['dns-evidence'] = ('/bin/sh', '-c', command.replace(
+            '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
+        text = session.admin('dns-evidence', timeout=1500)
+        if b'DNS_QEMU_DONE=1\r\n' not in text:
+            raise ValueError('DNS acceptance evidence missing')
+
+    status, seconds = boot.supervise(
+        args.out / 'fresh.log', args.out / 'fresh.qmp',
+        [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
+        2200, 10, env, credentials=credentials, fresh=True, inspector=inspect,
+        login_mode='user', admin_commands={'dns-evidence': ('/bin/sh', '-c', command)},
+        preserve_evidence=True)
+    (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, status=status, seconds=seconds,
+        runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), indent=2) + '\n')
+    for server in servers:
+        server.shutdown()
+        server.server_close()
+    if not status:
+        packets = counts((args.out / 'fresh.pcap').read_bytes())
+        (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')
+        if packets['plaintext53'] or not packets['dot853']:
+            raise ValueError('unexpected plaintext DNS or missing DoT packets')
+        print('DNS_PACKET_COUNTS=' + json.dumps(packets, sort_keys=True), flush=True)
+    print(f'DNS_QEMU slot={args.slot} fresh=1 status={status} seconds={seconds}', flush=True)
+    raise SystemExit(status)
+
+
+if __name__ == '__main__':
+    main()

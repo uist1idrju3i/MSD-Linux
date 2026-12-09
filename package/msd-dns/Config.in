@@ -1,0 +1,7 @@
+config BR2_PACKAGE_MSD_DNS
+	bool "msd-dns"
+	depends on BR2_aarch64
+	depends on BR2_PACKAGE_UNBOUND
+	depends on BR2_PACKAGE_MSD_TIME
+	help
+	  Firewall and approximate-time gated, RAM-only DoT resolver.

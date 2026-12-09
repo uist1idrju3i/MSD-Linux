@@ -1,0 +1,4 @@
+# https://nlnetlabs.nl/downloads/unbound/unbound-1.26.2.tar.gz.sha256
+sha256  d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7  unbound-1.26.2.tar.gz
+# Locally computed, unchanged from 1.26.1.
+sha256  8eb9a16cbfb8703090bbfa3a2028fd46bb351509a2f90dc1001e51fbe6fd45db  LICENSE

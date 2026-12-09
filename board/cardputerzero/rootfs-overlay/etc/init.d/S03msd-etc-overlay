@@ -20,7 +20,7 @@ mount -t overlay overlay \
 	-o lowerdir=/run/msd-auth/readonly,upperdir=/run/etc-overlay/upper,workdir=/run/etc-overlay/work \
 	/run/etc-overlay/merged || stop_boot
 mount -o bind /run/etc-overlay/merged /etc || stop_boot
-for policy in passwd group gshadow sudoers sudoers.d sudo.conf nsswitch.conf busybox.conf pam.d pam.conf securetty inittab init.d ssl rauc login.defs shells nftables.conf msd-network msd-time.conf; do
+for policy in passwd group gshadow sudoers sudoers.d sudo.conf nsswitch.conf busybox.conf pam.d pam.conf securetty inittab init.d ssl rauc login.defs shells nftables.conf msd-network msd-time.conf unbound; do
 	[ -e "/run/msd-auth/readonly/$policy" ] || continue
 	mount -o bind "/run/msd-auth/readonly/$policy" "/etc/$policy" || stop_boot
 	mount -o remount,bind,ro "/etc/$policy" || stop_boot
