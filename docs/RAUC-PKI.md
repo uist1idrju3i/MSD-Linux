@@ -29,7 +29,7 @@ image自身のCAを保持した旧番号seedで、通常更新と中断後の回
 公開fileとSecretの交換・照合・受入れが終わるまで、利用者はversion tagの発行を止める。
 本番署名の確認だけは、[tagなしの手動経路](RELEASE-SIGNING.md#tagを作らない本番署名確認)で行う。
 旧端末はSD imageを焼き直す。橋渡しbundleと両CAの併置は作らない。
-実機の受入れは[導入契約の移行計画](design/rauc-update-contract.md#将来計画-ml-dsa-87への移行)で別に管理する。
+実機の受入れは[導入契約の移行計画](design/rauc-trust-contract.md#将来計画-ml-dsa-87への移行)で別に管理する。
 
 ## 保管するもの
 
