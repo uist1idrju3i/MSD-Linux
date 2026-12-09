@@ -24,11 +24,11 @@ MSD/Linux は Muromi Software Distribution / Linux の略で、開発場所の�
 
 | 層 | 方針 |
 |---|---|
-| ビルド | Buildroot 2026.08、BR2_EXTERNAL として管理（Yocto への移行は検討の結果見送り） |
+| ビルド | Buildroot 2026.11、BR2_EXTERNAL として管理（Yocto への移行は検討の結果見送り） |
 | カーネル | Raspberry Pi `rpi-6.18.y` を基準にし、コミットを固定 |
 | 起動 | Raspberry Pi firmware と `autoboot.txt` / `tryboot` による A/B を調査・実装する。CM0 実機で要検証 |
 | rootfs | 現行は読み取り専用 SquashFS + zstd。EROFS は比較候補であり、実機での採否試験は未実施 |
-| 可変データ | 現行は `/data` ext4 と `/etc` の tmpfs overlay。電断耐性・寿命は実機で確認する |
+| 可変データ | 現行はLUKS2上の `/data` Btrfsと `/etc` のtmpfs overlay。電断耐性・寿命は実機で確認する |
 | UI | ST7789V3 の LCD に fbcon を使う CLI と、TCA8418 内蔵キーボード |
 
 ## ハードウェア
@@ -162,9 +162,9 @@ FS・FTL・powerfail_suo・zramなどの公開資料と当時の案は[電源遮
 
 ## セキュリティとハードニングの要点
 
-microSD を物理交換できる攻撃者は Linux より前の起動ファイルを差し替えられます。Raspberry Pi の secure-boot 手順は Pi 4 以降が対象で、BCM2837 向け経路は文書化されていません（物理的に不可能とは断定しません）。現行 updater は `manifest.sig` を検証し、SHA-256 manifest と書込み後の read-back を確認します。鍵や dm-verity root digest を同じカードに置いても、カード全体の交換を防げません。【一次】【未確認】[脅威モデルと A/B/C 案](docs/research/security/threat-model.md)
+microSD を物理交換できる攻撃者は Linux より前の起動ファイルを差し替えられます。Raspberry Pi の secure-boot 手順は Pi 4 以降が対象で、BCM2837 向け経路は文書化されていません（物理的に不可能とは断定しません）。現行のRAUC更新はML-DSA-87/CMS SHA-512の署名、署名済みmanifestの版下限とSHA-256 image checksum、書込み後のreadbackを検査します。旧writerの`manifest.sig`は使いません。鍵や dm-verity root digest を同じカードに置いても、カード全体の交換を防げません。【一次】【未確認】[脅威モデルと A/B/C 案](docs/research/security/threat-model.md)
 
-署名検証と読み取り専用 rootfs への公開鍵配置は実装済みです。ただし可変なetcが公開鍵やpolicyを隠す境界も設計対象です。OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを、[処理ごとの権限と検証条件](docs/research/security/README.md)へ具体化しました。専用user・分離helper・firewall・新しいsandbox policyは未実装です。鍵のリリース・更新・失効、不要な無線／USB機能、信頼できるdigestを要するdm-verityを引き続き検討し、QEMUと実機の証拠を分けます。【一次】【推測】【未確認】[脅威モデルと費用](docs/research/security/threat-model.md)
+署名検証と読み取り専用 rootfs への公開鍵配置は実装済みです。ただし可変なetcが公開鍵やpolicyを隠す境界も設計対象です。OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを、[処理ごとの権限と検証条件](docs/research/security/README.md)へ具体化しました。現行はfetch UID 201、Wi-Fi/DHCP UID 202/203、NTS UID 204、DNS UID 205を分け、起動前のfirewall検査と機能ごとのhelper分離を実装済みです。全serviceのfilesystem sandboxやAppArmor・Landlock policyが完成したという意味ではありません。鍵のリリース・更新・失効、不要な無線／USB機能、信頼できるdigestを要するdm-verityを引き続き検討し、QEMUと実機の証拠を分けます。【一次】【推測】【未確認】[脅威モデルと費用](docs/research/security/threat-model.md)
 
 ## アイデア総覧
 

@@ -56,7 +56,7 @@ QEMU用の未圧縮`Image`は残します。RAUC bundleには共通のraw FATと
 
 post-buildは `/etc/issue` と `/usr/lib/os-release` に版とcommit情報を記録します。`/etc/os-release` は後者へのsymlinkです。
 
-`BR2_PACKAGE_KBD` の keymap/font データは post-build で削除し、TCA8418 用 map だけを残します。map 自体は 1,593 bytes です。展開後の `loadkeys` 実行ファイルと必要ライブラリのサイズは rootfs をビルドして測る必要があります。`S04msd-keymap` が `loadkeys -C /dev/tty0 -q` で読み込み、mdev helper が入力デバイスの symlink を作成・削除します。`S05seedrng` は `S02msd-data` と `S03msd-etc-overlay` の後に起動し、`SEEDRNG_ARGS=--seed-dir=/data/seedrng` で乱数シードを永続領域に保存します。実機では `/var/lib` が読み取り専用 rootfs 上にあるため、seedrng の保存先を `/data` にしています。keymap の読み込みと symlink は実機未検証です。
+`BR2_PACKAGE_KBD` の keymap/font データは post-build で削除し、TCA8418 用 map だけを残します。map 自体は 1,593 bytes です。展開後の `loadkeys` 実行ファイルと必要ライブラリのサイズは rootfs をビルドして測る必要があります。`S04msd-keymap` が `loadkeys -C /dev/tty0 -q` で読み込み、mdev helper が入力デバイスの symlink を作成・削除します。旧構成の`S05seedrng`は`S02msd-data`と`S03msd-etc-overlay`の後に起動し、`SEEDRNG_ARGS=--seed-dir=/data/seedrng`で乱数seedを永続保存していました。当時は`/var/lib`がRO rootfs上にあるため、保存先を`/data`にしていました。現行のpost-buildはS01/S05のseed initと既定設定を除去し、起動・停止・reloadからseedrngを呼びません。[書込み台帳](design/write-policy.md)を参照してください。keymap の読み込みと symlink は実機未検証です。
 
 `BR2_PACKAGE_LIBV4L_UTILS` は meson の単一トグルで全 utility を target に入れるため、post-build で `v4l2-ctl`、`media-ctl`、`ir-keytable`、`ir-ctl` の 4 本だけを残し、CEC・RDS・TV tuner・compliance 系のツールと RC keymap・udev rule を削除します。削除する対象は `post-build.sh` に列挙しています。実機でのカメラ確認手順は [VERIFY.md](VERIFY.md) を参照してください。
 
@@ -111,7 +111,9 @@ QEMU の `raspi3ap` と `raspi3b` は BCM2837 をエミュレートしますが�
 
 ## 現在の検証状況
 
-CI では開発用イメージ内で Buildroot のフルビルド、QEMU の A/B 起動（p5/p6 とも成功）、テストを実行します。ローカル QEMU では、拡大イメージで p7 の ext4 拡張と `/data/seedrng/seed.credit` の作成を確認しました。実機起動、LCD・キーボード、tryboot、watchdog、更新署名は未検証です。
+CIでは開発用のビルド環境内で製品Buildrootのフルビルド、QEMUのA/B起動、hostテストを実行します。過去のローカルQEMUでは、拡大イメージでp7のext4拡張と`/data/seedrng/seed.credit`の作成を確認しました。当時は更新署名も未検証でした。この旧測定は現行の製品構成を示しません。
+
+現行の`/data`は[LUKS2上のBtrfs](design/data-unlock.md)で、乱数seedは永続保存しません。[ML-DSA-87/CMS SHA-512の署名経路](RAUC-PKI.md)はhostで検証し、[製品認証](design/r02-login.md)と[DNS段階2](experiments/2026-12-09-dns-stage2.md)はQEMU A/Bの記録があります。個々の失敗・制限は各記録を参照してください。実機起動、LCD・キーボード、firmware tryboot、watchdog、実機での更新署名受入れは未確認です。
 
 ## 最終カーネル設定の監査
 

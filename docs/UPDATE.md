@@ -46,7 +46,7 @@ boot_partition=3
 
 - `/data`の重要なデータを退避し、安定した電源と復旧用のPC・カードを用意します。A/Bは共有データや設定まで巻き戻しません。
 - 信頼する発行者の通常fileの`.raucb`、または本repoの公開Release assetのtag指定URLを用意します。token・private release・最新版検索・stdin・旧tar・別名command・`--allow-downgrade`は扱いません。
-- HTTPSは接続済みnetwork、DNS、正しい時計を必要とします。自動のnetwork設定・時刻補正・proxy対応はありません。TLS CAとCMS署名CAは別です。CMSの署名時刻設定でTLSの時計検証を省略しません。
+- HTTPSは接続済みnetwork、DNSと、このbootでのNTS同期を必要とします。入口は通信前に同期状態を検査し、不足なら拒否します。更新command自身はnetworkを設定せず、時計も補正しません。NTS同期は別の時刻serviceが行います。proxy対応はありません。TLS CAとCMS署名CAは別です。CMSの署名時刻設定でTLSの時計検証を省略しません。
 - `cat /usr/lib/rauc/key-origin`を確認します。`dev`は開発用CAで、本番配布の認証ではありません。別のbuild出力では開発CAが異なる場合があり、対応しないbundleは拒否されます。
 - [CAの照合手順](RAUC-PKI.md)に従い、ROの`/usr/lib/rauc/ca.pem`と信頼する公開CAを照合します。秘密鍵を端末へ置かず、署名エラー時にCAをbundle側のものへ差し替えません。
 - bundleを`/data/update.raucb`などに配置し、`df -h /data /run`を確認します。検証からinstallまで同じ内容を使うため、入口はbundleをprivateなRAM directoryへコピーします。コピー失敗時はslotへ進みません。ただし、その後のRAUCの作業メモリを予約する仕組みはなく、install中にも資源不足で失敗し得ます。512 MiB機で最大slot相当のbundleを扱える保証ではありません。

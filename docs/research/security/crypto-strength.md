@@ -31,6 +31,8 @@
 
 旧測定用生成物のBUILD_IDは`922816928c5637fbdc07020dd445f109b7a90ff4-dirty`。以下の既定値・kernel cryptoの参考値を、最新mainの新規build結果とは呼ばない。生成configの識別は[compile監査](../component-options/audit-gaps.md)にまとめる。P-384は古典192-bitの目安、P-521は256-bit、ML-DSA-87/ML-KEM-1024はcategory 5。非暗号checksum、hashの衝突強度、cipher鍵長、署名、乱数entropyを一つのbit数で比較しない。
 
+旧測定の認証構成はmuromi未実装・製品root password空で、Buildroot既定はSHA-256、参考BusyBoxはyescrypt対応だった。以下のpassword行は、この旧構成ではなく[現行の製品認証](../../design/r02-login.md)を示す。
+
 ## C3の現行値・固定版の選択肢・制限
 
 | 対象 | 現在値 | 固定版で選べる強度・制限 | 影響・判断の状態 |
@@ -44,9 +46,9 @@
 | Btrfs checksum | xxhash64、DUP/DUP、zstd:3 | CRC32C/xxhash/SHA-256/BLAKE2b-256。SHA-384/512/SHA3はそのまま指定不可。csum変更は単なるmount option変更でない | Q3でxxhash64維持。非暗号学的checksum。SHA系でも署名/MACにはならない |
 | rootfs dm-verity/FEC | CRC32C案、kernel対応あり、製品mapper/tree/FEC接続なし | 参考configでSHA-512 built-in、SHA3はmodule。early rootにはbuilt-inとtree生成/署名rootが必要 | hash未判断。CRC32Cは誤り検出だけ。tree寸法、CPU/boot、信頼起点を示す。FECや同SD内のhashは全SD交換の防御にならない |
 | module署名/kernel crypto | SHA-256、署名強制。参考configはRSA鍵、既定生成設定は4096-bit | 固定kernelのcerts/KconfigとMakefileはECDSA P-384、SHA-384/512/SHA3-384/512を提供。ML-DSA kernel鍵対応は確認できず | RSA4096をRSA2048と誤記しない。変更するなら全module/trust更新を設計。userspaceのPQC対応を転用しない |
-| TLS groups | 更新streamingだけSecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256。その他はsystem既定 | 固定3.5.10で提供。先頭のkeyshareを先送。pure ML-KEM APIとTLS groupは別 | Q2をhandle限定で実装。hybrid-onlyにはしない。実機速度と実networkは未確認 |
-| TLS sigalgs/ciphers/SECLEVEL | TLS1.2以上、DEFAULT:@SECLEVEL=2。sigalgs/Ciphersuitesは未固定。Groupsは更新handleだけ上記の値 | ECDSA P384/SHA384、P521/SHA512、ML-DSAを提供。TLS1.3 AES256-GCM-SHA384/ChaCha20-Poly1305-SHA256等。cipher/KDF hashと証明書署名は別 | Q2で証明書SECLEVEL2維持。SECLEVEL4一括強制やTLS1.3 cipherへの任意SHA512追加はしない。全consumerのcnf尊重は検証が必要 |
-| password hash/mkpasswd | muromi製品実装なし。Buildroot既定SHA-256、製品root password空。参考BusyBoxはyescrypt対応 | Buildroot host mkpasswdのmethod一覧はSHA256/SHA512等でyescryptなし。host-libxcryptやlogin側対応だけで生成/復旧経路も対応済みとしない | 未判断。PR2でyescryptとSHA512-cryptのRAM/時間、生成・検証・sudo再認証・復旧を比較。rounds増とmemory-hardは別 |
+| TLS groups | 更新streamingのcurl handle、DNS専用OpenSSL設定、NTSのtlsecdhcurvesにSecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256を指定。system全体のGroupsは変えない | 固定3.5.10で提供。先頭のkeyshareを先送。pure ML-KEM APIとTLS groupは別 | Q2を更新handle限定で実装し、DNS・NTSも各設定で指定。hybrid-onlyにはしない。実機速度と実networkは未確認 |
+| TLS sigalgs/ciphers/SECLEVEL | 更新はTLS1.2以上、DNS・NTSはTLS1.3以上。systemとDNS専用設定はDEFAULT:@SECLEVEL=2。sigalgs/Ciphersuitesは未固定。Groupsは上記の各経路で指定 | ECDSA P384/SHA384、P521/SHA512、ML-DSAを提供。TLS1.3 AES256-GCM-SHA384/ChaCha20-Poly1305-SHA256等。cipher/KDF hashと証明書署名は別 | Q2で証明書SECLEVEL2維持。SECLEVEL4一括強制やTLS1.3 cipherへの任意SHA512追加はしない。全consumerのcnf尊重は検証が必要 |
+| password hash/mkpasswd | 製品はmuromi、root lock、libxcryptのyescrypt（$y$）。初回設定・passwd変更・recovery後の再設定はmsd-authがhashを生成し、sudoは本人passwordで再認証 | Buildroot host mkpasswdのmethod一覧はSHA256/SHA512等でyescryptなし。製品のhash生成はhost mkpasswdを使わない | [認証の書込み契約](../../design/auth-write-policy.md)と[QEMU確認](../../experiments/2026-12-08-auth-password-recovery.md)。実機は未確認。rounds増とmemory-hardは別 |
 | seed/release/SBOM/識別hash | 測定seed、release SHA256SUMS、SBOM補助hash、OCI digestはSHA-256 | 自分のmetadataへSHA-384/512/SHA3追加は可。RAUC/OCI/GitHubのformatや既存source hashを一斉置換できない | hashだけで認証としない。CMS対象外のsdcard/SBOMを誰が署名/検証するか、追加CPUと互換を先に決める |
 | GitHub Actions署名 | 自主管理bundleはRAUC ML-DSA-87/CMS SHA-512。OCIはattest-sbom/build-provenance、OIDC、subject sha256 | managed鍵/証明書/実署名digestはrepoから固定できない。実attestation bundleの算法は未取得で未確認 | 適用範囲は未判断。managed証拠と自主管理の強い独立署名を区別し、live確認を管理者へ分ける |
 | SSH（未導入） | OpenSSH優先候補、採用なし | 候補のML-KEM/sntrup+X25519 KEXとECDSA P384/P521鍵。OpenSSLのTLS hybridやML-DSAをSSHへ指定できるとはしない | client-only/暗号依存/保存writeの比較が先。新しい鍵候補にRSA2048/Ed25519を選ばない。導入必須にはしない |

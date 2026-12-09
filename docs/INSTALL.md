@@ -39,7 +39,9 @@ PC、microSDリーダー、内容を消してよいmicroSD、別媒体へのバ�
 
 ## 3. 初回起動を確認する
 
-CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。[権限調査の設定照合](research/security/README.md#照合した範囲と限界)では、現行Buildrootの展開設定はrootログイン有効・初期パスワード空・console gettyありでした。これは設定値であり、実機でのログイン確認ではありません。無認証の開発consoleを本番の認可手段として扱わず、不特定の人やネットワークにさらさないでください。製品の利用者・管理者認可を分ける方針は未確定です。
+CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。製品はrootを`*`でロックし、通常のloginは`muromi`（UID/GID 1000、home `/data/home/muromi`）を使います。初回起動では、下記の暗号化dataの初期化後、login前に利用者のpasswordを2回入力し、保存・同期してからreadyへ進みます。管理操作はmuromi自身のpasswordでsudo再認証し、`sudo -i`も許可します。`NOPASSWD`は使いません。[製品認証の設計とQEMU確認範囲](design/r02-login.md)を参照してください。
+
+[権限調査の旧設定照合](research/security/README.md#照合した範囲と限界)で記録したroot login有効・初期password空は、現行の製品設定ではありません。空passwordのroot loginは明示的な`BR2_MSD_DEVELOPMENT_IMAGE`に限ります。開発consoleを本番の認可手段として扱わず、不特定の人やネットワークにさらさないでください。
 
 管理用consoleで操作できた場合、READMEの確認commandと[実機確認](VERIFY.md)に沿い、`msd-boot-info`のslot・tryboot、`/usr/lib/rauc/key-origin`のCA由来、`/usr/lib/msd/version`の内部版、rootfs、`/data`、入力・表示を記録します。
 公開CAと内部版はROで`/etc` overlayの対象外です。三者照合が失敗した場合、試験用環境変数で見かけの成功にしてはいけません。

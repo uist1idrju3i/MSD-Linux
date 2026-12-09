@@ -87,7 +87,7 @@ load後に`nft -s list ruleset`からtableが1個、input/forward/outputのfilte
 markerだけで実効rule全体の同一性を証明する契約ではありません。正本のRO保護とatomic loadを前提にします。
 
 - S40のoverlay版は`/usr/libexec/msd/msd-firewall check`の成功前にifupを呼びません。ready欠損又はblockedがあれば拒否し、marker作成さえ失敗した場合も許可側へ倒しません。
-- **将来のsupplicant・DHCP・DNS・NTS等も、rootの起動wrapperが同じcheckを実行してから、daemonのfork・UID drop・link操作を始めます。** 再起動・hotplug・再接続でも省略しません。blockedの有無だけを見る実装は不可です。
+- **現行のsupplicant・DHCP・DNS・NTSのroot起動wrapperは、同じcheckを実行してからdaemonのfork・UID drop・link操作を始めます。** 再起動・hotplug・再接続でも省略しません。blockedの有無だけを見る実装は不可です。
 - checkはRAM markerに加えて実効table/policyも再確認します。markerが残っていてもrulesetを失えば開始を拒否します。通常userはmarkerを変更できません。
 - loadはboot用です。停止時にrulesetをflushせず、network未準備時にも制限を残します。将来reloadを追加する場合は、既存daemonの停止・再開まで含めた別の契約が必要です。既存通信を監視し続けるdaemonは今回追加していません。
 - 失敗は英語で表示し、networkだけを開始せず、local boot・login・readyは継続します。各nft操作は10秒で打ち切り、snapshotとmarkerはRAMだけに置きます。
@@ -125,7 +125,7 @@ DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署�
 
 TLSとmetadata期限には時刻の問題があり、NTSにも初期TLS接続時の扱いがあります。RTC、前回の信頼時刻、初回設定、極端な過去・未来、切断時の挙動を設計し、証明書検証無効化を常用の回避策にしません。raw Ed25519署名の数学的検証自体に壁時計が必要なわけではなく、TLS・期限・運用判断と分けます。
 
-GitHub Releasesは更新候補を見つける入口です。取得したAPI応答・asset名・tag・download URLだけで更新を許可せず、信頼するsigned metadataが機種と対象bytesのhash/length等を認証する設計にします。[TUF/Uptane等の比較](../alternatives/update-metadata.md)と、[特権writer](privileges.md)へつなげます。CA、取得上限、redirect先、期限・巻戻し・鍵更新・再試行・中断を含む実装と試験は未実施です。
+GitHub Releasesは更新候補を見つける入口であり、API応答・asset名・tag・download URLだけでは更新を許可しません。現行はtag指定の公開HTTPS assetだけを受け付け、RAUCのCMS署名・compatible・署名済みimage size/checksum・版下限を検査します。TLS CA、HTTPS限定redirect、retryと時間上限、2回の同意、中断制御も実装済みです。[更新入口の契約と試験範囲](../../design/rauc-update-entry.md)を参照してください。[TUF/Uptane等](../alternatives/update-metadata.md)のmetadata期限・鍵更新/失効を含む運用全体が実装済みという意味ではありません。
 
 ## 認証情報とオフライン利用
 
