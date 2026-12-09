@@ -34,7 +34,7 @@ CardputerZero を、電源を入れたらすぐに使えて、乱暴に扱って
 
 ## 開発状況
 
-開発中です。Buildroot の外部ツリーと CardputerZero 用 defconfig があり、CI で Buildroot のフルビルドと、QEMU での A スロット・B スロットの起動を確かめています。QEMU の標準設定は `raspi3ap`（512 MiB、CM0 DTB）で、ASB パッチを含む開発用イメージ内の QEMU が必要です。1 GiB の `raspi3b` と Pi 3 DTB は `QEMU_MACHINE=raspi3b` で選べます。
+Buildrootの外部ツリーとCardputerZero用defconfigを開発中で、CIではフルビルドとQEMUのA/B起動を確かめています。機種・メモリ・DTB・必要なパッチと切替方法は[QEMUの共通設定](docs/BUILD.md#qemu-での起動確認)を参照してください。
 
 `v0.0.0` は開発用の pre-release で、開発用の鍵で署名しており、実機での起動は未確認です。
 
@@ -42,7 +42,7 @@ CardputerZero を、電源を入れたらすぐに使えて、乱暴に扱って
 
 CI とは別に、QEMU で実験を重ねています。watchdog による再起動、QEMU の強制終了で模した電源断からの回復、旧ext4の`/data`設定、dm-verityによる破損検出、zramなどです。条件、生の値、結論は [docs/experiments/](docs/experiments/) にあります。現在の製品構成はLUKS2+Btrfsの`/data`とbuilt-in zram（RAM約50%、zstd優先、console開始後に遅延有効化）です。dm-verity/FECはkernelで有効ですが、製品rootfsへの接続は未実装です。実機での確認は未実施です。
 
-QEMU では GPU firmware の `tryboot`、LCD、キーボード、M5 の I2C デバイス、実際の電源断を再現できません。これらは実機で確かめます。CardputerZero の出荷は 2026 年 11 月に始まる予定です（M5Stack の Kickstarter の更新 13 による。[最新動向](docs/research/hardware/scope-and-hardware.md#9-最新動向2026-10-18-時点)）。実機での起動はまだ試していません。
+実機での確認が必要な範囲は[QEMUの検証境界](docs/BUILD.md#qemuと実機の境界)を参照してください。CardputerZero の出荷は 2026 年 11 月に始まる予定です（M5Stack の Kickstarter の更新 13 による。[最新動向](docs/research/hardware/scope-and-hardware.md#9-最新動向2026-10-18-時点)）。実機での起動はまだ試していません。
 
 ## 予定している構成
 
