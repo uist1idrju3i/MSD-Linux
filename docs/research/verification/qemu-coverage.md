@@ -32,3 +32,9 @@ S1–S17は[試験台帳](experiment-catalog.md)だけで更新します。以�
 
 実機での指標・動作は[実機測定](hardware-measurements.md)、SSH/VPNなどの現行方針と将来候補は[未確認事項](open-questions.md)と[代替比較](../alternatives/README.md)で扱います。
 hostの生成物検査、QEMUの仮想時刻、実機の秒数を同じ種類の検証とは扱いません。
+
+[調査の入口へ戻る](../../../RESEARCH.md)。以下は移動前の本文です。状態は記録時点のものとして読みます。
+
+## QEMU で検証できる範囲
+
+QEMU の `raspi3ap` と `raspi3b` は BCM2837 SoC をエミュレートしますが、Raspberry Pi の GPU ファームウェアや `tryboot`、CardputerZero の LCD・内蔵キーボード・M5 I2C デバイスは再現しません。`test-boot.sh` と `test-ab.sh` は p5／p6 の rootfs 起動後に `MSD/Linux ready` marker と login prompt を確認します。ホストテストでは更新処理の slot 判定・切替ロジックを確認します。ファームウェアによる tryboot、自動 rollback、実機周辺機器は実機検証の対象です。

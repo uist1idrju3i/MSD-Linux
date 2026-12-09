@@ -120,7 +120,7 @@
       "purpose": "唯一の入口msd-rauc-update install、全長readback、tryboot、RAUC mark-goodと版下限の流れ、S99msd-health のヘルスチェック、失敗時に前のスロットへ戻る仕組みと制約を説明する",
       "page_notes": [
         {
-          "content": "board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update、S98msd-ready、S99msd-health、docs/UPDATE.md、RESEARCH.md の「A/B 更新」を根拠にしてください。"
+          "content": "board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update、S98msd-ready、S99msd-health、docs/UPDATE.md、docs/research/storage/ab-design-history.md の「A/B 更新」を根拠にしてください。"
         }
       ]
     },
