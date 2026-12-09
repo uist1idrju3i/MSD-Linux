@@ -8,6 +8,9 @@ R02の認証方針は現在承認済みで、未実装なのはPR2の製品接�
 
 ## 2026-12監査の設定見直し候補
 
+下表は監査時の不足を記す。2026-12-09承認分は[製品契約](../../design/kernel-security.md)と
+[適用実験](../../experiments/2026-12-09-kernel-hardening.md)に分け、旧configの値を書き換えない。
+
 | 対象 | 根拠と不足 | 実装前の確認・次の計画 |
 |---|---|---|
 | DEVMEM | 旧測定用最終configではy。fragmentだけで最終値を断定できない | R17/P2-2でconsumer、device mode/capability、必要な診断/復旧を確認し無効化又は制限を比較 |

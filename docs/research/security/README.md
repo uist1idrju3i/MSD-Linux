@@ -12,6 +12,7 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 
 | 読む目的 | 本文 |
 |---|---|
+| 承認済みkernel・mount制限の製品契約 | [診断入口と実行可能mount](../../design/kernel-security.md) |
 | 2026-12のkernel強化候補・全Kconfig値・noexec判断 | [製品kernelの棚卸し](kernel-hardening-2026-12.md) |
 | カード交換・bootの信頼点と対策費用 | [脅威モデル](threat-model.md) |
 | 当時の候補・非採用理由と現在の注記 | [強化項目の履歴](history/README.md) |

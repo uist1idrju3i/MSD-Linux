@@ -4,6 +4,11 @@
 
 ## 範囲と判断の扱い
 
+2026-12-09に利用者が承認した項目は下表で「採用」とした。
+[現在の製品契約](../../design/kernel-security.md)と[採用表](../component-options/kernel-hardening-decisions.csv)、
+[適用の実験](../../experiments/2026-12-09-kernel-hardening.md)を参照する。
+以下の基準値と全option CSVは採取時の履歴として保持する。
+
 **PR #355取込み後のmainでは認証関係のBR2入力が変わった。**
 本書と全option表は以下の採取基準を保持し、再生成していない。
 [入力変更と再確認の範囲](../../experiments/2026-12-08-kernel-hardening.md)を参照する。
@@ -26,17 +31,17 @@ kernelの全18,430 symbol、BR2の全9,323 symbolを型付きで採取した。
 
 | 対象・現在値 | 利益と制約・repo内の利用 | 推奨と利用者判断 |
 |---|---|---|
-| DEVMEM=y | rootから物理memoryを操作する面を減らせる。repoの製品tool・tests・benchに直接consumerは未検出。手動MMIO診断は失う | **要判断: n候補**。root侵害後の万能防御ではない |
+| DEVMEM=y | rootから物理memoryを操作する面を減らせる。repoの製品tool・tests・benchに直接consumerは未検出。手動MMIO診断は失う | **採用: n**。2026-12-09承認。root侵害後の万能防御ではない |
 | STRICT_DEVMEM=n、IO_STRICT_DEVMEM=n（後者は依存不成立で未保存） | 前者はRAM等、後者はdriver使用中I/O領域へのaccessを制限。I/O診断の互換性を狭める | **要判断: DEVMEMを残す場合は両方y候補**。DEVMEM=nとの同時必須指定ではない |
-| DEBUG_FS=y、DEBUG_FS_ALLOW_ALL=y | kernel内部の読書き面。製品fstabにdebugfs mountはないが、rootは後からmount可能。write-inventoryの診断がtracing pathを列挙する | DEBUG_FSは当面保持。**要判断: ALLOW_ALLからDISALLOW_MOUNTへ**を第一候補 |
-| DEBUG_FS_DISALLOW_MOUNT=n、DEBUG_FS_ALLOW_NONE=n | 前者はfilesystem登録を止めAPIを残す。後者はAPIによるnode作成も拒否しdriverの分岐を変える。command lineのdebugfs=で上書き可能 | **要判断: DISALLOW_MOUNT=y候補**。ALLOW_NONEやDEBUG_FS=nはdriver診断を確認してから。まずdebugfs=no-mountで比較 |
-| BPF_SYSCALL=y | bpf() loaderの攻撃面。repoで製品loader・bpftool等は未検出。RAUC・cryptsetup・Btrfsの必須APIではない。seccompやclassic socket filterを同じ機能として消さない | **要判断: n候補**。管理者の将来のBPF診断・network機能を失う |
+| DEBUG_FS=y、DEBUG_FS_ALLOW_ALL=y | kernel内部の読書き面。製品fstabにdebugfs mountはないが、rootは後からmount可能。write-inventoryの診断がtracing pathを列挙する | **採用: DEBUG_FS=yを保持しALLOW_ALLからDISALLOW_MOUNTへ**。2026-12-09承認 |
+| DEBUG_FS_DISALLOW_MOUNT=n、DEBUG_FS_ALLOW_NONE=n | 前者はfilesystem登録を止めAPIを残す。後者はAPIによるnode作成も拒否しdriverの分岐を変える。command lineのdebugfs=で上書き可能 | **採用: DISALLOW_MOUNT=y**。2026-12-09承認。ALLOW_NONEやDEBUG_FS=nは採らない |
+| BPF_SYSCALL=y | bpf() loaderの攻撃面。repoで製品loader・bpftool等は未検出。RAUC・cryptsetup・Btrfsの必須APIではない。seccompやclassic socket filterを同じ機能として消さない | **採用: n**。2026-12-09承認。管理者の将来のBPF診断・network機能を失う |
 | BPF_JIT=y、BPF_JIT_DEFAULT_ON=y | JIT自体にも攻撃面があるが、単独無効化はclassic/eBPFの処理速度を落とし得る。seccomp/filterへの影響を含め未測定 | **要判断**。BPF_SYSCALL廃止と分ける。単独nの自動採用はしない |
 | BPF_JIT_ALWAYS_ON=n | yはinterpreterを除き、その実装の攻撃面を減らす一方、JITをruntimeで無効化できなくする | **要判断: eBPFを残すならy候補**。BPF_SYSCALL=nなら非適用 |
-| BPF_UNPRIV_DEFAULT_OFF=y（fragmentで明示） | unprivileged_bpf_disabledの初期値は2。非特権loaderを既定で止め、管理者による0への復帰は許す。1のrebootまで不可逆なlockと異なる | **保持**。実際のsysctl値は未採取 |
+| BPF_UNPRIV_DEFAULT_OFF=y（fragmentで明示） | unprivileged_bpf_disabledの初期値は2。非特権loaderを既定で止め、管理者による0への復帰は許す。1のrebootまで不可逆なlockと異なる | **依存で非適用**。2026-12-09のBPF_SYSCALL=nにより明示yを除く。旧基準のsysctl値は未採取 |
 | MAGIC_SYSRQ=y | 配送powerfail moduleがhandle_sysrq('u')を呼ぶ。nやsysrq=0は既存の非常時remount stepを失わせる | **y保持**。checkerの無効化推奨をそのまま適用しない |
-| MAGIC_SYSRQ_SERIAL=y、SERIAL_SEQUENCE="" | serial BREAK経由の操作面を減らせるが、物理debug・回復手段を失う。通常のserial gettyとは別機能 | **要判断: SERIAL=n候補**。通常consoleが残ることと回復互換性は別に試験 |
-| MAGIC_SYSRQ_DEFAULT_ENABLE=0x1f6（502） | 現在はconsole/keyboard、sync、remount、signal、reboot、niceのbit。debug dump bitは含まない。kernel側handle_sysrqもmaskを見る | **要判断: 0x20候補**。remount bitは残す。rootの/proc/sysrq-triggerはmaskを見ないのでroot操作の一般禁止にはならない |
+| MAGIC_SYSRQ_SERIAL=y、SERIAL_SEQUENCE="" | serial BREAK経由の操作面を減らせるが、物理debug・回復手段を失う。通常のserial gettyとは別機能 | **採用: SERIAL=n**。2026-12-09承認。通常consoleとpowerfailは別に試験 |
+| MAGIC_SYSRQ_DEFAULT_ENABLE=0x1f6（502） | 現在はconsole/keyboard、sync、remount、signal、reboot、niceのbit。debug dump bitは含まない。kernel側handle_sysrqもmaskを見る | **採用: 0x20**。2026-12-09承認。remount bitは残す。rootの/proc/sysrq-triggerはmaskを見ないのでroot操作の一般禁止にはならない |
 | SECURITY_APPARMOR=y | profileを付けたprocessの制限基盤。repoにprofile loader・policyの統合は未検出。有効化だけでprocess全体を保護しない | **保持**。profile導入・enforce化は利用者判断と正負の試験が別途必要 |
 | SECURITY_LANDLOCK=y | 自己制限用のABI基盤。ruleset適用callerは未統合。追加時はfile/FD・ABI・TCP制約の費用を調べる | **保持**。ruleset追加による動作変更は要判断 |
 | LSM="landlock,lockdown,yama,loadpin,safesetid,apparmor,selinux,smack,tomoyo,ipe,bpf" | 文字列は実働LSM一覧ではない。例えばSECURITY_LOCKDOWN_LSM=n。未buildのLSMは順序を記しても有効化されない | **順序保持**。削除・並替えを容量や速度の改善と断定しない。lsm=/security=引数とruntime一覧は別確認 |
@@ -59,9 +64,9 @@ noexecはKconfigの単一optionではない。下表はsourceと既存target tre
 |---|---|---|---|
 | /data | msd-data-bootがBtrfsをnoatime,nodev,nosuid,compress=zstd:3でmount。noexecなし | LUKS2のmapper、RAUCの状態・local bundle、Btrfs。保存bundleを読むこと自体はexec不要だが、利用者の持込みprogramを制限する | **要判断**。領域別制限を比較し、全体noexecは保留 |
 | /data/home | 独立mountなし。基準mainのtargetにはまだhomeなし。後から置くhomeは/dataを継承 | 承認済みR02のmuromi home、持込みELF・venv・~/.local/binとの契約が変わる | **要判断**。homeの一律noexecは勧めず、実行用領域を決めてから |
-| /tmp | tmpfs mode=1777,nosuid,nodev、noexecなし | 一時ELF、installer、file-backed JIT等は影響を受け得る。必須の製品直接execは未検出で、互換性保証ではない | **要判断: noexec候補**。compile・持込みtoolを含む試験が先 |
+| /tmp | tmpfs mode=1777,nosuid,nodev、noexecなし | 一時ELF、installer、file-backed JIT等は影響を受け得る。必須の製品直接execは未検出で、互換性保証ではない | **採用: noexec**。2026-12-09承認。直接ELF実行を拒否する |
 | /run | tmpfs mode=0755,nosuid,nodev、noexecなし | RAUC mountprefix=/run/rauc。fs-compare seed、seedrng-zramのmsd-pressure、openssl-cnfのkmod-probeは/runの実行を使う | **要判断・保留**。benchの変更とRAUC install/hookを含む比較が必要 |
-| /dev/shm | tmpfs mode=1777だけ。noexec/nosuid/nodevなし | 共有memoryのfile-backed PROT_EXECを妨げ得る。製品での該当consumerは未検出 | **要判断: nosuid,nodev,noexec候補**。libffi等の利用時も確認 |
+| /dev/shm | tmpfs mode=1777だけ。noexec/nosuid/nodevなし | 共有memoryのfile-backed PROT_EXECを妨げ得る。製品での該当consumerは未検出 | **採用: nosuid,nodev,noexec**。2026-12-09承認。libffi等の全用途の互換性保証ではない |
 | /var | 独立mountなし。/var/libはRO root上、cache/log/spool/tmpは/tmpへ、run/lockは/runへsymlink | 一律の/var noexec追加では実体の違いを表現できない。新しい可変mountを足す理由もない | **実体ごとに判断**。/tmpと/runの承認・試験に従う |
 
 RAUC 1.15.2の`src/mount.c`はbundleを`MS_NODEV|MS_NOSUID|MS_RDONLY`で別mountし、NOEXECは指定していない。
