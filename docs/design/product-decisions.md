@@ -4,6 +4,8 @@
 
 ## DNS段2のprovider切替（2026-12-09）
 
+状態: [PR #366](https://github.com/uist1idrju3i/MSD-Linux/pull/366)で実装・QEMU A/B確認済み。根拠は[controller](../../package/msd-dns/launch.c)と下記実験。段3のRFC 5011追跡は未実装・作業中断中で、checkpoint保存も現行機能に含めない。
+
 Quad9 853、同じ4 IPの8853、Cloudflare security 853の排他的な3 profileを使う。
 全addressの約10秒の到達不能、証明書・hostnameの検証失敗、既知名の連続2回のREFUSEDで次へ移る。
 個別のNXDOMAIN・SERVFAIL・DNSSEC bogusでは移らない。
@@ -15,7 +17,7 @@ probeはUID/GID 205・capabilityなし。同じCA・TLS 1.3最低版・group条�
 
 ## kernelの診断入口とtmpfs（2026-12-09）
 
-状態: 実装済み。最終config・QEMU fresh A/B・GPIO6を確認。実機は未確認。
+状態: [PR #365](https://github.com/uist1idrju3i/MSD-Linux/pull/365)で実装済み。[fragment](../../board/cardputerzero/linux.fragment)の最終config・QEMU fresh A/B・GPIO6を確認。実機は未確認。
 
 利用者はDEVMEM=n、DEBUG_FS_DISALLOW_MOUNT=y、BPF_SYSCALL=n、
 MAGIC_SYSRQ_SERIAL=n、MAGIC_SYSRQ_DEFAULT_ENABLE=0x20を承認した。
@@ -26,6 +28,8 @@ AppArmor・Landlockの状態と/data・/runのexecは変えない。
 [実験記録](../experiments/2026-12-09-kernel-hardening.md)で入力と確認範囲を分ける。
 
 ## P1 networkの段階実装と追加決定（2026-12-08）
+
+状態: [#360](https://github.com/uist1idrju3i/MSD-Linux/pull/360)のUID 202/203・RAM設定、[#361](https://github.com/uist1idrju3i/MSD-Linux/pull/361)のNTS UID 204、[#362](https://github.com/uist1idrju3i/MSD-Linux/pull/362)のHTTPS同期gateは実装済み。下記のstage 1は当時の範囲。現在のDNSは段1/2実装済みで、Wi-Fi接続・address管理の段階2と資格情報UIの段階3は未完。根拠は[network launcher](../../package/msd-network/launch.c)、[NTS launcher](../../package/msd-time/launch.c)、[更新入口](rauc-update-entry.md)と下記実験。
 
 DNSの追加決定は[resolver契約](network.md)を優先する。
 Unbound 1.26.2、自前DNSSEC、DoTのみ、Quad9からCloudflare securityへの順序、
@@ -57,6 +61,8 @@ rootが用意したRAM状態を鮮度・所有者・ntpdの生存とともに確
 
 ## RAUC streamingの専用UID（2026-12-08）
 
+状態: [PR #359](https://github.com/uist1idrju3i/MSD-Linux/pull/359)で専用UID 201を実装・QEMU確認済み。[user定義](../../board/cardputerzero/users.txt)と下記実験が根拠。完全path隔離は未実装。
+
 利用者はR04の第一段階として方針Bを選んだ。HTTPS/NBD childは共有nobodyでなく、固定UID/GID 201の`msd-fetch`を使う。
 password locked、login shellなし、home作成なし、追加groupなしとする。RAUC標準のgroup/UID dropとNoNewPrivsを使い、別downloaderやstagingは追加しない。
 
@@ -67,6 +73,8 @@ Landlockはkernelで有効だがpolicy適用は未実装であり、小さいRAU
 状態は[権限境界](../research/security/privileges.md)と[実験記録](../experiments/2026-12-08-r04-fetch-user.md)で追跡する。
 
 ## 通信前firewallの決定（2026-12-08）
+
+状態: [PR #358](https://github.com/uist1idrju3i/MSD-Linux/pull/358)で実装・QEMU確認済み。根拠は[S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)と下表の実験。実機・将来のreloadは別確認。
 
 | 判断 | 決定 | 状態 |
 |---|---|---|
@@ -85,6 +93,8 @@ Landlockはkernelで有効だがpolicy適用は未実装であり、小さいRAU
 ## 認証の決定と暗号強化の要望（記録: 2026-12-07）
 
 R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../research/security/crypto-strength.md)で具体化した。未判断の追加項目と現行設定の変更を分ける。
+
+認証の状態: [#355](https://github.com/uist1idrju3i/MSD-Linux/pull/355)で製品へ接続済み。[helper](../../package/msd-data-unlock/auth-main.c)と[passwd・recoveryのQEMU記録](../experiments/2026-12-08-auth-password-recovery.md)が根拠。実機は未確認。
 
 | 区分 | 方針・要望 | 状態 | 関連 |
 |---|---|---|---|
