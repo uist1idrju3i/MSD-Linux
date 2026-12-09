@@ -13,6 +13,11 @@ struct dns_policy {
 	uint64_t unreachable_since;
 };
 
+static uint64_t dns_probe_deadline(unsigned active, uint64_t begin, uint64_t recovery_at)
+{
+	return active == DNS_OFF ? recovery_at : begin + 5000;
+}
+
 static enum probe_result dns_combine(enum probe_result a, enum probe_result b)
 {
 	if (a == CERTIFICATE || b == CERTIFICATE)

@@ -431,7 +431,7 @@ int main(int argc, char **argv)
 			publish_status(console, policy.active, available);
 			previous = available;
 		}
-		wait_until(begin + (policy.active == DNS_OFF ? 30000 : 5000));
+		wait_until(dns_probe_deadline(policy.active, begin, recovery_at));
 	}
 	stop_daemon(&daemon);
 	publish_status(console, DNS_OFF, 0);

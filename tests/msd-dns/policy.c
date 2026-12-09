@@ -5,6 +5,14 @@
 int main(void)
 {
 	struct dns_policy p = {0};
+	for (unsigned active = 0; active < DNS_OFF; active++)
+		assert(dns_probe_deadline(active, 1000, 34000) == 6000);
+	uint64_t recovery_at = 34000;
+	uint64_t wake = dns_probe_deadline(DNS_OFF, 1000, recovery_at);
+	assert(wake == recovery_at);
+	recovery_at = wake + 9000 + 30000;
+	assert(dns_probe_deadline(DNS_OFF, wake, recovery_at) == recovery_at);
+	assert(dns_probe_deadline(DNS_OFF, recovery_at, recovery_at) == recovery_at);
 	assert(dns_combine(UNREACHABLE, UNREACHABLE) == UNREACHABLE);
 	assert(dns_combine(UNREACHABLE, HEALTHY) == HEALTHY);
 	assert(dns_combine(REFUSED, HEALTHY) == HEALTHY);
