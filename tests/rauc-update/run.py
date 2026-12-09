@@ -579,6 +579,69 @@ printf 'Skipping DNS checkpoint / DNS信頼点の保存を省略します\\n'
         self.assertIn('Skipping DNS checkpoint / DNS信頼点の保存を省略します', result.stdout)
         self.assertIn(' install ', self.log.read_text())
 
+    def test_real_dns_checkpoint_skip_save_and_abort(self):
+        run, data = self.root / "dns-run", self.root / "dns-data"
+        run.mkdir(mode=0o755)
+        data.mkdir(mode=0o700)
+        config = self.root / "dns-config.h"
+        baseline = OVERLAY / "etc/unbound/root.key"
+        config.write_text("\n".join(f'#define {name} "{path}"' for name, path in (
+            ("ANCHOR_BASELINE", baseline), ("ANCHOR_PARENT", run),
+            ("ANCHOR_RUN", run / "anchor"), ("ANCHOR_DATA_PARENT", data),
+            ("ANCHOR_DATA", data / "msd-dns"))) +
+            f"\n#define ANCHOR_ROOT_UID {os.getuid()}\n#define ANCHOR_DNS_UID {os.getuid()}\n"
+            f"#define ANCHOR_DNS_GID {os.getgid()}\n#define ANCHOR_RAM_FS 0\n")
+        binary = self.root / "dns-anchor"
+        fault = self.root / "dns-fault.so"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-include", str(config),
+                        str(ROOT / "package/msd-dns/anchor.c"), "-o", str(binary), "-lcrypto"], check=True)
+        subprocess.run(["cc", "-shared", "-fPIC", "-Wall", "-Wextra", "-Werror",
+                        str(ROOT / "tests/msd-dns/anchor_fault.c"), "-o", str(fault), "-ldl"], check=True)
+        state = ";;id: . 1\n;;last_queried: 200\n" + "".join(
+            line + " ;;state=2 [VALID] ;;count=1 ;;lastchange=100\n"
+            for line in baseline.read_text().splitlines() if line and not line.startswith(";"))
+        saved = data / "msd-dns/root.key"
+        ram = run / "anchor/root.key"
+        for scenario in ("missing", "malformed", "unmatched", "bad-checkpoint", "unchanged",
+                         "changed", "write", "fsync", "renameat"):
+            with self.subTest(scenario=scenario):
+                for parent in (ram.parent, saved.parent):
+                    if parent.exists():
+                        shutil.rmtree(parent)
+                    parent.mkdir(mode=0o700)
+                saved.write_text("invalid\n" if scenario == "bad-checkpoint" else state)
+                saved.chmod(0o600)
+                current = state.replace("count=1", "count=2")
+                if scenario == "malformed":
+                    current = "invalid\n"
+                elif scenario == "unmatched":
+                    current = state.replace(" 8 2 ", " 9 2 ")
+                elif scenario == "unchanged":
+                    current = state.replace("last_queried: 200", "last_queried: 999")
+                if scenario != "missing":
+                    ram.write_text(current)
+                    ram.chmod(0o600)
+                before, inode = saved.read_bytes(), saved.stat().st_ino
+                failed = scenario in ("write", "fsync", "renameat")
+                setup = f'export LD_PRELOAD="{fault}" ANCHOR_FAULT="{scenario}"\n' if failed else ""
+                self.shim(self.lib / "msd-dns-anchor", setup + f'exec "{binary}" "$@"\n')
+                self.log.write_text("")
+                result = self.invoke(success=not failed)
+                if failed:
+                    self.assertNotIn(" install ", self.log.read_text())
+                else:
+                    self.assertIn(" install ", self.log.read_text())
+                if scenario == "changed":
+                    self.assertEqual(saved.read_text(), current)
+                    self.assertNotEqual(saved.stat().st_ino, inode)
+                else:
+                    self.assertEqual(saved.read_bytes(), before)
+                    self.assertEqual(saved.stat().st_ino, inode)
+                if scenario in ("missing", "malformed", "unmatched", "bad-checkpoint"):
+                    self.assertIn("Skipping DNS checkpoint", result.stdout)
+                    self.assertIn("保存を省略", result.stdout)
+                self.assertEqual(list(saved.parent.glob(".root.key.*")), [])
+
     def test_lock_rejection_precedes_boot_checks(self):
         self.run.mkdir()
         with (self.run / "update.lock").open("w") as lock:

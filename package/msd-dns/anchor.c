@@ -36,9 +36,14 @@ struct snapshot {
 	int revoked, matched;
 };
 
+static int checkpoint, saving;
+static int skip(void);
+
 static _Noreturn void die(const char *message)
 {
 	fprintf(stderr, "DNS trust anchor: %s / DNS信頼点の処理に失敗しました\n", message);
+	if (checkpoint && !saving)
+		exit(skip());
 	exit(EXIT_FAILURE);
 }
 
@@ -181,7 +186,7 @@ static int valid(struct snapshot *s, const struct snapshot *baseline)
 {
 	pid_t child = fork();
 	if (child < 0) die("validation fork");
-	if (!child) { parse(s, baseline, 0); _exit(0); }
+	if (!child) { checkpoint = 0; parse(s, baseline, 0); _exit(0); }
 	int status;
 	while (waitpid(child, &status, 0) < 0) if (errno != EINTR) die("validation wait");
 	if (!WIFEXITED(status) || WEXITSTATUS(status)) return 0;
@@ -240,6 +245,7 @@ int main(int argc, char **argv)
 {
 	if (getuid() != ANCHOR_ROOT_UID || geteuid() != ANCHOR_ROOT_UID || argc != 2 ||
 	    (strcmp(argv[1], "init") && strcmp(argv[1], "checkpoint"))) return 2;
+	checkpoint = !strcmp(argv[1], "checkpoint");
 	umask(077);
 	int parent = open(ANCHOR_PARENT, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
 	if (parent < 0 && errno == ENOENT && !strcmp(argv[1], "checkpoint")) return skip();
@@ -251,7 +257,7 @@ int main(int argc, char **argv)
 	int lock = openat(parent, "anchor.lock", O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
 	if (lock < 0 || fstat(lock, &parent_stat) || !S_ISREG(parent_stat.st_mode) ||
 	    parent_stat.st_uid != ANCHOR_ROOT_UID || (parent_stat.st_mode & 07777) != 0600 ||
-	    parent_stat.st_nlink != 1 || flock(lock, LOCK_EX)) die("runtime lock");
+	    parent_stat.st_nlink != 1 || flock(lock, LOCK_EX | (checkpoint ? LOCK_NB : 0))) die("runtime lock");
 	static struct snapshot baseline, current, saved;
 	int base = open(ANCHOR_BASELINE, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
 	struct stat st;
@@ -297,6 +303,8 @@ int main(int argc, char **argv)
 	if (!valid(&current, &baseline)) return skip();
 	if (!missing && current.keys == saved.keys && current.revoked == saved.revoked &&
 	    !memcmp(current.key, saved.key, current.keys * sizeof(current.key[0]))) return 0;
+	if (data >= 0 && flock(data, LOCK_EX | LOCK_NB)) return skip();
+	saving = 1;
 	puts("Saving DNS trust anchor: 0%; do not interrupt / DNS信頼点を保存中: 0%; 中断不可");
 	fflush(stdout);
 	if (missing && data < 0) {
@@ -305,8 +313,8 @@ int main(int argc, char **argv)
 		if (data < 0) die("checkpoint directory ownership");
 		int data_parent = open(ANCHOR_DATA_PARENT, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
 		if (data_parent < 0 || fsync(data_parent) || close(data_parent)) die("checkpoint parent sync");
+		if (flock(data, LOCK_EX | LOCK_NB)) die("checkpoint lock");
 	}
-	if (flock(data, LOCK_EX)) die("checkpoint lock");
 	replace(data, &current, ANCHOR_ROOT_UID, getegid(), 1);
 	puts("Saving DNS trust anchor: 100%; complete / DNS信頼点を保存しました: 100%");
 	return 0;

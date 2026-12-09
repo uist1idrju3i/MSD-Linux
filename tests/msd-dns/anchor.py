@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import base64
+import fcntl
 import hashlib
 import os
 from pathlib import Path
@@ -171,6 +172,36 @@ class Anchor(unittest.TestCase):
         self.put(self.state().replace(self.encoded, base64.b64encode(b'successor only').decode()))
         self.assertIn('保存を省略', self.call('checkpoint').stdout)
         self.assertFalse((self.data / 'msd-dns').exists())
+
+    def test_preflight_failures_skip_without_modifying_saved_state(self):
+        saved = self.put(self.state(), saved=True)
+        self.put(self.state(count=9))
+        inode = saved.stat().st_ino
+        for content in ('', self.state(zone='example.org.'), self.state(state=6)):
+            with self.subTest(content=content):
+                self.put(content)
+                result = self.call('checkpoint')
+                self.assertIn('Skipping DNS checkpoint', result.stdout)
+                self.assertIn('保存を省略', result.stdout)
+                self.assertEqual(saved.read_text(), self.state())
+                self.assertEqual(saved.stat().st_ino, inode)
+        self.put(self.state(count=9))
+        for path in (self.run_dir / 'anchor.lock', saved.parent):
+            with self.subTest(path=path):
+                lock = os.open(path, os.O_RDONLY)
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    self.assertIn('保存を省略', self.call('checkpoint').stdout)
+                    self.assertEqual(saved.stat().st_ino, inode)
+                    self.assertEqual(saved.read_text(), self.state())
+                finally:
+                    os.close(lock)
+        self.run_dir.chmod(0o777)
+        try:
+            self.assertIn('保存を省略', self.call('checkpoint').stdout)
+            self.assertEqual(saved.read_text(), self.state())
+        finally:
+            self.run_dir.chmod(0o755)
 
     def test_save_io_failures_are_fatal_and_atomic(self):
         library = self.root / 'fault.so'
