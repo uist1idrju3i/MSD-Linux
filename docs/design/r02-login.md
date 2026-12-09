@@ -63,6 +63,7 @@ PR1ではhostで構成合成、製品版表示のbyte一致、開発表示、log
 
 製品defconfigでrootを`*`に固定し、users tableからmuromi 1000:1000とsudo groupを作る。
 homeは/data/home/muromi、modeは0700。開発profileのroot loginは変更しない。
+開発と物理復旧は分離する。PR1が製品loginを変更しなかった経緯は上記のPR1の節に残す。
 sudoersはROの`%sudo ALL=(ALL:ALL) ALL`であり、本人passwordで再認証後はsudo -iも許す。
 PAMは使わず、sudoの状態は/run/sudoへ置き、既定のtimestampを維持する。
 [sudo/libxcryptの採否](../research/component-options/sudo-auth.md)にbuild optionをまとめた。
@@ -75,7 +76,7 @@ S03の「その他のfileを無視する」警告は、allowlist外のfileやsym
 空directoryと許可されたhashだけなら、この警告は出さない。
 unsafeな親directoryは自動修復せず、保存を拒否して安全停止する。
 
-S04はS03後・getty前にpasswordを2回求め、homeとhashを同期し、再読取りしてからbootを進める。
+S04はS02の暗号化data初期化・解錠とS03の後、getty前にpasswordを2回求め、homeとhashを同期し、再読取りしてからbootを進める。
 recovery key使用時は/runのmarkerで同じbootの再設定を要求する。
 有効hashがありrecovery未使用なら、S04は永続状態を書かない。
 保存方法と失敗時の扱いは[認証の書込み台帳](auth-write-policy.md)に示す。

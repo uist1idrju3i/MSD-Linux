@@ -39,7 +39,9 @@ PC、microSDリーダー、内容を消してよいmicroSD、別媒体へのバ�
 
 ## 3. 初回起動を確認する
 
-CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。製品はrootを`*`でロックし、通常のloginは`muromi`（UID/GID 1000、home `/data/home/muromi`）を使います。初回起動では、下記の暗号化dataの初期化後、login前に利用者のpasswordを2回入力し、保存・同期してからreadyへ進みます。管理操作はmuromi自身のpasswordでsudo再認証し、`sudo -i`も許可します。`NOPASSWD`は使いません。[製品認証の設計とQEMU確認範囲](design/r02-login.md)を参照してください。
+CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。
+
+製品はmuromiでloginし、管理操作には本人passwordでのsudo再認証を必要とします。root lock、初回password設定とreadyへ進む条件、権限とQEMU確認範囲は[製品認証の設計](design/r02-login.md#pr2-製品認証とr03の接続)を参照してください。
 
 [権限調査の旧設定照合](research/security/README.md#照合した範囲と限界)で記録したroot login有効・初期password空は、現行の製品設定ではありません。空passwordのroot loginは明示的な`BR2_MSD_DEVELOPMENT_IMAGE`に限ります。開発consoleを本番の認可手段として扱わず、不特定の人やネットワークにさらさないでください。
 

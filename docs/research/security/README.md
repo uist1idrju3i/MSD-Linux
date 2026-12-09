@@ -46,6 +46,10 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 3. 既存daemonの特権分離、[更新framework](../alternatives/updates.md)、既存sandboxの利用を先に評価し、自作のroot IPCや万能launcherを安易に増やしません。
 4. 実装する機能に必要な制限と試験を定義し、QEMU・実機・配布の確認を通してから有効化します。
 
-当時は一般user・初回設定・復旧方法が要件確認待ちでした。現在は[R02の7決定](../../design/product-decisions.md)が承認済みで、root lock、muromi、passwordによるsudo再認証後の全管理操作（sudo -iを含む、NOPASSWDなし）をPR2/R03で製品へ実装済みです。初回password設定・変更・recovery後の再設定の[QEMU記録](../../experiments/2026-12-08-auth-password-recovery.md)があります。開発と物理復旧は分離し、PR1が製品loginを変更しなかった経緯は[R02設計](../../design/r02-login.md)に残しています。公開SemVerと内部番号の対応は承認済みです（内部番号はtag commitのcommit時刻。[Release対応表](../../releases/README.md)）。鍵交換・失効の運用は残件です。
+当時は一般user・初回設定・復旧方法が要件確認待ちでした。現在は[R02の7決定](../../design/product-decisions.md)が承認済みです。
+
+PR2/R03の認証動作・QEMU確認範囲・開発と物理復旧の区別は[R02設計](../../design/r02-login.md#pr2-製品認証とr03の接続)を参照してください。PR1が製品loginを変更しなかった経緯も同書に残しています。
+
+公開SemVerと内部番号の対応は承認済みです（内部番号はtag commitのcommit時刻。[Release対応表](../../releases/README.md)）。鍵交換・失効の運用は残件です。
 
 hardware secure bootの文書化された経路がないBCM2837を前提に、署名更新をsecure bootとは呼びません。カード全体を交換できる攻撃者、同じカード上の公開鍵・検証処理・root digest、rootを既に得た攻撃者に対する限界は[脅威モデル](threat-model.md)を参照してください。
