@@ -28,6 +28,8 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 
 最終kernel設定は[既存CI生成物の照合記録](../../experiments/2026-11-02-hardware-artifact-audit.md)と[入力JSON](../../experiments/2026-11-02-hardware-artifact-audit.json)に対応するものを再読し、SHA-256 `74d625a1c9dad65fd2999abd0b0a572874a39b32dbd1d685edcb3153ea8a0739`の一致を確認しました。これはcheckout `c96e5faf015c828a213c8ea64f613b4a429196c7`、PR head `84ca145032216b696a8944d54b4f820edc1ac565`の生成物で、今回のbranchを新規buildした結果ではありません。
 
+次の表は当時の照合結果です。現行製品はroot lockとmuromiのuser tableを使い、[製品認証](../../design/r02-login.md)、[通信前firewall](network.md)、[kernel強化](kernel-hardening-2026-12.md)を実装済みです。旧configの値や当時の未確認事項を、現行状態と混同しないでください。
+
 | 層 | 確認したこと | そこからは言えないこと |
 |---|---|---|
 | ソースの設定 | BusyBox init/mdev、overlay、root更新処理、署名の呼出し | 新しい専用UID・policyが起動時に強制されること |
@@ -44,6 +46,6 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 3. 既存daemonの特権分離、[更新framework](../alternatives/updates.md)、既存sandboxの利用を先に評価し、自作のroot IPCや万能launcherを安易に増やしません。
 4. 実装する機能に必要な制限と試験を定義し、QEMU・実機・配布の確認を通してから有効化します。
 
-当時は一般user・初回設定・復旧方法が要件確認待ちでした。現在は[R02の7決定](../../design/product-decisions.md)が承認済みで、root lock、muromi、passwordによるsudo再認証後の全管理操作（sudo -iを含む、NOPASSWDなし）をPR2で製品へ実装します。開発と物理復旧は分離し、PR1は製品loginを変更していません。公開SemVerと内部番号の対応は承認済みです（内部番号はtag commitのcommit時刻。[Release対応表](../../releases/README.md)）。鍵交換・失効の運用は残件です。
+当時は一般user・初回設定・復旧方法が要件確認待ちでした。現在は[R02の7決定](../../design/product-decisions.md)が承認済みで、root lock、muromi、passwordによるsudo再認証後の全管理操作（sudo -iを含む、NOPASSWDなし）をPR2/R03で製品へ実装済みです。初回password設定・変更・recovery後の再設定の[QEMU記録](../../experiments/2026-12-08-auth-password-recovery.md)があります。開発と物理復旧は分離し、PR1が製品loginを変更しなかった経緯は[R02設計](../../design/r02-login.md)に残しています。公開SemVerと内部番号の対応は承認済みです（内部番号はtag commitのcommit時刻。[Release対応表](../../releases/README.md)）。鍵交換・失効の運用は残件です。
 
 hardware secure bootの文書化された経路がないBCM2837を前提に、署名更新をsecure bootとは呼びません。カード全体を交換できる攻撃者、同じカード上の公開鍵・検証処理・root digest、rootを既に得た攻撃者に対する限界は[脅威モデル](threat-model.md)を参照してください。

@@ -15,7 +15,7 @@
 
 | 主題 | 本文 |
 |---|---|
-| Unbound 1.26.2・DoT専用resolver（設計案、製品未変更） | [採否と設定案](unbound.md)、[全build option](unbound-build-options.csv)、[全runtime option](unbound-runtime-options.csv) |
+| Unbound 1.26.2・DoT専用resolver（段階1/2はmain実装済み。段階3のRFC 5011追跡は未実装・作業中断中） | [採否と設定](unbound.md)、[全build option](unbound-build-options.csv)、[全runtime option](unbound-runtime-options.csv) |
 | NTS・RTC | [採否](nts-time.md)、[全build option](nts-build-options.csv)、[実験](../../experiments/2026-12-08-nts-time-sync.md) |
 | P1 stage 1のWi-Fi・DHCP・DNS | [候補と採否](network-stage1.md)、[全build option](network-build-options.csv)、[検証記録](../../experiments/2026-12-08-p1-network-privsep.md) |
 | R07の通信前firewall | [nftablesとiptables-nft、build optionとkernelの採否](nftables.md)、[検証記録](../../experiments/2026-12-08-r07-firewall.md) |

@@ -78,7 +78,7 @@ Landlockはkernelで有効だがpolicy適用は未実装であり、小さいRAU
 
 | 判断 | 決定 | 状態 |
 |---|---|---|
-| Q1: RAUC署名とroot CA | host成立確認後の追加決定: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直す。CMS content digestはSHA-512とし、P-384は経由しない | [成立確認](../experiments/2026-12-07-mldsa87-host.md)の標準bundle署名失敗は保持し、patchで解決する計画へ変更。旧端末はSD imageを焼き直し、橋渡し経路は作らない。製品鍵・設定の変更は次PR |
+| Q1: RAUC署名とroot CA | host成立確認後の追加決定: br2-externalにRAUCの署名digest指定patchを置き、root CAとrelease証明書をML-DSA-87で作り直す。CMS content digestはSHA-512とし、P-384は経由しない | [成立確認](../experiments/2026-12-07-mldsa87-host.md)の標準bundle署名失敗は当時の記録として保持。現行は製品patchとhelperのML-DSA-87/CMS SHA-512制限を実装し、本番の公開CA・release証明書を登録済み。[PKI手順](../RAUC-PKI.md)のSecret照合・実機受入れは別確認。旧端末はSD imageを焼き直し、橋渡し経路は作らない |
 | Q2: TLS | groupsの優先順をSecP384r1MLKEM1024、X25519MLKEM768とし、古典方式も許す。証明書要件はSECLEVEL=2のまま | [RAUC streamingのcurl handleへ限定して実装](../research/component-options/rauc-tls-groups.md)。古典部分はP-384、X25519、P-256の順。system Groupsやcipherは変えず、全通信でP-384以上を強制する方針にはしない。[確認範囲](../experiments/2026-12-08-rauc-tls-groups.md) |
 | Q3: data | LUKSのKDFとBtrfs checksumは変更しない | Argon2idの現行parameterとxxhash64を維持。recovery bit数やpassword hashの追加判断とは分ける |
 
@@ -89,7 +89,7 @@ R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../researc
 | 区分 | 方針・要望 | 状態 | 関連 |
 |---|---|---|---|
 | 承認済み | 製品のrootを`*`でロックし、通常操作は`muromi`（UID/GID 1000、home `/data/home/muromi`）で行う。初回起動でpasswordを2回入力し、永続化・同期する。管理には固定Buildrootのsudo 1.9.17p2を使う。muromiのpasswordで再認証後は`sudo -i`を含むすべての管理操作を許可し、`NOPASSWD`は使わない。明示的な開発構成と物理操作を伴う復旧は、製品の通常loginから分離する。 | PR2/R03を製品buildへ接続。隔離hostの実setuid、target yescrypt、製品QEMUのuser A/B・restart・sudo再認証・RO mount・初回設定中断を確認。起動後passwd変更とrecovery強制resetも実QEMUで次bootの旧password拒否・新password loginを確認。実機は未確認 | [R02の設計](r02-login.md)、[残件R02/R03](../research/pending-work.csv) |
-| 暗号強化の要望と後日の決定 | 署名と暗号をP-384以上にし、可能ならPQCにする。速度とのtrade-offは利用者が判断する。 | Q1は追加決定でbr2-externalのRAUC digest指定patchを採用し、root CAを含めML-DSA-87/CMS SHA-512へ直接移行予定。P-384を経由せず旧端末はSD焼き直し。Q2は強いhybrid優先と古典fallback・SECLEVEL2維持、Q3はKDF/Btrfs checksum維持。追加の未判断と実装を分ける | [Q1〜Q3・固定版の制限・未判断](../research/security/crypto-strength.md)、[R10/R41](../research/pending-work.csv) |
+| 暗号強化の要望と後日の決定 | 署名と暗号をP-384以上にし、可能ならPQCにする。速度とのtrade-offは利用者が判断する。 | Q1は追加決定でbr2-externalのRAUC digest指定patchを採用し、root CAを含めML-DSA-87/CMS SHA-512へ移行済み。P-384を経由せず旧端末はSD焼き直し。Q2は強いhybrid優先と古典fallback・SECLEVEL2維持、Q3はKDF/Btrfs checksum維持。追加の未判断と実装を分ける | [Q1〜Q3・固定版の制限・未判断](../research/security/crypto-strength.md)、[R10/R41](../research/pending-work.csv) |
 
 ## 現行のdata暗号化の決定（2026-11-26）
 

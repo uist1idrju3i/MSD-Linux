@@ -111,7 +111,9 @@ QEMU の `raspi3ap` と `raspi3b` は BCM2837 をエミュレートしますが�
 
 ## 現在の検証状況
 
-CI では開発用イメージ内で Buildroot のフルビルド、QEMU の A/B 起動（p5/p6 とも成功）、テストを実行します。ローカル QEMU では、拡大イメージで p7 の ext4 拡張と `/data/seedrng/seed.credit` の作成を確認しました。実機起動、LCD・キーボード、tryboot、watchdog、更新署名は未検証です。
+CIでは開発用のビルド環境内で製品Buildrootのフルビルド、QEMUのA/B起動、hostテストを実行します。過去のローカルQEMUでは、拡大イメージでp7のext4拡張と`/data/seedrng/seed.credit`の作成を確認しました。当時は更新署名も未検証でした。この旧測定は現行の製品構成を示しません。
+
+現行の`/data`は[LUKS2上のBtrfs](design/data-unlock.md)で、乱数seedは永続保存しません。[ML-DSA-87/CMS SHA-512の署名経路](RAUC-PKI.md)はhostで検証し、[製品認証](design/r02-login.md)と[DNS段階2](experiments/2026-12-09-dns-stage2.md)はQEMU A/Bの記録があります。個々の失敗・制限は各記録を参照してください。実機起動、LCD・キーボード、firmware tryboot、watchdog、実機での更新署名受入れは未確認です。
 
 ## 最終カーネル設定の監査
 
