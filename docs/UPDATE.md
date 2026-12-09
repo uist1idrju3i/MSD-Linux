@@ -46,7 +46,7 @@ boot_partition=3
 
 - `/data`の重要なデータを退避し、安定した電源と復旧用のPC・カードを用意します。A/Bは共有データや設定まで巻き戻しません。
 - 信頼する発行者の通常fileの`.raucb`、または本repoの公開Release assetのtag指定URLを用意します。token・private release・最新版検索・stdin・旧tar・別名command・`--allow-downgrade`は扱いません。
-- HTTPSは接続済みnetwork、DNS、正しい時計を必要とします。自動のnetwork設定・時刻補正・proxy対応はありません。TLS CAとCMS署名CAは別です。CMSの署名時刻設定でTLSの時計検証を省略しません。
+- HTTPSは接続済みnetwork、DNSと、このbootでのNTS同期を必要とします。入口は通信前に同期状態を検査し、不足なら拒否します。更新command自身はnetworkを設定せず、時計も補正しません。NTS同期は別の時刻serviceが行います。proxy対応はありません。TLS CAとCMS署名CAは別です。CMSの署名時刻設定でTLSの時計検証を省略しません。
 - `cat /usr/lib/rauc/key-origin`を確認します。`dev`は開発用CAで、本番配布の認証ではありません。別のbuild出力では開発CAが異なる場合があり、対応しないbundleは拒否されます。
 - [CAの照合手順](RAUC-PKI.md)に従い、ROの`/usr/lib/rauc/ca.pem`と信頼する公開CAを照合します。秘密鍵を端末へ置かず、署名エラー時にCAをbundle側のものへ差し替えません。
 - bundleを`/data/update.raucb`などに配置し、`df -h /data /run`を確認します。検証からinstallまで同じ内容を使うため、入口はbundleをprivateなRAM directoryへコピーします。コピー失敗時はslotへ進みません。ただし、その後のRAUCの作業メモリを予約する仕組みはなく、install中にも資源不足で失敗し得ます。512 MiB機で最大slot相当のbundleを扱える保証ではありません。
@@ -73,8 +73,7 @@ HTTPSでは最後のcommandを次へ替えます。`v0.1.0`は明示tagの例で
 msd-rauc-update install https://github.com/uist1idrju3i/MSD-Linux/releases/download/v0.1.0/msd-update.raucb
 ```
 
-tagとasset名は英数字・ピリオド・下線・ハイフンに限ります。query・fragment・percent escape、`latest`は拒否します。
-URLのbundle全体をRAMへdownloadする経路や、Range失敗時の全量fallbackはありません。
+URLの形式と拒否条件は[更新入口の契約](design/rauc-update-entry.md#入力と処理順序)、Range失敗時の扱いは[通信の契約](design/rauc-update-entry.md#通信と再試行)に従います。URLのbundleを全量取得するfallbackはありません。
 
 入口は`/run/msd-rauc/update.lock`を単独で取得し、cmdline・DT・実rootの三者照合を行います。
 試し起動中なら拒否します。署名と版の検査は固定のconf・keyringを使い、infoの作業先もRAMへ切り替えます。
@@ -84,9 +83,7 @@ URLのbundle全体をRAMへdownloadする経路や、Range失敗時の全量fall
 検査済みmanifestのhashをinstallへ固定し、差替えならslotのwrite前に拒否します。
 RAUCがinactiveのbootとrootfsを書いた後、`rauc-readback`が保存済みmetadataの長さとSHA-256で全長照合します。URLは再取得しません。
 成功したときだけbackendがtryingを保存し、`reboot '0 tryboot'`を要求します。独立した`try`操作はありません。
-各段とRAUC callbackの段階・割合、経過時間、中断可否を英日表示します。割合はnetwork受信率ではありません。
-書込み前のSIGINT/SIGTERMは中断します。install・readback中は要求を保留し、その段の終了後、非0・非activateで終えます。
-trying保存からtryboot要求は「確定処理中・中断不可」と表示し、ローカルでもHTTPSでも取消を受け付けません。電源は切らないでください。
+表示と中断の扱いは[更新入口の契約](design/rauc-update-entry.md#入力と処理順序)に従います。trying保存からtryboot要求までは取消できず、電源は切らないでください。
 403・Range不可の200などの通信失敗ではactivateしません。429のRetry-Afterは最低1秒、最大30秒まで待ち、30秒超は短縮せず失敗します。各要求のretryは最大5回です。
 失敗したらconsoleの英日表示を保存し、network・時計・版・署名・空き容量を確認して元のtag URLから再実行してください。TLS・署名検証は無効にしません。
 RAMの一時metadataとlogは終了時に削除します。失敗したinstallやreadbackからtrybootへ進むことはありません。
@@ -122,7 +119,7 @@ watchdog有効前の停止や実SDの障害では電源操作や別媒体が必�
 
 rootfs は Zstandard 圧縮 SquashFS で読み取り専用です。fstab が tmpfs としてマウントするのは `/dev/shm`、`/tmp`、`/run` です。`/var` 自体は tmpfs ではありません。Buildroot の skeleton では `/var/cache`、`/var/log`、`/var/spool`、`/var/tmp` が `/tmp` 配下を指し、`/var/lock`、`/var/run` が `/run` 配下を指します。`/var/lib/misc` も `/tmp` 配下を指します。
 
-`S02msd-data`だけがLUKS2を解錠し、`/dev/mapper/msd-data`上のBtrfsを`/data`へmountします。fstabに`/data`行はありません。data・metadataともDUP、checksumはxxhash64、mount optionは`rw,nosuid,nodev,noatime,compress=zstd:3,ssd,space_cache=v2`です。DUPは同じSD内の2copyであり、別媒体へのバックアップの代わりにはなりません。ext4のfsck・mkfsや旧filesystemの再利用は行いません。
+暗号化dataの形式とmount条件は[/dataの設計](design/data-unlock.md#状態と適用範囲)と[起動接続の契約](design/data-unlock.md#progressmounthealth)に従い、S02だけが解錠・mountします。DUPは同じSD内の2copyであり、別媒体へのバックアップの代わりにはなりません。
 
 `/etc` は overlayfs で構成します。`/etc` と `/data/etc` を lower layer、`/run` 上の tmpfs を upper/work layer とするため、通常の `/etc` への変更は再起動で消えます。再起動後も残す設定ファイルは `/data/etc` に保存してください。サービスがその場所を直接参照しない場合は、個別の bind mount などを追加します。公開CAと由来は`/usr/lib/rauc/`、実行中の版は`/usr/lib/msd/version`に置きます。いずれもROで、`/etc` overlayの外です。永続下限は`/data/rauc/min-version`で、初期化・確定・必要な回復のときだけ保存します。
 

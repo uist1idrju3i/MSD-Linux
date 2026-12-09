@@ -1,0 +1,45 @@
+# 製品方針の実装状態
+
+[決定本文へ戻る](product-decisions.md)。各節の「下記」は対応する決定本文の根拠を参照します。
+
+## DNS段3のRFC 5011（2026-12-09）
+
+文書見直し後に作業を再開した。[決定本文](product-decisions.md#dns段3のrfc-50112026-12-09)を保持し、状態は本節に記録する。
+RAM追跡と操作中checkpointは作業branchの実装であり、mainへの反映と最終QEMU A/B・実機の確認は未完了。
+根拠は[helper](../../package/msd-dns/anchor.c)と[実験記録](../experiments/2026-12-09-dns-stage3.md)。
+
+## DNS段2のprovider切替（2026-12-09）
+
+[決定と根拠](product-decisions.md#dns段2のprovider切替2026-12-09)
+
+状態: [PR #366](https://github.com/uist1idrju3i/MSD-Linux/pull/366)で実装・QEMU A/B確認済み。根拠は[controller](../../package/msd-dns/launch.c)と下記実験。段3の再開後の状態は上節へ分ける。
+
+## kernelの診断入口とtmpfs（2026-12-09）
+
+[決定と根拠](product-decisions.md#kernelの診断入口とtmpfs2026-12-09)
+
+状態: [PR #365](https://github.com/uist1idrju3i/MSD-Linux/pull/365)で実装済み。[fragment](../../board/cardputerzero/linux.fragment)の最終config・QEMU fresh A/B・GPIO6を確認。実機は未確認。
+
+## P1 networkの段階実装と追加決定（2026-12-08）
+
+[決定と根拠](product-decisions.md#p1-networkの段階実装と追加決定2026-12-08)
+
+状態: [#360](https://github.com/uist1idrju3i/MSD-Linux/pull/360)のUID 202/203・RAM設定、[#361](https://github.com/uist1idrju3i/MSD-Linux/pull/361)のNTS UID 204、[#362](https://github.com/uist1idrju3i/MSD-Linux/pull/362)のHTTPS同期gateは実装済み。下記のstage 1は当時の範囲。現在のDNSは段1/2実装済みで、Wi-Fi接続・address管理の段階2と資格情報UIの段階3は未完。根拠は[network launcher](../../package/msd-network/launch.c)、[NTS launcher](../../package/msd-time/launch.c)、[更新入口](rauc-update-entry.md)と下記実験。
+
+## RAUC streamingの専用UID（2026-12-08）
+
+[決定と根拠](product-decisions.md#rauc-streamingの専用uid2026-12-08)
+
+状態: [PR #359](https://github.com/uist1idrju3i/MSD-Linux/pull/359)で専用UID 201を実装・QEMU確認済み。[user定義](../../board/cardputerzero/users.txt)と下記実験が根拠。完全path隔離は未実装。
+
+## 通信前firewallの決定（2026-12-08）
+
+[決定と根拠](product-decisions.md#通信前firewallの決定2026-12-08)
+
+状態: [PR #358](https://github.com/uist1idrju3i/MSD-Linux/pull/358)で実装・QEMU確認済み。根拠は[S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)と下表の実験。実機・将来のreloadは別確認。
+
+## 認証の決定と暗号強化の要望（記録: 2026-12-07）
+
+[決定と根拠](product-decisions.md#認証の決定と暗号強化の要望記録-2026-12-07)
+
+認証の状態: [#355](https://github.com/uist1idrju3i/MSD-Linux/pull/355)で製品へ接続済み。[helper](../../package/msd-data-unlock/auth-main.c)と[passwd・recoveryのQEMU記録](../experiments/2026-12-08-auth-password-recovery.md)が根拠。実機は未確認。

@@ -4,7 +4,7 @@
 
 ## この台帳の範囲
 
-2026-11-03の整理を、2026-12-07にmain `ee661c7`の実装と承認済みの決定へ同期しました。**調査が済んだことと、製品実装・実機確認・release準備が済んだことを分けます。** 現行実装、過去の実験、今後の候補は下表の正本へ戻り、過去の「完了」を現在のbinaryへ引き継ぎません。
+2026-11-03の整理を、2026-12-07にmain `ee661c7`へ同期し、今回mainの認証・network・NTS・DNS段1/2・kernel強化を反映しました。**調査・製品実装・実機確認・release準備を分けます。** 根拠file・PR・実験は下表の残件CSVへ戻り、過去の「完了」を現在のbinaryへ引き継ぎません。
 
 | 正本 | 内容 |
 |---|---|
@@ -44,9 +44,9 @@ P0はreleaseや通信・特権操作に先立つ安全・信頼・復旧の条�
 
 | 順 | 項目 | 先に行う理由と完了の境界 |
 |---|---|---|
-| 1 | R02 PR2とR03の認証・永続化境界 | R01の版契約とRAUC下限接続、R02 PR1の開発profileは実装済み。製品のmuromi・root lock・初回password・sudo、`/etc`上書き制限と復旧を実装する |
+| 1 | R02 PR2とR03の認証・永続化境界 | [#355](https://github.com/uist1idrju3i/MSD-Linux/pull/355)で製品へ接続済み。[認証設計とQEMU根拠](../design/r02-login.md)を維持し、実機・rollback等の残件はCSVで追跡する |
 | 2 | R29のCI改善、R25の監視、R24/R28/R31の追跡・判定・文書作業 | R25のBrotli修正・両arch gateとpublishは確認済み。週次監視を続け、個別判定表、CPU/IRQ/sysctl等の重複整理、公開導線を進める |
-| 3 | R04/R07/R08とR05/R06 | 特権helper、通信開始前firewall、認証・IP/DNS/時刻、policy拒否を一組にする。driver・firmwareだけでWi-Fi利用可能とは言わない |
+| 3 | R04/R07/R08とR05/R06 | [fetch UID・firewall](security/network.md)、[network・DNS段1/2](../design/network.md)、[NTS・HTTPS gate](../design/time-sync.md)は実装済み。完全path隔離、Wi-Fi接続・address管理と資格情報UI、実機受入は残る。RFC 5011は未実装・作業中断中 |
 | 4 | R19/R20/R30 | init候補の調査から、共通計測器・構成成立・QEMU・実機の順に進む。今回のコミットは調査・計画であり、実測の完了ではない |
 | 5 | R10/R11/R09/R37/R41 | RAUCのPKI・署名job・版下限・HTTPS入口は実装済み。探索・失効・鍵交代・freeze耐性と時刻を整える。Q1のhost署名失敗は保持し、追加決定でRAUC digest指定patchとML-DSA-87/CMS SHA-512へ直接移行。旧端末はSD焼き直し。TLSとdataのQ2/Q3、追加の未判断を分ける |
 | 6 | R12–R18/R42 | 取得した実機でfirmware・全周辺・更新・電断・性能を測る。QEMUの制約を実機合格へ読み替えない |
@@ -57,11 +57,11 @@ P0はreleaseや通信・特権操作に先立つ安全・信頼・復旧の条�
 ## 確定しないこと・延期・対象外
 
 - 公開SemVerと内部版の契約・skill・checker、RAUC manifestと永続下限への接続は実装済みです。公開tagとrelease台帳の運用確認はR01に残します。
-- 製品のroot lock、muromi（UID/GID 1000）、初回password、sudo 1.9.17p2で再認証後の全管理操作許可（sudo -iを含みNOPASSWDなし）、開発/物理復旧との分離は承認済みです。[R02設計](../design/r02-login.md)のPR2で製品へ実装し、R03と接続します。実機は未確認です。
+- 製品のroot lock、muromi（UID/GID 1000）、初回password、sudo 1.9.17p2で再認証後の全管理操作許可（sudo -iを含みNOPASSWDなし）、開発/物理復旧との分離は承認済みです。[R02設計](../design/r02-login.md)のPR2/R03は実装・QEMU確認済み。実機は未確認です。
 - R25のBrotli修正版適用・両archのbuildとgate、mainのpublish/provenanceは確認済みです。週次監視を続け、検出・追跡Issue・公開ゲートは緩めません。QEMU/実機はこのOCI更新の範囲外です。
 - initは未採用です。s6・OpenRC等を含む代替にも同じ安全条件を課し、systemdを前提として周辺実装を先に固定しません。
 - Yocto移行は現条件で不採用です。還元したBuildroot改善の再確認と、将来の再評価条件は残します。旧計画に移行作業があることを理由に再開しません。
-- RAUCは採用・導入済みです。Releases探索と全量/adaptive比較、実機受入を未完として管理します。[Q1〜Q3と固定版の上限・制限](security/crypto-strength.md)で移行範囲を具体化しました。追加決定に従い、br2-externalのRAUC digest指定patchとroot CAを含むML-DSA-87/CMS SHA-512への直接移行を別PRで実装・検証します。旧端末はSD imageを焼き直し、橋渡し経路は作りません。
+- RAUCは採用・導入済みです。Releases探索と実機受入は未完、全量/adaptiveの比較は[測定器Review](../experiments/2026-11-30-rauc-streaming-matrix/review.md)を含む過去記録と現在の受入を分けます。[Q1〜Q3](security/crypto-strength.md)の追加決定によるML-DSA-87/CMS SHA-512移行は実装済み。[PKI手順](../RAUC-PKI.md)のSecret照合・実機受入は別確認です。旧端末はSD imageを焼き直し、橋渡し経路は作りません。
 - 暗号強化要望のQ1〜Q3は決定済みです。rootfs dm-verity hash、recovery bit数、password hash、GitHub attestation範囲は未判断として分け、速度/RAM/互換のtrade-offを利用者へ提示します。記録だけで現行設定を変えません。
 - **libcamera/ISP、dm-verityの製品接続、別構築基盤**は条件付きです。依存と実機根拠が揃うまでは対応済みにしません。newlib等の用途限定候補は暗号移行と分けてR41で扱います。
 - **SSH/VPN、GUI・公式ランチャー、Debian互換、newlibを汎用Linux libcへ置換**は現行の目的外です。周辺MCU等の別用途の比較は否定しません。

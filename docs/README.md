@@ -21,7 +21,13 @@
 | CI・開発用イメージ・品質検査 | [CI.md](CI.md) | workflow の構成と成果物 |
 | 永続storageへの書き込みとprogressの規則 | [書き込みの台帳](design/write-policy.md) | AGENTS.md §10の例外と、規則に合わない現行の箇所 |
 | 利用者が決めた製品の方針 | [方針の記録](design/product-decisions.md) | 方針と実装状況 |
-| RAUC導入の承認済み契約 | [slot・tryboot・PKI・PR分割](design/rauc-update-contract.md) | ②③④aの実装境界と、残るwriter移行・実機確認 |
+| RAUC導入の承認済み契約 | [slot・tryboot・PKI・PR分割](design/rauc-update-contract.md) | 導入時の分割と受入境界。writer移行は実装済み、実機は未確認 |
+| 更新入口と通信の認可 | [RAUC更新入口](design/rauc-update-entry.md) | local／限定HTTPS、同意・中断・NTS gate |
+| 通信開始前のfirewall・権限分離 | [network security](research/security/network.md) | 受信・転送の既定拒否と、専用UID・起動gate |
+| networkとDNS | [network・DNS設計](design/network.md) | loopback Unbound、DoT・DNSSECと排他的provider切替。RFC 5011は未実装・作業中断中 |
+| 信頼時刻とRTC | [時刻同期](design/time-sync.md) | NTS quorum、概略時刻gate、system時刻とkernel同期の区別 |
+| kernelの診断入口・tmpfs | [kernel強化](design/kernel-security.md) | syscall・debugfs・SysRqとnoexec。実機未確認 |
+| login・sudo・password復旧 | [認証設計](design/r02-login.md)・[認証の書込み](design/auth-write-policy.md) | 実装済みPR2/R03と、PR1時点の記録を区別 |
 
 ## 調べる人
 
@@ -33,6 +39,12 @@
 | Yocto 検討の Buildroot への還元 | [還元の評価](research/yocto-migration/buildroot-lessons.md) | 取り込む検査・監査と、製品設定を変えない候補の区別 |
 | ロゴの意匠・利用 | [ロゴ](logo/README.md) | 意匠、生成手順、ライセンス |
 | 文書の役割・重複・分割の判断 | [文書の配置](research/document-map.md) | 更新する本文の置き場と、長い文書を保持した理由 |
+| 実装済みの範囲と次の作業 | [ロードマップ](research/roadmap.md)・[残件CSV](research/pending-work.csv) | 各行の根拠file・PR・実験と、未確認・中断中の範囲 |
+| Linux以外の候補比較 | [RTOS候補](research/alternatives/rtos-candidates.md) | 当時の比較。Linux置換の採用決定ではない |
+| RAUC全matrixの測定器修正 | [Review対応](experiments/2026-11-30-rauc-streaming-matrix/review.md) | 旧測定値・失敗は保持し、測定器の変更と製品受入を区別 |
+| legal-infoの保存と監査 | [legal-info](../board/cardputerzero/legal-info/README.md) | 収録manifestとlicense/source確認の範囲 |
+| sysctl・ramoopsの測定器 | [再実行手順](../board/cardputerzero/tools/bench/sysctl-ramoops/README.md) | 試験用構成と記録。製品の採用判断とは別 |
+| Yocto比較の測定器 | [比較手順](../board/cardputerzero/tools/bench/yocto-compare/README.md) | 見送った計画の再現資料。移行指示ではない |
 
 測定の設計と記録を探すときは[検証・測定の入口](research/verification/README.md)から、未確認事項、S1–S17、観測方法、実機測定、計画履歴へ進みます。
 

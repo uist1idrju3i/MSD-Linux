@@ -87,3 +87,13 @@ S10 の時点では、`manifest` にバージョンや通し番号がなく、`m
 ホストテスト（`tests/msd-update/run.sh`）では、次のことを確かめました。番号が同じ bundle は入ります。古い bundle と番号のない bundle は、`--allow-downgrade` がなければ書き込みの前に拒否され、付ければ入ります。`version` 行が 2 つある、数字でない、先頭が 0、19 桁以上の bundle は、`--allow-downgrade` を付けても拒否されます。署名の後に番号を書き換えた bundle は、署名の検証で拒否されます。稼働中の番号が読めないときは、install を拒否します。比較の行を無効にすると、試験が失敗することも確かめました。QEMU のゲストで番号を比べる試験は、まだ行っていません。
 
 ---
+
+[調査の入口へ戻る](../../../RESEARCH.md)。以下は移動前の本文です。状態は記録時点のものとして読みます。
+
+## A/B 更新
+
+承認済みの後続PRの条件は[RAUC導入契約](../../design/rauc-update-contract.md)、
+固定1.15.2の全optionと採否・機械照合は[RAUC棚卸し](../component-options/rauc.md)を正本とします。
+製品統合は未実施です。時計は署名時刻の評価と単調な内部版（案3）、root CAはofflineだけに置く運用に決めました。鍵保管・発行・失効の担当者と手順は未確定です。
+
+現在の操作は[更新手順](../../UPDATE.md)、最新の採否比較は[更新framework](../alternatives/updates.md)と[更新metadata](../alternatives/update-metadata.md)、当時のtryboot・framework・S10の経緯は[A/Bの設計履歴](ab-design-history.md)に分けました。失敗検知の未実装の案とS11の確認範囲は[復旧とwatchdog](recovery-and-watchdog.md)、frameworkと暗号libraryの設定は[build option](../alternatives/update-build-options.md)、更新経路と差分方式は[配信の比較](../alternatives/update-delivery.md)を参照します。
