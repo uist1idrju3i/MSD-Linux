@@ -3,6 +3,7 @@ set -eu
 
 repo_root="$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)"
 python3 "$repo_root/tests/check-pins/auth.py"
+python3 "$repo_root/tests/check-pins/unbound.py"
 
 python3 - "$repo_root" <<'PY'
 import contextlib

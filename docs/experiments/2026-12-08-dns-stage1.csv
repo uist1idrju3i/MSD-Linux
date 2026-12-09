@@ -1,0 +1,31 @@
+case,result,detail
+fixture-doh-preflight,failed,HTTP Error 505; changed test-only bridge to authenticated Quad9 DoT
+iana-signature,passed,Verification successful
+host-native,failed,OpenSSL development headers absent on native host; use configured msd-dev container
+initial-config,failed,host absolute path is not mounted at same container path
+overlapping-build,cancelled,stopped both containers before serial rebuild
+warm-finalize-02,failed,Required target command is missing: msd-auth; local package build stamp predates current source
+warm-rebuild-03,warning,exit 0; Buildroot file accounting lacked configure snapshots after rebuild targets; reconfigure local packages
+qemu-A-01,failed,harness process-name substring matched root kernel worker events_unbound; checkconf and network/time gate reached
+qemu-B-01,cancelled,stopped parallel run before changing shared runner after A harness failure
+dns-host-final-02,failed,new harness regression was inserted before prior TLS assertion; assertion belonged to original method
+dns-host-01,passed,10 tests in msd-dev
+network-host,passed,20 tests in msd-dev
+time-host,passed,14 tests in msd-dev
+fixture-google-get,passed,TLSv1.3 RCODE=0 AD=1 ANSWERS=3
+dns-host-final-03,passed,15 tests in 0.694s
+product-build-04,passed,exit 0; local packages reconfigured; rootfs.squashfs 30035968 bytes
+savedefconfig,passed,positive selections retained; explicit negative DNSCRYPT row omitted by generated file and retained in source
+qemu-A-02,passed,fresh status=0 seconds=889; IPv4 and IPv6 loopback AD; bogus SERVFAIL; NTS sys sync; zero measured SD writes
+qemu-B-02,passed,fresh status=0 seconds=871; IPv4 and IPv6 loopback AD; bogus SERVFAIL; NTS sys sync; zero measured SD writes
+tls-A-B,passed,wrong CA and wrong authname and TLS1.2 all SERVFAIL with zero answers; fixture-valid AD positive control
+pcap-A,passed,2085 packets; plaintext53=0; dot853=992 from monitor; Unbound fixture uses ephemeral TLS port
+pcap-B,passed,2061 packets; plaintext53=0; dot853=992 from monitor; Unbound fixture uses ephemeral TLS port
+rss-A,passed,Unbound 10724 KiB initially and 10804 KiB after NTS; monitor 8092 KiB
+rss-B,passed,Unbound 10664 KiB initially and 10720 KiB after NTS; monitor 8056 KiB
+credentials-A-B,passed,UID and GID 205; Unbound five capability sets 0400; monitor all zero; NoNewPrivs=1; core=0; file-size=65536
+shellcheck,passed,changed shell scripts exit 0
+archive-01,failed,private-key scan falsely matched literal PEM header in preexisting network negative test; require PEM body after header
+doc-size-01,failed,write-policy.md reached 40394 bytes; removed duplicate DNS explanation already in network.md and retained ledger summary and link
+dns-host-final-04,passed,15 tests in 0.665s after archive scanner fix
+doc-size-final,passed,write-policy.md 39953 bytes; checker and regression tests exit 0

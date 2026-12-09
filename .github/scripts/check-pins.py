@@ -353,6 +353,29 @@ def cryptsetup_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return rows
 
 
+def unbound_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    source = "https://nlnetlabs.nl/downloads/unbound/"
+    pin, latest, state = "未設定", "確認できず", "確認できず"
+    path = root / "board/cardputerzero/package-overrides.mk"
+    if not path.exists():
+        return []
+    versions = re.findall(r"^override UNBOUND_VERSION\s*=\s*(.*?)\s*$", path.read_text(), re.M)
+    if not versions:
+        return []
+    if len(versions) != 1 or not re.fullmatch(r"\d+\.\d+\.\d+", versions[0]):
+        return [("Unbound override", pin, latest, state, str(path.relative_to(root)))]
+    pin = versions[0]
+    try:
+        releases = re.findall(r'href="unbound-(\d+\.\d+\.\d+)\.tar\.gz"', fetch(source))
+        if not releases:
+            raise ValueError("No stable Unbound archives")
+        latest = max(releases, key=branch_key)
+        state = "最新" if pin == latest else "更新あり"
+    except (OSError, URLError, ValueError) as exc:
+        print(f"Unbound releases: unavailable: {exc}", file=sys.stderr)
+    return [("Unbound override", pin, latest, state, source)]
+
+
 def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     source = "https://github.com/rauc/rauc/releases"
     pin, latest, state = "未設定", "確認できず", "確認できず"
@@ -716,6 +739,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows: list[tuple[str, str, str, str, str]] = []
     rows.extend(openssl_rows(root, today or date.today()))
     rows.extend(cryptsetup_rows(root))
+    rows.extend(unbound_rows(root))
     rows.extend(rauc_rows(root))
     rows.extend(auth_component_rows(root))
     fixed = "unknown"

@@ -113,10 +113,12 @@ class EarlyIO(unittest.TestCase):
         self.assertTrue(result.stderr.isascii(), result.stderr)
         return result
 
-    def test_boot_scripts_use_english_only(self):
+    def test_boot_scripts_use_english_except_dns_failure_status(self):
         for script in [HELPER, *(OVERLAY / 'etc/init.d').glob('S??*')]:
             for number, line in enumerate(script.read_text().splitlines(), 1):
                 if not line.lstrip().startswith('#'):
+                    if script.name == 'S48msd-dns':
+                        line = line.replace('DNS unavailable / DNSを利用できません', 'DNS unavailable')
                     self.assertTrue(line.isascii(), f'{script}:{number}: {line}')
 
     def state(self):

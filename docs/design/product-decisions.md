@@ -4,10 +4,17 @@
 
 ## P1 networkの段階実装と追加決定（2026-12-08）
 
+DNSの追加決定は[resolver契約](network.md)を優先する。
+Unbound 1.26.2、自前DNSSEC、DoTのみ、Quad9からCloudflare securityへの順序、
+cacheを捨てる再起動、全address約10秒到達不能又は証明書失敗での切替、
+30秒ごとの連続成功によるQuad9復帰を採る。段1はQuad9 853だけで、切替は段2。
+署名skewは既定、serve-expiredはno、DSA/GOSTなし、chrootなし、UID 205へ事前降格しbind capabilityだけ。
+自動anchor追跡はRAM、checkpointは操作中だけとし、段3まで静的DSを使う。
+
 | 主題 | 決定・今回の範囲 |
 |---|---|
 | Wi-Fi・IP | 既決定のwpa_supplicant（OpenSSL）とdhcpcdをstage 1で組み込む。空のRAM設定で待機し、資格情報を保存せずAPへ接続しない。専用UID、capability制限、firewall gateとseccompを使う |
-| DNS | glibc stubのみ。RAMの`/run/resolv.conf`を使う。DHCP DNSは未認証入力であり、DNSSEC検証・DoTを実施したとは扱わない。Unbound・dnsmasqは追加しない |
+| DNS | glibcはloopbackのUnboundだけを使う。DHCP/RA DNS・domain/searchは解決に使わない。段1はQuad9 853だけへのDoTとlocal DNSSEC |
 | 資格情報 | 利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。root所有、directory 0700・file 0600、schemaで項目を限定しatomic writeを行う。実装はstage 3であり、今回のstage 1は/dataを書かない |
 | NTS quorum | NTPsec 1.2.6を使い、Cloudflare・Netnod・PTB・TimeNLの4運用者のうち3者を要求する。全peerでNTSを使い、平文fallbackをしない |
 | RTC不正時 | 利用者が概略時刻を設定する。平文NTP fallbackと証明書時刻検証の迂回は採らない |

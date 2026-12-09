@@ -54,13 +54,11 @@ QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永�
 旧fixtureのIPv4未取得はQEMUの`ipv6=on`だけを明示したためで、計測器で両protocolを有効にして解消した。
 製品のDHCP accept ruleは変更していない。[実験記録](../../experiments/2026-12-08-p1-network-privsep.md)にPCAPとcounterの対照を示す。
 
-利用者はDNSを**glibc stubのみ**と決めた。
-dhcpcdの標準hookを使わず、専用helperがaddressだけを検証してRAMのresolver状態を更新する。
-interfaceと取得元(v4 lease・DHCPv6・RA)別に保存し、期限切れはその取得元だけを消す。
-link切断時はそのinterfaceの全取得元を消す。`/run/resolv.conf`は一時fileからrenameし、最大3 serverをinterface・取得元の名前順に集約する。
-受信domain/search項目は採らず、IPv6 link-local DNSには検証済みinterfaceのscopeを付ける。
-DHCP/RAのDNSは未認証入力であり、この方式はDNSSEC検証もDoTも提供しない。
-Unbound・dnsmasqは追加しない。
+DNSは[Unbound DoT resolver](../../design/network.md)へ置き換える。
+RAMのresolv.confは127.0.0.1と::1だけとし、DHCP/RA hookからDNSを書かない。
+lease/address取得は維持する。段1はQuad9 853への認証済みDoTとlocal DNSSECだけを使う。
+UID/GID 205へexec前に降格し、NET_BIND_SERVICEだけを残す。cacheとlogはRAMだけ。
+provider切替は段2、RFC 5011の追跡と操作中のcheckpointは段3で実装する。
 
 資格情報は将来、利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。
 root所有の0700 directory・0600 file、schema制限とatomic writeを使う決定である。
@@ -119,9 +117,9 @@ SecP384r1MLKEM1024、X25519MLKEM768、P-384、X25519、P-256の順で、
 system全体のGroups、SECLEVEL=2、CA・名前・時刻の検証は変更しない。
 [方式比較](../component-options/rauc-tls-groups.md)と
 [接続試験](../../experiments/2026-12-08-rauc-tls-groups.md)を参照する。
-DNSはglibc stubとRAM hook、NTSは専用UIDとseccompで分けるが、filesystem sandboxの完了を意味しない。
+DNSはUnboundの専用UIDとbind capability、NTSは別UIDとseccompで分けるが、filesystem sandboxの完了を意味しない。
 
-DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署名metadataは別の保証です。単一の公開resolverを使うだけで安全性が完成したとはしません。DoT等を採る場合は平文fallbackを禁止する設定を上流文書で確認し、packetで検証します。特定の`do-udp`設定だけを、全ての平文上流通信を止める根拠にしません。
+DNSの暗号化と悪性domainのfilter、DNSSEC、TLSでのserver認証、署名metadataは別の保証です。単一の公開resolverを使うだけで安全性が完成したとはしません。DoTの平文fallbackを禁止する設定を上流文書で確認し、packetで検証します。特定の`do-udp`設定だけを、全ての平文上流通信を止める根拠にしません。
 
 TLSとmetadata期限には時刻の問題があり、NTSにも初期TLS接続時の扱いがあります。RTC、前回の信頼時刻、初回設定、極端な過去・未来、切断時の挙動を設計し、証明書検証無効化を常用の回避策にしません。raw Ed25519署名の数学的検証自体に壁時計が必要なわけではなく、TLS・期限・運用判断と分けます。
 
