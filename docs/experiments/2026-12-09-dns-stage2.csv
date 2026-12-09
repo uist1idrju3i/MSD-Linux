@@ -1,0 +1,106 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+qemu-A-01,A,1,status,1,exit,0,fresh disk; local fixture
+qemu-A-01,A,1,duration,1445,s,0,not a performance comparison
+qemu-A-01,A,1,packets,20263,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-01,A,1,plaintext53,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-01,A,1,dot853,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-02,A,1,status,1,exit,0,fresh disk; local fixture
+qemu-A-02,A,1,duration,509,s,0,not a performance comparison
+qemu-A-02,A,1,packets,23,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-02,A,1,plaintext53,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-02,A,1,dot853,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-03,A,1,status,0,exit,1,fresh disk; local fixture
+qemu-A-03,A,1,duration,922,s,1,not a performance comparison
+qemu-A-03,A,1,packets,8310,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-03,A,1,plaintext53,0,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-03,A,1,dot853,0,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-A-03,A,1,blocked853:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,cloudflare:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,recovery:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,nxdomain:no-switch,1,boolean,1,guest assertion
+qemu-A-03,A,1,servfail:no-switch,1,boolean,1,guest assertion
+qemu-A-03,A,1,badcert:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,refused:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,all-down:passed,1,boolean,1,guest assertion
+qemu-A-03,A,1,probe_uid_caps,1,boolean,1,guest assertion
+qemu-A-03,A,1,daemon_uid_caps,1,boolean,1,guest assertion
+qemu-A-03,A,1,profile_tamper_denied,1,boolean,1,guest assertion
+qemu-A-03,A,1,zero_sd_writes,1,boolean,1,guest assertion
+qemu-A-03,A,1,done,1,boolean,1,guest assertion
+qemu-A-03,A,1,mmcblk0_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p2_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p2_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p3_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p3_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p5_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p5_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p6_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p6_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p7_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,mmcblk0p7_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-A-03,A,1,cache_providers,3,profiles,1,same TTL3600 name reached each upstream after PID changed
+qemu-A-03,A,1,recovery_gap_1,35.189,s,1,first three Quad9 higher-priority SOA probe batches
+qemu-A-03,A,1,recovery_gap_2,35.376,s,1,first three Quad9 higher-priority SOA probe batches
+qemu-B-01,B,1,status,1,exit,0,fresh disk; local fixture
+qemu-B-01,B,1,duration,1443,s,0,not a performance comparison
+qemu-B-01,B,1,packets,20258,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-01,B,1,plaintext53,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-01,B,1,dot853,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-02,B,1,status,1,exit,0,fresh disk; local fixture
+qemu-B-02,B,1,duration,509,s,0,not a performance comparison
+qemu-B-02,B,1,packets,19,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-02,B,1,plaintext53,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-02,B,1,dot853,0,packets,0,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-03,B,1,status,0,exit,1,fresh disk; local fixture
+qemu-B-03,B,1,duration,924,s,1,not a performance comparison
+qemu-B-03,B,1,packets,8299,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-03,B,1,plaintext53,0,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-03,B,1,dot853,0,packets,1,Ethernet PCAP; DNS UDP/TCP 53
+qemu-B-03,B,1,blocked853:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,cloudflare:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,recovery:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,nxdomain:no-switch,1,boolean,1,guest assertion
+qemu-B-03,B,1,servfail:no-switch,1,boolean,1,guest assertion
+qemu-B-03,B,1,badcert:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,refused:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,all-down:passed,1,boolean,1,guest assertion
+qemu-B-03,B,1,probe_uid_caps,1,boolean,1,guest assertion
+qemu-B-03,B,1,daemon_uid_caps,1,boolean,1,guest assertion
+qemu-B-03,B,1,profile_tamper_denied,1,boolean,1,guest assertion
+qemu-B-03,B,1,zero_sd_writes,1,boolean,1,guest assertion
+qemu-B-03,B,1,done,1,boolean,1,guest assertion
+qemu-B-03,B,1,mmcblk0_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p2_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p2_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p3_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p3_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p5_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p5_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p6_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p6_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p7_writes_delta,0,writes,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,mmcblk0p7_sectors_delta,0,sectors,1,syncfs before initial sample; all scenarios included
+qemu-B-03,B,1,cache_providers,3,profiles,1,same TTL3600 name reached each upstream after PID changed
+qemu-B-03,B,1,recovery_gap_1,35.374,s,1,first three Quad9 higher-priority SOA probe batches
+qemu-B-03,B,1,recovery_gap_2,35.266,s,1,first three Quad9 higher-priority SOA probe batches
+legacy-A-01,A,1,guest_status,0,exit,0,before historical packet postcheck
+legacy-A-01,A,1,runner_status,1,exit,0,completion marker required
+legacy-A-01,A,1,duration,932,s,0,DNSSEC and NTS regression; not failover
+legacy-A-01,A,1,packets,10506,packets,0,high-port DoT fixture; dot853=0 expected
+legacy-A-01,A,1,plaintext53,0,packets,0,high-port DoT fixture; dot853=0 expected
+legacy-A-01,A,1,dot853,0,packets,0,high-port DoT fixture; dot853=0 expected
+legacy-A-02,A,1,guest_status,0,exit,1,before historical packet postcheck
+legacy-A-02,A,1,runner_status,0,exit,1,completion marker required
+legacy-A-02,A,1,duration,914,s,1,DNSSEC and NTS regression; not failover
+legacy-A-02,A,1,packets,10112,packets,1,high-port DoT fixture; dot853=0 expected
+legacy-A-02,A,1,plaintext53,0,packets,1,high-port DoT fixture; dot853=0 expected
+legacy-A-02,A,1,dot853,0,packets,1,high-port DoT fixture; dot853=0 expected
+legacy-A-02,A,1,DNS_NTS_SYS_SYNC_1,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_CREDS_AND_ZERO_SD_WRITES_1,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_QEMU_DONE_1,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_TLS_SCENARIO_wrong-ca:passed,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_TLS_SCENARIO_fixture-valid:passed,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_TLS_SCENARIO_wrong-authname:passed,1,boolean,1,legacy guest assertion
+legacy-A-02,A,1,DNS_TLS_SCENARIO_tls12:passed,1,boolean,1,legacy guest assertion

@@ -3,10 +3,11 @@
 [networkの境界](../research/security/network.md) / [時刻](time-sync.md) /
 [optionの全表](../research/component-options/unbound.md)
 
-## 段1の実装
+## 段1・段2の実装
 
 Unbound 1.26.2が自前でDNSSECを検証し、Quad9の`dns.quad9.net`へDoTだけで転送する。
-9.9.9.9、149.112.112.112、2620:fe::fe、2620:fe::9の853だけを同時に使う。
+段1は9.9.9.9、149.112.112.112、2620:fe::fe、2620:fe::9の853を使う。
+段2は下記の固定profileから1つだけを選ぶ。複数providerを同時に設定しない。
 平文fallbackを禁止し、外部からはlistenしない。127.0.0.1と::1のUDP/TCP 53だけで受ける。
 glibcの`/etc/resolv.conf`はRAMの`/run/resolv.conf`へ向け、この2つのloopbackだけを書く。
 DHCP/RAのDNS・domain・searchは解決に使わず、leaseとaddress取得は維持する。
@@ -33,7 +34,9 @@ launcherもSSL_CTXを作り、設定失敗・最低版やsecurity levelの低下
 groupの指定は交渉の優先案であり、PQC成立の保証ではない。
 
 UID/GID 205の`msd-dns`はlocked、homeなし、shellなし、補助groupなし。
-launcherはexec前に降格し、UnboundにはNET_BIND_SERVICEだけを残す。
+rootのlauncherは固定profileの公開・process管理・firewall照合を行い、ネットワークprobeは行わない。
+probe子processを事前にUID/GID 205・capabilityなしへ降格する。
+Unboundもexec前に降格し、NET_BIND_SERVICEだけを残す。
 bounding/permitted/effective/inheritable/ambientを限定し、NoNewPrivsを設定する。
 seccomp・filesystem sandboxはこの段階では実装していない。
 S03は`/etc/unbound`全体をRO-bindする。
@@ -45,21 +48,55 @@ Unbound UIDにこのdirectoryでのfile作成権限を渡さない。
 cacheはprocess内だけ、logはrootが開いたRAM fileの64 KiB上限、coreは0。
 log満杯のSIGXFSZとbroken pipeを無視し、SDへlogを逃がさない。
 初期の時刻待機とDoT失敗時は`DNS unavailable / DNSを利用できません`をconsoleへ表示する。
-非特権の監視processはcapabilityなしで、30秒待機ごとに同じCA・TLS条件で
-root SOAを直接DoT照会する。少なくとも1 addressが成功すれば利用可能と表示する。
-全addressを試す分の時間が待機に加わる。domain単体のbogusはこの判定に使わない。
+非特権probeは同じCA・TLS条件で既知の正常名「.」のSOAを直接DoT照会する。
+少なくとも1 addressの正常応答があれば利用可能と表示する。
+domain単体のbogusはこの判定に使わない。
 この表示はtransportの検査であり、全domainの解決を保証しない。
 停止・再起動ではcacheを捨てる。通常稼働のSD書込みは追加しない。
 
-root anchorは段1だけ静的DSとする。IANAのXMLとPKCS7署名を検証し、
+root anchorは段2まで静的DSとする。IANAのXMLとPKCS7署名を検証し、
 期限終了の19036を除く20326・38696を収録した。取得と信頼経路の限界は
 [実験記録](../experiments/2026-12-08-dns-stage1.md)へ記録する。
 
+## 段2の切替条件
+
+| 順位 | authname | address | port |
+|---|---|---|---|
+| 1 | dns.quad9.net | 上記Quad9の4 IP | 853 |
+| 2 | dns.quad9.net | 同じ4 IP | 8853 |
+| 3 | security.cloudflare-dns.com | 1.1.1.2、1.0.0.2、2606:4700:4700::1112、2606:4700:4700::1002 | 853 |
+
+active profileの4 addressを並列に検査する。1回の全体deadlineは10秒、各socketの待機は2秒。
+通常は5秒間隔で開始し、遅いprobeのときは完了後に次を始める。
+全addressのTCP/TLS接続又はDNS frame受信が失敗した状態を最初の失敗開始から10秒観測すると次へ移る。
+通常の検知は約10秒で、tickとprobe完了待ちが加わる。
+どれか1 addressで証明書chain・hostname検証が失敗した場合は、その回で次へ移る。
+
+正常応答があれば一部IPの到達不能・REFUSEDだけでは移らない。
+正常応答がなく既知名へのREFUSEDを連続2回観測した場合は次へ移る。
+NXDOMAIN・SERVFAIL等の応答が混在すればREFUSEDの連続回数をリセットする。
+個別のclient query、DNSSEC bogus、filtering結果を切替の入力にしない。
+証明書失敗は正常応答より優先し、検証失敗を無視して同じprofileへ接続し続けない。
+
+上位profileは30秒以上の間隔で検査し、正常応答が連続3回なら戻す。
+間の失敗・REFUSED・NXDOMAIN・SERVFAILでそのprofileの復帰回数をリセットする。
+複数が条件を満たした場合は最上位を選ぶ。切替ごとに全回数をリセットする。
+通常の下位への切替は1 tickに1回、上位への復帰には最低3回の観測が必要である。
+
+rootが旧Unboundを停止・回収し、root所有0644のforward.confをRAM内でatomic renameする。
+同じ固定configで新しいUnboundを起動し、provider間でcacheを持ち越さない。
+directory・fileのroot所有、型、group/other書込み禁止を開始時と各tickで検査する。
+非rootにdirectoryでの作成権限を与えず、symlink・既存の非root所有fileも拒否する。
+statusもroot所有のRAM fileとしてatomic公開する。
+Cloudflare選択時は`DNS filtering provider: Cloudflare / DNSのfiltering提供者: Cloudflare`をconsoleと上限付きlogへ出す。
+全profileが失敗したらUnboundを止め、unavailableを表示する。平文へは戻らない。
+この停止状態では30秒以上の間隔で全profileを調べ、最上位の正常なprofileで新規起動する。
+これは利用中の下位providerからの復帰とは区別し、待避先がない状態からの再開とする。
+
+機能検査・失敗した試行・fixtureとの差は[段2の実験](../experiments/2026-12-09-dns-stage2.md)に記録する。
+
 ## 後続段階
 
-- 段2：全addressが約10秒到達不能又は証明書検証失敗なら、Quad9 8853、
-  Cloudflare security 853の順へ切り替える。切替は再起動しcacheを捨てる。
-  Quad9への復帰は30秒ごとの連続成功で判定する。連続回数等は段2で固定する。
 - 段3：RFC 5011をRAMで追跡し、利用者の操作中だけ/dataへcheckpointする。
   受理済み鍵だけでなくADDPEND、観測回数、timer reset、失効も保存対象にする。
   稼働中の自動SD書込みやunbound-anchorの自動実行は段1へ入れない。

@@ -25,9 +25,6 @@ case "${1:-}" in
 		umask 077
 		mkdir -p /run/msd-dns || exit 1
 		chmod 0755 /run/msd-dns || exit 1
-		cp /etc/unbound/quad9-853.conf /run/msd-dns/forward.conf.new || exit 1
-		chmod 0644 /run/msd-dns/forward.conf.new || exit 1
-		mv /run/msd-dns/forward.conf.new /run/msd-dns/forward.conf || exit 1
 		start-stop-daemon -S -q -b -m -p /run/msd-dns/launcher.pid -x /usr/libexec/msd/msd-dns-launch || exit 1
 		printf '%s\n' 'Starting encrypted DNS: 100%. Waiting for approximate time and DoT.'
 		;;

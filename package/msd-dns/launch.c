@@ -23,7 +23,10 @@
 #include <sys/statfs.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
+
+#include "policy.h"
 
 #ifndef DNS_CA_BUNDLE
 #define DNS_CA_BUNDLE "/etc/ssl/certs/ca-certificates.crt"
@@ -126,11 +129,16 @@ struct profile {
 	unsigned short port;
 };
 
-static const struct profile profiles[] = {
-	{"dns.quad9.net", {"9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9"}, 853},
-};
+#ifndef DNS_PROFILE_TABLE
+#define DNS_PROFILE_TABLE { \
+	{"dns.quad9.net", {"9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9"}, 853}, \
+	{"dns.quad9.net", {"9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9"}, 8853}, \
+	{"security.cloudflare-dns.com", {"1.1.1.2", "1.0.0.2", "2606:4700:4700::1112", "2606:4700:4700::1002"}, 853} \
+}
+#endif
+static const struct profile profiles[] = DNS_PROFILE_TABLE;
 
-static int reachable(SSL_CTX *ctx, const struct profile *profile, const char *ip)
+static enum probe_result reachable(SSL_CTX *ctx, const struct profile *profile, const char *ip)
 {
 	struct sockaddr_storage storage = {0};
 	struct sockaddr_in *v4 = (struct sockaddr_in *)&storage;
@@ -147,8 +155,9 @@ static int reachable(SSL_CTX *ctx, const struct profile *profile, const char *ip
 	}
 	int fd = socket(family, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
 	if (fd < 0)
-		return 0;
-	int result = 0, error = 0;
+		return UNREACHABLE;
+	enum probe_result result = UNREACHABLE;
+	int error = 0;
 	socklen_t error_size = sizeof(error);
 	struct pollfd pollfd = {.fd = fd, .events = POLLOUT};
 	if (connect(fd, (struct sockaddr *)&storage, size) && errno != EINPROGRESS)
@@ -162,13 +171,24 @@ static int reachable(SSL_CTX *ctx, const struct profile *profile, const char *ip
 	SSL *ssl = SSL_new(ctx);
 	unsigned char query[] = {0, 17, 0x4d, 0x53, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 1};
 	unsigned char length[2], answer[4096];
-	if (ssl && SSL_set_fd(ssl, fd) && SSL_set_tlsext_host_name(ssl, profile->name) &&
-	    SSL_set1_host(ssl, profile->name) && SSL_connect(ssl) == 1 &&
-	    SSL_get_verify_result(ssl) == X509_V_OK &&
-	    SSL_write(ssl, query, sizeof(query)) == (int)sizeof(query) && ssl_read_all(ssl, length, 2)) {
+	if (!ssl || !SSL_set_fd(ssl, fd) || !SSL_set_tlsext_host_name(ssl, profile->name) ||
+	    !SSL_set1_host(ssl, profile->name)) {
+		SSL_free(ssl);
+		goto done;
+	}
+	int connected = SSL_connect(ssl);
+	if (SSL_get_verify_result(ssl) != X509_V_OK)
+		result = CERTIFICATE;
+	else if (connected == 1 && SSL_write(ssl, query, sizeof(query)) == (int)sizeof(query) &&
+		 ssl_read_all(ssl, length, 2)) {
 		size_t n = ((size_t)length[0] << 8) | length[1];
-		result = n >= 12 && n <= sizeof(answer) && ssl_read_all(ssl, answer, n) &&
-			answer[0] == 0x4d && answer[1] == 0x53 && (answer[2] & 0x80) && !(answer[3] & 15);
+		if (n >= 17 && n <= sizeof(answer) && ssl_read_all(ssl, answer, n) &&
+		    answer[0] == 0x4d && answer[1] == 0x53 && (answer[2] & 0x80) &&
+		    !(answer[2] & 0x7a) && answer[4] == 0 && answer[5] == 1 &&
+		    !memcmp(answer + 12, query + 14, 5)) {
+			unsigned rcode = answer[3] & 15;
+			result = rcode == 5 ? REFUSED : rcode == 0 && (answer[6] || answer[7]) ? HEALTHY : OTHER;
+		}
 	}
 	SSL_free(ssl);
 done:
@@ -185,6 +205,152 @@ static void status_message(int console, int available)
 	(void)written;
 }
 
+static uint64_t monotonic_ms(void)
+{
+	struct timespec t;
+	if (clock_gettime(CLOCK_MONOTONIC, &t))
+		fail("DNS clock");
+	return (uint64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
+}
+
+static void wait_until(uint64_t deadline)
+{
+	while (!stopping && monotonic_ms() < deadline)
+		usleep(100000);
+}
+
+static enum probe_result probe_profile(SSL_CTX *ctx, unsigned profile)
+{
+	pid_t children[4];
+	int pipes[4][2];
+	for (unsigned i = 0; i < 4; i++) {
+		if (pipe2(pipes[i], O_CLOEXEC | O_NONBLOCK))
+			fail("DNS probe pipe");
+		children[i] = fork();
+		if (children[i] < 0)
+			fail("DNS probe fork");
+		if (!children[i]) {
+			int output = pipes[i][1];
+			if (dup2(output, 3) < 0 || syscall(SYS_close_range, 4U, UINT_MAX, 0))
+				_exit(127);
+			drop_privileges(0);
+			unsigned char result = reachable(ctx, &profiles[profile], profiles[profile].addresses[i]);
+			_exit(write(3, &result, 1) == 1 ? 0 : 127);
+		}
+		close(pipes[i][1]);
+	}
+	uint64_t deadline = monotonic_ms() + 10000;
+	enum probe_result result = UNREACHABLE;
+	for (unsigned i = 0; i < 4; i++) {
+		struct pollfd pfd = {.fd = pipes[i][0], .events = POLLIN};
+		uint64_t now = monotonic_ms();
+		int remaining = deadline > now ? (int)(deadline - now) : 0;
+		unsigned char value;
+		if (!stopping && poll(&pfd, 1, remaining) == 1 && read(pfd.fd, &value, 1) == 1 && value <= OTHER) {
+			result = dns_combine(result, value);
+		}
+		close(pfd.fd);
+		(void)kill(children[i], SIGKILL);
+		while (waitpid(children[i], NULL, 0) < 0 && errno == EINTR) {}
+	}
+	return result;
+}
+
+static void atomic_text(const char *name, const char *text)
+{
+	char temporary[128], target[128];
+	snprintf(temporary, sizeof(temporary), "/run/msd-dns/%s.new", name);
+	snprintf(target, sizeof(target), "/run/msd-dns/%s", name);
+	if (!ram_directory("/run/msd-dns"))
+		fail("DNS runtime ownership");
+	if (unlink(temporary) && errno != ENOENT)
+		fail("DNS temporary cleanup");
+	int fd = open(temporary, O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW | O_CLOEXEC, 0600);
+	size_t length = strlen(text);
+	if (fd < 0 || write(fd, text, length) != (ssize_t)length || fchmod(fd, 0644) ||
+	    close(fd) || rename(temporary, target))
+		fail("DNS atomic state");
+}
+
+static void format_profile(char *text, size_t size, unsigned profile)
+{
+	const struct profile *p = &profiles[profile];
+	int written = snprintf(text, size, "forward-zone:\n  name: \".\"\n  forward-first: no\n  forward-tls-upstream: yes\n");
+	if (written < 0 || (size_t)written >= size)
+		fail("DNS profile size");
+	size_t length = (size_t)written;
+	for (unsigned i = 0; i < 4; i++) {
+		written = snprintf(text + length, size - length, "  forward-addr: %s@%u#%s\n",
+			p->addresses[i], p->port, p->name);
+		if (written < 0 || (size_t)written >= size - length)
+			fail("DNS profile size");
+		length += (size_t)written;
+	}
+}
+
+static void publish_profile(unsigned profile)
+{
+	char text[1024];
+	format_profile(text, sizeof(text), profile);
+	atomic_text("forward.conf", text);
+}
+
+static void publish_status(int console, unsigned profile, int available)
+{
+	const char *names[] = {"quad9-853", "quad9-8853", "cloudflare-853", "unavailable"};
+	char text[256];
+	snprintf(text, sizeof(text), "profile=%s\navailable=%d\n", names[profile], available);
+	atomic_text("status", text);
+	status_message(console, available);
+	printf("DNS_PROFILE=%s available=%d\n", names[profile], available);
+	if (profile == 2) {
+		const char *message = "DNS filtering provider: Cloudflare / DNSのfiltering提供者: Cloudflare\n";
+		ssize_t written = write(console, message, strlen(message));
+		(void)written;
+		fputs(message, stdout);
+	}
+	fflush(stdout);
+}
+
+static void stop_daemon(pid_t *daemon)
+{
+	if (*daemon <= 0)
+		return;
+	(void)kill(*daemon, SIGTERM);
+	uint64_t deadline = monotonic_ms() + 5000;
+	int status;
+	for (;;) {
+		pid_t result = waitpid(*daemon, &status, WNOHANG);
+		if (result == *daemon || (result < 0 && errno == ECHILD))
+			break;
+		if (result < 0 && errno != EINTR)
+			fail("DNS daemon reap");
+		if (monotonic_ms() >= deadline)
+			(void)kill(*daemon, SIGKILL);
+		usleep(10000);
+	}
+	*daemon = 0;
+}
+
+static void start_daemon(pid_t *daemon, unsigned profile)
+{
+	stop_daemon(daemon);
+	publish_profile(profile);
+	if (!protected_path("/run/msd-dns/forward.conf", 0))
+		fail("DNS profile ownership");
+	firewall_check();
+	*daemon = fork();
+	if (*daemon < 0)
+		fail("DNS fork");
+	if (!*daemon) {
+		if (syscall(SYS_close_range, 3U, UINT_MAX, 0))
+			_exit(127);
+		drop_privileges(1);
+		execl("/usr/sbin/unbound", "unbound", "-d", "-c", "/etc/unbound/unbound.conf", NULL);
+		fail("DNS exec");
+	}
+}
+
 int main(int argc, char **argv)
 {
 	(void)argv;
@@ -197,10 +363,14 @@ int main(int argc, char **argv)
 	if (!ram_directory("/run/msd-dns") || !protected_path("/etc/unbound", 1))
 		fail("DNS directories");
 	const char *files[] = {"/etc/unbound/unbound.conf", "/etc/unbound/root.key",
-		"/etc/unbound/openssl.cnf", "/run/msd-dns/forward.conf", NULL};
+		"/etc/unbound/openssl.cnf", NULL};
 	for (int i = 0; files[i]; i++)
 		if (!protected_path(files[i], 0))
 			fail("DNS configuration ownership");
+	struct stat existing;
+	if (!lstat("/run/msd-dns/forward.conf", &existing) &&
+	    !protected_path("/run/msd-dns/forward.conf", 0))
+		fail("DNS profile ownership");
 	if (syscall(SYS_close_range, 3U, UINT_MAX, 0))
 		fail("DNS inherited descriptors");
 	umask(077);
@@ -223,37 +393,60 @@ int main(int argc, char **argv)
 		sleep(1);
 	}
 	SSL_CTX *ctx = tls_context();
-	firewall_check();
-	pid_t daemon = fork();
-	if (daemon < 0)
-		fail("DNS fork");
-	if (!daemon) {
-		drop_privileges(1);
-		execl("/usr/sbin/unbound", "unbound", "-d", "-c", "/etc/unbound/unbound.conf", NULL);
-		fail("DNS exec");
-	}
-	drop_privileges(0);
-	int previous = 0, elapsed = 30, status;
+	pid_t daemon = 0;
+	struct dns_policy policy = {0};
+	start_daemon(&daemon, 0);
+	uint64_t recovery_at = monotonic_ms() + 30000;
+	int previous = -1, status;
 	while (!stopping) {
-		pid_t exited = waitpid(daemon, &status, WNOHANG);
-		if (exited == daemon || (exited < 0 && errno != EINTR)) {
-			status_message(console, 0);
+		uint64_t begin = monotonic_ms();
+		if (!ram_directory("/run/msd-dns") || !protected_path("/run/msd-dns/forward.conf", 0)) {
+			stop_daemon(&daemon);
+			fail("DNS profile ownership");
+		}
+		if (daemon && waitpid(daemon, &status, WNOHANG) > 0) {
+			daemon = 0;
+			publish_status(console, DNS_OFF, 0);
 			return EXIT_FAILURE;
 		}
-		if (elapsed++ >= 30) {
-			int available = 0;
-			for (size_t i = 0; i < 4 && !available && !stopping; i++)
-				available = reachable(ctx, &profiles[0], profiles[0].addresses[i]);
-			if (available != previous)
-				status_message(console, available);
-			previous = available;
-			elapsed = 0;
+		unsigned next = policy.active;
+		int available = 0;
+		if (policy.active < DNS_OFF) {
+			enum probe_result result = probe_profile(ctx, policy.active);
+			available = result == HEALTHY;
+			if (result == UNREACHABLE && !policy.unreachable_since)
+				policy.unreachable_since = begin;
+			next = dns_active_result(&policy, result, monotonic_ms());
 		}
-		sleep(1);
+		if (next == policy.active && policy.active && monotonic_ms() >= recovery_at) {
+			for (unsigned i = 0; i < policy.active; i++) {
+				enum probe_result result = probe_profile(ctx, i);
+				unsigned recovered = policy.active == DNS_OFF ?
+					(result == HEALTHY ? i : DNS_OFF) : dns_recovery_result(&policy, i, result);
+				if (recovered < next)
+					next = recovered;
+			}
+			recovery_at = monotonic_ms() + 30000;
+		}
+		if (stopping)
+			break;
+		if (next != policy.active) {
+			stop_daemon(&daemon);
+			if (next < DNS_OFF)
+				start_daemon(&daemon, next);
+			dns_policy_switch(&policy, next);
+			recovery_at = monotonic_ms() + 30000;
+			previous = -1;
+			available = 0;
+		}
+		if (available != previous) {
+			publish_status(console, policy.active, available);
+			previous = available;
+		}
+		wait_until(dns_probe_deadline(policy.active, begin, recovery_at));
 	}
-	(void)kill(daemon, SIGTERM);
-	while (waitpid(daemon, &status, 0) < 0 && errno == EINTR) {}
-	status_message(console, 0);
+	stop_daemon(&daemon);
+	publish_status(console, DNS_OFF, 0);
 	SSL_CTX_free(ctx);
 	return EXIT_SUCCESS;
 }
