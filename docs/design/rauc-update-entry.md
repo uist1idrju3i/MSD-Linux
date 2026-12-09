@@ -5,13 +5,14 @@
 ## 入力と処理順序
 
 ⑥aの入口は`/usr/sbin/msd-rauc-update install <local .raucb | https URL>`で、別名は作らない。
+ローカル入力は通常fileの`.raucb`に限る。
 URLは`https://github.com/uist1idrju3i/MSD-Linux/releases/download/<tag>/<name>.raucb`だけを受け付ける。
 tagとasset名は英数字・ピリオド・下線・ハイフンに限り、空のtag、`.`、`..`、`latest`、空のasset名は拒否する。
 token、query、fragment、percent escape、private release、最新版検索、stdin、旧tar、`--allow-downgrade`は扱わない。
 HTTPSではNTS同期を先に確認する。その後はRAM lock、三者照合とtrial拒否、通信前の同意、TLSとCMSを検証する`rauc info`、
 署名済み版・size・checksum・manifest hashのRAM保存、版下限検査、署名済み版を示した書込み同意、
 `rauc install --require-manifest-hash=<hash>`、両imageの全長readback、trying保存、tryboot要求とする。
-同意はローカルでも2回で、非対話は拒否する。`--test-confirm`は試験に限り両方を承認する。
+同意はローカルでも2回で、各回`y`を入力し、非対話は拒否する。`--test-confirm`は試験に限り両方を承認する。
 ローカルbundleだけはprivateなRAM directoryへ全体をコピーする。URLを全量downloadしてからRAUCへ渡す経路は作らない。
 readbackはRAMに保存した検証済みmetadataを使い、URLへ再接続しない。
 manifestの差替えはRAUCがslotのwriteより前に拒否する。

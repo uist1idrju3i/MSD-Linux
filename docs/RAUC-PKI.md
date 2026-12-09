@@ -16,8 +16,7 @@ SHA3-512とSHAKE256は評価したが、RFC 9882のSHA-512実装必須、CNSAの
 release workflowが署名・配布する更新物はRAUCの.raucbだけとし、Ed25519署名と旧tarの配布は行わない。旧版の端末はSD imageを焼き直す。
 ⑤bではRAUCを唯一のwriterとし、ローカルbundle用の更新入口を有効にした。
 旧writer・Ed25519公開鍵・S99の旧確定経路・旧tar生成は撤去した。[端末の更新手順](UPDATE.md)を参照する。
-⑥aの現在の入口は`msd-rauc-update install <local .raucb | https URL>`である。
-URLの制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)に従う。
+⑥aのcommand・入力制限・同意・通信・中断は[更新入口の契約](design/rauc-update-entry.md)を参照する。
 
 外部の署名済みbundleと対応SD imageを検査する場合は、[QEMU受入れ手順](research/rauc-external-qemu.md)を使う。
 image自身のCAを保持した旧番号seedで、通常更新と中断後の回復を確認する。

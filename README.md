@@ -83,7 +83,7 @@ MSD/Linuxは、ローカル開発とCI/CDで同じ開発環境を使うため、
 **以下は現行実装の操作手順であり、実機のtryboot・自動復帰を確認したものではありません。SD全体の再書き込みはA/B更新ではなく、`/data` も失います。**
 
 1. `/data`を別媒体へ退避し、安定した電源を用意します。信頼するCAで署名した`msd-update.raucb`を`/data/update.raucb`へ配置してください。旧writerの端末はSD imageを焼き直します。秘密鍵は端末へ置きません。
-2. 管理用consoleで実行し、2回の確認に`y`で同意します。ローカルの通常fileの`.raucb`、または本repoの公開Release assetのtag指定HTTPS URLを受け付けます。URLの制限は[更新手順](docs/UPDATE.md)を参照してください。HTTPSは通信前にNTS同期を必要とします。stdin・旧tar・downgrade optionは受け付けません。
+2. 管理用consoleで次を実行します。入力・NTS同期・2回の同意と拒否条件は[更新入口の契約](docs/design/rauc-update-entry.md#入力と処理順序)に従います。
 
    ```sh
    /usr/libexec/msd/msd-boot-info

@@ -8,8 +8,7 @@
 Ed25519署名、旧msd-updateのtar、旧署名Secretの参照はworkflowから外しました。
 旧版の端末はSD imageを焼き直します。旧方式による橋渡しreleaseは作りません。
 ⑤bで端末もRAUCだけのwriterへ切り替え、旧command・旧公開鍵・S99の旧経路を撤去しました。
-更新の入口は`msd-rauc-update install <local .raucb | https URL>`です。
-URLの制限と処理の順序は[更新入口の契約](design/rauc-update-entry.md)に従い、操作には[端末の更新手順](UPDATE.md)を使います。
+端末のcommand・入力制限・処理順序は[更新入口の契約](design/rauc-update-entry.md)に従い、操作には[端末の更新手順](UPDATE.md)を使います。
 
 本番秘密鍵はEnvironment `production`のSecretだけから、承認後のsign jobへ渡します。
 build job、cache、artifact、repositoryへ秘密鍵を渡しません。root CA秘密鍵はofflineだけに置きます。

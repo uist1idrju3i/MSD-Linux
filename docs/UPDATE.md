@@ -73,8 +73,7 @@ HTTPSでは最後のcommandを次へ替えます。`v0.1.0`は明示tagの例で
 msd-rauc-update install https://github.com/uist1idrju3i/MSD-Linux/releases/download/v0.1.0/msd-update.raucb
 ```
 
-tagとasset名は英数字・ピリオド・下線・ハイフンに限ります。query・fragment・percent escape、`latest`は拒否します。
-URLのbundle全体をRAMへdownloadする経路や、Range失敗時の全量fallbackはありません。
+URLの形式と拒否条件は[更新入口の契約](design/rauc-update-entry.md#入力と処理順序)、Range失敗時の扱いは[通信の契約](design/rauc-update-entry.md#通信と再試行)に従います。URLのbundleを全量取得するfallbackはありません。
 
 入口は`/run/msd-rauc/update.lock`を単独で取得し、cmdline・DT・実rootの三者照合を行います。
 試し起動中なら拒否します。署名と版の検査は固定のconf・keyringを使い、infoの作業先もRAMへ切り替えます。
@@ -84,9 +83,7 @@ URLのbundle全体をRAMへdownloadする経路や、Range失敗時の全量fall
 検査済みmanifestのhashをinstallへ固定し、差替えならslotのwrite前に拒否します。
 RAUCがinactiveのbootとrootfsを書いた後、`rauc-readback`が保存済みmetadataの長さとSHA-256で全長照合します。URLは再取得しません。
 成功したときだけbackendがtryingを保存し、`reboot '0 tryboot'`を要求します。独立した`try`操作はありません。
-各段とRAUC callbackの段階・割合、経過時間、中断可否を英日表示します。割合はnetwork受信率ではありません。
-書込み前のSIGINT/SIGTERMは中断します。install・readback中は要求を保留し、その段の終了後、非0・非activateで終えます。
-trying保存からtryboot要求は「確定処理中・中断不可」と表示し、ローカルでもHTTPSでも取消を受け付けません。電源は切らないでください。
+表示と中断の扱いは[更新入口の契約](design/rauc-update-entry.md#入力と処理順序)に従います。trying保存からtryboot要求までは取消できず、電源は切らないでください。
 403・Range不可の200などの通信失敗ではactivateしません。429のRetry-Afterは最低1秒、最大30秒まで待ち、30秒超は短縮せず失敗します。各要求のretryは最大5回です。
 失敗したらconsoleの英日表示を保存し、network・時計・版・署名・空き容量を確認して元のtag URLから再実行してください。TLS・署名検証は無効にしません。
 RAMの一時metadataとlogは終了時に削除します。失敗したinstallやreadbackからtrybootへ進むことはありません。
