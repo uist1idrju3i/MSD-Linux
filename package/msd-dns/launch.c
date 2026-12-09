@@ -272,14 +272,26 @@ static void atomic_text(const char *name, const char *text)
 		fail("DNS atomic state");
 }
 
+static void format_profile(char *text, size_t size, unsigned profile)
+{
+	const struct profile *p = &profiles[profile];
+	int written = snprintf(text, size, "forward-zone:\n  name: \".\"\n  forward-first: no\n  forward-tls-upstream: yes\n");
+	if (written < 0 || (size_t)written >= size)
+		fail("DNS profile size");
+	size_t length = (size_t)written;
+	for (unsigned i = 0; i < 4; i++) {
+		written = snprintf(text + length, size - length, "  forward-addr: %s@%u#%s\n",
+			p->addresses[i], p->port, p->name);
+		if (written < 0 || (size_t)written >= size - length)
+			fail("DNS profile size");
+		length += (size_t)written;
+	}
+}
+
 static void publish_profile(unsigned profile)
 {
 	char text[1024];
-	const struct profile *p = &profiles[profile];
-	int length = snprintf(text, sizeof(text), "forward-zone:\n  name: \".\"\n  forward-first: no\n  forward-tls-upstream: yes\n");
-	for (unsigned i = 0; i < 4; i++)
-		length += snprintf(text + length, sizeof(text) - length, "  forward-addr: %s@%u#%s\n",
-			p->addresses[i], p->port, p->name);
+	format_profile(text, sizeof(text), profile);
 	atomic_text("forward.conf", text);
 }
 

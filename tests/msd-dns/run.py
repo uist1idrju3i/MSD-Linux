@@ -163,6 +163,19 @@ class DNS(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn(f'DOT_RESULT={expected}', result.stdout)
 
+    def test_profile_text_size_bounds(self):
+        for profile in range(3):
+            result = subprocess.run([self.unit, 'profile-text', str(profile), '1024'],
+                                    check=True, capture_output=True, text=True)
+            self.assertEqual(result.stdout.count('forward-addr:'), 4)
+            self.assertTrue(result.stdout.startswith('forward-zone:\n'))
+            for size in (0, 1, 128):
+                result = subprocess.run([self.unit, 'profile-text', str(profile), str(size)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, '')
+                self.assertIn('DNS profile size', result.stderr)
+
     def test_profile_path_protection(self):
         file = self.base / 'profile'
         file.write_text('forward-zone:\n')

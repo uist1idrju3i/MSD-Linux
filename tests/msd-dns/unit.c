@@ -4,6 +4,16 @@
 
 int main(int argc, char **argv)
 {
+	if (argc == 4 && !strcmp(argv[1], "profile-text")) {
+		char text[1024];
+		unsigned profile = (unsigned)atoi(argv[2]);
+		size_t size = strtoul(argv[3], NULL, 10);
+		if (profile >= PROFILE_COUNT || size > sizeof(text))
+			return 2;
+		format_profile(text, size, profile);
+		fputs(text, stdout);
+		return 0;
+	}
 	if (argc == 3 && !strcmp(argv[1], "check-path"))
 		return protected_path(argv[2], 0) ? 0 : 1;
 	if (argc == 2 && !strcmp(argv[1], "profiles")) {
