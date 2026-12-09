@@ -77,4 +77,3 @@ S02のext4 format・fsck・resize・毎起動mkdirは廃止し、現在の接続
 PIN入力、回数counter、blocklist照合、recovery入力、診断logはRAMだけに置きます。空Enter、通常の誤入力ごとの回数更新、電源再投入時のcounter初期化ではSDへ書きません。PIN認証の`-EPERM`以外のmetadata・I/O・OOM等は回数に含めず、その場で止めます。recovery照合のskipは警告後の再確認を必須とし、完了前の中断で作り直したrecovery keyは旧keyを無効にすると表示します。
 
 Btrfsの遅延transactionやidle、shutdownのwrite量は未確認です。表示終了後にもwriteがあれば未対応として残し、progressの処理区間に含めるか、追加の理由付き例外を判断します。scrub・balance等のbackground処理をこの計画で承認しません。実装PRで各行の書込み時機・量・画面・失敗時停止を検査してから状態を更新します。QEMUの観測を実SDのFTLや耐電断性の保証にしません。
-
