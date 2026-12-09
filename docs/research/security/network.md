@@ -60,7 +60,25 @@ lease/address取得は維持する。段1はQuad9 853への認証済みDoTとloc
 UID/GID 205へexec前に降格し、NET_BIND_SERVICEだけを残す。cacheとlogはRAMだけ。
 固定profileを公開するcontrollerはroot、DoT probeはUID/GID 205・capabilityなしの子processへ分離する。
 段2のprovider切替は[DNS契約](../../design/network.md)と[段2の実験](../../experiments/2026-12-09-dns-stage2.md)へ記録する。
-RFC 5011の追跡と操作中のcheckpointは段3で実装する。
+RFC 5011のRAM追跡と操作中のcheckpointは[DNS契約](../../design/network.md)に従う。
+
+### RFC 5011のcheckpoint
+
+`/data/msd-dns/root.key`はroot helperだけが保存する。Unboundの書込み先は/runだけとする。
+採用には同梱DSと暗号学的に一致するKSKを少なくとも1つ含む必要がある。
+REVOKED bitを外したDNSKEYのroot名・RDATAからSHA-256 DSを求め、key tag・algorithmも照合する。
+REVOKED状態でもこの一致を認める。全基準鍵を失った後継状態は採用せず、同梱DSへ戻す。
+Unboundの状態fileは後継鍵を認証した署名の証跡を保存しないため、`state=VALID`だけでは後継を独立検証できない。
+基準鍵の更新は署名済みRAUCに委ねる。この制約により、基準鍵の完全交代後は適切な製品更新が必要になる。
+
+probe管理のlast_queried・last_success・次回照会などの差は永続保存を起こさない。
+鍵ごとのstate・count・lastchangeは比較し、timer resetも保存する。
+所有者・mode・size・root zone・DNSKEY/DS・基準鍵照合に失敗したcheckpointは保持し、英日で通知する。
+これはrootによる意図的な改変や、過去の有効checkpointへのrollbackを検出する仕組みではない。
+基準DSの照合だけでcheckpoint内の全鍵を独立に認証することもできない。
+追跡中のUID 205のUnboundとroot helperを信頼する設計であり、これらの侵害後の改変を防ぐ保証ではない。
+RAM状態不在・不正checkpoint・同梱DS不一致では英日で保存省略を表示し、既存fileを保って更新を続行する。
+保存開始後のwrite・fsync・rename失敗は更新を中止する。DNSの不調で署名済み更新による回復を妨げない。
 
 資格情報は将来、利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。
 root所有の0700 directory・0600 file、schema制限とatomic writeを使う決定である。

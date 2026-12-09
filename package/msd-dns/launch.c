@@ -392,6 +392,17 @@ int main(int argc, char **argv)
 			return EXIT_SUCCESS;
 		sleep(1);
 	}
+	pid_t anchor = fork();
+	if (anchor < 0)
+		fail("DNS anchor fork");
+	if (!anchor) {
+		if (dup2(console, STDERR_FILENO) < 0 || syscall(SYS_close_range, 3U, UINT_MAX, 0)) _exit(127);
+		execl("/usr/libexec/msd/msd-dns-anchor", "msd-dns-anchor", "init", NULL);
+		_exit(127);
+	}
+	int anchor_status;
+	if (waitpid(anchor, &anchor_status, 0) != anchor || !WIFEXITED(anchor_status) || WEXITSTATUS(anchor_status))
+		fail("DNS anchor initialization");
 	SSL_CTX *ctx = tls_context();
 	pid_t daemon = 0;
 	struct dns_policy policy = {0};

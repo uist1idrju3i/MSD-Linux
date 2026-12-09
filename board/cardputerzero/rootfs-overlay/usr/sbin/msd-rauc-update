@@ -311,6 +311,11 @@ run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
 consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
 [ "$remote" -eq 0 ] || require_nts
+if [ -x "$LIBEXEC_DIR/msd-dns-anchor" ]; then
+	run_stage "Saving DNS trust anchor" "DNS信頼点の保存" "$unsafe" \
+		"$LIBEXEC_DIR/msd-dns-anchor" checkpoint
+	cat "$WORK_DIR/stage.out"
+fi
 DEFER=1
 CALLBACK=1
 NETWORK_STAGE=$remote

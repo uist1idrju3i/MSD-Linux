@@ -95,10 +95,25 @@ Cloudflare選択時は`DNS filtering provider: Cloudflare / DNSのfiltering提�
 
 機能検査・失敗した試行・fixtureとの差は[段2の実験](../experiments/2026-12-09-dns-stage2.md)に記録する。
 
-## 後続段階
+## 段3のRFC 5011
 
-- 段3：RFC 5011をRAMで追跡し、利用者の操作中だけ/dataへcheckpointする。
-  受理済み鍵だけでなくADDPEND、観測回数、timer reset、失効も保存対象にする。
-  稼働中の自動SD書込みやunbound-anchorの自動実行は段1へ入れない。
+`auto-trust-anchor-file`は`/run/msd-dns/anchor/root.key`だけを指す。
+UID/GID 205が0700 directory内の0600 fileを更新し、provider再起動ではRAM状態を保つ。
+root helperがcold起動時に`/data/msd-dns/root.key`を検査し、採用できればRAMへコピーする。
+それ以外は不変rootfsのDSを使う。不正checkpointは英日で通知して保持し、上書きしない。
+root zone、DNSKEY/DS構文、root所有・0600・単一link・64 KiB以下を検査する。
+同梱DSに暗号学的に一致するKSKが少なくとも1つ必要であり、REVOKEDも照合できる。
+全基準鍵を失った後継状態は採用しない。[制約の理由](../research/security/network.md#rfc-5011のcheckpoint)を参照する。
+
+保存は署名済み更新の最終同意後、既存の英日progress窓でroot helperだけが行う。
+Unboundには/dataへの書込み権限を渡さず、unbound-anchorは追加しない。
+鍵集合・state・count・lastchange・zone失効状態を比較し、順序とprobe管理時刻だけの差は無視する。
+差があればpendingとhold-down時刻を含むfile全体を保存する。
+0600の排他的な一時fileへ完全writeし、file fsync、rename、directory fsyncを行う。
+checkpoint directoryを初めて作る時は親directoryもfsyncする。
+通常稼働、無操作、停止だけを理由に/dataへ書かない。操作前に電源が切れれば未保存の追跡は失われる。
+RAM状態不在、不正checkpoint、同梱DSとの不一致では英日で保存の省略を表示し、更新を続行する。
+既存checkpointは変更しない。保存開始後のwrite・fsync・rename失敗では更新を中止する。
+DNS未起動のoffline local更新と、署名済み更新による基準鍵の回復を妨げないために分ける。
 
 実機LCDの視覚確認、実SDのFTL、RX8130は未確認である。

@@ -556,6 +556,29 @@ exec /bin/rm "$@"
                                       result.stdout)
                 self.assertFalse(list(self.run.glob(".update.*")))
 
+    def test_dns_checkpoint_runs_in_progress_window_before_install(self):
+        self.shim(self.lib / "msd-dns-anchor", """
+printf 'dns-anchor %s\\n' "$*" >> "$TEST_LOG"
+""")
+        result = self.invoke(success=True)
+        log = self.log.read_text()
+        self.assertLess(log.index("dns-anchor checkpoint"), log.index(" install "))
+        self.assertIn("Saving DNS trust anchor / DNS信頼点の保存: 0%", result.stdout)
+
+    def test_dns_checkpoint_failure_prevents_install(self):
+        self.shim(self.lib / "msd-dns-anchor", "exit 16\n")
+        self.invoke(success=False)
+        self.assertNotIn(" install ", self.log.read_text())
+        self.assertEqual(self.partition.read_text(), "old inactive slot")
+
+    def test_skipped_dns_checkpoint_does_not_prevent_install(self):
+        self.shim(self.lib / "msd-dns-anchor", """
+printf 'Skipping DNS checkpoint / DNS信頼点の保存を省略します\\n'
+""")
+        result = self.invoke(success=True)
+        self.assertIn('Skipping DNS checkpoint / DNS信頼点の保存を省略します', result.stdout)
+        self.assertIn(' install ', self.log.read_text())
+
     def test_lock_rejection_precedes_boot_checks(self):
         self.run.mkdir()
         with (self.run / "update.lock").open("w") as lock:

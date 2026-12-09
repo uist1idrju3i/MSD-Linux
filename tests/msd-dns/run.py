@@ -250,7 +250,8 @@ class DNS(unittest.TestCase):
 
     def test_immutable_config_and_single_profile(self):
         config = (OVERLAY / 'etc/unbound/unbound.conf').read_text()
-        for option in ('val-sig-skew-min:', 'val-sig-skew-max:', 'auto-trust-anchor-file:'):
+        self.assertIn('auto-trust-anchor-file: "/run/msd-dns/anchor/root.key"', config)
+        for option in ('val-sig-skew-min:', 'val-sig-skew-max:', '\n  trust-anchor-file:'):
             self.assertNotIn(option, config)
         for option in ('serve-expired: no', 'chroot: ""', 'username: ""', 'control-enable: no',
                        'interface: 127.0.0.1', 'interface: ::1'):

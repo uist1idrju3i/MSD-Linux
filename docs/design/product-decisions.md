@@ -2,6 +2,14 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## DNS段3のRFC 5011（2026-12-09）
+
+Unboundは/runだけで自動追跡し、更新の同意後のprogress窓でroot helperが/dataへcheckpointする。
+不正checkpointは保持し、同梱DSへ戻す。同梱DSに暗号学的に一致するKSKを含む状態だけを採用する。
+REVOKED状態も認めるが、全基準鍵を失った後継状態は受け入れず、署名済みRAUCによる基準鍵更新に委ねる。
+probe管理時刻だけの差は無視し、鍵集合・state・count・lastchangeの差では状態全体を原子的に保存する。
+設計は[DNS契約](network.md)、試験の進捗と制限は[段3の実験](../experiments/2026-12-09-dns-stage3.md)へ記録する。
+
 ## DNS段2のprovider切替（2026-12-09）
 
 Quad9 853、同じ4 IPの8853、Cloudflare security 853の排他的な3 profileを使う。

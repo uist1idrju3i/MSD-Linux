@@ -1,0 +1,26 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+host-01,initial,1,existing_dns_errors,1,count,false,設定試験のconf変数名の誤り
+host-02,initial,1,new_tests_started,0,count,false,cls.runがunittestを隠した
+host-03,initial,1,new_test_failures,1,count,false,RAM保持とcold baseline選択の期待が混在
+host-04,helper,1,new_tests_passed,5,count,true,初期版
+host-05,expanded,1,existing_tests_passed,23,count,true,output/dns-stage3-host-01.log
+host-05,expanded,1,new_tests_passed,7,count,true,output/dns-stage3-host-01.log
+rauc-01,regression,1,streaming_qemu_failures,1,count,false,終了直後のprocess状態RをZと期待。生log保存済み
+host-06,final-anchor,1,tests_passed,9,count,true,output/dns-stage3-anchor-final.log。writeとfile fsyncとrename失敗は旧file保持。directory fsync失敗は非0で完全な新fileまたは旧file
+host-07,final-dns,1,tests_passed,23,count,true,output/dns-stage3-dns-final.log
+rauc-02,final-entry,1,tests_run,51,count,true,output/dns-stage3-rauc-entry-04.log。skip 1件
+rauc-03,matrix,1,tests_passed,16,count,true,output/dns-stage3-rauc-matrix.log
+rauc-04,transport,1,tests_run,10,count,true,output/dns-stage3-rauc-transport.log。patched host RAUC未指定などでskip 7件
+flake-main,base-291a3fe,1,passes,1,count,true,output/dns-stage3-main-repro.log
+flake-main,base-291a3fe,2,passes,0,count,false,同一試験でAssertionError R != Z
+flake-main,base-291a3fe,3,passes,1,count,true,output/dns-stage3-main-repro.log
+flake-main,base-291a3fe,4,passes,1,count,true,output/dns-stage3-main-repro.log
+flake-main,base-291a3fe,5,passes,1,count,true,output/dns-stage3-main-repro.log
+flake-current,branch,1,passes,1,count,true,output/dns-stage3-rauc-flake-02.log
+build-01,product,1,exit_status,0,status,true,output/dns-stage3-build-01.log。kernelを含む製品build
+build-02,product-reconfigure,1,exit_status,0,status,true,output/dns-stage3-build-02.log。最新helperとlauncherのsource一致も照合
+docs-01,index-size,1,bytes,40180,byte,false,新行追加で40000超。手順と結論の短い案内に要約
+docs-02,index-size,1,bytes,40047,byte,false,要約不足。条件と旧記録を保持して更に要約
+docs-03,index-size,1,bytes,39999,byte,true,output/dns-stage3-size-03.log
+qemu-A-01,fresh-A,1,exit_status,1,status,false,measurementでDNS unavailable。checkpoint検査前に失敗。548秒
+qemu-B-01,fresh-B,1,completed,0,bool,false,利用者の優先変更でQMP quit。完了扱いにしない
