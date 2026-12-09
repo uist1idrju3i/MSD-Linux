@@ -16,7 +16,7 @@
 
 ### CMS digestの追加決定
 
-現在はML-DSA-87/CMS SHA-512のhelperと公開証明書を登録済み。RAUCの製品patchでML-DSA-44/65/87の署名・検証ともSHA-512以外を拒否し、未指定ならSHA-512を選ぶ。非ML-DSAは従来どおり。releaseの明示指定は維持する。
+現行のhelper・公開証明書と受入状況は[PKI手順](../../RAUC-PKI.md#公開証明書とproductionの署名)、算法ごとの拒否・既定値・明示指定は[CMS digestの制限](../../RAUC-PKI.md#cms-digestの制限)を参照する。以下の表は採用理由の記録である。
 
 | 候補 | 判断 |
 |---|---|

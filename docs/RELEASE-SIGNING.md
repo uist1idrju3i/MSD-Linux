@@ -8,8 +8,7 @@
 Ed25519署名、旧msd-updateのtar、旧署名Secretの参照はworkflowから外しました。
 旧版の端末はSD imageを焼き直します。旧方式による橋渡しreleaseは作りません。
 ⑤bで端末もRAUCだけのwriterへ切り替え、旧command・旧公開鍵・S99の旧経路を撤去しました。
-更新の入口は`msd-rauc-update install <local .raucb | https URL>`です。
-URLの制限と処理の順序は[更新入口の契約](design/rauc-update-entry.md)に従い、操作には[端末の更新手順](UPDATE.md)を使います。
+端末のcommand・入力制限・処理順序は[更新入口の契約](design/rauc-update-entry.md)に従い、操作には[端末の更新手順](UPDATE.md)を使います。
 
 本番秘密鍵はEnvironment `production`のSecretだけから、承認後のsign jobへ渡します。
 build job、cache、artifact、repositoryへ秘密鍵を渡しません。root CA秘密鍵はofflineだけに置きます。
@@ -42,9 +41,7 @@ ML-DSA-87の本番公開CA・release証明書を登録しました。Secretの�
 登録先はEnvironment productionだけです。Repository secretsやOrganization secretsには登録しません。
 offlineでの発行、CLI登録、365日の有効期間、期限1か月前の更新・漏洩時の手順は[PKIの手順](RAUC-PKI.md)を使います。
 秘密鍵の本文をチャット、Issue、PRや画面共有へ出しません。Secretを唯一のbackupにしません。
-公開証明書は`board/cardputerzero/keys/rauc-ca.pem`と`board/cardputerzero/keys/rauc-release.pem`です。
-登録済みroot CAの有効期間は2026-12-07 11:39:26〜2036-12-04 11:39:26 UTC、releaseは2026-12-07 11:41:42〜2027-12-07 11:41:42 UTCです。
-両証明書のSHA-512 fingerprintは[PKIの公開証明書記録](RAUC-PKI.md#公開証明書とproductionの署名)を正本とします。利用者は次の順序で切り替えます。
+公開証明書のpath・有効期間・SHA-512 fingerprintは[PKIの公開証明書記録](RAUC-PKI.md#公開証明書とproductionの署名)を正本とします。利用者は次の順序で切り替えます。
 
 1. 固定OpenSSL 3.5.10を用意したoffline機で、[PKIの発行手順](RAUC-PKI.md#offlineでの発行)に従い暗号化root鍵・CAとrelease鍵・codeSigning証明書を新規発行します。root秘密鍵はofflineから出しません。
 2. 両公開証明書のDERのSHA-512 fingerprintを移送前後・別経路で照合し、chain、算法、用途、期限を確認します。今回の公開fileとhost試験の固定値は更新済みです。次回の証明書交換でも同じ照合を行います。

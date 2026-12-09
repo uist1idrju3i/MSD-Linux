@@ -39,7 +39,9 @@ PC、microSDリーダー、内容を消してよいmicroSD、別媒体へのバ�
 
 ## 3. 初回起動を確認する
 
-CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。製品はrootを`*`でロックし、通常のloginは`muromi`（UID/GID 1000、home `/data/home/muromi`）を使います。初回起動では、下記の暗号化dataの初期化後、login前に利用者のpasswordを2回入力し、保存・同期してからreadyへ進みます。管理操作はmuromi自身のpasswordでsudo再認証し、`sudo -i`も許可します。`NOPASSWD`は使いません。[製品認証の設計とQEMU確認範囲](design/r02-login.md)を参照してください。
+CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源で起動します。LCD・内蔵キーボードを含む起動と操作は実機での確認が残っています。
+
+製品はmuromiでloginし、管理操作には本人passwordでのsudo再認証を必要とします。root lock、初回password設定とreadyへ進む条件、権限とQEMU確認範囲は[製品認証の設計](design/r02-login.md#pr2-製品認証とr03の接続)を参照してください。
 
 [権限調査の旧設定照合](research/security/README.md#照合した範囲と限界)で記録したroot login有効・初期password空は、現行の製品設定ではありません。空passwordのroot loginは明示的な`BR2_MSD_DEVELOPMENT_IMAGE`に限ります。開発consoleを本番の認可手段として扱わず、不特定の人やネットワークにさらさないでください。
 
@@ -49,7 +51,7 @@ CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源
 
 p7はimage内で512 MiB（536,870,912 bytes）のzero領域です。初回起動ではLCD側のconsoleで新しいPINを2回入力し、表示されたrecovery keyを紙などSDの外へ保管して照合します。recovery keyは各初期化で1回だけ表示され、後から再表示できません。初期化が中断され、p7が`pending`のままなら、次回起動で再初期化し、新しいrecovery keyを表示します。その場合は以前のkeyが無効になるため、最新のkeyを保管し、古いkeyを破棄してください。実機のLCD・内蔵キーボードでの操作は未確認です。
 
-`S02msd-data`は初期化時だけ`msd-data-partition-grow`でp4とp7をディスク末尾へ広げ、LUKS2を作成します。`/dev/mapper/msd-data`上にDUP・xxhash64のBtrfsを作って`/data`へmountし、初期化のprogress表示中に`rauc-version init`で版下限を作り、同期と検査が成立してからlabelを`ready`へ更新します。下限の初期値は実行中の内部版です。通常起動ではinitを呼びません。fstabでの`/data`のmountや`resize2fs`は行いません。growや初期化に失敗すると、その場で起動を止め、ready・loginへ進みません。処理中は電源を切らず、停止後の案内に従ってください。実装の存在と、全カードでの拡張成功は別です。
+初期化の順序、partitionの拡張、版下限とreadyの条件、失敗時の停止は[/dataの初期化契約](design/data-unlock.md#p7の判定と初期化)を参照してください。処理中は電源を切らず、停止後の案内に従ってください。実装の存在と、全カードでの拡張成功は別です。
 
 次回からはPINで解錠します。PINを忘れた場合は空Enterからrecovery入力へ進み、解錠後に新しいPINを2回設定します。詳細は[/dataの初期設定・復旧](design/data-unlock.md)を参照してください。
 
