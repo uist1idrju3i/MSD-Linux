@@ -2,6 +2,17 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## DNS段2のprovider切替（2026-12-09）
+
+Quad9 853、同じ4 IPの8853、Cloudflare security 853の排他的な3 profileを使う。
+全addressの約10秒の到達不能、証明書・hostnameの検証失敗、既知名の連続2回のREFUSEDで次へ移る。
+個別のNXDOMAIN・SERVFAIL・DNSSEC bogusでは移らない。
+上位への復帰は30秒以上の間隔で連続3回の正常応答を条件とする。
+切替はroot管理のRAM fileをatomic置換し、Unboundを再起動してcacheを捨てる。
+probeはUID/GID 205・capabilityなし。同じCA・TLS 1.3最低版・group条件を使う。
+全停止時のunavailableとCloudflare選択時のprovider表示は英日併記し、永続writeは足さない。
+設計は[DNS契約](network.md)、受入結果と未確認は[段2の実験](../experiments/2026-12-09-dns-stage2.md)へ分ける。
+
 ## P1 networkの段階実装と追加決定（2026-12-08）
 
 DNSの追加決定は[resolver契約](network.md)を優先する。

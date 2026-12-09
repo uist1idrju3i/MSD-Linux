@@ -58,7 +58,9 @@ DNSは[Unbound DoT resolver](../../design/network.md)へ置き換える。
 RAMのresolv.confは127.0.0.1と::1だけとし、DHCP/RA hookからDNSを書かない。
 lease/address取得は維持する。段1はQuad9 853への認証済みDoTとlocal DNSSECだけを使う。
 UID/GID 205へexec前に降格し、NET_BIND_SERVICEだけを残す。cacheとlogはRAMだけ。
-provider切替は段2、RFC 5011の追跡と操作中のcheckpointは段3で実装する。
+固定profileを公開するcontrollerはroot、DoT probeはUID/GID 205・capabilityなしの子processへ分離する。
+段2のprovider切替は[DNS契約](../../design/network.md)と[段2の実験](../../experiments/2026-12-09-dns-stage2.md)へ記録する。
+RFC 5011の追跡と操作中のcheckpointは段3で実装する。
 
 資格情報は将来、利用者が明示的に「保存」を選んだ時だけ`/data/etc/msd-network/`へ保存する。
 root所有の0700 directory・0600 file、schema制限とatomic writeを使う決定である。

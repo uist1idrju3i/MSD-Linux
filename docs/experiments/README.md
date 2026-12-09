@@ -10,6 +10,7 @@
 
 | ID | S 番号 | 日付 | 状態 | 結論 |
 |---|---|---|---|---|
+| [DNS段2のprovider切替](2026-12-09-dns-stage2.md) | [CSV](2026-12-09-dns-stage2.csv) | 2026-12-09 | QEMUで確認 | local fixtureのfresh A/Bで排他的3 profile、到達不能・証明書失敗・連続REFUSED、復帰3回、cache破棄を確認。実機は未確認 |
 | [Unbound DNS段1](2026-12-08-dns-stage1.md) | [CSV](2026-12-08-dns-stage1.csv) | 2026-12-08 | host・製品build・QEMU A/Bを確認 | local試験CAのDoTでDNSSEC・TLS負条件・NTS同期・無書込みを確認。public Quad9はREFUSED。provider切替とRFC 5011は後続段階 |
 | [HTTPS更新のNTS gate](2026-12-08-rauc-nts-gate.md) | [CSV](2026-12-08-rauc-nts-gate.csv) | 2026-12-08 | host・製品build・QEMU Aを確認 | 同期前75・同期後HTTPS 404まで進行。非root偽造と古い状態は拒否。install完了は未確認 |
 | [NTS kernel同期の時系列](2026-12-08-nts-kernel-sync.md) | [CSV](2026-12-08-nts-kernel-sync.csv) | 2026-12-08 | A/B再起動を1200秒観測 | 初期校正・clamp・kernel PLL有効を確認。旧Aの600秒未同期は再現せず、実機RTCは未確認 |

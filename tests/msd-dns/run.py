@@ -9,6 +9,8 @@ import tempfile
 import threading
 import unittest
 
+from failover_fixture import answer as fixture_answer
+
 from pcap import counts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +30,9 @@ class DNS(unittest.TestCase):
         subprocess.run(['cc', '-Wall', '-Wextra', '-Werror',
                         f'-DDNS_CA_BUNDLE="{cls.base / "ca"}"', str(ROOT / 'tests/msd-dns/unit.c'),
                         '-o', str(cls.unit), '-lssl', '-lcrypto'], check=True)
+        cls.policy = cls.base / 'policy'
+        subprocess.run(['cc', '-Wall', '-Wextra', '-Werror',
+                        str(ROOT / 'tests/msd-dns/policy.c'), '-o', str(cls.policy)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -40,7 +45,8 @@ class DNS(unittest.TestCase):
                         f'MinProtocol={minimum}\nCipherString=DEFAULT:@SECLEVEL=2\nGroups={groups}\n')
         return dict(os.environ, OPENSSL_CONF=str(path))
 
-    def probe(self, maximum=ssl.TLSVersion.TLSv1_3, authname='dot.test', respond=True, wrong_ca=False):
+    def probe(self, maximum=ssl.TLSVersion.TLSv1_3, authname='dot.test', respond=True, wrong_ca=False,
+              rcode=0):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.maximum_version = maximum
         certificate, key = self.base / 'ca', self.base / 'key'
@@ -67,6 +73,8 @@ class DNS(unittest.TestCase):
                         if respond:
                             packet = bytearray(data)
                             packet[4] |= 0x80
+                            packet[9] = 1
+                            packet[5] = rcode
                             tls.sendall(packet)
             except (ssl.SSLError, OSError) as error:
                 errors.append(str(error))
@@ -134,6 +142,57 @@ class DNS(unittest.TestCase):
         result = self.probe(authname='wrong.test')
         self.assertEqual(result.returncode, 1)
         self.assertIn('DOT_PROBE=0', result.stdout)
+        self.assertIn('DOT_RESULT=2', result.stdout)
+
+    def test_decision_policy(self):
+        result = subprocess.run([self.policy], check=True, capture_output=True, text=True)
+        self.assertIn('flapping=bounded', result.stdout)
+
+    def test_exclusive_profile_inventory(self):
+        result = subprocess.run([self.unit, 'profiles'], check=True, capture_output=True, text=True)
+        self.assertEqual(result.stdout.splitlines(), [
+            'dns.quad9.net 853 9.9.9.9 149.112.112.112 2620:fe::fe 2620:fe::9',
+            'dns.quad9.net 8853 9.9.9.9 149.112.112.112 2620:fe::fe 2620:fe::9',
+            'security.cloudflare-dns.com 853 1.1.1.2 1.0.0.2 2606:4700:4700::1112 2606:4700:4700::1002'])
+
+    def test_response_classification(self):
+        for rcode, expected in ((5, 3), (3, 4), (2, 4)):
+            result = self.probe(rcode=rcode)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f'DOT_RESULT={expected}', result.stdout)
+
+    def test_profile_path_protection(self):
+        file = self.base / 'profile'
+        file.write_text('forward-zone:\n')
+        file.chmod(0o644)
+        command = [self.unit, 'check-path']
+        self.assertEqual(subprocess.run([*command, file]).returncode, int(os.geteuid() != 0))
+        file.chmod(0o666)
+        self.assertEqual(subprocess.run([*command, file]).returncode, 1)
+        link = self.base / 'profile-link'
+        link.symlink_to(file)
+        self.assertEqual(subprocess.run([*command, link]).returncode, 1)
+        self.assertEqual(subprocess.run([*command, self.base / 'absent']).returncode, 1)
+
+    def test_failover_fixture_answers(self):
+        root = bytes.fromhex('4d53010000010000000000000000060001')
+        soa = fixture_answer(root, 0)
+        self.assertEqual(soa[6:8], b'\0\1')
+        self.assertEqual(soa[17:21], bytes.fromhex('c00c0006'))
+        self.assertEqual(len(soa), 51)
+        query = root[:12] + b'\x05cache\x07example\x03org\0\0\1\0\1'
+        for profile in range(3):
+            response = fixture_answer(query, profile)
+            self.assertEqual(response[-4:], socket.inet_aton(f'198.51.100.{10 + profile}'))
+            self.assertEqual(response[6:8], b'\0\1')
+        for rcode in (2, 3, 5):
+            response = fixture_answer(root, 0, rcode)
+            self.assertEqual(response[3] & 15, rcode)
+            self.assertEqual(response[6:8], b'\0\0')
+
+    def test_failover_fixture_rejects_empty_packet(self):
+        with self.assertRaises(IndexError):
+            fixture_answer(b'', 0)
 
     def test_tls12_rejected(self):
         self.assertEqual(self.probe(maximum=ssl.TLSVersion.TLSv1_2).returncode, 1)
@@ -206,14 +265,13 @@ class DNS(unittest.TestCase):
                 self.assertIn('DNS unavailable / DNSを利用できません', result.stderr)
             else:
                 self.assertIn('-S ', calls.read_text())
-                self.assertEqual((root / 'runtime/forward.conf').read_bytes(),
-                                 (OVERLAY / 'etc/unbound/quad9-853.conf').read_bytes())
-                self.assertEqual((root / 'runtime/forward.conf').stat().st_mode & 0o777, 0o644)
+                self.assertFalse((root / 'runtime/forward.conf').exists())
+                self.assertEqual((root / 'runtime').stat().st_mode & 0o777, 0o755)
 
     def test_firewall_failure_prevents_start_and_ram_writes(self):
         self.init_script(True)
 
-    def test_firewall_success_publishes_single_root_profile(self):
+    def test_firewall_success_defers_profile_to_root_controller(self):
         self.init_script(False)
 
 

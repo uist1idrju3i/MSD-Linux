@@ -98,14 +98,12 @@ test "$seen_dns" = 1
 seen_monitor=0
 for file in /proc/[0-9]*/status; do
     test -r "$file" || continue
-    if grep -q '^Name:[[:space:]]*msd-dns-launch$' "$file"; then
+    if grep -q '^Name:[[:space:]]*msd-dns-launch$' "$file" && grep -q '^Uid:[[:space:]]*0' "$file"; then
         cat "$file"
-        awk '/^Uid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Gid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Cap(Eff|Prm|Bnd|Amb):/ {if($2!="0000000000000000") bad=1; n++}
-             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+        awk '/^Uid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
+             /^Gid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
              /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
-             END {exit bad || n!=7}' "$file"
+             END {exit bad || n!=2}' "$file"
         seen_monitor=$((seen_monitor+1))
     fi
 done
@@ -153,7 +151,7 @@ for scenario in wrong-ca fixture-valid wrong-authname tls12; do
     if test "$scenario" = wrong-ca; then bundle=/etc/ssl/certs/ca-certificates.crt; fi
     if test "$scenario" = wrong-authname; then authname=wrong.test; fi
     if test "$scenario" = tls12; then port=@TLS12_PORT@; fi
-    sed "s|tls-cert-bundle: .*|tls-cert-bundle: \"$bundle\"|" /run/dns-original.conf > /run/dns-test.conf
+    sed "s|tls-cert-bundle: .*|tls-cert-bundle: \"$bundle\"|;s|/run/msd-dns/forward.conf|/run/dns-test-profile.conf|" /run/dns-original.conf > /run/dns-test.conf
     printf 'forward-zone:\n  name: "."\n  forward-first: no\n  forward-tls-upstream: yes\n  forward-addr: 10.0.2.2@%s#%s\n' "$port" "$authname" > /run/dns-test-profile.conf
     /etc/init.d/S48msd-dns start
     sleep 5
@@ -170,6 +168,9 @@ done
 /etc/init.d/S48msd-dns stop
 umount /etc/unbound/unbound.conf
 umount /etc/unbound/quad9-853.conf
+if grep -q ' /usr/libexec/msd/msd-dns-launch ' /proc/mounts; then
+    umount /usr/libexec/msd/msd-dns-launch
+fi
 /etc/init.d/S48msd-dns start
 printf 'DNS_QEMU_DONE=1\n'
 '''
@@ -208,8 +209,19 @@ def main():
         command += upload('/run/dns-fixture-ca.pem', certificate.read_bytes(), '644')
         command += 'cp /etc/unbound/unbound.conf /run/dns-original.conf\n'
         if args.fixture:
+            header = args.out / 'fixture-profiles.h'
+            profile = '{"dot.test",{"10.0.2.2","10.0.2.2","10.0.2.2","10.0.2.2"},' + str(servers[0].server_address[1]) + '}'
+            header.write_text('#define DNS_PROFILE_TABLE {' + ','.join([profile] * 3) + '}\n')
+            launcher = args.out / 'fixture-launch'
+            subprocess.run([str(build / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
+                            '-O2', '-s', '-include', str(header),
+                            '-DDNS_CA_BUNDLE="/run/dns-fixture-ca.pem"',
+                            str(ROOT / 'package/msd-dns/launch.c'), '-o', str(launcher),
+                            '-lssl', '-lcrypto'], check=True)
+            command += upload('/run/dns-fixture-launch', launcher.read_bytes())
             fixture_setup = r'''
 /etc/init.d/S48msd-dns stop
+mount --bind /run/dns-fixture-launch /usr/libexec/msd/msd-dns-launch
 sed 's|tls-cert-bundle: .*|tls-cert-bundle: "/run/dns-fixture-ca.pem"|' /run/dns-original.conf > /run/dns-positive.conf
 printf 'forward-zone:\n  name: "."\n  forward-first: no\n  forward-tls-upstream: yes\n  forward-addr: 10.0.2.2@%s#dot.test\n' '@PORT@' > /run/dns-positive-profile.conf
 chmod 644 /run/dns-positive.conf /run/dns-positive-profile.conf
@@ -252,17 +264,17 @@ printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
         2200, 10, env, credentials=credentials, fresh=True, inspector=inspect,
         login_mode='user', admin_commands={'dns-evidence': ('/bin/sh', '-c', command)},
         preserve_evidence=True)
-    (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, status=status, seconds=seconds,
-        runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), indent=2) + '\n')
     for server in servers:
         server.shutdown()
         server.server_close()
     if not status:
         packets = counts((args.out / 'fresh.pcap').read_bytes())
         (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')
-        if packets['plaintext53'] or not packets['dot853']:
-            raise ValueError('unexpected plaintext DNS or missing DoT packets')
+        if packets['plaintext53'] or not packets['packets'] or (not args.fixture and not packets['dot853']):
+            status = 1
         print('DNS_PACKET_COUNTS=' + json.dumps(packets, sort_keys=True), flush=True)
+    (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, status=status, seconds=seconds,
+        runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), indent=2) + '\n')
     print(f'DNS_QEMU slot={args.slot} fresh=1 status={status} seconds={seconds}', flush=True)
     raise SystemExit(status)
 

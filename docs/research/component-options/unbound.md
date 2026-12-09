@@ -159,7 +159,7 @@ config適用・TLS 1.2拒否・group交渉はstage 2で試験する。
 `iterator/iter_utils.c`の`iter_filter_order()`はRTT帯域で候補を選び、近い候補を乱択する。
 853と8853やCloudflareを同じ節へ並べる案は、利用者指定の順位を満たさないため採用しない。
 
-1つのUnboundと切替controllerを提案する。各profileはIPv4/IPv6を含み、内部のIP選択はUnboundへ任せる。
+段2は1つのUnboundと切替controllerを使う。各profileのIPv4/IPv6選択はUnboundへ任せる。
 
 | 順位 | authname | 全address | port |
 |---|---|---|---|
@@ -167,13 +167,13 @@ config適用・TLS 1.2拒否・group交渉はstage 2で試験する。
 | 2 | dns.quad9.net | 同じ4 IP | 8853 |
 | 3 | security.cloudflare-dns.com | 1.1.1.2、1.0.0.2、2606:4700:4700::1112、2606:4700:4700::1002 | 853 |
 
-controllerが固定3 profileから選び、root所有の`/run/msd-dns/forward.conf`をatomic置換して再起動する案。
+controllerが固定3 profileから選び、root所有の`/run/msd-dns/forward.conf`をatomic置換して再起動する。
 remote-controlは使わない。切替時はcacheを捨て、provider間でfiltering結果を混ぜない。
-元のprofileへ戻す確認は30秒間隔・連続成功を条件にする案で、切替timeoutと回数は利用者確認後に固定する。
+上位への復帰は30秒以上の間隔で連続3回の正常応答を条件にする。
 probeはUID 205・caps空で同じTLS/CA/hostname条件を使い、平文DNSを送らない。
-初期案では「到達不能」は全IPでのTCP接続不能/timeoutとし、
+全IPのTCP/TLS失敗が約10秒続くと次へ移る。
 1 queryのNXDOMAIN・SERVFAIL・DNSSEC bogusを理由にbackupへ移さない。
-認証失敗は拒否として区別し、port遮断と同じ切替条件に含めるかは判断待ちである。
+証明書・hostname失敗と既知名への連続2回のREFUSEDも切替条件とする。
 Cloudflareへ切り替わった状態は、filtering主体が変わるため利用者に示す。
 
 ## DNSSEC、privacy、可用性の背反
@@ -347,11 +347,8 @@ forward-zone:
 
 ## 次段階の判断と受入れ
 
-利用者に確認するのは、優先制御用controllerと再起動時のcache破棄、
-到達不能の定義・切替と復帰の時間、証明書失敗時の扱いである。
-あわせてTLS 1.3必須、署名skew 0、DSA/GOST無効、chrootなしとbind capability保持、
-static anchor更新期限、期限切れcache禁止、QPS制限なしの背反を確認する。
-これらは固定決定の実現方法又は追加強化の提案である。
+段1・段2の現行採否は[DNS設計](../../design/network.md)を優先する。
+署名skewは既定値を使う。RFC 5011のRAM追跡と操作中checkpointは段3で実装する。
 
 stage 2はcheckconf・製品build・legal-info、DNSSEC/filtered/CD付き応答、
 誤CA・誤hostname・TLS 1.2拒否、port/provider切替、両IP系の断線、OOM・log上限を試す。
