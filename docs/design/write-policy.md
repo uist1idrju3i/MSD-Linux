@@ -28,8 +28,7 @@ consoleへ届くkernel log、fbconとserial consoleの出力も同じ扱いで�
 
 ## R02 PR2のpassword保存（製品QEMUで確認・実機未確認）
 
-利用者による初回設定・変更と、通常起動の読取りを分けた[認証の書込み台帳](auth-write-policy.md)を参照してください。
-target・QEMUでは未確認であり、製品受入済みではありません。
+[認証台帳](auth-write-policy.md)の初回設定・passwd・recoveryを製品QEMUで確認済み。実機・通常起動のblock書込み量は未確認です。
 
 ## PR C段1の起動接続
 
@@ -165,7 +164,7 @@ boot中の日本語fontの選定は行いません。この言語の決定はpro
 | `/dev`、`/dev/log`、inputのsymlink | devtmpfs上のnode・socket | mdev、syslogd、cardputer-keyboard。SD上のdevice fileではありません |
 | hwinfo、ready、keyboard処理 | `/run/msd/hardware`、`/run/msd-ready`、`/dev/input` | S97msd-hwinfo、S98msd-ready、cardputer-keyboard |
 | watchdog、sysctl、keymap、module load | device・kernelの状態。pidや診断logは `/run`・`/tmp` | S01msd-watchdog、S02sysctl、S04msd-keymap、S10mdev、S11modules。SDへの保存処理ではありません |
-| 更新bundleのコピー・検証 | `/run/msd-rauc/.update.*` | msd-rauc-update。RAMのprivateな写しで署名検証・install・readbackを行い、終了時に削除する |
+| 更新の一時状態 | local bundleは`/run/msd-rauc/.update.*`。HTTPS/NBDはUID 201・RAM cache | [更新入口](rauc-update-entry.md)。永続writeは上のRAUC表 |
 
 tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、memory pressure時にRAMのpageを圧縮して保持します。tmpfsの配置は変えません。[今回の記録](../experiments/2026-11-13-seedrng-zram.md)と[過去のQEMU実験](../experiments/2026-10-21-qemu-zram.md)を分けて参照します。
 
@@ -175,14 +174,15 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 
 | 経路 | 現行の到達条件と書き込み先 | 判定・残る範囲 |
 |---|---|---|
+| firewall | markerは/run | [S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)。SD writeなし |
 | syslogd / klogd | S01syslogdとS02klogdが起動。default引数は空で、klogd→syslogd→`/var/log/messages`、rotation先も同じdirectory | QEMUのprocess一覧で両daemonを確認。RAM配置を維持し、設定変更後の外部log先は再確認します |
-| crond | S50crondが起動。生成BusyBoxの既定は `/etc/cron/crontabs`、logはsyslog | 現行rootfsにjobはありません。後で `/data/etc/cron` に置かれたjobはoverlayのlowerから読めるため、そのjobの書き込み先を別途審査します |
+| crond | S50crondが起動。既定は`/etc/cron/crontabs`、logはsyslog | jobなし。S03はRO etcとRAM upperを使い、data lowerは撤去済み。追加jobの保存先は別途審査します |
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |
-| DHCP / resolver | S45/S48のcache・log・profile・status・resolv.confはRAMのみ。永続writeなし | 静的anchorは不変rootfs。RFC 5011は段3へ。[DNS契約](network.md) |
+| DHCP / resolver | S45/S48のcache・log・profile・status・resolv.confはRAMのみ。永続writeなし | [DNS段1/2](network.md)は実装済み。静的anchorはrootfs。RFC 5011は未実装・作業中断中 |
 | Wi-Fi保存 | 明示的な保存だけを将来/data/etc/msd-networkへ許可する[決定](product-decisions.md) | stage 3で実装。現在のsupplicantは空のRAM設定で保存しない |
 | NTS・RTC | 同期markerも/run、統計無効。RTC無効時は手動設定待ち | STA_UNSYNC解除後のI2C更新。SD writeなし。実機未確認。[初回の期限と11分mode](time-sync.md) |
 | SSH / host key / known_hosts | Dropbear・OpenSSH・PuTTYは製品未選択。`/etc/dropbear`、host key生成init、SSHのknown_hosts更新は現行経路にありません。[client限定比較](../experiments/2026-11-23-ssh-client-compare.md)はRAM内の別rootで実行しました | 未対応。clientの秘密鍵・known_hostsとserverのhost keyを分け、保存先・利用者の登録操作・progressを設計します。PuTTYのrandomseed更新も対象です。実験で永続writeの例外を承認したものではなく、鍵を毎回RAMで作る案も採用していません |
-| shell history | BusyBox ashの保存機能は有効。既定HISTFILEは `$HOME/.ash_history`、rootのHOMEはSquashFS上の `/root` | 既定pathへ永続書き込みはできません。利用者によるHOME/HISTFILE変更や、アプリの作業directory変更は別扱いです |
+| shell history | BusyBox ashの保存機能は有効。既定HISTFILEは`$HOME/.ash_history`。muromiのHOMEは`/data/home/muromi` | 永続書込みの候補。保存時機・量・§10適合は未確認。HOME/HISTFILE変更とアプリの書込みも別途審査します |
 | swap / zram / zswap | `CONFIG_ZRAM=y`、zstd backendとzsmallocもbuilt-in。S99msd-zramのbackground workerがPID 1のconsole getty／login／shell開始を待ち、1秒後にMemTotalの約50%をpriority 100でswaponします | 対応済み。QEMUでlogin prompt後の有効化と負荷時のswap使用を確認。圧縮はzstd優先、なければlzo-rle。writebackはkernelで無効にし、disk swapやbacking deviceを使いません。zswapも既定で無効です |
 | core dump | `CONFIG_COREDUMP=y`、既定patternは `core`。QEMUのshellのsoft limitは0。kernelの初期RLIMIT_COREも0 | 任意のprocessがlimitと作業directoryを変えれば `/data` へcoreを書けます。全processのlimitsとcrash動作は未測定です |
 | pstore / ramoops | kernel設定は有効。予約RAMを使い、SDへ回収するdaemonはありません | RAMの保持とSD永続化を区別します。panic・再起動後の回収は今回未測定です |
