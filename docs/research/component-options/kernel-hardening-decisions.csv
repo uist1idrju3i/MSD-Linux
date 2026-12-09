@@ -1,0 +1,16 @@
+symbol_or_mount,baseline,adopted,decision,reason
+CONFIG_DEVMEM,y,n,adopted,利用者承認済み。手動MMIO診断を除く
+CONFIG_DEBUG_FS,y,y,keep,driver内APIを残す
+CONFIG_DEBUG_FS_ALLOW_ALL,y,n,adopted,filesystem登録を許す既定値を置換する
+CONFIG_DEBUG_FS_DISALLOW_MOUNT,n,y,adopted,APIを残してmountを拒否する
+CONFIG_BPF_SYSCALL,y,n,adopted,loaderを除きclassic BPFとseccompは残す
+CONFIG_BPF_UNPRIV_DEFAULT_OFF,y,n,derived,BPF_SYSCALLに依存するため従来の明示yを除く
+CONFIG_MAGIC_SYSRQ,y,y,keep,powerfailのhandle_sysrq(u)を残す
+CONFIG_MAGIC_SYSRQ_SERIAL,y,n,adopted,serial BREAK経由のSysRqを除く
+CONFIG_MAGIC_SYSRQ_DEFAULT_ENABLE,0x1f6,0x20,adopted,powerfailのremount bitを残す
+/tmp,"mode=1777,nosuid,nodev","mode=1777,nosuid,nodev,noexec",adopted,一時領域の直接実行を拒否する
+/dev/shm,mode=1777,"mode=1777,nosuid,nodev,noexec",adopted,共有memory領域の直接実行を拒否する
+/run,"mode=0755,nosuid,nodev","mode=0755,nosuid,nodev",keep,RAUCと試験の実行領域を維持する
+/data,exec,exec,keep,userのprogramを今回制限しない
+CONFIG_SECURITY_APPARMOR,y,y,keep,profile統合は別課題
+CONFIG_SECURITY_LANDLOCK,y,y,keep,ruleset統合は別課題

@@ -4,6 +4,9 @@
 
 2026-12の製品kernel/BR2の全symbol値と強化候補は[安全性調査](../security/kernel-hardening-2026-12.md)を参照する。従来の表は当時の採取条件のまま保持する。
 
+2026-12-09に承認したkernel・mount制限は[採用表](kernel-hardening-decisions.csv)と
+[製品契約](../../design/kernel-security.md)に記録する。全optionの旧採取値とは別に扱う。
+
 [2026-12監査の不足と4段階PR](audit-gaps.md)に、最新の全package/実効compile・link・既定値と旧inventoryの差をまとめる。全optionの採否完了という意味ではない。R17/R18/P2-2で記録、証拠、削減、最適化を分ける。
 
 ## 何が分かるか

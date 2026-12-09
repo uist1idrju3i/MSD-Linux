@@ -2,6 +2,18 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## kernelの診断入口とtmpfs（2026-12-09）
+
+状態: 実装済み。最終config・QEMU fresh A/B・GPIO6を確認。実機は未確認。
+
+利用者はDEVMEM=n、DEBUG_FS_DISALLOW_MOUNT=y、BPF_SYSCALL=n、
+MAGIC_SYSRQ_SERIAL=n、MAGIC_SYSRQ_DEFAULT_ENABLE=0x20を承認した。
+MAGIC_SYSRQ=yを保持し、powerfailのkernel内handle_sysrq('u')が使うremount bitを残す。
+/tmpと/dev/shmはnosuid,nodev,noexecにする。
+AppArmor・Landlockの状態と/data・/runのexecは変えない。
+[製品契約](kernel-security.md)、[採用表](../research/component-options/kernel-hardening-decisions.csv)、
+[実験記録](../experiments/2026-12-09-kernel-hardening.md)で入力と確認範囲を分ける。
+
 ## P1 networkの段階実装と追加決定（2026-12-08）
 
 DNSの追加決定は[resolver契約](network.md)を優先する。
