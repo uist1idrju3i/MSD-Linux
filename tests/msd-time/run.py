@@ -80,6 +80,19 @@ class TimeTests(unittest.TestCase):
                 self.assertIn('time change notification', result.stderr)
                 self.assertFalse(result.time_known)
 
+    def test_cancel_qemu_cli_rejects_incomplete_or_short_runs(self):
+        runner = ROOT / 'tests/msd-time/cancel_qemu.py'
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'unused'
+            for arguments, expected in [([], 2), (['--help'], 0),
+                                        (['--build', '/unused', '--out', str(output),
+                                          '--boots', '9'], 2)]:
+                with self.subTest(arguments=arguments):
+                    result = subprocess.run(['python3', str(runner), *arguments],
+                                            capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, expected, result.stderr.decode())
+                    self.assertFalse(output.exists())
+
     def test_time_notification_error_is_fatal(self):
         result = self.probe('wait-error')
         self.assertEqual(result.returncode, 1)
