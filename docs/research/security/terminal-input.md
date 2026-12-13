@@ -9,7 +9,9 @@ BusyBox 1.38.0の`bb_ask_noecho`は、promptを表示してからechoを切っ�
 
 ## BusyBoxの修正と限界
 
-先に`tcgetattr`と`tcsetattr(TCSAFLUSH)`を成功させ、事前入力を捨ててからpromptを出す。
+先に`tcgetattr`・`tcflush(TCIFLUSH)`・`tcsetattr(TCSANOW)`を成功させ、
+事前入力を捨て、echoを切ってからpromptを出す。復元も送信完了を待たずに行う。
+TCSAFLUSHではserialの出力停止中に送信待ちでsignal処理へ戻れないため使わない。
 設定失敗時はpromptもreadも行わず、復元失敗時もpasswordを返さない。
 SIGINT・SIGALRM・SIGHUP・SIGQUIT・SIGTERM・SIGPIPE・SIGTSTPを扱い、
 TTYを復元してから元のhandler・signal maskへ戻す。
@@ -23,6 +25,9 @@ TTYと入出力fdのflagを復元してからhandlerとmaskを戻し、必要な
 SIGKILL・SIGSTOP、致命的な実行時故障、復元syscall自体の失敗での復元は保証できない。
 
 ## ほかの入力経路
+
+次の表はpromptとecho解除の順序の監査である。他のhelperについては、
+今回のserial送信停止中のTCSAFLUSH待ちを再試験していない。
 
 | 入力経路 | 現行の順序・到達性 | 今回の扱い |
 |---|---|---|

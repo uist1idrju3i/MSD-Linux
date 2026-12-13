@@ -1,6 +1,6 @@
 # BusyBoxのpassword promptとecho解除
 
-- 状態: host 11試験・製品build・QEMUの再起動20回でecho 0件を確認。実機は未確認
+- 状態: 最新の修正はhost 19試験・製品build・fresh 1回と再起動5回でecho 0件を確認。過去のbinaryの結果は別節に保持。実機は未確認
 - 基準: mainの`c2d874278ed4113495c9c8600b460ef6636ede43`
 - 対象: BusyBox 1.38.0の`bb_ask_noecho`
 - 関連: [認証設計](../design/r02-login.md)、[権限](../research/security/privileges.md)
@@ -184,3 +184,75 @@ privacy監視は有効のままpassword-echo検出0件だった。QEMUの失敗�
 生値は同名CSV、起動logとprocess情報は`output/noecho-qemu-review-01/`、
 生logのhash一覧は`output/dns-stage3/noecho-review-final-evidence.json`にある。
 そのSHA-256は`65d85588a765d8460500bd25c7c4095a6df5aacb9003b47d7dff1f4bc97fbbc3`。
+
+## TCSAFLUSHの送信待ちの再検査
+
+最新mainの19f69c0を基準とし、DNS branchには取り込まない別branchで行う。
+設定と復元のTCSAFLUSHは送信完了を待つため、serialの出力停止中に進めなくなり得る。
+その間はsignalをblockしており、setupではtimeout timerもまだ開始していない。
+
+まずLinux PTYで12,032 bytesをqueueに残し、TCOOFF後のTCSAFLUSHを調べた。
+このhostでは直ちに戻った。このPTYで送信待ちを再現しなかったため、
+PTY harnessのtcsetattrに、TCSAFLUSHだけを再開通知まで待たせる故障注入を加える。
+その間にSIGINTとSIGALRMがpendingになること、5秒では終了せず、
+送信再開を模した通知後に戻ることを負の対照として検査する。
+これは実シリアルでの再現ではない。
+
+設定・復元ともtcflush(TCIFLUSH)とtcsetattr(TCSANOW)へ変える。
+promptより前にechoを切り、入力flushやtermios設定が失敗したらpasswordを読まない。
+復元側ではflush失敗でもtermios復元を試みる。旧flag・handler・maskの復元を維持する。
+故障注入のsetupとrestoreを新しい2試験としてhost試験へ加える。
+既存の通常・空入力・EOF・timeout・signal・fail closedの試験も全件通ることを求める。
+
+warmなoutput-rauc-tls-productでBusyBoxとDNSをdircleanし、
+DNS branchだけのanchor helperをtargetから除いて最新mainの構成で製品を再buildする。
+source・target・SquashFS・SD両rootfsとBusyBox hashを照合する。
+新しいoutput/noecho-qemu-tcsaflush-01でfresh 1回、同一diskの再起動login 5回を行う。
+privacy監視を有効に保ち、全回status 0、guest binary hash一致、
+password-echo 0件を採用条件とする。失敗したらその場で止めて診断を残す。
+前節までの記録を上書きせず、実機・UART停止・物理電源断の検証とは区別する。
+
+最初の追加host試験では、setupの負の対照の停止をprompt loopで拾い、
+意図したcommunicateのtimeoutに届かなかった。これは計測器の誤りとして
+output/noecho-tcsaflush-before.logを保全した。restore側では旧実装が
+送信待ちの故障注入から戻らないことを同時に検出した。
+setupの停止もcommunicateで扱うよう直した後のhost試験は19件成功した。
+復元時のinput flush失敗でもTTY復元を試み、passwordを返さないことも検査する。
+
+製品buildは終了0。適用後のsource、mainのDNS・time sourceとbuild source、
+targetとSquashFS内のbinary、SD imageのA/B両rootfsが一致した。
+旧DNS imageはtcsaflush-baseline.img.xzへ保存し、展開後のhashを元と照合した。
+各入力と成果物のhashはoutput/dns-stage3/tcsaflush-image-hashes.json、
+buildと照合のlogはoutput/noecho-tcsaflush-build.logと
+output/noecho-tcsaflush-image.logへ保存した。
+
+最終host試験は19件成功（25.104秒）。復元時のflush失敗も含む。
+製品codeの入力は19f69c0に今回のBusyBox patchを適用した作業treeであり、
+以下のhashで識別する。記録を追記した後もpatchとbinaryは変えていない。
+
+| 入力・成果物 | SHA-256 |
+|---|---|
+| 適用後のbb_askpass.c | `ea5478e95330374566947065541b4c2173ddcb7fc9656b77b0049d3ef7325869` |
+| target・SquashFS内のBusyBox | `c39c3fa9f84e4fd80ebf5275b96ff2f265a32ba426a53a455c6c3185b0b3b4fd` |
+| SquashFS・SD A/B rootfs | `eb2c155feffe4b6d4194d025982cefda8a25ee7d03cd3bf63b35eeb159cdd6be` |
+| SD image | `766c4d6f65a34f107124057c35c29a5f6fbaea30ec6de097d68923fd8761613a` |
+
+```text
+NOECHO_QEMU phase=fresh status=0 seconds=572
+NOECHO_QEMU phase=restart-01 status=0 seconds=108
+NOECHO_QEMU phase=restart-02 status=0 seconds=104
+NOECHO_QEMU phase=restart-03 status=0 seconds=108
+NOECHO_QEMU phase=restart-04 status=0 seconds=110
+NOECHO_QEMU phase=restart-05 status=0 seconds=107
+NOECHO_QEMU restarts=5 password_echo=0 status=0
+TCSAFLUSH_QEMU_EXIT=0
+```
+
+freshと再起動5回すべてでguest BusyBox hashが一致し、秘密漏出の検査が成功した。
+各回ともQMP quit成功・終了0・回収済みで、強制終了やerrorはない。
+再起動5回は最小104秒・中央値108秒・最大110秒。今回の起動の失敗は0件だった。
+6個のprocess結果、6個のlog、集計と入力など22 fileのhashを
+output/dns-stage3/tcsaflush-final-evidence.jsonへ保存した。
+そのSHA-256は`d81e5415e0081568946c619e13a876eb009cac35a490b0a98499c17e10625d1a`。
+起動中のlogと同一diskはoutput/noecho-qemu-tcsaflush-01に保持する。
+このQEMUでは、停止中の実UARTの送信待ちそのものは検査していない。

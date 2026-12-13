@@ -16,6 +16,12 @@ POLLIN直後のflushとSIGINT、IXONによるCtrl+S相当の出力停止もPTY�
 stdoutを別のopen file descriptionにした場合も、flagの復元とsignalを検査する。
 これは実QEMUの試験とは別であり、製品のprivacy監視を無効にはしない。
 
+送信待ちの試験では、PTY上の出力を止め、TCSAFLUSHにだけ再開待ちを注入する。
+TCSAFLUSHを戻した負の対照はSIGINT・SIGALRMをpendingにしたまま5秒を超えて待ち、
+再開通知で戻る。修正後のTCIFLUSHとTCSANOWはその待ちに入らない。
+setupとrestoreの両方、input flush失敗時のfail closedとTTY復元を検査する。
+実UARTの送信queueはPTYで再現できるとは限らず、この試験はその故障modelである。
+
 ```sh
 docker/msd-dev python3 tests/busybox-noecho/qemu.py \
   --build output-rauc-tls-product --out output/noecho-qemu-01 --restarts 20

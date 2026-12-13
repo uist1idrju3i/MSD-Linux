@@ -87,7 +87,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -	sigaction(SIGINT, &sa, &oldsa);
 +	tio.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
 +	restore_tty = 1;
-+	if (tcsetattr(fd, TCSAFLUSH, &tio) != 0)
++	if (tcflush(fd, TCIFLUSH) != 0 || tcsetattr(fd, TCSANOW, &tio) != 0)
 +		goto out;
 +	outflags = fcntl(STDOUT_FILENO, F_GETFL);
 +	if (outflags < 0 || fcntl(STDOUT_FILENO, F_SETFL, outflags | O_NONBLOCK) != 0)
@@ -142,15 +142,17 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -	if (timeout) {
 + out:
 +	if (timer)
-@@ -88,0 +95,7 @@
+@@ -88,0 +95,9 @@
 +	if (restore_tty) {
 +		int r;
++		if (tcflush(fd, TCIFLUSH) != 0)
++			failed = 1;
 +		do {
-+			r = tcsetattr(fd, TCSAFLUSH, &oldtio);
++			r = tcsetattr(fd, TCSANOW, &oldtio);
 +		} while (r != 0 && errno == EINTR);
 +		if (r != 0)
 +			failed = 1;
-@@ -90,4 +103,24 @@
+@@ -90,4 +105,24 @@
 -	sigaction_set(SIGINT, &oldsa);
 -	tcsetattr(fd, TCSANOW, &oldtio);
 -	bb_putchar('\n');

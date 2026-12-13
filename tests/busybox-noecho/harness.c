@@ -2,7 +2,7 @@
 #include "libbb.h"
 #include <stdarg.h>
 
-static int reads, sets;
+static int reads, sets, flushes;
 
 static int fault(const char *name)
 {
@@ -21,11 +21,35 @@ static int test_set(int fd, int action, const struct termios *t)
 {
 	sets++;
 	fprintf(stderr, "SET_ACTION=%d\n", action);
+	if (action == TCSAFLUSH &&
+	    ((fault("drain-setup") && sets == 1) || (fault("drain-restore") && sets == 2))) {
+		char resumed;
+		sigset_t pending;
+		raise(SIGINT);
+		raise(SIGALRM);
+		sigpending(&pending);
+		fprintf(stderr, "MODELED_DRAIN_WAIT=1\nDRAIN_SIGNALS_PENDING=%d\n",
+			sigismember(&pending, SIGINT) && sigismember(&pending, SIGALRM));
+		if (read(atoi(getenv("NOECHO_DRAIN_FD")), &resumed, 1) != 1)
+			return -1;
+		fprintf(stderr, "MODELED_DRAIN_RESUMED=1\n");
+	}
 	if ((fault("set") && sets == 1) || (fault("restore") && sets == 2)) {
 		errno = EIO;
 		return -1;
 	}
 	return tcsetattr(fd, action, t);
+}
+
+static int __attribute__((unused)) test_flush(int fd, int queue)
+{
+	flushes++;
+	fprintf(stderr, "FLUSH_ACTION=%d\n", queue);
+	if (fault("flush") || (fault("flush-restore") && flushes == 2)) {
+		errno = EIO;
+		return -1;
+	}
+	return tcflush(fd, queue);
 }
 
 static ssize_t test_read(int fd, void *buffer, size_t size)
@@ -63,6 +87,7 @@ static int __attribute__((unused)) test_fcntl(int fd, int command, ...)
 
 #define tcgetattr test_get
 #define tcsetattr test_set
+#define tcflush test_flush
 #define read test_read
 #define fcntl test_fcntl
 #include BB_SOURCE
