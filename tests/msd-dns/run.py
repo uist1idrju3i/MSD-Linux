@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import ast
 import json
 import os
 from pathlib import Path
@@ -124,6 +125,23 @@ class DNS(unittest.TestCase):
             result = subprocess.run(['grep', '-q', expression], input=text, text=True,
                                     capture_output=True)
             self.assertEqual(result.returncode, expected)
+
+    def test_qemu_failure_diagnostics_preserve_status(self):
+        tree = ast.parse((ROOT / 'tests/msd-dns/qemu.py').read_text())
+        diagnostics = next(ast.literal_eval(node.value) for node in tree.body
+                           if isinstance(node, ast.Assign) and any(
+                               isinstance(target, ast.Name) and target.id == 'STARTUP_DIAGNOSTICS'
+                               for target in node.targets))
+        for command, status in (('', 0), ('exit 0', 0), ('dns_phase=fixture; exit 7', 7)):
+            with self.subTest(command=command):
+                result = subprocess.run(['/bin/sh', '-c', diagnostics + command],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, status)
+                if status:
+                    self.assertIn('DNS_FAILURE phase=fixture status=7', result.stdout)
+                    self.assertIn('DNS_FAILURE_DIAGNOSTICS_DONE=1', result.stdout)
+                else:
+                    self.assertEqual(result.stdout, '')
 
     def test_evidence_requires_complete_results_and_new_archive(self):
         with tempfile.TemporaryDirectory() as directory:

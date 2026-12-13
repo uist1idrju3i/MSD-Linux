@@ -35,3 +35,12 @@ startup-time,fresh-A-diagnostic,1,seconds,554,second,true,time-knownとUnbound�
 startup-gate,fresh-A-diagnostic,1,guest_started,0,bool,false,image copy中の空き容量不足。元の失敗原因とは別
 startup-gate-02,time-reset-diagnostic,1,seconds,640,second,false,runner終了0だが1970年への設定が失敗し予定条件を満たさない
 startup-gate-02,time-reset-diagnostic,1,ready_markers,20,count,false,現在時刻付近からの変更であり大きな時刻変更の成功20回とは扱わない
+resume-02-dns-host,outer-status-captured,1,existing_tests_passed,23,count,true,output/dns-stage3/resume-02-dns-host.log。anchor 10件も成功。外側終了0
+resume-02-rauc-host,outer-status-captured,1,entry_tests_run,52,count,true,output/dns-stage3/resume-02-rauc-host.log。skip 1件。runner 59件とmatrix 16件も成功。外側終了0
+resume-03-dns-host,failure-diagnostics,1,existing_tests_passed,24,count,true,output/dns-stage3/resume-03-dns-host.log。正常と空commandと終了7を検査。anchor 10件も成功。外側終了0
+qemu-A-02,old-image-startup-reproduction,1,seconds,920,second,true,終了0。image内anchor sourceは現行変更前なので最終A受入れには数えない
+qemu-A-02,old-image-startup-reproduction,1,idle_writes_delta,0,count,true,通常通信の前後mmcblk0は284 writesと79464 sectorsで不変
+qemu-A-02,old-image-startup-reproduction,1,operation_writes_delta,24,count,true,checkpoint操作後は308 writesと80208 sectors。操作後30秒idleも不変
+startup-gate-03,verified-1971-clock-reset,1,seconds,648,second,true,終了0。診断のみ。全20回で1971年への設定成功と変更前marker不在を確認
+startup-gate-03,verified-1971-clock-reset,1,ready_markers,20,count,true,全20回で現在時刻への変更後にtime-known生成。1秒待機回数の最小と最大は0。元の失敗は未再現
+qemu-A-01,pcap-reinspection,1,tcp_packets,0,count,true,全20 packetsはARP 5とICMPv6 11とDHCPv4 4。通信前の停止位置は特定できない

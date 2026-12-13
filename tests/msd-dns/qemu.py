@@ -8,7 +8,6 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import threading
@@ -35,7 +34,35 @@ def upload(path, content, mode='700'):
             f'chmod {mode} {path}\n')
 
 
-PROBE = r'''
+STARTUP_DIAGNOSTICS = r'''
+dns_phase=preflight
+dns_exit() {
+    dns_status=$?
+    trap - EXIT
+    if test "$dns_status" -ne 0; then
+        set +e
+        printf 'DNS_FAILURE phase=%s status=%s\n' "$dns_phase" "$dns_status"
+        date -u
+        cat /proc/uptime
+        ls -ln /run/msd-time /run/msd-dns /run/msd-dns/anchor
+        cat /run/msd-time/launcher.log /run/msd-dns/launcher.log
+        for file in /proc/[0-9]*/status; do
+            test -r "$file" || continue
+            if grep -qE '^Name:[[:space:]]*(msd-time-launch|msd-dns-launch|unbound|ntpd)$' "$file"; then
+                cat "$file"
+                pid=${file#/proc/}; pid=${pid%/status}
+                cat /proc/$pid/fdinfo/*
+            fi
+        done
+        printf 'DNS_FAILURE_DIAGNOSTICS_DONE=1\n'
+    fi
+    exit "$dns_status"
+}
+trap dns_exit EXIT
+'''
+
+
+PROBE = STARTUP_DIAGNOSTICS + r'''
 set -eu
 uname -a
 sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch /usr/sbin/ntpd
@@ -62,6 +89,7 @@ for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
     awk '{print $5, $7}' /sys/class/block/$part/stat
 done > /run/dns-writes-before
 date -u -s '@APPROXIMATE@'
+dns_phase=unbound-start
 i=0
 while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
     test "$i" -lt 30
@@ -69,7 +97,9 @@ while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
     i=$((i+1))
 done
 sleep 3
+dns_phase=checkconf
 /usr/sbin/unbound-checkconf
+dns_phase=acceptance
 /usr/sbin/unbound -V
 awk '$5=="/etc/unbound" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/self/mountinfo
 id msd-dns
@@ -237,7 +267,7 @@ printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
         command += PROBE.replace('@FIXTURE_SETUP@', '')
         command += "printf 'DNS_QEMU_DONE=1\\n'\n"
     image = args.out / 'disk.img'
-    shutil.copyfile(build / 'images/sdcard.img', image)
+    subprocess.run(['cp', '--sparse=always', '--', str(build / 'images/sdcard.img'), str(image)], check=True)
     with image.open('r+b') as stream:
         stream.truncate(1 << (image.stat().st_size - 1).bit_length())
     boot = module('dns_boot', ROOT / 'board/cardputerzero/qemu/boot-test.py')
