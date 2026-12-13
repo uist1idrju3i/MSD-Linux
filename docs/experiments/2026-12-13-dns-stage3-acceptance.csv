@@ -1,0 +1,14 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+resume-06-archive,baseline,1,matching_files,2,count,true,previous image and squashfs retained
+resume-06-build,merged-product,1,status,0,exit,true,warm build after busybox and msd-dns dirclean
+resume-06-image,merged-product,1,status,0,exit,true,source and image binaries and both SD rootfs slots match
+accept-busybox-A-01,slot-A-fresh,1,status,1,exit,false,unbound-start failure; direct base runner cannot complete stage3 acceptance
+accept-busybox-A-01,slot-A-fresh,1,elapsed,652,seconds,false,failed trial excluded from success timing statistics
+accept-busybox-A-02,slot-A-fresh,2,status,,exit,false,not executed; stopped after first failure
+accept-busybox-A-03,slot-A-fresh,3,status,,exit,false,not executed; stopped after first failure
+accept-busybox-B-01,slot-B-fresh,1,status,,exit,false,not executed; stopped after first failure
+accept-busybox-B-02,slot-B-fresh,2,status,,exit,false,not executed; stopped after first failure
+accept-busybox-B-03,slot-B-fresh,3,status,,exit,false,not executed; stopped after first failure
+accept-busybox-A-01,slot-A-reboot,1,status,,exit,false,not executed; fresh failed before checkpoint
+accept-busybox-A-01,privacy,1,disclosures,0,count,true,harness secret leakage check passed
+accept-busybox-A-01,pcap,1,packets,20,count,true,failure capture; plaintext53=0 and TCP853=0

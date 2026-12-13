@@ -8,6 +8,11 @@
 
 書き込みの経路を調べた過去の記録は、[書き込み経路・read-only policy案・S3](../research/storage/write-policy-and-s3.md) にあります。この台帳では、現行の扱いと置換前の記録を分けて示します。
 
+DNS段階3のRAM追跡と操作中checkpointはこのbranchで実装済みです。
+[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)でfresh A/B各3回と同一diskの再起動採用を確認しました。
+保存の時機と失敗の区別は[service台帳](service-write-audit.md)に従います。
+初回QEMU失敗1件は原因不明のまま残し、実SD・LCD・長期rolloverの確認とは区別します。
+
 ## progressの共通要件
 
 - 2秒以上かかり得る処理では、開始前に何をするかを表示し、実行中は進み具合（割合、件数、bytesのいずれか）を表示します。

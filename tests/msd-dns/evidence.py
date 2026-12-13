@@ -37,11 +37,16 @@ def main():
     for path in args.work.rglob('*'):
         if path.is_file() and path.suffix in ('.log', '.json', '.pcap', '.xml', '.p7s', '.pem'):
             files['raw/' + str(path.relative_to(args.work))] = path.read_bytes()
-    changed = subprocess.check_output(['git', 'diff', '--name-only'], text=True, cwd=ROOT).splitlines()
+    changed = subprocess.check_output(['git', 'diff', 'HEAD', '--name-only'], text=True, cwd=ROOT).splitlines()
     for name in changed:
         if not name.startswith('docs/'):
             files['source/' + name] = (ROOT / name).read_bytes()
     target = args.build / 'target'
+    binaries = ('usr/sbin/unbound', 'usr/sbin/unbound-checkconf',
+                'usr/libexec/msd/msd-dns-launch', 'usr/sbin/ntpd')
+    anchor = 'usr/libexec/msd/msd-dns-anchor'
+    if (target / anchor).exists():
+        binaries += (anchor,)
     for name in ('etc/unbound/unbound.conf', 'etc/unbound/root.key', 'etc/unbound/openssl.cnf',
                  'etc/unbound/quad9-853.conf', 'etc/init.d/S48msd-dns'):
         files['target/' + name] = (target / name).read_bytes()
@@ -56,14 +61,15 @@ def main():
                            sha256=sha(args.build / 'images' / name))
                 for name in ('Image', 'rootfs.squashfs', 'sdcard.img')},
         binaries={name: dict(bytes=(target / name).stat().st_size, sha256=sha(target / name))
-                  for name in ('usr/sbin/unbound', 'usr/sbin/unbound-checkconf',
-                               'usr/libexec/msd/msd-dns-launch', 'usr/sbin/ntpd')},
+                  for name in binaries},
         versions={name: subprocess.check_output(command, text=True).splitlines()[0]
                   for name, command in {
                       'qemu': [shutil.which('qemu-system-aarch64'), '--version'],
                       'gcc': [str(args.build / 'host/bin/aarch64-linux-gcc'), '--version'],
                   }.items()})
     assert (ROOT / 'package/msd-dns/launch.c').read_bytes() == (args.build / 'build/msd-dns-1/launch.c').read_bytes()
+    if anchor in binaries:
+        assert (ROOT / 'package/msd-dns/anchor.c').read_bytes() == (args.build / 'build/msd-dns-1/anchor.c').read_bytes()
     assert (ROOT / 'package/msd-network/resolv.c').read_bytes() == (args.build / 'build/msd-network-1/resolv.c').read_bytes()
     for result in results:
         if json.loads(result.read_text())['status']:
@@ -71,6 +77,8 @@ def main():
         log = result.with_name('fresh.log')
         for name in ('usr/sbin/unbound', 'usr/libexec/msd/msd-dns-launch', 'usr/sbin/ntpd'):
             assert (metadata['binaries'][name]['sha256'] + '  /' + name).encode() in log.read_bytes()
+        if anchor in binaries and b'DNS_ANCHOR_RAM_TRACKING=1' in log.read_bytes():
+            assert (metadata['binaries'][anchor]['sha256'] + '  /' + anchor).encode() in log.read_bytes()
     (args.work / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     files['raw/metadata.json'] = (args.work / 'metadata.json').read_bytes()
     for name, data in files.items():
