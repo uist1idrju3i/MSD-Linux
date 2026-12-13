@@ -29,7 +29,14 @@ class TimeTests(unittest.TestCase):
         cls.temp.cleanup()
 
     def probe(self, scenario):
-        return subprocess.run([str(self.unit), scenario], text=True, capture_output=True)
+        with tempfile.TemporaryDirectory() as directory:
+            known = Path(directory) / 'time-known'
+            result = subprocess.run([str(self.unit), scenario], text=True, capture_output=True,
+                                    timeout=5, env=dict(os.environ, TIME_KNOWN_TEST_PATH=str(known)))
+            result.time_known = known.exists()
+            if result.time_known:
+                self.assertEqual(known.stat().st_mode & 0o777, 0o600)
+            return result
 
     def test_valid_rtc_sets_system_clock(self):
         result = self.probe('rtc-valid')
@@ -47,12 +54,44 @@ class TimeTests(unittest.TestCase):
         self.assertIn('RTC system time', result.stderr)
 
     def test_only_explicit_clock_change_releases_wait(self):
-        for scenario, reads, rearms in [('wait-change', 1, 0), ('wait-expiry', 2, 1),
-                                       ('wait-interrupt', 2, 0)]:
+        for scenario, reads, rearms in [('wait-change', 1, 1), ('wait-expiry', 2, 2),
+                                       ('wait-interrupt', 2, 1), ('wait-arm-cancel', 1, 2),
+                                       ('wait-expiry-arm-cancel', 1, 2)]:
             with self.subTest(scenario=scenario):
                 result = self.probe(scenario)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout, f'time_wait_done=1 reads={reads} rearms={rearms}\n')
+                self.assertTrue(result.time_known)
+
+    def test_settime_cancellation_records_time_and_rearms_with_a_bound(self):
+        for scenario, changed, rearms in [('arm-normal', 0, 1), ('arm-cancel', 1, 2),
+                                          ('arm-cancel-persistent', 1, 3)]:
+            with self.subTest(scenario=scenario):
+                result = self.probe(scenario)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f'changed={changed} rearms={rearms}\n')
+                self.assertEqual(result.time_known, bool(changed))
+
+    def test_settime_other_errors_fail_without_recording_time(self):
+        for scenario in ('arm-error', 'arm-invalid'):
+            with self.subTest(scenario=scenario):
+                result = self.probe(scenario)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('time change notification', result.stderr)
+                self.assertFalse(result.time_known)
+
+    def test_cancel_qemu_cli_rejects_incomplete_or_short_runs(self):
+        runner = ROOT / 'tests/msd-time/cancel_qemu.py'
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'unused'
+            for arguments, expected in [([], 2), (['--help'], 0),
+                                        (['--build', '/unused', '--out', str(output),
+                                          '--boots', '9'], 2)]:
+                with self.subTest(arguments=arguments):
+                    result = subprocess.run(['python3', str(runner), *arguments],
+                                            capture_output=True, timeout=10)
+                    self.assertEqual(result.returncode, expected, result.stderr.decode())
+                    self.assertFalse(output.exists())
 
     def test_time_notification_error_is_fatal(self):
         result = self.probe('wait-error')

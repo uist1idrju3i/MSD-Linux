@@ -9,9 +9,13 @@ static struct ifaddrs address;
 static struct sockaddr_in v4;
 static struct sockaddr_in6 v6;
 
+int __real_open(const char *path, int flags, ...);
+int __real_close(int fd);
+
 int __wrap_open(const char *path, int flags, ...)
 {
-	(void)flags;
+	if (!strcmp(path, "/run/msd-time/time-known"))
+		return __real_open(getenv("TIME_KNOWN_TEST_PATH"), flags, 0600);
 	if (strcmp(path, "/dev/rtc0") || !strcmp(scenario, "rtc-absent")) {
 		errno = ENOENT;
 		return -1;
@@ -21,8 +25,7 @@ int __wrap_open(const char *path, int flags, ...)
 
 int __wrap_close(int fd)
 {
-	(void)fd;
-	return 0;
+	return fd == 42 ? 0 : __real_close(fd);
 }
 
 int __wrap_ioctl(int fd, unsigned long request, ...)
@@ -60,7 +63,7 @@ ssize_t __wrap_read(int fd, void *buffer, size_t size)
 	(void)fd;
 	(void)size;
 	reads++;
-	if (!strcmp(scenario, "wait-expiry") && reads == 1) {
+	if (strstr(scenario, "expiry") && reads == 1) {
 		*(uint64_t *)buffer = 1;
 		return sizeof(uint64_t);
 	}
@@ -89,6 +92,15 @@ int __wrap_timerfd_settime(int fd, int flags, const struct itimerspec *value,
 	    value->it_value.tv_sec != 1796688000 + 315360000 || value->it_interval.tv_sec)
 		abort();
 	rearms++;
+	if (strstr(scenario, "arm-cancel") &&
+	    (rearms == 1 || strstr(scenario, "persistent"))) {
+		errno = ECANCELED;
+		return -1;
+	}
+	if (!strcmp(scenario, "arm-error") || !strcmp(scenario, "arm-invalid")) {
+		errno = !strcmp(scenario, "arm-error") ? EIO : EINVAL;
+		return -1;
+	}
 	return 0;
 }
 
@@ -134,6 +146,9 @@ int main(int argc, char **argv)
 	if (!strncmp(scenario, "rtc-", 4)) {
 		int valid = load_rtc();
 		printf("rtc=%d clock_sets=%d\n", valid, clock_sets);
+	} else if (!strncmp(scenario, "arm-", 4)) {
+		int changed = arm_time_change(42);
+		printf("changed=%d rearms=%d\n", changed, rearms);
 	} else if (!strncmp(scenario, "wait-", 5)) {
 		wait_for_time(42);
 		printf("time_wait_done=1 reads=%d rearms=%d\n", reads, rearms);
