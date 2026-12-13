@@ -18,6 +18,7 @@ OpenBSDから取り入れるのは、**危険な入力を扱う処理に大き�
 | 当時の候補・非採用理由と現在の注記 | [強化項目の履歴](history/README.md) |
 | 原則をLinuxへどう適用するか | [OpenBSDとLinuxの違い](principles.md) |
 | 現行のroot処理、可変設定、device・IPCの境界 | [処理ごとの権限設計](privileges.md) |
+| password・PIN・recoveryのecho制御と未修正事項 | [秘密入力の監査](terminal-input.md) |
 | Wi-Fi等を動かす前に何を強制するか | [通信開始と多層防御](network.md) |
 | 何が拒否されればよいか、何から実装するか | [段階導入と検証](verification.md) |
 | URL、取得状態、応答のhash | [出典台帳](sources.json) |
