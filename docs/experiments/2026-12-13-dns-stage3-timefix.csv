@@ -1,0 +1,9 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+accept-timecancel-A-01,fresh-A,1,elapsed,939,seconds,true,status=0
+accept-timecancel-A-02,fresh-A,2,elapsed,962,seconds,true,status=0
+accept-timecancel-A-03,fresh-A,3,elapsed,933,seconds,true,status=0
+accept-timecancel-B-01,fresh-B,1,elapsed,998,seconds,true,status=0
+accept-timecancel-B-02,fresh-B,2,elapsed,927,seconds,true,status=0
+accept-timecancel-B-03,fresh-B,3,elapsed,937,seconds,true,status=0
+accept-timecancel-A-01-reboot,reboot-A,1,elapsed,116,seconds,true,status=0; checkpoint adopted with SHA256 check
+summary-01,invalid-verifier,1,status,1,exit,false,reboot log prints hash-check OK not literal digest; corrected collection predicate

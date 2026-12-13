@@ -8,7 +8,9 @@ Unboundは/runだけで自動追跡し、更新の同意後のprogress窓でroot
 不正checkpointは保持し、同梱DSへ戻す。同梱DSに暗号学的に一致するKSKを含む状態だけを採用する。
 REVOKED状態も認めるが、全基準鍵を失った後継状態は受け入れず、署名済みRAUCによる基準鍵更新に委ねる。
 probe管理時刻だけの差は無視し、鍵集合・state・count・lastchangeの差では状態全体を原子的に保存する。
-設計は[DNS契約](network.md)、試験の進捗と制限は[段3の実験](../experiments/2026-12-09-dns-stage3.md)へ記録する。[実装状態](product-implementation-status.md#dns段3のrfc-50112026-12-09)を別に管理する。
+このbranchでは段階3を実装済み。[最終受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)はfresh A/B各3回と再起動採用が成功した。
+初回QEMU失敗1件は原因不明として[当時の実験](../experiments/2026-12-09-dns-stage3.md)に残す。
+設計は[DNS契約](network.md)、main反映・実機・長期追跡などの残件は[実装状態](product-implementation-status.md#dns段3のrfc-50112026-12-09)で管理する。
 
 [実装状態](product-implementation-status.md)と[過去の決定・状態](product-decision-history.md)を別頁へ分けました。承認記録と一体の表は、列を分断せず保持します。
 

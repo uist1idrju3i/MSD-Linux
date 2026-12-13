@@ -281,12 +281,12 @@
     },
     {
       "title": "DNS と Unbound",
-      "purpose": "検証resolver、DoT専用転送と排他切替、DNSSECと未実装の追跡を説明する",
+      "purpose": "検証resolver、DoT専用転送と排他切替、DNSSEC・RAM追跡・操作中checkpointを説明する",
       "parent": "network と firewall",
       "page_notes": [
         {"content": "`docs/design/network.md`と`package/msd-dns/launch.c`でloopback Unbound、DNSSEC、専用UIDとRAM cacheを説明する。glibc stubだけの旧構成やDHCP/RA DNSへのfallbackを現行と書かない。"},
         {"content": "`docs/design/network.md`と`docs/experiments/2026-12-09-dns-stage2.md`でDoT providerのprobeと排他切替を説明する。平文DNSへのfallbackや複数providerへの同時転送と混同しない。"},
-        {"content": "`docs/design/network.md`と`docs/research/pending-work.csv`で段階を分ける。段階3のRFC 5011によるRAM追跡とcheckpoint保存はmain未実装・作業中断中であり、採用済み基準鍵と自動追跡を混同しない。"}
+        {"content": "`docs/design/network.md`と`docs/research/pending-work.csv`で段階を分ける。段階3のRAM追跡とcheckpoint保存はこのbranchで実装済み。`docs/experiments/2026-12-13-dns-stage3-timefix.md`でfresh A/B各3回と同一diskの再起動採用を確認。初回QEMU失敗1件（548秒）は原因不明。main反映・実機・長期rolloverは未確認で、採用済み基準鍵と自動追跡を混同しない。"}
       ]
     },
     {

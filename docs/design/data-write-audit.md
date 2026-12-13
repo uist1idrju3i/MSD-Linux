@@ -2,6 +2,10 @@
 
 [親文書へ戻る](write-policy.md)。条件・理由・失敗記録を含め、本文を節単位で移しました。
 
+DNS段階3の`/data/msd-dns/root.key`保存は初期化ではなく、更新の同意後のprogress窓に限るserviceの操作です。
+[service台帳](service-write-audit.md)と[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)に条件とQEMU確認を記録しました。
+このbranchでは実装済みですが、実SDの耐電断性と実機表示は未確認です。
+
 ## R02 PR2のpassword保存（製品QEMUで確認・実機未確認）
 
 [認証台帳](auth-write-policy.md)の初回設定・passwd・recoveryを製品QEMUで確認済み。実機・通常起動のblock書込み量は未確認です。

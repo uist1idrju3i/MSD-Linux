@@ -64,6 +64,10 @@ RFC 5011のRAM追跡と操作中のcheckpointは[DNS契約](../../design/network
 
 ### RFC 5011のcheckpoint
 
+段階3はこのbranchで実装済み。[受入れ](../../experiments/2026-12-13-dns-stage3-timefix.md)でfresh A/B各3回と実再起動による採用を確認した。
+初回QEMU失敗1件（548秒）は原因不明であり、今回の時刻取消通知の修正と同一原因とは断定しない。
+main反映、実機、長期の鍵交代とhold-downは別に確認する。
+
 `/data/msd-dns/root.key`はroot helperだけが保存する。Unboundの書込み先は/runだけとする。
 採用には同梱DSと暗号学的に一致するKSKを少なくとも1つ含む必要がある。
 REVOKED bitを外したDNSKEYのroot名・RDATAからSHA-256 DSを求め、key tag・algorithmも照合する。

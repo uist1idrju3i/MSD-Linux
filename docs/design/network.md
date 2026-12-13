@@ -97,6 +97,9 @@ Cloudflare選択時は`DNS filtering provider: Cloudflare / DNSのfiltering提�
 
 ## 段3のRFC 5011
 
+状態: このbranchで実装済み。[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)でfresh A/B各3回と同一diskの再起動採用を確認した。
+初回QEMU失敗1件（548秒）は原因不明。main反映・長期rollover・実機の確認とは区別する。
+
 `auto-trust-anchor-file`は`/run/msd-dns/anchor/root.key`だけを指す。
 UID/GID 205が0700 directory内の0600 fileを更新し、provider再起動ではRAM状態を保つ。
 root helperがcold起動時に`/data/msd-dns/root.key`を検査し、採用できればRAMへコピーする。

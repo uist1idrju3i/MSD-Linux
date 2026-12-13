@@ -4,9 +4,11 @@
 
 ## DNS段3のRFC 5011（2026-12-09）
 
-文書見直し後に作業を再開した。[決定本文](product-decisions.md#dns段3のrfc-50112026-12-09)を保持し、状態は本節に記録する。
-RAM追跡と操作中checkpointは作業branchの実装であり、mainへの反映と最終QEMU A/B・実機の確認は未完了。
-根拠は[helper](../../package/msd-dns/anchor.c)と[実験記録](../experiments/2026-12-09-dns-stage3.md)。
+[決定本文](product-decisions.md#dns段3のrfc-50112026-12-09)のRAM追跡と操作中checkpointは、このbranchで実装済み。
+[最終受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)はfresh A/B各3回と同一diskでの再起動採用が成功した。
+初回QEMU失敗1件（548秒）は原因不明として[当時の記録](../experiments/2026-12-09-dns-stage3.md)に残す。
+後続のsettime取消通知の失敗はmsd-timeの別branchで修正し、取り込んだ。
+根拠は[helper](../../package/msd-dns/anchor.c)。main反映、実機・長期rollover・LCD・電源断は未確認。
 
 ## DNS段2のprovider切替（2026-12-09）
 
