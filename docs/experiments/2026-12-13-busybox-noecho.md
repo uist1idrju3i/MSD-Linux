@@ -114,3 +114,21 @@ host 11試験を再実行して成功した。製品build時の元のpatchは
 `output/dns-stage3/noecho-patch-build-01.patch`へ保全した。
 文書検査ではsubmodule内のrecipeへのlinkが親repoの追跡外として拒否されたため、
 実在するrepo内pathのcode表記へ変えた。これらは製品やQEMUの失敗ではない。
+
+## PR 372のreview後の再検査
+
+基準は`37c388ac9c3ff7324acf855c9691cfa3f2db4c17`。
+POLLINの後、readの前にISIGが入力を捨てると、signalをblockしたreadが停止し得る。
+入力fdを一時的にO_NONBLOCKとし、EAGAINならppollへ戻り、終了時に元のflagへ戻す。
+PTY試験では同じ位置で入力をflushしSIGINTを発生させる。
+負の対照はread直前にO_NONBLOCKを外す故障注入とし、5秒で停止しないことを検出する。
+設定flagの取得・変更失敗はpromptとreadより先に失敗することも求める。
+
+加えて、IXONで出力を止めた場合のtimeout・signalと終了時の改行を調べる。
+host試験、warmな同じproduct出力でのBusyBox再build、fresh 1回と再起動login 5回以上を行う。
+受入れは全起動成功、各回のguest binary hash一致、password-echo検出0件とする。
+元の20回の記録は変更せず、新しい出力先へ保存する。環境と監視は前節と同じである。
+
+最初のread競合の負の対照は、runnerがtimeout試験では入力を送らない分岐に入り、
+readへ到達せず失敗した。`noecho-review-read-host.log`へ保全し、
+競合試験に限って入力を送るよう計測器を直した。製品の失敗とは扱わない。

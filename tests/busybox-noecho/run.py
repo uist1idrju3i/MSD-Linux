@@ -70,15 +70,24 @@ class NoEcho(unittest.TestCase):
         if prompted:
             if interrupt:
                 os.kill(process.pid, interrupt)
-            elif not timeout:
+            elif not timeout or fault in ('flush-read', 'flush-blocking'):
                 os.write(master, secret + b'\n' if input_data is None else input_data)
-        _, errors = process.communicate(timeout=5)
+        try:
+            _, errors = process.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            _, errors = process.communicate()
+            termios.tcsetattr(slave, termios.TCSANOW, original)
+            if fault == 'flush-blocking':
+                self.assertIn(b'RACE_BEFORE_READ=1', errors)
+            raise
         while select.select([master], [], [], .02)[0]:
             output.extend(os.read(master, 65536))
         restored = termios.tcgetattr(slave) == original
         termios.tcsetattr(slave, termios.TCSANOW, original)
         if process.returncode >= 0:
             self.assertIn(b'SIGNALS_RESTORED=1', errors)
+            self.assertIn(b'FLAGS_RESTORED=1', errors)
         return dict(code=process.returncode, echo=secret in output,
                     prompted=prompted, restored=restored, errors=errors)
 
@@ -112,6 +121,23 @@ class NoEcho(unittest.TestCase):
         result = self.run_case(timeout=1)
         self.assertEqual(result['code'], 2)
         self.assertTrue(result['restored'])
+
+    def test_input_flushed_between_poll_and_read(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.run_case(fault='flush-blocking', timeout=1)
+        result = self.run_case(fault='flush-read')
+        self.assertEqual(result['code'], 2)
+        self.assertTrue(result['restored'])
+        self.assertIn(b'READS=1', result['errors'])
+
+    def test_fd_flag_setup_errors_fail_closed(self):
+        for fault in ('flags-get', 'flags-set'):
+            with self.subTest(fault=fault):
+                result = self.run_case(fault=fault)
+                self.assertEqual(result['code'], 2)
+                self.assertFalse(result['prompted'])
+                self.assertIn(b'READS=0', result['errors'])
+                self.assertTrue(result['restored'])
 
     def test_empty_and_eof(self):
         for data, returned in ((b'\n', b'1'), (b'\x04', b'0')):

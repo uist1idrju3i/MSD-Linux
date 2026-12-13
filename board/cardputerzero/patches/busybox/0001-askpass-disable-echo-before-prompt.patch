@@ -25,13 +25,14 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +	struct termios tio, oldtio;
 +	struct pollfd pfd;
 +	sigset_t blocked, oldmask;
-@@ -20,3 +29,2 @@
+@@ -20,3 +29,3 @@
 -	int i;
 -	struct sigaction sa, oldsa;
 -	struct termios tio, oldtio;
 +	unsigned installed = 0;
 +	int i = 0, restore_tty = 0, timer = 0, failed = 1, signo;
-@@ -24,4 +32,30 @@
++	int oldflags = -1;
+@@ -24,4 +33,33 @@
 -	tcflush(fd, TCIFLUSH);
 -	/* Was buggy: was printing prompt *before* flushing input,
 -	 * which was upsetting "expect" based scripts of some users.
@@ -57,6 +58,9 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +	}
 +	if (tcgetattr(fd, &oldtio) != 0)
 +		goto out;
++	oldflags = fcntl(fd, F_GETFL);
++	if (oldflags < 0 || fcntl(fd, F_SETFL, oldflags | O_NONBLOCK) != 0)
++		goto out;
 +	tio = oldtio;
 +	tio.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
 +	restore_tty = 1;
@@ -66,7 +70,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		alarm(timeout);
 +		timer = 1;
 +	}
-@@ -30,29 +64,2 @@
+@@ -30,29 +68,2 @@
 -
 -	tcgetattr(fd, &oldtio);
 -	tio = oldtio;
@@ -98,7 +102,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -	i = 0;
 +	pfd.fd = fd;
 +	pfd.events = POLLIN;
-@@ -62,4 +69,4 @@
+@@ -62,4 +73,4 @@
 -		/* User input is uber-slow, no need to optimize reallocs.
 -		 * Grow it on every char.
 -		 */
@@ -107,7 +111,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		r = ppoll(&pfd, 1, NULL, &oldmask);
 +		if (askpass_signal || r < 0 || !(pfd.revents & (POLLIN | POLLHUP)))
 +			goto out;
-@@ -67,15 +74,3 @@
+@@ -67,15 +78,5 @@
 -
 -		if ((i == 0 && r == 0) /* EOF (^D) with no password */
 -		 || r < 0 /* read is interrupted by timeout or ^C */
@@ -123,17 +127,19 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -		 || ret[i] == '\r' || ret[i] == '\n' /* EOL */
 -		 || ++i == MAX_LINE /* line limit */
 -		) {
++		if (r < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
++			continue;
 +		if ((i == 0 && r == 0) || r < 0)
 +			goto out;
 +		if (r == 0 || ret[i] == '\r' || ret[i] == '\n' || ++i == MAX_LINE) {
-@@ -82,0 +78 @@
+@@ -82,0 +84 @@
 +			failed = 0;
-@@ -86,2 +82,2 @@
+@@ -86,2 +88,2 @@
 -
 -	if (timeout) {
 + out:
 +	if (timer)
-@@ -88,0 +85,7 @@
+@@ -88,0 +91,7 @@
 +	if (restore_tty) {
 +		int r;
 +		do {
@@ -141,12 +147,14 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		} while (r != 0 && errno == EINTR);
 +		if (r != 0)
 +			failed = 1;
-@@ -90,4 +93,20 @@
+@@ -90,4 +99,22 @@
 -	sigaction_set(SIGINT, &oldsa);
 -	tcsetattr(fd, TCSANOW, &oldtio);
 -	bb_putchar('\n');
 -	fflush_all();
 +	signo = askpass_signal;
++	if (oldflags >= 0 && fcntl(fd, F_SETFL, oldflags) != 0)
++		failed = 1;
 +	if (signo)
 +		failed = 1;
 +	if (failed) {
