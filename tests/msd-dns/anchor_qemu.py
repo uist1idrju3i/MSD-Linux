@@ -88,6 +88,15 @@ grep -q 'Skipping DNS checkpoint' /run/anchor-update.out
 grep -q '保存を省略' /run/anchor-update.out
 cmp /run/anchor-invalid "$saved"
 printf 'DNS_ANCHOR_INVALID_RETAINED=1\n'
+printf 'User operation: prepare checkpoint for restart / 利用者の操作: 再起動用のcheckpointを保存します\n'
+cp /run/anchor-expected "$ram"
+chown 205:205 "$ram"
+rm "$saved"
+"$anchor" checkpoint
+cmp "$ram" "$saved"
+/usr/sbin/msd-syncfs /data
+printf 'DNS_CHECKPOINT_REBOOT_SHA256='
+sha256sum "$saved" | awk '{print $1}'
 printf 'DNS_QEMU_DONE=1\n'
 '''
 

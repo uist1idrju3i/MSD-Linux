@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
@@ -17,7 +18,7 @@ from pcap import counts
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests/msd-network'))
-from capture_diagnostics import instrument
+from privacy_trace import instrument
 
 
 def module(name, path):
@@ -165,6 +166,32 @@ cmp /run/dns-writes-before /run/dns-writes-after
 printf 'DNS_CREDS_AND_ZERO_SD_WRITES=1\n'
 '''
 
+REBOOT_CHECK = STARTUP_DIAGNOSTICS + r'''
+set -eu
+dns_phase=checkpoint-reboot
+printf '@CHECKPOINT@  /data/msd-dns/root.key\n' | sha256sum -c -
+test ! -e /run/msd-time/time-known
+date -u -s '@APPROXIMATE@'
+i=0
+while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
+    test "$i" -lt 30
+    sleep 1
+    i=$((i+1))
+done
+grep '^DNS_ANCHOR_SEED=checkpoint$' /run/msd-dns/launcher.log
+test "$(stat -c '%u:%a' /run/msd-dns/anchor/root.key)" = 205:600
+/usr/sbin/unbound-checkconf
+printf 'DNS_ANCHOR_REAL_REBOOT_ADOPTION=1\n'
+'''
+
+
+def checkpoint_hash(text):
+    matches = re.findall(rb'^DNS_CHECKPOINT_REBOOT_SHA256=([0-9a-f]{64})\r?$', text, re.M)
+    if len(matches) != 1:
+        raise ValueError('exactly one checkpoint hash required before reboot')
+    return matches[0].decode('ascii')
+
+
 NEGATIVES = r'''
 set -eu
 /etc/init.d/S48msd-dns stop
@@ -213,6 +240,7 @@ def main():
     parser.add_argument('--slot', choices=('A', 'B'), required=True)
     parser.add_argument('--public-only', action='store_true')
     parser.add_argument('--fixture', action='store_true')
+    parser.add_argument('--checkpoint-reboot', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
@@ -281,12 +309,17 @@ printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
                    '-netdev user,id=dns,restrict=off,ipv4=on,ipv6=on '
                    f'-object filter-dump,id=trace,netdev=dns,queue=all,file={args.out.resolve() / "fresh.pcap"}'))
 
+    saved_hash = None
+
     def inspect(session, _qmp):
+        nonlocal saved_hash
         session.admin_commands['dns-evidence'] = ('/bin/sh', '-c', command.replace(
             '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
         text = session.admin('dns-evidence', timeout=1500)
         if b'DNS_QEMU_DONE=1\r\n' not in text:
             raise ValueError('DNS acceptance evidence missing')
+        if args.checkpoint_reboot:
+            saved_hash = checkpoint_hash(text)
 
     status, seconds = boot.supervise(
         args.out / 'fresh.log', args.out / 'fresh.qmp',
@@ -294,6 +327,27 @@ printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
         2200, 10, env, credentials=credentials, fresh=True, inspector=inspect,
         login_mode='user', admin_commands={'dns-evidence': ('/bin/sh', '-c', command)},
         preserve_evidence=True)
+    if not status and args.checkpoint_reboot:
+        reboot_command = REBOOT_CHECK.replace('@CHECKPOINT@', saved_hash)
+
+        def inspect_reboot(session, _qmp):
+            session.admin_commands['dns-reboot-evidence'] = ('/bin/sh', '-c', reboot_command.replace(
+                '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
+            text = session.admin('dns-reboot-evidence', timeout=90)
+            if b'DNS_ANCHOR_REAL_REBOOT_ADOPTION=1\r\n' not in text:
+                raise ValueError('checkpoint reboot evidence missing')
+
+        reboot_env = dict(env, QEMU_EXTRA_ARGS=env['QEMU_EXTRA_ARGS'].replace('fresh.pcap', 'reboot.pcap'))
+        status, reboot_seconds = boot.supervise(
+            args.out / 'reboot.log', args.out / 'reboot.qmp',
+            [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
+            1200, 10, reboot_env, credentials=credentials, fresh=False, inspector=inspect_reboot,
+            login_mode='user', admin_commands={'dns-reboot-evidence': ('/bin/sh', '-c', reboot_command)},
+            preserve_evidence=True)
+        (args.out / 'reboot-result.json').write_text(json.dumps(
+            dict(slot=args.slot, status=status, seconds=reboot_seconds, checkpoint_sha256=saved_hash),
+            indent=2) + '\n')
+        print(f'DNS_CHECKPOINT_REBOOT slot={args.slot} status={status} seconds={reboot_seconds}', flush=True)
     for server in servers:
         server.shutdown()
         server.server_close()

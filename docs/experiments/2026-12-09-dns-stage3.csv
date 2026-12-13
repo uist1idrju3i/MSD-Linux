@@ -44,3 +44,19 @@ qemu-A-02,old-image-startup-reproduction,1,operation_writes_delta,24,count,true,
 startup-gate-03,verified-1971-clock-reset,1,seconds,648,second,true,終了0。診断のみ。全20回で1971年への設定成功と変更前marker不在を確認
 startup-gate-03,verified-1971-clock-reset,1,ready_markers,20,count,true,全20回で現在時刻への変更後にtime-known生成。1秒待機回数の最小と最大は0。元の失敗は未再現
 qemu-A-01,pcap-reinspection,1,tcp_packets,0,count,true,全20 packetsはARP 5とICMPv6 11とDHCPv4 4。通信前の停止位置は特定できない
+resume-04-build,current-helper,1,exit_status,0,status,true,msd-dns-reconfigure all。source一致とimage内binary一致とSDのrootfs A/B一致を確認
+resume-04-dns-host,reboot-hash-validation,1,exit_status,0,status,true,DNS 25件とanchor 10件が成功。hash markerの空・不正・重複も拒否
+accept-A-01,current-helper-fresh-plus-reboot,1,exit_status,1,status,false,fresh本体は全検査完了。再起動のlogin中にPrivacyError。後続5回は未実施
+accept-A-01,current-helper-fresh-plus-reboot,1,fresh_seconds,917,second,true,fresh本体の所要時間のみ。再起動を含む受入れ全体は失敗
+accept-A-01,current-helper-fresh-plus-reboot,1,reboot_seconds,86,second,false,password-echoとserial line 55とstage loginを記録。checkpoint採用の管理commandは未実行
+accept-A-01,current-helper-fresh-plus-reboot,1,normal_writes_delta,0,count,true,mmcblk0は通常通信前後で290 writesと79464 sectorsで不変
+accept-A-01,current-helper-fresh-plus-reboot,1,operation_writes_delta,25,count,true,保存操作後は315 writesと80208 sectors。続く30秒idleの増分は0
+privacy-repro-05,diagnostic-setup,1,seconds,4,second,false,diskを2の累乗にする処理が不足しQEMUが起動を拒否。guest未到達
+privacy-repro-06,diagnostic-no-usb,1,fresh_seconds,408,second,true,fresh認証のみ。DNS受入れとは別
+privacy-repro-06,diagnostic-no-usb,1,restart_seconds,71,second,true,再起動のaccount設定0回とPIN認証1回で成功。DNS受入れとは別
+privacy-repro-07,diagnostic-usb,1,fresh_seconds,536,second,true,元のA-01と同じUSB network引数でfresh認証に成功
+privacy-repro-07,diagnostic-usb,1,restart_seconds,105,second,true,account設定0回とPIN認証1回
+privacy-repro-07,diagnostic-usb,2,restart_seconds,106,second,true,account設定0回とPIN認証1回
+privacy-repro-07,diagnostic-usb,3,restart_seconds,104,second,true,account設定0回とPIN認証1回
+privacy-repro-07,diagnostic-usb,4,restart_seconds,85,second,false,serial line55でpassword-echoを再現。正規prompt観測後にpasswordを1回送信。製品側不具合として停止
+resume-05-dns-host,privacy-redaction,1,exit_status,0,status,true,DNS 26件とanchor 10件が成功

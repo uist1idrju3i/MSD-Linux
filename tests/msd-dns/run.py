@@ -2,6 +2,7 @@
 import ast
 import json
 import os
+import qemu
 from pathlib import Path
 import socket
 import ssl
@@ -15,6 +16,8 @@ import urllib.request
 from failover_fixture import Fixtures, answer as fixture_answer
 
 from pcap import counts
+from qemu import checkpoint_hash
+from privacy_trace import instrument as trace_instrument, redact
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / 'board/cardputerzero/rootfs-overlay'
@@ -142,6 +145,42 @@ class DNS(unittest.TestCase):
                     self.assertIn('DNS_FAILURE_DIAGNOSTICS_DONE=1', result.stdout)
                 else:
                     self.assertEqual(result.stdout, '')
+
+    def test_reboot_checkpoint_hash_requires_one_complete_marker(self):
+        marker = b'DNS_CHECKPOINT_REBOOT_SHA256=' + b'a' * 64 + b'\r\n'
+        self.assertEqual(checkpoint_hash(marker), 'a' * 64)
+        for text in (b'', b'DNS_QEMU_DONE=1\n', marker + marker,
+                     marker.replace(b'a' * 64, b'g' * 64), marker[:-5]):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    checkpoint_hash(text)
+
+    def test_privacy_trace_redacts_context_without_disabling_guard(self):
+        serial = qemu.module('trace_test_serial', ROOT / 'board/cardputerzero/qemu/serial-session.py')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'privacy.json'
+            trace_instrument(serial, path)
+            credentials = serial.Credentials()
+            credentials.recovery = b'ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP'
+            self.assertEqual(redact(b'', credentials), b'')
+            self.assertEqual(redact(b'normal text', credentials), b'normal text')
+            capture = serial.Capture(credentials, False)
+            capture.feed('serial', b'normal\n' * 54)
+            self.assertFalse(path.exists())
+            recovery = b'-'.join(credentials.recovery[i:i + 4] for i in range(0, 32, 4))
+            with self.assertRaises(serial.PrivacyError):
+                capture.feed('serial', b'Password: ' + credentials.password + b'\n' +
+                             credentials.pin + b'\n' + recovery.lower() + b'\n')
+            raw = path.with_name('privacy-context.json').read_bytes()
+            record = json.loads(raw)
+            self.assertIn(b'<PW>', raw)
+            for secret in (credentials.password, credentials.pin, recovery.lower()):
+                self.assertNotIn(secret, raw)
+            self.assertEqual(record['context'][0]['line'], 46)
+            self.assertIn(dict(line=55, text='Password: <PW>'), record['context'])
+            self.assertEqual(record['metadata']['rule'], 'pin-echo')
+            self.assertTrue(capture.failed)
+            self.assertIn(b'transcript withheld', capture.render())
 
     def test_evidence_requires_complete_results_and_new_archive(self):
         with tempfile.TemporaryDirectory() as directory:
