@@ -1,0 +1,32 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+host-01,pty-initial,1,tests_passed,6,count,1,initial PTY coverage; terminal setup failure and signals
+host-02,pty-empty-and-signals,1,tests_passed,7,count,1,added empty EOF and signal handler/mask restoration checks
+host-03,pty-and-runner,1,tests_passed,11,count,1,seven PTY tests and four QEMU runner stub tests; not real QEMU
+host-03-negative,upstream-function,1,password_echo,1,count,1,deterministic tcgetattr delay of 150 ms; expected rejection
+host-03-fixed,patched-function,1,password_echo,0,count,1,same delayed termios call and immediate post-prompt input
+build-01,warm-product,1,exit_status,0,status,1,busybox and msd-dns dirclean; obsolete generated DNS anchor removed
+image-01,busybox,1,sha256,ba242dff8ec6306f92b3a20feac0ac6430741a8e99a90cb5c55c11cd34163318,digest,1,target and SquashFS binary match; rootfs A/B match SquashFS
+auth-host-01,msd-data-unlock,1,exit_status,0,status,1,existing host suite passed including terminal and real libcryptsetup
+serial-host-01,qemu-serial,1,tests_passed,29,count,1,existing serial authentication and privacy tests passed
+host-04,zero-context-patch,1,tests_passed,11,count,1,patch context normalized after diff whitespace check; applied C source unchanged
+qemu-01-fresh,product-A,0,elapsed,559,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-01,product-A,1,elapsed,107,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-02,product-A,2,elapsed,109,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-03,product-A,3,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-04,product-A,4,elapsed,109,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-05,product-A,5,elapsed,106,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-06,product-A,6,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-07,product-A,7,elapsed,112,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-08,product-A,8,elapsed,106,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-09,product-A,9,elapsed,110,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-10,product-A,10,elapsed,106,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-11,product-A,11,elapsed,105,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-12,product-A,12,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-13,product-A,13,elapsed,104,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-14,product-A,14,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-15,product-A,15,elapsed,109,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-16,product-A,16,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-17,product-A,17,elapsed,109,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-18,product-A,18,elapsed,106,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-19,product-A,19,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+qemu-01-restart-20,product-A,20,elapsed,110,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped

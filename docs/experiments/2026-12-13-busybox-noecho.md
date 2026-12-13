@@ -1,0 +1,116 @@
+# BusyBoxのpassword promptとecho解除
+
+- 状態: host 11試験・製品build・QEMUの再起動20回でecho 0件を確認。実機は未確認
+- 基準: mainの`c2d874278ed4113495c9c8600b460ef6636ede43`
+- 対象: BusyBox 1.38.0の`bb_ask_noecho`
+- 関連: [認証設計](../design/r02-login.md)、[権限](../research/security/privileges.md)
+
+## 目的と条件
+
+DNSとは別に製品のpassword echoを修正する。DNS branchでは同じ製品imageの再起動4回目に
+正規のPassword prompt後の入力がechoされた。秘密を伏せた行は`Password: <PW>`だった。
+初回用の設定入力の再送ではなく、送信はprompt観測後の1回だけだった。
+DNS側の診断はbranch `devin/1796814075-dns-trust-anchor`の`b9f0cea`へ保存した。
+
+`BR2_GLOBAL_PATCH_DIR`の既存の仕組みでBusyBoxだけへpatchを当て、vendorは変更しない。
+依存の版は変えない。製品buildはwarmな`output-rauc-tls-product`を使い、
+BusyBoxとDNS packageをdircleanしてmainのsourceから再構築する。
+DNS作業branchで追加していた生成物のanchor helperはtargetから除く。
+
+## 試験の計画と採否
+
+PTYのhost試験では、prompt観測直後に48文字の使い捨て値を送り、echoが0件であることを求める。
+修正前sourceにも同じ試験を行い、tcgetattrを150 ms遅らせる負の対照でechoを検出する。
+修正後は同じ遅延でもechoが0件で、入力を受け取れることを求める。
+tcgetattr/tcsetattr失敗はpromptもreadも0回とし、通常・timeout・signal後のTTY復元を検査する。
+
+製品QEMUはfreshを1回、その同じdiskで最低20回の再起動・loginを行う。
+初回だけpasswordを2回入力し、再起動ではPIN解錠・通常loginを行う。
+監視は有効なまま、1回でも失敗したら停止する。password echoは0件を採用条件とする。
+各回でguest BusyBoxのhashを照合し、su・sudo・root lock・read-only policyの既存検査も行う。
+hostとQEMUは機能確認であり、性能や実機の受入れとは区別する。
+
+```sh
+python3 tests/busybox-noecho/run.py
+docker/msd-dev make -C output-rauc-tls-product busybox-dirclean msd-dns-dirclean
+docker/msd-dev make -C output-rauc-tls-product all
+docker/msd-dev python3 tests/busybox-noecho/qemu.py \
+  --build output-rauc-tls-product --out output/noecho-qemu-01 --restarts 20
+```
+
+上流への報告は行わない。SIGKILL・SIGSTOPや電源断でのTTY復元は保証できない。
+TTY復元のioctl自体が失敗した場合も、passwordを返さず失敗させる。
+
+## 実行環境とhash
+
+hostはLinux 7.0.0-48-generic x86_64、Buildrootは2026.11、
+kernelは`6.18.64-v8`。QEMU 11.1.3のraspi3ap・512 MiB・CM0 DTBを用いる。
+hostのccはUbuntu GCC 15.2.0、targetはBootlin 2026.08-1のGCC 15.3.0とglibcを使う。
+targetのcompiler名はBuildrootの設定にある`aarch64-linux-gcc`で確認した。
+実際のQEMU binaryのSHA-256は
+`d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36`。
+build内のBusyBox sourceはpatch適用後のsourceと一致した。
+
+| 対象 | SHA-256 |
+|---|---|
+| 修正前のBusyBox 1.38.0の対象source | `9c94a211f65e7daf3fd17429b705b09e0db65a4389a202be9b5e9cd089db2d33` |
+| patch適用後の対象source | `8ae57dfad71fac016dabbeb6fe246a1924782547bf0ee1bed1868bf95ec2a6d3` |
+| targetとSquashFS内のBusyBox binary | `ba242dff8ec6306f92b3a20feac0ac6430741a8e99a90cb5c55c11cd34163318` |
+| SquashFS | `e23eb0560e8070f56ca8440cd32d830cd025de55645cea7bdbbea6dfb4ece27b` |
+| 再起動用の写しを作る前のSD image | `9e867cac5f4c67b0aa3546b7e5f0d26f33f8b062a3bb2e9112447de8f1e75b06` |
+
+SD imageのrootfs A/Bの内容もSquashFSと一致した。起動するのはAであり、Bの起動試験ではない。
+QEMUのdisk写しはsparse copy後に2の累乗へpaddingする。freshで初期化した同じdataを
+再起動へ引き継ぎ、元の製品imageや過去の失敗のdiskは上書きしない。
+
+## host試験と負の対照
+
+最終のhost試験は11件で成功した。内訳はPTY 7件とQEMU runnerのstub試験4件。
+修正前は実際のBusyBox関数をshimへ組み込んだhost binaryであり、
+完全なBusyBox applet全体のnative buildではない。同じ150 ms遅延の条件で
+修正前はechoを検出し、修正後は検出しなかった。遅延は製品patchには含めない。
+設定失敗時はread 0回、promptなし。空入力・EOF・timeout・6 signalと復元失敗も検査した。
+signal handlerとmaskが呼出し前に戻ることも検査した。
+
+追加中の6件・7件の成功もCSVへ残す。これらは異なる試験内容の開発段階であり、
+同じ条件の反復による性能測定とは扱わない。既存のmsd-data-unlock host試験も成功した。
+sudo・cryptsetupの静的な監査結果と未修正事項は
+[security文書](../research/security/terminal-input.md)へ記録する。
+
+## 証拠の保存先
+
+大きいlogはcommitせず、`output/dns-stage3/noecho-*`へ保存する。
+実QEMUの各回のlog・process状態・disk・集計は`output/noecho-qemu-01/`に残す。
+privacy監視が失敗した場合は全文を保存せず、既存の秘密を含まないdiagnosticだけを残す。
+CSVには全phaseの終了statusと秒数を記録する。QEMUの秒数は機能確認の所要時間であり、
+実機の起動時間の評価には用いない。
+
+## 製品QEMUの結果
+
+fresh 1回と再起動20回が全て成功し、password echoは0件だった。
+全21回でguest BusyBoxのhashがtargetと一致した。
+freshのpassword設定は2入力、再起動側は全回0入力であり、初回の設定を繰り返していない。
+再起動では正規prompt後のlogin・suの拒否条件・sudo再認証・root lock・RO policyを検査した。
+全回でerrorなし、QMP quit成功、終了status 0、child回収済み、強制停止へのfallbackなし。
+
+```text
+NOECHO_QEMU phase=fresh status=0 seconds=559
+NOECHO_QEMU restarts=20 password_echo=0 status=0
+NOECHO_QEMU_EXIT=0
+```
+
+再起動の所要時間は最小104秒、中央値108秒、最大112秒。全回の生値は同名CSVにある。
+追加の既存serial host試験も29件成功した。失敗した試行や無効なQEMU試行は今回なかった。
+ただし修正前のhost負の対照は意図的なechoを検出した試行としてCSVへ残す。
+過去のDNS branchの失敗を今回の成功へ読み替えず、DNS段階3の受入れは再開していない。
+
+生log等のhashを列挙した`output/dns-stage3/noecho-final-evidence.json`のSHA-256は
+`8a5f3f57412f8f7ccdb6c9443c494726388e48c2a419121b729e05a3d447a93c`。
+実機、LCD、keyboard、I2C、電源断、sudoとcryptsetupの故障注入は未確認である。
+
+提出前の検査で、patchのcontext行をgitが余分な空白と判定したため、
+既存patchと同じcontextなしの形式へ整形した。適用後のC sourceは変わらず、
+host 11試験を再実行して成功した。製品build時の元のpatchは
+`output/dns-stage3/noecho-patch-build-01.patch`へ保全した。
+文書検査ではsubmodule内のrecipeへのlinkが親repoの追跡外として拒否されたため、
+実在するrepo内pathのcode表記へ変えた。これらは製品やQEMUの失敗ではない。
