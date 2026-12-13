@@ -24,3 +24,14 @@ docs-02,index-size,1,bytes,40047,byte,false,要約不足。条件と旧記録を
 docs-03,index-size,1,bytes,39999,byte,true,output/dns-stage3-size-03.log
 qemu-A-01,fresh-A,1,exit_status,1,status,false,measurementでDNS unavailable。checkpoint検査前に失敗。548秒
 qemu-B-01,fresh-B,1,completed,0,bool,false,利用者の優先変更でQMP quit。完了扱いにしない
+resume-dns-host,merged-main,1,existing_tests_passed,23,count,true,output/dns-stage3/resume-dns-host.log
+resume-dns-host,merged-main,1,anchor_tests_passed,10,count,true,保存前lock競合とmode不正を追加
+resume-rauc-host,real-anchor-entry,1,tests_run,52,count,true,output/dns-stage3/resume-rauc-host.log。skip 1件。実helperの9条件を含む
+resume-runner-host,regression,1,tests_passed,59,count,true,output/dns-stage3/resume-rauc-host.log
+resume-matrix-host,regression,1,tests_passed,16,count,true,output/dns-stage3/resume-rauc-host.log
+resume-transport-host,regression,1,tests_run,10,count,true,output/dns-stage3/resume-rauc-host.log。skip 7件
+startup-before,fresh-A-diagnostic,1,seconds,584,second,false,anchor不在。診断のlsが非0となりNTS logは未採取
+startup-time,fresh-A-diagnostic,1,seconds,554,second,true,time-knownとUnboundと手動init終了0。最終受入れではない
+startup-gate,fresh-A-diagnostic,1,guest_started,0,bool,false,image copy中の空き容量不足。元の失敗原因とは別
+startup-gate-02,time-reset-diagnostic,1,seconds,640,second,false,runner終了0だが1970年への設定が失敗し予定条件を満たさない
+startup-gate-02,time-reset-diagnostic,1,ready_markers,20,count,false,現在時刻付近からの変更であり大きな時刻変更の成功20回とは扱わない
