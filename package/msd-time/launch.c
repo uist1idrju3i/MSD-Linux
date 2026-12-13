@@ -95,14 +95,29 @@ static int load_rtc(void)
 	return 1;
 }
 
-static void arm_time_change(int fd)
+static void remember_time(void)
 {
-	struct itimerspec timer = {0};
-	if (clock_gettime(CLOCK_REALTIME, &timer.it_value))
-		fail("read time");
-	timer.it_value.tv_sec += 315360000;
-	if (timerfd_settime(fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &timer, NULL))
-		fail("time change notification");
+	int fd = open("/run/msd-time/time-known", O_CREAT | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0600);
+	if (fd < 0 || close(fd))
+		fail("remember approximate time");
+}
+
+static int arm_time_change(int fd)
+{
+	int changed = 0;
+	for (int attempt = 0; attempt < 3; attempt++) {
+		struct itimerspec timer = {0};
+		if (clock_gettime(CLOCK_REALTIME, &timer.it_value))
+			fail("read time");
+		timer.it_value.tv_sec += 315360000;
+		if (!timerfd_settime(fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &timer, NULL))
+			return changed;
+		if (errno != ECANCELED)
+			fail("time change notification");
+		changed = 1;
+		remember_time();
+	}
+	return changed;
 }
 
 static void wait_for_time(int fd)
@@ -110,13 +125,17 @@ static void wait_for_time(int fd)
 	uint64_t ticks;
 	for (;;) {
 		ssize_t count = read(fd, &ticks, sizeof(ticks));
-		if (count < 0 && errno == ECANCELED)
+		if (count < 0 && errno == ECANCELED) {
+			remember_time();
+			arm_time_change(fd);
 			return;
+		}
 		if (count < 0 && errno == EINTR)
 			continue;
 		if (count != (ssize_t)sizeof(ticks))
 			fail("wait for approximate time");
-		arm_time_change(fd);
+		if (arm_time_change(fd))
+			return;
 	}
 }
 
@@ -142,13 +161,6 @@ static int network_available(void)
 	}
 	freeifaddrs(addresses);
 	return ready;
-}
-
-static void remember_time(void)
-{
-	int fd = open("/run/msd-time/time-known", O_CREAT | O_WRONLY | O_CLOEXEC | O_NOFOLLOW, 0600);
-	if (fd < 0 || close(fd))
-		fail("remember approximate time");
 }
 
 int main(int argc, char **argv)
@@ -184,8 +196,8 @@ int main(int argc, char **argv)
 	int timer = timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC);
 	if (timer < 0)
 		fail("time change timer");
-	arm_time_change(timer);
-	int known_time = access("/run/msd-time/time-known", F_OK) == 0 || load_rtc();
+	int changed = arm_time_change(timer);
+	int known_time = changed || access("/run/msd-time/time-known", F_OK) == 0 || load_rtc();
 	if (!known_time)
 		puts("Time is unknown: RTC is invalid or unavailable. Set approximate time with sudo date -s. NTS will wait and retry.");
 	fflush(NULL);
