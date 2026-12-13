@@ -1,0 +1,14 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+host-01,cancel-and-errors,1,tests,16,count,true,all passed
+host-02,cancel-errors-and-cli,1,tests,17,count,true,all passed
+qemu-01,invalid-build-overlap,1,elapsed,22,seconds,false,manually interrupted before valid image verification; interrupted=15
+qemu-02-fresh,fresh,1,elapsed,568,seconds,true,status=0; time-known and DNS started; privacy passed
+qemu-02-restart-01,restart,1,elapsed,117,seconds,true,status=0
+qemu-02-restart-02,restart,2,elapsed,125,seconds,true,status=0
+qemu-02-restart-03,restart,3,elapsed,123,seconds,true,status=0
+qemu-02-restart-04,restart,4,elapsed,120,seconds,true,status=0
+qemu-02-restart-05,restart,5,elapsed,124,seconds,true,status=0
+qemu-02-restart-06,restart,6,elapsed,127,seconds,true,status=0
+qemu-02-restart-07,restart,7,elapsed,121,seconds,true,status=0
+qemu-02-restart-08,restart,8,elapsed,119,seconds,true,status=0
+qemu-02-restart-09,restart,9,elapsed,122,seconds,true,status=0
