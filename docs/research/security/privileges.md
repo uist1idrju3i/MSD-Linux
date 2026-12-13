@@ -6,6 +6,8 @@
 
 現行はBusyBox initが起動するshell scriptを中心に構成されています。RAUC streaming、P1 stage 1のnetwork、NTSを下記の境界へ分離します。他のdaemonの役割分離は設計案です。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
 
+秘密入力のecho制御・BusyBoxの修正・sudoとcryptsetup CLIの未修正事項は[監査結果](terminal-input.md)を参照する。
+
 ## P1 stage 1: Wi-FiとDHCPの境界
 
 UID/GID 202を`msd-wifi`、203を`dhcpcd`へ予約する。
