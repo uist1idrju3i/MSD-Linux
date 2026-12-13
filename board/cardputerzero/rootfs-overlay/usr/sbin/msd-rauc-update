@@ -132,6 +132,8 @@ interrupt() {
 trap interrupt HUP INT TERM
 
 run_stage() {
+	[ "$CANCELLED" -eq 0 ] ||
+		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 	english=$1
 	japanese=$2
 	safety=$3
@@ -311,6 +313,14 @@ run_stage "Checking version floor" "版の下限の検査" "$safe" \
 	"$LIBEXEC_DIR/rauc-version" check "$version"
 consent "Install signed version $version and reboot?" "署名済みの版$versionを適用して再起動しますか?"
 [ "$remote" -eq 0 ] || require_nts
+if [ -x "$LIBEXEC_DIR/msd-dns-anchor" ]; then
+	DEFER=1
+	run_stage "Saving DNS trust anchor" "DNS信頼点の保存" "$unsafe" \
+		"$LIBEXEC_DIR/msd-dns-anchor" checkpoint
+	cat "$WORK_DIR/stage.out"
+fi
+[ "$CANCELLED" -eq 0 ] ||
+	die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 DEFER=1
 CALLBACK=1
 NETWORK_STAGE=$remote

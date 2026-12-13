@@ -2,11 +2,19 @@
 
 [決定本文へ戻る](product-decisions.md)。各節の「下記」は対応する決定本文の根拠を参照します。
 
+## DNS段3のRFC 5011（2026-12-09）
+
+[決定本文](product-decisions.md#dns段3のrfc-50112026-12-09)のRAM追跡と操作中checkpointは、このbranchで実装済み。
+[最終受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)はfresh A/B各3回と同一diskでの再起動採用が成功した。
+初回QEMU失敗1件（548秒）は原因不明として[当時の記録](../experiments/2026-12-09-dns-stage3.md)に残す。
+後続のsettime取消通知の失敗はmsd-timeの別branchで修正し、取り込んだ。
+根拠は[helper](../../package/msd-dns/anchor.c)。main反映、実機・長期rollover・LCD・電源断は未確認。
+
 ## DNS段2のprovider切替（2026-12-09）
 
 [決定と根拠](product-decisions.md#dns段2のprovider切替2026-12-09)
 
-状態: [PR #366](https://github.com/uist1idrju3i/MSD-Linux/pull/366)で実装・QEMU A/B確認済み。根拠は[controller](../../package/msd-dns/launch.c)と下記実験。段3のRFC 5011追跡は未実装・作業中断中で、checkpoint保存も現行機能に含めない。
+状態: [PR #366](https://github.com/uist1idrju3i/MSD-Linux/pull/366)で実装・QEMU A/B確認済み。根拠は[controller](../../package/msd-dns/launch.c)と下記実験。段3の再開後の状態は上節へ分ける。
 
 ## kernelの診断入口とtmpfs（2026-12-09）
 
