@@ -168,3 +168,16 @@ DNS 26試験とanchor 10試験が成功した。raw logはoutput/pr374-checkpoin
 pr374-checkpoint-after.log、pr374-checkpoint-dns.logへ保存した。
 前節のQEMU 6回はb5543b6の結果であり、この中断修正後のQEMU再試験ではない。
 SIGKILL・物理電源断・実SDの耐久性はこのhost試験の対象外。
+
+## 保存結果の表示中の中断
+
+e0559b8では、保存が終わった後のstage.outの表示中に中断すると、
+要求を保留したままinstallへ進んだ。catを待たせるhost試験で
+SIGINT・SIGTERM・SIGHUPの3条件ともinstall実行を検出した。
+installの直前とrun_stageの開始時にCANCELLEDを確認するよう修正した。
+表示は既存の英日併記の「安全な区切りで中断」を使う。
+同じ試験の中断なしの対照はinstallへ進み、中断3条件はinstallせず、
+非実行slotが変わらない。RAUC全体は54試験成功（skip 1、59.677秒）、
+DNSは26試験とanchor 10試験が成功した。実行コマンドは前節と同じである。
+logはoutput/checkpoint-output-before.log、output/checkpoint-output-rauc-final.log、
+output/checkpoint-output-dns-final.logに保存した。QEMUの再試験はしていない。

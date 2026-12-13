@@ -10,3 +10,6 @@ summary-01,invalid-verifier,1,status,1,exit,false,reboot log prints hash-check O
 checkpoint-before,negative-control,1,failures,6,subtests,true,old updater exits before file or directory fsync resumes
 checkpoint-after,rauc-host,1,tests,53,count,true,OK; skipped=1; cancellation waits for durable checkpoint
 checkpoint-dns,dns-host,1,tests,36,count,true,26 launcher tests and 10 anchor tests passed
+checkpoint-output-before,negative-control,1,failures,3,subtests,true,install reached after cancellation during checkpoint output
+checkpoint-output-after,rauc-host,1,tests,54,count,true,OK; skipped=1; no install or inactive slot changes after output cancellation
+checkpoint-output-dns,dns-host,1,tests,36,count,true,26 launcher tests and 10 anchor tests passed

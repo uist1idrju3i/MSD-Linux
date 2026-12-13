@@ -132,6 +132,8 @@ interrupt() {
 trap interrupt HUP INT TERM
 
 run_stage() {
+	[ "$CANCELLED" -eq 0 ] ||
+		die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 	english=$1
 	japanese=$2
 	safety=$3
@@ -317,6 +319,8 @@ if [ -x "$LIBEXEC_DIR/msd-dns-anchor" ]; then
 		"$LIBEXEC_DIR/msd-dns-anchor" checkpoint
 	cat "$WORK_DIR/stage.out"
 fi
+[ "$CANCELLED" -eq 0 ] ||
+	die "Update cancelled at a safe boundary; not activated" "安全な区切りで中断しました。候補は起動しません"
 DEFER=1
 CALLBACK=1
 NETWORK_STAGE=$remote

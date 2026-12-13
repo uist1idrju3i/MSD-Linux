@@ -579,6 +579,55 @@ printf 'Skipping DNS checkpoint / DNS信頼点の保存を省略します\\n'
         self.assertIn('Skipping DNS checkpoint / DNS信頼点の保存を省略します', result.stdout)
         self.assertIn(' install ', self.log.read_text())
 
+    def test_dns_checkpoint_output_cancellation_prevents_install(self):
+        self.shim(self.lib / "msd-dns-anchor", "printf 'checkpoint-output-ready\\n'\n")
+        ready, resume = self.root / "output-ready", self.root / "output-resume"
+        self.env.update(TEST_OUTPUT_READY=str(ready), TEST_OUTPUT_RESUME=str(resume))
+        self.shim(self.bin / "cat", '''
+case "$1" in
+    */stage.out)
+        if [ "$(/bin/cat "$1")" = checkpoint-output-ready ]; then
+            touch "$TEST_OUTPUT_READY"
+            while [ ! -e "$TEST_OUTPUT_RESUME" ]; do sleep 0.01; done
+        fi ;;
+esac
+exec /bin/cat "$@"
+''')
+        for sig in (None, signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            with self.subTest(signal=sig):
+                ready.unlink(missing_ok=True)
+                resume.unlink(missing_ok=True)
+                self.partition.write_text("old inactive slot")
+                self.log.write_text("")
+                process = subprocess.Popen(
+                    ["sh", str(ENTRY), "install", "--test-confirm", str(self.bundle)],
+                    env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                try:
+                    deadline = time.monotonic() + 10
+                    while not ready.exists():
+                        self.assertIsNone(process.poll())
+                        self.assertLess(time.monotonic(), deadline)
+                        time.sleep(0.01)
+                    if sig is not None:
+                        os.kill(process.pid, sig)
+                        time.sleep(0.1)
+                    resume.touch()
+                    stdout, stderr = process.communicate(timeout=10)
+                    if sig is None:
+                        self.assertEqual(process.returncode, 0, stdout + stderr)
+                        self.assertIn(" install ", self.log.read_text())
+                    else:
+                        self.assertNotEqual(process.returncode, 0)
+                        self.assertIn("中断要求を保留", stdout)
+                        self.assertIn("安全な区切りで中断しました", stderr)
+                        self.assertNotIn(" install ", self.log.read_text())
+                        self.assertEqual(self.partition.read_text(), "old inactive slot")
+                finally:
+                    resume.touch()
+                    if process.poll() is None:
+                        process.kill()
+                        process.communicate()
+
     def dns_checkpoint_fixture(self):
         run, data = self.root / "dns-run", self.root / "dns-data"
         run.mkdir(mode=0o755)
