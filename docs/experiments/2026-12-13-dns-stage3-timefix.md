@@ -139,3 +139,32 @@ timefix-final-evidence.tar.gzを作成した。52 fileを格納し、読み戻�
 archiveのSHA-256は`3a9b17c1ed4bc5e380988f26f01c41e57a0fe506cbecca5540b885b9c4be5103`。
 検証器のsource、製品sourceとpatchの写しもsource-snapshots.jsonに含めた。
 原本は削除していない。保全用copyを作り直す場合も新しいwork・archive名を使う。
+
+## review後のcheckpoint保存中断
+
+mainを通常mergeした3bc951cでも、保存時の表示は中断不可なのにDEFERが0のままだった。
+実helperのfile fsync前とrename後のdirectory fsync前でLD_PRELOADにより停止し、
+updaterへSIGINT・SIGTERM・SIGHUPを送った。修正前は6条件すべてで、
+保存の再開を待たずにupdaterが終了した。file fsync前は一時fileを作成済みの経路である。
+旧checkpointを置き、RAM側のcountだけを変えて保存を必要にした。
+
+保存stageの開始前からDEFERを1にし、既存の待機loopと安全な区切りでの中断を使う。
+file write・fsync・rename・directory fsyncが完了するまで子を終了させない。
+中断不可の英日表示を維持し、signal受信時には保留中の英日表示を出す。
+checkpoint保存後に中断し、RAUC installとslotへの書込みには進まない。
+
+追加したhost試験は6条件で待機継続、妥当な新checkpoint、残存一時file 0、
+旧inactive slotの非変更、install未実行を検査する。
+正常・保存省略・保存失敗の既存試験も維持した。
+
+```sh
+docker/msd-dev python3 tests/rauc-update/run.py UpdateTests.test_dns_checkpoint_cancellation_waits_for_durable_save
+docker/msd-dev python3 tests/rauc-update/run.py
+docker/msd-dev tests/msd-dns/run.sh
+```
+
+修正前は1試験・6 subtestが失敗。修正後はRAUC 53試験成功（skip 1）、
+DNS 26試験とanchor 10試験が成功した。raw logはoutput/pr374-checkpoint-before.log、
+pr374-checkpoint-after.log、pr374-checkpoint-dns.logへ保存した。
+前節のQEMU 6回はb5543b6の結果であり、この中断修正後のQEMU再試験ではない。
+SIGKILL・物理電源断・実SDの耐久性はこのhost試験の対象外。

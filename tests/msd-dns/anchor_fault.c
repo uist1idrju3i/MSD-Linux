@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -26,6 +27,21 @@ ssize_t write(int fd, const void *buffer, size_t length)
 int fsync(int fd)
 {
 	int (*real_fsync)(int) = dlsym(RTLD_NEXT, "fsync");
+	static int calls;
+	const char *pause = getenv("ANCHOR_PAUSE");
+	const char *after = getenv("ANCHOR_PAUSE_AFTER");
+	if (pause && ++calls == (after ? atoi(after) : 1)) {
+		int ready = open(pause, O_CREAT | O_WRONLY, 0600);
+		if (ready < 0 || close(ready)) return -1;
+		const char *resume = getenv("ANCHOR_RESUME");
+		int attempt;
+		for (attempt = 0; resume && access(resume, F_OK) && attempt < 500; attempt++)
+			usleep(10000);
+		if (!resume || attempt == 500) {
+			errno = ETIMEDOUT;
+			return -1;
+		}
+	}
 	return fault("fsync") ? -1 : real_fsync(fd);
 }
 

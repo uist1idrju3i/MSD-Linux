@@ -579,7 +579,7 @@ printf 'Skipping DNS checkpoint / DNS信頼点の保存を省略します\\n'
         self.assertIn('Skipping DNS checkpoint / DNS信頼点の保存を省略します', result.stdout)
         self.assertIn(' install ', self.log.read_text())
 
-    def test_real_dns_checkpoint_skip_save_and_abort(self):
+    def dns_checkpoint_fixture(self):
         run, data = self.root / "dns-run", self.root / "dns-data"
         run.mkdir(mode=0o755)
         data.mkdir(mode=0o700)
@@ -602,6 +602,60 @@ printf 'Skipping DNS checkpoint / DNS信頼点の保存を省略します\\n'
             for line in baseline.read_text().splitlines() if line and not line.startswith(";"))
         saved = data / "msd-dns/root.key"
         ram = run / "anchor/root.key"
+        return binary, fault, state, saved, ram
+
+    def test_dns_checkpoint_cancellation_waits_for_durable_save(self):
+        binary, fault, state, saved, ram = self.dns_checkpoint_fixture()
+        saved.parent.mkdir(mode=0o700)
+        ram.parent.mkdir(mode=0o700)
+        for after in (1, 2):
+            for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+                with self.subTest(fsync=after, signal=sig):
+                    for path in saved.parent.glob(".root.key.*"):
+                        path.unlink()
+                    saved.write_text(state)
+                    saved.chmod(0o600)
+                    current = state.replace("count=1", "count=2")
+                    ram.write_text(current)
+                    ram.chmod(0o600)
+                    ready, resume = self.root / "save-ready", self.root / "save-resume"
+                    ready.unlink(missing_ok=True)
+                    resume.unlink(missing_ok=True)
+                    self.log.write_text("")
+                    self.shim(self.lib / "msd-dns-anchor",
+                              f'export LD_PRELOAD="{fault}" ANCHOR_PAUSE="{ready}" '
+                              f'ANCHOR_RESUME="{resume}" ANCHOR_PAUSE_AFTER="{after}"\n'
+                              f'exec "{binary}" "$@"\n')
+                    process = subprocess.Popen(
+                        ["sh", str(ENTRY), "install", "--test-confirm", str(self.bundle)],
+                        env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                    try:
+                        deadline = time.monotonic() + 10
+                        while not ready.exists():
+                            self.assertIsNone(process.poll())
+                            self.assertLess(time.monotonic(), deadline)
+                            time.sleep(0.01)
+                        os.kill(process.pid, sig)
+                        time.sleep(0.1)
+                        pending = process.poll() is None
+                        resume.touch()
+                        stdout, stderr = process.communicate(timeout=10)
+                        self.assertTrue(pending, stdout + stderr)
+                        self.assertNotEqual(process.returncode, 0)
+                        self.assertIn("中断要求を保留", stdout)
+                        self.assertIn("Do not interrupt or power off", stdout)
+                        self.assertEqual(saved.read_text(), current)
+                        self.assertEqual(list(saved.parent.glob(".root.key.*")), [])
+                        self.assertNotIn(" install ", self.log.read_text())
+                        self.assertEqual(self.partition.read_text(), "old inactive slot")
+                    finally:
+                        resume.touch()
+                        if process.poll() is None:
+                            process.kill()
+                            process.communicate()
+
+    def test_real_dns_checkpoint_skip_save_and_abort(self):
+        binary, fault, state, saved, ram = self.dns_checkpoint_fixture()
         for scenario in ("missing", "malformed", "unmatched", "bad-checkpoint", "unchanged",
                          "changed", "write", "fsync", "renameat"):
             with self.subTest(scenario=scenario):

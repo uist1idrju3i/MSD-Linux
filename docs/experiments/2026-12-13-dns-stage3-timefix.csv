@@ -7,3 +7,6 @@ accept-timecancel-B-02,fresh-B,2,elapsed,927,seconds,true,status=0
 accept-timecancel-B-03,fresh-B,3,elapsed,937,seconds,true,status=0
 accept-timecancel-A-01-reboot,reboot-A,1,elapsed,116,seconds,true,status=0; checkpoint adopted with SHA256 check
 summary-01,invalid-verifier,1,status,1,exit,false,reboot log prints hash-check OK not literal digest; corrected collection predicate
+checkpoint-before,negative-control,1,failures,6,subtests,true,old updater exits before file or directory fsync resumes
+checkpoint-after,rauc-host,1,tests,53,count,true,OK; skipped=1; cancellation waits for durable checkpoint
+checkpoint-dns,dns-host,1,tests,36,count,true,26 launcher tests and 10 anchor tests passed
