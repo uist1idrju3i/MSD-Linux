@@ -47,15 +47,23 @@ class NoEcho(unittest.TestCase):
             cls.binaries[name] = binary
 
     def run_case(self, version='fixed', fault='', interrupt=None, timeout=0,
-                 prefill=False, input_data=None):
+                 prefill=False, input_data=None, flow_stop=False,
+                 stop_before_prompt=False, separate_output=False):
         master, slave = pty.openpty()
         self.addCleanup(os.close, master)
         self.addCleanup(os.close, slave)
         original = termios.tcgetattr(slave)
+        stdout = slave
+        if separate_output:
+            stdout = os.open(os.ttyname(slave), os.O_RDWR)
+            self.addCleanup(os.close, stdout)
+        self.assertTrue(original[0] & termios.IXON)
+        if stop_before_prompt:
+            termios.tcflow(slave, termios.TCOOFF)
         if prefill:
             os.write(master, b'stale\n')
         process = subprocess.Popen([str(self.binaries[version]), str(timeout)],
-                                   stdin=slave, stdout=slave, stderr=subprocess.PIPE,
+                                   stdin=slave, stdout=stdout, stderr=subprocess.PIPE,
                                    env=dict(os.environ, NOECHO_FAULT=fault))
         self.addCleanup(lambda: process.poll() is None and process.kill())
         output = bytearray()
@@ -68,6 +76,9 @@ class NoEcho(unittest.TestCase):
         prompted = b'Password: ' in output
         secret = secrets.token_hex(24).encode()
         if prompted:
+            if flow_stop:
+                os.write(master, b'\x13')
+                termios.tcflow(slave, termios.TCOOFF)
             if interrupt:
                 os.kill(process.pid, interrupt)
             elif not timeout or fault in ('flush-read', 'flush-blocking'):
@@ -77,10 +88,12 @@ class NoEcho(unittest.TestCase):
         except subprocess.TimeoutExpired:
             process.kill()
             _, errors = process.communicate()
+            termios.tcflow(slave, termios.TCOON)
             termios.tcsetattr(slave, termios.TCSANOW, original)
             if fault == 'flush-blocking':
                 self.assertIn(b'RACE_BEFORE_READ=1', errors)
             raise
+        termios.tcflow(slave, termios.TCOON)
         while select.select([master], [], [], .02)[0]:
             output.extend(os.read(master, 65536))
         restored = termios.tcgetattr(slave) == original
@@ -88,6 +101,7 @@ class NoEcho(unittest.TestCase):
         if process.returncode >= 0:
             self.assertIn(b'SIGNALS_RESTORED=1', errors)
             self.assertIn(b'FLAGS_RESTORED=1', errors)
+            self.assertIn(b'OUTPUT_FLAGS_RESTORED=1', errors)
         return dict(code=process.returncode, echo=secret in output,
                     prompted=prompted, restored=restored, errors=errors)
 
@@ -131,9 +145,37 @@ class NoEcho(unittest.TestCase):
         self.assertIn(b'READS=1', result['errors'])
 
     def test_fd_flag_setup_errors_fail_closed(self):
-        for fault in ('flags-get', 'flags-set'):
+        for fault in ('flags-get', 'flags-set', 'output-get', 'output-set'):
             with self.subTest(fault=fault):
                 result = self.run_case(fault=fault)
+                self.assertEqual(result['code'], 2)
+                self.assertFalse(result['prompted'])
+                self.assertIn(b'READS=0', result['errors'])
+                self.assertTrue(result['restored'])
+
+    def test_output_stop_timeout_and_signals(self):
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.run_case('old', timeout=1, flow_stop=True)
+        result = self.run_case(timeout=1, flow_stop=True)
+        self.assertEqual(result['code'], 2)
+        self.assertTrue(result['restored'])
+        for number in (signal.SIGINT, signal.SIGALRM, signal.SIGTERM):
+            with self.subTest(signal=number):
+                result = self.run_case(interrupt=number, flow_stop=True,
+                                       separate_output=True)
+                self.assertEqual(result['code'], 2 if number == signal.SIGINT else -number)
+                self.assertTrue(result['restored'])
+
+    def test_output_stop_after_successful_input(self):
+        result = self.run_case(flow_stop=True, separate_output=True)
+        self.assertEqual(result['code'], 0)
+        self.assertFalse(result['echo'])
+        self.assertTrue(result['restored'])
+
+    def test_output_stopped_before_prompt_fails_closed(self):
+        for separate in (False, True):
+            with self.subTest(separate=separate):
+                result = self.run_case(stop_before_prompt=True, separate_output=separate)
                 self.assertEqual(result['code'], 2)
                 self.assertFalse(result['prompted'])
                 self.assertIn(b'READS=0', result['errors'])
@@ -214,6 +256,12 @@ class QemuRunner(unittest.TestCase):
         self.assertEqual(len(self.calls), 2)
         records = json.loads((self.out / 'results.json').read_text())
         self.assertEqual(records[-1]['status'], 1)
+
+    def test_five_restart_review_sequence(self):
+        self.invoke(restarts=5)
+        self.assertEqual(len(self.calls), 6)
+        records = json.loads((self.out / 'results.json').read_text())
+        self.assertEqual(records[-1]['phase'], 'restart-05')
 
     def test_short_sequence_rejected(self):
         with self.assertRaises(SystemExit):

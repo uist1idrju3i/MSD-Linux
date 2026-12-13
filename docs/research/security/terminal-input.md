@@ -15,6 +15,11 @@ SIGINT・SIGALRM・SIGHUP・SIGQUIT・SIGTERM・SIGPIPE・SIGTSTPを扱い、
 TTYを復元してから元のhandler・signal maskへ戻す。
 SIGINTと関数自身のtimeoutは失敗として返し、それ以外は元のhandlerへ再送する。
 `ppoll`で待機中だけ元のmaskを使い、signalの確認とreadの間で通知を失わないようにする。
+入力fdを一時的にO_NONBLOCKとし、POLLINの直後にISIGが入力を捨ててもreadで待ち続けない。
+EAGAINではppollへ戻る。stdoutも一時的に非blockingとし、promptを出せなければ入力しない。
+失敗・中断では改行を出さず、正常終了の改行も待たずに試みるだけとする。
+TTYと入出力fdのflagを復元してからhandlerとmaskを戻し、必要なsignalを再送する。
+そのため、IXONで出力が止まっていても終了時の改行はtimeoutやsignalを妨げない。
 SIGKILL・SIGSTOP、致命的な実行時故障、復元ioctl自体の失敗での復元は保証できない。
 
 ## ほかの入力経路

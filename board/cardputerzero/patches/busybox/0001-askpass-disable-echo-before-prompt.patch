@@ -31,12 +31,16 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -	struct termios tio, oldtio;
 +	unsigned installed = 0;
 +	int i = 0, restore_tty = 0, timer = 0, failed = 1, signo;
-+	int oldflags = -1;
-@@ -24,4 +33,33 @@
++	int oldflags = -1, outflags = -1;
+@@ -24,8 +33,24 @@
 -	tcflush(fd, TCIFLUSH);
 -	/* Was buggy: was printing prompt *before* flushing input,
 -	 * which was upsetting "expect" based scripts of some users.
 -	 */
+-	fputs_stdout(prompt);
+-	fflush_all();
+-
+-	tcgetattr(fd, &oldtio);
 +	ret = malloc(MAX_LINE + 1);
 +	if (!ret)
 +		return NULL;
@@ -61,19 +65,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +	oldflags = fcntl(fd, F_GETFL);
 +	if (oldflags < 0 || fcntl(fd, F_SETFL, oldflags | O_NONBLOCK) != 0)
 +		goto out;
-+	tio = oldtio;
-+	tio.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
-+	restore_tty = 1;
-+	if (tcsetattr(fd, TCSAFLUSH, &tio) != 0)
-+		goto out;
-+	if (timeout) {
-+		alarm(timeout);
-+		timer = 1;
-+	}
-@@ -30,29 +68,2 @@
--
--	tcgetattr(fd, &oldtio);
--	tio = oldtio;
+@@ -33,19 +58,7 @@
 -	/* Switch off echo. ECHOxyz meaning:
 -	 * ECHO    echo input chars
 -	 * ECHOE   echo BS-SP-BS on erase character
@@ -93,16 +85,27 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 -	/* SIGINT and SIGALRM will interrupt reads below */
 -	sa.sa_handler = askpass_timeout;
 -	sigaction(SIGINT, &sa, &oldsa);
--	if (timeout) {
++	tio.c_lflag &= ~(ECHO | ECHOE | ECHOK | ECHONL);
++	restore_tty = 1;
++	if (tcsetattr(fd, TCSAFLUSH, &tio) != 0)
++		goto out;
++	outflags = fcntl(STDOUT_FILENO, F_GETFL);
++	if (outflags < 0 || fcntl(STDOUT_FILENO, F_SETFL, outflags | O_NONBLOCK) != 0)
++		goto out;
+@@ -53 +65,0 @@
 -		sigaction_set(SIGALRM, &sa);
--		alarm(timeout);
--	}
+@@ -54,0 +67 @@
++		timer = 1;
+@@ -56,3 +69,5 @@
 -
 -	ret = NULL;
 -	i = 0;
++	if (fflush(stdout)
++	 || write(STDOUT_FILENO, prompt, strlen(prompt)) != (ssize_t)strlen(prompt))
++		goto out;
 +	pfd.fd = fd;
 +	pfd.events = POLLIN;
-@@ -62,4 +73,4 @@
+@@ -62,4 +77,4 @@
 -		/* User input is uber-slow, no need to optimize reallocs.
 -		 * Grow it on every char.
 -		 */
@@ -111,7 +114,7 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		r = ppoll(&pfd, 1, NULL, &oldmask);
 +		if (askpass_signal || r < 0 || !(pfd.revents & (POLLIN | POLLHUP)))
 +			goto out;
-@@ -67,15 +78,5 @@
+@@ -67,15 +82,5 @@
 -
 -		if ((i == 0 && r == 0) /* EOF (^D) with no password */
 -		 || r < 0 /* read is interrupted by timeout or ^C */
@@ -132,14 +135,14 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		if ((i == 0 && r == 0) || r < 0)
 +			goto out;
 +		if (r == 0 || ret[i] == '\r' || ret[i] == '\n' || ++i == MAX_LINE) {
-@@ -82,0 +84 @@
+@@ -82,0 +88 @@
 +			failed = 0;
-@@ -86,2 +88,2 @@
+@@ -86,2 +92,2 @@
 -
 -	if (timeout) {
 + out:
 +	if (timer)
-@@ -88,0 +91,7 @@
+@@ -88,0 +95,7 @@
 +	if (restore_tty) {
 +		int r;
 +		do {
@@ -147,15 +150,21 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		} while (r != 0 && errno == EINTR);
 +		if (r != 0)
 +			failed = 1;
-@@ -90,4 +99,22 @@
+@@ -90,4 +103,24 @@
 -	sigaction_set(SIGINT, &oldsa);
 -	tcsetattr(fd, TCSANOW, &oldtio);
 -	bb_putchar('\n');
 -	fflush_all();
 +	signo = askpass_signal;
-+	if (oldflags >= 0 && fcntl(fd, F_SETFL, oldflags) != 0)
-+		failed = 1;
 +	if (signo)
++		failed = 1;
++	if (!failed) {
++		ssize_t r = write(STDOUT_FILENO, "\n", 1);
++		(void)r;
++	}
++	if (outflags >= 0 && fcntl(STDOUT_FILENO, F_SETFL, outflags) != 0)
++		failed = 1;
++	if (oldflags >= 0 && fcntl(fd, F_SETFL, oldflags) != 0)
 +		failed = 1;
 +	if (failed) {
 +		ret[i] = '\0';
@@ -168,9 +177,5 @@ Signed-off-by: MSD-Linux maintainers <noreply@example.invalid>
 +		sigaction(signals[installed], &oldsa[installed], NULL);
 +	}
 +	sigprocmask(SIG_SETMASK, &oldmask, NULL);
-+	if (restore_tty) {
-+		bb_putchar('\n');
-+		fflush_all();
-+	}
 +	if (signo && signo != SIGINT && !(signo == SIGALRM && timeout))
 +		raise(signo);

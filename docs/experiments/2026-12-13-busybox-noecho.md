@@ -132,3 +132,13 @@ host試験、warmな同じproduct出力でのBusyBox再build、fresh 1回と再�
 最初のread競合の負の対照は、runnerがtimeout試験では入力を送らない分岐に入り、
 readへ到達せず失敗した。`noecho-review-read-host.log`へ保全し、
 競合試験に限って入力を送るよう計測器を直した。製品の失敗とは扱わない。
+
+修正後のread競合試験は13件成功した。続く出力側の修正ではstdoutも一時的に非blockingとし、
+promptを出せない場合は入力をせず、失敗・中断では改行を省く。
+正常終了の改行も非blockingのwriteだけとし、flag復元後のstdio出力をなくした。
+これにより、外部SIGALRMの再送より前に改行で停止する経路をなくす。
+PTYのIXONを確認し、Ctrl+Sを送りTCOOFFでも停止状態を固定する。
+再開を指示しないままtimeout・SIGINT・外部SIGALRM・SIGTERMで終わり、TTYが復元されることを求める。
+正常入力後とprompt前の出力停止、stdoutが別のopen file descriptionの場合も含む。
+上流binaryのtimeout後の改行は5秒で停止せず、負の対照として検出された。
+最終host試験は17件成功した。logは`output/dns-stage3/noecho-review-flow-host.log`にある。

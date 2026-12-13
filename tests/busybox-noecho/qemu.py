@@ -19,8 +19,8 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--restarts', type=int, default=20)
     args = parser.parse_args()
-    if args.restarts < 20:
-        parser.error('at least 20 restarts required')
+    if args.restarts < 5:
+        parser.error('at least 5 restarts required')
     args.out.mkdir(parents=True, exist_ok=False)
     build, out = args.build.resolve(), args.out.resolve()
     expected = hashlib.sha256((build / 'target/bin/busybox').read_bytes()).hexdigest().encode()

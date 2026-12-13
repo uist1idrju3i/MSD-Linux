@@ -51,7 +51,10 @@ static int __attribute__((unused)) test_fcntl(int fd, int command, ...)
 		va_end(ap);
 	}
 	if ((fault("flags-get") && command == F_GETFL)
-	 || (fault("flags-set") && command == F_SETFL && (value & O_NONBLOCK))) {
+	 || (fault("flags-set") && command == F_SETFL && (value & O_NONBLOCK))
+	 || (fault("output-get") && fd == STDOUT_FILENO && command == F_GETFL)
+	 || (fault("output-set") && fd == STDOUT_FILENO && command == F_SETFL
+		&& (value & O_NONBLOCK))) {
 		errno = EIO;
 		return -1;
 	}
@@ -72,6 +75,7 @@ int main(int argc, char **argv)
 	sigset_t before_mask, after_mask;
 	char *value;
 	int ok, restored = 1, flags = fcntl(STDIN_FILENO, F_GETFL);
+	int outflags = fcntl(STDOUT_FILENO, F_GETFL);
 	(void)argc;
 	for (unsigned n = 0; n < ARRAY_SIZE(signals); n++)
 		sigaction(signals[n], NULL, &before[n]);
@@ -88,6 +92,8 @@ int main(int argc, char **argv)
 	ok = value && strlen(value) == 48;
 	fprintf(stderr, "READS=%d\nRETURNED=%d\nSIGNALS_RESTORED=%d\nFLAGS_RESTORED=%d\n",
 		reads, value != NULL, restored, flags == fcntl(STDIN_FILENO, F_GETFL));
+	fprintf(stderr, "OUTPUT_FLAGS_RESTORED=%d\n",
+		outflags == fcntl(STDOUT_FILENO, F_GETFL));
 	if (value) {
 		nuke_str(value);
 		free(value);
