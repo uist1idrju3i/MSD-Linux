@@ -13,3 +13,11 @@ checkpoint-dns,dns-host,1,tests,36,count,true,26 launcher tests and 10 anchor te
 checkpoint-output-before,negative-control,1,failures,3,subtests,true,install reached after cancellation during checkpoint output
 checkpoint-output-after,rauc-host,1,tests,54,count,true,OK; skipped=1; no install or inactive slot changes after output cancellation
 checkpoint-output-dns,dns-host,1,tests,36,count,true,26 launcher tests and 10 anchor tests passed
+entryfix-build,product-build,1,status,0,exit,true,HEAD=06105a8; warm output; busybox and msd-dns dirclean
+entryfix-image,product-image,1,status,0,exit,true,updater overlay target SquashFS SD A and B SHA256=378bf7c6f83fd36f8374bf35c5576399f79fc4556871c0941b338310036020ce
+accept-entryfix-A-01,fresh-A,1,elapsed,959,seconds,true,status=0; plaintext53=0; packets=7831
+accept-entryfix-A-01-reboot,reboot-A,1,elapsed,116,seconds,true,status=0; checkpoint_sha256=e3f952070b7874e84162afd541ca81c708b8e42b8a3035af53e718aaf4c75c7c
+accept-entryfix-B-01,fresh-B,1,elapsed,2200,seconds,false,status=124; TimeoutError; kernel RCU stalls; SIGTERM reaped; reboot not run
+entryfix-B01-investigation,failed-boot-B,1,rcu_notifications,70,count,true,CPU3; first=25.357623s; no login prompt; updater not reached; root cause unknown
+accept-entryfix-B-02,fresh-B,2,elapsed,929,seconds,true,status=0; same image; quiet-host preflight; plaintext53=0; packets=7796
+accept-entryfix-B-02-reboot,reboot-B,2,elapsed,114,seconds,true,status=0; checkpoint_sha256=3fa2eb370323030ccff50a2f6ab656a17a96a1d37f9080b61bcbb43d114d530f

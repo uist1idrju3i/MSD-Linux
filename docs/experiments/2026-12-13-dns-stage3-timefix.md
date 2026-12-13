@@ -1,6 +1,6 @@
 # 時刻取消通知の修正後のDNS段階3受入れ
 
-- 状態: 完了。fresh A/B各3回と同一diskの再起動採用が成功。実機は未確認。
+- 状態: 更新入口修正後のfresh A-01/B-02と各diskの再起動採用は成功。B-01の起動停止は別記し、原因は未解明。実機は未確認。
 - 日付: 2026-12-13
 - 関連: [月別索引](2026-12-index.md)、[時刻通知の修正](2026-12-13-msd-time-cancel.md)、
   [直前のDNS失敗](2026-12-13-dns-stage3-acceptance.md)、
@@ -181,3 +181,165 @@ installの直前とrun_stageの開始時にCANCELLEDを確認するよう修正�
 DNSは26試験とanchor 10試験が成功した。実行コマンドは前節と同じである。
 logはoutput/checkpoint-output-before.log、output/checkpoint-output-rauc-final.log、
 output/checkpoint-output-dns-final.logに保存した。QEMUの再試験はしていない。
+
+## 更新入口修正後のimage再受入れ
+
+製品sourceは06105a80c31a6bf614a653b42cd4ff8ac7ab77fa。
+更新入口を変更したため、変更後のimageをbuildし直した。
+利用者指定の最小確認としてfresh A/Bを各1回とし、
+両方で同じdiskの再起動とcheckpoint採用まで要求した。
+新IDはaccept-entryfix-A-01とaccept-entryfix-B-01。
+採否の基準は両fresh・両再起動の終了0、保存hashの一致、平文DNS 0、
+privacy監視の成功であり、1回でも失敗したら後続を実行しない。
+所要時間を性能の結論に使わない。
+
+### 固定条件とbuildの照合
+
+前述と同じBuildroot 2026.11、GCC 15.3.0、kernel 6.18.64-v8、
+QEMU 11.1.3・raspi3ap・512 MiB・CM0 DTB、local DoT fixtureを使った。
+QEMU binary hashは前述のd3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36。
+warmなoutput-rauc-tls-productを再利用し、BusyBoxとmsd-dnsをdircleanした。
+msd-timeはsource一致を照合して再利用し、ccacheの統計は採っていない。
+build前のSD imageは別のxzへ保存してhashを照合した。
+buildとimage検証は終了0。製品codeとrunnerは変更していない。
+
+```sh
+docker/msd-dev make -C output-rauc-tls-product busybox-dirclean msd-dns-dirclean
+docker/msd-dev make -C output-rauc-tls-product -j6
+docker/msd-dev python3 output/dns-stage3/verify_entryfix_product.py
+docker/msd-dev python3 tests/msd-dns/anchor_qemu.py --build output-rauc-tls-product \
+  --out output/dns-stage3/accept-entryfix-A-01 --slot A --fixture --checkpoint-reboot
+docker/msd-dev python3 tests/msd-dns/anchor_qemu.py --build output-rauc-tls-product \
+  --out output/dns-stage3/accept-entryfix-B-01 --slot B --fixture --checkpoint-reboot
+```
+
+検証器はverify_product_07.pyの別の写しに、
+更新入口のoverlay hashとSD両rootfs内のfile hashの検査を追加した。
+overlay、target、SquashFS、SDのA/B両rootfs内のmsd-rauc-updateは、
+すべて次のSHA-256と一致した。
+
+```text
+378bf7c6f83fd36f8374bf35c5576399f79fc4556871c0941b338310036020ce
+```
+
+SDのA/B両rootfs全体もSquashFSと一致した。
+source、適用後のBusyBox、DNSとtimeのbinaryも照合した。
+詳細はoutput/entryfix-image.logとoutput/dns-stage3/entryfix-build-hashes.jsonへ保存した。
+版の採取では開発用image内にrgがなかったため、kernelの版だけPythonで読み直した。
+版の記録はoutput/entryfix-versions.logに残した。
+
+### 初回の再受入れと停止
+
+```text
+DNS_CHECKPOINT_REBOOT slot=A status=0 seconds=116
+DNS_QEMU slot=A fresh=1 status=0 seconds=959
+DNS_QEMU slot=B fresh=1 status=124 seconds=2200
+```
+
+AはDNSSEC正負、NTS sys同期、RAM追跡、操作中checkpoint保存、
+書込みの正の対照と続くidle増分0、probe-only、不正checkpoint保持を確認した。
+PCAPは7831 packets、平文DNSは0。privacy監視も成功した。
+同じdiskの再起動では、次の保存hashに対する照合のOK、
+DNS_ANCHOR_SEED=checkpointとDNS_ANCHOR_REAL_REBOOT_ADOPTION=1を確認した。
+
+```text
+e3f952070b7874e84162afd541ca81c708b8e42b8a3035af53e718aaf4c75c7c
+```
+
+Bはfreshが2200秒でtimeoutし、終了124となった。
+serial logでは起動25.357623秒からRCU stallが繰り返され、
+swapper/0、rcub/0、kworkerの120秒超の待機も出た。
+DNS検査の最初のmarkerであるDNS_RTC_ABSENT_WAIT=1はない。
+failure_phaseのmeasurementはrunnerの初期値で、DNS検査到達の証拠ではない。
+RCU stallの原因と、更新入口修正との関係は未確認である。
+QMP終了はできず、SIGTERMで回収した。processはreaped=true。
+秘密漏出検査は成功したが、BのDNSSEC・checkpoint・平文DNS件数は未確認。
+指示どおりBの再起動と再試行には進まず、受入れ未完了として停止した。
+この停止時点ではcommit・pushと、その後のCI監視は行っていない。
+
+### 証拠と未確認の範囲
+
+各試行のlog、process情報、PCAP、diskを元の出力先へ保存した。
+入力・build情報・imageを含む45 fileを
+output/dns-stage3/entryfix-failure-evidence.tar.gzへまとめ、
+展開せずに全fileのhashを読み戻して照合した。archiveのSHA-256は次の値。
+
+```text
+4d3e631a1dd21d21fbd6f59ddf0c5cb7065bbab2bf12274b3521c8f954e8db7b
+```
+
+file別の一覧はoutput/dns-stage3/entryfix-failure-evidence.json。
+実機・LCD・keyboard・I2C・firmware tryboot・物理電源断は未確認。
+
+## B-01の切り分けとB-02の再受入れ
+
+### 受入れ結果とは別記するB-01の失敗
+
+B-01の失敗は消さず、成功した受入れA-01/B-02とは分けて残す。
+原因の切り分けでは次を確認した。
+
+- serialのstall直前の最後の行は
+  `[    5.127957] bcm2835-power bcm2835-power: ASB register ID returned 0x00000000`。
+  最初のstallは25.357623秒、次の行の`3-....`はCPU 3を示す。
+  login promptもDNS検査開始markerもなく、RCU stall通知は70件。
+- boot-test.pyはready・login・sudo確認後にinspectorを呼び、
+  anchor_qemu.pyはその中で更新入口を呼ぶ。init scriptには更新入口の呼出しがない。
+  変更箇所の実行が直接の原因という説明は、この呼出し順とlogに合わない。
+  kernelのhashも以前の成功時と同じdcb28b4c794fb7a239153049935197a71360ae406bb1356db1b4c2bb2e4bf32c。
+  ただし、これだけで起動停止の原因や間接的な関係を確定・除外はできない。
+- Docker履歴ではbuild終了18:17:28、A終了18:35:38、
+  B開始18:35:39・終了19:12:21（いずれも2026-12-13 UTC）。
+  Bの時間帯に別containerの起動はなく、自分のbuild・A/Bも直列だった。
+  native processの当時の一覧はなく、host上の全並行処理を否定する証拠ではない。
+- 該当日のsarは12 CPUを報告した。B実行中の18:40〜19:10の10分間隔sampleで、
+  load-1は1.01〜1.15、全CPUのidleは67.63〜80.94%だった。
+  過負荷を示す記録はないが、stall直前の瞬間負荷は不明。
+  sa13はheaderが前日だったため除外し、日付を確認したsa14を使った。
+- accept-timecancel-B-01〜03の全文logにはRCU stall通知がない。
+  QEMU 11.1.4のicount失敗logにも同通知はなく、
+  LUKS2 format開始後のtimeoutだったため、今回と同一原因とは言えない。
+  一方、旧network試行qemu-broken-b-04には337.692562秒・CPU 1の
+  RCU stallが11件あった。data領域の読み取り検査中で、今回とは段階が異なる。
+  この既存の失敗も原因未解明であり、同じ不具合とは断定しない。
+
+### 静かなhostでのB-02
+
+再buildせず、SD・SquashFS・kernelを前節の保存hashと照合して一致を確認した。
+利用者指定の再試行は1回だけとし、出力先は新しいaccept-entryfix-B-02。
+開始直前は利用可能CPU 6、affinity 0〜5、load 0.038/0.309/0.714、
+他のQEMU・make・ninja・cc1は0だった。
+過去のsarの12 CPUと現在利用可能な6 CPUは区別する。
+10秒ごとの105 sampleでも、該当process名は試験自身のQEMUだけだった。
+実行中のload-1は0.115〜2.967。瞬間的な並行処理の不在までは保証しない。
+
+```sh
+docker/msd-dev python3 tests/msd-dns/anchor_qemu.py --build output-rauc-tls-product \
+  --out output/dns-stage3/accept-entryfix-B-02 --slot B --fixture --checkpoint-reboot
+```
+
+```text
+DNS_CHECKPOINT_REBOOT slot=B status=0 seconds=114
+DNS_QEMU slot=B fresh=1 status=0 seconds=929
+```
+
+freshと再起動は終了0、RCU stall通知0、privacy監視成功。
+DNSSEC正負、NTS、RAM追跡、操作中保存、write増加の正の対照とidle増分0、
+probe-only、不正checkpoint保持も成功した。PCAPは7796 packets、平文DNS 0。
+同じdiskの再起動でroot.keyのhash照合がOKとなり、
+DNS_ANCHOR_SEED=checkpointとDNS_ANCHOR_REAL_REBOOT_ADOPTION=1を確認した。
+保存hashは3fa2eb370323030ccff50a2f6ab656a17a96a1d37f9080b61bcbb43d114d530f。
+QMPで終了し、fallbackなし・reaped=true。再現しないことを原因解明とは扱わない。
+今回の再受入れは前節のA-01と今回のB-02、およびそれぞれの再起動で成立した。
+性能比較・実機の確認には使わない。
+
+### 追加の証拠
+
+host履歴はoutput/entryfix-b02-host-history-correct.log、
+output/entryfix-b02-docker-history.log、実行中監視はoutput/entryfix-b02-host-live.jsonl。
+集計はoutput/dns-stage3/entryfix-b02-final-evidence.json。
+入力・比較log・B-02のdisk等41 fileを次のarchiveへ保存し、全hashを読み戻して照合した。
+
+```text
+output/dns-stage3/entryfix-b02-final-evidence.tar.gz
+SHA256=701783b262c24a516ecbe553c1d6e578147a1c388b99224208e23b8e6af5262b
+```
