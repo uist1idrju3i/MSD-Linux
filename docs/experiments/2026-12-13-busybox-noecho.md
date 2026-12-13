@@ -130,7 +130,7 @@ host試験、warmな同じproduct出力でのBusyBox再build、fresh 1回と再�
 元の20回の記録は変更せず、新しい出力先へ保存する。環境と監視は前節と同じである。
 
 最初のread競合の負の対照は、runnerがtimeout試験では入力を送らない分岐に入り、
-readへ到達せず失敗した。`noecho-review-read-host.log`へ保全し、
+readへ到達せず失敗した。`output/dns-stage3/noecho-review-read-host.log`へ保全し、
 競合試験に限って入力を送るよう計測器を直した。製品の失敗とは扱わない。
 
 修正後のread競合試験は13件成功した。続く出力側の修正ではstdoutも一時的に非blockingとし、
@@ -142,3 +142,45 @@ PTYのIXONを確認し、Ctrl+Sを送りTCOOFFでも停止状態を固定する�
 正常入力後とprompt前の出力停止、stdoutが別のopen file descriptionの場合も含む。
 上流binaryのtimeout後の改行は5秒で停止せず、負の対照として検出された。
 最終host試験は17件成功した。logは`output/dns-stage3/noecho-review-flow-host.log`にある。
+
+製品imageの入力は出力修正のcommit `8330162962a1309caba4423fa2f46edc08d7d1f6`。
+readの修正は`dd96d695cc79eb51f68831677224f7bcea8d9d7a`である。
+BusyBoxだけをdircleanして再buildし、適用後source、targetとSquashFSのbinary、
+SD imageのA/B両方のrootfsを照合した。buildの終了statusは0。
+前のSD imageとSquashFSは`output/dns-stage3/noecho-review-baseline-image.img`と
+`noecho-review-baseline.squashfs`へ保全し、前節の記録とhashが一致した。
+
+| 入力・成果物 | SHA-256 |
+|---|---|
+| 適用後の`libbb/bb_askpass.c` | `b5e0d4cbf718416d1fd04788c261881711b4faecf0ca799077dcf34bced1c6fb` |
+| targetとSquashFS内のBusyBox | `014b667ca3f32e32e198ad02c5ee1e16406bd6e0f508cfb6dbf3dcdee45570b1` |
+| SquashFS・SDのA/B rootfs | `8478f3218538f39051f0674af49d716f46439436e324d4d13e2be80a7824033c` |
+| SD image | `80f7361c4859b45bed0d66acc184626336e9da8869ad17eaa046ccacc3bc63ee` |
+
+```sh
+docker/msd-dev make -C output-rauc-tls-product busybox-dirclean
+docker/msd-dev make -C output-rauc-tls-product all
+docker/msd-dev python3 tests/busybox-noecho/qemu.py \
+  --build output-rauc-tls-product --out output/noecho-qemu-review-01 --restarts 5
+```
+
+照合の記録は`output/dns-stage3/noecho-review-image-hashes.json`に分ける。
+runnerは起動前にSD imageの写しを2 GiBへzero拡張する。
+
+```text
+NOECHO_QEMU phase=fresh status=0 seconds=538
+NOECHO_QEMU phase=restart-01 status=0 seconds=105
+NOECHO_QEMU phase=restart-02 status=0 seconds=112
+NOECHO_QEMU phase=restart-03 status=0 seconds=111
+NOECHO_QEMU phase=restart-04 status=0 seconds=109
+NOECHO_QEMU phase=restart-05 status=0 seconds=107
+NOECHO_QEMU restarts=5 password_echo=0 status=0
+NOECHO_REVIEW_QEMU_EXIT=0
+```
+
+fresh後の再起動5回は最小105秒、中央値109秒、最大112秒。全6回でguestのBusyBox hashが一致し、
+privacy監視は有効のままpassword-echo検出0件だった。QEMUの失敗・無効試行はなかった。
+前の20回は別binaryの記録であり、今回の修正後の再起動は5回として分ける。
+生値は同名CSV、起動logとprocess情報は`output/noecho-qemu-review-01/`、
+生logのhash一覧は`output/dns-stage3/noecho-review-final-evidence.json`にある。
+そのSHA-256は`65d85588a765d8460500bd25c7c4095a6df5aacb9003b47d7dff1f4bc97fbbc3`。

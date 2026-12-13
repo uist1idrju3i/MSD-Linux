@@ -20,7 +20,7 @@ EAGAINではppollへ戻る。stdoutも一時的に非blockingとし、promptを�
 失敗・中断では改行を出さず、正常終了の改行も待たずに試みるだけとする。
 TTYと入出力fdのflagを復元してからhandlerとmaskを戻し、必要なsignalを再送する。
 そのため、IXONで出力が止まっていても終了時の改行はtimeoutやsignalを妨げない。
-SIGKILL・SIGSTOP、致命的な実行時故障、復元ioctl自体の失敗での復元は保証できない。
+SIGKILL・SIGSTOP、致命的な実行時故障、復元syscall自体の失敗での復元は保証できない。
 
 ## ほかの入力経路
 
