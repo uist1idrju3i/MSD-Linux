@@ -41,3 +41,14 @@ qemu-01-restart-17,product-A,17,elapsed,109,seconds,1,status=0; password_echo=0;
 qemu-01-restart-18,product-A,18,elapsed,106,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
 qemu-01-restart-19,product-A,19,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
 qemu-01-restart-20,product-A,20,elapsed,110,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; guarded login and sudo; QMP quit and reaped
+tcsaflush-native,PTY-stopped-output,1,queued,12032,bytes,1,native TCSAFLUSH returned; no UART drain reproduced on this host
+tcsaflush-instrument-01,invalid-probe,1,status,1,exit,0,setup model caught by prompt deadline; restore model detected waiting in old implementation
+tcsaflush-build,product-warm,1,status,0,exit,1,BusyBox and DNS dirclean; old DNS anchor artifact removed; image verified
+tcsaflush-image,source-and-binary,1,match,1,boolean,1,patched source and target SquashFS SD A/B rootfs match
+tcsaflush-host-final,PTY-and-runner,1,tests,19,count,1,25.104 seconds; serial drain model and flush failure coverage passed
+tcsaflush-qemu-fresh,product-A,1,elapsed,572,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
+tcsaflush-qemu-restart-01,product-A,1,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
+tcsaflush-qemu-restart-02,product-A,2,elapsed,104,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
+tcsaflush-qemu-restart-03,product-A,3,elapsed,108,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
+tcsaflush-qemu-restart-04,product-A,4,elapsed,110,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
+tcsaflush-qemu-restart-05,product-A,5,elapsed,107,seconds,1,status=0; password_echo=0; guest BusyBox hash matched; process reaped
