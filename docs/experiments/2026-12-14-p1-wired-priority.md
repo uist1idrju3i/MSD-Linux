@@ -184,6 +184,46 @@ hostではpolicy応答の650 ms遅延とsocket再生成の5.1秒遅延を追加�
 hostはこの時点の61件が36.097秒で成功した。
 さらにcontrol socketが戻らない場合の全体期限を確認し、最終的に62件へ増やした。
 
+## PR #379のreview後の再検証（試行09）
+
+reviewの3件は、`dec501d`の製品sourceを使ったhostの負の対照で再現した。
+policy照会直後に有線をreadyにすると新しいprofileが元のprofileを置き換えた。
+起動dumpを2回中断するとmonitorが終了した。
+policy応答を無効にしたforgetとdisconnect、およびmonitor socketのないforgetは失敗した。
+修正後はprofileの入れ替えをfirewall判定より後にし、起動dumpも3回まで再試行する。
+forget/disconnectはpolicyを照会せずRAM profile全体をzeroizeする。
+そのためdisconnect後のretryにも、connectで資格情報を入れ直す必要がある。
+再試行してもdumpが失敗する場合、monitorは何も起動せずに終了する。
+
+最終host試験は67件が44.141秒で成功した。
+native試験ではprofile全体が0になることも確かめた。
+修正途中には、disconnect後にprofileが残ると仮定した既存試験2件が失敗した。
+この失敗ログも保存し、既存試験をzeroizeの要件に合わせた。
+login診断の追加で証拠が10ファイルから15ファイルに増えるため、
+QEMU bootの既存試験2件も失敗した。診断5件のJSONと既存証拠の保持を確認するよう直し、
+38件が89.125秒で成功した。serialは33件、acceptanceは16件が成功した。
+
+monitorの起動経路を変えたため、warm buildでmsd-network-reconfigureとimage生成を行い、
+有線の受け入れ試験を1回完走した。試行09の基準は`114c0ef`に指摘3の修正を重ねたtreeである。
+入力のhashと実行環境は証拠のmetadataに保存した。再実行のコマンドは次のとおり。
+
+```sh
+docker/msd-dev python3 tests/msd-network/hwsim_qemu.py \
+  --build output-kernel-hardening-product --prepared output/p1-dhcp-fixture-02 \
+  --seed output/p1-tcp-qemu-02/disk.img --out output/p1-wired-qemu-09-review --wired
+```
+
+5 cycleの復帰、手動disconnect後の非再接続、firewall故障、monitor killを通過した。
+全体385秒、終了0で、secret監査成功、全partitionのwrite増分0だった。
+切断7回はすべてauthorizedを使った。通常5回の停止時間は64、64、62、90、131 msで、
+最小62 ms、中央値64 ms、最大131 msだった。試行08とは合算しない。
+
+42ファイルのhashを照合して
+[`2026-12-14-p1-wired-review-evidence.tar.gz`](2026-12-14-p1-wired-review-evidence.tar.gz)
+に保存した。SHA-256は
+`06ec15622589b4a37d00c87789fc6e24b71d1a32cb8832a4ca5b09728d202816`。
+試行09、hostの正常・失敗ログ、負の対照のsourceと実行scriptを含む。
+
 ## 未確認
 
 実USB adapter、carrierだけの喪失、実機の切替時間、LCD・keyboard、

@@ -756,6 +756,12 @@ static int sync_policy(struct manager *manager)
     return 0;
 }
 
+static void erase_profile(struct manager *manager)
+{
+    OPENSSL_cleanse(&manager->profile, sizeof(manager->profile));
+    manager->resume = manager->resume_pending = false;
+}
+
 static void service_client(struct manager *manager, int listener)
 {
     int client = accept4(listener, NULL, NULL, SOCK_CLOEXEC);
@@ -768,7 +774,19 @@ static void service_client(struct manager *manager, int listener)
     if (getsockopt(client, SOL_SOCKET, SO_PEERCRED, &credentials, &size) || credentials.uid != 0 ||
         poll(&pollfd, 1, 2000) != 1 ||
         recv(client, &request, sizeof(request), MSG_TRUNC) != sizeof(request) || !valid_request(&request)) goto done;
-    if (sync_policy(manager)) {
+    if (request.operation == FORGET || request.operation == DISCONNECT) {
+        erase_profile(manager);
+        manager->status.generation++;
+        finish(manager, CANCELLED);
+        int failed = 0;
+        if (manager->remote[0] && !manager->status.wired) {
+            failed = manager->command.fd < 0 && control_open(&manager->command, manager->remote);
+            if (!failed) failed = control_ok(&manager->command, "REMOVE_NETWORK all");
+        }
+        if (!failed) manager->network = -1;
+        manager->status.failure = failed ? CONTROL_FAILED : NONE;
+        (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
+    } else if (sync_policy(manager)) {
         manager->resume = manager->resume_pending = false;
         finish(manager, CONTROL_FAILED);
         (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
@@ -786,16 +804,7 @@ static void service_client(struct manager *manager, int listener)
         manager->resume = manager->resume_pending = false;
         manager->status.generation++;
         finish(manager, CANCELLED);
-        if (request.operation == FORGET) {
-            int failed = 0;
-            if (manager->remote[0] && !manager->status.wired) {
-                failed = manager->command.fd < 0 && control_open(&manager->command, manager->remote);
-                if (!failed) failed = control_ok(&manager->command, "REMOVE_NETWORK all");
-            }
-            if (!failed) manager->network = -1;
-            OPENSSL_cleanse(&manager->profile, sizeof(manager->profile));
-            manager->status.failure = failed ? CONTROL_FAILED : NONE;
-        } else if (request.operation == CONNECT) {
+        if (request.operation == CONNECT) {
             begin(manager, client, CONNECT, &request); client = -1;
         } else if (request.operation == RETRY) {
             begin(manager, client, RETRY, NULL); client = -1;

@@ -17,3 +17,13 @@ qemu-08,usb-authorized,6,wifi_stop_extra,153,milliseconds,true,手動disconnect�
 qemu-08,usb-authorized,7,wifi_stop_extra,132,milliseconds,true,firewall故障の検証。通常5回の集計外
 qemu-08,usb-authorized,8,wifi_stop_extra,147,milliseconds,true,monitor killの検証。通常5回の集計外
 qemu-08,usb-authorized,1,product_write_delta,0,sectors,true,既知writeの校正後から全操作とservice停止まで。全partitionを比較
+qemu-09,usb-authorized,1,elapsed,385,seconds,true,PR379のreview修正後の受け入れ再検証
+qemu-09,usb-authorized,1,wifi_stop,64,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,2,wifi_stop,64,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,3,wifi_stop,62,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,4,wifi_stop,90,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,5,wifi_stop,131,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,6,wifi_stop_extra,101,milliseconds,true,手動disconnectの検証。通常5回の集計外
+qemu-09,usb-authorized,7,wifi_stop_extra,79,milliseconds,true,firewall故障の検証。通常5回の集計外
+qemu-09,usb-authorized,8,wifi_stop_extra,139,milliseconds,true,monitor killの検証。通常5回の集計外
+qemu-09,usb-authorized,1,product_write_delta,0,sectors,true,既知writeの校正後から全操作とservice停止まで。全partitionを比較

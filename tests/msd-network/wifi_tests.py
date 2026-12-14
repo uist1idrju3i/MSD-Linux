@@ -34,6 +34,7 @@ class Firewall:
         self.generation = 17
         self.policy_delay = 0
         self.wire_on_connect = False
+        self.policy_invalid = False
         self.thread = threading.Thread(target=self.loop)
         self.thread.start()
 
@@ -49,6 +50,8 @@ class Firewall:
                     continue
                 operation, index, generation = struct.unpack("=IIQ", data)
                 if operation == 6:
+                    if self.policy_invalid:
+                        continue
                     delay, self.policy_delay = self.policy_delay, 0
                     time.sleep(delay)
                     client.sendall(struct.pack("=IIQ", 7 if self.wired else 8,
@@ -333,7 +336,8 @@ class WiFi(unittest.TestCase):
         self.assertEqual(len(self.supplicant.commands), before)
         self.wired(False)
         self.await_status(b"Ready /")
-        self.assertEqual(self.supplicant.networks[max(self.supplicant.networks)]["psk"], original)
+        self.assertTrue(self.supplicant.networks[max(self.supplicant.networks)]["psk"] == original,
+                        "original profile was replaced")
 
     def test_manual_disconnect_and_forget_disable_automatic_restore(self):
         for operation in ("disconnect", "forget"):
@@ -360,7 +364,8 @@ class WiFi(unittest.TestCase):
         self.firewall.wire_on_connect = False
         self.wired(False)
         self.assertEqual(self.command("retry").returncode, 0)
-        self.assertEqual(self.supplicant.networks[max(self.supplicant.networks)]["psk"], original)
+        self.assertTrue(self.supplicant.networks[max(self.supplicant.networks)]["psk"] == original,
+                        "original profile was replaced")
 
     def test_restore_allows_policy_check_latency(self):
         process, _ = self.credentials()
@@ -426,7 +431,10 @@ class WiFi(unittest.TestCase):
         self.assertFalse(any("SAVE_CONFIG" in value or "\n" in value for value in self.supplicant.commands))
         self.assertEqual(self.command("disconnect").returncode, 0)
         self.assertIn(b"Offline /", self.command("status").stdout)
-        self.assertEqual(self.command("retry").returncode, 0)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertNotEqual(self.command("retry").returncode, 0)
+        process, _ = self.credentials()
+        self.assertEqual(process.returncode, 0)
         self.assertEqual(self.command("forget").returncode, 0)
         self.assertFalse(self.supplicant.networks)
         self.assertIn(b"RAM profile: absent", self.command("status").stdout)
@@ -487,7 +495,6 @@ class WiFi(unittest.TestCase):
     def test_firewall_connect_retry_and_invalid_replies(self):
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)
-        self.assertEqual(self.command("disconnect").returncode, 0)
         self.assertEqual(self.command("retry").returncode, 0)
         self.assertEqual([r[0] for r in self.firewall.requests], [2, 3])
         self.assertTrue(all(index == 1 and generation > 0 for _, index, generation in self.firewall.requests))
@@ -500,6 +507,27 @@ class WiFi(unittest.TestCase):
                 self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), previous)
         (self.runtime / "guard/control").unlink()
         self.assertNotEqual(self.command("retry").returncode, 0)
+
+    def test_clear_requests_erase_profile_with_invalid_policy(self):
+        for operation in ("forget", "disconnect"):
+            with self.subTest(operation=operation):
+                self.firewall.policy_invalid = False
+                process, _ = self.credentials()
+                self.assertEqual(process.returncode, 0)
+                self.firewall.policy_invalid = True
+                result = self.command(operation)
+                self.assertEqual(result.returncode, 0)
+                self.assertIn(b"RAM profile: absent", result.stdout)
+                self.firewall.policy_invalid = False
+                self.assertNotEqual(self.command("retry").returncode, 0)
+
+    def test_forget_erases_profile_without_monitor_socket(self):
+        process, _ = self.credentials()
+        self.assertEqual(process.returncode, 0)
+        (self.runtime / "guard/control").unlink()
+        result = self.command("forget")
+        self.assertEqual(result.returncode, 0)
+        self.assertIn(b"RAM profile: absent", result.stdout)
 
     def test_rollback(self):
         self.supplicant.fail = "sae_password"
@@ -611,7 +639,6 @@ class WiFi(unittest.TestCase):
                         self.supplicant.mode = "ready"
                         seeded, _ = self.credentials()
                         self.assertEqual(seeded.returncode, 0)
-                        self.assertEqual(self.command("disconnect").returncode, 0)
                     self.supplicant.mode = "missing"
                     process, master = self.spawn(operation=watcher)
                     if watcher == "connect":
