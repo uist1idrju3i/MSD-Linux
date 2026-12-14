@@ -29,6 +29,7 @@
 #include <unistd.h>
 
 #include "wifi-address.h"
+#include "wifi-store.h"
 
 #ifndef WIFI_RUN
 #define WIFI_RUN "/run/msd-network"
@@ -50,10 +51,12 @@
 #define LOCK ADMIN "/lock"
 #define WIFI_CTRL WIFI_RUN "/wifi/ctrl"
 
-enum operation { CONNECT = 1, STATUS, RETRY, DISCONNECT, FORGET };
+enum operation { CONNECT = 1, STATUS, RETRY, DISCONNECT, FORGET, SAVE_QUERY, SAVE,
+                 FORGET_SAVED, RESTORE };
 enum phase { OFFLINE, SCANNING, AUTHENTICATING, ACQUIRING_ADDRESS, READY };
 enum failure { NONE, AUTH_FAILED, AP_MISSING, PMF_REQUIRED, ADDRESS_FAILED,
-               CONTROL_FAILED, CANCELLED, CONNECTION_TIMEOUT, NO_PROFILE, WIRED_PRIORITY };
+               CONTROL_FAILED, CANCELLED, CONNECTION_TIMEOUT, NO_PROFILE, WIRED_PRIORITY,
+               STORE_FAILED, STORE_UNCERTAIN, PROFILE_CHANGED };
 struct request {
     unsigned int operation, ssid_length, password_length;
     unsigned char ssid[32], password[64];
@@ -95,7 +98,10 @@ static const char *failures[] = {
     "PMF required / PMF対応が必要です", "Address acquisition failed / addressを取得できない",
     "Control unavailable / 制御に失敗しました", "Cancelled / 中断しました",
     "Connection timed out / 接続が時間切れです", "No RAM profile / RAMに設定がありません",
-    "Wired priority / 有線を優先中です"
+    "Wired priority / 有線を優先中です",
+    "Storage failed / 保存先の操作に失敗しました",
+    "Durability unconfirmed after replacement / 置換後の同期を確認できません",
+    "Profile changed; confirm again / 設定が変わりました。確認し直してください"
 };
 
 static bool starts(const char *text, const char *prefix) { return !strncmp(text, prefix, strlen(prefix)); }
@@ -130,7 +136,7 @@ static int harden(void)
 
 static void print_status(const struct status *status)
 {
-    if (status->phase > READY || status->failure > WIRED_PRIORITY) return;
+    if (status->phase > READY || status->failure > PROFILE_CHANGED) return;
     if (status->wired)
         puts("Wired ready / 有線がreadyです\nWi-Fi standby: wired priority / 有線を優先してWi-Fiは待機中です");
     else printf("%s\n", phases[status->phase]);
@@ -224,7 +230,7 @@ static int read_credentials(struct request *request)
 
 static bool valid_request(const struct request *request)
 {
-    if (request->operation < CONNECT || request->operation > FORGET) return false;
+    if (request->operation < CONNECT || request->operation > RESTORE) return false;
     if (request->operation != CONNECT) return !request->ssid_length && !request->password_length;
     if (!request->ssid_length || request->ssid_length > 32 || request->password_length < 8 ||
         request->password_length > 63) return false;
@@ -762,6 +768,114 @@ static void erase_profile(struct manager *manager)
     manager->resume = manager->resume_pending = false;
 }
 
+static void storage_progress(int client, struct status *status)
+{
+    (void)send(client, status, sizeof(*status), MSG_NOSIGNAL | MSG_DONTWAIT);
+    int console = open("/dev/console", O_WRONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
+    if (console >= 0) {
+        if (!status->active) {
+            (void)dprintf(console, "%s\n", status->failure ? failures[status->failure] :
+                          "Wi-Fi storage complete; filesystem synchronized / Wi-Fiの保存先の操作と同期を完了しました");
+        } else (void)dprintf(console, "Wi-Fi storage: stage %u/5, elapsed %u seconds; cancellation deferred / "
+                      "Wi-Fiの保存先を操作中: 段階%u/5、%u秒経過。中断は保留します\n",
+                      status->attempt, status->elapsed, status->attempt, status->elapsed);
+        close(console);
+    }
+}
+
+static void storage_operation(struct manager *manager, int client, bool remove_saved)
+{
+    struct wifi_saved saved = {.magic = {'M','S','D','W','I','F','I',1}};
+    (void)mlock(&saved, sizeof(saved));
+    if (!remove_saved) {
+        saved.ssid_length = manager->profile.length;
+        memcpy(saved.ssid, manager->profile.ssid, saved.ssid_length);
+        saved.password_length = strlen(manager->profile.sae) / 2;
+        for (size_t i = 0; i < saved.password_length; i++) {
+            unsigned int value = 0;
+            if (sscanf(manager->profile.sae + 2 * i, "%2x", &value) != 1) goto done;
+            saved.password[i] = value;
+        }
+    }
+    int channel[2];
+    struct status status = {.generation = manager->status.generation, .active = true};
+    if (pipe2(channel, O_CLOEXEC | O_NONBLOCK)) goto failed;
+    storage_progress(client, &status);
+    pid_t child = fork();
+    if (!child) {
+        signal(SIGINT, SIG_IGN); signal(SIGTERM, SIG_IGN); signal(SIGHUP, SIG_IGN); signal(SIGPIPE, SIG_IGN);
+        close(channel[0]);
+        OPENSSL_cleanse(&manager->profile, sizeof(manager->profile));
+        int result = store_change(&saved, remove_saved, channel[1]);
+        OPENSSL_cleanse(&saved, sizeof(saved));
+        _exit(result == 0 ? 0 : result == -2 ? 2 : 1);
+    }
+    close(channel[1]);
+    OPENSSL_cleanse(&saved, sizeof(saved));
+    if (child < 0) { close(channel[0]); goto failed; }
+    long long started = milliseconds(), report = started;
+    int outcome = 0;
+    for (;;) {
+        unsigned int stage;
+        while (read(channel[0], &stage, sizeof(stage)) == sizeof(stage)) status.attempt = stage;
+        pid_t waited = waitpid(child, &outcome, WNOHANG);
+        if (waited == child) break;
+        if (waited < 0 && errno != EINTR) { outcome = -1; break; }
+        status.elapsed = (milliseconds() - started) / 1000;
+        if (milliseconds() - report >= 1000) {
+            storage_progress(client, &status); report = milliseconds();
+        }
+        (void)poll(NULL, 0, 50);
+    }
+    close(channel[0]);
+    status.active = false;
+    status.elapsed = (milliseconds() - started) / 1000;
+    status.failure = outcome >= 0 && WIFEXITED(outcome) && WEXITSTATUS(outcome) == 0 ? NONE :
+        outcome >= 0 && WIFEXITED(outcome) && WEXITSTATUS(outcome) == 2 ? STORE_UNCERTAIN : STORE_FAILED;
+    storage_progress(client, &status);
+    goto done;
+failed:
+    status.active = false;
+    status.failure = STORE_FAILED;
+    storage_progress(client, &status);
+done:
+    OPENSSL_cleanse(&saved, sizeof(saved));
+    (void)munlock(&saved, sizeof(saved));
+}
+
+static void restore_once(struct manager *manager)
+{
+    int marker = open(ADMIN "/loaded", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+    if (marker < 0) return;
+    close(marker);
+    struct wifi_saved saved = {0};
+    struct request request = {.operation = CONNECT};
+    (void)mlock(&saved, sizeof(saved));
+    (void)mlock(&request, sizeof(request));
+    if (sync_policy(manager)) { manager->status.failure = CONTROL_FAILED; goto done; }
+    int loaded = store_load(&saved);
+    if (loaded) {
+        if (loaded < 0) manager->status.failure = STORE_FAILED;
+        goto done;
+    }
+    request.ssid_length = saved.ssid_length;
+    request.password_length = saved.password_length;
+    memcpy(request.ssid, saved.ssid, sizeof(request.ssid));
+    memcpy(request.password, saved.password, sizeof(request.password));
+    if (!valid_request(&request) || derive(&manager->profile, &request)) {
+        erase_profile(manager); manager->status.failure = STORE_FAILED; goto done;
+    }
+    manager->status.generation++;
+    manager->resume = true;
+    manager->policy_generation = 0;
+    if (sync_policy(manager)) { erase_profile(manager); manager->status.failure = CONTROL_FAILED; }
+done:
+    OPENSSL_cleanse(&saved, sizeof(saved));
+    OPENSSL_cleanse(&request, sizeof(request));
+    (void)munlock(&saved, sizeof(saved));
+    (void)munlock(&request, sizeof(request));
+}
+
 static void service_client(struct manager *manager, int listener)
 {
     int client = accept4(listener, NULL, NULL, SOCK_CLOEXEC);
@@ -774,7 +888,25 @@ static void service_client(struct manager *manager, int listener)
     if (getsockopt(client, SOL_SOCKET, SO_PEERCRED, &credentials, &size) || credentials.uid != 0 ||
         poll(&pollfd, 1, 2000) != 1 ||
         recv(client, &request, sizeof(request), MSG_TRUNC) != sizeof(request) || !valid_request(&request)) goto done;
-    if (request.operation == FORGET || request.operation == DISCONNECT) {
+    if (request.operation == SAVE_QUERY) {
+        struct wifi_saved saved = {0};
+        int loaded = store_load(&saved);
+        OPENSSL_cleanse(&saved, sizeof(saved));
+        struct status status = manager->status;
+        status.active = loaded == 0;
+        status.profile = manager->profile.present;
+        status.failure = loaded < 0 ? STORE_FAILED : !status.profile ? NO_PROFILE : NONE;
+        (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
+    } else if (request.operation == SAVE) {
+        uint64_t expected;
+        memcpy(&expected, request.ssid, sizeof(expected));
+        if (!manager->profile.present || expected != manager->status.generation || manager->status.active) {
+            struct status status = manager->status;
+            status.active = false;
+            status.failure = PROFILE_CHANGED;
+            (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
+        } else storage_operation(manager, client, false);
+    } else if (request.operation == FORGET || request.operation == DISCONNECT || request.operation == FORGET_SAVED) {
         erase_profile(manager);
         manager->status.generation++;
         finish(manager, CANCELLED);
@@ -785,7 +917,13 @@ static void service_client(struct manager *manager, int listener)
         }
         if (!failed) manager->network = -1;
         manager->status.failure = failed ? CONTROL_FAILED : NONE;
-        (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
+        if (request.operation == FORGET_SAVED) storage_operation(manager, client, true);
+        else (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
+    } else if (request.operation == RESTORE) {
+        restore_once(manager);
+        struct status status = manager->status;
+        status.active = false;
+        (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
     } else if (sync_policy(manager)) {
         manager->resume = manager->resume_pending = false;
         finish(manager, CONTROL_FAILED);
@@ -972,13 +1110,96 @@ static int connect_admin(bool start, struct request *secret)
     return start ? -1 : -2;
 }
 
+static int storage_command(bool remove_saved)
+{
+    struct request request = {.operation = remove_saved ? FORGET : SAVE_QUERY};
+    struct status status;
+    int fd = connect_admin(remove_saved, &request);
+    if (fd < 0) {
+        fputs("No RAM profile or control unavailable / RAMの設定がないか、制御に失敗しました\n", stderr);
+        return 1;
+    }
+    int result = 1;
+    struct pollfd waiting = {.fd = fd, .events = POLLIN};
+    if (send(fd, &request, sizeof(request), MSG_NOSIGNAL) != sizeof(request) ||
+        poll(&waiting, 1, 5000) != 1 || recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status)) goto done;
+    close(fd); fd = -1;
+    if (!remove_saved && status.failure) { print_status(&status); goto done; }
+    uint64_t generation = status.generation;
+    if (remove_saved) {
+        puts("Remove saved Wi-Fi settings? Logical deletion only; LUKS2 protects stored blocks. "
+             "Change the password at the AP if exposed. / 保存したWi-Fi設定を削除しますか。"
+             "論理削除だけで、残存blockの保護はLUKS2に頼ります。漏洩時はAP側でpasswordを変更してください。");
+    } else {
+        if (status.active) puts("Existing saved settings will be replaced / 既存の保存設定を置き換えます");
+        puts("Save the current Wi-Fi settings for automatic connection after unlock? / "
+             "現在のWi-Fi設定を保存し、解錠後に自動接続しますか。");
+    }
+    puts("Cancel allowed before writing; cancellation is deferred after writing begins / "
+         "書き込み前は中断できます。開始後の中断は安全な区切りまで保留します");
+    fflush(stdout);
+    int tty = open("/dev/tty", O_RDWR | O_CLOEXEC | O_NOCTTY);
+    struct termios original;
+    unsigned char answer[8] = {0};
+    size_t length = 0;
+    if (tty < 0) goto done;
+    if (tcgetattr(tty, &original)) { close(tty); goto done; }
+    int confirmed = !read_secret_line(tty, "Confirm [y/N] / 確認 [y/N]: ", answer, sizeof(answer), &length) &&
+        length == 1 && (answer[0] == 'y' || answer[0] == 'Y');
+    if (tcsetattr(tty, TCSANOW, &original)) confirmed = false;
+    close(tty);
+    OPENSSL_cleanse(answer, sizeof(answer));
+    if (!confirmed || interrupted) {
+        puts("Not saved or deleted; RAM secrets already cleared for deletion / "
+             "保存先は変更しません。削除の操作ではRAMの秘密を消去済みです");
+        goto done;
+    }
+    request.operation = remove_saved ? FORGET_SAVED : SAVE;
+    memcpy(request.ssid, &generation, sizeof(generation));
+    fd = connect_admin(false, &request);
+    if (fd < 0 || interrupted) goto done;
+    if (send(fd, &request, sizeof(request), MSG_NOSIGNAL) != sizeof(request)) goto done;
+    for (;;) {
+        waiting.fd = fd; waiting.revents = 0;
+        int ready = poll(&waiting, 1, 2000);
+        if (ready < 0 && errno == EINTR) continue;
+        if (!ready) continue;
+        if (ready < 0 || !(waiting.revents & POLLIN) ||
+            recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status)) break;
+        if (status.active) {
+            printf("Wi-Fi storage: stage %u/5, elapsed %u seconds; cancellation deferred / "
+                   "Wi-Fiの保存先を操作中: 段階%u/5、%u秒経過。中断は保留します\n",
+                   status.attempt, status.elapsed, status.attempt, status.elapsed);
+            fflush(stdout);
+        } else {
+            if (status.failure) print_status(&status);
+            else {
+                puts("Wi-Fi storage operation complete; filesystem synchronized / "
+                     "Wi-Fiの保存先の操作とfile systemの同期を完了しました");
+                result = 0;
+            }
+            break;
+        }
+    }
+done:
+    if (fd >= 0) close(fd);
+    return interrupted ? 128 + interrupted : result;
+}
+
 int main(int argc, char **argv)
 {
     if (geteuid() || getuid()) { fputs("Root required / root権限が必要です\n", stderr); return 1; }
-    if (argc != 2) { fputs("Usage: msd-wifi connect/status/retry/disconnect/forget / subcommandを指定してください\n", stderr); return 1; }
+    bool remove_saved = argc == 3 && !strcmp(argv[1], "forget") && !strcmp(argv[2], "--saved");
+    bool save = argc == 2 && !strcmp(argv[1], "save");
+    if (save || remove_saved) {
+        if (harden()) return 1;
+        return storage_command(remove_saved);
+    }
+    if (argc != 2) { fputs("Usage: msd-wifi connect/status/retry/disconnect/forget/save; forget --saved / subcommandを指定してください\n", stderr); return 1; }
     struct request request = {0};
     const char *names[] = {"", "connect", "status", "retry", "disconnect", "forget"};
     for (size_t i = CONNECT; i <= FORGET; i++) if (!strcmp(argv[1], names[i])) request.operation = i;
+    if (!strcmp(argv[1], "restore")) request.operation = RESTORE;
     if (!request.operation || harden()) { fputs("Command refused / commandを実行できません\n", stderr); return 1; }
     (void)mlock(&request, sizeof(request));
     int result = 1, fd = -1;
@@ -992,7 +1213,7 @@ int main(int argc, char **argv)
              "Cancel allowed. No settings will be saved. / 中断できます。設定は保存しません。");
         fflush(stdout);
     }
-    fd = connect_admin(request.operation == CONNECT || request.operation == RETRY, &request);
+    fd = connect_admin(request.operation == CONNECT || request.operation == RETRY || request.operation == RESTORE, &request);
     if (fd < 0) {
         if (fd == -2 && (request.operation == STATUS || request.operation == DISCONNECT || request.operation == FORGET)) {
             struct firewall_request policy;
@@ -1011,7 +1232,7 @@ int main(int argc, char **argv)
         if (poll(&pollfd, 1, 5000) < 0 && errno == EINTR) continue;
         if (!(pollfd.revents & POLLIN)) break;
         struct status status;
-        if (recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status) || status.phase > READY || status.failure > WIRED_PRIORITY) break;
+        if (recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status) || status.phase > READY || status.failure > PROFILE_CHANGED) break;
         print_status(&status);
         if (!watch || !status.active) {
             result = operation == STATUS || status.failure == NONE ||
