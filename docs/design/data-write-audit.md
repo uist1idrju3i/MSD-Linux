@@ -6,6 +6,16 @@ DNS段階3の`/data/msd-dns/root.key`保存は初期化ではなく、更新の�
 [service台帳](service-write-audit.md)と[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)に条件とQEMU確認を記録しました。
 このbranchでは実装済みですが、実SDの耐電断性と実機表示は未確認です。
 
+## Wi-Fi段階3の保存（受入れ未完了）
+
+保存先は`/data/etc/msd-network/profile`の1件だけ。
+明示操作の同意後だけ一時file、rename又はunlink、directory同期を行い、
+progress中にsyncfsでBtrfsのtransactionを待つ。
+読込み時・通常接続時・取消時に作成や掃除を行わない。
+操作後のblock増分は[実験記録](../experiments/2026-12-15-p1-wifi-persist.md)へ条件別に記録する。
+この変更で通常mountのmetadata書込みや実SDのFTLまで解決したとは扱わない。
+BtrfsのCoWとSDのFTLによる残存は物理消去を保証できず、保護はLUKS2に依存する。
+
 ## R02 PR2のpassword保存（製品QEMUで確認・実機未確認）
 
 [認証台帳](auth-write-policy.md)の初回設定・passwd・recoveryを製品QEMUで確認済み。実機・通常起動のblock書込み量は未確認です。

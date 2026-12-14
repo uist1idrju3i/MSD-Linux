@@ -1,5 +1,7 @@
 # 実験記録
 
+- [P1のWi-Fi保存](2026-12-15-p1-wifi-persist.md)：明示保存・厳格loader・同期窓と再起動。受入れは検証中。
+
 - [QEMU loginの診断](2026-12-15-qemu-login-diagnostic.md)：同一imageで20回のlogin、guardの完全一致、古いBusyBoxと修正patchの未反映を照合。
 - [P1の有線優先](2026-12-14-p1-wired-priority.md)：USB NICとhwsimの切替、計画停止・故障停止とRAM状態。
 

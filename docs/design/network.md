@@ -14,7 +14,7 @@ SSIDは1〜32 bytes、passwordは8〜63文字の印字可能ASCIIに限る。
 SSIDはhex、WPA2 PSKはPBKDF2-HMAC-SHA1の4096回・32 bytes、SAE passwordはhexでcontrol socketへ渡す。
 SAE/WPA-PSK、RSN、CCMP、PMF必須に固定し、応答を検査して設定失敗ではnetworkを削除する。
 SAVE_CONFIGは使わない。root processはcore dumpを禁止し、mlockを試み、不要なbufferを消去する。
-資格情報はRAMだけに保持し、切断では残すがforgetとservice停止で破棄する。
+通常のconnectは資格情報をRAMだけに保持し、disconnect、forgetとservice停止で破棄する。
 forgetの削除要求が拒否された場合は成功と表示しない。
 root管理directoryは`/run/msd-network/admin`の0700、管理socketは0600とする。
 supplicantの`/run/msd-network/wifi`はUID/GID 202の0700を維持する。
@@ -58,6 +58,51 @@ source・configの確認と、未実施のwire捕捉は[option表](../research/c
 ICMP black holeへの対処と、Wi-Fiの損失を誤検出してMSSを下げる危険は
 [値の比較](../research/component-options/dhcp-limits.md)と[実験](../experiments/2026-12-14-p1-tcp-mtu-probing.md)へ記す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
+
+## Wi-Fiの明示保存（P1段階3、受入れ未完了）
+
+`sudo msd-wifi save`は現在のRAM profileを1件だけ保存する。
+既定Nの確認では、解錠後の自動接続と、既存設定の置換を英日で案内する。
+確認の前後でgenerationを照合し、接続中又は設定変更後の保存は拒否する。
+connectは保存しない。秘密はCLIへ返さず、root管理processのworkerが書く。
+
+固定pathは`/data/etc/msd-network/profile`。
+directoryはroot:rootの0700、fileはroot:rootの0600とする。
+固定長106 bytesのschemaは、先頭7 bytesの`MSDWIFI`、1 byteのversion 1、
+SSID長とpassword長各1 byte、SSID 32 bytes、元のpassword 64 bytesからなる。
+未使用部分は0に限定する。PSKは保存せず、読込み時にRAMで導出する。
+hexは暗号化ではないため、保存内容の保護はLUKS2と権限に依存する。
+UID 202には保存fileを読ませず、既存のcontrol socketでsupplicantへ設定する。
+
+同じdirectoryの`profile.tmp`を0600で排他的に作り、全量write、file fsync、
+rename、directory fsyncの順に進む。directory新設時は親もfsyncする。
+同一内容ならprofileの置換は省く。残った一時fileの掃除は明示操作だけで行う。
+成功・失敗のどちらでも、開いた保存directoryのfile systemをsyncfsしてから応答する。
+rename後の同期失敗は、rename前の失敗と別のerrorにし、成功とは表示しない。
+workerの同期を待つ間も、管理processが段階・経過秒・中断保留をTTYとconsoleへ表示する。
+書込み前は取消可、開始後のsignalは安全な区切りまで保留する。
+
+S45はfirewallとmonitorのgate成功後に管理側へrestoreを要求する。
+管理側はRAMの一度限りのmarkerを作り、保存fileを読む。
+親directoryを含めてsymlinkを拒否し、root所有・書込み権限を検査する。
+保存directoryとfileのmodeは上記の値に厳密一致させる。
+祖先directoryはroot:rootでgroup/otherに書込みを許さない。
+通常file、link数1、固定size、versionと全fieldを検査し、不正ならofflineにする。
+読込みはO_NOATIMEを使い、作成・修復・掃除はしない。S03のetc取込みは解禁しない。
+
+有線readyで起動した場合はRAMに保持して待機し、有線喪失後に接続する。
+初回接続も既存のpolicy/firewall gateを通り、3試行・300秒の上限を維持する。
+disconnect又はforget後はRAMの復元要求も破棄し、同じ起動中は再読込みしない。
+
+`forget`は従来どおりRAMだけを消す。
+`forget --saved`は確認前にRAMを消し、同意後だけ保存fileをunlinkしてdirectoryをfsyncし、
+syncfsを待つ。取消や永続削除失敗でもRAMの秘密を残さない。
+BtrfsのCoW、snapshotとSDのFTLのため、物理消去は保証しない。
+残存blockはLUKS2に頼る論理削除であり、漏洩が疑われるpasswordはAP側で変更する。
+この限界は削除画面でも英日で表示する。
+
+host・QEMUの結果と未確認項目は[段階3の実験記録](../experiments/2026-12-15-p1-wifi-persist.md)で管理する。
+操作後のwrite 0と全受入れを確認するまで、段階3の完了とは扱わない。
 
 ## 有線優先とWi-Fiの待機
 

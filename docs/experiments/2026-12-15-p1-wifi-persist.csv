@@ -1,0 +1,11 @@
+run_id,condition,status,after_operation_seconds,mmc_before_sectors,mmc_after_sectors,notes
+qemu-01,prepare,failed,,,,unsquashfs ownership without fakeroot
+qemu-02-wpa2-save,save,passed,40,1552,1552,confirmation refusal zero writes and secret audit passed
+qemu-02-wpa2-restore,restore,failed,,,,same policy generation skipped resume after valid file loaded
+host-negative,restore,failed,,,,regression failed without policy cache invalidation as expected
+qemu-03-wpa2-save,save,passed,40,2360,2360,operation window 1480 to 2360 sectors; calibrated; refusal zero writes
+qemu-03-wpa2-load-auto,restore,passed,40,872,872,boot loader and automatic connection zero writes
+qemu-03-wpa2-delete,delete,passed,40,1344,1344,operation window 872 to 1344 sectors; refusal zero writes
+qemu-03-sae-save,save,passed,40,1480,1480,operation window 872 to 1480 sectors; calibrated; refusal zero writes
+qemu-03-sae-load-auto,restore,passed,40,872,872,boot loader and automatic connection zero writes
+qemu-03-sae-delete,delete,passed,40,1344,1344,operation window 872 to 1344 sectors; refusal zero writes
