@@ -33,6 +33,7 @@ class Firewall:
         self.wired = False
         self.generation = 17
         self.policy_delay = 0
+        self.wire_on_connect = False
         self.thread = threading.Thread(target=self.loop)
         self.thread.start()
 
@@ -54,7 +55,10 @@ class Firewall:
                                                1 if self.wired else 0, self.generation))
                     continue
                 self.requests.append((operation, index, generation))
-                reply = struct.pack("=IIQ", 5 if self.mode == "deny" else 4,
+                if operation == 2 and self.wire_on_connect:
+                    self.wired = True
+                    self.generation += 1
+                reply = struct.pack("=IIQ", 7 if self.wired else 5 if self.mode == "deny" else 4,
                                     index, generation + (self.mode == "stale"))
                 if self.mode == "short":
                     reply = reply[:8]
@@ -344,6 +348,19 @@ class WiFi(unittest.TestCase):
                 self.await_status(b"Offline /")
                 time.sleep(0.15)
                 self.assertEqual(len(self.supplicant.commands), before)
+
+    def test_wired_between_policy_query_and_connect_gate_preserves_profile(self):
+        process, _ = self.credentials()
+        self.assertEqual(process.returncode, 0)
+        original = self.supplicant.networks[max(self.supplicant.networks)]["psk"]
+        self.firewall.wire_on_connect = True
+        process, _ = self.credentials(password=b"replacement-secret")
+        self.assertNotEqual(process.returncode, 0)
+        self.await_status(b"Wi-Fi standby:")
+        self.firewall.wire_on_connect = False
+        self.wired(False)
+        self.assertEqual(self.command("retry").returncode, 0)
+        self.assertEqual(self.supplicant.networks[max(self.supplicant.networks)]["psk"], original)
 
     def test_restore_allows_policy_check_latency(self):
         process, _ = self.credentials()

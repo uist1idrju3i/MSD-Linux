@@ -675,7 +675,7 @@ static int select_interface(struct manager *manager)
     return result;
 }
 
-static void begin(struct manager *manager, int client, enum operation operation)
+static void begin(struct manager *manager, int client, enum operation operation, const struct request *request)
 {
     manager->client = client;
     manager->status.active = true;
@@ -683,12 +683,16 @@ static void begin(struct manager *manager, int client, enum operation operation)
     manager->status.failure = NONE;
     if (!manager->status.resuming) manager->started = milliseconds();
     manager->overall = manager->started + 300 * WIFI_SECOND;
-    if (!manager->profile.present) { finish(manager, NO_PROFILE); return; }
+    if (!manager->profile.present && !request) { finish(manager, NO_PROFILE); return; }
     manager->status.phase = SCANNING;
     publish(manager);
     control_close(&manager->command);
     if (select_interface(manager) || firewall_check(manager, operation) ||
         control_ok(&manager->command, "LOG_LEVEL ERROR")) { finish(manager, CONTROL_FAILED); return; }
+    if (request) {
+        retire_network(manager);
+        if (derive(&manager->profile, request)) { finish(manager, CONTROL_FAILED); return; }
+    }
     unsigned int index = if_nametoindex(manager->interface);
     manager->addresses.interface = index;
     if (!index || (manager->addresses.fd < 0 && wifi_address_open(&manager->addresses, index)) ||
@@ -792,16 +796,9 @@ static void service_client(struct manager *manager, int listener)
             OPENSSL_cleanse(&manager->profile, sizeof(manager->profile));
             manager->status.failure = failed ? CONTROL_FAILED : NONE;
         } else if (request.operation == CONNECT) {
-            retire_network(manager);
-            if (derive(&manager->profile, &request)) {
-                manager->status.failure = CONTROL_FAILED;
-                manager->status.profile = false;
-            } else {
-                OPENSSL_cleanse(&request, sizeof(request));
-                begin(manager, client, CONNECT); client = -1;
-            }
+            begin(manager, client, CONNECT, &request); client = -1;
         } else if (request.operation == RETRY) {
-            begin(manager, client, RETRY); client = -1;
+            begin(manager, client, RETRY, NULL); client = -1;
         }
         if (client >= 0) {
             manager->status.profile = manager->profile.present;
@@ -893,7 +890,7 @@ static void server(void)
         if (manager.resume_pending) {
             if (!select_interface(&manager)) {
                 manager.resume_pending = false;
-                begin(&manager, -1, RETRY);
+                begin(&manager, -1, RETRY, NULL);
             } else if (milliseconds() >= manager.resume_deadline) {
                 manager.resume_pending = false;
                 finish(&manager, CONTROL_FAILED);
