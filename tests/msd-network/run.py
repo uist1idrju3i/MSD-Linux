@@ -10,6 +10,7 @@ import unittest
 import archive
 import qemu
 from capture_diagnostics import instrument
+from wifi_tests import WiFi
 
 
 ROOT = Path(__file__).resolve().parents[2]

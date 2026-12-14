@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 VERSION = "2.12"
 SOURCE_HASH = "f43502561c28ba47ab77e18e1a973d07361c68cc8b14178e619bd5796b70eabd"
+BUSYBOX_VERSION = "1.38.0"
+BUSYBOX_HASH = "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2"
 
 
 def digest(path):
@@ -50,13 +52,34 @@ def prepare(build, out):
             env=env, stdout=log, stderr=subprocess.STDOUT)
         run([cc, "-Wall", "-Wextra", "-Werror", "-O2",
              "-I" + str(staging / "usr/include/libnl3"), HERE / "hwsim-fixture.c",
-             "-lnl-genl-3", "-lnl-3", "-o", out / "helper"], stdout=log, stderr=subprocess.STDOUT)
+             "-lnl-genl-3", "-lnl-3", "-lcrypto", "-lutil", "-o", out / "helper"], stdout=log, stderr=subprocess.STDOUT)
+        busybox_archive = ROOT / f"dl/busybox/busybox-{BUSYBOX_VERSION}.tar.bz2"
+        if digest(busybox_archive) != BUSYBOX_HASH:
+            raise ValueError("busybox archive hash mismatch")
+        with tarfile.open(busybox_archive) as archive:
+            archive.extractall(out, filter="data")
+        busybox = out / f"busybox-{BUSYBOX_VERSION}"
+        run(["make", "-C", busybox, "allnoconfig"], env=env, stdout=log, stderr=subprocess.STDOUT)
+        settings = dict(line.split("=", 1) for line in (HERE / "hwsim-busybox.config").read_text().splitlines() if "=" in line)
+        config = busybox / ".config"
+        lines = []
+        for line in config.read_text().splitlines():
+            key = line[2:].split(" ", 1)[0] if line.startswith("# CONFIG_") else line.split("=", 1)[0]
+            lines.append(f"{key}={settings.pop(key)}" if key in settings else line)
+        lines.extend(f"{key}={value}" for key, value in settings.items())
+        config.write_text("\n".join(lines) + "\n")
+        run(["make", "-C", busybox, "oldconfig"], input=b"\n" * 8192, env=env, stdout=log, stderr=subprocess.STDOUT)
+        run(["make", "-C", busybox, "-j2", f"CROSS_COMPILE={build / 'host/bin/aarch64-linux-'}"],
+            env=env, stdout=log, stderr=subprocess.STDOUT)
+        shutil.copyfile(busybox / "busybox", out / "busybox")
+        if "CONFIG_UDHCPD=y" not in config.read_text():
+            raise ValueError("test-only DHCP server was not enabled")
     shutil.copyfile(source / "hostapd", out / "hostapd")
     image = out / "fixture.img"
     with image.open("xb") as stream:
         stream.truncate(64 * 1024 * 1024)
     run(["mformat", "-i", image, "::"])
-    for name in ("hostapd", "helper"):
+    for name in ("hostapd", "helper", "busybox"):
         run(["mcopy", "-i", image, out / name, "::" + name])
     return time.monotonic() - start
 
@@ -67,6 +90,8 @@ def guest_script(build, fixture):
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
         "/run/hwsim/hostapd": fixture / "hostapd",
         "/run/hwsim/helper": fixture / "helper",
+        "/run/hwsim/busybox": fixture / "busybox",
+        "/usr/sbin/msd-wifi": build / "target/usr/sbin/msd-wifi",
     }
     check = "\n".join(f"printf '%s  %s\\n' '{digest(source)}' '{target}' | sha256sum -c -"
                       for target, source in checked.items())
@@ -75,12 +100,23 @@ def guest_script(build, fixture):
 
 def check_guest(text):
     lines = text.splitlines()
-    for case in ("wpa2", "sae", "nonpmf", "wrong"):
+    for case in ("wpa2", "sae", "nonpmf", "wrong", "missing", "noaddr"):
         prefix = f"HWSIM_CASE case={case} status=PASS seconds=".encode()
         if not any(line.startswith(prefix) and line[len(prefix):].isdigit() for line in lines):
             raise ValueError(f"missing successful hwsim case: {case}")
     if b"HWSIM_ALL_PASS=1" not in lines or b"HWSIM_GUEST_EXIT=0" not in lines:
         raise ValueError("hwsim acceptance did not complete")
+    for marker in (b"HWSIM_FORGET=PASS", b"HWSIM_SECRET_AUDIT=PASS"):
+        if lines.count(marker) < 6:
+            raise ValueError("missing per-case forget or secret audit")
+    for marker in (b"HWSIM_IDLE_WRITES=0", b"HWSIM_PRODUCT_WRITES=0", b"HWSIM_WRITE_CALIBRATION=PASS"):
+        if marker not in lines:
+            raise ValueError("missing persistent-write evidence")
+    if b"status=FAIL" in text or b"AUDIT=FAIL" in text:
+        raise ValueError("hwsim contains a failed result")
+    for secret in (b"fixture-only-4578", b"fixture-wrong-4578"):
+        if secret in text or secret.hex().encode() in text:
+            raise ValueError("fixture credential appeared in logs")
 
 
 def main():
@@ -89,54 +125,91 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--prepared", type=Path)
+    parser.add_argument("--seed", type=Path)
+    parser.add_argument("--reusable", action="store_true")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
+    if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
+        parser.error("seed must come from an explicit test-only reusable account")
     if any(char.isspace() for char in str(out)):
         parser.error("QEMU fixture path must not contain whitespace")
     out.mkdir(parents=True, exist_ok=False)
     fixture = args.prepared.resolve() if args.prepared else out
     if args.prepared:
         previous = json.loads((fixture / "metadata.json").read_text())["sha256"]
-        for path in (fixture / "fixture.img", fixture / "hostapd", fixture / "helper",
-                     HERE / "hwsim-fixture.c", HERE / "hwsim-hostapd.config"):
+        for path in (fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
+                     HERE / "hwsim-fixture.c", HERE / "hwsim-manage.h", HERE / "hwsim-hostapd.config",
+                     HERE / "hwsim-busybox.config"):
             if previous[str(path.relative_to(ROOT))] != digest(path):
                 raise ValueError(f"prepared fixture input changed: {path}")
     result = dict(hostapd_version=VERSION, source_sha256=SOURCE_HASH,
+                  reusable_account=bool(args.reusable or args.seed),
+                  busybox_version=BUSYBOX_VERSION, busybox_sha256=BUSYBOX_HASH,
                   baseline=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
     if not args.prepared:
         result["build_seconds"] = prepare(build, out)
-    files = [fixture / "fixture.img", fixture / "hostapd", fixture / "helper",
+    files = [fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
              build / "images/sdcard.img", build / "images/Image",
              build / "target/usr/sbin/wpa_supplicant",
              build / "target/usr/libexec/msd/msd-network-launch",
+             build / "target/usr/sbin/msd-wifi", HERE / "hwsim-manage.h", HERE / "hwsim-busybox.config",
+             ROOT / "package/msd-network/wifi.c", ROOT / "package/msd-network/wifi-address.h",
              HERE / "hwsim-fixture.c", HERE / "hwsim-hostapd.config",
              HERE / "hwsim-guest.sh", Path(__file__)]
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
-    for name in ("hwsim-fixture.c", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
+    for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
+    for name in ("wifi.c", "wifi-address.h"):
+        shutil.copyfile(ROOT / "package/msd-network" / name, out / name)
     (out / "metadata.json").write_text(json.dumps(result, indent=2) + "\n")
     if args.prepare_only:
         print("HWSIM_FIXTURE_READY=1", flush=True)
         return
     disk = out / "disk.img"
-    shutil.copyfile(build / "images/sdcard.img", disk)
+    run(["cp", "--sparse=always", args.seed.resolve() if args.seed else build / "images/sdcard.img", disk])
+    if args.seed:
+        external = qemu.module("hwsim_image", ROOT / "board/cardputerzero/tools/bench/rauc-writer-external.py")
+        seed_parts = external.partitions(disk)
+        current_parts = external.partitions(build / "images/sdcard.img")
+        result["seed_sha256"] = digest(args.seed.resolve())
+        with (build / "images/sdcard.img").open("rb") as source, disk.open("r+b") as target:
+            for number in (5, 6):
+                old, current = seed_parts[number], current_parts[number]
+                if (old["start"], old["size"]) != (current["start"], current["size"]):
+                    raise ValueError("seed rootfs layout differs")
+                source.seek(current["start"] * 512)
+                target.seek(old["start"] * 512)
+                remaining = current["size"] * 512
+                while remaining:
+                    chunk = source.read(min(remaining, 1024 * 1024))
+                    if not chunk:
+                        raise ValueError("truncated rootfs partition")
+                    target.write(chunk)
+                    remaining -= len(chunk)
     with disk.open("r+b") as stream:
         stream.truncate(1 << (disk.stat().st_size - 1).bit_length())
+    run(["fallocate", "--dig-holes", disk])
     boot = qemu.module("hwsim_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
+    credentials = boot.serial_helpers().Credentials()
+    if result["reusable_account"]:
+        credentials.pin = b"Hwsim-only-PIN-2026"
+        credentials.password = b"Hwsim-only-password-2026"
+        credentials.pins = [credentials.pin]
+        credentials.passwords = [credentials.password]
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
                ROOT_DEVICE="/dev/mmcblk0p5", QEMU_EXTRA_APPEND="quiet",
                QEMU_EXTRA_ARGS=f"-drive file={fixture / 'fixture.img'},if=none,id=hwsim,format=raw,readonly=on "
                                "-device usb-storage,drive=hwsim")
 
     def inspect(session, _qmp):
-        text = session.admin("hwsim", timeout=600)
+        text = session.admin("hwsim", timeout=1200)
         (out / "guest.log").write_bytes(text)
         check_guest(text)
 
     status, seconds = boot.supervise(
         out / "serial.log", out / "qmp.log",
         [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
-        1200, 10, env, credentials=boot.serial_helpers().Credentials(), fresh=True,
+        1800, 10, env, credentials=credentials, fresh=not bool(args.seed),
         inspector=inspect, login_mode="user", preserve_evidence=True,
         admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture))})
     result.update(status=status, seconds=seconds)

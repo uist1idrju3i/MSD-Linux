@@ -13,15 +13,38 @@ while ! test -b /dev/sda; do
     i=$((i+1))
 done
 mount -t vfat -o ro /dev/sda /run/hwsim-input
-cp /run/hwsim-input/hostapd /run/hwsim-input/helper /run/hwsim/
-chmod 700 /run/hwsim/hostapd /run/hwsim/helper
+cp /run/hwsim-input/hostapd /run/hwsim-input/helper /run/hwsim-input/busybox /run/hwsim/
+chmod 700 /run/hwsim/hostapd /run/hwsim/helper /run/hwsim/busybox
 umount /run/hwsim-input
 # CHECK_INPUTS
 /run/hwsim/hostapd -v > /run/hwsim/version.log 2>&1 || test "$?" -eq 1
 grep -qx 'hostapd v2.12' /run/hwsim/version.log
 cat /run/hwsim/version.log
+/run/hwsim/busybox 2>&1 | head -n 1
 uname -a
 /etc/init.d/S45msd-network stop
+/usr/sbin/msd-syncfs /data
+block_writes() {
+    for file in /sys/class/block/mmcblk0*/stat; do
+        printf '%s ' "$file"
+        awk '{print $7}' "$file"
+    done
+}
+printf 'Calibrating test write counter / 試験用の書込み計を校正しています\n'
+calibration_before=$(awk '{print $7}' /sys/class/block/mmcblk0/stat)
+calibration=$(mktemp /data/.hwsim-calibration.XXXXXX)
+dd if=/dev/zero of="$calibration" bs=4096 count=1
+/usr/sbin/msd-syncfs /data
+rm -f "$calibration"
+/usr/sbin/msd-syncfs /data
+calibration_after=$(awk '{print $7}' /sys/class/block/mmcblk0/stat)
+test "$calibration_after" -gt "$calibration_before"
+printf 'HWSIM_WRITE_CALIBRATION=PASS\n'
+block_writes > /run/hwsim/block-before
+sleep 5
+block_writes > /run/hwsim/block-idle
+cmp /run/hwsim/block-before /run/hwsim/block-idle
+printf 'HWSIM_IDLE_WRITES=0\n'
 modprobe mac80211_hwsim radios=2
 test -d /sys/class/net/wlan0
 test -d /sys/class/net/wlan1
@@ -32,7 +55,7 @@ cleanup() {
     trap - EXIT
     /etc/init.d/S45msd-network stop || true
     if test -n "$ap_pid"; then kill "$ap_pid" 2>/dev/null || true; wait "$ap_pid" || true; fi
-    for log in /run/hwsim/*.log /run/msd-network/wifi.log; do
+    for log in /run/hwsim/*.log /run/msd-network/wifi.log /run/msd-network/dhcpcd.log; do
         test ! -f "$log" || { printf '\nLOG=%s\n' "$log"; cat "$log"; }
     done
     dmesg | tail -n 80
@@ -40,17 +63,12 @@ cleanup() {
     exit "$status"
 }
 trap cleanup EXIT
-for mode in wpa2 sae nonpmf wrong; do
-    pmf=2
-    key=WPA-PSK
-    test "$mode" != sae || key=SAE
-    test "$mode" != nonpmf || pmf=0
+for mode in wpa2 sae wrong missing nonpmf noaddr; do
     mkdir -p /run/hwsim/ap
-    printf '%s\n' 'interface=wlan1' 'driver=nl80211' 'ssid=hwsim-fixture' \
-        'hw_mode=g' 'channel=1' 'wpa=2' "wpa_key_mgmt=$key" \
-        'rsn_pairwise=CCMP' "ieee80211w=$pmf" \
-        'wpa_passphrase=fixture-only-4578' 'ctrl_interface=/run/hwsim/ap' > /run/hwsim/ap.conf
-    /run/hwsim/helper ap /run/hwsim/hostapd /run/hwsim/ap.conf > "/run/hwsim/ap-$mode.log" 2>&1 &
+    /run/hwsim/helper config "$mode"
+    dhcp=dhcp
+    test "$mode" != noaddr || dhcp=nodhcp
+    /run/hwsim/helper ap /run/hwsim/hostapd /run/hwsim/ap.conf "$dhcp" > "/run/hwsim/ap-$mode.log" 2>&1 &
     ap_pid=$!
     i=0
     while ! grep -q 'AP-ENABLED' "/run/hwsim/ap-$mode.log"; do
@@ -61,8 +79,9 @@ for mode in wpa2 sae nonpmf wrong; do
     done
     test ! -e /sys/class/net/wlan1
     printf 'HWSIM_AP_ISOLATED case=%s\n' "$mode"
+    /run/hwsim/busybox ip addr flush dev wlan0
+    rm -f /run/msd-network/dhcpcd/db/*
     /etc/init.d/S45msd-network start
-    start-stop-daemon -K -q -x /sbin/dhcpcd || true
     i=0
     while ! test -S /run/msd-network/wifi/ctrl/wlan0; do
         test "$i" -lt 30
@@ -76,10 +95,33 @@ for mode in wpa2 sae nonpmf wrong; do
          /^Seccomp:/ {if($2!=2) exit 1; n++}
          END {if(n!=4) exit 1}' "/proc/$pid/status"
     printf 'HWSIM_PRODUCT_IDENTITY case=%s\n' "$mode"
-    /run/hwsim/helper test "$mode"
+    result=0
+    /run/hwsim/helper manage "$mode" || result=$?
+    /run/hwsim/busybox ip addr show dev wlan0
+    test "$result" -eq 0
+    /usr/sbin/msd-wifi status
+    if test "$mode" = wpa2 || test "$mode" = sae; then
+        ip -4 addr show dev wlan0 | grep -E 'inet 10\.77\.0\.[23]/24'
+        grep -E 'wlan0: leased 10\.77\.0\.[23]' /run/msd-network/dhcpcd.log
+        printf 'HWSIM_PRODUCT_DHCP case=%s\n' "$mode"
+    fi
+    /run/hwsim/helper audit
+    /usr/sbin/msd-wifi forget
+    /usr/sbin/msd-wifi status | grep 'RAM profile: absent'
+    /run/hwsim/helper forgotten
     /etc/init.d/S45msd-network stop
     kill "$ap_pid"
     wait "$ap_pid" || true
     ap_pid=
+    i=0
+    while ! test -d /sys/class/net/wlan1; do
+        test "$i" -lt 30
+        sleep 1
+        i=$((i+1))
+    done
 done
+block_writes > /run/hwsim/block-after
+cat /run/hwsim/block-before /run/hwsim/block-after
+cmp /run/hwsim/block-before /run/hwsim/block-after
+printf 'HWSIM_PRODUCT_WRITES=0\n'
 printf 'HWSIM_ALL_PASS=1\n'

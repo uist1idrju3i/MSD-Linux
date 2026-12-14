@@ -1,0 +1,414 @@
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import pty
+import select
+import shutil
+import signal
+import socket
+import struct
+import subprocess
+import tempfile
+import termios
+import threading
+import time
+import unittest
+
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+
+
+class Supplicant:
+    def __init__(self, path):
+        self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.socket.bind(str(path))
+        path.chmod(0o770)
+        self.socket.settimeout(0.1)
+        self.commands = []
+        self.monitors = []
+        self.networks = {}
+        self.current = -1
+        self.next_id = 0
+        self.state = "DISCONNECTED"
+        self.mode = "ready"
+        self.fail = ""
+        self.running = True
+        self.thread = threading.Thread(target=self.loop)
+        self.thread.start()
+
+    def close(self):
+        self.running = False
+        self.thread.join(timeout=3)
+        self.socket.close()
+
+    def send(self, text, target):
+        try:
+            self.socket.sendto(text.encode(), target)
+        except (FileNotFoundError, ConnectionRefusedError, OSError):
+            pass
+
+    def event(self, text):
+        for target in list(self.monitors):
+            self.send("<3>" + text, target)
+
+    def connect(self, network):
+        time.sleep(0.03)
+        if self.current != network:
+            return
+        self.event(f"CTRL-EVENT-SCAN-RESULTS id={network + 41}")
+        if self.mode == "duplicates":
+            self.event(f"CTRL-EVENT-SCAN-RESULTS id={network + 41}")
+        if self.mode in ("missing", "nonpmf"):
+            return
+        if self.mode == "connected-first":
+            self.state = "COMPLETED"
+            self.event(f"CTRL-EVENT-CONNECTED - completed [id={network}]")
+            self.event("SME: Trying to authenticate with 02:00:00:00:01:00")
+            return
+        self.state = "AUTHENTICATING"
+        self.event("SME: Trying to authenticate with 02:00:00:00:01:00")
+        if self.mode == "duplicates":
+            self.event("SME: Trying to authenticate with 02:00:00:00:01:00")
+        time.sleep(0.03)
+        if self.current != network:
+            return
+        if self.mode == "reject":
+            self.state = "DISCONNECTED"
+            self.event("CTRL-EVENT-AUTH-REJECT bssid=02:00:00:00:01:00")
+        elif self.mode == "wrong":
+            self.event(f'CTRL-EVENT-SSID-TEMP-DISABLED id={network} ssid="fixture" reason=WRONG_KEY')
+        else:
+            self.state = "COMPLETED"
+            self.event(f"CTRL-EVENT-CONNECTED - completed [id={network}]")
+            if self.mode == "duplicates":
+                self.event(f"CTRL-EVENT-CONNECTED - completed [id={network}]")
+
+    def loop(self):
+        while self.running:
+            try:
+                data, sender = self.socket.recvfrom(8192)
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+            command = data.decode()
+            self.commands.append(command)
+            words = command.split(" ", 3)
+            reply = "OK\n"
+            if self.fail and self.fail in command:
+                reply = "FAIL\n"
+            elif command == "ATTACH":
+                self.monitors.append(sender)
+            elif command == "ADD_NETWORK":
+                network = self.next_id
+                self.next_id += 1
+                self.networks[network] = {}
+                reply = f"{network}\n"
+            elif words[0] == "SET_NETWORK":
+                self.networks[int(words[1])][words[2]] = words[3]
+            elif words[0] == "REMOVE_NETWORK":
+                if words[1] == "all":
+                    self.networks.clear()
+                else:
+                    self.networks.pop(int(words[1]), None)
+            elif words[0] == "DISABLE_NETWORK":
+                self.state = "DISCONNECTED"
+                self.current = -1
+            elif words[0] == "SELECT_NETWORK":
+                self.current = int(words[1])
+                self.send(reply, sender)
+                threading.Thread(target=self.connect, args=(self.current,), daemon=True).start()
+                continue
+            elif command == "STATUS":
+                identity = f"id={self.current}\n" if self.state == "COMPLETED" else ""
+                reply = (f"bssid=02:00:00:00:01:00\n{identity}wpa_state={self.state}\n"
+                         "pairwise_cipher=CCMP\nkey_mgmt=WPA2-PSK\npmf=2\n")
+            elif words[0] == "GET_NETWORK" and words[2] == "disabled":
+                reply = "0" if int(words[1]) == self.current else "1"
+            elif command == "BSS FIRST":
+                if self.mode == "missing":
+                    reply = ""
+                else:
+                    ssid = bytes.fromhex(self.networks[self.current]["ssid"])
+                    ies = bytes([0, len(ssid)]) + ssid
+                    if self.mode != "nonpmf":
+                        rsn = bytes.fromhex("0100000fac040100000fac040100000fac028000")
+                        ies += bytes([48, len(rsn)]) + rsn
+                    reply = "id=0\nie=" + ies.hex() + "\n"
+            elif command.startswith("BSS NEXT-"):
+                reply = ""
+            self.send(reply, sender)
+
+
+class WiFi(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory(prefix="wf-", dir="/dev/shm")
+        cls.root = Path(cls.temporary.name)
+        cls.runtime = cls.root / "run"
+        cls.build = Path(tempfile.mkdtemp(prefix="wifi-build-"))
+        cls.binary = cls.build / "msd-wifi"
+        cls.fault = cls.build / "fault.so"
+        options = ["cc", "-Wall", "-Wextra", "-Werror", "-O2", f'-DWIFI_RUN="{cls.runtime}"',
+                   "-DWIFI_UID=0", "-DWIFI_SECOND=20", "-DWIFI_INPUT_TIMEOUT=800",
+                   '-DWIFI_FIREWALL="/bin/true"']
+        subprocess.run(options + [str(ROOT / "package/msd-network/wifi.c"), "-lcrypto", "-o", cls.binary], check=True)
+        cls.unit = cls.build / "unit"
+        subprocess.run(options + [str(HERE / "wifi-test.c"), "-lcrypto", "-o", cls.unit], check=True)
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC", str(HERE / "wifi-fault.c"),
+                        "-ldl", "-o", cls.fault], check=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temporary.cleanup()
+        shutil.rmtree(cls.build)
+
+    def setUp(self):
+        self.runtime.mkdir()
+        (self.runtime / "wifi/ctrl").mkdir(parents=True, mode=0o700)
+        self.supplicant = Supplicant(self.runtime / "wifi/ctrl/wlan0")
+        self.processes = []
+
+    def tearDown(self):
+        for process, master in self.processes:
+            if process.poll() is None:
+                process.kill()
+            process.wait(timeout=4)
+            os.close(master)
+        path = self.runtime / "admin/control"
+        if path.exists():
+            with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+                try:
+                    client.connect(str(path))
+                    pid, _, _ = struct.unpack("3i", client.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+                    os.kill(pid, signal.SIGTERM)
+                except (ConnectionRefusedError, ProcessLookupError):
+                    pass
+            deadline = time.monotonic() + 4
+            while path.exists() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.assertFalse(path.exists(), "manager did not stop")
+        self.supplicant.close()
+        shutil.rmtree(self.runtime)
+
+    def environment(self, fault="ready"):
+        return dict(os.environ, LD_PRELOAD=str(self.fault), MSD_WIFI_FAULT=fault)
+
+    def command(self, command, fault="ready"):
+        return subprocess.run([self.binary, command], env=self.environment(fault), capture_output=True, timeout=10)
+
+    def spawn(self, fault="ready"):
+        master, slave = pty.openpty()
+        def session():
+            os.setsid()
+            fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
+        process = subprocess.Popen([self.binary, "connect"], stdin=slave, stdout=slave, stderr=slave,
+                                   preexec_fn=session, env=self.environment(fault), close_fds=True)
+        os.close(slave)
+        self.processes.append((process, master))
+        return process, master
+
+    def receive(self, process, master, marker=None, timeout=10):
+        result = b""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if marker and marker in result:
+                break
+            readable, _, _ = select.select([master], [], [], 0.05)
+            if readable:
+                try:
+                    data = os.read(master, 65536)
+                except OSError:
+                    break
+                if not data:
+                    break
+                result += data
+            elif process.poll() is not None:
+                break
+        if marker:
+            self.assertIn(marker, result)
+        return result
+
+    def credentials(self, fault="ready", ssid=b'fixture"ssid', password=b'fixture"password'):
+        process, master = self.spawn(fault)
+        text = self.receive(process, master, b"SSID / ")
+        self.assertFalse(termios.tcgetattr(master)[3] & termios.ECHO)
+        os.write(master, ssid + b"\n")
+        text += self.receive(process, master, b"Password / ")
+        self.assertFalse(termios.tcgetattr(master)[3] & termios.ECHO)
+        os.write(master, password + b"\n")
+        text += self.receive(process, master)
+        process.wait(timeout=5)
+        self.assertNotIn(password, text)
+        self.assertNotIn(ssid, text)
+        self.assertTrue(termios.tcgetattr(master)[3] & termios.ECHO)
+        return process, text
+
+    def test_native_state_address_and_hardening(self):
+        result = subprocess.run([self.unit], check=True, capture_output=True)
+        self.assertIn(b"WIFI_NATIVE_STATE_ADDRESS_SECRETS=PASS", result.stdout)
+
+    def test_ready_permissions_encoding_retry_disconnect_forget(self):
+        process, text = self.credentials()
+        self.assertEqual(process.returncode, 0)
+        self.assertIn(b"Ready / ", text)
+        self.assertIn(b"IPv4: available", text)
+        self.assertIn(b"IPv6: unavailable", text)
+        self.assertEqual((self.runtime / "admin").stat().st_mode & 0o777, 0o700)
+        self.assertEqual((self.runtime / "admin/control").stat().st_mode & 0o777, 0o600)
+        settings = next(iter(self.supplicant.networks.values()))
+        self.assertTrue(settings["ssid"] == b'fixture"ssid'.hex(), "SSID not hex encoded")
+        self.assertTrue(settings["sae_password"] == b'fixture"password'.hex(), "SAE not hex encoded")
+        expected = hashlib.pbkdf2_hmac("sha1", b'fixture"password', b'fixture"ssid', 4096, dklen=32).hex()
+        self.assertTrue(settings["psk"] == expected, "incorrect derived PSK")
+        self.assertEqual(settings["key_mgmt"], "SAE WPA-PSK")
+        self.assertFalse(any("SAVE_CONFIG" in value or "\n" in value for value in self.supplicant.commands))
+        self.assertEqual(self.command("disconnect").returncode, 0)
+        self.assertIn(b"Offline /", self.command("status").stdout)
+        self.assertEqual(self.command("retry").returncode, 0)
+        self.assertEqual(self.command("forget").returncode, 0)
+        self.assertFalse(self.supplicant.networks)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertNotEqual(self.command("retry").returncode, 0)
+
+    def test_failure_categories_and_retry_budget(self):
+        for mode, fault, message in (("missing", "none", b"AP not found /"),
+                                     ("wrong", "none", b"Authentication failed /"),
+                                     ("reject", "none", b"Authentication failed /"),
+                                     ("nonpmf", "none", b"PMF required /"),
+                                     ("noaddr", "none", b"Address acquisition failed /")):
+            with self.subTest(mode=mode):
+                self.supplicant.mode = mode
+                before = sum(value.startswith("SELECT_NETWORK") for value in self.supplicant.commands)
+                process, text = self.credentials(fault=fault)
+                self.assertNotEqual(process.returncode, 0)
+                self.assertIn(message, text)
+                after = sum(value.startswith("SELECT_NETWORK") for value in self.supplicant.commands)
+                self.assertEqual(after - before, 3)
+                self.assertIn(b"Offline use remains available", text)
+                self.assertLess(len(text), 100000)
+
+    def test_event_permutations_and_duplicates(self):
+        for mode in ("connected-first", "duplicates"):
+            with self.subTest(mode=mode):
+                self.supplicant.mode = mode
+                process, text = self.credentials()
+                self.assertEqual(process.returncode, 0)
+                self.assertIn(b"Ready / ", text)
+                self.assertEqual(self.command("forget").returncode, 0)
+
+    def test_rollback(self):
+        self.supplicant.fail = "sae_password"
+        process, text = self.credentials()
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn(b"Control unavailable /", text)
+        self.assertFalse(self.supplicant.networks)
+
+    def test_tty_fail_closed(self):
+        for fault in ("getattr", "flush", "setattr", "readback", "echo-readback", "background"):
+            with self.subTest(fault=fault):
+                process, master = self.spawn(fault)
+                text = self.receive(process, master)
+                process.wait(timeout=3)
+                self.assertNotEqual(process.returncode, 0)
+                self.assertNotIn(b"Password /", text)
+                self.assertTrue(termios.tcgetattr(master)[3] & termios.ECHO)
+                self.assertFalse(self.supplicant.commands)
+
+    def test_eof_signal_and_timeout_restore_tty(self):
+        for action in ("eof", "signal", "usr1", "alarm", "timeout"):
+            with self.subTest(action=action):
+                process, master = self.spawn()
+                self.receive(process, master, b"SSID / ")
+                os.write(master, b"fixture\n")
+                self.receive(process, master, b"Password / ")
+                if action == "eof":
+                    os.write(master, b"\x04")
+                elif action in ("signal", "usr1", "alarm"):
+                    os.write(master, b"partial-sensitive")
+                    process.send_signal({"signal": signal.SIGINT, "usr1": signal.SIGUSR1,
+                                         "alarm": signal.SIGALRM}[action])
+                text = self.receive(process, master)
+                process.wait(timeout=3)
+                self.assertNotEqual(process.returncode, 0)
+                self.assertTrue(termios.tcgetattr(master)[3] & termios.ECHO)
+                self.assertNotIn(b"Ready /", text)
+                self.assertNotIn(b"partial-sensitive", text)
+                self.assertFalse(self.supplicant.commands)
+
+    def test_early_input_is_not_echoed(self):
+        process, master = self.spawn("early")
+        deadline = time.monotonic() + 2
+        while termios.tcgetattr(master)[3] & termios.ECHO and time.monotonic() < deadline:
+            time.sleep(0.002)
+        self.assertFalse(termios.tcgetattr(master)[3] & termios.ECHO)
+        os.write(master, b"early-sensitive\n")
+        text = self.receive(process, master, b"Password / ")
+        os.write(master, b"\x04")
+        text += self.receive(process, master)
+        process.wait(timeout=3)
+        self.assertNotIn(b"early-sensitive", text)
+        self.assertTrue(termios.tcgetattr(master)[3] & termios.ECHO)
+
+    def test_root_requirement_invalid_command_and_permissions(self):
+        result = self.command("status", fault="nonroot")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"Root required /", result.stderr)
+        self.assertNotEqual(self.command("unknown").returncode, 0)
+        (self.runtime / "admin").mkdir(mode=0o755)
+        (self.runtime / "admin").chmod(0o755)
+        self.assertNotEqual(self.command("status").returncode, 0)
+
+    def test_process_arguments_status_and_ram_files_have_no_secrets(self):
+        self.supplicant.mode = "missing"
+        secret = b"argv-environment-secret-5739"
+        process, master = self.spawn()
+        self.receive(process, master, b"SSID / ")
+        os.write(master, b"private-ssid-5739\n")
+        self.receive(process, master, b"Password / ")
+        os.write(master, secret + b"\n")
+        self.receive(process, master, b"Connecting, attempt")
+        self.assertEqual({path.name for path in (self.runtime / "wifi/ctrl").iterdir()}, {"wlan0"})
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+            client.connect(str(self.runtime / "admin/control"))
+            manager, _, _ = struct.unpack("3i", client.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+        for pid in (process.pid, manager):
+            for field in ("cmdline", "environ"):
+                try:
+                    data = Path(f"/proc/{pid}/{field}").read_bytes()
+                except PermissionError:
+                    continue
+                self.assertNotIn(secret, data)
+                self.assertNotIn(b"private-ssid-5739", data)
+        status = self.command("status")
+        self.assertEqual(status.returncode, 0)
+        self.assertNotIn(secret, status.stdout)
+        self.assertNotIn(b"private-ssid-5739", status.stdout)
+        self.assertEqual(self.command("forget").returncode, 0)
+        for path in self.runtime.rglob("*"):
+            if path.is_file():
+                self.assertNotIn(secret, path.read_bytes())
+
+    def test_forget_failure_is_not_reported_as_success(self):
+        process, _ = self.credentials()
+        self.assertEqual(process.returncode, 0)
+        self.supplicant.fail = "REMOVE_NETWORK"
+        self.assertNotEqual(self.command("forget").returncode, 0)
+        self.assertTrue(self.supplicant.networks)
+        self.supplicant.fail = ""
+        self.assertEqual(self.command("forget").returncode, 0)
+        self.assertFalse(self.supplicant.networks)
+
+    def test_empty_profile_and_empty_ssid(self):
+        self.assertNotEqual(self.command("retry").returncode, 0)
+        self.assertEqual(self.command("forget").returncode, 0)
+        process, master = self.spawn()
+        self.receive(process, master, b"SSID / ")
+        os.write(master, b"\n")
+        text = self.receive(process, master)
+        process.wait(timeout=3)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Password /", text)
+        self.assertTrue(termios.tcgetattr(master)[3] & termios.ECHO)

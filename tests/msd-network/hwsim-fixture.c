@@ -1,4 +1,5 @@
 #define _GNU_SOURCE
+#include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/nl80211.h>
@@ -35,13 +36,15 @@ static long now(void)
 }
 
 static pid_t ap_pid;
+static void ap_address(void);
+static void start_dhcp(void);
 static void stop_ap(int sig)
 {
     (void)sig;
     if (ap_pid > 0) kill(ap_pid, SIGTERM);
 }
 
-static int ap(const char *binary, const char *config)
+static int ap(const char *binary, const char *config, int dhcp)
 {
     int ready[2], go[2], status;
     char c, path[80];
@@ -55,6 +58,8 @@ static int ap(const char *binary, const char *config)
         if (write(ready[1], "r", 1) != 1 || read(go[0], &c, 1) != 1)
             die("AP synchronization");
         close(ready[1]); close(go[0]);
+        if (dhcp >= 0) ap_address();
+        if (dhcp > 0) start_dhcp();
         execl(binary, binary, "-d", config, (char *)NULL);
         die("hostapd exec");
     }
@@ -187,10 +192,17 @@ static int test(const char *mode)
     return passed ? 0 : 1;
 }
 
+#include "hwsim-manage.h"
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
-    if (argc == 4 && !strcmp(argv[1], "ap")) return ap(argv[2], argv[3]);
+    if ((argc == 4 || argc == 5) && !strcmp(argv[1], "ap"))
+        return ap(argv[2], argv[3], argc == 4 ? -1 : !strcmp(argv[4], "dhcp"));
+    if (argc == 3 && !strcmp(argv[1], "config")) return configure_ap(argv[2]);
+    if (argc == 3 && !strcmp(argv[1], "manage")) return manage(argv[2]);
+    if (argc == 2 && !strcmp(argv[1], "audit")) return audit();
+    if (argc == 2 && !strcmp(argv[1], "forgotten")) return forgotten();
     if (argc == 3 && !strcmp(argv[1], "test") &&
         (!strcmp(argv[2], "wpa2") || !strcmp(argv[2], "sae") ||
          !strcmp(argv[2], "nonpmf") || !strcmp(argv[2], "wrong"))) return test(argv[2]);

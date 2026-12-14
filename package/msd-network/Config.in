@@ -3,5 +3,6 @@ config BR2_PACKAGE_MSD_NETWORK
 	depends on BR2_aarch64
 	depends on BR2_PACKAGE_WPA_SUPPLICANT
 	depends on BR2_PACKAGE_DHCPCD_ENABLE_PRIVSEP
+	select BR2_PACKAGE_OPENSSL
 	help
-	  Firewall-gated, RAM-only product network startup.
+	  Firewall-gated startup and RAM-only Wi-Fi management.
