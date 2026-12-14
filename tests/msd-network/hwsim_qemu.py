@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -84,7 +85,7 @@ def prepare(build, out):
     return time.monotonic() - start
 
 
-def guest_script(build, fixture):
+def guest_script(build, fixture, icmp=None):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
@@ -96,13 +97,31 @@ def guest_script(build, fixture):
         "/etc/msd-network/dhcpcd.conf": ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf",
         "/etc/init.d/S45msd-network": ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network",
     }
+    text = (HERE / "hwsim-guest.sh").read_text()
+    if icmp:
+        checked["/run/hwsim/icmp"] = icmp
+        checked["/etc/nftables.conf"] = ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"
+        if text.count("# ICMP_CHECKS") != 1:
+            raise ValueError("missing ICMP fixture insertion point")
+        text = text.replace("umount /run/hwsim-input",
+                            "cp /run/hwsim-input/icmp /run/hwsim/icmp\nchmod 700 /run/hwsim/icmp\numount /run/hwsim-input")
+        text = text.replace("# ICMP_CHECKS", (HERE / "icmp-guest.sh").read_text())
     check = "\n".join(f"printf '%s  %s\\n' '{digest(source)}' '{target}' | sha256sum -c -"
                       for target, source in checked.items())
-    return (HERE / "hwsim-guest.sh").read_text().replace("# CHECK_INPUTS", check)
+    return text.replace("# CHECK_INPUTS", check)
 
 
-def check_guest(text):
+def check_guest(text, icmp=False):
     lines = text.splitlines()
+    if icmp:
+        patterns = [
+            rb"ICMP_PMTU case=tracked before=1000 after=800 frag_needed=[1-9][0-9]* echo=0 redirect=0",
+            rb"ICMP_PMTU case=expired before=1000 after=800 frag_needed=[1-9][0-9]* echo=0 redirect=0",
+            rb"ICMP6_PMTU before=1400 after=1280 packet_too_big=[1-9][0-9]* echo=0 redirect=0",
+            rb"ICMP_FW_ACCEPTANCE=PASS",
+        ]
+        if any(not any(re.fullmatch(pattern, line) for line in lines) for pattern in patterns):
+            raise ValueError("missing ICMP acceptance evidence")
     for case in ("wpa2", "sae", "nonpmf", "wrong", "missing", "noaddr"):
         prefix = f"HWSIM_CASE case={case} status=PASS seconds=".encode()
         if not any(line.startswith(prefix) and line[len(prefix):].isdigit() for line in lines):
@@ -136,6 +155,7 @@ def main():
     parser.add_argument("--prepared", type=Path)
     parser.add_argument("--seed", type=Path)
     parser.add_argument("--reusable", action="store_true")
+    parser.add_argument("--icmp", action="store_true")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
@@ -157,6 +177,15 @@ def main():
                   baseline=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
     if not args.prepared:
         result["build_seconds"] = prepare(build, out)
+    icmp = None
+    runtime_fixture = fixture / "fixture.img"
+    if args.icmp:
+        icmp = out / "icmp"
+        run([build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror",
+             HERE / "icmp-fixture.c", "-o", icmp])
+        runtime_fixture = out / "icmp-fixture.img"
+        shutil.copyfile(fixture / "fixture.img", runtime_fixture)
+        run(["mcopy", "-i", runtime_fixture, icmp, "::icmp"])
     files = [fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
              build / "images/sdcard.img", build / "images/Image",
              build / "target/usr/sbin/wpa_supplicant",
@@ -168,6 +197,11 @@ def main():
              HERE / "hwsim-guest.sh", Path(__file__),
              ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf",
              ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network"]
+    if args.icmp:
+        files += [icmp, runtime_fixture, HERE / "icmp-fixture.c", HERE / "icmp-guest.sh",
+                  ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"]
+        for name in ("icmp-fixture.c", "icmp-guest.sh"):
+            shutil.copyfile(HERE / name, out / name)
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
@@ -216,20 +250,20 @@ def main():
         credentials.passwords = [credentials.password]
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
                ROOT_DEVICE="/dev/mmcblk0p5", QEMU_EXTRA_APPEND="quiet",
-               QEMU_EXTRA_ARGS=f"-drive file={fixture / 'fixture.img'},if=none,id=hwsim,format=raw,readonly=on "
+               QEMU_EXTRA_ARGS=f"-drive file={runtime_fixture},if=none,id=hwsim,format=raw,readonly=on "
                                "-device usb-storage,drive=hwsim")
 
     def inspect(session, _qmp):
         text = session.admin("hwsim", timeout=1200)
         (out / "guest.log").write_bytes(text)
-        check_guest(text)
+        check_guest(text, icmp=args.icmp)
 
     status, seconds = boot.supervise(
         out / "serial.log", out / "qmp.log",
         [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
         1800, 10, env, credentials=credentials, fresh=not bool(args.seed),
         inspector=inspect, login_mode="user", preserve_evidence=True,
-        admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture))})
+        admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp))})
     result.update(status=status, seconds=seconds)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"HWSIM_QEMU status={status} seconds={seconds}", flush=True)

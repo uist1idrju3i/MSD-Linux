@@ -54,6 +54,12 @@ SLAACはprivate temporaryを使う。RFC 7217のsecret、lease、DUIDは/run/msd
 
 ## firewallの常時監視
 
+受信ICMPはIPv4の3・11・12、IPv6の1〜4とhoplimit 255のRS/RA/NS/NAだけを許可する。
+許可したエラーはconntrackに限定せず、invalidの一括dropより先に通す。
+残りのICMPはestablished/relatedより前に捨てる。echo reply、redirect、MLDも開けない。
+[RFCごとの採否と理由](../research/security/icmp.md)と
+[PMTU・拒否の実測](../experiments/2026-12-14-p1-icmp.md)を参照する。
+
 rootの`msd-firewall-monitor`が`NFNLGRP_NFTABLES`を購読する。
 network起動時、connect開始時、明示retry前、nftablesの各変更通知で
 `msd-firewall check`を実行する。markerだけの判定には置き換えない。

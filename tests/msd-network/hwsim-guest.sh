@@ -169,6 +169,7 @@ for mode in wpa2 sae wrong missing nonpmf noaddr; do
         cmp /run/hwsim/resolv.expected /run/resolv.conf
         test "$(hostname)" != poison-host
         printf 'DHCP_LIMITS_UNUSED_OPTIONS=PASS\n'
+        # ICMP_CHECKS
     fi
     /run/hwsim/helper audit
     /usr/sbin/msd-wifi forget

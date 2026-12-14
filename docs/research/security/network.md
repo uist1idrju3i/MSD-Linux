@@ -24,14 +24,18 @@ Wi-Fi認証の安全な算法はIC・firmware・driver・supplicant・接続先�
 
 | 許可 | 範囲・理由 |
 |---|---|
-| loopback、確立済み・関連通信 | invalidを先にdrop。echo replyも既存の送信要求に対応するconntrackで受ける。未要求のecho requestは開けない |
+| loopback、確立済み・関連通信 | loopback以外のICMPは下の明示集合だけを先に判定する。残りのICMPを捨ててからinvalidをdropし、他protocolのestablished/relatedを許可 |
 | ICMPv4 | destination-unreachable（frag-neededを含む）、time-exceeded、parameter-problem。PMTUや到達不能通知を妨げない |
 | ICMPv6 error | destination-unreachable、packet-too-big、time-exceeded、parameter-problem。経路上の通知なのでhoplimit 255は要求しない |
 | IPv6 ND | NS/NA/RS/RAはhoplimit 255。RAはlink-local、RSはlink-local又は未指定source。DAD用NSの未指定sourceを妨げない |
-| MLD | link-localからhoplimit 1のqueryのみ。hostの応答は自由なoutputを使い、他hostのreportを必須にしない |
+| echo・redirect・MLD等 | 許可集合外なので拒否。外向きpingのreplyも開けない。MLD snooping環境への影響は未確認 |
 | DHCP client | IPv4 UDP 67→68、IPv6はlink-localのUDP 547→546。DHCP serverや他の受信serviceは開けない |
 
 ARPや無線管理frameをinet firewallで防げるとはしません。DHCPのclientport許可はserver認証の代替ではありません。sshd・Dropbearのserver packageは選択せず、生成物の確認を検証記録へ残します。
+
+エラーをrelatedに限定しない理由とRFCごとの採否は[ICMPの方針](icmp.md)に記す。
+QEMUでは追跡中と非relatedのFrag Needed、PTBでPMTUが低下し、
+届いたechoとredirectがraw socketに渡らないことを[実測](../../experiments/2026-12-14-p1-icmp.md)した。
 
 ## network開始のgate契約
 

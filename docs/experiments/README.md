@@ -5,6 +5,7 @@
 - [P1のWi-Fi管理command](2026-12-14-p1-msd-wifi.md)：RAM管理・TTY・netlink address監視とtest-only DHCPの受入れ記録。
 - [P1のfirewall常時監視](2026-12-14-p1-firewall-monitor.md)：netfilter通知・規則削除・監視終了時の停止とwrite計測。
 - [P1のDHCP利用option](2026-12-14-p1-dhcp-limits.md)：不要optionの除外・privacy addressと上流MTU動作の確認。
+- [P1の必須ICMP](2026-12-14-p1-icmp.md)：型の限定・PMTU低下とecho・redirect拒否の試験。
 
 [文書案内](../README.md) / [調査索引](../../RESEARCH.md)。「完了」は条件内の実験終了で、製品採用・実機確認とは別です。Yoctoは見送り。再点検範囲は[Buildroot還元](../research/yocto-migration/buildroot-lessons.md)を参照。
 
