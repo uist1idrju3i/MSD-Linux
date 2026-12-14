@@ -446,6 +446,23 @@ static void finish(struct manager *manager, enum failure failure)
     publish(manager);
 }
 
+static int address_baseline(struct manager *manager)
+{
+    struct wifi_addresses *addresses = &manager->addresses;
+    if (wifi_address_dump(addresses, addresses->interface)) return -1;
+    long long deadline = milliseconds() + 2000;
+    while (!addresses->complete) {
+        if (interrupted || milliseconds() >= deadline || milliseconds() >= manager->overall) return -1;
+        struct pollfd waiting = {.fd = addresses->fd, .events = POLLIN};
+        int ready = poll(&waiting, 1, 50);
+        if (ready < 0 && errno != EINTR) return -1;
+        if (ready > 0 && (!(waiting.revents & POLLIN) || wifi_address_read(addresses))) return -1;
+        if (milliseconds() - manager->last_report >= WIFI_SECOND) publish(manager);
+    }
+    memcpy(addresses->baseline, addresses->entries, sizeof(addresses->baseline));
+    return 0;
+}
+
 static int start_attempt(struct manager *manager)
 {
     control_close(&manager->monitor);
@@ -457,7 +474,7 @@ static int start_attempt(struct manager *manager)
     manager->scan_complete = manager->seen_ssid = manager->seen_pmf = false;
     manager->deadline = milliseconds() + 20 * WIFI_SECOND;
     manager->next_attempt = 0;
-    if (configure_network(manager) || control_open(&manager->monitor, manager->remote) ||
+    if (address_baseline(manager) || configure_network(manager) || control_open(&manager->monitor, manager->remote) ||
         control_ok(&manager->monitor, "ATTACH") ||
         network_command(manager, "SELECT_NETWORK", manager->network)) return -1;
     publish(manager);
@@ -600,10 +617,7 @@ static void process_event(struct manager *manager, uint64_t generation, const ch
     }
     if (starts(body, "CTRL-EVENT-CONNECTED ")) {
         if (manager->status.active && manager->status.phase <= AUTHENTICATING && current_network(manager, true)) {
-            unsigned int index = manager->addresses.interface;
-            if (manager->addresses.fd >= 0) close(manager->addresses.fd);
-            manager->addresses.fd = -1;
-            if (wifi_address_open(&manager->addresses, index)) {
+            if (wifi_address_dump(&manager->addresses, manager->addresses.interface)) {
                 finish(manager, CONTROL_FAILED);
                 return;
             }
@@ -668,8 +682,9 @@ static void begin(struct manager *manager, int client, enum operation operation)
     if (select_interface(manager) || firewall_check(manager, operation) ||
         control_ok(&manager->command, "LOG_LEVEL ERROR")) { finish(manager, CONTROL_FAILED); return; }
     unsigned int index = if_nametoindex(manager->interface);
-    if (!index || (manager->addresses.fd < 0 ? wifi_address_open(&manager->addresses, index) :
-                   wifi_address_dump(&manager->addresses, index)) || start_attempt(manager)) finish(manager, CONTROL_FAILED);
+    manager->addresses.interface = index;
+    if (!index || (manager->addresses.fd < 0 && wifi_address_open(&manager->addresses, index)) ||
+        start_attempt(manager)) finish(manager, CONTROL_FAILED);
 }
 
 static void service_client(struct manager *manager, int listener)

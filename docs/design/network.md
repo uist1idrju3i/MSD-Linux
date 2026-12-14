@@ -32,10 +32,12 @@ addressはnetlinkの初期dump、RTM_NEWADDR、RTM_DELADDRで観測する。
 IPv4はglobal又はRFC 1918、IPv6はglobal又はULAを対象とする。
 link-localだけではreadyにしない。IPv6のtentative・deprecated・DAD失敗も除く。
 どちらか一方が利用できればreadyとし、statusはIPv4とIPv6を別々に示す。
-readyには今回のlink接続後に受けた利用可能なaddressの追加・更新通知も必要とする。
-COMPLETEDを確認したCONNECTED eventでaddress socketを開き直し、古い受信queueを捨てる。
-初期dumpのaddressだけではreadyにしない。dumpはstatusの表示に使う。
-新しいsocketのRTM_NEWADDRで確認したaddressが全て消えた場合も、address取得待ちへ戻る。
+試行ごとにSELECT_NETWORK前のdumpを完了させ、既存addressとIFA_CACHEINFOの作成・更新stampを記録する。
+COMPLETEDを確認したCONNECTED eventでもdumpを取り直す。address socketは開き直さない。
+基準にないaddress、又は基準より作成・更新stampが新しいaddressだけを今回の取得としてreadyに使う。
+同じaddressとstampが残っているだけではreadyにしない。stampを比較できない既存addressも採用しない。
+取得通知がCONNECTEDの処理より先に届いても、新しい取得をdumpで確かめられる。
+今回取得したaddressが全て消えた場合も、address取得待ちへ戻る。
 これはaddressの確認であり、DNSやInternetの到達確認ではない。
 dhcpcd設定、DHCP option/MTUの制限、有線優先は後続段階に残す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。

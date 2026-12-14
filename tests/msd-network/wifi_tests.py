@@ -361,6 +361,11 @@ class WiFi(unittest.TestCase):
         self.assertNotIn(b"Ready /", text)
         self.assertIn(b"Address acquisition failed /", text)
 
+    def test_address_acquired_before_connected_event_processing_is_ready(self):
+        process, text = self.credentials(fault="early")
+        self.assertEqual(process.returncode, 0)
+        self.assertIn(b"Ready /", text)
+
     def test_firewall_connect_retry_and_invalid_replies(self):
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)

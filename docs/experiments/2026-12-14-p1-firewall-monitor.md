@@ -118,6 +118,35 @@ OK
 特に故障後2回のreadyは、残存addressを除外していなかったため、新しいlease取得の証明には使わない。
 修正後の実interfaceでのflush・再取得とwrite計測は未確認である。
 
+### 通知の取りこぼしの再修正
+
+前回の修正commitは`e3a66fe604344728099afbe0167c596921aa9303`。
+socketの開き直しが、認証完了直後の取得通知を捨てる回帰を作っていた。
+hostで、試行前のdumpよりcache stampが新しいaddressを認証完了時のdumpへ注入し、
+その後に追加通知が来ない条件を1回実行した。前回の実装は成功を返せず、次の検査で失敗した。
+
+```text
+AssertionError: 1 != 0
+Ran 1 test in 5.153s
+FAILED (failures=1)
+```
+
+最初のfixtureはcache member名の誤りでcompileに失敗したため、再現結果には使っていない。
+修正ではsocketを開き直す処理を除き、試行前と認証完了時のdumpを比較する方法へ置き換えた。
+基準にないaddress、又はIFA_CACHEINFOの作成・更新stampが基準より新しいaddressを採用する。
+既存addressのstampが同じか古い場合と、stampを比較できない場合は採用しない。
+受信した時刻を取得時刻とみなさず、追加通知を待たなくても新しい取得をdumpで確認できる。
+root側の停止時flushとlockは前回の修正を維持する。
+
+`docker/msd-dev python3 tests/msd-network/run.py`は、残存addressを拒否する前回の試験を含めて成功した。
+
+```text
+Ran 46 tests in 25.270s
+OK
+```
+
+QEMUは今回も再実行していない。これまでのQEMU結果を修正後の検証結果には読み替えない。
+
 ## 未確認
 
 実機の無線、LCD、keyboard、物理SDと電源断は未確認。
