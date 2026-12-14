@@ -75,13 +75,31 @@ class Monitor(unittest.TestCase):
             for family in ("-4", "-6"):
                 for object in ("address", "route"):
                     (self.root / f"{interface}-{family}-{object}").touch()
-        self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno(), self.routes.fileno()],
-            env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno()),
-                     ROUTE_TEST_FD=str(self.routes.fileno()), ROUTE_TEST_STATE=str(self.root / "wired")),
-            stderr=subprocess.PIPE)
+        self.spawn()
         self.wait(lambda: all((self.root / f"{mode}.worker").exists() for mode in ("wifi", "dhcp")))
         self.pids = [int((self.root / f"{mode}.{kind}").read_text())
                      for mode in ("wifi", "dhcp") for kind in ("pid", "worker")]
+
+    def spawn(self):
+        self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno(), self.routes.fileno()],
+            env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno()),
+                     ROUTE_TEST_FD=str(self.routes.fileno()), ROUTE_TEST_STATE=str(self.root / "wired"),
+                     ROUTE_TEST_FAILURES=str(self.root / "dump-failures")),
+            stderr=subprocess.PIPE)
+
+    def test_initial_dump_retries_two_interruptions(self):
+        (self.root / "dump-failures").write_text("2\n")
+        self.start()
+        self.assertEqual((self.root / "dump-failures").read_text(), "0\n")
+        self.assertIsNone(self.process.poll())
+
+    def test_initial_dump_three_interruptions_launches_nothing(self):
+        (self.root / "dump-failures").write_text("3\n")
+        self.spawn()
+        self.process.wait(timeout=5)
+        self.assertNotEqual(self.process.returncode, 0)
+        self.assertEqual((self.root / "dump-failures").read_text(), "0\n")
+        self.assertFalse(list(self.root.glob("*.pid")))
 
     def checks(self):
         return len((self.root / "checks").read_text().splitlines())

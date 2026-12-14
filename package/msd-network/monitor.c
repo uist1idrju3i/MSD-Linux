@@ -45,6 +45,12 @@ static long long now(void)
 #include "wired.h"
 static struct wired_state wired;
 static uint64_t policy_generation;
+static int wired_refresh(void)
+{
+    for (int retry = 0; retry < 3; retry++)
+        if (!wired_snapshot(&wired)) return 0;
+    return -1;
+}
 static void trace_stop(unsigned int index, long long detected, long long elapsed)
 {
     int fd = open(NETWORK_RUN "/monitor.log", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW, 0600);
@@ -214,7 +220,7 @@ int main(int argc, char **argv)
     pid_t children[2] = {-1, -1};
     if (getrandom(&policy_generation, sizeof(policy_generation), 0) != sizeof(policy_generation) ||
         !policy_generation || routes < 0 || events < 0 || (listener = listener_open()) < 0 ||
-        check() || wired_snapshot(&wired)) goto done;
+        check() || wired_refresh()) goto done;
     if (!wired.ready) children[0] = launch("wifi", &links[0]);
     children[1] = launch("dhcp", &links[1]);
     if ((!wired.ready && children[0] < 0) || children[1] < 0) goto done;
@@ -234,9 +240,7 @@ int main(int argc, char **argv)
             int result = wired_events(routes, &wired);
             if (result < 0) break;
             unsigned int previous = wired.ready;
-            int failed = -1;
-            for (int retry = 0; retry < 3 && failed; retry++) failed = wired_snapshot(&wired);
-            if (failed) break;
+            if (wired_refresh()) break;
             if (previous != wired.ready) {
                 policy_generation++;
                 if (wired.ready) {

@@ -13,6 +13,7 @@ static int source = -1, watched = -1;
 static int route_source = -1, route_listener = -1;
 static unsigned char route_fds[4096];
 static char route_state[512];
+static char dump_failures[512];
 struct if_nameindex *if_nameindex(void)
 {
     static struct if_nameindex names[] = {{1, "lo"}, {2, "wlan0"}, {3, "eth0"}, {4, "veth0"}, {0, NULL}};
@@ -27,6 +28,8 @@ __attribute__((constructor)) static void setup(void)
     if (value) route_source = atoi(value);
     value = getenv("ROUTE_TEST_STATE");
     if (value) snprintf(route_state, sizeof(route_state), "%s", value);
+    value = getenv("ROUTE_TEST_FAILURES");
+    if (value) snprintf(dump_failures, sizeof(dump_failures), "%s", value);
 }
 int socket(int domain, int type, int protocol)
 {
@@ -55,6 +58,18 @@ ssize_t recvmsg(int fd, struct msghdr *message, int flags)
 {
     ssize_t (*original)(int, struct msghdr *, int) = dlsym(RTLD_NEXT, "recvmsg");
     ssize_t result = original(fd, message, flags);
+    if (result > 0 && fd >= 0 && fd < 4096 && route_fds[fd] && fd != route_listener) {
+        FILE *file = fopen(dump_failures, "r+");
+        int remaining;
+        if (file) {
+            if (fscanf(file, "%d", &remaining) == 1 && remaining > 0) {
+                ((struct nlmsghdr *)message->msg_iov[0].iov_base)->nlmsg_flags |= NLM_F_DUMP_INTR;
+                rewind(file);
+                fprintf(file, "%d\n", remaining - 1);
+            }
+            fclose(file);
+        }
+    }
     if (fd == route_listener && result == 4 && !memcmp(message->msg_iov[0].iov_base, "LOSS", 4)) {
         errno = ENOBUFS;
         return -1;
