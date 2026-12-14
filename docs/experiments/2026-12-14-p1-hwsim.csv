@@ -1,0 +1,16 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build-01,missing-pkg-config,1,exit,1,status,false,hostapd build failed before guest start
+build-02,wrong-netlink-command,1,elapsed,21.497135111974785,seconds,false,built but namespace command incorrect
+qemu-01,wrong-netlink-command,1,elapsed,321,seconds,false,SIGINT before hwsim setup
+build-03,correct-netlink-command,1,elapsed,21.64815202401951,seconds,false,guest preparation not yet accepted
+qemu-02,disk-copy-enospc,1,exit,1,status,false,guest not started
+qemu-03,hostapd-version-exit,1,elapsed,579,seconds,false,version command exits 1 after displaying version
+qemu-04,client-permissions,1,elapsed,563,seconds,false,UID 202 cannot reply to root-only client path
+build-04,client-permissions-fixed,1,elapsed,21.805948283988982,seconds,false,PMF assertion still incorrect
+qemu-05,pmf-assertion,1,elapsed,563,seconds,false,actual COMPLETED CCMP pmf=2 but helper required pmf=1
+build-05,final-fixture,1,elapsed,21.763247161987238,seconds,true,hostapd 2.12 and corrected helper
+qemu-06,fresh-A-all-cases,1,elapsed,622,seconds,true,QMP quit no fallback reaped
+qemu-06-wpa2,WPA2-CCMP-PMF-required,1,elapsed,5,seconds,true,COMPLETED pmf=2 WPA2-PSK
+qemu-06-sae,SAE-CCMP-PMF-required,1,elapsed,5,seconds,true,COMPLETED pmf=2 SAE
+qemu-06-nonpmf,no-PMF,1,elapsed,30,seconds,true,AP seen in scan and no connection
+qemu-06-wrong,wrong-password,1,elapsed,9,seconds,true,SSID-TEMP-DISABLED reason=WRONG_KEY
