@@ -67,6 +67,81 @@ class DevelopmentImageTest(unittest.TestCase):
                     M.require_development_image(Path("image.img"))
 
 
+class CaptureDiagnosticTest(unittest.TestCase):
+    def capture(self, fresh=True):
+        credentials = M.Credentials()
+        credentials.pin = b"private-test-pin-9284"
+        return M.Capture(credentials, fresh)
+
+    def test_password_diagnostic_full_match_and_safe_context(self):
+        capture = self.capture(False)
+        value = capture.credentials.password
+        capture.feed("serial", b"host Password:\r\n\x1b[0m")
+        capture.event("password_send", serial_received=len(capture.channels["serial"]))
+        capture.feed("serial", value[:-1])
+        self.assertFalse(capture.failed)
+        with self.assertRaises(M.PrivacyError):
+            capture.feed("serial", value[-1:] + b"\r\n")
+        diagnostic = json.dumps(capture.diagnostics).encode()
+        self.assertNotIn(value, diagnostic)
+        self.assertNotIn(value, capture.render())
+        matches = [event for event in capture.diagnostics if event["kind"] == "password_match"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["end"] - matches[0]["start"], len(value))
+        self.assertEqual(matches[0]["match"], "full-byte-string")
+        self.assertTrue(matches[0]["received_ns"])
+        self.assertTrue(matches[0]["controls"])
+
+    def test_password_substrings_are_not_matches(self):
+        capture = self.capture(False)
+        value = capture.credentials.password
+        capture.feed("serial", b"hostname=" + value[:-1] + bytes([value[-1] ^ 1]) + b"\n")
+        self.assertFalse(capture.failed)
+        self.assertFalse(capture.password_matches)
+
+    def test_failed_save_keeps_redacted_diagnostic_and_guard_failure(self):
+        session = object.__new__(M.Session)
+        session.capture = self.capture(False)
+        value = session.capture.credentials.password
+        with self.assertRaises(M.PrivacyError):
+            session.capture.feed("serial", value)
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "serial.log"
+            with self.assertRaises(M.PrivacyError):
+                session.save(path, exclusive=True)
+            self.assertNotIn(value, path.read_bytes())
+            self.assertIn(b"[REDACTED]", path.read_bytes())
+            diagnostic = path.with_suffix(".log.diagnostic.json").read_bytes()
+            self.assertNotIn(value, diagnostic)
+            self.assertEqual(json.loads(diagnostic)[0]["kind"], "password_match")
+
+
+class DiagnosticSummaryTest(unittest.TestCase):
+    def test_success_failure_and_missing_are_separate(self):
+        spec = importlib.util.spec_from_file_location(
+            "diagnostic_summary", ROOT / "tests/qemu-serial/login-diagnostic-summary.py")
+        summary = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(summary)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "metadata.json").write_text(json.dumps({"count": 3}))
+            for number in (1, 2):
+                run = root / f"run-{number:02d}"
+                run.mkdir()
+                (run / "result.json").write_text(json.dumps(dict(status=0 if number == 1 else 1,
+                    login_completed=number == 1, post_login_echo_off=True, seconds=1)))
+                (run / "serial.process.json").write_text(json.dumps(dict(
+                    error=None if number == 1 else "PrivacyError",
+                    qmp_quit=number == 1, returncode=0, reaped=True)))
+                (run / "serial.log.diagnostic.json").write_text(json.dumps(
+                    [] if number == 1 else [{"kind": "password_match"}]))
+            rows = summary.summarize(root)
+            self.assertEqual([r["outcome"] for r in rows],
+                             ["login_pass", "password_disclosure", "missing"])
+            (root / "metadata.json").write_text(json.dumps({"count": 0}))
+            self.assertEqual(summary.summarize(root), [])
+
+
 class CaptureTest(unittest.TestCase):
     def capture(self, fresh=True):
         credentials = M.Credentials()

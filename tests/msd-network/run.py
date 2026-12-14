@@ -22,6 +22,33 @@ OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
 
 
 class Network(unittest.TestCase):
+    def test_all_local_patches_required_before_qemu(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            build = root / "output"
+            for package in ("busybox", "msd-ntpsec"):
+                patches = root / "board/cardputerzero/patches" / package
+                patches.mkdir(parents=True)
+                (patches / "0001-test.patch").write_text("patch")
+                output = build / "build" / (package + "-1.0")
+                output.mkdir(parents=True)
+                (output / ".applied_patches_list").write_text(
+                    "/work/" + str((patches / "0001-test.patch").relative_to(root)) + "\n")
+            qemu.require_local_patches(build, root)
+            manifest = build / "build/msd-ntpsec-1.0/.applied_patches_list"
+            for text in ("", "/upstream/0001-test.patch\n"):
+                manifest.write_text(text)
+                with self.assertRaises(ValueError):
+                    qemu.require_local_patches(build, root)
+            manifest.unlink()
+            with self.assertRaises(ValueError):
+                qemu.require_local_patches(build, root)
+            (build / "build/msd-ntpsec-1.0").rmdir()
+            with self.assertRaises(ValueError):
+                qemu.require_local_patches(build, root)
+            (root / "board/cardputerzero/patches/msd-ntpsec/0001-test.patch").unlink()
+            qemu.require_local_patches(build, root)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

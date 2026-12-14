@@ -200,6 +200,7 @@ def main():
     parser.add_argument("--tcp-bh", action="store_true")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
+    qemu.require_local_patches(build)
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
         parser.error("seed must come from an explicit test-only reusable account")
     if any(char.isspace() for char in str(out)):

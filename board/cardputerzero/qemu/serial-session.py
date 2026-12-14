@@ -106,12 +106,46 @@ class Capture:
         self.channels = {name: bytearray() for name in ("serial", "stdout", "stderr")}
         self.display = None
         self.failed = False
+        self.diagnostics = []
+        self.received = {name: [] for name in self.channels}
+        self.password_matches = set()
+
+    def event(self, kind, **fields):
+        self.diagnostics.append(dict(kind=kind, monotonic_ns=time.monotonic_ns(), **fields))
+
+    def password_diagnostic(self, channel, text, password):
+        start = text.find(password)
+        identity = (channel, start, len(password))
+        if identity in self.password_matches:
+            return
+        self.password_matches.add(identity)
+        controls = []
+        for side, offset, context in (("before", max(0, start - 64), text[max(0, start - 64):start]),
+                                      ("after", start + len(password), text[start + len(password):start + len(password) + 64])):
+            for match in re.finditer(rb"[\x00-\x1f\x7f-\xff]+", context):
+                run = match.group()
+                controls.append(dict(side=side, offset=offset + match.start(), length=len(run),
+                                     types=sorted(set("CR" if b == 13 else "LF" if b == 10 else
+                                                      "ESC" if b == 27 else "DEL" if b == 127 else
+                                                      "C0" if b < 32 else "non-ASCII" for b in run))))
+        times = [stamp for end, stamp in self.received[channel] if end >= start + len(password)]
+        self.event("password_match", channel=channel, start=start, end=start + len(password),
+                   received_ns=times[0] if times else None, match="full-byte-string",
+                   replacement="[REDACTED]", controls=controls)
 
     def feed(self, channel, data):
         if len(self.channels[channel]) + len(data) > self.limit:
             self.failed = True
             raise PrivacyError("capture limit exceeded")
         self.channels[channel].extend(data)
+        stamp = time.monotonic_ns()
+        self.received[channel].append((len(self.channels[channel]), stamp))
+        if channel == "serial":
+            text = bytes(self.channels[channel])
+            previous = len(text) - len(data)
+            for match in re.finditer(rb"Password:", text):
+                if match.end() > previous:
+                    self.event("password_prompt_received", offset=match.start(), received_ns=stamp)
         self.check()
 
     def check(self, final=False):
@@ -144,6 +178,9 @@ class Capture:
                 self.failed = True
                 raise PrivacyError("PIN echo detected")
             if any(password in text for password in [self.credentials.password, *self.credentials.passwords]):
+                for password in [self.credentials.password, *self.credentials.passwords]:
+                    if password in text:
+                        self.password_diagnostic(channel, text, password)
                 self.failed = True
                 raise PrivacyError("login password disclosure detected")
             key = self.credentials.recovery
@@ -163,7 +200,10 @@ class Capture:
         except PrivacyError:
             pass
         if self.failed:
-            return b"harness: secret disclosure or incomplete capture; transcript withheld\n"
+            output = b"harness: secret disclosure or incomplete capture; transcript withheld\n"
+            if self.password_matches:
+                output += b"password: [REDACTED]\n" + json.dumps(self.diagnostics).encode() + b"\n"
+            return output
         output = bytearray()
         for channel in channels or self.channels:
             data = self.channels[channel]
@@ -214,6 +254,8 @@ class Session:
     def _send(self, value):
         if self.connection is None:
             raise ValueError("serial not connected")
+        if value in [self.capture.credentials.password, *self.capture.credentials.passwords]:
+            self.capture.event("password_send", serial_received=len(self.text))
         self.connection.sendall(value + b"\n")
 
     def authenticate(self):
@@ -394,12 +436,17 @@ class Session:
             if self.process.poll() is not None:
                 raise ValueError("QEMU exited before guest response")
         self.cursor = self.text.index(marker, self.cursor) + len(marker)
+        if marker == b"Password:":
+            self.capture.event("password_prompt_consumed", offset=self.cursor - len(marker))
 
     def drain(self):
         while self.selector.select(0):
             self.pump(0)
 
     def save(self, path, channels=None, exclusive=False):
+        with path.with_suffix(path.suffix + ".diagnostic.json").open("x" if exclusive else "w") as diagnostic:
+            json.dump(self.capture.diagnostics, diagnostic, indent=2)
+            diagnostic.write("\n")
         with path.open("xb" if exclusive else "wb") as stream:
             stream.write(self.capture.render(channels))
         if self.capture.failed:

@@ -14,6 +14,29 @@ from capture_diagnostics import instrument
 
 ROOT = Path(__file__).resolve().parents[2]
 
+
+def require_local_patches(build, root=ROOT):
+    missing = []
+    for package in sorted((root / "board/cardputerzero/patches").iterdir()):
+        patches = sorted(package.rglob("*.patch")) if package.is_dir() else []
+        if not patches:
+            continue
+        outputs = sorted((build / "build").glob(package.name + "-*"))
+        if not outputs:
+            missing.append(package.name + ": missing build directory")
+        for output in outputs:
+            manifest = output / ".applied_patches_list"
+            try:
+                applied = [Path(line.strip()).parts for line in manifest.read_text().splitlines()]
+            except OSError:
+                applied = []
+            for patch in patches:
+                suffix = patch.relative_to(root).parts
+                if not any(parts[-len(suffix):] == suffix for parts in applied):
+                    missing.append(str(output.relative_to(build)) + ": " + str(patch.relative_to(root)))
+    if missing:
+        raise ValueError("local patches not applied; rebuild affected packages:\n" + "\n".join(missing))
+
 DEBUG = r'''
 set -eu
 /etc/init.d/S45msd-network stop
@@ -189,6 +212,7 @@ def main():
     args = parser.parse_args()
     if args.ipv4_debug_off and not args.debug_network:
         parser.error("--ipv4-debug-off requires --debug-network")
+    require_local_patches(args.build.resolve())
     source = args.build.resolve() / "images/sdcard.img"
     if args.prepare_fault:
         firewall = module("firewall_qemu", ROOT / "tests/msd-firewall/qemu.py")
