@@ -24,14 +24,18 @@ Wi-Fi認証の安全な算法はIC・firmware・driver・supplicant・接続先�
 
 | 許可 | 範囲・理由 |
 |---|---|
-| loopback、確立済み・関連通信 | invalidを先にdrop。echo replyも既存の送信要求に対応するconntrackで受ける。未要求のecho requestは開けない |
+| loopback、確立済み・関連通信 | loopback以外のICMPは下の明示集合だけを先に判定する。残りのICMPを捨ててからinvalidをdropし、他protocolのestablished/relatedを許可 |
 | ICMPv4 | destination-unreachable（frag-neededを含む）、time-exceeded、parameter-problem。PMTUや到達不能通知を妨げない |
 | ICMPv6 error | destination-unreachable、packet-too-big、time-exceeded、parameter-problem。経路上の通知なのでhoplimit 255は要求しない |
 | IPv6 ND | NS/NA/RS/RAはhoplimit 255。RAはlink-local、RSはlink-local又は未指定source。DAD用NSの未指定sourceを妨げない |
-| MLD | link-localからhoplimit 1のqueryのみ。hostの応答は自由なoutputを使い、他hostのreportを必須にしない |
+| echo・redirect・MLD等 | 許可集合外なので拒否。外向きpingのreplyも開けない。MLD snooping環境への影響は未確認 |
 | DHCP client | IPv4 UDP 67→68、IPv6はlink-localのUDP 547→546。DHCP serverや他の受信serviceは開けない |
 
 ARPや無線管理frameをinet firewallで防げるとはしません。DHCPのclientport許可はserver認証の代替ではありません。sshd・Dropbearのserver packageは選択せず、生成物の確認を検証記録へ残します。
+
+エラーをrelatedに限定しない理由とRFCごとの採否は[ICMPの方針](icmp.md)に記す。
+QEMUでは追跡中と非relatedのFrag Needed、PTBでPMTUが低下し、
+届いたechoとredirectがraw socketに渡らないことを[実測](../../experiments/2026-12-14-p1-icmp.md)した。
 
 ## network開始のgate契約
 
@@ -66,7 +70,10 @@ SSID/passwordを引数や環境に入れず、鍵とstatusを永続化しない�
 TTY・権限・失敗分類・address条件は[network契約](../../design/network.md#wi-fi接続管理p1段階2)と
 [実験記録](../../experiments/2026-12-14-p1-msd-wifi.md)を参照する。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
-stage 1のDUID-LLとSLAAC hwaddrは永続secretを生成しない。privacyと複数linkの優先度はR06の残件。
+stage 1のSLAAC hwaddrをprivate temporaryへ変更する。DUID-LLは維持する。
+privacyのsecretもDBDIRの/run/msd-network/dhcpcd/dbだけに置き、永続保存しない。
+DHCPの不要optionは設定で除外する。[採否と検査の限界](../component-options/dhcp-limits.md)を参照する。
+MTUの範囲検査は利用者判断で廃止し、複数linkの優先度はR06の残件とする。
 
 QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永続write増分0を確認した。
 旧fixtureのIPv4未取得はQEMUの`ipv6=on`だけを明示したためで、計測器で両protocolを有効にして解消した。

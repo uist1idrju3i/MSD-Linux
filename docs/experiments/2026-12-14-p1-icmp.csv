@@ -1,0 +1,5 @@
+run,kind,case,status,seconds,note
+host-01,host,14-tests,PASS,0.419,型と順序の契約;checksumの正常・空・不正入力;既存checkの構造
+host-02,host,14-tests,PASS,0.495,namespace選択CLIの正常書式・空・不正PID・存在しないPIDを追加
+qemu-01,QEMU,counter-setup,FAIL,215,DHCP新guard・privacy・MTU成功後に終了。counter追加後のcheck付近の原因は未確定
+qemu-02,QEMU,icmp-and-regression,PASS,621,追跡中と非relatedのIPv4 PMTU 1000→800;IPv6 1400→1280;echoとredirect拒否;checkと監視成功;write 0

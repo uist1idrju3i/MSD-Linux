@@ -18,6 +18,7 @@
 | Unbound 1.26.2・DoT専用resolver（段階1/2はmain実装済み。段階3のRFC 5011追跡は未実装・作業中断中） | [採否と設定](unbound.md)、[全build option](unbound-build-options.csv)、[全runtime option](unbound-runtime-options.csv) |
 | NTS・RTC | [採否](nts-time.md)、[全build option](nts-build-options.csv)、[実験](../../experiments/2026-12-08-nts-time-sync.md) |
 | P1 stage 1のWi-Fi・DHCP・DNS | [候補と採否](network-stage1.md)、[全build option](network-build-options.csv)、[検証記録](../../experiments/2026-12-08-p1-network-privsep.md) |
+| DHCP・RAの利用optionとprivacy | [設定の採否と検査の境界](dhcp-limits.md)、[全wire option](dhcp-wire-options.csv)、[検証記録](../../experiments/2026-12-14-p1-dhcp-limits.md) |
 | R07の通信前firewall | [nftablesとiptables-nft、build optionとkernelの採否](nftables.md)、[検証記録](../../experiments/2026-12-08-r07-firewall.md) |
 | R02 PR2のsudo・yescrypt・認証状態（target確認中） | [採否と設定](sudo-auth.md)、[sudoの14機能群](sudo-auth-options.csv)、[libxcryptの6機能群](libxcrypt-auth-options.csv) |
 | RAUC streamingのhybrid TLS優先 | [system Groupsとcurl handleの比較・採否](rauc-tls-groups.md)、[実接続とQEMUの記録](../../experiments/2026-12-08-rauc-tls-groups.md)。SECLEVEL=2と証明書検証は維持 |

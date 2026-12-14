@@ -163,11 +163,40 @@ esac
         for token in ("iifname \"lo\" accept", "packet-too-big", "destination-unreachable",
                       "time-exceeded", "parameter-problem", "nd-neighbor-solicit",
                       "nd-neighbor-advert", "nd-router-solicit", "nd-router-advert",
-                      "ip6 hoplimit 255", "mld-listener-query", "ip6 hoplimit 1",
+                      "ip6 hoplimit 255",
                       "udp sport 67 udp dport 68", "ip6 saddr fe80::/10 udp sport 547 udp dport 546"):
             self.assertIn(token, text)
         self.assertNotIn("echo-request", text)
         self.assertNotIn("tcp dport", text)
+
+    def test_icmp_allowlist_precedes_conntrack(self):
+        lines = [line.strip() for line in RULES.read_text().splitlines()]
+        allowed = {
+            "ip protocol icmp icmp type { destination-unreachable, time-exceeded, parameter-problem } accept",
+            "meta l4proto ipv6-icmp icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem } accept",
+            "ip6 hoplimit 255 icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert } accept",
+            "ip6 hoplimit 255 ip6 saddr fe80::/10 icmpv6 type nd-router-advert accept",
+            "ip6 hoplimit 255 ip6 saddr { fe80::/10, :: } icmpv6 type nd-router-solicit accept",
+        }
+        self.assertEqual({line for line in lines if "icmp" in line and line.endswith(" accept")}, allowed)
+        for family_drop in ("ip protocol icmp drop", "meta l4proto ipv6-icmp drop"):
+            self.assertLess(lines.index(family_drop), lines.index("ct state invalid drop"))
+            for rule in allowed:
+                self.assertLess(lines.index(rule), lines.index(family_drop))
+        self.assertNotIn("mld-listener", RULES.read_text())
+
+    def test_icmp_fixture_checksum_and_bad_arguments(self):
+        binary = self.root / "icmp-fixture"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror",
+                        str(ROOT / "tests/msd-network/icmp-fixture.c"), "-o", str(binary)], check=True)
+        result = subprocess.run([binary, "selftest"], capture_output=True, text=True, check=True)
+        self.assertIn("ICMP_CHECKSUM_SELFTEST=PASS", result.stdout)
+        for arguments in ([], ["unknown"], ["server-ns", ""], ["server-ns", "0"],
+                          ["server-ns", "invalid"], ["server-ns", "2147483648"]):
+            self.assertEqual(subprocess.run([binary, *arguments]).returncode, 2)
+        result = subprocess.run([binary, "server-ns", "999999999"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("AP namespace", result.stderr)
 
 
 if __name__ == "__main__":

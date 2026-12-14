@@ -1,0 +1,6 @@
+run,kind,case,status,seconds,note
+plan,QEMU,ipv4-black-hole,PLANNED,,0と1の別接続で256KiBと30秒の期限を比較する
+qemu-01,QEMU,before-transfer,FAIL,93,PrivacyErrorでtranscript非保存。詳細理由は未採取で原因未確定
+host-01,host,network-and-fixture,PASS,25.690,51 tests;通常の全量転送・空応答・接続拒否とsysctl失敗を含む
+parser-02,host,result-and-privacy,PASS,0.021,11 tests;理由名だけ記録し秘密を複製せず拒否を維持
+qemu-02,QEMU,ipv4-black-hole,PASS,626,0は30.059秒未完了・MSS948;1は7.857秒で262144bytes完了・MSS748;ICMP drop34;write0

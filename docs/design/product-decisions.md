@@ -2,6 +2,17 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## DHCPのMTU検査の廃止（2026-12-14）
+
+利用者の判断で、1280〜1500 bytesに制限するMTU検査を廃止した。
+悪意のあるDHCPはgatewayを偽るだけでも通信を止められるため、MTUだけを検査しても安全性はほとんど上がらない。
+DHCPのMTUはdhcpcd 10.5.2の既定処理を使い、68未満は68へ丸める。
+IPv6の1280未満のMTUは上流とkernelの処理に委ねる。
+address・route・gateway・prefixも設定で制限できる範囲だけとし、patchや検査processを追加しない。
+DNS・domain・search・hostname・NTP等を使わないこと、privacy address、RAMだけの状態管理は維持する。
+状態と検証範囲は[option表](../research/component-options/dhcp-limits.md)と
+[実験記録](../experiments/2026-12-14-p1-dhcp-limits.md)へ分ける。有線優先は次のPRへ残す。
+
 ## DNS段3のRFC 5011（2026-12-09）
 
 Unboundは/runだけで自動追跡し、更新の同意後のprogress窓でroot helperが/dataへcheckpointする。
@@ -124,6 +135,16 @@ R02の認証方針は承認済み。暗号強化は後日の[Q1〜Q3](../researc
 | 2026-11-26 | PINは空白を含む印字可能ASCIIの4〜64文字、1文字ごとに`*`。6文字未満かblocklist一致はoffline総当たりへの弱さを警告するが拒否しない。連続誤入力は1起動10回、counterはRAMだけで再投入時0。10回でslot 0（PIN）だけを消し、slot 1（recovery）を残す案Aを採用する。SD抜取り時にはcounterが効かないリスクを許容する。 | 実装済み（実機は未確認）。NIST全体への適合を主張しない | [入力と復旧・NISTの位置付け](data-unlock.md) |
 | 2026-11-26 | 端末が160 bitのrecovery key（base32英数字32文字、4文字×8組）を生成し、SD外への保管を求める。1回入力して照合し、skip時は写し間違いで復旧できない旨の警告後に再確認する。空Enterでrecovery利用の確認、10回誤入力後は自動でrecoveryへ移る。復旧後の新PIN2回入力を必須とする。PIN変更はkeyslotだけを入れ替え、volume key再暗号化は後回しにする。 | 実装済み（実機は未確認）。2026-11-03のvolume key交換方針を置換 | [初期化とPIN再設定](data-unlock.md) |
 | 2026-11-26 | early-io gate成功後だけPIN入力・format・解錠へ進む。C helper＋libcryptsetup、pending/ready、初期化限定growを採用する。失敗時はS02で待ち、PIN待ちには期限を設けない。起動中のPIN・recovery画面も承認済みの英語だけの表示例外に含める。 | 実装済み（実機は未確認）。起動後の対話toolの英日併記は変更しない | [現行設計とPR分割](data-unlock.md)、[書込み台帳](write-policy.md) |
+
+## TCPのICMP black hole対策（2026-12-14）
+
+DHCP設定の比較時は`tcp_mtu_probing=0`だった。
+その後、利用者の承認でnetwork起動時に1を設定する。永続storageへは保存しない。
+ICMP遮断時のTCPの回復を狙う一方、Wi-Fiのpacket損失でもMSSを下げる誤検出を許容する。
+小さいsizeが最長10分ほど続く目安は、既定の再探索間隔600秒による。厳密な上限ではない。
+他のsysctlは変えず、MTUの検査や上流patchも加えない。
+[値の意味と背反](../research/component-options/dhcp-limits.md)、
+[0と1の比較条件と結果](../experiments/2026-12-14-p1-tcp-mtu-probing.md)を参照する。
 
 ## これまでの決定と状態
 

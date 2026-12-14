@@ -22,6 +22,16 @@ static int configure_ap(const char *mode)
           "option router 10.77.0.1\noption lease 600\nlease_file /run/hwsim/leases\n"
           "pidfile /run/hwsim/udhcpd.pid\nauto_time 0\n", config);
     if (fclose(config)) die("close DHCP config");
+    unlink("/run/hwsim/limits");
+    if (!strcmp(mode, "wpa2")) {
+        config = fopen("/run/hwsim/limits", "w");
+        if (!config || fclose(config)) die("limits marker");
+        config = fopen("/run/hwsim/udhcpd.conf", "a");
+        if (!config) die("limits DHCP config");
+        fputs("option dns 192.0.2.53\noption domain poison.invalid\noption hostname poison-host\n"
+              "option ntpsrv 192.0.2.123\noption mtu 1000\noption 224 01020304\n", config);
+        if (fclose(config)) die("limits DHCP options");
+    }
     return 0;
 }
 
@@ -42,6 +52,7 @@ static void ap_address(void)
 
 static void start_dhcp(void)
 {
+    if (!access("/run/hwsim/limits", R_OK)) start_ra();
     pid_t parent = getpid(), child = fork();
     if (child < 0) die("DHCP fork");
     if (!child) {
