@@ -54,6 +54,9 @@ case "${1:-}" in
 		chmod 0700 /run/msd-network/wifi || exit 1
 		cp /etc/msd-network/wpa_supplicant.conf /run/msd-network/wifi.conf || exit 1
 		chmod 0444 /run/msd-network/wifi.conf || exit 1
+		printf '1\n' > /proc/sys/net/ipv4/tcp_mtu_probing || exit 1
+		value=$(cat /proc/sys/net/ipv4/tcp_mtu_probing) || exit 1
+		[ "$value" = 1 ] || exit 1
 		for setting in /proc/sys/net/ipv6/conf/*/use_tempaddr; do
 			printf '2\n' > "$setting" || exit 1
 			value=$(cat "$setting") || exit 1

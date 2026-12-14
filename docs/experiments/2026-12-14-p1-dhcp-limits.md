@@ -95,6 +95,8 @@ DHCPなし159秒。監視のflushは1秒、killは初回検査で停止済みだ
 試験用fixtureは同じprepare commandの出力先を`p1-dhcp-fixture-02`へ、
 実行先を`p1-dhcp-qemu-06`へ変えて作った。
 no patch・no inspection processの方針を維持し、tcp_mtu_probingの製品設定は変更していない。
+これは本記録の実施時点の値0を示す。後日の利用者決定では1を採用した。
+現在の方針と0/1の比較は[別の実験記録](2026-12-14-p1-tcp-mtu-probing.md)へ分ける。
 
 ShellCheckは旧guardの単独の`! grep`ではerrexitが働かないことを指摘した。
 6回目のlease出力を独立に抜き出して照合し、不要optionがないことを再確認した。

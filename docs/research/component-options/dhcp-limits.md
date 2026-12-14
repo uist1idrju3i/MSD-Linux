@@ -71,15 +71,15 @@ DNS等は一時的に解析・保持され得るが、固定の`msd-network-reso
 RFC 2131・RFC 2132・RFC 3442・RFC 4861・RFC 4862を上流処理の根拠とする。
 偽のDHCPやRAによる通信妨害を防げるとはしない。
 
-## TCPのMTU probing（設定は変更しない）
+## TCPのMTU probing（後日の利用者決定で1を採用）
 
 固定Raspberry Pi kernelの`Documentation/networking/ip-sysctl.rst`を読んだ。
 `net.ipv4.tcp_mtu_probing`はTCPのPacketization-Layer PMTUDであり、DHCP MTUの検査ではない。
 
 | 値 | 動作 | 利点 | 危険・制限 | 採否 |
 |---|---|---|---|---|
-| 0 | 探索しない | 追加探索とMSS変更を避ける | ICMP black holeで大きいTCP packetが止まり得る | 製品QEMUで0を観測。設定は変えない |
-| 1 | 通常は無効。ICMP black holeを検出した時だけ探索 | ICMPが届かない経路でもTCPを回復できる場合がある | 検出までの再送・遅延がある。輻輳や攻撃による損失でMSSが下がり得る。UDPを救済しない | 今回は不採用。比較の報告のみ |
+| 0 | 探索しない | 追加探索とMSS変更を避ける | ICMP black holeで大きいTCP packetが止まり得る | 導入前のQEMUで0を観測。後日の決定で1へ置換 |
+| 1 | 通常は無効。ICMP black holeを検出した時だけ探索 | ICMPが届かない経路でもTCPを回復できる場合がある | 検出までの再送・遅延がある。輻輳や攻撃による損失でMSSが下がり得る。UDPを救済しない | 採用。S45からRAMのsysctlへ1を書き、読戻す |
 | 2 | 常時有効。初期MSSはtcp_base_mss | 初めから小さいpacketで探索 | 正常経路でも追加探索と初期性能低下 | 不採用 |
 
 一次資料: [固定kernelの参照先](https://github.com/raspberrypi/linux/blob/a40f735325391b1705161b07f36ed45e1bf04521/Documentation/networking/ip-sysctl.rst)、
@@ -90,4 +90,9 @@ RFC 2131・RFC 2132・RFC 3442・RFC 4861・RFC 4862を上流処理の根拠と�
 `tcp_write_timeout()`から再送の経過に応じて`tcp_mtu_probing()`を呼び、
 値0なら直ちに戻る。値1は再送を手掛かりに探索を有効にするため、
 ICMP遮断以外の損失と完全に区別する仕組みではない。
-この経路の意味はsourceで確認したものであり、QEMUでTCP black holeを再現した結果ではない。
+Wi-Fiのpacket損失を誤検出する危険もある。小さいsizeが最長10分ほど続く目安になる。
+`tcp_probe_interval`の既定600秒が根拠だが、厳密な回復上限ではない。
+固定版の[`tcp_output.c`](https://github.com/raspberrypi/linux/blob/a40f735325391b1705161b07f36ed45e1bf04521/net/ipv4/tcp_output.c)は、
+再探索に送信状態などの条件も要求する。
+[QEMUの0/1比較](../../experiments/2026-12-14-p1-tcp-mtu-probing.md)と、
+実際のWi-Fi損失による誤検出の未確認を分ける。

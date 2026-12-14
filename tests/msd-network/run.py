@@ -95,7 +95,7 @@ class Network(unittest.TestCase):
             self.assertIn("LOG_LIMIT_SURVIVED_EXEC_AND_EFBIG=1", result.stdout)
             self.assertEqual(log.stat().st_size, 65536)
 
-    def init(self, blocked, missing=False, sysctl_failure=False):
+    def init(self, blocked, missing=False, sysctl_failure=False, tcp_failure=False):
         calls = self.root / "calls"
         commands = self.root / "bin"
         commands.mkdir()
@@ -118,7 +118,13 @@ class Network(unittest.TestCase):
         if sysctl_failure:
             (sysctls / "wlan0/use_tempaddr").unlink()
             (sysctls / "wlan0/use_tempaddr").mkdir()
+        tcp_setting = self.root / "tcp_mtu_probing"
+        if tcp_failure:
+            tcp_setting.mkdir()
+        else:
+            tcp_setting.write_text("0\n")
         init.write_text((OVERLAY / "etc/init.d/S45msd-network").read_text().replace(
+            "/proc/sys/net/ipv4/tcp_mtu_probing", str(tcp_setting)).replace(
             "/proc/sys/net/ipv6/conf", str(sysctls)).replace(
             "/usr/libexec/msd/msd-firewall-monitor", str(commands / "msd-firewall-monitor")).replace(
             "/usr/libexec/msd/msd-firewall", str(gate)).replace(
@@ -126,12 +132,13 @@ class Network(unittest.TestCase):
         result = subprocess.run(["/bin/sh", init, "start"], env=dict(os.environ,
                                 PATH=str(commands), CALLS=str(calls)),
                                 text=True, capture_output=True)
-        if sysctl_failure:
+        if sysctl_failure or tcp_failure:
             self.assertNotEqual(result.returncode, 0)
             return calls.read_text()
         self.assertEqual(result.returncode, 0, result.stderr)
         for setting in sysctls.glob("*/use_tempaddr"):
             self.assertEqual(setting.read_text(), "0\n" if blocked or missing else "2\n")
+        self.assertEqual(tcp_setting.read_text(), "0\n" if blocked or missing else "1\n")
         return calls.read_text()
 
     def test_gate_blocks_all_daemon_starts_and_runtime_writes(self):
@@ -151,6 +158,20 @@ class Network(unittest.TestCase):
     def test_privacy_sysctl_failure_blocks_network(self):
         calls = self.init(False, sysctl_failure=True)
         self.assertNotIn(" -S ", calls)
+
+    def test_tcp_probing_sysctl_failure_blocks_network(self):
+        calls = self.init(False, tcp_failure=True)
+        self.assertNotIn(" -S ", calls)
+
+    def test_tcp_black_hole_fixture(self):
+        binary = self.root / "tcp-bh"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror",
+                        str(ROOT / "tests/msd-network/tcp-bh-fixture.c"), "-o", str(binary)], check=True)
+        result = subprocess.run([binary, "selftest"], capture_output=True, text=True, check=True, timeout=10)
+        self.assertIn("TCP_BH_SELFTEST=PASS", result.stdout)
+        for args in ([], ["invalid"], ["server-ns", ""], ["server-ns", "0"],
+                     ["rules-ns", "invalid"], ["counters-ns", "2147483648"]):
+            self.assertEqual(subprocess.run([binary, *args]).returncode, 2)
 
     def test_gate_helper_error_is_fail_closed(self):
         calls = self.init(2)

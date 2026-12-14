@@ -31,6 +31,27 @@ def run(command, **kwargs):
     return subprocess.run([str(arg) for arg in command], check=True, **kwargs)
 
 
+def serial_with_diagnostics(boot, result):
+    serial = boot.serial_helpers()
+    original = serial.Capture
+
+    class Capture(original):
+        def check(self, final=False):
+            try:
+                return super().check(final=final)
+            except serial.PrivacyError as error:
+                reasons = {"capture limit exceeded", "unexpected recovery display notice",
+                           "unexpected recovery display", "incomplete recovery display",
+                           "PIN echo detected", "login password disclosure detected",
+                           "recovery disclosure detected"}
+                result["privacy_failure_reason"] = str(error) if str(error) in reasons else "unclassified"
+                raise
+
+    serial.Capture = Capture
+    boot.serial_helpers = lambda: serial
+    return serial
+
+
 def prepare(build, out):
     archive = out / f"hostapd-{VERSION}.tar.gz"
     with urllib.request.urlopen(f"https://w1.fi/releases/{archive.name}", timeout=60) as response:
@@ -85,7 +106,7 @@ def prepare(build, out):
     return time.monotonic() - start
 
 
-def guest_script(build, fixture, icmp=None):
+def guest_script(build, fixture, icmp=None, tcp_bh=None):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
@@ -98,6 +119,14 @@ def guest_script(build, fixture, icmp=None):
         "/etc/init.d/S45msd-network": ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network",
     }
     text = (HERE / "hwsim-guest.sh").read_text()
+    if tcp_bh:
+        checked["/run/hwsim/tcp-bh"] = tcp_bh
+        checked["/etc/nftables.conf"] = ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"
+        if text.count("# TCP_BH_CHECKS") != 1:
+            raise ValueError("missing TCP black-hole insertion point")
+        text = text.replace("umount /run/hwsim-input",
+                            "cp /run/hwsim-input/tcp-bh /run/hwsim/tcp-bh\nchmod 700 /run/hwsim/tcp-bh\numount /run/hwsim-input")
+        text = text.replace("# TCP_BH_CHECKS", (HERE / "tcp-bh-guest.sh").read_text())
     if icmp:
         checked["/run/hwsim/icmp"] = icmp
         checked["/etc/nftables.conf"] = ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"
@@ -111,8 +140,20 @@ def guest_script(build, fixture, icmp=None):
     return text.replace("# CHECK_INPUTS", check)
 
 
-def check_guest(text, icmp=False):
+def check_guest(text, icmp=False, tcp_bh=False):
     lines = text.splitlines()
+    if tcp_bh:
+        if b"TCP_MTU_PROBING=1" not in lines or b"TCP_BH_ACCEPTANCE=PASS" not in lines:
+            raise ValueError("missing TCP black-hole evidence")
+        for mode in (0, 1):
+            pattern = rb"TCP_BH mode=%d complete=(\d) queued=(\d+) elapsed_ms=(\d+) initial_mss=(\d+) final_mss=(\d+) retrans=(\d+)" % mode
+            result = next((re.fullmatch(pattern, line) for line in lines if re.fullmatch(pattern, line)), None)
+            if result is None:
+                raise ValueError("missing TCP comparison")
+            complete, queued, elapsed, before, after, retrans = map(int, result.groups())
+            if complete != mode or not retrans or (mode == 0 and elapsed < 30000) or (
+                    mode == 1 and (queued != 262144 or not 0 < after < before)):
+                raise ValueError("failed TCP comparison")
     if icmp:
         patterns = [
             rb"ICMP_PMTU case=tracked before=1000 after=800 frag_needed=[1-9][0-9]* echo=0 redirect=0",
@@ -156,6 +197,7 @@ def main():
     parser.add_argument("--seed", type=Path)
     parser.add_argument("--reusable", action="store_true")
     parser.add_argument("--icmp", action="store_true")
+    parser.add_argument("--tcp-bh", action="store_true")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
@@ -178,6 +220,7 @@ def main():
     if not args.prepared:
         result["build_seconds"] = prepare(build, out)
     icmp = None
+    tcp_bh = None
     runtime_fixture = fixture / "fixture.img"
     if args.icmp:
         icmp = out / "icmp"
@@ -186,6 +229,14 @@ def main():
         runtime_fixture = out / "icmp-fixture.img"
         shutil.copyfile(fixture / "fixture.img", runtime_fixture)
         run(["mcopy", "-i", runtime_fixture, icmp, "::icmp"])
+    if args.tcp_bh:
+        tcp_bh = out / "tcp-bh"
+        run([build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror",
+             HERE / "tcp-bh-fixture.c", "-o", tcp_bh])
+        if not args.icmp:
+            runtime_fixture = out / "tcp-bh-fixture.img"
+            shutil.copyfile(fixture / "fixture.img", runtime_fixture)
+        run(["mcopy", "-i", runtime_fixture, tcp_bh, "::tcp-bh"])
     files = [fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
              build / "images/sdcard.img", build / "images/Image",
              build / "target/usr/sbin/wpa_supplicant",
@@ -201,6 +252,11 @@ def main():
         files += [icmp, runtime_fixture, HERE / "icmp-fixture.c", HERE / "icmp-guest.sh",
                   ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"]
         for name in ("icmp-fixture.c", "icmp-guest.sh"):
+            shutil.copyfile(HERE / name, out / name)
+    if args.tcp_bh:
+        files += [tcp_bh, runtime_fixture, HERE / "tcp-bh-fixture.c", HERE / "tcp-bh-guest.sh",
+                  ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"]
+        for name in ("tcp-bh-fixture.c", "tcp-bh-guest.sh"):
             shutil.copyfile(HERE / name, out / name)
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
@@ -242,7 +298,7 @@ def main():
         stream.truncate(1 << (disk.stat().st_size - 1).bit_length())
     run(["fallocate", "--dig-holes", disk])
     boot = qemu.module("hwsim_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
-    credentials = boot.serial_helpers().Credentials()
+    credentials = serial_with_diagnostics(boot, result).Credentials()
     if result["reusable_account"]:
         credentials.pin = b"Hwsim-only-PIN-2026"
         credentials.password = b"Hwsim-only-password-2026"
@@ -256,14 +312,14 @@ def main():
     def inspect(session, _qmp):
         text = session.admin("hwsim", timeout=1200)
         (out / "guest.log").write_bytes(text)
-        check_guest(text, icmp=args.icmp)
+        check_guest(text, icmp=args.icmp, tcp_bh=args.tcp_bh)
 
     status, seconds = boot.supervise(
         out / "serial.log", out / "qmp.log",
         [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
         1800, 10, env, credentials=credentials, fresh=not bool(args.seed),
         inspector=inspect, login_mode="user", preserve_evidence=True,
-        admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp))})
+        admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp, tcp_bh))})
     result.update(status=status, seconds=seconds)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"HWSIM_QEMU status={status} seconds={seconds}", flush=True)
