@@ -201,12 +201,12 @@ class WiFi(unittest.TestCase):
     def command(self, command, fault="ready"):
         return subprocess.run([self.binary, command], env=self.environment(fault), capture_output=True, timeout=10)
 
-    def spawn(self, fault="ready"):
+    def spawn(self, fault="ready", operation="connect"):
         master, slave = pty.openpty()
         def session():
             os.setsid()
             fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
-        process = subprocess.Popen([self.binary, "connect"], stdin=slave, stdout=slave, stderr=slave,
+        process = subprocess.Popen([self.binary, operation], stdin=slave, stdout=slave, stderr=slave,
                                    preexec_fn=session, env=self.environment(fault), close_fds=True)
         os.close(slave)
         self.processes.append((process, master))
@@ -410,6 +410,30 @@ class WiFi(unittest.TestCase):
         self.supplicant.fail = ""
         self.assertEqual(self.command("forget").returncode, 0)
         self.assertFalse(self.supplicant.networks)
+
+    def test_external_disconnect_and_forget_cancel_watchers(self):
+        for operation in ("disconnect", "forget"):
+            for watcher in ("connect", "retry"):
+                with self.subTest(operation=operation, watcher=watcher):
+                    if watcher == "retry":
+                        self.supplicant.mode = "ready"
+                        seeded, _ = self.credentials()
+                        self.assertEqual(seeded.returncode, 0)
+                        self.assertEqual(self.command("disconnect").returncode, 0)
+                    self.supplicant.mode = "missing"
+                    process, master = self.spawn(operation=watcher)
+                    if watcher == "connect":
+                        self.receive(process, master, b"SSID / ")
+                        os.write(master, b"fixture\n")
+                        self.receive(process, master, b"Password / ")
+                        os.write(master, b"fixture-password\n")
+                    text = self.receive(process, master, b"Connecting, attempt")
+                    result = self.command(operation)
+                    text += self.receive(process, master)
+                    process.wait(timeout=3)
+                    self.assertEqual(result.returncode, 0)
+                    self.assertNotEqual(process.returncode, 0)
+                    self.assertIn(b"Cancelled / " + "中断".encode(), text)
 
     def test_empty_profile_and_empty_ssid(self):
         self.assertNotEqual(self.command("retry").returncode, 0)

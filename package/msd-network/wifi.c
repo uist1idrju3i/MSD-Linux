@@ -891,7 +891,8 @@ int main(int argc, char **argv)
         if (recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status) || status.phase > READY || status.failure > NO_PROFILE) break;
         print_status(&status);
         if (!watch || !status.active) {
-            result = operation == STATUS || status.failure == NONE || status.failure == CANCELLED ? 0 : 1;
+            result = operation == STATUS || status.failure == NONE ||
+                (operation == DISCONNECT && status.failure == CANCELLED) ? 0 : 1;
             break;
         }
     }
