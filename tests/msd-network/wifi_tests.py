@@ -351,6 +351,24 @@ class WiFi(unittest.TestCase):
         self.assertIn(b"Profile changed", text)
         self.assertEqual(previous, self.saved_path().read_bytes())
 
+    def test_failed_storage_reports_live_ram_profile(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        for operation, present in (("save", True), (["forget", "--saved"], False)):
+            process, master = self.spawn(operation=operation)
+            self.receive(process, master, b"Confirm [y/N]")
+            self.saved_path().parent.chmod(0o755)
+            os.write(master, b"y\n")
+            text = self.receive(process, master)
+            process.wait(timeout=5)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn(b"Storage failed /", text)
+            marker = b"RAM profile: present" if present else b"RAM profile: absent"
+            self.assertIn(marker, text)
+            self.assertIn(marker, self.command("status").stdout)
+            self.assertTrue(self.saved_path().exists())
+            self.saved_path().parent.chmod(0o700)
+
     def test_forget_saved_cancel_still_erases_ram_then_delete(self):
         self.assertEqual(self.credentials()[0].returncode, 0)
         self.assertEqual(self.confirm_storage("save")[0], 0)

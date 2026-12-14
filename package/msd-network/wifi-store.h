@@ -111,7 +111,7 @@ static int store_change(const struct wifi_saved *saved, bool remove_saved, int p
     int result = -1, fd = -1;
     bool renamed = false;
     struct wifi_saved previous = {0};
-    int existing = store_read_at(dir, &previous);
+    int existing = remove_saved ? 1 : store_read_at(dir, &previous);
     if (existing < 0) goto done;
     store_stage(progress, 1);
     if (unlinkat(dir, WIFI_TEMP, 0) && errno != ENOENT) goto done;

@@ -38,7 +38,7 @@ docker/msd-dev output-kernel-hardening-product/host/bin/fakeroot -- \
 
 ## 現時点の結果
 
-hostの最終77件は47.892秒で成功した。
+QEMU試行03の前のhost77件は47.892秒で成功した。
 所有者不正はcap-drop ALLの開発containerでchownできないため、fstatの障害注入で検査した。
 初回host試験のPermissionErrorは隠さず、実所有者を変えた試験とは区別する。
 file mode、schema、size、symlink、hardlink、親symlink、short write、EINTR、
@@ -86,6 +86,19 @@ SHA-256は`a87799c400cfdf1dbbf27c19e0f7b47f94fe1ba8e557ed1c3ec2850bc389a115`。
 成功した4起動のserial・guest・process記録とhash一覧を含む。
 試行01のunsquashfs失敗は生logを保存できておらず、本文のエラー記録だけである。
 失敗した試行02と成功した試行03の生logとは区別する。
+
+## 最終の異常系修正
+
+保存先の検査失敗の応答に、実際のRAM profileの有無を含めるよう修正した。
+削除は親directoryを厳格に検査したうえで、内容が不正な保存fileもunlinkできるようにした。
+保存fileがsymlinkの場合も参照先は消さず、固定名のlinkだけを消す。
+保存失敗時のRAM維持と、削除失敗時のRAM消去、不正fileとsymlinkの削除をhostで追加検査した。
+最終hostは79件が48.039秒で成功し、cross-buildとimage生成も終了0だった。
+
+[異常系修正の証拠](2026-12-15-p1-wifi-persist-errors-evidence.tar.gz)は7 filesで、hashと件数を照合した。
+SHA-256は`3de6e48517c2c5ae88b80d97d3183baae80babbafffb2c41a69537326d678172`。
+QEMU試行03の製品sourceはcommit `6fb6ec4`と同じで、この異常系修正の前である。
+最終修正後のQEMUは再実行していないため、保存・削除のQEMU結果を最終HEADの実測とは扱わない。
 
 ## 未確認
 

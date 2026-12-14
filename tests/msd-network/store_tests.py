@@ -58,6 +58,19 @@ class Store(unittest.TestCase):
         self.command("load", 1)
         self.command("erase")
 
+    def test_erase_invalid_saved_file_without_following_symlink(self):
+        self.command("save")
+        self.profile.write_bytes(b"invalid")
+        self.command("load", -1)
+        self.command("erase")
+        self.assertFalse(self.profile.exists())
+        other = self.directory / "other"
+        other.write_bytes(b"keep")
+        self.profile.symlink_to(other)
+        self.command("erase")
+        self.assertFalse(self.profile.is_symlink())
+        self.assertEqual(other.read_bytes(), b"keep")
+
     def test_invalid_schema_size_and_version(self):
         self.command("save")
         good = self.profile.read_bytes()

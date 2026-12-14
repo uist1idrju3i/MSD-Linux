@@ -798,7 +798,10 @@ static void storage_operation(struct manager *manager, int client, bool remove_s
         }
     }
     int channel[2];
-    struct status status = {.generation = manager->status.generation, .active = true};
+    struct status status = manager->status;
+    status.active = true;
+    status.attempt = status.elapsed = 0;
+    status.failure = NONE;
     if (pipe2(channel, O_CLOEXEC | O_NONBLOCK)) goto failed;
     storage_progress(client, &status);
     pid_t child = fork();
