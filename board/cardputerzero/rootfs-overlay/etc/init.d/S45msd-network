@@ -54,6 +54,11 @@ case "${1:-}" in
 		chmod 0700 /run/msd-network/wifi || exit 1
 		cp /etc/msd-network/wpa_supplicant.conf /run/msd-network/wifi.conf || exit 1
 		chmod 0444 /run/msd-network/wifi.conf || exit 1
+		for setting in /proc/sys/net/ipv6/conf/*/use_tempaddr; do
+			printf '2\n' > "$setting" || exit 1
+			value=$(cat "$setting") || exit 1
+			[ "$value" = 2 ] || exit 1
+		done
 		start-stop-daemon -S -q -b -m -p /run/msd-network/monitor.pid -x /usr/libexec/msd/msd-firewall-monitor || exit 1
 		/usr/libexec/msd/msd-firewall-monitor check || { stop_network; exit 1; }
 		printf '%s\n' 'Starting RAM-only network: 100%.'

@@ -1,0 +1,16 @@
+run,kind,case,status,seconds,note
+host-01,host,47-tests,PASS,25.553,最初の設定と文字列検査
+host-02,host,47-tests,PASS,25.172,privacy sysctlの模擬を追加
+host-03,host,49-tests,PASS,25.669,wire表の正常・空・不正入力とsysctl故障を追加
+host-04,host,49-tests,PASS,25.573,読み戻しをcatへ変更
+options-01,host,build-coverage,PASS,,301行 missing=0 extra=0
+options-02,host,wire-coverage,PASS,,249行 missing=0 extra=0
+qemu-01,QEMU,all,FAIL,241,privacy待ちで停止。RDNSSを含むRA全体の拒否をlogとsourceで確認
+qemu-01,QEMU,wpa2,PASS,16,IPv4 leaseとready。採用runではない
+qemu-01,QEMU,flush,PASS,1,監視による停止と明示再接続を確認。採用runではない
+qemu-01,QEMU,monitor-kill,PASS,0,初回検査で停止済み。遅延0の測定ではない
+qemu-02,QEMU,network-start,FAIL,135,sysctl設定の途中で起動停止。詳細を採取して次回へ
+qemu-03,QEMU,network-start,FAIL,143,printf後のreadで終了1。catでallは2・defaultは0と確認
+qemu-04,QEMU,privacy-display,FAIL,243,RA prefixと再接続は成功。BusyBoxの表示語をtemporaryと誤認した検査を修正
+qemu-05,QEMU,MTU-display,FAIL,207,temporary addressと送信元選択は成功。BusyBoxはrouteのMTUを表示しないためsocketで読む方式へ変更
+qemu-06,QEMU,all,PASS,576,全6条件とprivacy送信元・MTU1000・不要option非反映・監視故障2条件・write0

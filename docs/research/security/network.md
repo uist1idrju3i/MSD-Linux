@@ -66,7 +66,10 @@ SSID/passwordを引数や環境に入れず、鍵とstatusを永続化しない�
 TTY・権限・失敗分類・address条件は[network契約](../../design/network.md#wi-fi接続管理p1段階2)と
 [実験記録](../../experiments/2026-12-14-p1-msd-wifi.md)を参照する。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
-stage 1のDUID-LLとSLAAC hwaddrは永続secretを生成しない。privacyと複数linkの優先度はR06の残件。
+stage 1のSLAAC hwaddrをprivate temporaryへ変更する。DUID-LLは維持する。
+privacyのsecretもDBDIRの/run/msd-network/dhcpcd/dbだけに置き、永続保存しない。
+DHCPの不要optionは設定で除外する。[採否と検査の限界](../component-options/dhcp-limits.md)を参照する。
+MTUの範囲検査は利用者判断で廃止し、複数linkの優先度はR06の残件とする。
 
 QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永続write増分0を確認した。
 旧fixtureのIPv4未取得はQEMUの`ipv6=on`だけを明示したためで、計測器で両protocolを有効にして解消した。

@@ -39,7 +39,17 @@ COMPLETEDを確認したCONNECTED eventでもdumpを取り直す。address socke
 取得通知がCONNECTEDの処理より先に届いても、新しい取得をdumpで確かめられる。
 今回取得したaddressが全て消えた場合も、address取得待ちへ戻る。
 これはaddressの確認であり、DNSやInternetの到達確認ではない。
-dhcpcd設定、DHCP option/MTUの制限、有線優先は後続段階に残す。
+dhcpcdの利用optionをaddress・経路・MTUと取得手順の制御情報に限定する。
+不要なDHCPv4 code 1〜254と既知の不要なDHCPv6 optionを設定で除外する。
+NDのnooptionはRA全体を拒否するため使わない。RAのDNS・search等は固定hookで利用しない。
+最初のtokenでoption空間が決まるため、v4・v6・NDのnooption行は分ける。
+上流にない検査processやpatchは追加せず、address・経路・gateway・prefixの処理も上流とkernelに委ねる。
+MTUの1280〜1500の範囲検査は[利用者の判断](product-decisions.md#dhcpのmtu検査の廃止2026-12-14)で廃止した。
+DHCPv4の68未満の丸めを含む上流の動作を維持する。
+SLAACはprivate temporaryを使う。RFC 7217のsecret、lease、DUIDは/run/msd-network/dhcpcd内だけに置く。
+起動時に既存interfaceとdefaultのuse_tempaddrを2にし、一時addressを送信元として優先する。
+[option表](../research/component-options/dhcp-limits.md)と[実験](../experiments/2026-12-14-p1-dhcp-limits.md)で検証範囲を分ける。
+有線優先は次のPRへ残す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
 
 ## firewallの常時監視

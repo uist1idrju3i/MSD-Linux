@@ -22,6 +22,7 @@ grep -qx 'hostapd v2.12' /run/hwsim/version.log
 cat /run/hwsim/version.log
 /run/hwsim/busybox 2>&1 | head -n 1
 uname -a
+printf 'TCP_MTU_PROBING='; cat /proc/sys/net/ipv4/tcp_mtu_probing
 /etc/init.d/S45msd-network stop
 /usr/sbin/msd-syncfs /data
 block_writes() {
@@ -113,7 +114,14 @@ for mode in wpa2 sae wrong missing nonpmf noaddr; do
     printf 'HWSIM_AP_ISOLATED case=%s\n' "$mode"
     /run/hwsim/busybox ip addr flush dev wlan0
     rm -f /run/msd-network/dhcpcd/db/*
-    /etc/init.d/S45msd-network start
+    if ! /etc/init.d/S45msd-network start; then
+        for setting in /proc/sys/net/ipv6/conf/*/use_tempaddr; do
+            printf 'NETWORK_PRIVACY_SYSCTL file=%s value=' "$setting"
+            cat "$setting"
+        done
+        /bin/sh -x /etc/init.d/S45msd-network start || true
+        exit 1
+    fi
     i=0
     while ! test -S /run/msd-network/wifi/ctrl/wlan0; do
         test "$i" -lt 30
@@ -138,6 +146,30 @@ for mode in wpa2 sae wrong missing nonpmf noaddr; do
         printf 'HWSIM_PRODUCT_DHCP case=%s\n' "$mode"
     fi
     if test "$mode" = wpa2; then monitor_faults; fi
+    if test "$mode" = wpa2; then
+        tries=0
+        temporary=
+        while test -z "$temporary"; do
+            temporary=$(ip -6 addr show dev wlan0 | awk '/inet6 2001:db8:77:.*secondary/ && !/tentative|deprecated|dadfailed/ {split($2,a,"/"); print a[1]; exit}')
+            test -z "$temporary" || break
+            test "$tries" -lt 30
+            sleep 1
+            tries=$((tries+1))
+        done
+        ip -6 addr show dev wlan0
+        ip -6 route get 2001:db8:77::42 | tee /run/hwsim/privacy-route.log
+        grep -F "src $temporary" /run/hwsim/privacy-route.log
+        printf 'DHCP_LIMITS_PRIVACY=PASS\n'
+        ip -4 route show dev wlan0 | tee /run/hwsim/routes.log
+        /run/hwsim/helper route-mtu
+        /sbin/dhcpcd --config /etc/msd-network/dhcpcd.conf -4 -U wlan0 > /run/hwsim/lease.log
+        cat /run/hwsim/lease.log
+        if grep -E 'domain_name|domain_search|host_name|ntp_servers|unknown|192.0.2.53|poison' /run/hwsim/lease.log; then exit 1; fi
+        printf 'nameserver 127.0.0.1\nnameserver ::1\n' > /run/hwsim/resolv.expected
+        cmp /run/hwsim/resolv.expected /run/resolv.conf
+        test "$(hostname)" != poison-host
+        printf 'DHCP_LIMITS_UNUSED_OPTIONS=PASS\n'
+    fi
     /run/hwsim/helper audit
     /usr/sbin/msd-wifi forget
     /usr/sbin/msd-wifi status | grep 'RAM profile: absent'

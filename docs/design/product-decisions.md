@@ -2,6 +2,17 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## DHCPのMTU検査の廃止（2026-12-14）
+
+利用者の判断で、1280〜1500 bytesに制限するMTU検査を廃止した。
+悪意のあるDHCPはgatewayを偽るだけでも通信を止められるため、MTUだけを検査しても安全性はほとんど上がらない。
+DHCPのMTUはdhcpcd 10.5.2の既定処理を使い、68未満は68へ丸める。
+IPv6の1280未満のMTUは上流とkernelの処理に委ねる。
+address・route・gateway・prefixも設定で制限できる範囲だけとし、patchや検査processを追加しない。
+DNS・domain・search・hostname・NTP等を使わないこと、privacy address、RAMだけの状態管理は維持する。
+状態と検証範囲は[option表](../research/component-options/dhcp-limits.md)と
+[実験記録](../experiments/2026-12-14-p1-dhcp-limits.md)へ分ける。有線優先は次のPRへ残す。
+
 ## DNS段3のRFC 5011（2026-12-09）
 
 Unboundは/runだけで自動追跡し、更新の同意後のprogress窓でroot helperが/dataへcheckpointする。

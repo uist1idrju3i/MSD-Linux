@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import csv
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -93,29 +95,43 @@ class Network(unittest.TestCase):
             self.assertIn("LOG_LIMIT_SURVIVED_EXEC_AND_EFBIG=1", result.stdout)
             self.assertEqual(log.stat().st_size, 65536)
 
-    def init(self, blocked, missing=False):
+    def init(self, blocked, missing=False, sysctl_failure=False):
         calls = self.root / "calls"
         commands = self.root / "bin"
         commands.mkdir()
-        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm", "msd-network-resolv", "msd-firewall-monitor"):
+        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm", "cat", "msd-network-resolv", "msd-firewall-monitor"):
             path = commands / name
             path.write_text('#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$CALLS"\n'
                             'case " $* " in *" -t "*) exit 1 ;; esac\n')
             path.chmod(0o755)
+        (commands / "cat").write_text('#!/bin/sh\nexec /bin/cat "$@"\n')
         gate = self.root / "gate"
         gate.write_text(f"#!/bin/sh\nexit {int(blocked)}\n")
         gate.chmod(0o755)
         if missing:
             gate.unlink()
         init = self.root / "init"
+        sysctls = self.root / "ipv6"
+        for name in ("all", "default", "wlan0"):
+            (sysctls / name).mkdir(parents=True)
+            (sysctls / name / "use_tempaddr").write_text("0\n")
+        if sysctl_failure:
+            (sysctls / "wlan0/use_tempaddr").unlink()
+            (sysctls / "wlan0/use_tempaddr").mkdir()
         init.write_text((OVERLAY / "etc/init.d/S45msd-network").read_text().replace(
+            "/proc/sys/net/ipv6/conf", str(sysctls)).replace(
             "/usr/libexec/msd/msd-firewall-monitor", str(commands / "msd-firewall-monitor")).replace(
             "/usr/libexec/msd/msd-firewall", str(gate)).replace(
             "/usr/libexec/msd/msd-network-resolv", str(commands / "msd-network-resolv")))
         result = subprocess.run(["/bin/sh", init, "start"], env=dict(os.environ,
                                 PATH=str(commands), CALLS=str(calls)),
                                 text=True, capture_output=True)
+        if sysctl_failure:
+            self.assertNotEqual(result.returncode, 0)
+            return calls.read_text()
         self.assertEqual(result.returncode, 0, result.stderr)
+        for setting in sysctls.glob("*/use_tempaddr"):
+            self.assertEqual(setting.read_text(), "0\n" if blocked or missing else "2\n")
         return calls.read_text()
 
     def test_gate_blocks_all_daemon_starts_and_runtime_writes(self):
@@ -131,6 +147,10 @@ class Network(unittest.TestCase):
         self.assertIn("msd-firewall-monitor check", calls)
         self.assertNotIn("/data", calls)
         self.assertNotIn(" +", calls)
+
+    def test_privacy_sysctl_failure_blocks_network(self):
+        calls = self.init(False, sysctl_failure=True)
+        self.assertNotIn(" -S ", calls)
 
     def test_gate_helper_error_is_fail_closed(self):
         calls = self.init(2)
@@ -157,8 +177,42 @@ class Network(unittest.TestCase):
         for line in config.splitlines():
             if line.startswith("option "):
                 options.update(line[7:].replace(",", " ").split())
-        self.assertEqual(options, set())
-        self.assertIn("nooption domain_name_servers, dhcp6_name_servers, domain_search, domain_name", config)
+        self.assertEqual(options, {"subnet_mask", "routers", "interface_mtu", "broadcast_address", "classless_static_routes"})
+        self.assertIn("nooption domain_name_servers, domain_search, domain_name", config)
+        self.assertIn("nooption dhcp6_name_servers, dhcp6_domain_search", config)
+
+    def test_dhcp_numeric_policy_and_privacy(self):
+        config = (OVERLAY / "etc/msd-network/dhcpcd.conf").read_text()
+        denied = set()
+        for line in config.splitlines():
+            if line.startswith("nooption "):
+                denied.update(int(token) for token in line[9:].replace(",", " ").split() if token.isdecimal())
+        allowed = {1, 3, 26, 28, 33, 50, 51, 52, 53, 54, 55, 57, 58, 59, 61, 121, 249}
+        self.assertEqual(set(range(1, 255)) - denied, allowed)
+        self.assertIn(224, denied)
+        self.assertIn("slaac private temporary", config)
+        self.assertIn("require dhcp_message_type, dhcp_server_identifier", config)
+        self.assertNotIn("allow nd_", config)
+        self.assertNotIn("nooption nd_", config)
+        self.assertNotIn("static ", config)
+
+    def test_dhcp_wire_inventory(self):
+        spec = importlib.util.spec_from_file_location("dhcp_options", ROOT / "tests/msd-network/dhcp-options.py")
+        policy = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(policy)
+        with policy.TABLE.open() as stream:
+            rows = list(csv.DictReader(stream))
+        kinds = {"dhcp4": "define", "dhcp6": "define6", "nd": "definend"}
+        source = "\n".join(f"{kinds[row['space']]} {row['option']} "
+                           f"{'request' if row['default'] == 'request印あり' else ''} "
+                           f"binhex {row['name']}" for row in rows)
+        self.assertEqual(policy.inventory(source), rows)
+        with self.assertRaises(ValueError):
+            policy.inventory("")
+        with self.assertRaises(ValueError):
+            policy.inventory("define 1 ipaddress subnet_mask")
+        extra = policy.inventory(source + "\ndefine 224 binhex unknown")
+        self.assertEqual(next(row for row in extra if row["space"] == "dhcp4" and row["option"] == "224")["adopted"], "除外")
 
     def test_qemu_dual_stack_and_bidirectional_capture(self):
         args = qemu.network_arguments(Path("/run"), "fresh")

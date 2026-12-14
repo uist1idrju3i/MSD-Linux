@@ -38,6 +38,7 @@ static long now(void)
 static pid_t ap_pid;
 static void ap_address(void);
 static void start_dhcp(void);
+#include "hwsim-ra.h"
 static void stop_ap(int sig)
 {
     (void)sig;
@@ -194,6 +195,19 @@ static int test(const char *mode)
 
 #include "hwsim-manage.h"
 
+static int route_mtu(void)
+{
+    int fd = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0), mtu;
+    struct sockaddr_in peer = {.sin_family = AF_INET, .sin_port = htons(40077)};
+    socklen_t length = sizeof(mtu);
+    inet_pton(AF_INET, "10.77.0.1", &peer.sin_addr);
+    if (fd < 0 || connect(fd, (struct sockaddr *)&peer, sizeof(peer)) ||
+        getsockopt(fd, IPPROTO_IP, IP_MTU, &mtu, &length)) die("route MTU");
+    close(fd);
+    printf("DHCP_LIMITS_UPSTREAM_MTU=%d\n", mtu);
+    return mtu == 1000 ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -203,6 +217,7 @@ int main(int argc, char **argv)
     if (argc == 3 && !strcmp(argv[1], "manage")) return manage(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "audit")) return audit();
     if (argc == 2 && !strcmp(argv[1], "forgotten")) return forgotten();
+    if (argc == 2 && !strcmp(argv[1], "route-mtu")) return route_mtu();
     if (argc == 3 && !strcmp(argv[1], "test") &&
         (!strcmp(argv[2], "wpa2") || !strcmp(argv[2], "sae") ||
          !strcmp(argv[2], "nonpmf") || !strcmp(argv[2], "wrong"))) return test(argv[2]);

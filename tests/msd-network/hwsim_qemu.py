@@ -93,6 +93,8 @@ def guest_script(build, fixture):
         "/run/hwsim/helper": fixture / "helper",
         "/run/hwsim/busybox": fixture / "busybox",
         "/usr/sbin/msd-wifi": build / "target/usr/sbin/msd-wifi",
+        "/etc/msd-network/dhcpcd.conf": ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf",
+        "/etc/init.d/S45msd-network": ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network",
     }
     check = "\n".join(f"printf '%s  %s\\n' '{digest(source)}' '{target}' | sha256sum -c -"
                       for target, source in checked.items())
@@ -116,6 +118,9 @@ def check_guest(text):
     for case in (b"flush", b"monitor-kill"):
         if not any(line.startswith(b"FIREWALL_MONITOR case=" + case + b" status=PASS wait_seconds=") for line in lines):
             raise ValueError("missing firewall monitor failure evidence")
+    for marker in (b"DHCP_LIMITS_PRIVACY=PASS", b"DHCP_LIMITS_UNUSED_OPTIONS=PASS", b"DHCP_LIMITS_UPSTREAM_MTU=1000"):
+        if marker not in lines:
+            raise ValueError("missing DHCP option/privacy evidence")
     if b"status=FAIL" in text or b"AUDIT=FAIL" in text:
         raise ValueError("hwsim contains a failed result")
     for secret in (b"fixture-only-4578", b"fixture-wrong-4578"):
@@ -142,7 +147,7 @@ def main():
     if args.prepared:
         previous = json.loads((fixture / "metadata.json").read_text())["sha256"]
         for path in (fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
-                     HERE / "hwsim-fixture.c", HERE / "hwsim-manage.h", HERE / "hwsim-hostapd.config",
+                     HERE / "hwsim-fixture.c", HERE / "hwsim-manage.h", HERE / "hwsim-ra.h", HERE / "hwsim-hostapd.config",
                      HERE / "hwsim-busybox.config"):
             if previous[str(path.relative_to(ROOT))] != digest(path):
                 raise ValueError(f"prepared fixture input changed: {path}")
@@ -159,10 +164,12 @@ def main():
              build / "target/usr/libexec/msd/msd-firewall-monitor",
              build / "target/usr/sbin/msd-wifi", HERE / "hwsim-manage.h", HERE / "hwsim-busybox.config",
              ROOT / "package/msd-network/wifi.c", ROOT / "package/msd-network/wifi-address.h",
-             HERE / "hwsim-fixture.c", HERE / "hwsim-hostapd.config",
-             HERE / "hwsim-guest.sh", Path(__file__)]
+             HERE / "hwsim-fixture.c", HERE / "hwsim-ra.h", HERE / "hwsim-hostapd.config",
+             HERE / "hwsim-guest.sh", Path(__file__),
+             ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf",
+             ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network"]
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
-    for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
+    for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
     for name in ("wifi.c", "wifi-address.h", "monitor.c", "guard.h", "firewall-ipc.h", "launch.c"):
         shutil.copyfile(ROOT / "package/msd-network" / name, out / name)
