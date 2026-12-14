@@ -88,6 +88,7 @@ def guest_script(build, fixture):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
+        "/usr/libexec/msd/msd-firewall-monitor": build / "target/usr/libexec/msd/msd-firewall-monitor",
         "/run/hwsim/hostapd": fixture / "hostapd",
         "/run/hwsim/helper": fixture / "helper",
         "/run/hwsim/busybox": fixture / "busybox",
@@ -112,6 +113,9 @@ def check_guest(text):
     for marker in (b"HWSIM_IDLE_WRITES=0", b"HWSIM_PRODUCT_WRITES=0", b"HWSIM_WRITE_CALIBRATION=PASS"):
         if marker not in lines:
             raise ValueError("missing persistent-write evidence")
+    for case in (b"flush", b"monitor-kill"):
+        if not any(line.startswith(b"FIREWALL_MONITOR case=" + case + b" status=PASS wait_seconds=") for line in lines):
+            raise ValueError("missing firewall monitor failure evidence")
     if b"status=FAIL" in text or b"AUDIT=FAIL" in text:
         raise ValueError("hwsim contains a failed result")
     for secret in (b"fixture-only-4578", b"fixture-wrong-4578"):
@@ -152,6 +156,7 @@ def main():
              build / "images/sdcard.img", build / "images/Image",
              build / "target/usr/sbin/wpa_supplicant",
              build / "target/usr/libexec/msd/msd-network-launch",
+             build / "target/usr/libexec/msd/msd-firewall-monitor",
              build / "target/usr/sbin/msd-wifi", HERE / "hwsim-manage.h", HERE / "hwsim-busybox.config",
              ROOT / "package/msd-network/wifi.c", ROOT / "package/msd-network/wifi-address.h",
              HERE / "hwsim-fixture.c", HERE / "hwsim-hostapd.config",
@@ -159,7 +164,7 @@ def main():
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
-    for name in ("wifi.c", "wifi-address.h"):
+    for name in ("wifi.c", "wifi-address.h", "monitor.c", "guard.h", "firewall-ipc.h", "launch.c"):
         shutil.copyfile(ROOT / "package/msd-network" / name, out / name)
     (out / "metadata.json").write_text(json.dumps(result, indent=2) + "\n")
     if args.prepare_only:
@@ -180,12 +185,18 @@ def main():
                 source.seek(current["start"] * 512)
                 target.seek(old["start"] * 512)
                 remaining = current["size"] * 512
+                allocated = 0
                 while remaining:
                     chunk = source.read(min(remaining, 1024 * 1024))
                     if not chunk:
                         raise ValueError("truncated rootfs partition")
                     target.write(chunk)
                     remaining -= len(chunk)
+                    allocated += len(chunk)
+                    if allocated >= 16 * 1024 * 1024 or not remaining:
+                        target.flush()
+                        run(["fallocate", "--dig-holes", disk])
+                        allocated = 0
     with disk.open("r+b") as stream:
         stream.truncate(1 << (disk.stat().st_size - 1).bit_length())
     run(["fallocate", "--dig-holes", disk])

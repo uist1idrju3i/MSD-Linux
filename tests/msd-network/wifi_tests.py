@@ -20,6 +20,43 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 
 
+class Firewall:
+    def __init__(self, path):
+        path.parent.mkdir(mode=0o700)
+        self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        self.socket.bind(str(path))
+        self.socket.listen()
+        self.socket.settimeout(0.1)
+        self.running = True
+        self.mode = "allow"
+        self.requests = []
+        self.thread = threading.Thread(target=self.loop)
+        self.thread.start()
+
+    def loop(self):
+        while self.running:
+            try:
+                client, _ = self.socket.accept()
+            except socket.timeout:
+                continue
+            with client:
+                data = client.recv(64)
+                if len(data) != 16:
+                    continue
+                operation, index, generation = struct.unpack("=IIQ", data)
+                self.requests.append((operation, index, generation))
+                reply = struct.pack("=IIQ", 5 if self.mode == "deny" else 4,
+                                    index, generation + (self.mode == "stale"))
+                if self.mode == "short":
+                    reply = reply[:8]
+                client.sendall(reply)
+
+    def close(self):
+        self.running = False
+        self.thread.join(timeout=3)
+        self.socket.close()
+
+
 class Supplicant:
     def __init__(self, path):
         self.socket = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
@@ -155,7 +192,7 @@ class WiFi(unittest.TestCase):
         cls.fault = cls.build / "fault.so"
         options = ["cc", "-Wall", "-Wextra", "-Werror", "-O2", f'-DWIFI_RUN="{cls.runtime}"',
                    "-DWIFI_UID=0", "-DWIFI_SECOND=20", "-DWIFI_INPUT_TIMEOUT=800",
-                   '-DWIFI_FIREWALL="/bin/true"']
+                   ]
         subprocess.run(options + [str(ROOT / "package/msd-network/wifi.c"), "-lcrypto", "-o", cls.binary], check=True)
         cls.unit = cls.build / "unit"
         subprocess.run(options + [str(HERE / "wifi-test.c"), "-lcrypto", "-o", cls.unit], check=True)
@@ -171,6 +208,7 @@ class WiFi(unittest.TestCase):
         self.runtime.mkdir()
         (self.runtime / "wifi/ctrl").mkdir(parents=True, mode=0o700)
         self.supplicant = Supplicant(self.runtime / "wifi/ctrl/wlan0")
+        self.firewall = Firewall(self.runtime / "guard/control")
         self.processes = []
 
     def tearDown(self):
@@ -193,6 +231,7 @@ class WiFi(unittest.TestCase):
                 time.sleep(0.02)
             self.assertFalse(path.exists(), "manager did not stop")
         self.supplicant.close()
+        self.firewall.close()
         shutil.rmtree(self.runtime)
 
     def environment(self, fault="ready"):
@@ -308,6 +347,41 @@ class WiFi(unittest.TestCase):
         self.assertNotIn(b"Ready /", text)
         self.assertIn(b"Connection timed out /", text)
         self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), 3)
+
+    def test_retained_address_with_new_connected_link_is_not_ready(self):
+        process, text = self.credentials(fault="retained")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Ready /", text)
+        self.assertIn(b"Address acquisition failed /", text)
+        self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), 3)
+
+    def test_address_notification_before_link_is_not_ready(self):
+        process, text = self.credentials(fault="prelink")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Ready /", text)
+        self.assertIn(b"Address acquisition failed /", text)
+
+    def test_address_acquired_before_connected_event_processing_is_ready(self):
+        process, text = self.credentials(fault="early")
+        self.assertEqual(process.returncode, 0)
+        self.assertIn(b"Ready /", text)
+
+    def test_firewall_connect_retry_and_invalid_replies(self):
+        process, _ = self.credentials()
+        self.assertEqual(process.returncode, 0)
+        self.assertEqual(self.command("disconnect").returncode, 0)
+        self.assertEqual(self.command("retry").returncode, 0)
+        self.assertEqual([r[0] for r in self.firewall.requests], [2, 3])
+        self.assertTrue(all(index == 1 and generation > 0 for _, index, generation in self.firewall.requests))
+        self.assertGreater(self.firewall.requests[1][2], self.firewall.requests[0][2])
+        for mode in ("deny", "stale", "short"):
+            with self.subTest(mode=mode):
+                self.firewall.mode = mode
+                previous = sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands)
+                self.assertNotEqual(self.command("retry").returncode, 0)
+                self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), previous)
+        (self.runtime / "guard/control").unlink()
+        self.assertNotEqual(self.command("retry").returncode, 0)
 
     def test_rollback(self):
         self.supplicant.fail = "sae_password"

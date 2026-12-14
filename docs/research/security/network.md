@@ -35,13 +35,26 @@ ARPや無線管理frameをinet firewallで防げるとはしません。DHCPのc
 
 ## network開始のgate契約
 
+rootの`msd-firewall-monitor`はnetwork起動時とnftablesの各変更通知で実規則を再検査する。
+通知の購読に失敗した場合もdaemonを起動しない。
+規則不成立、checkerの失敗・期限超過、通知欠損ではsupplicantとdhcpcdを止める。
+監視自身がSIGKILLで終了しても、launcherの親終了signalとsocketpair切断で両process groupを止める。
+daemon内部を変更せず、既存のprivsep・capability・seccompを維持する。
+IPCには固定enum・ifindex・generation以外を載せず、filesystem権限とSO_PEERCREDでrootとUID 202に限る。
+これは侵害されたrootからの保護ではなく、規則異常と監視終了時の停止契約である。
+検査中の短い時間を含め、規則削除後にpacketが絶対に通らない保証ではない。
+状態はtmpfsの`/run`だけに置き、永続logは追加しない。
+[停止の契約](../../design/network.md#firewallの常時監視)と
+[故障注入の記録](../../experiments/2026-12-14-p1-firewall-monitor.md)を参照する。
+
 ### P1 stage 1の起動経路
 
 `S45msd-network`はS40の後で同じhelperを検査し、失敗時はdaemonを開始しない。
 既定のS41dhcpcdとsupplicantのifup hookはtargetから除く。
 root launcherもfork/UID dropの前に再検査する。
 再起動・reloadは停止後に同じ開始経路へ戻る。
-ruleset変更の常時監視、daemon内部の再接続・lease renewを一時停止する仕組みは未実装であり、R06/R08に残る。
+ruleset変更はroot監視processで検査する。
+daemon内部の再接続・lease renewを個別に一時停止する仕組みは追加せず、検査失敗ではprocessを停止する。
 
 supplicantはnl80211 station、OpenSSL、SAEとPMFを有効にする。
 global control socketとinterface matchで無線の出現を待つ。
@@ -49,7 +62,7 @@ global control socketとinterface matchで無線の出現を待つ。
 起動用設定にnetwork blockはなく、利用者がmsd-wifi connectで登録するまではAPへ接続しない。
 P1段階2の管理commandはroot専用のRAM processとcontrol socketで資格情報を渡す。
 SSID/passwordを引数や環境に入れず、鍵とstatusを永続化しない。
-接続と明示retryでは同じfirewall checkerを呼ぶが、常時監視は追加しない。
+接続と明示retryでは固定IPCでroot監視processへ検査を要求し、実際のfirewall checker成功を待つ。
 TTY・権限・失敗分類・address条件は[network契約](../../design/network.md#wi-fi接続管理p1段階2)と
 [実験記録](../../experiments/2026-12-14-p1-msd-wifi.md)を参照する。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
@@ -116,7 +129,7 @@ markerだけで実効rule全体の同一性を証明する契約ではありま�
 - S40のoverlay版は`/usr/libexec/msd/msd-firewall check`の成功前にifupを呼びません。ready欠損又はblockedがあれば拒否し、marker作成さえ失敗した場合も許可側へ倒しません。
 - **現行のsupplicant・DHCP・DNS・NTSのroot起動wrapperは、同じcheckを実行してからdaemonのfork・UID drop・link操作を始めます。** 再起動・hotplug・再接続でも省略しません。blockedの有無だけを見る実装は不可です。
 - checkはRAM markerに加えて実効table/policyも再確認します。markerが残っていてもrulesetを失えば開始を拒否します。通常userはmarkerを変更できません。
-- loadはboot用です。停止時にrulesetをflushせず、network未準備時にも制限を残します。将来reloadを追加する場合は、既存daemonの停止・再開まで含めた別の契約が必要です。既存通信を監視し続けるdaemonは今回追加していません。
+- loadはboot用です。停止時にrulesetをflushせず、network未準備時にも制限を残します。将来reloadを追加する場合は、既存daemonの停止・再開まで含めた別の契約が必要です。常時監視の追加は前述のP1の契約に従います。
 - 失敗は英語で表示し、networkだけを開始せず、local boot・login・readyは継続します。各nft操作は10秒で打ち切り、snapshotとmarkerはRAMだけに置きます。
 - S99のtrial確定は同じcheckを必須にします。firewall故障はRO imageの完全性の問題としてmark-goodを拒否します。この失敗だけは自動rebootせずloginまでbootを続け、trialを未確定のまま残します。次回起動時のfallbackは既存A/B契約に従います。DNS・外部server・Internet到達性は条件にせず、正常なoffline imageは確定できます。
 

@@ -14,14 +14,16 @@
 struct wifi_address {
     unsigned char bytes[16];
     unsigned int family;
-    bool used;
+    uint32_t created, updated;
+    bool used, fresh, timed;
 };
 
 struct wifi_addresses {
     int fd;
     unsigned int interface, sequence;
-    bool complete, ipv4, ipv6;
+    bool complete, ipv4, ipv6, fresh;
     struct wifi_address entries[256];
+    struct wifi_address baseline[256];
 };
 
 static bool wifi_address_usable(unsigned int family, const void *bytes,
@@ -69,6 +71,8 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
     if (!size) return 0;
     const void *address = NULL, *local = NULL;
     bool valid_lifetime = true;
+    bool timed = false;
+    uint32_t created = 0, updated = 0;
     int length = IFA_PAYLOAD(header);
     for (struct rtattr *attr = IFA_RTA(message); RTA_OK(attr, length); attr = RTA_NEXT(attr, length)) {
         if (attr->rta_type == IFA_ADDRESS || attr->rta_type == IFA_LOCAL) {
@@ -83,6 +87,9 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
             if (RTA_PAYLOAD(attr) != sizeof(cache)) return -1;
             memcpy(&cache, RTA_DATA(attr), sizeof(cache));
             valid_lifetime = cache.ifa_valid != 0 && cache.ifa_prefered != 0;
+            created = cache.cstamp;
+            updated = cache.tstamp;
+            timed = true;
         }
     }
     if (length) return -1;
@@ -90,12 +97,25 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
     if (!address) return -1;
     bool usable = header->nlmsg_type == RTM_NEWADDR && valid_lifetime &&
                   wifi_address_usable(family, address, flags, message->ifa_scope);
+    bool fresh = true;
+    for (size_t i = 0; i < 256; i++) {
+        const struct wifi_address *entry = &state->baseline[i];
+        if (entry->used && entry->family == family && !memcmp(entry->bytes, address, size)) {
+            fresh = timed && entry->timed &&
+                ((int32_t)(created - entry->created) > 0 || (int32_t)(updated - entry->updated) > 0);
+            break;
+        }
+    }
     size_t free_slot = 256;
     for (size_t i = 0; i < 256; i++) {
         struct wifi_address *entry = &state->entries[i];
         if (!entry->used) { if (free_slot == 256) free_slot = i; continue; }
         if (entry->family == family && !memcmp(entry->bytes, address, size)) {
             entry->used = usable;
+            entry->fresh = usable && fresh;
+            entry->created = created;
+            entry->updated = updated;
+            entry->timed = timed;
             return 0;
         }
     }
@@ -104,6 +124,10 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
         struct wifi_address *entry = &state->entries[free_slot];
         memcpy(entry->bytes, address, size);
         entry->used = true;
+        entry->fresh = fresh;
+        entry->created = created;
+        entry->updated = updated;
+        entry->timed = timed;
         entry->family = family;
     }
     return 0;
@@ -111,10 +135,11 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
 
 static void wifi_address_flags(struct wifi_addresses *state)
 {
-    state->ipv4 = state->ipv6 = false;
+    state->ipv4 = state->ipv6 = state->fresh = false;
     if (!state->complete) return;
     for (size_t i = 0; i < 256; i++) {
         if (!state->entries[i].used) continue;
+        state->fresh |= state->entries[i].fresh;
         if (state->entries[i].family == AF_INET) state->ipv4 = true;
         if (state->entries[i].family == AF_INET6) state->ipv6 = true;
     }
@@ -129,7 +154,7 @@ static int wifi_address_dump(struct wifi_addresses *state, unsigned int interfac
     };
     struct sockaddr_nl kernel = {.nl_family = AF_NETLINK};
     state->interface = interface;
-    state->complete = state->ipv4 = state->ipv6 = false;
+    state->complete = state->ipv4 = state->ipv6 = state->fresh = false;
     memset(state->entries, 0, sizeof(state->entries));
     request.header.nlmsg_seq = ++state->sequence;
     return sendto(state->fd, &request, request.header.nlmsg_len, 0,
@@ -142,9 +167,10 @@ static int wifi_address_open(struct wifi_addresses *state, unsigned int interfac
         .nl_groups = RTMGRP_IPV4_IFADDR | RTMGRP_IPV6_IFADDR};
     state->fd = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC | SOCK_NONBLOCK, NETLINK_ROUTE);
     if (state->fd < 0) return -1;
-    if (bind(state->fd, (struct sockaddr *)&local, sizeof(local)) || wifi_address_dump(state, interface)) {
+    if (bind(state->fd, (struct sockaddr *)&local, sizeof(local))) {
         close(state->fd); state->fd = -1; return -1;
     }
+    state->interface = interface;
     return 0;
 }
 

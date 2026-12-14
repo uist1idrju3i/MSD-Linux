@@ -11,6 +11,7 @@ import archive
 import qemu
 from capture_diagnostics import instrument
 from wifi_tests import WiFi
+from monitor_tests import Monitor
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,7 +97,7 @@ class Network(unittest.TestCase):
         calls = self.root / "calls"
         commands = self.root / "bin"
         commands.mkdir()
-        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm", "msd-network-resolv"):
+        for name in ("start-stop-daemon", "mkdir", "chmod", "chown", "cp", "rm", "msd-network-resolv", "msd-firewall-monitor"):
             path = commands / name
             path.write_text('#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$CALLS"\n'
                             'case " $* " in *" -t "*) exit 1 ;; esac\n')
@@ -108,6 +109,7 @@ class Network(unittest.TestCase):
             gate.unlink()
         init = self.root / "init"
         init.write_text((OVERLAY / "etc/init.d/S45msd-network").read_text().replace(
+            "/usr/libexec/msd/msd-firewall-monitor", str(commands / "msd-firewall-monitor")).replace(
             "/usr/libexec/msd/msd-firewall", str(gate)).replace(
             "/usr/libexec/msd/msd-network-resolv", str(commands / "msd-network-resolv")))
         result = subprocess.run(["/bin/sh", init, "start"], env=dict(os.environ,
@@ -122,11 +124,11 @@ class Network(unittest.TestCase):
         self.assertNotIn("mkdir", calls)
         self.assertNotIn("cp ", calls)
 
-    def test_gate_allows_both_daemons(self):
+    def test_gate_allows_supervised_daemons(self):
         calls = self.init(False)
-        self.assertEqual(calls.count(" -S "), 2)
-        self.assertIn("-- wifi", calls)
-        self.assertIn("-- dhcp", calls)
+        self.assertEqual(calls.count(" -S "), 1)
+        self.assertIn("-x " + str(self.root / "bin/msd-firewall-monitor"), calls)
+        self.assertIn("msd-firewall-monitor check", calls)
         self.assertNotIn("/data", calls)
         self.assertNotIn(" +", calls)
 

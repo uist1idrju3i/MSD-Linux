@@ -65,10 +65,19 @@ static void address_messages(void)
     assert(!wifi_address_message(&addresses, &packet.header));
     wifi_address_flags(&addresses);
     assert(addresses.ipv4);
+    assert(addresses.fresh);
+    packet.header.nlmsg_flags = NLM_F_MULTI;
+    packet.header.nlmsg_seq = 5;
+    assert(!wifi_address_message(&addresses, &packet.header));
+    wifi_address_flags(&addresses);
+    assert(addresses.fresh);
+    packet.header.nlmsg_flags = 0;
+    packet.header.nlmsg_seq = 0;
     packet.header.nlmsg_type = RTM_DELADDR;
     assert(!wifi_address_message(&addresses, &packet.header));
     wifi_address_flags(&addresses);
     assert(!addresses.ipv4);
+    assert(!addresses.fresh);
     packet.header.nlmsg_seq = 12345;
     packet.header.nlmsg_type = RTM_NEWADDR;
     assert(!wifi_address_message(&addresses, &packet.header));
@@ -82,6 +91,53 @@ static void address_messages(void)
     assert(wifi_address_message(&addresses, &done));
     packet.header.nlmsg_len = NLMSG_LENGTH(1);
     assert(wifi_address_message(&addresses, &packet.header));
+}
+
+static void address_generation(void)
+{
+    struct wifi_addresses state = {.fd = -1, .interface = 11, .sequence = 7, .complete = true};
+    state.baseline[0] = (struct wifi_address){.family = AF_INET, .used = true, .timed = true,
+        .bytes = {10, 77, 0, 2}, .created = 17, .updated = 18};
+    struct {
+        struct nlmsghdr header;
+        struct ifaddrmsg message;
+        struct rtattr attr;
+        unsigned char bytes[4];
+        struct rtattr cache_attr;
+        struct ifa_cacheinfo cache;
+    } packet = {.header = {.nlmsg_len = sizeof(packet), .nlmsg_type = RTM_NEWADDR,
+                          .nlmsg_seq = 7, .nlmsg_flags = NLM_F_MULTI},
+        .message = {.ifa_family = AF_INET, .ifa_index = 11, .ifa_scope = RT_SCOPE_UNIVERSE},
+        .attr = {.rta_len = RTA_LENGTH(4), .rta_type = IFA_LOCAL}, .bytes = {10, 77, 0, 2},
+        .cache_attr = {.rta_len = RTA_LENGTH(sizeof(struct ifa_cacheinfo)), .rta_type = IFA_CACHEINFO},
+        .cache = {.ifa_valid = 100, .ifa_prefered = 100, .cstamp = 17, .tstamp = 18}};
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(state.ipv4 && !state.fresh);
+    packet.cache.tstamp = 19;
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(state.ipv4 && state.fresh);
+    packet.cache.tstamp = 17;
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(state.ipv4 && !state.fresh);
+    packet.cache.cstamp = 20;
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(state.fresh);
+    packet.header.nlmsg_len = offsetof(__typeof__(packet), cache_attr);
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(!state.fresh);
+    packet.bytes[3] = 3;
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(state.fresh);
+    packet.header.nlmsg_type = RTM_DELADDR;
+    assert(!wifi_address_message(&state, &packet.header));
+    wifi_address_flags(&state);
+    assert(!state.fresh);
 }
 
 int main(void)
@@ -139,7 +195,7 @@ int main(void)
     manager.overall = 0;
     tick(&manager);
     assert(!manager.status.active && manager.status.failure == ADDRESS_FAILED);
-    address_policy(); address_messages();
+    address_policy(); address_messages(); address_generation();
     assert(!harden());
     struct rlimit core; assert(!getrlimit(RLIMIT_CORE, &core) && !core.rlim_cur && !core.rlim_max);
     assert(prctl(PR_GET_DUMPABLE) == 0);
