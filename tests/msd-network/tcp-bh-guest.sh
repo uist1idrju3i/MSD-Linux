@@ -1,3 +1,4 @@
+#!/bin/sh
 ap_namespace=$(sed -n 's/^HWSIM_AP_NETNS pid=\([0-9][0-9]*\) phy=.*/\1/p' /run/hwsim/ap-wpa2.log)
 test -n "$ap_namespace"
 cat > /run/hwsim/tcp-bh.nft <<'TCP_BH_RULES'

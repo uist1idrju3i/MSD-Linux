@@ -1,3 +1,4 @@
+#!/bin/sh
 ap_namespace=$(awk '/^HWSIM_AP_NETNS / {sub(/pid=/,"",$2); print $2; exit}' /run/hwsim/ap-wpa2.log)
 /run/hwsim/icmp server-ns "$ap_namespace" > /run/hwsim/icmp.log 2>&1 &
 icmp_pid=$!
