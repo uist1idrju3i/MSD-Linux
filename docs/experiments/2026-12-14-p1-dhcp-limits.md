@@ -109,6 +109,32 @@ SHA-256は`06ebb0883afd957a85186b720b3c8993e5f1610e7d8e86594505d7b20a598b80`。
 archive内の各fileと元のSHA-256を照合した。
 失敗runの古いoverlay本文は保存しておらず、hashとtraceで分かる範囲に限って原因を述べる。
 
+## PR #378のDHCPv6再送option修正
+
+基準commitは`d281777`。reviewで、取得手順に必要な82と83までnooptionに入れた誤りが見つかった。
+固定版10.5.2の定義表662・663行は、ともにrequest印を持つ。
+`dhcp6.c`のORO構築は`dho_policy_opt_requested()`を使い、remove集合のoptionを外す。
+設定からdhcp6_82・dhcp6_83を外し、既定の要求を復元する。
+[RFC 8415 §21.24・21.25](https://www.rfc-editor.org/rfc/rfc8415#section-21.24)と
+[RFC 9915 §21.24・21.25](https://www.rfc-editor.org/rfc/rfc9915#section-21.24)に従う。
+要求はSolicitのOROに82、Information-requestのOROに83を含めるMUSTである。
+
+値の扱いは上流に任せる。ただし、sourceの処理は「丸め」ではない。
+`dhcp6_adjust_max_rt()`は60〜86400秒だけを採り、範囲外を無視する。
+同関数はnooptionのremove集合を参照しないため、今回直すのはまずOROの要求欠落である。
+独自のvalidator、上流patch、永続writeは追加しない。
+
+既存fixtureはDHCPv4とRAだけで、DHCPv6の応答・ORO捕捉は備えていない。
+hostのconfig試験で82・83の数値名とsymbol名がnooptionにないことを確認し、
+表のrequest印と採否、固定sourceの249件を照合する。wire捕捉は未実施として残す。
+性能測定ではないため、各検査を1回実行した。
+`docker/msd-dev python3 tests/msd-network/run.py`は52 tests、26.032秒、OK。
+`docker/msd-dev tests/msd-firewall/run.sh`は14 tests、0.448秒、OK。
+`dhcp-options.py --source output-kernel-hardening-product/build/dhcpcd-10.5.2 --record`は、
+`DHCP_WIRE_OPTION_COVERAGE rows=249 missing=0 extra=0`を出力した。
+表の変更は82・83の採否2行だけで、母集団は変えていない。
+これらはsource・設定・hostの結果であり、旧QEMUの結果をDHCPv6修正のwire検証には使わない。
+
 ## 未確認
 
 実機のNIC・SD・LCD・keyboard、fresh A/B、DHCPv6 serverからの配布は未確認。

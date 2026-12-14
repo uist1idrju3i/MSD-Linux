@@ -217,6 +217,20 @@ class Network(unittest.TestCase):
         self.assertNotIn("nooption nd_", config)
         self.assertNotIn("static ", config)
 
+    def test_dhcp6_retransmission_options_remain_requested(self):
+        config = (OVERLAY / "etc/msd-network/dhcpcd.conf").read_text()
+        denied = {token for line in config.splitlines() if line.startswith("nooption ")
+                  for token in line[9:].replace(",", " ").split()}
+        with (ROOT / "docs/research/component-options/dhcp-wire-options.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        for number, name in ((82, "sol_max_rt"), (83, "inf_max_rt")):
+            self.assertNotIn(f"dhcp6_{number}", denied)
+            self.assertNotIn(f"dhcp6_{name}", denied)
+            row = next(row for row in rows if row["space"] == "dhcp6" and row["option"] == str(number))
+            self.assertEqual(row["name"], name)
+            self.assertEqual(row["default"], "request印あり")
+            self.assertEqual(row["adopted"], "利用対象")
+
     def test_dhcp_wire_inventory(self):
         spec = importlib.util.spec_from_file_location("dhcp_options", ROOT / "tests/msd-network/dhcp-options.py")
         policy = importlib.util.module_from_spec(spec)

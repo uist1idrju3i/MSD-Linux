@@ -16,6 +16,7 @@ protocol手順が必須で送るoptionの一覧ではない。取得手順に必
 表の利用対象は検証済みの安全値という意味ではない。上流の処理対象として残すという意味である。
 未知のDHCPv4 optionもcode 1〜254の不要値を数値で除外する。
 DHCPv6は固定版で定義された不要optionを除外する。未定義の値の意味を自作しない。
+SOL_MAX_RT（82）とINF_MAX_RT（83）は取得手順の制御情報であり、除外しない。
 
 ```sh
 python3 tests/msd-network/dhcp-options.py --source output/p1-dhcp-options/dhcpcd-10.5.2
@@ -54,6 +55,29 @@ NDは例外である。`ipv6nd.c`の受信時検査は不許可optionがあれ�
 RDNSS・DNSSL・未知optionを含むRAからもSLAACを維持するため、NDに許可集合を作らない。
 DNS等は一時的に解析・保持され得るが、固定の`msd-network-resolv`はその値を使わない。
 汎用hookを呼ばず、resolver・domain・hostname・NTPへの反映を防ぐ。未知optionから新しい処理を起動しない。
+
+## DHCPv6の再送上限とORO
+
+PR #378のreviewで、82と83を除外していた誤りを修正した。
+[RFC 8415 §21.24](https://www.rfc-editor.org/rfc/rfc8415#section-21.24)・
+[§21.25](https://www.rfc-editor.org/rfc/rfc8415#section-21.25)と、
+[RFC 9915 §21.24](https://www.rfc-editor.org/rfc/rfc9915#section-21.24)・
+[§21.25](https://www.rfc-editor.org/rfc/rfc9915#section-21.25)は、
+SolicitのOROに82、Information-requestのOROに83を含めることをMUSTとする。
+
+| option | 固定版10.5.2の既定 | 製品の採否と値の扱い |
+|---|---|---|
+| SOL_MAX_RT（82） | `dhcpcd-definitions.conf:662`にrequest印あり | nooptionから外し、既定の要求を復元。60〜86400秒の有効値を上流が採る |
+| INF_MAX_RT（83） | 同fileの663行にrequest印あり | 同様に復元。範囲外は上流が無視する。独自の検査や丸めは加えない |
+
+`if-options.c:1286–1298`はnooptionをremove集合へ入れる。
+`dhcp-common.c:251–264`の`dho_policy_opt_requested()`がそれをOROから除外し、
+`dhcp6.c:1115–1157`が要求対象だけを送信option 6へ入れる。
+一方、受信の`dhcp6_adjust_max_rt()`（3376〜3410行）はremove集合を見ずに値を探す。
+nooptionが受信時の再送上限処理も止める、とは扱わない。
+有効値は60〜86400秒、範囲外は無視であり、上流も範囲の端へ丸めない。
+wire定義249件の照合とconfigの回帰試験を行う。DHCPv6 server・ORO捕捉の既存fixtureはなく、
+実際に送信したSolicitとInformation-requestのOROは未確認である。
 
 ## addressと経路の検査の境界
 

@@ -5,6 +5,10 @@ host-03,host,49-tests,PASS,25.669,wire表の正常・空・不正入力とsysctl
 host-04,host,49-tests,PASS,25.573,読み戻しをcatへ変更
 options-01,host,build-coverage,PASS,,301行 missing=0 extra=0
 options-02,host,wire-coverage,PASS,,249行 missing=0 extra=0
+pr378-dhcp6,host,52-tests,PASS,26.032,82・83をnooptionから除き既定のrequestを復元。configと表の回帰試験
+pr378-dhcp6,host,firewall-14-tests,PASS,0.448,既存firewall試験。規則は変更なし
+pr378-dhcp6,host,wire-coverage,PASS,,固定10.5.2の249行 missing=0 extra=0。RFC8415/9915の21.24・21.25による修正
+pr378-dhcp6,wire,ORO,NOT_RUN,,DHCPv6 server・捕捉fixtureなし。Solicitの82とInformation-requestの83はwire未確認
 qemu-01,QEMU,all,FAIL,241,privacy待ちで停止。RDNSSを含むRA全体の拒否をlogとsourceで確認
 qemu-01,QEMU,wpa2,PASS,16,IPv4 leaseとready。採用runではない
 qemu-01,QEMU,flush,PASS,1,監視による停止と明示再接続を確認。採用runではない

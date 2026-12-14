@@ -50,6 +50,9 @@ SLAACはprivate temporaryを使う。RFC 7217のsecret、lease、DUIDは/run/msd
 起動時に既存interfaceとdefaultのuse_tempaddrを2にし、一時addressを送信元として優先する。
 [option表](../research/component-options/dhcp-limits.md)と[実験](../experiments/2026-12-14-p1-dhcp-limits.md)で検証範囲を分ける。
 有線優先は次のPRへ残す。
+DHCPv6のSOL_MAX_RT（82）・INF_MAX_RT（83）は、取得手順に必要なため除外しない。
+既定のrequest印でOROへ要求する。値域と範囲外の無視は上流のままである。
+source・configの確認と、未実施のwire捕捉は[option表](../research/component-options/dhcp-limits.md)で分ける。
 後日の利用者決定で、network起動時に`net.ipv4.tcp_mtu_probing=1`を書いて読戻す。
 他のTCP sysctlは変更しない。設定先はprocfsで、永続設定fileを追加しない。
 ICMP black holeへの対処と、Wi-Fiの損失を誤検出してMSSを下げる危険は

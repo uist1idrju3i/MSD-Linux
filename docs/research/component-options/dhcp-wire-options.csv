@@ -224,8 +224,8 @@ dhcp6,75,krb_principal_name,request印なし,10.5.2,版更新なし,除外,製�
 dhcp6,76,krb_realm_name,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
 dhcp6,78,krb_kdc,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
 dhcp6,80,link_address,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
-dhcp6,82,sol_max_rt,request印あり,10.5.2,版更新なし,除外,製品の設定に利用しない
-dhcp6,83,inf_max_rt,request印あり,10.5.2,版更新なし,除外,製品の設定に利用しない
+dhcp6,82,sol_max_rt,request印あり,10.5.2,版更新なし,利用対象,address・経路・MTU又は取得手順の制御情報
+dhcp6,83,inf_max_rt,request印あり,10.5.2,版更新なし,利用対象,address・経路・MTU又は取得手順の制御情報
 dhcp6,89,s46_rule,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
 dhcp6,90,s64_br,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
 dhcp6,91,s46_dmr,request印なし,10.5.2,版更新なし,除外,製品の設定に利用しない
