@@ -22,6 +22,7 @@
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "guard.h"
 
 #if defined(__aarch64__)
 #define NATIVE_ARCH AUDIT_ARCH_AARCH64
@@ -114,7 +115,7 @@ static void runtime_limits(void)
 		fail("runtime limits");
 }
 
-int main(int argc, char **argv)
+static int daemon_main(int argc, char **argv)
 {
 	int wifi = argc == 2 && strcmp(argv[1], "wifi") == 0;
 	int dhcp = argc == 2 && strcmp(argv[1], "dhcp") == 0;
@@ -174,7 +175,15 @@ int main(int argc, char **argv)
 		fail("DHCP groups");
 	}
 	capabilities(mask, wifi);
+	if (prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != guard_parent)
+		fail("network guardian");
 	netfilter_filter();
 	execv(wifi ? wifi_args[0] : dhcp_args[0], wifi ? wifi_args : dhcp_args);
 	fail("network exec");
+}
+
+int main(int argc, char **argv)
+{
+	if (argc != 2 || (strcmp(argv[1], "wifi") && strcmp(argv[1], "dhcp"))) return 1;
+	return guard_daemon(argc, argv, daemon_main);
 }

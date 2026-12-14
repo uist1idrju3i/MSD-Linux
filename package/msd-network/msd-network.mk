@@ -14,12 +14,14 @@ DHCPCD_CONFIG_OPTS += --enable-seccomp --dbdir=/run/msd-network/dhcpcd/db --rund
 endif
 
 define MSD_NETWORK_BUILD_CMDS
+	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-firewall-monitor $(@D)/monitor.c
 	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-network-launch $(@D)/launch.c
 	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-network-resolv $(@D)/resolv.c
 	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-wifi $(@D)/wifi.c -lcrypto
 endef
 
 define MSD_NETWORK_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/msd-firewall-monitor $(TARGET_DIR)/usr/libexec/msd/msd-firewall-monitor
 	$(INSTALL) -D -m 0755 $(@D)/msd-network-launch $(TARGET_DIR)/usr/libexec/msd/msd-network-launch
 	$(INSTALL) -D -m 0755 $(@D)/msd-network-resolv $(TARGET_DIR)/usr/libexec/msd/msd-network-resolv
 	$(INSTALL) -D -m 0755 $(@D)/msd-wifi $(TARGET_DIR)/usr/sbin/msd-wifi

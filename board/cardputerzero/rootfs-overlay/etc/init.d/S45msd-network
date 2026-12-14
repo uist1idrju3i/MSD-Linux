@@ -1,18 +1,21 @@
 #!/bin/sh
 
 network_running() {
-	start-stop-daemon -K -t -q -x /usr/sbin/msd-wifi -u root ||
+	start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-firewall-monitor -u root ||
+		start-stop-daemon -K -t -q -x /usr/sbin/msd-wifi -u root ||
 		start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
 		start-stop-daemon -K -t -q -x /sbin/dhcpcd
 }
 
 stop_network() {
+	start-stop-daemon -K -q -x /usr/libexec/msd/msd-firewall-monitor -u root
 	start-stop-daemon -K -q -x /usr/sbin/msd-wifi -u root
 	start-stop-daemon -K -q -x /usr/sbin/wpa_supplicant -u msd-wifi
 	start-stop-daemon -K -q -x /sbin/dhcpcd
 	tries=0
 	while network_running; do
 		if [ "$tries" -ge 5 ]; then
+			start-stop-daemon -K -q -s KILL -x /usr/libexec/msd/msd-firewall-monitor -u root
 			start-stop-daemon -K -q -s KILL -x /usr/sbin/msd-wifi -u root
 			start-stop-daemon -K -q -s KILL -x /usr/sbin/wpa_supplicant -u msd-wifi
 			start-stop-daemon -K -q -s KILL -x /sbin/dhcpcd
@@ -37,8 +40,8 @@ case "${1:-}" in
 			printf '%s\n' 'Firewall unavailable. Network daemons refused; boot will continue.' >&2
 			exit 0
 		fi
-		if start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi &&
-		   start-stop-daemon -K -t -q -x /sbin/dhcpcd; then
+		if start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-firewall-monitor -u root &&
+		   /usr/libexec/msd/msd-firewall-monitor check; then
 			exit 0
 		fi
 		stop_network || exit 1
@@ -51,8 +54,8 @@ case "${1:-}" in
 		chmod 0700 /run/msd-network/wifi || exit 1
 		cp /etc/msd-network/wpa_supplicant.conf /run/msd-network/wifi.conf || exit 1
 		chmod 0444 /run/msd-network/wifi.conf || exit 1
-		start-stop-daemon -S -q -b -m -p /run/msd-network/wifi.pid -x /usr/libexec/msd/msd-network-launch -- wifi || exit 1
-		start-stop-daemon -S -q -b -m -p /run/msd-network/dhcp.pid -x /usr/libexec/msd/msd-network-launch -- dhcp || { stop_network; exit 1; }
+		start-stop-daemon -S -q -b -m -p /run/msd-network/monitor.pid -x /usr/libexec/msd/msd-firewall-monitor || exit 1
+		/usr/libexec/msd/msd-firewall-monitor check || { stop_network; exit 1; }
 		printf '%s\n' 'Starting RAM-only network: 100%.'
 		;;
 	stop) stop_network ;;

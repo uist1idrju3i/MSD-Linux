@@ -1,0 +1,21 @@
+run,kind,case,status,seconds,note
+host-01,host,42-tests,FAIL,40.626,監視5件が起動待ちで失敗
+host-02,host,42-tests,FAIL,40.658,capabilityなしのchown EPERMを確認
+host-03,host,42-tests,PASS,17.702,hostのsocket groupだけをUID/GID 0に置換
+hwsim-host,host,3-tests,PASS,0.001,集計器の正常・空・失敗を確認
+product-01,build,msd-network,PASS,,Wall Wextra Werrorでcross-buildとinstall
+image-01,build,product-image,PASS,,warm出力からrootfsとimageを再生成
+qemu-01,QEMU,prepare,FAIL,,容量不足。guest起動前。error logは空で未採取
+qemu-02,QEMU,wpa2,PASS,15,製品dhcpcdのleaseとready
+qemu-02,QEMU,flush,PASS,1,接続中のnft flush後に両daemon停止。1秒刻みの待機回数
+qemu-02,QEMU,reconnect-after-flush,PASS,6,規則とserviceの明示再起動後にready
+qemu-02,QEMU,monitor-kill,PASS,0,監視SIGKILL後に両daemon停止。初回検査で停止済み
+qemu-02,QEMU,reconnect-after-kill,PASS,6,serviceの明示再起動後にready
+qemu-02,QEMU,sae,PASS,14,製品dhcpcdのleaseとready
+qemu-02,QEMU,wrong,PASS,34,認証の失敗
+qemu-02,QEMU,missing,PASS,71,APが見つからない
+qemu-02,QEMU,nonpmf,PASS,21,PMF required
+qemu-02,QEMU,noaddr,PASS,160,addressを取得できない
+qemu-02,QEMU,idle-write-sectors,PASS,,0
+qemu-02,QEMU,product-write-sectors,PASS,,0
+qemu-02,QEMU,all,PASS,549,A再起動1回。公開test-only accountとfixtureを再利用

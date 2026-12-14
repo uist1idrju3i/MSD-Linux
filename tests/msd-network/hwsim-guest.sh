@@ -63,6 +63,38 @@ cleanup() {
     exit "$status"
 }
 trap cleanup EXIT
+network_running() {
+    start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
+        start-stop-daemon -K -t -q -x /sbin/dhcpcd
+}
+monitor_faults() {
+    for fault in flush monitor-kill; do
+        network_running
+        /usr/sbin/msd-wifi status | grep '^Ready /'
+        if test "$fault" = flush; then
+            nft flush ruleset
+        else
+            kill -KILL "$(cat /run/msd-network/monitor.pid)"
+        fi
+        tries=0
+        while network_running; do
+            test "$tries" -lt 5
+            sleep 1
+            tries=$((tries+1))
+        done
+        printf 'FIREWALL_MONITOR case=%s status=PASS wait_seconds=%s\n' "$fault" "$tries"
+        /etc/init.d/S45msd-network stop
+        /etc/init.d/S35nftables start
+        /etc/init.d/S45msd-network start
+        tries=0
+        while ! test -S /run/msd-network/wifi/ctrl/wlan0; do
+            test "$tries" -lt 30
+            sleep 1
+            tries=$((tries+1))
+        done
+        /run/hwsim/helper manage wpa2
+    done
+}
 for mode in wpa2 sae wrong missing nonpmf noaddr; do
     mkdir -p /run/hwsim/ap
     /run/hwsim/helper config "$mode"
@@ -105,6 +137,7 @@ for mode in wpa2 sae wrong missing nonpmf noaddr; do
         grep -E 'wlan0: leased 10\.77\.0\.[23]' /run/msd-network/dhcpcd.log
         printf 'HWSIM_PRODUCT_DHCP case=%s\n' "$mode"
     fi
+    if test "$mode" = wpa2; then monitor_faults; fi
     /run/hwsim/helper audit
     /usr/sbin/msd-wifi forget
     /usr/sbin/msd-wifi status | grep 'RAM profile: absent'

@@ -42,9 +42,8 @@
 #ifndef WIFI_INPUT_TIMEOUT
 #define WIFI_INPUT_TIMEOUT 60000
 #endif
-#ifndef WIFI_FIREWALL
-#define WIFI_FIREWALL "/usr/libexec/msd/msd-firewall"
-#endif
+#define NETWORK_RUN WIFI_RUN
+#include "firewall-ipc.h"
 
 #define ADMIN WIFI_RUN "/admin"
 #define CONTROL ADMIN "/control"
@@ -379,31 +378,33 @@ static int configure_network(struct manager *manager)
     return result;
 }
 
-static int firewall_check(struct manager *manager)
+static int firewall_check(struct manager *manager, enum operation operation)
 {
-    pid_t child = fork();
-    if (child < 0) return -1;
-    if (!child) {
-        if (setpgid(0, 0)) _exit(127);
-        OPENSSL_cleanse(&manager->profile, sizeof(manager->profile));
-        execl(WIFI_FIREWALL, WIFI_FIREWALL, "check", (char *)NULL); _exit(127);
-    }
-    (void)setpgid(child, child);
-    int status;
-    long long deadline = milliseconds() + 10000;
-    for (;;) {
-        pid_t result = waitpid(child, &status, WNOHANG);
-        if (result == child) break;
-        if (result < 0 && errno != EINTR) return -1;
-        if (interrupted || milliseconds() >= deadline || milliseconds() >= manager->overall) {
-            (void)kill(-child, SIGKILL);
-            while (waitpid(child, &status, 0) < 0) if (errno != EINTR) return -1;
-            return -1;
+    int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0), failed = 1;
+    if (fd < 0) return -1;
+    struct sockaddr_un address = {.sun_family = AF_UNIX, .sun_path = FIREWALL_CONTROL};
+    struct ucred peer;
+    socklen_t size = sizeof(peer);
+    struct firewall_request request = {.operation = operation == CONNECT ? CHECK_CONNECT : CHECK_RETRY,
+        .ifindex = if_nametoindex(manager->interface), .generation = manager->status.generation};
+    if (!request.ifindex || connect(fd, (struct sockaddr *)&address, sizeof(address)) ||
+        getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) || peer.uid ||
+        send(fd, &request, sizeof(request), MSG_NOSIGNAL) != sizeof(request)) goto done;
+    long long deadline = milliseconds() + 3000;
+    while (!interrupted && milliseconds() < deadline && milliseconds() < manager->overall) {
+        struct pollfd waiting = {.fd = fd, .events = POLLIN};
+        if (poll(&waiting, 1, 50) < 0 && errno != EINTR) break;
+        if (waiting.revents) {
+            struct firewall_request reply;
+            failed = !(waiting.revents & POLLIN) || recv(fd, &reply, sizeof(reply), MSG_TRUNC) != sizeof(reply) ||
+                reply.operation != CHECK_ALLOWED || reply.ifindex != request.ifindex || reply.generation != request.generation;
+            break;
         }
         if (milliseconds() - manager->last_report >= WIFI_SECOND) publish(manager);
-        (void)poll(NULL, 0, 50);
     }
-    return WIFEXITED(status) && !WEXITSTATUS(status) ? 0 : -1;
+done:
+    close(fd);
+    return failed ? -1 : 0;
 }
 
 static void publish(struct manager *manager)
@@ -645,7 +646,7 @@ static int select_interface(struct manager *manager)
     return result;
 }
 
-static void begin(struct manager *manager, int client)
+static void begin(struct manager *manager, int client, enum operation operation)
 {
     manager->client = client;
     manager->status.active = true;
@@ -656,9 +657,9 @@ static void begin(struct manager *manager, int client)
     if (!manager->profile.present) { finish(manager, NO_PROFILE); return; }
     manager->status.phase = SCANNING;
     publish(manager);
-    if (firewall_check(manager)) { finish(manager, CONTROL_FAILED); return; }
     control_close(&manager->command);
-    if (select_interface(manager) || control_ok(&manager->command, "LOG_LEVEL ERROR")) { finish(manager, CONTROL_FAILED); return; }
+    if (select_interface(manager) || firewall_check(manager, operation) ||
+        control_ok(&manager->command, "LOG_LEVEL ERROR")) { finish(manager, CONTROL_FAILED); return; }
     unsigned int index = if_nametoindex(manager->interface);
     if (!index || (manager->addresses.fd < 0 ? wifi_address_open(&manager->addresses, index) :
                    wifi_address_dump(&manager->addresses, index)) || start_attempt(manager)) finish(manager, CONTROL_FAILED);
@@ -701,10 +702,10 @@ static void service_client(struct manager *manager, int listener)
                 manager->status.profile = false;
             } else {
                 OPENSSL_cleanse(&request, sizeof(request));
-                begin(manager, client); client = -1;
+                begin(manager, client, CONNECT); client = -1;
             }
         } else if (request.operation == RETRY) {
-            begin(manager, client); client = -1;
+            begin(manager, client, RETRY); client = -1;
         }
         if (client >= 0) {
             manager->status.profile = manager->profile.present;

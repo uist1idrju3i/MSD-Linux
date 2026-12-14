@@ -33,8 +33,31 @@ IPv4はglobal又はRFC 1918、IPv6はglobal又はULAを対象とする。
 link-localだけではreadyにしない。IPv6のtentative・deprecated・DAD失敗も除く。
 どちらか一方が利用できればreadyとし、statusはIPv4とIPv6を別々に示す。
 これはaddressの確認であり、DNSやInternetの到達確認ではない。
-dhcpcd設定、DHCP option/MTUの制限、有線優先、firewall変更通知の監視は後続段階に残す。
+dhcpcd設定、DHCP option/MTUの制限、有線優先は後続段階に残す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
+
+## firewallの常時監視
+
+rootの`msd-firewall-monitor`が`NFNLGRP_NFTABLES`を購読する。
+network起動時、connect開始時、明示retry前、nftablesの各変更通知で
+`msd-firewall check`を実行する。markerだけの判定には置き換えない。
+check失敗、2秒の期限超過、通知欠損や監視異常では両daemonを停止する。
+自動復旧はせず、規則を直してserviceを明示的に起動し直す。
+
+監視processは各launcherとsocketpairで接続する。
+launcherはdaemonの親として残り、監視終了によるsocket切断又は親終了signalで
+daemonと同じprocess groupの子をSIGKILLで止める。
+daemon側にも親終了時のSIGKILLを設定し、Wi-FiのUID変更後に再設定する。
+dhcpcdは既存の`--nobackground`で起動する。上流codeにはpatchを当てない。
+
+Wi-FiからのIPCはUnixのSOCK_SEQPACKETとし、固定enum、ifindex、generationだけを渡す。
+長さ・enum・interface・世代を照合し、返信の不一致や監視不在では接続しない。
+任意の文字列、shell、path、資格情報は渡さない。
+`/run/msd-network/guard`はroot:202の0710、control socketはroot:202の0660とし、
+SO_PEERCREDでもroot又はUID 202に限る。Wi-Fi側は返信元のrootを照合する。
+root専用の既存管理socketの権限は変えない。
+監視のlock、socket、PIDはtmpfsの`/run`だけに置く。
+故障とwrite計測は[実験記録](../experiments/2026-12-14-p1-firewall-monitor.md)に記す。
 
 ## DNS段1・段2の実装
 
