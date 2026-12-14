@@ -86,6 +86,38 @@ archiveのSHA-256は`e3476c8a1b311f3ece12d868c9f4c928250ba28ced0d8d8eab3c7c87a4f
 UARTの8250 port登録とregulatory.db欠損のwarningは、前段の採用serial logにも同じものがある。
 今回のkernel変更によるものではなく、無線の実機確認は引き続き必要である。
 
+## PR #377のreview対応
+
+基準HEADは`2668efb0cd27e2cb535e8f6b87ab289d991c60a1`。
+hostで残存addressを初期dumpへ注入し、新しいlinkがCOMPLETEDとなっても
+addressを追加しない条件を1回実行した。修正前は終了値0となり、次の検査で失敗した。
+
+```text
+AssertionError: 0 == 0
+Ran 1 test in 2.005s
+FAILED (failures=1)
+```
+
+rootのdhcpcd guardianに、対象interfaceのdownとIPv4/IPv6のaddress・経路flushを追加した。
+再接続時はCONNECTED後にaddress socketを開き直し、dumpだけの残存addressをreadyの根拠から外す。
+hostの成功fixtureはdumpとは別のRTM_NEWADDRも注入し、残存addressだけの負の対照と区別する。
+flushの失敗を注入しても、両daemonを止め、対象の両familyで消去を試みることを検査する。
+実interfaceへのflushはhostのcapability制限のため模擬commandで検査した。
+初回は44件が21.592秒で成功した。link接続前の追加通知もreadyに使わない回帰検査を加えた。
+
+`docker/msd-dev python3 tests/msd-network/run.py`は次の結果だった。
+
+```text
+Ran 45 tests in 24.951s
+OK
+```
+
+これは機能の回帰検査1回であり、性能比較には使わない。
+容量制約と依頼に従いQEMUは再実行していない。
+前節のQEMU結果は修正前のものとして保存する。
+特に故障後2回のreadyは、残存addressを除外していなかったため、新しいlease取得の証明には使わない。
+修正後の実interfaceでのflush・再取得とwrite計測は未確認である。
+
 ## 未確認
 
 実機の無線、LCD、keyboard、物理SDと電源断は未確認。

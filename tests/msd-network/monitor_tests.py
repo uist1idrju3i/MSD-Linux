@@ -27,10 +27,17 @@ class Monitor(unittest.TestCase):
         self.monitor = self.build / "monitor"
         self.launcher = self.build / "launcher"
         self.fault = self.build / "fault.so"
+        self.ip = self.build / "ip"
+        self.ip.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "' + str(self.root / 'flushes') + '"\n'
+                           'test ! -f "' + str(self.root / 'fail-flush') + '" || exit 1\n'
+                           'case "$1" in -4|-6) family=$1; object=$2; '
+                           'while test "$1" != dev; do shift; done; shift; '
+                           'rm -f "' + str(self.root) + '/$1-$family-$object" ;; esac\n')
+        self.ip.chmod(0o755)
         options = ["cc", "-Wall", "-Wextra", "-Werror", "-DFIREWALL_UID=0", f'-DNETWORK_RUN="{self.root}"']
         subprocess.run(options + [f'-DFIREWALL_CHECK="{self.gate}"', f'-DNETWORK_LAUNCH="{self.launcher}"',
                                  ROOT / "package/msd-network/monitor.c", "-o", self.monitor], check=True)
-        subprocess.run(options + [HERE / "monitor-daemon.c", "-o", self.launcher], check=True)
+        subprocess.run(options + [f'-DNETWORK_IP="{self.ip}"', HERE / "monitor-daemon.c", "-o", self.launcher], check=True)
         subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
                         HERE / "monitor-fault.c", "-ldl", "-o", self.fault], check=True)
         self.reader, self.writer = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
@@ -60,6 +67,10 @@ class Monitor(unittest.TestCase):
         self.assertTrue(predicate())
 
     def start(self):
+        for interface in ("eth0", "wlan0"):
+            for family in ("-4", "-6"):
+                for object in ("address", "route"):
+                    (self.root / f"{interface}-{family}-{object}").touch()
         self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno()],
             env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno())),
             stderr=subprocess.PIPE)
@@ -81,6 +92,17 @@ class Monitor(unittest.TestCase):
             except FileNotFoundError:
                 return True
         self.wait(lambda: all(dead(pid) for pid in self.pids))
+        self.wait(lambda: (self.root / "flushes").exists() and
+                  len((self.root / "flushes").read_text().splitlines()) == 10)
+        calls = (self.root / "flushes").read_text().splitlines()
+        for interface in ("wlan0", "eth0"):
+            self.assertIn(f"link set dev {interface} down", calls)
+            for family in ("-4", "-6"):
+                self.assertIn(f"{family} address flush dev {interface}", calls)
+                self.assertIn(f"{family} route flush table all dev {interface}", calls)
+        self.assertFalse(any("lo" in call or "veth0" in call for call in calls))
+        if not (self.root / "fail-flush").exists():
+            self.wait(lambda: not any(self.root.glob("*-address")) and not any(self.root.glob("*-route")))
 
     def request(self, data):
         with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
@@ -102,6 +124,12 @@ class Monitor(unittest.TestCase):
     def test_monitor_sigkill_stops_daemons_and_workers(self):
         self.start()
         self.process.kill()
+        self.stopped()
+
+    def test_flush_failure_still_stops_daemons_and_attempts_both_families(self):
+        self.start()
+        (self.root / "fail-flush").touch()
+        self.process.terminate()
         self.stopped()
 
     def test_check_timeout_stops_network(self):

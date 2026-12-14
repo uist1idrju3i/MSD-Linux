@@ -51,6 +51,7 @@ static void address_messages(void)
     assert(!wifi_address_message(&addresses, &done));
     wifi_address_flags(&addresses);
     assert(addresses.ipv4 && !addresses.ipv6);
+    assert(!addresses.fresh);
     packet.message.ifa_flags = IFA_F_DEPRECATED;
     assert(!wifi_address_message(&addresses, &packet.header));
     wifi_address_flags(&addresses);
@@ -65,10 +66,19 @@ static void address_messages(void)
     assert(!wifi_address_message(&addresses, &packet.header));
     wifi_address_flags(&addresses);
     assert(addresses.ipv4);
+    assert(addresses.fresh);
+    packet.header.nlmsg_flags = NLM_F_MULTI;
+    packet.header.nlmsg_seq = 5;
+    assert(!wifi_address_message(&addresses, &packet.header));
+    wifi_address_flags(&addresses);
+    assert(addresses.fresh);
+    packet.header.nlmsg_flags = 0;
+    packet.header.nlmsg_seq = 0;
     packet.header.nlmsg_type = RTM_DELADDR;
     assert(!wifi_address_message(&addresses, &packet.header));
     wifi_address_flags(&addresses);
     assert(!addresses.ipv4);
+    assert(!addresses.fresh);
     packet.header.nlmsg_seq = 12345;
     packet.header.nlmsg_type = RTM_NEWADDR;
     assert(!wifi_address_message(&addresses, &packet.header));

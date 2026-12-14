@@ -14,13 +14,13 @@
 struct wifi_address {
     unsigned char bytes[16];
     unsigned int family;
-    bool used;
+    bool used, fresh;
 };
 
 struct wifi_addresses {
     int fd;
     unsigned int interface, sequence;
-    bool complete, ipv4, ipv6;
+    bool complete, ipv4, ipv6, fresh;
     struct wifi_address entries[256];
 };
 
@@ -96,6 +96,7 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
         if (!entry->used) { if (free_slot == 256) free_slot = i; continue; }
         if (entry->family == family && !memcmp(entry->bytes, address, size)) {
             entry->used = usable;
+            entry->fresh = usable && (entry->fresh || !(header->nlmsg_flags & NLM_F_MULTI));
             return 0;
         }
     }
@@ -104,6 +105,7 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
         struct wifi_address *entry = &state->entries[free_slot];
         memcpy(entry->bytes, address, size);
         entry->used = true;
+        entry->fresh = !(header->nlmsg_flags & NLM_F_MULTI);
         entry->family = family;
     }
     return 0;
@@ -111,10 +113,11 @@ static int wifi_address_message(struct wifi_addresses *state, const struct nlmsg
 
 static void wifi_address_flags(struct wifi_addresses *state)
 {
-    state->ipv4 = state->ipv6 = false;
+    state->ipv4 = state->ipv6 = state->fresh = false;
     if (!state->complete) return;
     for (size_t i = 0; i < 256; i++) {
         if (!state->entries[i].used) continue;
+        state->fresh |= state->entries[i].fresh;
         if (state->entries[i].family == AF_INET) state->ipv4 = true;
         if (state->entries[i].family == AF_INET6) state->ipv6 = true;
     }
@@ -129,7 +132,7 @@ static int wifi_address_dump(struct wifi_addresses *state, unsigned int interfac
     };
     struct sockaddr_nl kernel = {.nl_family = AF_NETLINK};
     state->interface = interface;
-    state->complete = state->ipv4 = state->ipv6 = false;
+    state->complete = state->ipv4 = state->ipv6 = state->fresh = false;
     memset(state->entries, 0, sizeof(state->entries));
     request.header.nlmsg_seq = ++state->sequence;
     return sendto(state->fd, &request, request.header.nlmsg_len, 0,

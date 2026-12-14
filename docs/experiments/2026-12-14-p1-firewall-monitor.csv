@@ -1,4 +1,7 @@
 run,kind,case,status,seconds,note
+review-repro,host,retained-address,FAIL,2.005,基準2668efbで残存dumpだけでも成功終了する指摘を再現
+review-host-01,host,44-tests,PASS,21.592,root側flushの模擬とlink後の新規通知を検査;QEMU未再実行
+review-host-02,host,45-tests,PASS,24.951,link接続前の追加通知を除外する回帰検査を追加;QEMU未再実行
 host-01,host,42-tests,FAIL,40.626,監視5件が起動待ちで失敗
 host-02,host,42-tests,FAIL,40.658,capabilityなしのchown EPERMを確認
 host-03,host,42-tests,PASS,17.702,hostのsocket groupだけをUID/GID 0に置換

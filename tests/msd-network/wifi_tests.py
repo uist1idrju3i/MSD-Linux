@@ -348,6 +348,19 @@ class WiFi(unittest.TestCase):
         self.assertIn(b"Connection timed out /", text)
         self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), 3)
 
+    def test_retained_address_with_new_connected_link_is_not_ready(self):
+        process, text = self.credentials(fault="retained")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Ready /", text)
+        self.assertIn(b"Address acquisition failed /", text)
+        self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), 3)
+
+    def test_address_notification_before_link_is_not_ready(self):
+        process, text = self.credentials(fault="prelink")
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Ready /", text)
+        self.assertIn(b"Address acquisition failed /", text)
+
     def test_firewall_connect_retry_and_invalid_replies(self):
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)

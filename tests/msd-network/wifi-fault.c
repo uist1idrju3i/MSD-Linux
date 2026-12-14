@@ -12,6 +12,7 @@
 
 static char fault[40];
 static int attributes;
+static int fresh_sent;
 __attribute__((constructor)) static void initialize(void)
 {
     const char *value = getenv("MSD_WIFI_FAULT");
@@ -68,19 +69,30 @@ ssize_t recvmsg(int fd, struct msghdr *message, int flags)
     ssize_t result = original(fd, message, flags);
     int domain;
     socklen_t size = sizeof(domain);
-    if (strcmp(fault, "ready") || result <= 0 || getsockopt(fd, SOL_SOCKET, SO_DOMAIN, &domain, &size) || domain != AF_NETLINK) return result;
+    if ((strcmp(fault, "ready") && strcmp(fault, "retained") && strcmp(fault, "prelink")) || result <= 0 || getsockopt(fd, SOL_SOCKET, SO_DOMAIN, &domain, &size) || domain != AF_NETLINK) return result;
     int length = result;
+    struct nlmsghdr *fresh = NULL;
     for (struct nlmsghdr *header = message->msg_iov[0].iov_base;
          NLMSG_OK(header, length); header = NLMSG_NEXT(header, length)) {
         if (header->nlmsg_type != RTM_NEWADDR) continue;
         struct ifaddrmsg *address = NLMSG_DATA(header);
         if (address->ifa_index != 1 || address->ifa_family != AF_INET) continue;
+        fresh = header;
         address->ifa_scope = RT_SCOPE_UNIVERSE;
         int remaining = IFA_PAYLOAD(header);
         for (struct rtattr *attr = IFA_RTA(address); RTA_OK(attr, remaining); attr = RTA_NEXT(attr, remaining))
             if ((attr->rta_type == IFA_LOCAL || attr->rta_type == IFA_ADDRESS) && RTA_PAYLOAD(attr) == 4) {
                 unsigned char bytes[] = {10, 77, 0, 2}; memcpy(RTA_DATA(attr), bytes, 4);
             }
+    }
+    if ((!strcmp(fault, "ready") || (!strcmp(fault, "prelink") && !fresh_sent)) && fresh &&
+        (size_t)result + NLMSG_ALIGN(fresh->nlmsg_len) <= message->msg_iov[0].iov_len) {
+        struct nlmsghdr *event = (void *)((char *)message->msg_iov[0].iov_base + result);
+        memcpy(event, fresh, NLMSG_ALIGN(fresh->nlmsg_len));
+        event->nlmsg_flags = 0;
+        event->nlmsg_seq = 0;
+        result += NLMSG_ALIGN(event->nlmsg_len);
+        fresh_sent = 1;
     }
     return result;
 }

@@ -9,6 +9,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include "../../package/msd-network/guard.h"
+struct if_nameindex *if_nameindex(void)
+{
+    static struct if_nameindex names[] = {{1, "lo"}, {2, "wlan0"}, {3, "eth0"}, {4, "veth0"}, {0, NULL}};
+    return names;
+}
+void if_freenameindex(struct if_nameindex *names) { (void)names; }
 static int run(int argc, char **argv)
 {
     (void)argc;

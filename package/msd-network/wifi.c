@@ -600,6 +600,13 @@ static void process_event(struct manager *manager, uint64_t generation, const ch
     }
     if (starts(body, "CTRL-EVENT-CONNECTED ")) {
         if (manager->status.active && manager->status.phase <= AUTHENTICATING && current_network(manager, true)) {
+            unsigned int index = manager->addresses.interface;
+            if (manager->addresses.fd >= 0) close(manager->addresses.fd);
+            manager->addresses.fd = -1;
+            if (wifi_address_open(&manager->addresses, index)) {
+                finish(manager, CONTROL_FAILED);
+                return;
+            }
             manager->status.phase = ACQUIRING_ADDRESS;
             manager->status.failure = NONE;
             manager->deadline = milliseconds() + 45 * WIFI_SECOND;
@@ -721,7 +728,7 @@ done:
 static void tick(struct manager *manager)
 {
     long long now = milliseconds();
-    if (manager->status.phase == READY && !manager->addresses.ipv4 && !manager->addresses.ipv6) {
+    if (manager->status.phase == READY && !manager->addresses.fresh) {
         manager->status.phase = ACQUIRING_ADDRESS;
         manager->status.active = true;
         manager->status.attempt = 3;
@@ -733,7 +740,8 @@ static void tick(struct manager *manager)
                manager->status.failure ? manager->status.failure : CONNECTION_TIMEOUT);
     } else if (manager->next_attempt) {
         if (now >= manager->next_attempt && start_attempt(manager)) finish(manager, CONTROL_FAILED);
-    } else if (manager->status.phase == ACQUIRING_ADDRESS && (manager->addresses.ipv4 || manager->addresses.ipv6)) {
+    } else if (manager->status.phase == ACQUIRING_ADDRESS && manager->addresses.fresh &&
+               (manager->addresses.ipv4 || manager->addresses.ipv6)) {
         if (!current_network(manager, true)) {
             failed_attempt(manager, CONNECTION_TIMEOUT);
             return;
@@ -792,6 +800,7 @@ static void server(void)
             {.fd = manager.monitor.fd, .events = POLLIN}, {.fd = manager.addresses.fd, .events = POLLIN},
             {.fd = manager.client, .events = POLLIN | POLLHUP}};
         uint64_t generation = manager.monitor_generation;
+        unsigned int address_sequence = manager.addresses.sequence;
         int ready = poll(fds, 4, WIFI_SECOND);
         if (ready < 0 && errno != EINTR) break;
         if (fds[0].revents & POLLIN) service_client(&manager, listener);
@@ -801,7 +810,8 @@ static void server(void)
             else process_event(&manager, generation, event);
             OPENSSL_cleanse(event, sizeof(event));
         }
-        if ((fds[2].revents & POLLIN) && wifi_address_read(&manager.addresses)) {
+        if ((fds[2].revents & POLLIN) && address_sequence == manager.addresses.sequence &&
+            fds[2].fd == manager.addresses.fd && wifi_address_read(&manager.addresses)) {
             manager.addresses.ipv4 = manager.addresses.ipv6 = false;
             if (wifi_address_dump(&manager.addresses, manager.addresses.interface)) finish(&manager, CONTROL_FAILED);
         }

@@ -32,6 +32,10 @@ addressはnetlinkの初期dump、RTM_NEWADDR、RTM_DELADDRで観測する。
 IPv4はglobal又はRFC 1918、IPv6はglobal又はULAを対象とする。
 link-localだけではreadyにしない。IPv6のtentative・deprecated・DAD失敗も除く。
 どちらか一方が利用できればreadyとし、statusはIPv4とIPv6を別々に示す。
+readyには今回のlink接続後に受けた利用可能なaddressの追加・更新通知も必要とする。
+COMPLETEDを確認したCONNECTED eventでaddress socketを開き直し、古い受信queueを捨てる。
+初期dumpのaddressだけではreadyにしない。dumpはstatusの表示に使う。
+新しいsocketのRTM_NEWADDRで確認したaddressが全て消えた場合も、address取得待ちへ戻る。
 これはaddressの確認であり、DNSやInternetの到達確認ではない。
 dhcpcd設定、DHCP option/MTUの制限、有線優先は後続段階に残す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
@@ -49,6 +53,10 @@ launcherはdaemonの親として残り、監視終了によるsocket切断又は
 daemonと同じprocess groupの子をSIGKILLで止める。
 daemon側にも親終了時のSIGKILLを設定し、Wi-FiのUID変更後に再設定する。
 dhcpcdは既存の`--nobackground`で起動する。上流codeにはpatchを当てない。
+dhcpcdの親は停止後にrootで対象interfaceをdownにし、IPv4/IPv6のaddressと全tableの経路をflushする。
+対象名は既存dhcpcd設定のeth*、en*、usb*、wlan*に限る。
+各ip実行には1秒の期限を設け、失敗しても残りの消去を試み、英日で失敗を知らせる。
+launcherごとのRAM上のlockは消去が終わるまで保持し、再起動のdaemonと古い消去処理を重ねない。
 
 Wi-FiからのIPCはUnixのSOCK_SEQPACKETとし、固定enum、ifindex、generationだけを渡す。
 長さ・enum・interface・世代を照合し、返信の不一致や監視不在では接続しない。
