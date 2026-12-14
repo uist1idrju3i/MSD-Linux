@@ -8,6 +8,8 @@
 抜去・carrier downの追加猶予は0秒。有線にdefault routeがなくてもWi-Fiを停止する。
 有線ready中のconnect/retryは非0で拒否し、RAM profileを変えない。
 自動復帰は有線優先で中断した接続だけに限り、手動disconnect/forgetを尊重する。
+利用者の判断（#379）によりdisconnectもRAMのprofileとsecretを消去する。
+状態は実装済み。disconnect後のretryにはprofileがないため、connectで資格情報を入れ直す。
 切替中の送信はsupplicant停止まで許容し、その時間差をQEMUで記録する。
 statusと復帰失敗時の案内は英日併記とする。
 状態・切替logはRAMだけで、資格情報の永続保存は承認していない。

@@ -80,6 +80,7 @@ msd-wifiのRAM profileは残し、世代を更新して進行中の操作と古�
 有線ready中のconnect/retryは、操作による世代更新・中断・profile変更の前に非0で拒否する。
 有線優先で止めた接続だけを自動復帰の対象にし、disconnect/forgetはその許可を消す。
 disconnect/forgetではpolicy照会の成否にかかわらずRAM profileをzeroizeする。
+disconnectもprofileとsecretを消去するのは利用者の判断（#379）である。
 disconnect後のretryでは接続できず、connectで資格情報を入れ直す。
 有線喪失時は実際のfirewall checkに成功してからsupplicantを起動し、
 既存の3試行、2秒・5秒の待機、300秒の全体期限で認証とaddress取得をやり直す。
