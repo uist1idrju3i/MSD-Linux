@@ -1,25 +1,49 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <linux/netlink.h>
+#include <linux/rtnetlink.h>
+#include <errno.h>
+#include <stdio.h>
+#include <net/if.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 static int source = -1, watched = -1;
+static int route_source = -1, route_listener = -1;
+static unsigned char route_fds[4096];
+static char route_state[512];
+struct if_nameindex *if_nameindex(void)
+{
+    static struct if_nameindex names[] = {{1, "lo"}, {2, "wlan0"}, {3, "eth0"}, {4, "veth0"}, {0, NULL}};
+    return names;
+}
+void if_freenameindex(struct if_nameindex *names) { (void)names; }
 __attribute__((constructor)) static void setup(void)
 {
     const char *value = getenv("FIREWALL_TEST_FD");
     if (value) source = atoi(value);
+    value = getenv("ROUTE_TEST_FD");
+    if (value) route_source = atoi(value);
+    value = getenv("ROUTE_TEST_STATE");
+    if (value) snprintf(route_state, sizeof(route_state), "%s", value);
 }
 int socket(int domain, int type, int protocol)
 {
     int (*original)(int, int, int) = dlsym(RTLD_NEXT, "socket");
     if (domain == AF_NETLINK && protocol == NETLINK_NETFILTER) return watched = dup(source);
-    return original(domain, type, protocol);
+    int fd = original(domain, type, protocol);
+    if (fd >= 0 && fd < 4096) route_fds[fd] = domain == AF_NETLINK && protocol == NETLINK_ROUTE;
+    return fd;
 }
 int bind(int fd, const struct sockaddr *address, socklen_t size)
 {
     int (*original)(int, const struct sockaddr *, socklen_t) = dlsym(RTLD_NEXT, "bind");
+    if (fd >= 0 && fd < 4096 && route_fds[fd] && size == sizeof(struct sockaddr_nl) &&
+        ((const struct sockaddr_nl *)address)->nl_groups && route_source >= 0) {
+        route_listener = fd;
+        return dup2(route_source, fd) < 0 ? -1 : 0;
+    }
     return fd == watched ? 0 : original(fd, address, size);
 }
 int setsockopt(int fd, int level, int option, const void *value, socklen_t size)
@@ -31,10 +55,26 @@ ssize_t recvmsg(int fd, struct msghdr *message, int flags)
 {
     ssize_t (*original)(int, struct msghdr *, int) = dlsym(RTLD_NEXT, "recvmsg");
     ssize_t result = original(fd, message, flags);
-    if (fd == watched && result >= 0 && message->msg_name) {
+    if (fd == route_listener && result == 4 && !memcmp(message->msg_iov[0].iov_base, "LOSS", 4)) {
+        errno = ENOBUFS;
+        return -1;
+    }
+    if ((fd == watched || fd == route_listener) && result >= 0 && message->msg_name) {
         struct sockaddr_nl sender = {.nl_family = AF_NETLINK};
         memcpy(message->msg_name, &sender, sizeof(sender));
         message->msg_namelen = sizeof(sender);
+    }
+    if (result > 0 && fd >= 0 && fd < 4096 && route_fds[fd] && fd != route_listener &&
+        access(route_state, F_OK)) {
+        int length = result;
+        for (struct nlmsghdr *h = message->msg_iov[0].iov_base; NLMSG_OK(h, length); h = NLMSG_NEXT(h, length)) {
+            if (h->nlmsg_type != RTM_NEWLINK) continue;
+            const struct ifinfomsg *link = NLMSG_DATA(h);
+            int bytes = IFLA_PAYLOAD(h);
+            for (struct rtattr *a = IFLA_RTA(link); RTA_OK(a, bytes); a = RTA_NEXT(a, bytes))
+                if (a->rta_type == IFLA_IFNAME && RTA_PAYLOAD(a) >= 4)
+                    memcpy(RTA_DATA(a), "lo0", 3);
+        }
     }
     return result;
 }

@@ -14,6 +14,7 @@
 #include <string.h>
 #include <sys/file.h>
 #include <sys/prctl.h>
+#include <sys/random.h>
 #include <sys/resource.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -23,6 +24,7 @@
 #include <time.h>
 #include <unistd.h>
 #include "firewall-ipc.h"
+#include "cleanup.h"
 #ifndef FIREWALL_CHECK
 #define FIREWALL_CHECK "/usr/libexec/msd/msd-firewall"
 #endif
@@ -39,6 +41,19 @@ static long long now(void)
     struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts)) return 0;
     return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+#include "wired.h"
+static struct wired_state wired;
+static uint64_t policy_generation;
+static void trace_stop(unsigned int index, long long detected, long long elapsed)
+{
+    int fd = open(NETWORK_RUN "/monitor.log", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0) return;
+    struct stat st;
+    if (!fstat(fd, &st) && S_ISREG(st.st_mode) && !st.st_uid && st.st_size < 65536)
+        (void)dprintf(fd, "WIRED_STOP ifindex=%u detected_ms=%lld stopped_ms=%lld elapsed_ms=%lld\n",
+                      index, detected, detected + elapsed, elapsed);
+    close(fd);
 }
 static int check(void)
 {
@@ -127,12 +142,21 @@ static int request_check(int listener)
     if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) || (peer.uid && peer.uid != FIREWALL_UID) ||
         poll(&waiting, 1, 100) != 1 || recv(fd, &request, sizeof(request), MSG_TRUNC) != sizeof(request)) goto done;
     char name[IF_NAMESIZE];
+    if (request.operation == POLICY_QUERY) {
+        if (request.ifindex || request.generation) goto done;
+        request.operation = wired.ready ? WIRED_READY : WIFI_AVAILABLE;
+        request.ifindex = wired.ready;
+        request.generation = policy_generation;
+        (void)send(fd, &request, sizeof(request), MSG_NOSIGNAL);
+        goto done;
+    }
     if (request.operation == CHECK_START) {
         if (peer.uid || request.ifindex || request.generation) goto done;
     } else if ((request.operation != CHECK_CONNECT && request.operation != CHECK_RETRY) ||
                !request.generation || !if_indextoname(request.ifindex, name)) goto done;
     result = check();
-    request.operation = result ? CHECK_DENIED : CHECK_ALLOWED;
+    request.operation = result ? CHECK_DENIED : wired.ready && request.operation != CHECK_START ?
+        WIRED_READY : CHECK_ALLOWED;
     (void)send(fd, &request, sizeof(request), MSG_NOSIGNAL);
 done:
     close(fd);
@@ -186,22 +210,55 @@ int main(int argc, char **argv)
     sigemptyset(&action.sa_mask);
     if (sigaction(SIGTERM, &action, NULL) || sigaction(SIGINT, &action, NULL) || sigaction(SIGHUP, &action, NULL)) return 1;
     int events = events_open(), listener = -1, links[2] = {-1, -1};
+    int routes = wired_socket(RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV6_IFADDR);
     pid_t children[2] = {-1, -1};
-    if (events < 0 || (listener = listener_open()) < 0 || check()) goto done;
-    children[0] = launch("wifi", &links[0]);
+    if (getrandom(&policy_generation, sizeof(policy_generation), 0) != sizeof(policy_generation) ||
+        !policy_generation || routes < 0 || events < 0 || (listener = listener_open()) < 0 ||
+        check() || wired_snapshot(&wired)) goto done;
+    if (!wired.ready) children[0] = launch("wifi", &links[0]);
     children[1] = launch("dhcp", &links[1]);
-    if (children[0] < 0 || children[1] < 0) goto done;
+    if ((!wired.ready && children[0] < 0) || children[1] < 0) goto done;
     while (!stopped) {
         int status;
         for (int i = 0; i < 2; i++)
-            if (waitpid(children[i], &status, WNOHANG) == children[i]) { children[i] = -1; stopped = 1; }
+            if (children[i] > 0 && waitpid(children[i], &status, WNOHANG) == children[i]) { children[i] = -1; stopped = 1; }
         if (stopped) break;
-        struct pollfd watched[] = {{.fd = events, .events = POLLIN}, {.fd = listener, .events = POLLIN}};
-        int ready = poll(watched, 2, 50);
+        struct pollfd watched[] = {{.fd = events, .events = POLLIN}, {.fd = listener, .events = POLLIN},
+                                  {.fd = routes, .events = POLLIN}};
+        int ready = poll(watched, 3, 50);
         if (ready < 0 && errno != EINTR) break;
         if ((watched[0].revents & (POLLERR | POLLHUP | POLLNVAL)) ||
             (watched[1].revents & (POLLERR | POLLHUP | POLLNVAL))) break;
         if ((watched[0].revents & POLLIN) && events_check(events)) break;
+        if (watched[2].revents) {
+            int result = wired_events(routes, &wired);
+            if (result < 0) break;
+            unsigned int previous = wired.ready;
+            int failed = -1;
+            for (int retry = 0; retry < 3 && failed; retry++) failed = wired_snapshot(&wired);
+            if (failed) break;
+            if (previous != wired.ready) {
+                policy_generation++;
+                if (wired.ready) {
+                    long long detected = now();
+                    if (children[0] > 0) {
+                        close(links[0]); links[0] = -1;
+                        (void)kill(children[0], SIGTERM);
+                        while (waitpid(children[0], &status, 0) < 0 && errno == EINTR) {}
+                        children[0] = -1;
+                    }
+                    long long elapsed = now() - detected;
+                    if (guard_flush(true)) break;
+                    trace_stop(wired.ready, detected, elapsed);
+                    fprintf(stderr, "Wired ready / 有線がreadyです: ifindex=%u wifi_stop_ms=%lld\n", wired.ready, elapsed);
+                } else {
+                    if (check()) break;
+                    children[0] = launch("wifi", &links[0]);
+                    if (children[0] < 0) break;
+                    fputs("Wi-Fi available / Wi-Fiを再開できます\n", stderr);
+                }
+            }
+        }
         if ((watched[1].revents & POLLIN) && request_check(listener)) break;
     }
 done:
@@ -216,5 +273,6 @@ done:
     }
     if (listener >= 0) { close(listener); unlink(FIREWALL_CONTROL); }
     if (events >= 0) close(events);
+    if (routes >= 0) close(routes);
     return 1;
 }

@@ -1,6 +1,8 @@
 # 実験記録
 
 - [QEMU loginの診断](2026-12-15-qemu-login-diagnostic.md)：同一imageで20回のlogin、guardの完全一致、古いBusyBoxと修正patchの未反映を照合。
+- [P1の有線優先](2026-12-14-p1-wired-priority.md)：USB NICとhwsimの切替、計画停止・故障停止とRAM状態。
+
 - [収録監査](2026-11-13-research-audit.md)：12主題、raw保全・fs-compareのhash照合・未保存image一覧。
 - [P1の仮想Wi-Fi](2026-12-14-p1-hwsim.md)：製品kernelのhwsimと試験専用hostapdによる4条件の確認。
 - [P1のWi-Fi管理command](2026-12-14-p1-msd-wifi.md)：RAM管理・TTY・netlink address監視とtest-only DHCPの受入れ記録。

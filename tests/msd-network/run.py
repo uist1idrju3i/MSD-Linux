@@ -111,6 +111,14 @@ class Network(unittest.TestCase):
         result = subprocess.run([binary], check=True, text=True, capture_output=True)
         self.assertIn("NETFILTER_DENIED_ROUTE_GENERIC_ALLOWED=1", result.stdout)
 
+    def test_wired_carrier_address_reuse_and_notification_loss(self):
+        binary = self.root / "wired"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror",
+                        str(ROOT / "tests/msd-network/wired-test.c"), "-o", str(binary)], check=True)
+        result = subprocess.run([binary], check=True, capture_output=True, text=True)
+        self.assertIn("WIRED_CARRIER_ADDRESS_REUSE_LOSS=PASS", result.stdout)
+        self.assertIn("WIRED_CARRIER_ONLY_STALE_ADDRESS=PASS", result.stdout)
+
     def test_log_limit_survives_exec_and_restart(self):
         binary = self.root / "log-limit"
         log = self.root / "daemon.log"

@@ -53,14 +53,14 @@
 enum operation { CONNECT = 1, STATUS, RETRY, DISCONNECT, FORGET };
 enum phase { OFFLINE, SCANNING, AUTHENTICATING, ACQUIRING_ADDRESS, READY };
 enum failure { NONE, AUTH_FAILED, AP_MISSING, PMF_REQUIRED, ADDRESS_FAILED,
-               CONTROL_FAILED, CANCELLED, CONNECTION_TIMEOUT, NO_PROFILE };
+               CONTROL_FAILED, CANCELLED, CONNECTION_TIMEOUT, NO_PROFILE, WIRED_PRIORITY };
 struct request {
     unsigned int operation, ssid_length, password_length;
     unsigned char ssid[32], password[64];
 };
 struct status {
     uint64_t generation;
-    unsigned int phase, failure, attempt, elapsed, active, profile, ipv4, ipv6;
+    unsigned int phase, failure, attempt, elapsed, active, profile, ipv4, ipv6, wired, resuming;
 };
 struct profile {
     unsigned char ssid[32];
@@ -78,6 +78,9 @@ struct manager {
     uint64_t monitor_generation;
     long long started, overall, deadline, next_attempt, last_report;
     bool scan_complete, seen_ssid, seen_pmf;
+    bool resume, resume_pending;
+    uint64_t policy_generation;
+    long long policy_checked, resume_deadline;
     char interface[IF_NAMESIZE], remote[108];
 };
 static volatile sig_atomic_t interrupted;
@@ -91,7 +94,8 @@ static const char *failures[] = {
     "", "Authentication failed / 認証の失敗", "AP not found / APが見つからない",
     "PMF required / PMF対応が必要です", "Address acquisition failed / addressを取得できない",
     "Control unavailable / 制御に失敗しました", "Cancelled / 中断しました",
-    "Connection timed out / 接続が時間切れです", "No RAM profile / RAMに設定がありません"
+    "Connection timed out / 接続が時間切れです", "No RAM profile / RAMに設定がありません",
+    "Wired priority / 有線を優先中です"
 };
 
 static bool starts(const char *text, const char *prefix) { return !strncmp(text, prefix, strlen(prefix)); }
@@ -126,8 +130,11 @@ static int harden(void)
 
 static void print_status(const struct status *status)
 {
-    if (status->phase > READY || status->failure > NO_PROFILE) return;
-    printf("%s\n", phases[status->phase]);
+    if (status->phase > READY || status->failure > WIRED_PRIORITY) return;
+    if (status->wired)
+        puts("Wired ready / 有線がreadyです\nWi-Fi standby: wired priority / 有線を優先してWi-Fiは待機中です");
+    else printf("%s\n", phases[status->phase]);
+    if (status->resuming) puts("Restoring Wi-Fi / Wi-Fiを復帰中です");
     if (status->failure) printf("%s\n", failures[status->failure]);
     printf("IPv4: %s / IPv4: %s\nIPv6: %s / IPv6: %s\n",
            status->ipv4 ? "available" : "unavailable", status->ipv4 ? "利用できます" : "利用できません",
@@ -138,7 +145,7 @@ static void print_status(const struct status *status)
         printf("Connecting, attempt %u/3, elapsed %u seconds / 接続中、%u/3回、%u秒経過\n"
                "Cancel allowed. Settings are not saved. / 中断できます。設定は保存しません。\n",
                status->attempt, status->elapsed, status->attempt, status->elapsed);
-    else if (status->phase == OFFLINE)
+    else if (status->phase == OFFLINE && !status->wired && !status->resuming)
         puts("Offline use remains available. Use retry to reconnect. / offlineのまま使えます。再接続にはretryを使ってください。");
     fflush(stdout);
 }
@@ -433,6 +440,7 @@ static void publish(struct manager *manager)
 
 static void finish(struct manager *manager, enum failure failure)
 {
+    manager->status.resuming = false;
     control_close(&manager->monitor);
     if (manager->network >= 0 && manager->command.fd >= 0)
         if (network_command(manager, "DISABLE_NETWORK", manager->network)) {
@@ -673,7 +681,7 @@ static void begin(struct manager *manager, int client, enum operation operation)
     manager->status.active = true;
     manager->status.attempt = 0;
     manager->status.failure = NONE;
-    manager->started = milliseconds();
+    if (!manager->status.resuming) manager->started = milliseconds();
     manager->overall = manager->started + 300 * WIFI_SECOND;
     if (!manager->profile.present) { finish(manager, NO_PROFILE); return; }
     manager->status.phase = SCANNING;
@@ -685,6 +693,63 @@ static void begin(struct manager *manager, int client, enum operation operation)
     manager->addresses.interface = index;
     if (!index || (manager->addresses.fd < 0 && wifi_address_open(&manager->addresses, index)) ||
         start_attempt(manager)) finish(manager, CONTROL_FAILED);
+}
+
+static int policy_query(struct firewall_request *reply)
+{
+    int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
+    if (fd < 0) return -1;
+    struct sockaddr_un address = {.sun_family = AF_UNIX, .sun_path = FIREWALL_CONTROL};
+    struct ucred peer;
+    socklen_t size = sizeof(peer);
+    struct firewall_request request = {.operation = POLICY_QUERY};
+    struct pollfd waiting = {.fd = fd, .events = POLLIN};
+    int failed = connect(fd, (struct sockaddr *)&address, sizeof(address)) ||
+        getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) || peer.uid ||
+        send(fd, &request, sizeof(request), MSG_NOSIGNAL) != sizeof(request) ||
+        poll(&waiting, 1, 3000) != 1 || recv(fd, reply, sizeof(*reply), MSG_TRUNC) != sizeof(*reply);
+    close(fd);
+    return failed || !reply->generation ||
+        (reply->operation != WIRED_READY && reply->operation != WIFI_AVAILABLE) ||
+        ((reply->operation == WIRED_READY) != (reply->ifindex != 0)) ? -1 : 0;
+}
+
+static int sync_policy(struct manager *manager)
+{
+    struct firewall_request policy;
+    if (policy_query(&policy)) return -1;
+    manager->policy_checked = milliseconds();
+    if (policy.generation == manager->policy_generation) return 0;
+    bool changed = manager->policy_generation != 0;
+    manager->policy_generation = policy.generation;
+    if (policy.operation == WIRED_READY || (changed && !manager->status.wired)) {
+        manager->resume |= manager->status.active || manager->status.phase == READY || manager->status.resuming;
+        manager->resume_pending = false;
+        manager->status.generation++;
+        control_close(&manager->monitor);
+        control_close(&manager->command);
+        manager->network = -1;
+        if (manager->addresses.fd >= 0) close(manager->addresses.fd);
+        memset(&manager->addresses, 0, sizeof(manager->addresses));
+        manager->addresses.fd = -1;
+        manager->status.phase = OFFLINE;
+        manager->status.active = manager->status.resuming = false;
+        manager->status.wired = policy.ifindex;
+        manager->status.failure = WIRED_PRIORITY;
+        manager->next_attempt = 0;
+        publish(manager);
+        manager->status.failure = NONE;
+    }
+    manager->status.wired = policy.ifindex;
+    if (policy.operation == WIFI_AVAILABLE && manager->resume && manager->profile.present) {
+        manager->resume = false;
+        manager->resume_pending = true;
+        manager->status.resuming = true;
+        manager->started = milliseconds();
+        manager->resume_deadline = manager->started + 300 * WIFI_SECOND;
+        publish(manager);
+    }
+    return 0;
 }
 
 static void service_client(struct manager *manager, int listener)
@@ -699,18 +764,27 @@ static void service_client(struct manager *manager, int listener)
     if (getsockopt(client, SOL_SOCKET, SO_PEERCRED, &credentials, &size) || credentials.uid != 0 ||
         poll(&pollfd, 1, 2000) != 1 ||
         recv(client, &request, sizeof(request), MSG_TRUNC) != sizeof(request) || !valid_request(&request)) goto done;
-    if (request.operation == STATUS) {
+    if (sync_policy(manager)) {
+        manager->resume = manager->resume_pending = false;
+        finish(manager, CONTROL_FAILED);
+        (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
+    } else if ((request.operation == CONNECT || request.operation == RETRY) && manager->status.wired) {
+        struct status status = manager->status;
+        status.failure = WIRED_PRIORITY;
+        (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
+    } else if (request.operation == STATUS) {
         struct status status = manager->status;
         status.profile = manager->profile.present;
         status.ipv4 = manager->addresses.ipv4;
         status.ipv6 = manager->addresses.ipv6;
         (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
     } else {
+        manager->resume = manager->resume_pending = false;
         manager->status.generation++;
         finish(manager, CANCELLED);
         if (request.operation == FORGET) {
             int failed = 0;
-            if (manager->remote[0]) {
+            if (manager->remote[0] && !manager->status.wired) {
                 failed = manager->command.fd < 0 && control_open(&manager->command, manager->remote);
                 if (!failed) failed = control_ok(&manager->command, "REMOVE_NETWORK all");
             }
@@ -762,6 +836,7 @@ static void tick(struct manager *manager)
             return;
         }
         manager->status.phase = READY;
+        manager->status.resuming = false;
         manager->status.failure = NONE;
         manager->status.active = false;
         publish(manager);
@@ -811,6 +886,19 @@ static void server(void)
     running_manager = &manager;
     if (getrandom(&manager.status.generation, sizeof(manager.status.generation), 0) != sizeof(manager.status.generation)) _exit(1);
     while (!interrupted) {
+        if (milliseconds() - manager.policy_checked >= WIFI_SECOND && sync_policy(&manager)) {
+            manager.resume = manager.resume_pending = false;
+            if (manager.status.failure != CONTROL_FAILED) finish(&manager, CONTROL_FAILED);
+        }
+        if (manager.resume_pending) {
+            if (!select_interface(&manager)) {
+                manager.resume_pending = false;
+                begin(&manager, -1, RETRY);
+            } else if (milliseconds() >= manager.resume_deadline) {
+                manager.resume_pending = false;
+                finish(&manager, CONTROL_FAILED);
+            }
+        }
         struct pollfd fds[] = {{.fd = listener, .events = POLLIN},
             {.fd = manager.monitor.fd, .events = POLLIN}, {.fd = manager.addresses.fd, .events = POLLIN},
             {.fd = manager.client, .events = POLLIN | POLLHUP}};
@@ -901,7 +989,10 @@ int main(int argc, char **argv)
     fd = connect_admin(request.operation == CONNECT || request.operation == RETRY, &request);
     if (fd < 0) {
         if (fd == -2 && (request.operation == STATUS || request.operation == DISCONNECT || request.operation == FORGET)) {
-            struct status status = {0}; print_status(&status); result = 0;
+            struct firewall_request policy;
+            struct status status = {0};
+            if (!policy_query(&policy)) status.wired = policy.ifindex;
+            print_status(&status); result = 0;
         } else fputs("Control unavailable / 制御に失敗しました\n", stderr);
         goto done;
     }
@@ -914,7 +1005,7 @@ int main(int argc, char **argv)
         if (poll(&pollfd, 1, 5000) < 0 && errno == EINTR) continue;
         if (!(pollfd.revents & POLLIN)) break;
         struct status status;
-        if (recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status) || status.phase > READY || status.failure > NO_PROFILE) break;
+        if (recv(fd, &status, sizeof(status), MSG_TRUNC) != sizeof(status) || status.phase > READY || status.failure > WIRED_PRIORITY) break;
         print_status(&status);
         if (!watch || !status.active) {
             result = operation == STATUS || status.failure == NONE ||

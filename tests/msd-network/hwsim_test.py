@@ -5,10 +5,32 @@ import re
 import subprocess
 import tempfile
 
-from hwsim_qemu import check_guest
+from hwsim_qemu import check_guest, check_wired, wired_usb_method
 
 
 class HwsimResult(unittest.TestCase):
+    def test_usb_method_normal_empty_and_error(self):
+        for method in (b"authorized", b"usb-driver-unbind"):
+            self.assertEqual(wired_usb_method(b"WIRED_USB_METHOD=" + method +
+                b"\r\nWIRED_USB_REMOVED=PASS\r\n"), method.decode())
+        for text in (b"", b"WIRED_USB_METHOD=authorized\n",
+                     b"WIRED_USB_METHOD=device_del\nWIRED_USB_REMOVED=PASS\n",
+                     b"WIRED_USB_METHOD=authorized\nWIRED_USB_METHOD=authorized\nWIRED_USB_REMOVED=PASS\n"):
+            with self.assertRaises(ValueError):
+                wired_usb_method(text)
+
+    def test_wired_complete_empty_and_failed(self):
+        text = (b"WIRED_UP=PASS\n" * 8 + b"WIRED_RESTORED=PASS\n" * 5 +
+                b"WIRED_MANUAL_OFFLINE=PASS\nWIRED_FAIL_CLOSED=PASS\nWIRED_FAIL_CLOSED=PASS\n" +
+                b"WIRED_ACCEPTANCE=PASS\nHWSIM_PRODUCT_WRITES=0\nHWSIM_IDLE_WRITES=0\n" +
+                b"HWSIM_WRITE_CALIBRATION=PASS\nHWSIM_SECRET_AUDIT=PASS\n")
+        check_wired(text)
+        for bad in (b"", text.replace(b"WIRED_UP=PASS", b"WIRED_UP=FAIL", 1),
+                    text.replace(b"HWSIM_PRODUCT_WRITES=0", b"HWSIM_PRODUCT_WRITES=1"),
+                    text + b"fixture-only-4578"):
+            with self.assertRaises(ValueError):
+                check_wired(bad)
+
     def valid(self):
         return (b"\r\n".join(f"HWSIM_CASE case={case} status=PASS seconds=3".encode()
                               for case in ("wpa2", "sae", "nonpmf", "wrong", "missing", "noaddr")) +
