@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import socket
 from pathlib import Path
 import shutil
 import subprocess
@@ -31,6 +32,100 @@ def run(command, **kwargs):
     return subprocess.run([str(arg) for arg in command], check=True, **kwargs)
 
 
+def wired_usb_method(text):
+    methods = re.findall(rb"(?m)^WIRED_USB_METHOD=([^\r\n]+)\r?$", text)
+    if len(methods) != 1 or methods[0] not in (b"authorized", b"usb-driver-unbind"):
+        raise ValueError("missing or invalid USB disconnect method")
+    if b"WIRED_USB_REMOVED=PASS" not in text.splitlines():
+        raise ValueError("USB netdev removal not confirmed")
+    return methods[0].decode()
+
+
+def wired_inspect(session, qmp_path, out):
+    def step(operation):
+        try:
+            text = session.admin("wired-" + operation, timeout=180)
+        except ValueError:
+            text = session.admin("wired-diagnostics", timeout=30)
+            with (out / "guest.log").open("ab") as log:
+                log.write(text)
+            raise
+        with (out / "guest.log").open("ab") as log:
+            log.write(text)
+        return text
+
+    def command(name, arguments):
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
+            connection.settimeout(15)
+            connection.connect(str(qmp_path))
+            stream = connection.makefile("rwb", buffering=0)
+            json.loads(stream.readline())
+            for number, operation, params in ((1, "qmp_capabilities", {}), (2, name, arguments)):
+                request = {"execute": operation, "arguments": params, "id": number}
+                stream.write((json.dumps(request) + "\n").encode())
+                with (out / "wired-qmp.jsonl").open("a") as log:
+                    log.write(json.dumps(request) + "\n")
+                while True:
+                    reply = json.loads(stream.readline())
+                    with (out / "wired-qmp.jsonl").open("a") as log:
+                        log.write(json.dumps(reply) + "\n")
+                    if reply.get("id") == number:
+                        if "error" in reply:
+                            raise ValueError(f"QMP {operation}: {reply['error']}")
+                        break
+
+    def add():
+        command("device_add", {"driver": "usb-net", "id": "wired-nic", "netdev": "wired",
+                               "mac": "02:00:00:00:07:01"})
+
+    methods = []
+
+    def remove():
+        methods.append(wired_usb_method(step("usb-off")))
+        (out / "wired-methods.json").write_text(json.dumps(methods) + "\n")
+
+    step("setup")
+    add()
+    for cycle in range(5):
+        if cycle:
+            step("usb-on")
+        step("up")
+        remove()
+        step("restored")
+        print(f"WIRED_CYCLE={cycle + 1} PASS", flush=True)
+    step("usb-on")
+    step("up")
+    step("disconnect")
+    remove()
+    step("offline")
+    step("connect")
+    step("usb-on")
+    step("up")
+    step("break")
+    remove()
+    step("closed")
+    step("restart")
+    step("usb-on")
+    step("up")
+    step("kill")
+    step("closed")
+    step("final")
+    check_wired((out / "guest.log").read_bytes())
+
+
+def check_wired(text):
+    lines = text.splitlines()
+    expected = {b"WIRED_UP=PASS": 8, b"WIRED_RESTORED=PASS": 5,
+                b"WIRED_MANUAL_OFFLINE=PASS": 1, b"WIRED_FAIL_CLOSED=PASS": 2,
+                b"WIRED_ACCEPTANCE=PASS": 1, b"HWSIM_PRODUCT_WRITES=0": 1,
+                b"HWSIM_IDLE_WRITES=0": 1, b"HWSIM_WRITE_CALIBRATION=PASS": 1,
+                b"HWSIM_SECRET_AUDIT=PASS": 1}
+    if any(lines.count(marker) != count for marker, count in expected.items()):
+        raise ValueError("wired acceptance incomplete or failed")
+    if b"fixture-only-4578" in text or b"fixture-wrong-4578" in text:
+        raise ValueError("wired fixture credential disclosure")
+
+
 def serial_with_diagnostics(boot, result):
     serial = boot.serial_helpers()
     original = serial.Capture
@@ -40,6 +135,9 @@ def serial_with_diagnostics(boot, result):
             try:
                 return super().check(final=final)
             except serial.PrivacyError as error:
+                transcript = bytes(self.channels["serial"])
+                result["privacy_failure_phase"] = ("post-login" if b"MSD_LOGIN_" in transcript else
+                                                    "login" if b"login:" in transcript else "boot")
                 reasons = {"capture limit exceeded", "unexpected recovery display notice",
                            "unexpected recovery display", "incomplete recovery display",
                            "PIN echo detected", "login password disclosure detected",
@@ -106,7 +204,7 @@ def prepare(build, out):
     return time.monotonic() - start
 
 
-def guest_script(build, fixture, icmp=None, tcp_bh=None):
+def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
@@ -119,6 +217,8 @@ def guest_script(build, fixture, icmp=None, tcp_bh=None):
         "/etc/init.d/S45msd-network": ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network",
     }
     text = (HERE / "hwsim-guest.sh").read_text()
+    if wired:
+        text = text.split("ap_pid=")[0] + (HERE / "wired-guest.sh").read_text()
     if tcp_bh:
         checked["/run/hwsim/tcp-bh"] = tcp_bh
         checked["/etc/nftables.conf"] = ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"
@@ -198,8 +298,12 @@ def main():
     parser.add_argument("--reusable", action="store_true")
     parser.add_argument("--icmp", action="store_true")
     parser.add_argument("--tcp-bh", action="store_true")
+    parser.add_argument("--wired", action="store_true")
     args = parser.parse_args()
+    if args.wired and (args.icmp or args.tcp_bh):
+        parser.error("--wired is a separate acceptance run")
     build, out = args.build.resolve(), args.out.resolve()
+    qemu.require_local_patches(build)
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
         parser.error("seed must come from an explicit test-only reusable account")
     if any(char.isspace() for char in str(out)):
@@ -258,10 +362,14 @@ def main():
                   ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"]
         for name in ("tcp-bh-fixture.c", "tcp-bh-guest.sh"):
             shutil.copyfile(HERE / name, out / name)
+    if args.wired:
+        files += [HERE / "wired-guest.sh", ROOT / "package/msd-network/wired.h",
+                  ROOT / "package/msd-network/cleanup.h"]
+        shutil.copyfile(HERE / "wired-guest.sh", out / "wired-guest.sh")
     result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
-    for name in ("wifi.c", "wifi-address.h", "monitor.c", "guard.h", "firewall-ipc.h", "launch.c"):
+    for name in ("wifi.c", "wifi-address.h", "monitor.c", "guard.h", "firewall-ipc.h", "launch.c", "wired.h", "cleanup.h"):
         shutil.copyfile(ROOT / "package/msd-network" / name, out / name)
     (out / "metadata.json").write_text(json.dumps(result, indent=2) + "\n")
     if args.prepare_only:
@@ -308,8 +416,15 @@ def main():
                ROOT_DEVICE="/dev/mmcblk0p5", QEMU_EXTRA_APPEND="quiet",
                QEMU_EXTRA_ARGS=f"-drive file={runtime_fixture},if=none,id=hwsim,format=raw,readonly=on "
                                "-device usb-storage,drive=hwsim")
+    if args.wired:
+        env["QEMU_EXTRA_ARGS"] = ("-device usb-hub,id=wired-hub " + env["QEMU_EXTRA_ARGS"] +
+            f" -netdev user,id=wired,restrict=on,ipv6=off "
+            f"-object filter-dump,id=wired-trace,netdev=wired,file={out / 'wired.pcap'}")
 
     def inspect(session, _qmp):
+        if args.wired:
+            wired_inspect(session, _qmp, out)
+            return
         text = session.admin("hwsim", timeout=1200)
         (out / "guest.log").write_bytes(text)
         check_guest(text, icmp=args.icmp, tcp_bh=args.tcp_bh)
@@ -319,7 +434,12 @@ def main():
         [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
         1800, 10, env, credentials=credentials, fresh=not bool(args.seed),
         inspector=inspect, login_mode="user", preserve_evidence=True,
-        admin_commands={"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp, tcp_bh))})
+        admin_commands=({"wired-setup": ("/bin/sh", "-c", guest_script(build, fixture, wired=True), "wired", "setup"),
+                         **{"wired-" + step: ("/bin/sh", "-c", (HERE / "wired-guest.sh").read_text(), "wired", step)
+                            for step in ("up", "usb-off", "usb-on", "restored", "disconnect", "offline", "connect", "diagnostics",
+                                         "break", "kill", "closed", "restart", "final")}}
+                        if args.wired else
+                        {"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp, tcp_bh))}))
     result.update(status=status, seconds=seconds)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"HWSIM_QEMU status={status} seconds={seconds}", flush=True)

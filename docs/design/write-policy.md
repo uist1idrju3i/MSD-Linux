@@ -63,6 +63,11 @@ consoleへ届くkernel log、fbconとserial consoleの出力も同じ扱いで�
 
 ## RAMに置いているもの
 
+有線優先の状態、世代、自動復帰の許可はroot processのRAMだけに置く。
+切替の計測logも/run/msd-network/monitor.logに限り、永続storageへ保存しない。
+Wi-Fiの計画停止でRAM profileを保持し、disconnect/forgetで自動復帰を無効にする。
+測定と未確認は[有線優先の記録](../experiments/2026-12-14-p1-wired-priority.md)を参照する。
+
 [移動先](service-write-audit.md#ramに置いているもの)。
 
 ### /dataより前の入出力準備

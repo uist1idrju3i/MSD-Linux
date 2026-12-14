@@ -88,6 +88,13 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 | pstore / ramoops | kernel設定は有効。予約RAMを使い、SDへ回収するdaemonはありません | RAMの保持とSD永続化を区別します。panic・再起動後の回収は今回未測定です |
 | atime / periodic metadata | `/data` は `noatime`、rootはSquashFS ro。tmpfsのrelatimeはRAMだけ。ext4 journal、resize、修復、`sync` は上表の経路です | atime・commit・flush・SD内部FTLを同じ量と扱いません。mount optionは変更していません |
 
+## 有線優先の状態（2026-12-14）
+
+policyの世代・復帰許可はmonitorとmsd-wifiのRAMに保持する。
+切替時間のlogは/run/msd-network/monitor.logだけで、約64KiBを超えたら追記しない。
+supplicantの停止・起動、address/routeの消去はkernelとRAMの操作で、永続設定を変えない。
+失敗とblock writeの確認は[実験](../experiments/2026-12-14-p1-wired-priority.md)に残す。
+
 ## DHCPのprivacy状態（2026-12-14）
 
 DHCPのprivacy addressに使うRFC 7217のsecretも`/run/msd-network/dhcpcd/db`内だけに保存する。

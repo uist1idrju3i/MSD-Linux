@@ -2,6 +2,21 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## 有線優先とWi-Fi待機（2026-12-14）
+
+利用者は、有線のcarrierと使用可能なaddressでreadyを判定する方式を承認した。
+抜去・carrier downの追加猶予は0秒。有線にdefault routeがなくてもWi-Fiを停止する。
+有線ready中のconnect/retryは非0で拒否し、RAM profileを変えない。
+自動復帰は有線優先で中断した接続だけに限り、手動disconnect/forgetを尊重する。
+切替中の送信はsupplicant停止まで許容し、その時間差をQEMUで記録する。
+statusと復帰失敗時の案内は英日併記とする。
+状態・切替logはRAMだけで、資格情報の永続保存は承認していない。
+状態は実装済み。QEMUではUSBのauthorizedによる5回の切断・復帰、
+手動停止の尊重、故障停止と操作全体のwrite増分0を確認した。
+carrierだけの喪失と実USB adapterの抜線は実機での確認項目に残す。
+実装・検証の範囲は[network設計](network.md#有線優先とwi-fiの待機)と
+[実験記録](../experiments/2026-12-14-p1-wired-priority.md)を参照する。
+
 ## DHCPのMTU検査の廃止（2026-12-14）
 
 利用者の判断で、1280〜1500 bytesに制限するMTU検査を廃止した。
@@ -11,7 +26,7 @@ IPv6の1280未満のMTUは上流とkernelの処理に委ねる。
 address・route・gateway・prefixも設定で制限できる範囲だけとし、patchや検査processを追加しない。
 DNS・domain・search・hostname・NTP等を使わないこと、privacy address、RAMだけの状態管理は維持する。
 状態と検証範囲は[option表](../research/component-options/dhcp-limits.md)と
-[実験記録](../experiments/2026-12-14-p1-dhcp-limits.md)へ分ける。有線優先は次のPRへ残す。
+[実験記録](../experiments/2026-12-14-p1-dhcp-limits.md)へ分ける。
 
 ## DNS段3のRFC 5011（2026-12-09）
 

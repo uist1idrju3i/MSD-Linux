@@ -36,11 +36,13 @@ class Monitor(unittest.TestCase):
         self.ip.chmod(0o755)
         options = ["cc", "-Wall", "-Wextra", "-Werror", "-DFIREWALL_UID=0", f'-DNETWORK_RUN="{self.root}"']
         subprocess.run(options + [f'-DFIREWALL_CHECK="{self.gate}"', f'-DNETWORK_LAUNCH="{self.launcher}"',
+                                 f'-DNETWORK_IP="{self.ip}"',
                                  ROOT / "package/msd-network/monitor.c", "-o", self.monitor], check=True)
         subprocess.run(options + [f'-DNETWORK_IP="{self.ip}"', HERE / "monitor-daemon.c", "-o", self.launcher], check=True)
         subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-shared", "-fPIC",
                         HERE / "monitor-fault.c", "-ldl", "-o", self.fault], check=True)
         self.reader, self.writer = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.routes, self.route_writer = socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.process = None
         self.pids = []
 
@@ -57,6 +59,8 @@ class Monitor(unittest.TestCase):
                 pass
         self.reader.close()
         self.writer.close()
+        self.routes.close()
+        self.route_writer.close()
         self.temporary.cleanup()
         shutil.rmtree(self.build)
 
@@ -71,12 +75,31 @@ class Monitor(unittest.TestCase):
             for family in ("-4", "-6"):
                 for object in ("address", "route"):
                     (self.root / f"{interface}-{family}-{object}").touch()
-        self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno()],
-            env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno())),
-            stderr=subprocess.PIPE)
+        self.spawn()
         self.wait(lambda: all((self.root / f"{mode}.worker").exists() for mode in ("wifi", "dhcp")))
         self.pids = [int((self.root / f"{mode}.{kind}").read_text())
                      for mode in ("wifi", "dhcp") for kind in ("pid", "worker")]
+
+    def spawn(self):
+        self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno(), self.routes.fileno()],
+            env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno()),
+                     ROUTE_TEST_FD=str(self.routes.fileno()), ROUTE_TEST_STATE=str(self.root / "wired"),
+                     ROUTE_TEST_FAILURES=str(self.root / "dump-failures")),
+            stderr=subprocess.PIPE)
+
+    def test_initial_dump_retries_two_interruptions(self):
+        (self.root / "dump-failures").write_text("2\n")
+        self.start()
+        self.assertEqual((self.root / "dump-failures").read_text(), "0\n")
+        self.assertIsNone(self.process.poll())
+
+    def test_initial_dump_three_interruptions_launches_nothing(self):
+        (self.root / "dump-failures").write_text("3\n")
+        self.spawn()
+        self.process.wait(timeout=5)
+        self.assertNotEqual(self.process.returncode, 0)
+        self.assertEqual((self.root / "dump-failures").read_text(), "0\n")
+        self.assertFalse(list(self.root.glob("*.pid")))
 
     def checks(self):
         return len((self.root / "checks").read_text().splitlines())
@@ -84,7 +107,7 @@ class Monitor(unittest.TestCase):
     def event(self, kind=0xa00):
         self.writer.send(struct.pack("=IHHII", 16, kind, 0, 0, 0))
 
-    def stopped(self):
+    def stopped(self, flushes=10):
         self.process.wait(timeout=5)
         def dead(pid):
             try:
@@ -93,7 +116,7 @@ class Monitor(unittest.TestCase):
                 return True
         self.wait(lambda: all(dead(pid) for pid in self.pids))
         self.wait(lambda: (self.root / "flushes").exists() and
-                  len((self.root / "flushes").read_text().splitlines()) == 10)
+                  len((self.root / "flushes").read_text().splitlines()) == flushes)
         calls = (self.root / "flushes").read_text().splitlines()
         for interface in ("wlan0", "eth0"):
             self.assertIn(f"link set dev {interface} down", calls)
@@ -120,6 +143,36 @@ class Monitor(unittest.TestCase):
         (self.root / "blocked").touch()
         self.event()
         self.stopped()
+
+    def test_wired_planned_stop_redump_loss_and_resume_gate(self):
+        self.start()
+        dhcp = int((self.root / "dhcp.pid").read_text())
+        (self.root / "wired").touch()
+        self.route_writer.send(b"LOSS")
+        self.wait(lambda: struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 6, 0, 0)))[0] == 7)
+        self.wait(lambda: not (self.root / "wifi.pid").exists())
+        self.assertIsNone(self.process.poll())
+        self.assertEqual(int((self.root / "dhcp.pid").read_text()), dhcp)
+        self.assertEqual((self.root / "flushes").read_text().splitlines(),
+                         ["link set dev wlan0 down", "-4 address flush dev wlan0",
+                          "-6 address flush dev wlan0", "-4 route flush table all dev wlan0",
+                          "-6 route flush table all dev wlan0"])
+        (self.root / "blocked").touch()
+        (self.root / "wired").unlink()
+        self.route_writer.send(b"LOSS")
+        self.stopped(15)
+
+    def test_wired_loss_checks_before_restarting_wifi(self):
+        self.start()
+        (self.root / "wired").touch()
+        self.route_writer.send(b"LOSS")
+        self.wait(lambda: not (self.root / "wifi.pid").exists())
+        checks = self.checks()
+        (self.root / "wired").unlink()
+        self.route_writer.send(b"LOSS")
+        self.wait(lambda: (self.root / "wifi.pid").exists())
+        self.assertGreater(self.checks(), checks)
+        self.assertIsNone(self.process.poll())
 
     def test_monitor_sigkill_stops_daemons_and_workers(self):
         self.start()

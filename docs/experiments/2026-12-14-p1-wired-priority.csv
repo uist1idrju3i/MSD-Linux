@@ -1,0 +1,29 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+qemu-01,fixture-preflight,1,completed,0,boolean,false,旧fixtureのsource hash不一致で起動前に停止
+qemu-02,usb-hwsim,1,elapsed,157,seconds,false,有線取得と計画停止後にdefault route検査失敗。restrict fixtureのDHCPACKにrouterなし
+qemu-03,usb-hwsim,1,elapsed,86,seconds,false,login password disclosure detected。transcript保存拒否。有線操作前
+qemu-04,usb-hwsim,1,elapsed,95,seconds,false,login段階で同じprivacy guard失敗。transcript保存拒否。有線操作前
+qemu-05,patched-busybox-usb-hwsim,1,elapsed,172,seconds,false,有線取得と計画停止後のdevice_delでQEMUがassert abort。復帰以降は未到達
+qemu-05,patched-busybox-usb-hwsim,1,wifi_stop,151,milliseconds,false,失敗試行内の観測値。5回の成功した切替の統計には含めない
+qemu-06,usb-authorized,1,elapsed,301,seconds,false,authorized=0でnetdev消滅を確認。Wi-Fi復帰が制御失敗となりready待ちで終了
+qemu-07,usb-authorized-diagnostics,1,elapsed,300,seconds,false,診断を追加。authorizedによる消滅後に制御失敗。QEMU本体はabortしなかった
+qemu-08,usb-authorized,1,elapsed,407,seconds,true,5回の停止復帰と手動停止尊重とfirewall故障とmonitor killを完了
+qemu-08,usb-authorized,1,wifi_stop,123,milliseconds,true,通常切替1
+qemu-08,usb-authorized,2,wifi_stop,138,milliseconds,true,通常切替2
+qemu-08,usb-authorized,3,wifi_stop,136,milliseconds,true,通常切替3
+qemu-08,usb-authorized,4,wifi_stop,135,milliseconds,true,通常切替4
+qemu-08,usb-authorized,5,wifi_stop,98,milliseconds,true,通常切替5
+qemu-08,usb-authorized,6,wifi_stop_extra,153,milliseconds,true,手動disconnectの検証。通常5回の集計外
+qemu-08,usb-authorized,7,wifi_stop_extra,132,milliseconds,true,firewall故障の検証。通常5回の集計外
+qemu-08,usb-authorized,8,wifi_stop_extra,147,milliseconds,true,monitor killの検証。通常5回の集計外
+qemu-08,usb-authorized,1,product_write_delta,0,sectors,true,既知writeの校正後から全操作とservice停止まで。全partitionを比較
+qemu-09,usb-authorized,1,elapsed,385,seconds,true,PR379のreview修正後の受け入れ再検証
+qemu-09,usb-authorized,1,wifi_stop,64,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,2,wifi_stop,64,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,3,wifi_stop,62,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,4,wifi_stop,90,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,5,wifi_stop,131,milliseconds,true,有線ready検出からguard終了確認まで
+qemu-09,usb-authorized,6,wifi_stop_extra,101,milliseconds,true,手動disconnectの検証。通常5回の集計外
+qemu-09,usb-authorized,7,wifi_stop_extra,79,milliseconds,true,firewall故障の検証。通常5回の集計外
+qemu-09,usb-authorized,8,wifi_stop_extra,139,milliseconds,true,monitor killの検証。通常5回の集計外
+qemu-09,usb-authorized,1,product_write_delta,0,sectors,true,既知writeの校正後から全操作とservice停止まで。全partitionを比較
