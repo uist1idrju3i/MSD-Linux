@@ -1,16 +1,19 @@
 #!/bin/sh
 
 network_running() {
-	start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
+	start-stop-daemon -K -t -q -x /usr/sbin/msd-wifi -u root ||
+		start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
 		start-stop-daemon -K -t -q -x /sbin/dhcpcd
 }
 
 stop_network() {
+	start-stop-daemon -K -q -x /usr/sbin/msd-wifi -u root
 	start-stop-daemon -K -q -x /usr/sbin/wpa_supplicant -u msd-wifi
 	start-stop-daemon -K -q -x /sbin/dhcpcd
 	tries=0
 	while network_running; do
 		if [ "$tries" -ge 5 ]; then
+			start-stop-daemon -K -q -s KILL -x /usr/sbin/msd-wifi -u root
 			start-stop-daemon -K -q -s KILL -x /usr/sbin/wpa_supplicant -u msd-wifi
 			start-stop-daemon -K -q -s KILL -x /sbin/dhcpcd
 			sleep 1
@@ -45,6 +48,7 @@ case "${1:-}" in
 		mkdir -p /run/msd-network/wifi/ctrl /run/msd-network/dhcpcd/db /run/msd-network/resolver || exit 1
 		chmod 0755 /run/msd-network
 		chown msd-wifi:msd-wifi /run/msd-network/wifi /run/msd-network/wifi/ctrl || exit 1
+		chmod 0700 /run/msd-network/wifi || exit 1
 		cp /etc/msd-network/wpa_supplicant.conf /run/msd-network/wifi.conf || exit 1
 		chmod 0444 /run/msd-network/wifi.conf || exit 1
 		start-stop-daemon -S -q -b -m -p /run/msd-network/wifi.pid -x /usr/libexec/msd/msd-network-launch -- wifi || exit 1

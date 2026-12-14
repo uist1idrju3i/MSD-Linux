@@ -1,0 +1,26 @@
+run,kind,case,status,seconds,note
+host-01,host,unittest,ERROR,,path変数runがunittest.runを隠した
+host-02,host,pbkdf2,FAIL,10.390,比較側の既定20 bytesを32 bytesへ修正
+host-final-01,host,31-tests,PASS,11.557,TTY・control・状態・addressと既存の20件
+fixture-01,build,udhcpd,REJECTED,43.296,build成功だがudhcpdが無効だった
+fixture-02,build,udhcpd,PASS,47.553,fragmentを明示mergeしてCONFIG_UDHCPD=yを確認
+product-01,build,msd-network,WARN,,before一覧の不足
+product-02,build,msd-network,PASS,,dirclean後のbuild
+product-03,build,msd-network,WARN,,rebuildはconfigureを再実行しない
+product-04,build,msd-network,PASS,,reconfigureで一覧を作り直した
+qemu-01,QEMU,wpa2,FAIL,70,handshake・DHCP ACKはあったがscanningから進まない
+qemu-01,QEMU,all,FAIL,637,以降のcaseは未実施
+qemu-diag,QEMU,boot,INTERRUPTED,716,既定の資格情報は乱数であり旧seedのPINと一致しない
+qemu-diag-02,QEMU,wpa2,FAIL,71,eventは届いたがscanningから進まない
+qemu-diag-02,QEMU,all,FAIL,663,fresh初期設定とdiagnostic
+qemu-diag-03,QEMU,all,FAIL,197,BSS末尾の空応答でcommand socketを閉じていた
+qemu-02,QEMU,wpa2,FAIL,160,認証後のaddress待ちへ進んだが取得失敗
+qemu-02,QEMU,all,FAIL,285,元runのnotification headerとdhcpcd logは未採取
+host-final-04,host,32-tests,PASS,12.370,AUTH-REJECT・順序入替・重複・非0 sequence通知を追加
+qemu-03,QEMU,wpa2,PASS,15,製品dhcpcdのIPv4 leaseとready
+qemu-03,QEMU,sae,PASS,16,製品dhcpcdのIPv4 leaseとready
+qemu-03,QEMU,wrong,PASS,34,認証の失敗
+qemu-03,QEMU,missing,PASS,70,APが見つからない
+qemu-03,QEMU,nonpmf,PASS,20,PMF required
+qemu-03,QEMU,noaddr,PASS,158,DHCP serverなしでaddressを取得できない
+qemu-03,QEMU,all,PASS,503,A再起動・forget/secret audit各6件・idle/product write増分0

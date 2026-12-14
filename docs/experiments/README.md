@@ -1,6 +1,8 @@
 # 実験記録
 
 - [収録監査](2026-11-13-research-audit.md)：12主題、raw保全・fs-compareのhash照合・未保存image一覧。
+- [P1の仮想Wi-Fi](2026-12-14-p1-hwsim.md)：製品kernelのhwsimと試験専用hostapdによる4条件の確認。
+- [P1のWi-Fi管理command](2026-12-14-p1-msd-wifi.md)：RAM管理・TTY・netlink address監視とtest-only DHCPの受入れ記録。
 
 [文書案内](../README.md) / [調査索引](../../RESEARCH.md)。「完了」は条件内の実験終了で、製品採用・実機確認とは別です。Yoctoは見送り。再点検範囲は[Buildroot還元](../research/yocto-migration/buildroot-lessons.md)を参照。
 

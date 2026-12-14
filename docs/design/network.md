@@ -3,7 +3,40 @@
 [networkの境界](../research/security/network.md) / [時刻](time-sync.md) /
 [optionの全表](../research/component-options/unbound.md)
 
-## 段1・段2の実装
+## Wi-Fi接続管理（P1段階2）
+
+root専用の`msd-wifi connect/status/retry/disconnect/forget`を使う。
+sudoの利用者passwordによる再認証を維持し、NOPASSWDは追加しない。
+connectは`/dev/tty`でSSIDとpasswordを読み、prompt前にflush・echo解除・読戻しを行う。
+SSIDは1〜32 bytes、passwordは8〜63文字の印字可能ASCIIに限る。
+入力は画面へ再表示せず、中断・EOF・時間切れでもTTYを復元する。
+
+SSIDはhex、WPA2 PSKはPBKDF2-HMAC-SHA1の4096回・32 bytes、SAE passwordはhexでcontrol socketへ渡す。
+SAE/WPA-PSK、RSN、CCMP、PMF必須に固定し、応答を検査して設定失敗ではnetworkを削除する。
+SAVE_CONFIGは使わない。root processはcore dumpを禁止し、mlockを試み、不要なbufferを消去する。
+資格情報はRAMだけに保持し、切断では残すがforgetとservice停止で破棄する。
+forgetの削除要求が拒否された場合は成功と表示しない。
+root管理directoryは`/run/msd-network/admin`の0700、管理socketは0600とする。
+supplicantの`/run/msd-network/wifi`はUID/GID 202の0700を維持する。
+
+状態はoffline、scanning、authenticating、acquiring-address、readyに分ける。
+AUTH-REJECT又はWRONG_KEYは認証失敗、完了したscanにSSIDがなければAP不在とする。
+同じSSIDにPMF非対応APしかなければPMF requiredを表示する。
+認証後45秒以内に利用可能addressを得られなければaddress取得失敗とする。
+世代ごとにevent socketを作り直し、network IDも照合する。重複eventで期限を延ばさない。
+再試行は初回を含む3回、間隔2秒・5秒、全体300秒とする。
+上限後はnetworkを無効にし、明示retryを待つ。接続後の切断でも明示retryを使う。
+試行数・経過秒・中断可・保存なし・offline利用可を英日で表示し、進行中はconsoleにも通知する。
+
+addressはnetlinkの初期dump、RTM_NEWADDR、RTM_DELADDRで観測する。
+IPv4はglobal又はRFC 1918、IPv6はglobal又はULAを対象とする。
+link-localだけではreadyにしない。IPv6のtentative・deprecated・DAD失敗も除く。
+どちらか一方が利用できればreadyとし、statusはIPv4とIPv6を別々に示す。
+これはaddressの確認であり、DNSやInternetの到達確認ではない。
+dhcpcd設定、DHCP option/MTUの制限、有線優先、firewall変更通知の監視は後続段階に残す。
+今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
+
+## DNS段1・段2の実装
 
 Unbound 1.26.2が自前でDNSSECを検証し、Quad9の`dns.quad9.net`へDoTだけで転送する。
 段1は9.9.9.9、149.112.112.112、2620:fe::fe、2620:fe::9の853を使う。

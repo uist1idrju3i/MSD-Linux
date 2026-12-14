@@ -46,7 +46,12 @@ ruleset変更の常時監視、daemon内部の再接続・lease renewを一時�
 supplicantはnl80211 station、OpenSSL、SAEとPMFを有効にする。
 global control socketとinterface matchで無線の出現を待つ。
 設定はROの`/etc/msd-network`からRAMへコピーし、`update_config=0`・`pmf=2`とする。
-network blockはなく、資格情報を持たずAPへ接続しない。
+起動用設定にnetwork blockはなく、利用者がmsd-wifi connectで登録するまではAPへ接続しない。
+P1段階2の管理commandはroot専用のRAM processとcontrol socketで資格情報を渡す。
+SSID/passwordを引数や環境に入れず、鍵とstatusを永続化しない。
+接続と明示retryでは同じfirewall checkerを呼ぶが、常時監視は追加しない。
+TTY・権限・失敗分類・address条件は[network契約](../../design/network.md#wi-fi接続管理p1段階2)と
+[実験記録](../../experiments/2026-12-14-p1-msd-wifi.md)を参照する。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
 stage 1のDUID-LLとSLAAC hwaddrは永続secretを生成しない。privacyと複数linkの優先度はR06の残件。
 
