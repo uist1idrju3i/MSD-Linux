@@ -188,7 +188,12 @@ class BootTest(unittest.TestCase):
                     other = subprocess.run(other_command, env=environment,
                                            capture_output=True, text=True, timeout=10)
                     self.assertEqual(other.returncode, 0, other.stdout + other.stderr)
-                    self.assertEqual(len(list((directory / "logs").iterdir())), 10)
+                    files = list((directory / "logs").iterdir())
+                    diagnostics = [p for p in files if p.name.endswith(".diagnostic.json")]
+                    self.assertEqual(len(files), 15)
+                    self.assertEqual(len(diagnostics), 5)
+                    for path in diagnostics:
+                        self.assertIsInstance(json.loads(path.read_text()), list)
                 if password_case or password_cut:
                     for path, data in evidence.items():
                         self.assertEqual(path.read_bytes(), data)
