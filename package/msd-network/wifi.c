@@ -606,6 +606,8 @@ static void process_event(struct manager *manager, uint64_t generation, const ch
         }
     } else if (starts(body, "CTRL-EVENT-DISCONNECTED ")) {
         if (manager->status.phase == READY) finish(manager, CONNECTION_TIMEOUT);
+        else if (manager->status.phase == ACQUIRING_ADDRESS && manager->status.active)
+            failed_attempt(manager, CONNECTION_TIMEOUT);
     } else if (!manager->status.active || manager->next_attempt || manager->status.phase > AUTHENTICATING) {
         return;
     } else if (starts(body, "SME: Trying to authenticate ") || starts(body, "Trying to associate ")) {
@@ -731,6 +733,10 @@ static void tick(struct manager *manager)
     } else if (manager->next_attempt) {
         if (now >= manager->next_attempt && start_attempt(manager)) finish(manager, CONTROL_FAILED);
     } else if (manager->status.phase == ACQUIRING_ADDRESS && (manager->addresses.ipv4 || manager->addresses.ipv6)) {
+        if (!current_network(manager, true)) {
+            failed_attempt(manager, CONNECTION_TIMEOUT);
+            return;
+        }
         manager->status.phase = READY;
         manager->status.failure = NONE;
         manager->status.active = false;

@@ -115,6 +115,22 @@ int main(void)
     process_event(&manager, 17, "<3>CTRL-EVENT-SCAN-RESULTS");
     process_event(&manager, 17, "<3>CTRL-EVENT-AUTH-REJECT bssid=00:00:00:00:00:00");
     assert(manager.status.phase == ACQUIRING_ADDRESS && manager.deadline == 12345);
+    struct manager disconnected = {.client = -1, .network = -1, .command = {.fd = -1},
+        .monitor = {.fd = -1}, .status = {.generation = 18, .phase = ACQUIRING_ADDRESS,
+        .active = true, .attempt = 1}, .monitor_generation = 18,
+        .addresses = {.ipv4 = true}, .overall = milliseconds() + 300 * WIFI_SECOND};
+    process_event(&disconnected, 17, "<3>CTRL-EVENT-DISCONNECTED bssid=00:00:00:00:00:00");
+    assert(disconnected.status.phase == ACQUIRING_ADDRESS && !disconnected.next_attempt);
+    process_event(&disconnected, 18, "<3>CTRL-EVENT-DISCONNECTED bssid=00:00:00:00:00:00");
+    assert(disconnected.status.phase == OFFLINE && disconnected.next_attempt);
+    tick(&disconnected);
+    assert(disconnected.status.phase != READY);
+    disconnected.status.phase = ACQUIRING_ADDRESS;
+    disconnected.status.attempt = 3;
+    disconnected.next_attempt = 0;
+    process_event(&disconnected, 18, "<3>CTRL-EVENT-DISCONNECTED bssid=00:00:00:00:00:00");
+    assert(disconnected.status.phase == OFFLINE && !disconnected.status.active);
+    assert(disconnected.status.failure == CONNECTION_TIMEOUT);
     manager.status.phase = SCANNING; manager.status.attempt = 3;
     manager.scan_complete = true; manager.deadline = 0; manager.overall = milliseconds() + 300000;
     tick(&manager);

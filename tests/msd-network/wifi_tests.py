@@ -125,6 +125,8 @@ class Supplicant:
                 identity = f"id={self.current}\n" if self.state == "COMPLETED" else ""
                 reply = (f"bssid=02:00:00:00:01:00\n{identity}wpa_state={self.state}\n"
                          "pairwise_cipher=CCMP\nkey_mgmt=WPA2-PSK\npmf=2\n")
+                if self.mode == "disconnected-status" and self.state == "COMPLETED":
+                    self.state = "DISCONNECTED"
             elif words[0] == "GET_NETWORK" and words[2] == "disabled":
                 reply = "0" if int(words[1]) == self.current else "1"
             elif command == "BSS FIRST":
@@ -298,6 +300,14 @@ class WiFi(unittest.TestCase):
                 self.assertEqual(process.returncode, 0)
                 self.assertIn(b"Ready / ", text)
                 self.assertEqual(self.command("forget").returncode, 0)
+
+    def test_retained_address_without_connected_link_is_not_ready(self):
+        self.supplicant.mode = "disconnected-status"
+        process, text = self.credentials()
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"Ready /", text)
+        self.assertIn(b"Connection timed out /", text)
+        self.assertEqual(sum(c.startswith("SELECT_NETWORK") for c in self.supplicant.commands), 3)
 
     def test_rollback(self):
         self.supplicant.fail = "sae_password"
