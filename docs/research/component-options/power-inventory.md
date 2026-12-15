@@ -62,6 +62,13 @@ help内の説明・設定例とバックスラッシュで継続した条件は�
 そのsymbol自体が生成.configに存在しない場合を「生成.configに項目なし」と区別する。
 同じ規則をwpaのbuild設定にも適用し、普通のコメント行は設定として採らない。
 
+初版ではwpaの設定名と`ssid->eap`以下のmemberを対応付けていなかった。
+`INTe`、`STRe`、`STR_KEYe`、`STR_LENe`、`BOOLe`の第2引数から、
+入れ子のmemberへの対応を読み取るよう修正した。
+`fragment_size`の既定は`DEFAULT_FRAGMENT_SIZE`（1398）、
+`sim_num`は`DEFAULT_USER_SELECTED_SIM`（1）であり、0/NULLという初版の記録を訂正した。
+数値の定義は固定版config_ssid.h。これらを製品で明示設定したという意味ではない。
+
 ## 再現
 
 入力は生成済みの`output-kernel-hardening-product`。

@@ -37,6 +37,12 @@ def fields(text, name):
         re.findall(r'\{\s*"([^"]+)"', body))
 
 
+def eap_members(text):
+    return {option: "eap." + member for option, member in re.findall(
+        r"\{\s*[A-Z][A-Z_]*e\(\s*(\w+)\s*,\s*([\w.]+)\s*\)",
+        table(text, "ssid_fields"))}
+
+
 def kconfigs(text):
     rows, body = [], []
     name, help_indent, continued = None, None, False
@@ -118,6 +124,7 @@ def collect(build):
                 WPA + "defconfig, Makefile", "defconfigの有効な例。全構成に共通の既定ではない")
     explicit = assignments(read(ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/wpa_supplicant.conf"))
     aliases = {"pairwise": "pairwise_cipher", "group": "group_cipher"}
+    aliases.update(eap_members(config))
     for name, start, variable in (("ssid_fields", "void wpa_config_set_network_defaults", "ssid"),
                                    ("global_fields", "struct wpa_config * wpa_config_alloc_empty", "config")):
         body = config.split("\n" + start, 1)[1].split("\n}\n", 1)[0]

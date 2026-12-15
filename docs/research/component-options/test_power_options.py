@@ -15,6 +15,26 @@ class PowerOptions(unittest.TestCase):
     def test_empty_parser(self):
         self.assertEqual(POWER.fields("x[] = {};", "x"), set())
 
+    def test_eap_macros_map_options_to_nested_members(self):
+        text = ("ssid_fields[] = {{ INTe(fragment_size, fragment_size) },"
+                "{ INTe(sim_num, sim_num) }, { STRe(engine_id, cert.engine_id) },"
+                "{ STR_LENe(anonymous_identity, anonymous_identity) },"
+                "{ STR_KEYe(pin, cert.pin) }, { BOOLe(enabled, enabled) },"
+                "{ INT(direct) }};")
+        members = POWER.eap_members(text)
+        self.assertEqual(members, {"fragment_size": "eap.fragment_size",
+                                   "sim_num": "eap.sim_num",
+                                   "engine_id": "eap.cert.engine_id",
+                                   "anonymous_identity": "eap.anonymous_identity",
+                                   "pin": "eap.cert.pin", "enabled": "eap.enabled"})
+        initial = {"eap.fragment_size": "DEFAULT_FRAGMENT_SIZE",
+                   "eap.sim_num": "DEFAULT_USER_SELECTED_SIM"}
+        self.assertEqual(initial[members["fragment_size"]], "DEFAULT_FRAGMENT_SIZE")
+        self.assertEqual(initial[members["sim_num"]], "DEFAULT_USER_SELECTED_SIM")
+        self.assertEqual(POWER.eap_members("ssid_fields[] = {};"), {})
+        with self.assertRaisesRegex(ValueError, "missing parser"):
+            POWER.eap_members("other[] = {};")
+
     def test_missing_parser_rejected(self):
         with self.assertRaisesRegex(ValueError, "missing parser"):
             POWER.fields("other[] = {};", "x")
