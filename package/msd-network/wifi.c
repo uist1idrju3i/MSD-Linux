@@ -913,6 +913,9 @@ static void service_client(struct manager *manager, int listener)
         uint64_t expected;
         memcpy(&expected, request.ssid, sizeof(expected));
         bool changed = request.operation == FORGET_SAVED && expected != manager->status.generation;
+        int marker = open(ADMIN "/loaded", O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+        bool suppressed = marker >= 0 || errno == EEXIST;
+        if (marker >= 0 && close(marker)) suppressed = false;
         erase_profile(manager);
         manager->status.generation++;
         finish(manager, CANCELLED);
@@ -922,9 +925,9 @@ static void service_client(struct manager *manager, int listener)
             if (!failed) failed = control_ok(&manager->command, "REMOVE_NETWORK all");
         }
         if (!failed) manager->network = -1;
-        manager->status.failure = failed ? CONTROL_FAILED : NONE;
+        manager->status.failure = failed || !suppressed ? CONTROL_FAILED : NONE;
         if (changed) manager->status.failure = PROFILE_CHANGED;
-        if (request.operation == FORGET_SAVED && !changed) storage_operation(manager, client, true);
+        if (request.operation == FORGET_SAVED && !changed && suppressed) storage_operation(manager, client, true);
         else (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
     } else if (request.operation == RESTORE) {
         restore_once(manager);
@@ -1230,7 +1233,8 @@ int main(int argc, char **argv)
              "Cancel allowed. No settings will be saved. / 中断できます。設定は保存しません。");
         fflush(stdout);
     }
-    fd = connect_admin(request.operation == CONNECT || request.operation == RETRY || request.operation == RESTORE, &request);
+    fd = connect_admin(request.operation == CONNECT || request.operation == RETRY || request.operation == RESTORE ||
+                       request.operation == DISCONNECT || request.operation == FORGET, &request);
     if (fd < 0) {
         if (fd == -2 && (request.operation == STATUS || request.operation == DISCONNECT || request.operation == FORGET)) {
             struct firewall_request policy;

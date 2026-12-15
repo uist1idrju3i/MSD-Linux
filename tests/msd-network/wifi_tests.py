@@ -434,6 +434,47 @@ class WiFi(unittest.TestCase):
         self.await_status(b"RAM profile: absent")
         self.assertEqual(len(self.firewall.requests), count)
 
+    def assert_manual_stop_before_restore(self, operation, manager_started=False):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        saved = (b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
+                 b"test-secret!".ljust(64, b"\0"))
+        path.write_bytes(saved)
+        path.chmod(0o600)
+        if manager_started:
+            self.assertEqual(self.credentials()[0].returncode, 0)
+        self.firewall.policy_invalid = True
+        self.assertEqual(self.command(operation).returncode, 0)
+        self.assertEqual((self.runtime / "admin/loaded").stat().st_mode & 0o777, 0o600)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        count = len(self.firewall.requests)
+        self.firewall.policy_invalid = False
+        control = self.runtime / "admin/control"
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+            client.connect(str(control))
+            pid, _, _ = struct.unpack("3i", client.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            os.kill(pid, signal.SIGTERM)
+        deadline = time.monotonic() + 4
+        while control.exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertFalse(control.exists())
+        self.assertEqual(self.command("restore").returncode, 0)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertEqual(len(self.firewall.requests), count)
+        self.assertEqual(path.read_bytes(), saved)
+
+    def test_disconnect_before_manager_start_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("disconnect")
+
+    def test_forget_before_manager_start_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("forget")
+
+    def test_disconnect_before_first_restore_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("disconnect", manager_started=True)
+
+    def test_forget_before_first_restore_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("forget", manager_started=True)
+
     def test_invalid_saved_profile_offline_without_cleanup(self):
         path = self.saved_path()
         path.parent.mkdir(mode=0o700)
