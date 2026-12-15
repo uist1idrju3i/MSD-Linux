@@ -206,7 +206,10 @@ class WiFi(unittest.TestCase):
         cls.build = Path(tempfile.mkdtemp(prefix="wifi-build-"))
         cls.binary = cls.build / "msd-wifi"
         cls.fault = cls.build / "fault.so"
+        cls.storage = tempfile.TemporaryDirectory(prefix="wifi-data-", dir="/run")
+        cls.data = Path(cls.storage.name) / "data"
         options = ["cc", "-Wall", "-Wextra", "-Werror", "-O2", f'-DWIFI_RUN="{cls.runtime}"',
+                   f'-DWIFI_DATA="{cls.data}"',
                    "-DWIFI_UID=0", "-DWIFI_SECOND=20", "-DWIFI_INPUT_TIMEOUT=800",
                    ]
         subprocess.run(options + [str(ROOT / "package/msd-network/wifi.c"), "-lcrypto", "-o", cls.binary], check=True)
@@ -218,9 +221,11 @@ class WiFi(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.temporary.cleanup()
+        cls.storage.cleanup()
         shutil.rmtree(cls.build)
 
     def setUp(self):
+        (self.data / "etc").mkdir(parents=True, mode=0o700)
         self.runtime.mkdir()
         (self.runtime / "wifi/ctrl").mkdir(parents=True, mode=0o700)
         self.supplicant = Supplicant(self.runtime / "wifi/ctrl/wlan0")
@@ -249,6 +254,7 @@ class WiFi(unittest.TestCase):
         self.supplicant.close()
         self.firewall.close()
         shutil.rmtree(self.runtime)
+        shutil.rmtree(self.data)
 
     def environment(self, fault="ready"):
         return dict(os.environ, LD_PRELOAD=str(self.fault), MSD_WIFI_FAULT=fault)
@@ -261,7 +267,8 @@ class WiFi(unittest.TestCase):
         def session():
             os.setsid()
             fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
-        process = subprocess.Popen([self.binary, operation], stdin=slave, stdout=slave, stderr=slave,
+        arguments = operation if isinstance(operation, list) else [operation]
+        process = subprocess.Popen([self.binary] + arguments, stdin=slave, stdout=slave, stderr=slave,
                                    preexec_fn=session, env=self.environment(fault), close_fds=True)
         os.close(slave)
         self.processes.append((process, master))
@@ -306,6 +313,179 @@ class WiFi(unittest.TestCase):
     def test_native_state_address_and_hardening(self):
         result = subprocess.run([self.unit], check=True, capture_output=True)
         self.assertIn(b"WIFI_NATIVE_STATE_ADDRESS_SECRETS=PASS", result.stdout)
+
+    def saved_path(self):
+        return self.data / "etc/msd-network/profile"
+
+    def confirm_storage(self, operation, answer=b"y"):
+        process, master = self.spawn(operation=operation)
+        text = self.receive(process, master, b"Confirm [y/N]")
+        os.write(master, answer + b"\n")
+        text += self.receive(process, master)
+        process.wait(timeout=5)
+        self.assertNotIn(b'fixture"password', text)
+        return process.returncode, text
+
+    def test_save_confirmation_replace_and_generation_race(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertFalse(self.saved_path().exists())
+        result, text = self.confirm_storage("save", b"")
+        self.assertNotEqual(result, 0)
+        self.assertFalse(self.saved_path().parent.exists())
+        result, text = self.confirm_storage("save")
+        self.assertEqual(result, 0, text)
+        self.assertIn(b"filesystem synchronized", text)
+        previous = self.saved_path().read_bytes()
+        self.assertIn(b'fixture"password', previous)
+        result, text = self.confirm_storage("save")
+        self.assertEqual(result, 0, text)
+        self.assertIn(b"will be replaced", text)
+        self.assertEqual(previous, self.saved_path().read_bytes())
+        process, master = self.spawn(operation="save")
+        self.receive(process, master, b"Confirm [y/N]")
+        self.command("disconnect")
+        os.write(master, b"y\n")
+        text = self.receive(process, master)
+        process.wait(timeout=5)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn(b"Profile changed", text)
+        self.assertEqual(previous, self.saved_path().read_bytes())
+
+    def test_forget_saved_rejects_replacement_during_confirmation(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        process, master = self.spawn(operation=["forget", "--saved"])
+        self.receive(process, master, b"Confirm [y/N]")
+        self.assertEqual(self.credentials(password=b"replacement-secret")[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        replacement = self.saved_path().read_bytes()
+        os.write(master, b"y\n")
+        text = self.receive(process, master)
+        process.wait(timeout=5)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn(b"Profile changed", text)
+        self.assertEqual(self.saved_path().read_bytes(), replacement)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+
+    def test_failed_storage_reports_live_ram_profile(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        for operation, present in (("save", True), (["forget", "--saved"], False)):
+            process, master = self.spawn(operation=operation)
+            self.receive(process, master, b"Confirm [y/N]")
+            self.saved_path().parent.chmod(0o755)
+            os.write(master, b"y\n")
+            text = self.receive(process, master)
+            process.wait(timeout=5)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn(b"Storage failed /", text)
+            marker = b"RAM profile: present" if present else b"RAM profile: absent"
+            self.assertIn(marker, text)
+            self.assertIn(marker, self.command("status").stdout)
+            self.assertTrue(self.saved_path().exists())
+            self.saved_path().parent.chmod(0o700)
+
+    def test_forget_saved_cancel_still_erases_ram_then_delete(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        previous = self.saved_path().read_bytes()
+        result, text = self.confirm_storage(["forget", "--saved"], b"n")
+        self.assertNotEqual(result, 0)
+        self.assertIn(b"LUKS2", text)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertEqual(previous, self.saved_path().read_bytes())
+        result, text = self.confirm_storage(["forget", "--saved"])
+        self.assertEqual(result, 0, text)
+        self.assertFalse(self.saved_path().exists())
+
+    def test_restore_without_policy_change_connects_and_remains_once_only(self):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        path.write_bytes(b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
+                         b"test-secret!".ljust(64, b"\0"))
+        path.chmod(0o600)
+        self.assertEqual(self.command("restore").returncode, 0)
+        self.await_status(b"Ready /")
+        self.assertTrue(self.firewall.requests)
+        self.command("disconnect")
+        count = len(self.firewall.requests)
+        self.command("restore")
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertEqual(len(self.firewall.requests), count)
+
+    def test_restore_once_wired_priority_and_disconnect(self):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        path.write_bytes(b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
+                         b"test-secret!".ljust(64, b"\0"))
+        path.chmod(0o600)
+        self.wired(True)
+        self.assertEqual(self.command("restore").returncode, 0)
+        self.await_status(b"RAM profile: present")
+        self.assertFalse(self.firewall.requests)
+        self.wired(False)
+        self.await_status(b"Ready /")
+        self.assertTrue(self.firewall.requests)
+        self.command("disconnect")
+        count = len(self.firewall.requests)
+        self.command("restore")
+        self.wired(True)
+        self.wired(False)
+        self.await_status(b"RAM profile: absent")
+        self.assertEqual(len(self.firewall.requests), count)
+
+    def assert_manual_stop_before_restore(self, operation, manager_started=False):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        saved = (b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
+                 b"test-secret!".ljust(64, b"\0"))
+        path.write_bytes(saved)
+        path.chmod(0o600)
+        if manager_started:
+            self.assertEqual(self.credentials()[0].returncode, 0)
+        self.firewall.policy_invalid = True
+        self.assertEqual(self.command(operation).returncode, 0)
+        self.assertEqual((self.runtime / "admin/loaded").stat().st_mode & 0o777, 0o600)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        count = len(self.firewall.requests)
+        self.firewall.policy_invalid = False
+        control = self.runtime / "admin/control"
+        with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as client:
+            client.connect(str(control))
+            pid, _, _ = struct.unpack("3i", client.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+            os.kill(pid, signal.SIGTERM)
+        deadline = time.monotonic() + 4
+        while control.exists() and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertFalse(control.exists())
+        self.assertEqual(self.command("restore").returncode, 0)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertEqual(len(self.firewall.requests), count)
+        self.assertEqual(path.read_bytes(), saved)
+
+    def test_disconnect_before_manager_start_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("disconnect")
+
+    def test_forget_before_manager_start_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("forget")
+
+    def test_disconnect_before_first_restore_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("disconnect", manager_started=True)
+
+    def test_forget_before_first_restore_suppresses_restore(self):
+        self.assert_manual_stop_before_restore("forget", manager_started=True)
+
+    def test_invalid_saved_profile_offline_without_cleanup(self):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        path.write_bytes(b"invalid")
+        path.chmod(0o600)
+        temporary = path.with_name("profile.tmp")
+        temporary.write_bytes(b"unfinished")
+        self.assertNotEqual(self.command("restore").returncode, 0)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+        self.assertFalse(self.firewall.requests)
+        self.assertEqual(temporary.read_bytes(), b"unfinished")
 
     def wired(self, value):
         self.firewall.wired = value
@@ -483,6 +663,7 @@ class WiFi(unittest.TestCase):
 
     def test_address_notification_before_link_is_not_ready(self):
         process, text = self.credentials(fault="prelink")
+        self.assertEqual((self.runtime / "admin/control.bind-mode").read_text(), "600\n")
         self.assertNotEqual(process.returncode, 0)
         self.assertNotIn(b"Ready /", text)
         self.assertIn(b"Address acquisition failed /", text)

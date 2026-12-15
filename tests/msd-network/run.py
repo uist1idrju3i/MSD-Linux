@@ -14,6 +14,8 @@ import qemu
 from capture_diagnostics import instrument
 from wifi_tests import WiFi
 from monitor_tests import Monitor
+from store_tests import Store
+from persist_accept_tests import PersistAcceptance
 
 
 ROOT = Path(__file__).resolve().parents[2]
