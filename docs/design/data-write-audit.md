@@ -6,13 +6,15 @@ DNS段階3の`/data/msd-dns/root.key`保存は初期化ではなく、更新の�
 [service台帳](service-write-audit.md)と[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)に条件とQEMU確認を記録しました。
 このbranchでは実装済みですが、実SDの耐電断性と実機表示は未確認です。
 
-## Wi-Fi段階3の保存（受入れ未完了）
+## Wi-Fi段階3の保存（QEMUと実機を区別）
 
 保存先は`/data/etc/msd-network/profile`の1件だけ。
 明示操作の同意後だけ一時file、rename又はunlink、directory同期を行い、
 progress中にsyncfsでBtrfsのtransactionを待つ。
 読込み時・通常接続時・取消時に作成や掃除を行わない。
-操作後のblock増分は[実験記録](../experiments/2026-12-15-p1-wifi-persist.md)へ条件別に記録する。
+QEMUのprogress中の増分は、WPA2保存880 sectors、SAE保存608 sectors、削除は各472 sectorsだった。
+いずれも終了後40秒は全partitionで0。loader・自動接続・非保存操作も0だった。
+有線待機・故障停止・強制停止と失敗も[追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)へ条件別に記録する。
 この変更で通常mountのmetadata書込みや実SDのFTLまで解決したとは扱わない。
 BtrfsのCoWとSDのFTLによる残存は物理消去を保証できず、保護はLUKS2に依存する。
 

@@ -59,7 +59,7 @@ ICMP black holeへの対処と、Wi-Fiの損失を誤検出してMSSを下げる
 [値の比較](../research/component-options/dhcp-limits.md)と[実験](../experiments/2026-12-14-p1-tcp-mtu-probing.md)へ記す。
 今回の試験条件と未確認事項は[実験記録](../experiments/2026-12-14-p1-msd-wifi.md)に記す。
 
-## Wi-Fiの明示保存（P1段階3、受入れ未完了）
+## Wi-Fiの明示保存（P1段階3）
 
 `sudo msd-wifi save`は現在のRAM profileを1件だけ保存する。
 既定Nの確認では、解錠後の自動接続と、既存設定の置換を英日で案内する。
@@ -83,6 +83,8 @@ workerの同期を待つ間も、管理processが段階・経過秒・中断保�
 書込み前は取消可、開始後のsignalは安全な区切りまで保留する。
 
 S45はfirewallとmonitorのgate成功後に管理側へrestoreを要求する。
+制御socketはbind時から0600にし、呼出し元のumaskを戻す。
+clientはroot所有・socket型・0600の厳格な検査を維持する。
 管理側はRAMの一度限りのmarkerを作り、保存fileを読む。
 親directoryを含めてsymlinkを拒否し、root所有・書込み権限を検査する。
 保存directoryとfileのmodeは上記の値に厳密一致させる。
@@ -101,8 +103,8 @@ BtrfsのCoW、snapshotとSDのFTLのため、物理消去は保証しない。
 残存blockはLUKS2に頼る論理削除であり、漏洩が疑われるpasswordはAP側で変更する。
 この限界は削除画面でも英日で表示する。
 
-host・QEMUの結果と未確認項目は[段階3の実験記録](../experiments/2026-12-15-p1-wifi-persist.md)で管理する。
-操作後のwrite 0と全受入れを確認するまで、段階3の完了とは扱わない。
+host・QEMUの結果と未確認項目は[段階3の追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)で管理する。
+操作後40秒のwrite増分は0だった。QEMUの合否と、実機・SD・FTL・画面の未確認を分ける。
 
 ## 有線優先とWi-Fiの待機
 
