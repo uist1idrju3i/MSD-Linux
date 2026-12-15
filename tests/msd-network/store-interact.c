@@ -31,6 +31,10 @@ int main(int argc, char **argv)
         if (ready <= 0) { kill(child, SIGKILL); break; }
         ssize_t count = read(master, output + length, sizeof(output) - length - 1);
         if (count <= 0) break;
+        if (fwrite(output + length, 1, count, stdout) != (size_t)count || fflush(stdout)) {
+            kill(child, SIGKILL);
+            break;
+        }
         length += count;
         if (!sent && strstr(output, "Confirm [y/N]")) {
             if (write(master, argv[2], 1) != 1 || write(master, "\n", 1) != 1) break;
@@ -40,6 +44,5 @@ int main(int argc, char **argv)
     }
     while (waitpid(child, &status, 0) < 0) if (errno != EINTR) return 2;
     close(master);
-    fwrite(output, 1, length, stdout);
     return sent && WIFEXITED(status) && WEXITSTATUS(status) == (!strcmp(argv[2], "y") ? 0 : 1) ? 0 : 1;
 }
