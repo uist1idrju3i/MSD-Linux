@@ -39,6 +39,26 @@ class PowerOptions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing parser"):
             POWER.fields("other[] = {};", "x")
 
+    def test_undocumented_dhcpcd_options_are_file_settings(self):
+        code = 'cf_options[] = {{"noconfigure", 0}, {"metric", 1}};'
+        manual = ".It Ic metric Ar metric\nUse this metric.\n.It Ic interface Ar interface\n"
+        rows = POWER.dhcpcd_settings(code, manual)
+        self.assertEqual(set(rows), {"noconfigure", "metric", "interface"})
+        source, evidence = rows["noconfigure"]
+        self.assertTrue(source.endswith("src/if-options.c"))
+        self.assertIn("設定file", evidence)
+        self.assertIn("parse_config_line", evidence)
+        self.assertNotIn("CLI/control", evidence)
+        self.assertTrue(rows["metric"][0].endswith("src/dhcpcd.conf.5.in"))
+        self.assertIn("Use this metric.", rows["metric"][1])
+
+    def test_empty_dhcpcd_settings(self):
+        self.assertEqual(POWER.dhcpcd_settings("cf_options[] = {};", ""), {})
+
+    def test_missing_dhcpcd_parser_rejected(self):
+        with self.assertRaisesRegex(ValueError, "missing parser"):
+            POWER.dhcpcd_settings("other[] = {};", ".It Ic metric\n")
+
     def test_kconfig_keeps_conditional_defaults(self):
         rows = POWER.kconfigs("config FOO\n bool\n default y if BAR\nconfig BAZ\n tristate\n")
         self.assertEqual([r[0] for r in rows], ["FOO", "BAZ"])

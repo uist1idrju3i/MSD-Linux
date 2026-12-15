@@ -13,7 +13,7 @@ missing/extra/重複、sourceと生成設定のhashの変化を検出する。
 |---|---|---|
 | wpa build | defconfigとMakefileに出る全`CONFIG_*`。末尾underscoreの展開用prefixはoptionでないため除外 | [network](power-network-options.csv) |
 | wpa runtime | config.cの`ssid_fields[]`と`global_fields[]`。ifdef前の集合で、未buildの機能も含む。deprecated aliasも残す | 同上 |
-| dhcpcd runtime | if-options.cの全`cf_options[]`とdhcpcd.conf.5.inの設定項目の和集合。CLI/control操作も区別して収録 | 同上 |
+| dhcpcd runtime | if-options.cの全`cf_options[]`とdhcpcd.conf.5.inの設定項目の和集合。man未掲載の項目も設定fileから共通parserへ渡る | 同上 |
 | Buildroot | wpa_supplicant、dhcpcd、powertop、linux-tools、iw、wireless-regdb、bluez5_utilsのConfig.inの全symbol | 同上 |
 | kernel Kconfig | net/wireless、net/mac80211、brcm80211、cpufreq、cpuidle、drivers/base/power、kernel/power、thermal、net/bluetooth、drivers/bluetooth、vc4、media/i2c、usb/core、opp以下の全Kconfig。time/Kconfig、Kconfig.hz、Kconfig.preempt、drivers/base/Kconfigも対象 | [kernel](power-kernel-options.csv) |
 | CONFIG_PM系 | 選択directory外も、kernelの全Kconfigを走査して`PM*`と`ENERGY_MODEL`を追加。PMBUS等の電力管理以外も除外しない | 同上 |
@@ -68,6 +68,14 @@ help内の説明・設定例とバックスラッシュで継続した条件は�
 `fragment_size`の既定は`DEFAULT_FRAGMENT_SIZE`（1398）、
 `sim_num`は`DEFAULT_USER_SELECTED_SIM`（1）であり、0/NULLという初版の記録を訂正した。
 数値の定義は固定版config_ssid.h。これらを製品で明示設定したという意味ではない。
+
+dhcpcdのman未掲載の項目をCLI/control専用とした初版の分類も誤りだった。
+固定版if-options.cのread_configからparse_config_line、
+cf_optionsの名前解決、parse_optionへ進む経路を確認した。
+例として`noconfigure`は`O_NOCONFIGURE`へ対応し、`DHCPCD_CONFIGURE`を消す。
+行自体は初版から表にあったが、修正版では説明と参照先を訂正し、
+man未掲載であることを設定fileから除外する理由にしない。
+各項目の効果と制約はparse_optionの各caseで確認する。
 
 ## 再現
 

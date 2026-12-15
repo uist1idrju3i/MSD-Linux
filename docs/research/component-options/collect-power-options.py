@@ -43,6 +43,21 @@ def eap_members(text):
         table(text, "ssid_fields"))}
 
 
+def dhcpcd_settings(code, manual):
+    tokens = fields(code, "cf_options") | set(
+        re.findall(r"^\.It (?:Op )?Ic ([a-z][a-z0-9_-]*)", manual, re.M))
+    result = {}
+    for token in sorted(tokens):
+        section = re.search(r"^\.It (?:Op )?Ic " + re.escape(token) + r"\b.*?(?=^\.It |\Z)",
+                            manual, re.M | re.S)
+        result[token] = (
+            DHCP + ("src/dhcpcd.conf.5.in" if section else "src/if-options.c"),
+            section[0] if section else
+            "man未掲載。設定fileのparse_config_lineはcf_optionsで名前解決し、"
+            "parse_optionへ渡す。効果・制約は各caseに従う")
+    return result
+
+
 def kconfigs(text):
     rows, body = [], []
     name, help_indent, continued = None, None, False
@@ -144,14 +159,10 @@ def collect(build):
     code = read(dhcp / "src/if-options.c")
     manual = read(dhcp / "src/dhcpcd.conf.5.in")
     conf = read(ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf")
-    tokens = set(re.findall(r'\{\s*"([^"]+)"', table(code, "cf_options"))) | set(
-        re.findall(r"^\.It (?:Op )?Ic ([a-z][a-z0-9_-]*)", manual, re.M))
-    for token in sorted(tokens):
-        section = re.search(r"^\.It (?:Op )?Ic " + re.escape(token) + r"\b.*?(?=^\.It |\Z)", manual, re.M | re.S)
+    for token, (source, evidence) in dhcpcd_settings(code, manual).items():
         current = " ; ".join(re.findall(r"^" + re.escape(token) + r"(?:[ \t]+.*)?$", conf, re.M))
         add("dhcpcd-runtime", token, "manの個別記述とif-options.cの初期化を参照",
-            current or "未指定。上流の既定/検出に従う", DHCP + "src/dhcpcd.conf.5.in",
-            section[0] if section else "src/if-options.c:cf_optionsのCLI/control操作。設定file項目とは区別")
+            current or "未指定。上流の既定/検出に従う", source, evidence)
     kernel = build / "build/linux-custom"
     kcurrent = assignments(read(kernel / ".config"))
     brcurrent = assignments(read(build / ".config"))
