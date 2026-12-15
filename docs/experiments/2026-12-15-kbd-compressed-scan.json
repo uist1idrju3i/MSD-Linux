@@ -1,0 +1,11 @@
+{
+  "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+  "module": "output-kernel-hardening-product/target/lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-designware-core.ko.xz",
+  "source_sha256": "12c1038c0aec9bb62defd55cedc2b818a5a208a85e78c5139b3efb54b4ca0660",
+  "sign_file_sha256": "4b772314365d02b41e4680eed4ea85f08ca8562e0164d2fec0c34702bec808f8",
+  "config_sha256": "dd4a068173b9852f461bd9a60a7e60e53284534d463de57f5456b0fc7d76ed5d",
+  "xz_control_sha256": [
+    "33eb878b8a5282d073e4cad603567f42fba600ebc103c28881719d62521e40ad",
+    "33eb878b8a5282d073e4cad603567f42fba600ebc103c28881719d62521e40ad"
+  ]
+}

@@ -2,10 +2,12 @@
 
 import csv
 import base64
+import gzip
 import hashlib
 import importlib.util
 import io
 import json
+import lzma
 import os
 from pathlib import Path
 import re
@@ -1455,6 +1457,84 @@ class OpenSSLFeatures(unittest.TestCase):
                     self.assertTrue(all("aborted" in row["note"] for row in rows if row["variant"] == "baseline-A"))
                 else:
                     self.assertTrue(all(row["valid"] == "false" for row in rows if row["metric"] == "modules"))
+
+
+class KbdCompression(unittest.TestCase):
+    def exercise(self, suffix, compress):
+        tool = BOARD / "tools/prune-kbd.py"
+        for label, data, accepted in (("empty", b"", True), ("unused", b"module body", True),
+                                      ("reference", b"\x00setfont\x00", False),
+                                      ("second-stream", b"\x00setfont\x00", False),
+                                      ("broken", None, False)):
+            with self.subTest(suffix=suffix, label=label), tempfile.TemporaryDirectory() as temporary:
+                target = Path(temporary) / "target"
+                put(target / "usr/bin/loadkeys", "retained")
+                removable = target / "usr/bin/setfont"
+                put(removable, "unused")
+                path = target / ("lib/module.ko" + suffix)
+                encoded = compress(data) if data is not None else b"invalid compression"
+                if label == "second-stream":
+                    encoded = compress(b"unused") + encoded
+                put(path, encoded)
+                result = subprocess.run([sys.executable, str(tool), str(target)], capture_output=True)
+                self.assertEqual(result.returncode == 0, accepted, result.stderr)
+                self.assertEqual(removable.exists(), not accepted)
+                if label in ("reference", "second-stream"):
+                    self.assertIn(b"[setfont]", result.stderr)
+
+    def test_gzip(self):
+        self.exercise(".gz", gzip.compress)
+
+    def test_xz(self):
+        self.exercise(".xz", lzma.compress)
+
+    @unittest.skipUnless(shutil.which("zstd"), "host zstd is required")
+    def test_zstd(self):
+        def compress(data):
+            return subprocess.run(["zstd", "-q", "-c"], input=data, check=True,
+                                  stdout=subprocess.PIPE).stdout
+        self.exercise(".zst", compress)
+
+    def test_compressed_metadata_is_not_a_reference(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "target"
+            put(target / "usr/bin/loadkeys", "retained")
+            put(target / "usr/bin/setfont", "unused")
+            stream = io.BytesIO()
+            with gzip.GzipFile(fileobj=stream, mode="wb", filename="setfont", mtime=0) as output:
+                output.write(b"module body")
+            self.assertIn(b"setfont", stream.getvalue())
+            put(target / "lib/module.ko.gz", stream.getvalue())
+            command(sys.executable, BOARD / "tools/prune-kbd.py", target)
+            self.assertFalse((target / "usr/bin/setfont").exists())
+
+    def test_compressed_symlink_names_are_checked(self):
+        for suffix in (".gz", ".xz", ".zst"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as temporary:
+                target = Path(temporary)
+                put(target / "usr/bin/loadkeys", "retained")
+                put(target / "usr/bin/setfont", "unused")
+                (target / ("module" + suffix)).symlink_to("setfont")
+                result = subprocess.run([sys.executable, str(BOARD / "tools/prune-kbd.py"), str(target)],
+                                        capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"[setfont]", result.stderr)
+                self.assertTrue((target / "usr/bin/setfont").exists())
+
+    def test_missing_zstd_fails_closed(self):
+        spec = importlib.util.spec_from_file_location("kbd_prune", BOARD / "tools/prune-kbd.py")
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            put(target / "usr/bin/loadkeys", "retained")
+            put(target / "usr/bin/setfont", "unused")
+            put(target / "module.zst", b"compressed")
+            with mock.patch.dict(os.environ, {"HOST_DIR": str(target / "missing-host")}), \
+                    mock.patch.object(tool.shutil, "which", return_value=None):
+                with self.assertRaisesRegex(ValueError, "without host zstd"):
+                    tool.prune(target)
+            self.assertTrue((target / "usr/bin/setfont").exists())
 
 
 if __name__ == "__main__":
