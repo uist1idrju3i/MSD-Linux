@@ -110,11 +110,11 @@ CSVの初回生成だけに`--record`を使う。既存fileがある場合は上
 
 ## 固定版と最新版
 
-2026-12-15に上流release一覧を参照した。更新作業ではなく比較だけである。
+2026-12-15に上流release一覧を参照した。当初は比較だけを行い、その後のwpa_supplicant更新で生成表と入力hashを2.12.2へそろえた。他の部品は更新しない。
 
 | 対象 | 固定 | 参照した最新版 | 今回の差分 |
 |---|---|---|---|
-| wpa_supplicant | 2.12 | 2.12.2 | defconfig/MakefileのCONFIG集合、global/network field集合に追加・削除なし。2.12.1のCLI `-x`とsecurity修正は別の変更で、設定集合不変でも更新不要とはならない |
+| wpa_supplicant | 2.12.2 | 2.12.2 | 2.12からの更新でdefconfig/MakefileのCONFIG集合、global/network field集合に追加・削除なし。CLI等の採否は下表。securityは[更新判断](../dependencies/wpa-supplicant-2.12.2.md)に分ける |
 | dhcpcd | 10.5.2 | 10.5.3 | cf_options集合の追加・削除なし。option decoderの型・境界処理等に差があり、token不変は動作不変ではない |
 | Raspberry Pi kernel | 6.18.64-v8相当の固定commit | kernel.orgではstable 7.3.9、同LTSは6.18.68 | upstream stableとRaspberry Pi固有patchは別。全Kconfig/driverの版間差分は今回未確認 |
 | firmware/Buildroot | 上記固定commit | fixed recipeを正本とした | firmwareの非公開内部設定と、上流最新版の全option差分は未確認。今回の採用・更新はない |
@@ -126,6 +126,13 @@ CSVの初回生成だけに`--record`を使う。既存fileがある場合は上
 - [dhcpcd 10.5.3](https://github.com/NetworkConfiguration/dhcpcd/releases/tag/v10.5.3)
 - [kernel.org release一覧](https://www.kernel.org/releases.json)
 
-既定値の全ての版間差、全security patchの到達性、容量、RAM、起動時間、
-実機の電力・RF・省電力復帰は未確認である。
-これらをmissing=0の出力で確認済みとは扱わない。
+### 2.12.2までの新しい引数・AP設定
+
+| option | 既定 | 製品の値 | 効果と副作用 | 確認と採否 |
+|---|---|---|---|---|
+| wpa_supplicant `-x` | prefix制限なし | 未指定 | 設定fileの先頭pathを制限する。制限外の追加設定は読書きできなくなる。省電力への効果は未確認 | sourceは2.12.2の`main.c`と`config_file.c`。固定RAM設定と権限制限controlのみを使うため追加指定しない。任意設定を公開する時にhost/QEMUで再評価 |
+| hostapd `gas_max_peers` | 10 | hostapd/APをbuildしない | GAS serverのpeer数上限とglobal peer追跡を追加する。上限超過で要求を処理しない。省電力への効果は未確認 | sourceは同tagの`hostapd/config_file.c`、`src/ap/ap_config.c`、`src/ap/gas_serv.c`。STA専用製品へAPを追加しない |
+
+全ての部品の既定値の版間差、実機の電力・RF・省電力復帰は未確認である。
+wpa_supplicantの静的な修正別判定と容量・起動の測定は[更新記録](../../experiments/2026-12-15-wpa-supplicant-2.12.2.md)に分ける。
+missing=0を不正frameの動的検証や電力効果の証拠とはしない。

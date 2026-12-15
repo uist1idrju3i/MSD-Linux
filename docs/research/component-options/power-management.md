@@ -10,7 +10,7 @@
 
 固定版はBuildroot 2026.11 `fdd5941`、Raspberry Pi kernel
 `a40f735325391b1705161b07f36ed45e1bf04521`（生成版6.18.64-v8）、
-wpa_supplicant 2.12、dhcpcd 10.5.2。
+wpa_supplicant 2.12.2（初回調査時は2.12）、dhcpcd 10.5.2。
 生成済みの`output-kernel-hardening-product`を読み、設定とDTBのhashを
 [採取記録](power-option-sources.json)へ保存した。これは実機の稼働値の採取ではない。
 生成値がない項目を「無効」「0」と決め付けず、未指定・未採取と分ける。
@@ -25,11 +25,9 @@ wpa_supplicant 2.12、dhcpcd 10.5.2。
 
 ## 推奨の順序
 
-1. **wpa_supplicantの更新を別件で優先評価する。** 公開最新版2.12.2のChangeLogには
-   2.12.1のSAE処理の解放済み領域参照・二重解放・異常終了等と、2.12.2の追加修正がある。
-   製品は`CONFIG_SAE=y`である。ただし、個々の脆弱な分岐への到達は今回調べていない。
-   非該当とは判断せず、更新担当がsecurity advisoryとpatchを確認する必要がある。
-   今回は版を変更しない。[上流ChangeLogを含むsource](https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz)。
+1. **wpa_supplicant更新を省電力変更と分ける。** 初回調査で先行評価を推奨し、その後の別件の依頼で
+   2.12.2へ更新した。[全変更・修正ごとの到達性と採否](../dependencies/wpa-supplicant-2.12.2.md)を参照する。
+   SAE等の有効な機能と未buildのEAP/meshを分け、省電力のための新機能は追加しない。
 2. 併用方式はまず試験用の写しで検証する。metricは設定済みだが、停止policyが残るため、
    metricだけを変えても併用にはならない。
 3. governor、無線PS、backlight、周期的なwake-upを個別に比較する。
@@ -126,7 +124,8 @@ backlightの根拠は
 - RTとHz変更を検討する場合の入力/audio遅延の上限。
 - roamingを維持するか、固定APだけに限定できるか。PSで許容する遅延・瞬断の範囲。
 - 接続中のセッションを切り替え時も維持する必要があるか。metricだけでは保証できない。
-- wpa_supplicant更新を併用実装に先行させるか。security評価を優先することを推奨する。
+
+初回調査で挙げたwpa_supplicant更新の先行評価は、別件として依頼され実施した。併用方式は未実装であり、以下のQEMU案もまだ実行していない。
 
 ## 併用方式のQEMU事前検証案
 

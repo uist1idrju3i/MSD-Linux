@@ -16,7 +16,7 @@
 
 ## wpa_supplicant
 
-固定2.12の`config.c`にあるglobal/network parserを
+固定2.12.2の`config.c`にあるglobal/network parserを
 [全表](power-network-options.csv)へ列挙した。build条件で無効になるものも除外しない。
 `disable_*`も名前だけで一括設定しない。
 生成`.config`ではSAE・nl80211・control socket・OpenSSL・BGSCAN_SIMPLEが有効。
@@ -45,7 +45,7 @@ sampleにある値を、実装の既定と無条件に同一視しない。
 | その他の`disable_*`、AP/P2P/mesh/EAP/WPS等 | 全parser fieldとbuild条件を[全表](power-network-options.csv)へ記録 | 製品で未buildの機能を含む | 省電力の直接効果は未確認。無効化は機能ごとに異なる | roaming/BTM/暗号方式を壊し得る | 構成はhost、実効は実機 | 現在のstation専用の採否を維持。未選択機能を追加しない |
 | `pmf`、`update_config`、control socket | 固定sourceの初期値とは別に製品が明示 | pmf=2、update_config=0、RAMのcontrol socket | securityとwrite禁止のための設定 | PMF非対応APには接続できない。秘密の永続出力を許さない | QEMU/実機 | 必ず維持 |
 
-一次資料は[2.12 source](https://w1.fi/releases/wpa_supplicant-2.12.tar.gz)内の
+一次資料は[2.12.2 source](https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz)内の
 上記config filesと`bgscan_simple.c`、`bgscan_learn.c`、`autoscan_*.c`。
 build optionのrecipe外指定は`package/msd-network/msd-network.mk`が
 `WPA_SUPPLICANT_CONFIG_ENABLE/DISABLE`を調整する既存方式で可能。

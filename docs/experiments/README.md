@@ -1,5 +1,7 @@
 # 実験記録
 
+- [wpa_supplicant 2.12.2](2026-12-15-wpa-supplicant-2.12.2.md)：dirclean・patch・製品build・host・QEMU・legal-info・SBOMの更新確認。
+
 - [P1のWi-Fi保存の追加受入れ](2026-12-15-p1-wifi-persist-acceptance.md)：修正image、有線・故障・強制停止、socket競合と失敗の証拠。
 - [P1のWi-Fi保存](2026-12-15-p1-wifi-persist.md)：初期実装・厳格loader・同期窓と再起動の記録。
 

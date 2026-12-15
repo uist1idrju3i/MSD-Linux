@@ -12,7 +12,7 @@ DEST = Path(__file__).resolve().parent
 COLUMNS = ("surface", "option", "default", "current", "effect", "side_effect",
            "verification", "recommendation", "source", "evidence")
 LINUX = "https://github.com/raspberrypi/linux/blob/a40f735325391b1705161b07f36ed45e1bf04521/"
-WPA = "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz : wpa_supplicant/"
+WPA = "https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz : wpa_supplicant/"
 BR = "https://github.com/buildroot/buildroot/blob/fdd5941e9753447802dc5fdcd67da3fc31f86659/package/"
 DHCP = "https://github.com/NetworkConfiguration/dhcpcd/blob/v10.5.2/"
 FW = "https://github.com/LibreELEC/brcmfmac_sdio-firmware-rpi/blob/6596d332eaadd63e2413e3937715a084f61c39e2/"
@@ -122,7 +122,7 @@ def collect(build):
             "現状維持。重点項目だけを別の検証で比較する",
             source, " ".join(evidence.split()))))
 
-    wpa = build / "build/wpa_supplicant-2.12/wpa_supplicant"
+    wpa = build / "build/wpa_supplicant-2.12.2/wpa_supplicant"
     config = read(wpa / "config.c")
     launcher = read(ROOT / "package/msd-network/wifi.c")
     settings_block = re.search(r"const char \*settings\[\]\s*=\s*\{(.*?)\};", launcher, re.S)
@@ -254,7 +254,7 @@ def main():
     else:
         print(f"POWER_OPTION_SOURCES=PASS files={len(sources)}")
     if args.latest_dir:
-        before = args.build / "build/wpa_supplicant-2.12/wpa_supplicant"
+        before = args.build / "build/wpa_supplicant-2.12.2/wpa_supplicant"
         after = args.latest_dir / "wpa_supplicant-2.12.2/wpa_supplicant"
         changes = {}
         for name in ("ssid_fields", "global_fields"):

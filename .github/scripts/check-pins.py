@@ -376,6 +376,33 @@ def unbound_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return [("Unbound override", pin, latest, state, source)]
 
 
+def wpa_supplicant_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    source = "https://w1.fi/releases/"
+    path = root / "board/cardputerzero/package-overrides.mk"
+    if not path.exists():
+        return []
+    versions = re.findall(r"^override WPA_SUPPLICANT_VERSION\s*=\s*(.*?)\s*$",
+                          path.read_text(), re.M)
+    if not versions:
+        return []
+    pin, latest, state = "未設定", "確認できず", "確認できず"
+    if len(versions) != 1 or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", versions[0]):
+        return [("wpa_supplicant override", pin, latest, state, str(path.relative_to(root)))]
+    pin = versions[0]
+    try:
+        releases = re.findall(r'href="wpa_supplicant-(\d+\.\d+(?:\.\d+)?)\.tar\.gz"',
+                              fetch(source))
+        if not releases:
+            raise ValueError("No stable wpa_supplicant archives")
+        latest = max(releases, key=branch_key)
+        if branch_key(latest) < branch_key(pin):
+            raise ValueError("Pinned wpa_supplicant version newer than release index")
+        state = "最新" if branch_key(pin) == branch_key(latest) else "更新あり"
+    except (OSError, URLError, ValueError) as exc:
+        print(f"wpa_supplicant releases: unavailable: {exc}", file=sys.stderr)
+    return [("wpa_supplicant override", pin, latest, state, source)]
+
+
 def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     source = "https://github.com/rauc/rauc/releases"
     pin, latest, state = "未設定", "確認できず", "確認できず"
@@ -740,6 +767,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows.extend(openssl_rows(root, today or date.today()))
     rows.extend(cryptsetup_rows(root))
     rows.extend(unbound_rows(root))
+    rows.extend(wpa_supplicant_rows(root))
     rows.extend(rauc_rows(root))
     rows.extend(auth_component_rows(root))
     fixed = "unknown"
