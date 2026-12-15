@@ -910,6 +910,9 @@ static void service_client(struct manager *manager, int listener)
             (void)send(client, &status, sizeof(status), MSG_NOSIGNAL);
         } else storage_operation(manager, client, false);
     } else if (request.operation == FORGET || request.operation == DISCONNECT || request.operation == FORGET_SAVED) {
+        uint64_t expected;
+        memcpy(&expected, request.ssid, sizeof(expected));
+        bool changed = request.operation == FORGET_SAVED && expected != manager->status.generation;
         erase_profile(manager);
         manager->status.generation++;
         finish(manager, CANCELLED);
@@ -920,7 +923,8 @@ static void service_client(struct manager *manager, int listener)
         }
         if (!failed) manager->network = -1;
         manager->status.failure = failed ? CONTROL_FAILED : NONE;
-        if (request.operation == FORGET_SAVED) storage_operation(manager, client, true);
+        if (changed) manager->status.failure = PROFILE_CHANGED;
+        if (request.operation == FORGET_SAVED && !changed) storage_operation(manager, client, true);
         else (void)send(client, &manager->status, sizeof(manager->status), MSG_NOSIGNAL);
     } else if (request.operation == RESTORE) {
         restore_once(manager);

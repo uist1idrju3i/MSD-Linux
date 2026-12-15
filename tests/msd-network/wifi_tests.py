@@ -351,6 +351,22 @@ class WiFi(unittest.TestCase):
         self.assertIn(b"Profile changed", text)
         self.assertEqual(previous, self.saved_path().read_bytes())
 
+    def test_forget_saved_rejects_replacement_during_confirmation(self):
+        self.assertEqual(self.credentials()[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        process, master = self.spawn(operation=["forget", "--saved"])
+        self.receive(process, master, b"Confirm [y/N]")
+        self.assertEqual(self.credentials(password=b"replacement-secret")[0].returncode, 0)
+        self.assertEqual(self.confirm_storage("save")[0], 0)
+        replacement = self.saved_path().read_bytes()
+        os.write(master, b"y\n")
+        text = self.receive(process, master)
+        process.wait(timeout=5)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertIn(b"Profile changed", text)
+        self.assertEqual(self.saved_path().read_bytes(), replacement)
+        self.assertIn(b"RAM profile: absent", self.command("status").stdout)
+
     def test_failed_storage_reports_live_ram_profile(self):
         self.assertEqual(self.credentials()[0].returncode, 0)
         self.assertEqual(self.confirm_storage("save")[0], 0)
