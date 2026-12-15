@@ -13,6 +13,12 @@ DNS段階3のRAM追跡と操作中checkpointはこのbranchで実装済みです
 保存の時機と失敗の区別は[service台帳](service-write-audit.md)に従います。
 初回QEMU失敗1件は原因不明のまま残し、実SD・LCD・長期rolloverの確認とは区別します。
 
+Wi-Fi段階3は明示的なsaveとforget --savedだけに保存先の変更を限る。
+syncfsをprogress中に待ち、QEMUで保存・削除後40秒のwrite増分0を確認した。
+時機・権限・失敗は[network設計](network.md#wi-fiの明示保存p1段階3)、
+有線待機・故障停止・強制停止と失敗の記録は[追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)を参照する。
+実SDのFTL、物理電源断、実機表示は未確認である。
+
 ## progressの共通要件
 
 - 2秒以上かかり得る処理では、開始前に何をするかを表示し、実行中は進み具合（割合、件数、bytesのいずれか）を表示します。

@@ -2,15 +2,36 @@
 
 利用者がチャットで決めた方針の記録。実装済みかどうかを「状態」に書く。設計の詳細は各リンク先。
 
+## 有線とWi-Fiを併用する方針（2026-12-15）
+
+利用者は、有線とWi-Fiの両方を接続し、metricで使い分ける方式への変更を決めた。
+実装は別のPRで行う。P1段階3の保存の受入れでは、現行の有線ready時にWi-Fiを待機させる方式を維持する。
+
+## Wi-Fi保存の5つの判断（2026-12-15）
+
+利用者は段階3の設計調査の推奨案をすべて承認した。
+
+1. SSIDと元のpasswordを1件保存し、SAEを維持する。PSKはRAMで導出する。
+2. 保存fileはroot:rootの0600、directoryは0700。UID 202へ読取り権限を広げない。
+3. `msd-wifi save`を既定Nの確認付きにし、保存を解錠後の自動接続への同意とする。有線優先とfirewall gateを維持する。
+4. 同じ起動中のdisconnect/forget後は再読込みしない。`forget --saved`だけを確認付きの永続削除にする。
+5. 削除はLUKS2を前提にした論理削除とし、物理消去を保証しない。保存・削除のBtrfs同期はprogress窓内に収め、操作後のwrite 0を測る。
+
+実装とhost・QEMUの条件を確認済み。実機・SD・表示は未確認。
+[設計](network.md#wi-fiの明示保存p1段階3)と
+[追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)を参照する。
+
 ## 有線優先とWi-Fi待機（2026-12-14）
 
 利用者は、有線のcarrierと使用可能なaddressでreadyを判定する方式を承認した。
 抜去・carrier downの追加猶予は0秒。有線にdefault routeがなくてもWi-Fiを停止する。
 有線ready中のconnect/retryは非0で拒否し、RAM profileを変えない。
 自動復帰は有線優先で中断した接続だけに限り、手動disconnect/forgetを尊重する。
+利用者の判断（#379）によりdisconnectもRAMのprofileとsecretを消去する。
+状態は実装済み。disconnect後のretryにはprofileがないため、connectで資格情報を入れ直す。
 切替中の送信はsupplicant停止まで許容し、その時間差をQEMUで記録する。
 statusと復帰失敗時の案内は英日併記とする。
-状態・切替logはRAMだけで、資格情報の永続保存は承認していない。
+この段階の状態・切替logはRAMだけで、資格情報の永続保存は段階3へ分ける。
 状態は実装済み。QEMUではUSBのauthorizedによる5回の切断・復帰、
 手動停止の尊重、故障停止と操作全体のwrite増分0を確認した。
 carrierだけの喪失と実USB adapterの抜線は実機での確認項目に残す。
