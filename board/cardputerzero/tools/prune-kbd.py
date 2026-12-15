@@ -2,8 +2,11 @@
 """Keep loadkeys and reject references before pruning the known kbd tool set."""
 
 import argparse
+import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 
 
 TOOLS = frozenset("""
@@ -15,6 +18,24 @@ unicode_start unicode_stop psfaddtable psfgettable psfstriptable vlock
 """.split())
 KEEP = frozenset({"loadkeys"})
 DIRECTORIES = ("bin", "sbin", "usr/bin", "usr/sbin")
+
+
+def contents(path, target):
+    if path.is_symlink():
+        return str(path.readlink()).encode()
+    if not path.is_file():
+        return b""
+    decoder_name = {".gz": "gzip", ".xz": "xz", ".zst": "zstd"}.get(path.suffix)
+    if decoder_name:
+        host = Path(os.environ.get("HOST_DIR", target.parent / "host"))
+        decoder = host / "bin" / decoder_name
+        command = str(decoder) if decoder.is_file() else shutil.which(decoder_name)
+        if command is None:
+            raise ValueError("cannot inspect compressed content without host " +
+                             decoder_name + ": " + str(path))
+        return subprocess.run([command, "-dc", "--", str(path)], check=True,
+                              stdout=subprocess.PIPE).stdout
+    return path.read_bytes()
 
 
 def prune(target):
@@ -34,9 +55,10 @@ def prune(target):
     for path in sorted(target.rglob("*")):
         if path in cohort or path.name == "busybox":
             continue
-        data = str(path.readlink()).encode() if path.is_symlink() else path.read_bytes() if path.is_file() else b""
-        if pattern.search(data):
-            consumers.append(str(path.relative_to(target)))
+        matches = sorted(set(pattern.findall(contents(path, target))))
+        if matches:
+            consumers.append(str(path.relative_to(target)) + " [" +
+                             ", ".join(match.decode() for match in matches) + "]")
     if consumers:
         raise ValueError("refusing kbd pruning; references: " + ", ".join(consumers))
     for path in removed:
