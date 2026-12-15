@@ -27,6 +27,30 @@ class PowerOptions(unittest.TestCase):
     def test_assignment_comments_are_not_defaults(self):
         self.assertEqual(POWER.assignments("#CONFIG_FOO=y\nCONFIG_BAR=n\n"), {"CONFIG_BAR": "n"})
 
+    def test_kconfig_help_and_continued_condition_are_not_boundaries(self):
+        text = ("config FOO\n\tbool \"Foo\" \\\n\t\tif BAR\n"
+                "\tdefault y\n\thelp\n\t  if unsure, say Y.\n"
+                "\t  config EXAMPLE\n\t  source code is available.\n\n"
+                "config BAR\n\tbool\n")
+        rows = POWER.kconfigs(text)
+        self.assertEqual([r[0] for r in rows], ["FOO", "BAR"])
+        self.assertIn("default y", rows[0][1])
+        self.assertIn("config EXAMPLE", rows[0][1])
+        self.assertEqual(POWER.kconfigs(""), [])
+
+    def test_indented_choice_symbols_and_block_boundaries(self):
+        text = ("choice\n\tprompt \"Timer frequency\"\n\tdefault HZ_250\n"
+                "\tconfig HZ_100\n\t\tbool \"100\"\n"
+                "\tconfig HZ_250\n\t\tbool \"250\"\n"
+                "  config HZ_300\n    bool \"300\"\n"
+                "\tconfig HZ_1000\n\t\tbool \"1000\"\n"
+                "\tendchoice\nconfig HZ\n\tint\n\tdefault 250 if HZ_250\n")
+        rows = POWER.kconfigs(text)
+        self.assertEqual([r[0] for r in rows], ["HZ_100", "HZ_250", "HZ_300", "HZ_1000", "HZ"])
+        self.assertNotIn("config HZ_250", rows[0][1])
+        self.assertNotIn("endchoice", rows[-2][1])
+        self.assertIn("default 250 if HZ_250", rows[-1][1])
+
     def test_empty_comparison(self):
         POWER.compare({}, [])
 

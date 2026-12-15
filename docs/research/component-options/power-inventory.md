@@ -4,7 +4,7 @@
 
 ## 表の読み方
 
-1848行という行数だけを網羅の根拠にはしない。
+1852行という行数だけを網羅の根拠にはしない。
 固定sourceから抽出した`(surface, option)`集合とCSVの集合を比較し、
 missing/extra/重複、sourceと生成設定のhashの変化を検出する。
 意味、既定、採否の全てを機械が判断する検査ではない。
@@ -48,6 +48,14 @@ PM QoS、nl80211 command、sysctl、config.txt、timer、追加packageの扱い�
 kernelの全subsystem・全sysctl・全firmwareの非公開iovarを網羅したという主張ではない。
 全Kconfig表にはcameraやcpufreqの非対象board向けdriverも含む。
 それらは現行値を維持し、この製品向けに新たに有効化しない。
+
+### Reviewで判明した列挙の欠落
+
+初版ではKconfigのconfig宣言を行頭に限定したため、choice内で字下げされた
+HZ_100/HZ_250/HZ_300/HZ_1000が欠落した。parserと表が同じ欠落を持ち、
+当時のmissing=0では検出できなかった。字下げされた宣言も読み、
+help内の説明・設定例とバックスラッシュで継続した条件は宣言や境界と区別するよう修正した。
+全kernel表は676項目から680項目になった。選択中のHZ_250も表に含む。
 
 ## 再現
 

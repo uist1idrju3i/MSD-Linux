@@ -36,8 +36,33 @@ def fields(text, name):
 
 
 def kconfigs(text):
-    return re.findall(r"^(?:menu)?config\s+(\w+)(.*?)(?=^(?:(?:menu)?config\s+|choice\b|endchoice\b|menu\s|endmenu\b|comment\s|source\s|if\s|endif\b)|\Z)",
-                      text, re.M | re.S)
+    rows, body = [], []
+    name, help_indent, continued = None, None, False
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip(" \t")
+        indent = len(line.expandtabs()) - len(stripped.expandtabs())
+        if continued or (help_indent is not None and
+                         (not stripped.strip() or indent > help_indent)):
+            if name is not None:
+                body.append(line)
+            continued = line.rstrip().endswith("\\")
+            continue
+        help_indent = None
+        declaration = re.match(r"[ \t]*(?:menu)?config[ \t]+(\w+)", line)
+        boundary = re.match(r"[ \t]*(?:choice|endchoice|menu|endmenu|comment|source|rsource|osource|orsource|if|endif)\b", line)
+        if declaration or boundary:
+            if name is not None:
+                rows.append((name, "".join(body)))
+            name = declaration[1] if declaration else None
+            body = [line[declaration.end():]] if declaration else []
+        elif name is not None:
+            body.append(line)
+        if stripped.strip() in ("help", "---help---"):
+            help_indent = indent
+        continued = line.rstrip().endswith("\\")
+    if name is not None:
+        rows.append((name, "".join(body)))
+    return rows
 
 
 def compare(actual, rows):
