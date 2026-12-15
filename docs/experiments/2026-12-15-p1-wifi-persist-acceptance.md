@@ -187,7 +187,8 @@ CIはpush後のHEADを指定して確認し、完了報告に結果を記す。
 
 ## CSVと証拠の取得
 
-[CSV](2026-12-15-p1-wifi-persist-acceptance.csv)は68行で、失敗・負の対照・欠損も区別して残した。
+[CSV](2026-12-15-p1-wifi-persist-acceptance.csv)の初回分は68行で、失敗・負の対照・欠損も区別して残した。
+後記のReview修正後の追試12行を追記し、現在は80行である。
 [証拠archive](2026-12-15-p1-wifi-persist-acceptance-evidence.tar.gz)には
 WPA2/SAE試行04〜05、runtime試行01〜02、cuts試行01〜03、hostの失敗と再試験、
 負の対照01〜03、QEMU負の対照、診断probe、試験sourceと新旧バイナリを収録した。
@@ -207,3 +208,125 @@ VMを再実行せずに、metadata・guest log・生counterからCSVを再生成
 
 納品CSVは`git diff --check`でCRLFを検出したため、生成後にLFへ正規化した。
 archive内は初回のCSV原本を保全し、改行を除く全列・全行の一致を確認した。
+
+## Review修正後の追試
+
+### 計画
+
+対象は`48d5206964b74b293409efb890e9f54fe77a33ca`。
+`msd-network-dirclean`と`msd-network-patch`を実行し、local patch検査の後に製品imageを再生成する。
+他のpackageは既存のbuild出力を使う。性能比較ではない。
+既存と同じprepared fixtureと再利用可能な試験専用seedを使い、
+WPA2・SAEの保存と復元、runtimeのwired・firewall・monitor・ordinaryを各1回確認する。
+合否は既存runnerの終了0と完了markerで判定し、保存・削除後40秒、
+非保存操作ごと、loader・自動接続・idleのguest block counter増分0を要求する。
+特にordinaryではmanagerを起動し得るdisconnectとforgetも個別に確認する。
+既知のcalibration書込みでcounterが増えることも既存runnerが検査する。
+試行は`output/p1-persist-qemu-06`と`output/p1-persist-runtime-03`へ分け、
+失敗・中止も新しい試行番号で残す。QEMUの値を実SD・FTL・実電源断の証拠とは扱わない。
+
+### 再構築と条件
+
+以下はすべて終了0だった。`msd-network`にはlocal patchはなく、
+共通検査は他の対象packageの適用済みpatchをmanifestと照合した。
+
+```sh
+docker/msd-dev make -C output-kernel-hardening-product msd-network-dirclean
+docker/msd-dev make -C output-kernel-hardening-product msd-network-patch
+docker/msd-dev python3 -c 'import sys; from pathlib import Path; sys.path.insert(0,"tests/msd-network"); import qemu; qemu.require_local_patches(Path("output-kernel-hardening-product").resolve()); print("LOCAL_PATCH_PREFLIGHT=PASS")'
+docker/msd-dev make -C output-kernel-hardening-product -j2
+docker/msd-dev output-kernel-hardening-product/host/bin/fakeroot -- python3 tests/msd-network/persist_qemu.py --build output-kernel-hardening-product --prepared output/p1-dhcp-fixture-02 --seed output/p1-tcp-qemu-02/disk.img --out output/p1-persist-qemu-06
+docker/msd-dev output-kernel-hardening-product/host/bin/fakeroot -- python3 tests/msd-network/persist_accept_qemu.py --suite runtime --build output-kernel-hardening-product --prepared output/p1-dhcp-fixture-02 --seed output/p1-tcp-qemu-02/disk.img --out output/p1-persist-runtime-03
+```
+
+出力先は`output-kernel-hardening-product`。packageはdircleanから再構築し、
+kernelなどの他の出力とccacheは既存のwarm状態を使った。
+Linux hostは7.0.0-48-generic、guest kernelは6.18.64-v8、
+Buildrootは2026.11、GCCはBootlin 2026.08-1の15.3.0、QEMUは開発用image内の11.1.3。
+開発用image IDは`sha256:deba513e63d04f6d521ec847e853bf1a46189c559b9bd35aa2a11cef1eeae743`だった。
+binary・sourceとimageのhashを示す。QEMUとkernelの値は起動logでも確認した。
+
+```text
+run-qemu: sha256 d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36  /usr/local/bin/qemu-system-aarch64
+kernel Image: be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19
+rootfs.squashfs: 5767719a91dac691347a41549d6f0caed44926ff4a480d81522f71bf63183a3e
+msd-wifi: 6efd1680f9a47935780cbedeee907180df319ae041d942e3866afbb41bd4d4af
+wifi.c: a0528846cd19f6d3fa64d910fc3ad49c3ddcaf879c70586729133cb559a23cb3
+```
+
+同期後のpackage sourceは元の`wifi.c`と同じhashだった。
+製品targetと各試験rootfsの`msd-wifi`も同じhashだった。
+既存のsort listが存在しないmoduleを指定する`Cannot stat sortlist entry`警告は残った。
+前回のbuild logにも同じ警告があり、kernel版は一致している。
+例示された`xor-neon.ko.xz`については`CONFIG_XOR_BLOCKS=y`でbuilt-inだった。
+sortの優先度を適用できないという警告であり、今回shared build設定は変更していない。
+
+### 結果と書込み
+
+WPA2・SAEの4起動、runtimeのseedを含む5起動はいずれも終了0。
+新しいQEMUの失敗・中止試行はなかった。各条件1回の機能確認であり、
+所要秒から性能や耐久性の結論は出さない。
+
+| 試験 | 終了状態 | 所要秒 | progress増分（sectors） | 操作後40秒の増分 |
+|---|---:|---:|---:|---:|
+| WPA2 save | 0 | 143 | 1152 | 0 |
+| WPA2 restore | 0 | 172 | 対象外 | 0 |
+| WPA2 delete | 0 | restore内 | 472 | 0 |
+| SAE save | 0 | 147 | 608 | 0 |
+| SAE restore | 0 | 173 | 対象外 | 0 |
+| SAE delete | 0 | restore内 | 472 | 0 |
+| runtime seed | 0 | 144 | 880 | 0 |
+
+単位はguest親block counterの512-byte sectorsで、全partitionのcounterも比較した。
+WPA2・SAEとも確認拒否、起動時loaderと自動接続の増分は0だった。
+保存中のWPA2増分1152は前回の880と異なるが、操作後の増分は0だった。
+
+| runtime | 終了状態 | 所要秒 | 非保存操作と試験全体の増分 |
+|---|---:|---:|---:|
+| wired | 0 | 182 | 0 |
+| firewall | 0 | 129 | 0 |
+| monitor | 0 | 128 | 0 |
+| ordinary | 0 | 168 | 各操作0、idle 40秒も0 |
+
+有線ready時の待機、USB論理切断後の復帰、手動停止後の非再接続、
+firewallとmonitorのgateを既存の待機方式のまま確認した。
+ordinaryのstatus・retry・disconnect・connect・保存拒否・削除拒否・
+再connect・plain forgetは、それぞれ増分0だった。
+
+通常のordinaryでは起動時restoreがmanagerを既に起動しているため、
+manager不在からの起動も別の1起動で補った。
+追試用driver`output/pr380_manager_start_qemu.py`は既存runnerと
+runtime試行03の保存済みdiskを使い、ordinaryの後にmanagerを終了させる。
+socketが消えたことを待ってからdisconnectを実行し、socketの再作成とRAM profile不在を確認する。
+forgetでも同じ手順を繰り返し、操作の前後と最後の40秒idleでcounterを比較した。
+変更したguest scriptは試験用のコピーだけで、製品imageと追跡中のrunnerには入れていない。
+
+```sh
+docker/msd-dev output-kernel-hardening-product/host/bin/fakeroot -- python3 output/pr380_manager_start_qemu.py
+```
+
+```text
+PERSIST_ACCEPT_QEMU name=ordinary-manager-start status=0 seconds=213
+PERSIST_OPERATION_WRITES=disconnect-manager-start:0
+PERSIST_OPERATION_WRITES=forget-manager-start:0
+PERSIST_MANAGER_START_IDLE_WRITES=0
+PERSIST_MANAGER_COLD_START=PASS
+```
+
+この1起動も終了0で、manager起動のための永続書込みは観測されなかった。
+強制停止の全境界は今回の対象外であり、再実行していない。
+実機・SD・FTL・物理電源断・LCDは引き続き未確認である。
+
+### 追試の証拠
+
+[追加archive](2026-12-15-p1-wifi-persist-review-evidence.tar.gz)に
+今回の生log・metadata・入力source・実行binary・driver・集計器と、追記後のCSVを収録した。
+旧archiveは変更していない。`manifest.json`の全75 fileをpack後に読み直して照合した。
+集計器は`output/pr380_review_report.py`で、初回の68行を変更せず12行を追記した。
+同じCSVへ再度追記しようとすると停止する。
+
+```text
+LOCAL_PATCH_PREFLIGHT=PASS
+REVIEW_EVIDENCE_MATCH files=75 added_rows=12 total_rows=80
+REVIEW_ARCHIVE_SHA256=2daabc732b9c56b5bd74b793dd9cac6302ccce19dab9439668f23d55283c090a
+```
