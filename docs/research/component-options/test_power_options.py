@@ -1,6 +1,11 @@
+import contextlib
 import importlib.util
+import io
+import json
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("power_options", Path(__file__).with_name("collect-power-options.py"))
 POWER = importlib.util.module_from_spec(SPEC)
@@ -8,6 +13,82 @@ SPEC.loader.exec_module(POWER)
 
 
 class PowerOptions(unittest.TestCase):
+    def version_sources(self, root, empty=False):
+        build, latest = root / "build", root / "latest"
+        for version, token in (("2.12", "old"), ("2.12.2", "new")):
+            directory = latest / ("wpa_supplicant-" + version)
+            for name, text in {
+                "src/common/version.h": f'#define VERSION_STR "{version}"\n',
+                "wpa_supplicant/config.c": 'ssid_fields[] = {}; global_fields[] = {};' if empty else (
+                    'ssid_fields[] = {{ STR(' + token + '_ssid) }};\n'
+                    'global_fields[] = {{ STR(' + token + '_global) }};'),
+                "wpa_supplicant/defconfig": "" if empty else "CONFIG_" + token.upper() + "=y\n",
+                "wpa_supplicant/Makefile": "",
+            }.items():
+                path = directory / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+        for path in (build / "build/dhcpcd-10.5.2/src/if-options.c",
+                     latest / "dhcpcd-10.5.3/src/if-options.c"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('cf_options[] = {{"metric", 0}};')
+        return build, latest
+
+    def test_version_diff_reads_both_versions(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            build, latest = self.version_sources(Path(temporary))
+            result = POWER.version_diff(build, latest)
+            for name, old, new in (("ssid_fields", "old_ssid", "new_ssid"),
+                                   ("global_fields", "old_global", "new_global"),
+                                   ("wpa-build", "CONFIG_OLD", "CONFIG_NEW")):
+                self.assertEqual(result[name], {"added": [new], "removed": [old]})
+            self.assertEqual(set(result["wpa-inputs"]), {"2.12", "2.12.2"})
+            self.assertNotEqual(result["wpa-inputs"]["2.12"]["wpa_supplicant/config.c"],
+                                result["wpa-inputs"]["2.12.2"]["wpa_supplicant/config.c"])
+
+    def test_empty_version_diff(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            build, latest = self.version_sources(Path(temporary), empty=True)
+            result = POWER.version_diff(build, latest)
+            for name in ("ssid_fields", "global_fields", "wpa-build", "dhcpcd-runtime"):
+                self.assertEqual(result[name], {"added": [], "removed": []})
+
+    def test_missing_baseline_file_rejected(self):
+        for name in ("config.c", "defconfig", "Makefile", "../src/common/version.h"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                build, latest = self.version_sources(Path(temporary))
+                (latest / "wpa_supplicant-2.12/wpa_supplicant" / name).unlink()
+                with self.assertRaises(FileNotFoundError):
+                    POWER.version_diff(build, latest)
+
+    def test_mislabeled_version_rejected(self):
+        for version in ("2.12", "2.12.2"):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as temporary:
+                build, latest = self.version_sources(Path(temporary))
+                (latest / ("wpa_supplicant-" + version) / "src/common/version.h").write_text(
+                    '#define VERSION_STR "wrong"\n')
+                with self.assertRaisesRegex(ValueError, "expected wpa_supplicant " + version):
+                    POWER.version_diff(build, latest)
+
+    def test_main_missing_baseline_does_not_print_pass(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            build, latest = self.version_sources(root)
+            (latest / "wpa_supplicant-2.12/wpa_supplicant/config.c").unlink()
+            destination = root / "records"
+            destination.mkdir()
+            for surface in ("network", "kernel", "nvram"):
+                (destination / ("power-" + surface + "-options.csv")).write_text(",".join(POWER.COLUMNS) + "\n")
+            (destination / "power-option-sources.json").write_text(json.dumps({}))
+            output = io.StringIO()
+            with mock.patch.object(POWER, "DEST", destination), \
+                    mock.patch.object(POWER, "collect", return_value=({}, {})), \
+                    mock.patch("sys.argv", ["collect", "--build", str(build), "--latest-dir", str(latest)]), \
+                    contextlib.redirect_stdout(output):
+                with self.assertRaises(FileNotFoundError):
+                    POWER.main()
+            self.assertNotIn("POWER_VERSION_TOKEN_DIFF=PASS", output.getvalue())
+
     def test_parser_fields_and_aliases(self):
         self.assertEqual(POWER.fields('x[] = {{ STR(foo), 0 }, { INT_RANGE(bar, 0, 1) }, {"alias", 0}};', "x"),
                          {"foo", "bar", "alias"})

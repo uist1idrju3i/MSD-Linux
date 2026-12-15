@@ -12,7 +12,7 @@ DEST = Path(__file__).resolve().parent
 COLUMNS = ("surface", "option", "default", "current", "effect", "side_effect",
            "verification", "recommendation", "source", "evidence")
 LINUX = "https://github.com/raspberrypi/linux/blob/a40f735325391b1705161b07f36ed45e1bf04521/"
-WPA = "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz : wpa_supplicant/"
+WPA = "https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz : wpa_supplicant/"
 BR = "https://github.com/buildroot/buildroot/blob/fdd5941e9753447802dc5fdcd67da3fc31f86659/package/"
 DHCP = "https://github.com/NetworkConfiguration/dhcpcd/blob/v10.5.2/"
 FW = "https://github.com/LibreELEC/brcmfmac_sdio-firmware-rpi/blob/6596d332eaadd63e2413e3937715a084f61c39e2/"
@@ -122,7 +122,7 @@ def collect(build):
             "現状維持。重点項目だけを別の検証で比較する",
             source, " ".join(evidence.split()))))
 
-    wpa = build / "build/wpa_supplicant-2.12/wpa_supplicant"
+    wpa = build / "build/wpa_supplicant-2.12.2/wpa_supplicant"
     config = read(wpa / "config.c")
     launcher = read(ROOT / "package/msd-network/wifi.c")
     settings_block = re.search(r"const char \*settings\[\]\s*=\s*\{(.*?)\};", launcher, re.S)
@@ -224,6 +224,40 @@ def collect(build):
     return result, hashes
 
 
+def version_diff(build, latest):
+    inputs = {}
+    texts = {}
+    for version in ("2.12", "2.12.2"):
+        directory = latest / ("wpa_supplicant-" + version)
+        files = ("wpa_supplicant/config.c", "wpa_supplicant/defconfig",
+                 "wpa_supplicant/Makefile", "src/common/version.h")
+        contents = {name: (directory / name).read_bytes() for name in files}
+        header = contents["src/common/version.h"].decode()
+        match = re.search(r'^#define VERSION_STR "([^"]+)"', header, re.M)
+        if not match or match[1] != version:
+            raise ValueError(f"expected wpa_supplicant {version}: {directory}")
+        inputs[version] = {name: hashlib.sha256(content).hexdigest()
+                           for name, content in contents.items()}
+        texts[version] = {name: content.decode() for name, content in contents.items()}
+    before, after = texts["2.12"], texts["2.12.2"]
+    changes = {"wpa-inputs": inputs}
+    for name in ("ssid_fields", "global_fields"):
+        old = fields(before["wpa_supplicant/config.c"], name)
+        new = fields(after["wpa_supplicant/config.c"], name)
+        changes[name] = dict(added=sorted(new - old), removed=sorted(old - new))
+    old = set(re.findall(r"\bCONFIG_[A-Z0-9_]+", before["wpa_supplicant/defconfig"] + before["wpa_supplicant/Makefile"]))
+    new = set(re.findall(r"\bCONFIG_[A-Z0-9_]+", after["wpa_supplicant/defconfig"] + after["wpa_supplicant/Makefile"]))
+    changes["wpa-build"] = dict(added=sorted(new - old), removed=sorted(old - new))
+    old = build / "build/dhcpcd-10.5.2/src/if-options.c"
+    new = latest / "dhcpcd-10.5.3/src/if-options.c"
+    old_tokens = set(re.findall(r'\{\s*"([^"]+)"', table(old.read_text(), "cf_options")))
+    new_tokens = set(re.findall(r'\{\s*"([^"]+)"', table(new.read_text(), "cf_options")))
+    changes["dhcpcd-runtime"] = dict(added=sorted(new_tokens - old_tokens), removed=sorted(old_tokens - new_tokens))
+    changes["archives"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                           for p in sorted(latest.glob("*.tar.*"))}
+    return changes
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
@@ -254,23 +288,7 @@ def main():
     else:
         print(f"POWER_OPTION_SOURCES=PASS files={len(sources)}")
     if args.latest_dir:
-        before = args.build / "build/wpa_supplicant-2.12/wpa_supplicant"
-        after = args.latest_dir / "wpa_supplicant-2.12.2/wpa_supplicant"
-        changes = {}
-        for name in ("ssid_fields", "global_fields"):
-            old = fields((before / "config.c").read_text(), name)
-            new = fields((after / "config.c").read_text(), name)
-            changes[name] = dict(added=sorted(new - old), removed=sorted(old - new))
-        old = set(re.findall(r"\bCONFIG_[A-Z0-9_]+", (before / "defconfig").read_text() + (before / "Makefile").read_text()))
-        new = set(re.findall(r"\bCONFIG_[A-Z0-9_]+", (after / "defconfig").read_text() + (after / "Makefile").read_text()))
-        changes["wpa-build"] = dict(added=sorted(new - old), removed=sorted(old - new))
-        old = args.build / "build/dhcpcd-10.5.2/src/if-options.c"
-        new = args.latest_dir / "dhcpcd-10.5.3/src/if-options.c"
-        old_tokens = set(re.findall(r'\{\s*"([^"]+)"', table(old.read_text(), "cf_options")))
-        new_tokens = set(re.findall(r'\{\s*"([^"]+)"', table(new.read_text(), "cf_options")))
-        changes["dhcpcd-runtime"] = dict(added=sorted(new_tokens - old_tokens), removed=sorted(old_tokens - new_tokens))
-        archives = sorted(args.latest_dir.glob("*.tar.*"))
-        changes["archives"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in archives}
+        changes = version_diff(args.build, args.latest_dir)
         path = DEST / "power-version-diff.json"
         if args.record:
             with path.open("x") as stream:

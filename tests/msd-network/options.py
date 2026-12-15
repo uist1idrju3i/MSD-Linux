@@ -16,7 +16,7 @@ def values(text):
 
 
 def surfaces(build):
-    wpa = build / "build/wpa_supplicant-2.12/wpa_supplicant"
+    wpa = build / "build/wpa_supplicant-2.12.2/wpa_supplicant"
     dhcp = build / "build/dhcpcd-10.5.2"
     final = values((wpa / ".config").read_text())
     defaults = values((wpa / "defconfig").read_text())
@@ -102,7 +102,7 @@ def main():
     for key, (_, adopted) in actual.items():
         if expected[key]["msd_value"] != adopted:
             raise ValueError(f"{key}: expected {expected[key]['msd_value']}, got {adopted}")
-    wpa = values((args.build / "build/wpa_supplicant-2.12/wpa_supplicant/.config").read_text())
+    wpa = values((args.build / "build/wpa_supplicant-2.12.2/wpa_supplicant/.config").read_text())
     required = dict(CONFIG_DRIVER_NL80211="y", CONFIG_CTRL_IFACE="y", CONFIG_MATCH_IFACE="y",
                     CONFIG_SAE="y", CONFIG_NO_TKIP="y", CONFIG_TLS="openssl")
     for token, value in required.items():

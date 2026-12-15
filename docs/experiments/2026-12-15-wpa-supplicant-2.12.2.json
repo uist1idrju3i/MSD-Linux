@@ -1,0 +1,1466 @@
+{
+  "base": "27f21a4f7195d0edf8f01a3abd6ec0dcfbc6f1b7",
+  "branch": "devin/1797333086-wpa-supplicant-2.12.2",
+  "commits_reviewed": 214,
+  "advisories": [
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "AP MLD: Fix link ID validation in Basic MLE parsing",
+      "upstream_commit": "46dd5a4ffc9bcf44cf8fc45120b3e1e5ec922187",
+      "baseline_matching_subject": [
+        "e223bb77dd510c00141e46d71223226ba302765f"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "BSS: Add bounds check for link_id in Basic MLE parsing",
+      "upstream_commit": "aa9d345887389a251c63a3781d2ad2940d079193",
+      "baseline_matching_subject": [
+        "8bbb97cda2bfe8e3c51acad0fade981ebedf970f"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "MLD: Validate MLE Link ID fields in association rejection case",
+      "upstream_commit": "a8531e3d871e6fa72f2f85d91e9f787326b2af8b",
+      "baseline_matching_subject": [
+        "3962fb0a1a2cde1f2ded86452b2e3d6cd87b7f49"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "Verify MLD link ID validity in get_basic_mle_link_id()",
+      "upstream_commit": "56216d113909650ae59621dc2dd16157afb94948",
+      "baseline_matching_subject": [
+        "5f483bd735d3d8cc7ff375fd89cc5d15a35b731e"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "MLD: Verify link ID validity in MLE in reconfiguration cases",
+      "upstream_commit": "e4bd3442c2223802bf8c4a4d868e3b9443c7caf4",
+      "baseline_matching_subject": [
+        "84987e2166e92f3a63dca6e958da9dcfbe8573d0"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "AP MLD: Verify AP MLD link ID validity before updating bitmap of links",
+      "upstream_commit": "ce1a8612e309fe86133ecf05ffb452b0bdf3b035",
+      "baseline_matching_subject": [
+        "256729e88a90153aedf32b5f7681871e5f7bc3df"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "MLD: Fix length check in common info for association failure cases",
+      "upstream_commit": "41c86a2ebed50567c73de23c102c2bf83eb883f2",
+      "baseline_matching_subject": [
+        "02f061eec440b631aade8f1081c61e68fba03dbe"
+      ]
+    },
+    {
+      "advisory": "2026-1-missing-ml-parsing-validation.txt",
+      "subject": "BSS: Fix validation of ML common info length during scan result parsing",
+      "upstream_commit": "595194d0305189922a057e8ea8b743a1bd8d2d29",
+      "baseline_matching_subject": [
+        "8be9b57d26510fb851878808b960251a336ef09b"
+      ]
+    },
+    {
+      "advisory": "2026-2-missing-network-context-validation-for-pmksa-caching.txt",
+      "subject": "Require network_ctx and AKMP match for accepting PMKSA entry",
+      "upstream_commit": "de5e73a03c34d83568afb3183b2b28c8d7641a30",
+      "baseline_matching_subject": [
+        "b0b23f99d136adaba3524fd5b413fceb6bb2735b"
+      ]
+    },
+    {
+      "advisory": "2026-3-unexpected-sae-commit-message-contents-terminating-wpa_suppliant.txt",
+      "subject": "SAE: Fix crash due to NULL pointer dereference in H2E parsing",
+      "upstream_commit": "f12d55ff652ab2e367425c1392510d10d8b9f638",
+      "baseline_matching_subject": [
+        "025af1c2ee90c884bd166321c5063fbf9730e881"
+      ]
+    },
+    {
+      "advisory": "2026-4-incomplete-bounds-checking-of-mesh-ampe-messages-in-wpa_supplicant.txt",
+      "subject": "mesh: Reject AMPE MIC element with length != AES_BLOCK_SIZE",
+      "upstream_commit": "0ef47396926cb8ce4827b6a5a593ebfc270b8e06",
+      "baseline_matching_subject": [
+        "fc8d825344bce3ab0a806780a080b6d6b38cb099"
+      ]
+    },
+    {
+      "advisory": "2026-5-incomplete-radius-message-authenticator-attribute-validation-in-hostapd.txt",
+      "subject": "RADIUS: Fix Message-Authenticator attribute validation",
+      "upstream_commit": "aa02cfa569477f67f3915c8b9a83d1a7ca93693d",
+      "baseline_matching_subject": []
+    }
+  ],
+  "artifacts": {
+    "output/wpa-2.12.2-inputs/baseline-main-sdcard.img": {
+      "bytes": 1241513984,
+      "sha256": "7c6ed799c02926f67a12dc1003afc709ac3ccf7b6099458d8e557da3a9ecc75e"
+    },
+    "output-kernel-hardening-product/images/sdcard.img": {
+      "bytes": 1241513984,
+      "sha256": "a728c2856841f92b604eca13efbea4ed3243b8d8dfa86fd3f7775bff0302ac61"
+    },
+    "output-kernel-hardening-product/images/rootfs.squashfs": {
+      "bytes": 30072832,
+      "sha256": "e920e3b84bb1cf4ff106936837ac9cd4f738f242594dfb7dba6419978d6449cb"
+    },
+    "output-kernel-hardening-product/images/Image": {
+      "bytes": 19257856,
+      "sha256": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"
+    },
+    "output-kernel-hardening-product/build/linux-custom/.config": {
+      "bytes": 229200,
+      "sha256": "dd4a068173b9852f461bd9a60a7e60e53284534d463de57f5456b0fc7d76ed5d"
+    },
+    "output-kernel-hardening-product/build/wpa_supplicant-2.12.2/wpa_supplicant/.config": {
+      "bytes": 25645,
+      "sha256": "a9936071fe8951610d73c9a34f6bbda91ce8e256ab5b85cd35c95e74d95eaaf4"
+    },
+    "output-kernel-hardening-product/target/usr/sbin/wpa_supplicant": {
+      "bytes": 883112,
+      "sha256": "5f7c8516116877f40e75fa4454c1699d7c54649c9a659cac82be428502a3fafa"
+    },
+    "output-kernel-hardening-product/images/sbom.cdx.json": {
+      "bytes": 434254,
+      "sha256": "4dc421088218f8ed4812638d6ef8da2d03d5754234916dddc1674b9457f7d051"
+    },
+    "board/cardputerzero/package-overrides.mk": {
+      "bytes": 1007,
+      "sha256": "ec7e010c6ee746c9d84b1085356788c84e038c812536141ad31f911a2c26e54f"
+    },
+    "board/cardputerzero/patches/wpa_supplicant/wpa_supplicant.hash": {
+      "bytes": 291,
+      "sha256": "98cb6fb2df1cc87b563e6ef144061dbb32f77fd009401e3d34a6bb2c9353ca94"
+    }
+  },
+  "objects": [
+    "build/wpa_supplicant/bgscan.o",
+    "build/wpa_supplicant/bgscan_simple.o",
+    "build/wpa_supplicant/bss.o",
+    "build/wpa_supplicant/bssid_ignore.o",
+    "build/wpa_supplicant/config.o",
+    "build/wpa_supplicant/config_file.o",
+    "build/wpa_supplicant/ctrl_iface.o",
+    "build/wpa_supplicant/ctrl_iface_unix.o",
+    "build/wpa_supplicant/eap_register.o",
+    "build/wpa_supplicant/events.o",
+    "build/wpa_supplicant/main.o",
+    "build/wpa_supplicant/notify.o",
+    "build/wpa_supplicant/op_classes.o",
+    "build/wpa_supplicant/robust_av.o",
+    "build/wpa_supplicant/rrm.o",
+    "build/wpa_supplicant/scan.o",
+    "build/wpa_supplicant/sme.o",
+    "build/wpa_supplicant/src/common/cli.o",
+    "build/wpa_supplicant/src/common/ctrl_iface_common.o",
+    "build/wpa_supplicant/src/common/dragonfly.o",
+    "build/wpa_supplicant/src/common/hw_features_common.o",
+    "build/wpa_supplicant/src/common/ieee802_11_common.o",
+    "build/wpa_supplicant/src/common/ptksa_cache.o",
+    "build/wpa_supplicant/src/common/sae.o",
+    "build/wpa_supplicant/src/common/wpa_common.o",
+    "build/wpa_supplicant/src/common/wpa_ctrl.o",
+    "build/wpa_supplicant/src/crypto/aes-ctr.o",
+    "build/wpa_supplicant/src/crypto/aes-siv.o",
+    "build/wpa_supplicant/src/crypto/crypto_openssl.o",
+    "build/wpa_supplicant/src/crypto/dh_groups.o",
+    "build/wpa_supplicant/src/crypto/random.o",
+    "build/wpa_supplicant/src/crypto/sha1-prf.o",
+    "build/wpa_supplicant/src/crypto/sha256-kdf.o",
+    "build/wpa_supplicant/src/crypto/sha256-prf.o",
+    "build/wpa_supplicant/src/crypto/sha256-tlsprf.o",
+    "build/wpa_supplicant/src/crypto/tls_none.o",
+    "build/wpa_supplicant/src/drivers/driver_common.o",
+    "build/wpa_supplicant/src/drivers/driver_nl80211.o",
+    "build/wpa_supplicant/src/drivers/driver_nl80211_capa.o",
+    "build/wpa_supplicant/src/drivers/driver_nl80211_event.o",
+    "build/wpa_supplicant/src/drivers/driver_nl80211_monitor.o",
+    "build/wpa_supplicant/src/drivers/driver_nl80211_scan.o",
+    "build/wpa_supplicant/src/drivers/drivers.o",
+    "build/wpa_supplicant/src/drivers/linux_ioctl.o",
+    "build/wpa_supplicant/src/drivers/netlink.o",
+    "build/wpa_supplicant/src/drivers/rfkill.o",
+    "build/wpa_supplicant/src/l2_packet/l2_packet_linux.o",
+    "build/wpa_supplicant/src/rsn_supp/pmksa_cache.o",
+    "build/wpa_supplicant/src/rsn_supp/preauth.o",
+    "build/wpa_supplicant/src/rsn_supp/wpa.o",
+    "build/wpa_supplicant/src/rsn_supp/wpa_ie.o",
+    "build/wpa_supplicant/src/utils/base64.o",
+    "build/wpa_supplicant/src/utils/bitfield.o",
+    "build/wpa_supplicant/src/utils/common.o",
+    "build/wpa_supplicant/src/utils/config.o",
+    "build/wpa_supplicant/src/utils/crc32.o",
+    "build/wpa_supplicant/src/utils/edit_simple.o",
+    "build/wpa_supplicant/src/utils/eloop.o",
+    "build/wpa_supplicant/src/utils/ip_addr.o",
+    "build/wpa_supplicant/src/utils/os_unix.o",
+    "build/wpa_supplicant/src/utils/radiotap.o",
+    "build/wpa_supplicant/src/utils/wpa_debug.o",
+    "build/wpa_supplicant/src/utils/wpabuf.o",
+    "build/wpa_supplicant/twt.o",
+    "build/wpa_supplicant/wmm_ac.o",
+    "build/wpa_supplicant/wnm_sta.o",
+    "build/wpa_supplicant/wpa_cli.o",
+    "build/wpa_supplicant/wpa_passphrase.o",
+    "build/wpa_supplicant/wpa_supplicant.o",
+    "build/wpa_supplicant/wpas_glue.o"
+  ],
+  "legal_changes": {
+    "removed": [
+      [
+        "wpa_supplicant",
+        "2.12",
+        "BSD-3-Clause",
+        "README",
+        "wpa_supplicant-2.12.tar.gz",
+        "http://w1.fi/releases",
+        "libnl [LGPL-2.1+] libopenssl [Apache-2.0] libzlib [Zlib] skeleton-init-common [GPL-2.0-or-later] skeleton-init-sysv [GPL-2.0-or-later] toolchain-external-bootlin [unknown]"
+      ]
+    ],
+    "added": [
+      [
+        "wpa_supplicant",
+        "2.12.2",
+        "BSD-3-Clause",
+        "README",
+        "wpa_supplicant-2.12.2.tar.gz",
+        "https://w1.fi/releases",
+        "libnl [LGPL-2.1+] libopenssl [Apache-2.0] libzlib [Zlib] skeleton-init-common [GPL-2.0-or-later] skeleton-init-sysv [GPL-2.0-or-later] toolchain-external-bootlin [unknown]"
+      ]
+    ]
+  },
+  "sbom_wpa": {
+    "bom-ref": "wpa_supplicant",
+    "type": "library",
+    "name": "wpa_supplicant",
+    "version": "2.12.2",
+    "licenses": [
+      {
+        "license": {
+          "id": "BSD-3-Clause"
+        }
+      }
+    ],
+    "cpe": "cpe:2.3:a:w1.fi:wpa_supplicant:2.12.2:-:*:*:*:*:*:*",
+    "externalReferences": [
+      {
+        "type": "source-distribution",
+        "url": "https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz",
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5"
+          }
+        ]
+      }
+    ],
+    "properties": [
+      {
+        "name": "BR_TYPE",
+        "value": "target"
+      }
+    ]
+  },
+  "kernel_config_unchanged": true,
+  "wpa_config_unchanged": true,
+  "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.41",
+  "tracked_override_diff_sha256": "75927bdcad8fbdd1cdf12f58695badc6151be8feb2833b95305bb070ed732ee6",
+  "board_override": "override WPA_SUPPLICANT_VERSION = 2.12.2\noverride WPA_SUPPLICANT_SITE = https://w1.fi/releases\n\noverride UNBOUND_VERSION = 1.26.2\noverride UNBOUND_CONF_OPTS = \\\n\t--disable-rpath --disable-debug --enable-pie --enable-relro-now \\\n\t--with-conf-file=/etc/unbound/unbound.conf \\\n\t--with-run-dir=/run/msd-dns --with-chroot-dir= \\\n\t--with-pidfile=/run/msd-dns/unbound.pid \\\n\t--with-rootkey-file=/etc/unbound/root.key --with-username=msd-dns \\\n\t--with-libevent=$(STAGING_DIR)/usr --with-libexpat=$(STAGING_DIR)/usr \\\n\t--with-ssl=$(STAGING_DIR)/usr --with-pthreads \\\n\t--disable-tfo-client --disable-tfo-server --disable-dsa --disable-gost \\\n\t--disable-subnet --disable-dnscrypt --disable-dnstap --disable-cachedb \\\n\t--disable-ipsecmod --disable-ipset --disable-systemd --disable-event-api \\\n\t--without-pyunbound --without-pythonmodule --without-dynlibmodule \\\n\t--without-libnghttp2 --without-libngtcp2 --without-libhiredis \\\n\t$(if $(filter y,$(BR2_ENABLE_LTO)),--enable-flto,--disable-flto)\noverride UNBOUND_USERS =\n",
+  "board_hash": "# https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz\nsha256  69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5  wpa_supplicant-2.12.2.tar.gz\n# Locally calculated; README is unchanged from 2.12.\nsha256  83be1b142c59ccf0d6c5dde0695d8f84dfba109bea058e78ec2942389ccf327f  README\n",
+  "qemu": {
+    "version": "11.1.3",
+    "machine": "raspi3ap",
+    "memory_mib": 512,
+    "binary_sha256": "d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36"
+  },
+  "compiler": "aarch64-linux-gcc.br_real (toolchains.bootlin.com 2026.08-1) 15.3.0",
+  "hwsim": {
+    "hostapd_version": "2.12",
+    "source_sha256": "f43502561c28ba47ab77e18e1a973d07361c68cc8b14178e619bd5796b70eabd",
+    "reusable_account": true,
+    "busybox_version": "1.38.0",
+    "busybox_sha256": "34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2",
+    "baseline": "27f21a4f7195d0edf8f01a3abd6ec0dcfbc6f1b7",
+    "build_seconds": 46.05288934905548,
+    "sha256": {
+      "output/wpa-2.12.2-hwsim/fixture.img": "3d46bdba533c535b62bd23775c641cd4d0961de74de9161ceef4f8d6fec0a2ae",
+      "output/wpa-2.12.2-hwsim/hostapd": "4eb5911b5f67f0b17eeb93e17dda6bbe38b4c1e6ecc5332ef26bed5c3f985ed6",
+      "output/wpa-2.12.2-hwsim/helper": "f6e04f23d6270b69a5ebd86b380008b5d9c0954dd1037f051620417d79c68eff",
+      "output/wpa-2.12.2-hwsim/busybox": "29dfd8efec4c2e562a37f9478d2498b368c983053cec6191227c3b89fa972919",
+      "output-kernel-hardening-product/images/sdcard.img": "a728c2856841f92b604eca13efbea4ed3243b8d8dfa86fd3f7775bff0302ac61",
+      "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+      "output-kernel-hardening-product/target/usr/sbin/wpa_supplicant": "5f7c8516116877f40e75fa4454c1699d7c54649c9a659cac82be428502a3fafa",
+      "output-kernel-hardening-product/target/usr/libexec/msd/msd-network-launch": "06d6147c7bb72d5bf7eb01e2de0eeaa39a5285502616803b1852d89aa446f811",
+      "output-kernel-hardening-product/target/usr/libexec/msd/msd-firewall-monitor": "ef09a661df94e125fa561e6dd76575495a23f4540ee12f0c2264d7bc988943b8",
+      "output-kernel-hardening-product/target/usr/sbin/msd-wifi": "6efd1680f9a47935780cbedeee907180df319ae041d942e3866afbb41bd4d4af",
+      "tests/msd-network/hwsim-manage.h": "e8c2c1436622842a0af4d4f238fa5259a8d48de421e47e4ad3a5a21b33739976",
+      "tests/msd-network/hwsim-busybox.config": "eb41672094653cbcdb0589ffca02bd68dde7ec6e9ef3df34e76ec12d57e290de",
+      "package/msd-network/wifi.c": "a0528846cd19f6d3fa64d910fc3ad49c3ddcaf879c70586729133cb559a23cb3",
+      "package/msd-network/wifi-address.h": "bef02a4b469b359d1701131107dfe963fa01d5cc2bf9b6a91901526559673b4b",
+      "tests/msd-network/hwsim-fixture.c": "f001ca51ffe898c087f4e6d893aac16ed8b6d85076318dc2b3e63f611828236f",
+      "tests/msd-network/hwsim-ra.h": "07c1932326edebb0766a41c0265f8a32ebfe6d2778ee8569ba7b1533e3751b65",
+      "tests/msd-network/hwsim-hostapd.config": "f3e9f4d8a9ed0e7ccf5bc93bb76da07d4c24dcac28301745d554903e3d2c2166",
+      "tests/msd-network/hwsim-guest.sh": "54513c68caabfb1d337ea9a90530302eca6dff1a94f879ed76257fa08f39cdce",
+      "tests/msd-network/hwsim_qemu.py": "0bb383daa07a14d81827e30d0148bcf5eb6d18f46c310f044c996a0138782039",
+      "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf": "43f8f5c59fabd632156c1b1c47161f3b24750eee5900866bd6421277acf63f0a",
+      "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network": "b9a7fb697819fa2f765d6deb75415d6d2a16cadf9463c93055432fd1b1b94067"
+    },
+    "status": 0,
+    "seconds": 1047
+  },
+  "persist": {
+    "seed_sha256": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+    "baseline": "e920e3b84bb1cf4ff106936837ac9cd4f738f242594dfb7dba6419978d6449cb",
+    "wifi_sha256": "6efd1680f9a47935780cbedeee907180df319ae041d942e3866afbb41bd4d4af",
+    "test_only_rootfs_changes": [
+      "S44persist-ap",
+      "S46persist-counter"
+    ],
+    "runs": [
+      {
+        "mode": "wpa2",
+        "phase": "save",
+        "status": 0,
+        "seconds": 153
+      },
+      {
+        "mode": "wpa2",
+        "phase": "restore",
+        "status": 0,
+        "seconds": 185
+      },
+      {
+        "mode": "sae",
+        "phase": "save",
+        "status": 0,
+        "seconds": 150
+      },
+      {
+        "mode": "sae",
+        "phase": "restore",
+        "status": 0,
+        "seconds": 180
+      }
+    ]
+  },
+  "applied_patches": {
+    "output-kernel-hardening-product/build/brcmfmac_sdio-firmware-rpi-6596d332eaadd63e2413e3937715a084f61c39e2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/btrfs-progs-6.10/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/busybox-1.38.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/busybox/0001-networking-libiproute-use-linux-if_packet.h-instead-.patch",
+      "/work/vendor/buildroot/package/busybox/0002-Makefile.flags-strip-non-l-arguments-returned-by-pkg.patch",
+      "/work/vendor/buildroot/package/busybox/0003-libbb-sockaddr2str-ensure-only-printable-characters-.patch",
+      "/work/vendor/buildroot/package/busybox/0004-nslookup-sanitize-all-printed-strings-with-printable.patch",
+      "/work/vendor/buildroot/package/busybox/0005-seedrng-fix-getrandom-detection-for-non-glibc-libc.patch",
+      "/work/vendor/buildroot/package/busybox/0006-tc-Fix-compilation-with-Linux-v6.8-rc1.patch",
+      "/work/vendor/buildroot/package/busybox/0007-awk.c-fix-CVE-2023-42366-bug-15874.patch",
+      "/work/vendor/buildroot/package/busybox/0008-hwclock-Check-for-SYS_settimeofday-before-calling-sy.patch",
+      "/work/vendor/buildroot/package/busybox/0009-syslogd-fix-wrong-OPT_locallog-flag-detection.patch",
+      "/work/vendor/buildroot/package/busybox/0010-testsuite-tar-tests-fix-test-after-cve-2025-46394.patch",
+      "/work/vendor/buildroot/package/busybox/0011-wget-dont-allow-control-characters-or-spaces-in-the-URL.patch",
+      "/work/vendor/buildroot/package/busybox/0012-netstat-sanitize-argv0-for-p-CVE-2024-58251.patch",
+      "/work/board/cardputerzero/patches/busybox/0001-askpass-disable-echo-before-prompt.patch"
+    ],
+    "output-kernel-hardening-product/build/ca-certificates-20260816+nmu1/.applied_patches_list": [
+      "/work/vendor/buildroot/package/ca-certificates/0001-mozilla-certdata2pem.py-make-cryptography-module-opt.patch"
+    ],
+    "output-kernel-hardening-product/build/cryptsetup-2.8.9/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/dhcpcd-10.5.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/e2fsprogs-1.47.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/expat-2.11.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-acl-2.4.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/acl/0001-Build-with-old-GCC-versions.patch"
+    ],
+    "output-kernel-hardening-product/build/host-attr-2.6.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/attr/0001-build-with-older-GCCs.patch",
+      "/work/vendor/buildroot/package/attr/0002-libmisc-don-t-rely-on-kernel-headers-for-struct-xatt.patch"
+    ],
+    "output-kernel-hardening-product/build/host-autoconf-2.73/.applied_patches_list": [
+      "/work/vendor/buildroot/package/autoconf/0001-dont-add-dirty-to-version.patch"
+    ],
+    "output-kernel-hardening-product/build/host-autoconf-archive-2024.10.16/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-automake-1.16.5/.applied_patches_list": [
+      "/work/vendor/buildroot/package/automake/0001-noman.patch"
+    ],
+    "output-kernel-hardening-product/build/host-bison-3.8.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-blake3-1.8.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-ccache-4.14.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-dosfstools-4.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-dtc-1.7.2/.applied_patches_list": [
+      "/work/vendor/buildroot/package/dtc/0001-Fix-include-guards-for-older-kernel-u-boot-sources.patch",
+      "/work/vendor/buildroot/package/dtc/0002-fix-discarded-const-qualifiers.patch"
+    ],
+    "output-kernel-hardening-product/build/host-e2fsprogs-1.47.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-expat-2.11.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-fakeroot-1.37.2/.applied_patches_list": [
+      "/work/vendor/buildroot/package/fakeroot/0001-Do-not-set-FTS.fts_statp-to-NULL-fix-segfault.patch"
+    ],
+    "output-kernel-hardening-product/build/host-flex-2.6.4/.applied_patches_list": [
+      "/work/vendor/buildroot/package/flex/0001-build-AC_USE_SYSTEM_EXTENSIONS-in-configure.ac.patch",
+      "/work/vendor/buildroot/package/flex/0002-build-make-it-possible-to-disable-the-build-of-the-f.patch",
+      "/work/vendor/buildroot/package/flex/0003-build-make-it-possible-to-disable-the-build-of-the-d.patch",
+      "/work/vendor/buildroot/package/flex/0004-Match-malloc-signature-to-its-use.patch",
+      "/work/vendor/buildroot/package/flex/0005-build-Update-AX_PROG_CC_FOR_BUILD-to-fix-BUILD_EXEEX.patch"
+    ],
+    "output-kernel-hardening-product/build/host-genimage-20/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-gettext/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-gettext-tiny-0.3.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-gperf-3.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-hiredis-1.3.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-json-glib-1.10.8/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-kmod-34.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libarchive-3.8.10/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libconfuse-3.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libffi-3.8.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libffi/0001-Fix-use-of-compact-eh-frames-on-MIPS.patch"
+    ],
+    "output-kernel-hardening-product/build/host-libglib2-2.90.1/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libopenssl-3.5.10/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libopenssl/0001-Reproducible-build-do-not-leak-compiler-path.patch",
+      "/work/vendor/buildroot/package/libopenssl/0002-Revert-Fix-static-builds.patch",
+      "/work/vendor/buildroot/package/libopenssl/0003-Serialize-install-process-to-avoid-multiple-make-dep.patch"
+    ],
+    "output-kernel-hardening-product/build/host-libtool-2.5.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libxcrypt-4.5.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-libzlib-1.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-lz4-1.10.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-lzip-1.26/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-lzo-2.10/.applied_patches_list": [
+      "/work/vendor/buildroot/package/lzo/0001-cmake-bump-compatibility-level-up-to-3.10.patch"
+    ],
+    "output-kernel-hardening-product/build/host-m4-1.4.21/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-makedevs/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-meson-1.12.1/.applied_patches_list": [
+      "/work/vendor/buildroot/package/meson/0001-Prefer-ext-static-libs-when-default-library-static.patch",
+      "/work/vendor/buildroot/package/meson/0002-mesonbuild-dependencies-base.py-add-pkg_config_stati.patch"
+    ],
+    "output-kernel-hardening-product/build/host-mkpasswd/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-mtools-4.0.49/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-ninja-1.13.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-openssl/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-patchelf-0.13/.applied_patches_list": [
+      "/work/vendor/buildroot/package/patchelf/0001-Add-option-to-make-the-rpath-relative-under-a-specif.patch"
+    ],
+    "output-kernel-hardening-product/build/host-pcre2-10.49/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-pigz-2.8/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-pkgconf-2.3.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/pkgconf/0001-Only-prefix-with-the-sysroot-a-subset-of-variables.patch"
+    ],
+    "output-kernel-hardening-product/build/host-python-flit-core-3.12.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python-installer-1.1.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python-packaging-26.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python-pypa-build-1.6.1/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python-pyproject-hooks-1.3.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python-setuptools-84.2.1/.applied_patches_list": [
+      "/work/vendor/buildroot/package/python-setuptools/0001-add-executable.patch"
+    ],
+    "output-kernel-hardening-product/build/host-python-wheel-0.48.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-python3-3.14.10/.applied_patches_list": [
+      "/work/vendor/buildroot/package/python3/0001-Make-the-build-of-pyc-files-conditional.patch",
+      "/work/vendor/buildroot/package/python3/0002-Add-an-option-to-disable-pydoc.patch",
+      "/work/vendor/buildroot/package/python3/0003-Add-an-option-to-disable-IDLE.patch",
+      "/work/vendor/buildroot/package/python3/0004-configure.ac-move-PY_STDLIB_MOD_SET_NA-further-up.patch",
+      "/work/vendor/buildroot/package/python3/0005-Add-option-to-disable-the-sqlite3-module.patch",
+      "/work/vendor/buildroot/package/python3/0006-Add-an-option-to-disable-the-tk-module.patch",
+      "/work/vendor/buildroot/package/python3/0007-Add-an-option-to-disable-the-curses-module.patch",
+      "/work/vendor/buildroot/package/python3/0008-Add-an-option-to-disable-expat.patch",
+      "/work/vendor/buildroot/package/python3/0009-configure.ac-detect-unusable-termio-operations.patch",
+      "/work/vendor/buildroot/package/python3/0010-gh-139275-Fix-compilation-of-Modules-_remote_debuggi.patch"
+    ],
+    "output-kernel-hardening-product/build/host-rauc-1.15.2/.applied_patches_list": [
+      "/work/vendor/buildroot/package/rauc/0001-signature-use-ASN1_STRING_get0_data-and-ASN1_STRING_.patch",
+      "/work/board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch",
+      "/work/board/cardputerzero/patches/rauc/0002-signature-explicit-signing-digest.patch",
+      "/work/board/cardputerzero/patches/rauc/0003-signature-require-sha512-for-mldsa.patch",
+      "/work/board/cardputerzero/patches/rauc/0004-nbd-prefer-hybrid-tls-groups.patch"
+    ],
+    "output-kernel-hardening-product/build/host-skeleton/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-squashfs-4.7.5/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-tzdata-2026e/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-util-linux-2.41.5/.applied_patches_list": [
+      "/work/vendor/buildroot/package/util-linux/0001-include-mount-api-utils.h-fix-LSMT_ROOT-definition.patch",
+      "/work/vendor/buildroot/package/util-linux/0002-autotools-optionally-add-libpthread-to-uuid.pc.patch",
+      "/work/vendor/buildroot/package/util-linux/0003-loopdev-use-openat2-RESOLVE_NO_SYMLINKS-for-backing-.patch"
+    ],
+    "output-kernel-hardening-product/build/host-xxhash-0.8.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-xz-5.8.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-zic-2026b/.applied_patches_list": [
+      "/work/vendor/buildroot/package/zic/0001-remove-dependency-check-on-version-file.patch"
+    ],
+    "output-kernel-hardening-product/build/host-zlib/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/host-zstd-1.6.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/ifupdown-scripts/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/initscripts/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/json-c-0.19/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/json-glib-1.10.8/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/kbd-2.10.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/kbd/0001-libkbdfile-Require-dlopen-and-memfd_create-for-libra.patch"
+    ],
+    "output-kernel-hardening-product/build/kmod-34.3/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libaio-0.3.113/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libargon2-20190702/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libargon2/0001-libargon2-dont-fail-on-existing-symlink.patch"
+    ],
+    "output-kernel-hardening-product/build/libcap-2.78/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libcurl-8.23.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libcurl/0001-build-auto-detect-explicit_bzero-in-configure.patch"
+    ],
+    "output-kernel-hardening-product/build/libevent-2.1.13/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libevent/0001-Don-t-define-BIO_get_init-for-LibreSSL-3-5.patch"
+    ],
+    "output-kernel-hardening-product/build/libffi-3.8.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libffi/0001-Fix-use-of-compact-eh-frames-on-MIPS.patch"
+    ],
+    "output-kernel-hardening-product/build/libglib2-2.90.1/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libmnl-1.0.5/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libmnl/0001-examples-add-rtnl-link-can.patch",
+      "/work/vendor/buildroot/package/libmnl/0002-include-cache-copy-of-can.h-and-can-netlink.h.patch"
+    ],
+    "output-kernel-hardening-product/build/libnftnl-1.3.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libnl-3.12.0/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libnl/0001-Add-musl-workaround-to-the-libc-compat.h-copy.patch",
+      "/work/vendor/buildroot/package/libnl/0002-include-linux-include-linux-header-ila.h.patch"
+    ],
+    "output-kernel-hardening-product/build/libopenssl-3.5.10/.applied_patches_list": [
+      "/work/vendor/buildroot/package/libopenssl/0001-Reproducible-build-do-not-leak-compiler-path.patch",
+      "/work/vendor/buildroot/package/libopenssl/0002-Revert-Fix-static-builds.patch",
+      "/work/vendor/buildroot/package/libopenssl/0003-Serialize-install-process-to-avoid-multiple-make-dep.patch"
+    ],
+    "output-kernel-hardening-product/build/libseccomp-2.6.1/.applied_patches_list": [
+      "/work/board/cardputerzero/patches/libseccomp/0001-backport-2.6.2-security-fixes.patch"
+    ],
+    "output-kernel-hardening-product/build/libv4l-1.32.0/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libxcrypt-4.5.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/libzlib-1.4/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/linux-custom/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/lvm2-2.03.31/.applied_patches_list": [
+      "/work/vendor/buildroot/package/lvm2/0001-cmdline-use-freopen-to-reopen-standard-streams.patch",
+      "/work/vendor/buildroot/package/lvm2/0002-log-use-freopen-to-reopen-standard-streams.patch"
+    ],
+    "output-kernel-hardening-product/build/lzo-2.10/.applied_patches_list": [
+      "/work/vendor/buildroot/package/lzo/0001-cmake-bump-compatibility-level-up-to-3.10.patch"
+    ],
+    "output-kernel-hardening-product/build/m5stack-cardputerzero-a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4/.applied_patches_list": [
+      "/work/package/m5stack-cardputerzero/0001-powerfail-sync-and-notify.patch"
+    ],
+    "output-kernel-hardening-product/build/msd-ntpsec-1.2.6/.applied_patches_list": [
+      "/work/board/cardputerzero/patches/msd-ntpsec/0001-retain-only-clock-and-bind-capabilities.patch",
+      "/work/board/cardputerzero/patches/msd-ntpsec/0002-export-protected-ram-sync-state.patch"
+    ],
+    "output-kernel-hardening-product/build/nftables-1.1.7/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/openssl/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/pcre2-10.49/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/popt-1.19/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/rauc-1.15.2/.applied_patches_list": [
+      "/work/vendor/buildroot/package/rauc/0001-signature-use-ASN1_STRING_get0_data-and-ASN1_STRING_.patch",
+      "/work/board/cardputerzero/patches/rauc/0001-nbd-https-and-bounded-retry-after.patch",
+      "/work/board/cardputerzero/patches/rauc/0002-signature-explicit-signing-digest.patch",
+      "/work/board/cardputerzero/patches/rauc/0003-signature-require-sha512-for-mldsa.patch",
+      "/work/board/cardputerzero/patches/rauc/0004-nbd-prefer-hybrid-tls-groups.patch"
+    ],
+    "output-kernel-hardening-product/build/rpi-firmware-063bcab6c8a90efb0d19f69d88cbbc7ec79cab68/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/skeleton/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/skeleton-init-common/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/skeleton-init-sysv/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/squashfs-4.7.5/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/sudo-1.9.17p2/.applied_patches_list": [
+      "/work/vendor/buildroot/package/sudo/0001-exec-mailer-set-group-as-well-as-uid-when-running-the-mailer.patch",
+      "/work/vendor/buildroot/package/sudo/0002-Use-accessor-for-getting-an-ASN1_STRING-s-length.patch"
+    ],
+    "output-kernel-hardening-product/build/toolchain/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/toolchain-external/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/toolchain-external-bootlin-2026.08-1/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/tzdata-2026e/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/unbound-1.26.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/urandom-scripts/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/util-linux-2.41.5/.applied_patches_list": [
+      "/work/vendor/buildroot/package/util-linux/0001-include-mount-api-utils.h-fix-LSMT_ROOT-definition.patch",
+      "/work/vendor/buildroot/package/util-linux/0002-autotools-optionally-add-libpthread-to-uuid.pc.patch",
+      "/work/vendor/buildroot/package/util-linux/0003-loopdev-use-openat2-RESOLVE_NO_SYMLINKS-for-backing-.patch"
+    ],
+    "output-kernel-hardening-product/build/wpa_supplicant-2.12.2/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/zlib/.applied_patches_list": [],
+    "output-kernel-hardening-product/build/zstd-1.6.0/.applied_patches_list": []
+  },
+  "source_patch_files": [],
+  "baseline_main_squashfs_bytes": 30068736,
+  "boot": {
+    "baseline": {
+      "processes": {
+        "serial-mmcblk0p5-fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 12,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        },
+        "serial-mmcblk0p5.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 47,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        }
+      },
+      "ready": [
+        "QEMU fresh reached ready after 420 seconds.",
+        "QEMU ready restart reached ready after 54 seconds."
+      ]
+    },
+    "a": {
+      "processes": {
+        "serial-mmcblk0p5-fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 12,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        },
+        "serial-mmcblk0p5.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 46,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        }
+      },
+      "ready": [
+        "QEMU fresh reached ready after 435 seconds.",
+        "QEMU ready restart reached ready after 77 seconds."
+      ]
+    },
+    "b": {
+      "processes": {
+        "serial-mmcblk0p6-fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 12,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        },
+        "serial-mmcblk0p6.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 45,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        }
+      },
+      "ready": [
+        "QEMU fresh reached ready after 455 seconds.",
+        "QEMU ready restart reached ready after 75 seconds."
+      ]
+    }
+  },
+  "cve": {
+    "state": "監視不能",
+    "reason": "cve-monitor: 監視不能: NVD verified sync or modified meta is older than 24 hours / invalid",
+    "feed_manifest": {
+      "schema": 1,
+      "source": "https://nvd.nist.gov/feeds/json/cve/2.0/",
+      "snapshot_id": "2503f54c59a86876fdc686059b0943915e8e0adff5d48c52b449d5cfee77407a",
+      "synced_at": 1795670593,
+      "modified_at": 1795654806,
+      "retrieved_at": 1795670309,
+      "count": 432459,
+      "sources": [
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2002.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-12T03:02:59-05:00",
+            "size": "27134878",
+            "zipSize": "2193121",
+            "gzSize": "2192985",
+            "sha256": "D7BB6863C179CC05F52639FFD008CAA533BEC69753800CEB7577A3A05F39BB3B"
+          },
+          "meta_text": "lastModifiedDate:2026-11-12T03:02:59-05:00\r\nsize:27134878\r\nzipSize:2193121\r\ngzSize:2192985\r\nsha256:D7BB6863C179CC05F52639FFD008CAA533BEC69753800CEB7577A3A05F39BB3B\r\n",
+          "retrieved_at": 1795670309,
+          "count": 6771
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2003.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-10-21T03:05:30-04:00",
+            "size": "7908123",
+            "zipSize": "728972",
+            "gzSize": "728836",
+            "sha256": "E8E7C63F304B544AE8FA5768B8B75B9EED9673475FBC98C6F7626159789A6FC1"
+          },
+          "meta_text": "lastModifiedDate:2026-10-21T03:05:30-04:00\r\nsize:7908123\r\nzipSize:728972\r\ngzSize:728836\r\nsha256:E8E7C63F304B544AE8FA5768B8B75B9EED9673475FBC98C6F7626159789A6FC1\r\n",
+          "retrieved_at": 1795670309,
+          "count": 1555
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2004.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:53-05:00",
+            "size": "16381447",
+            "zipSize": "1490262",
+            "gzSize": "1490126",
+            "sha256": "7843942C0A5E7135FD485BAC364AAC430615C9AF26431AE6FBE1428209F8EDA8"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:53-05:00\r\nsize:16381447\r\nzipSize:1490262\r\ngzSize:1490126\r\nsha256:7843942C0A5E7135FD485BAC364AAC430615C9AF26431AE6FBE1428209F8EDA8\r\n",
+          "retrieved_at": 1795670309,
+          "count": 2707
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2005.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-10-21T03:05:25-04:00",
+            "size": "25790311",
+            "zipSize": "2172942",
+            "gzSize": "2172806",
+            "sha256": "EF0783FD2178DFE857A9C8C7DF4DCEE5EB1400BDFAB01B5FA329F69365A47B6D"
+          },
+          "meta_text": "lastModifiedDate:2026-10-21T03:05:25-04:00\r\nsize:25790311\r\nzipSize:2172942\r\ngzSize:2172806\r\nsha256:EF0783FD2178DFE857A9C8C7DF4DCEE5EB1400BDFAB01B5FA329F69365A47B6D\r\n",
+          "retrieved_at": 1795670309,
+          "count": 4770
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2006.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-24T03:03:01-05:00",
+            "size": "41239435",
+            "zipSize": "3500992",
+            "gzSize": "3500856",
+            "sha256": "117A95ECBF221676EB6647AF7B87A029538CF9E0053F2320BA3BF0FB49E327A5"
+          },
+          "meta_text": "lastModifiedDate:2026-11-24T03:03:01-05:00\r\nsize:41239435\r\nzipSize:3500992\r\ngzSize:3500856\r\nsha256:117A95ECBF221676EB6647AF7B87A029538CF9E0053F2320BA3BF0FB49E327A5\r\n",
+          "retrieved_at": 1795670309,
+          "count": 7145
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2007.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-07T03:03:41-05:00",
+            "size": "39413386",
+            "zipSize": "3606107",
+            "gzSize": "3605971",
+            "sha256": "BC27FA84F376DD1077606D2D1DC67A74E06307792DAECFF0A1D4FA8C7CB98661"
+          },
+          "meta_text": "lastModifiedDate:2026-11-07T03:03:41-05:00\r\nsize:39413386\r\nzipSize:3606107\r\ngzSize:3605971\r\nsha256:BC27FA84F376DD1077606D2D1DC67A74E06307792DAECFF0A1D4FA8C7CB98661\r\n",
+          "retrieved_at": 1795670309,
+          "count": 6580
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2008.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-10-21T03:05:11-04:00",
+            "size": "45541236",
+            "zipSize": "4185752",
+            "gzSize": "4185616",
+            "sha256": "791DB23A89B683F4DE0A46C1A7CC2ACF5BDDCD63401A76293B17A6E1AF2B2972"
+          },
+          "meta_text": "lastModifiedDate:2026-10-21T03:05:11-04:00\r\nsize:45541236\r\nzipSize:4185752\r\ngzSize:4185616\r\nsha256:791DB23A89B683F4DE0A46C1A7CC2ACF5BDDCD63401A76293B17A6E1AF2B2972\r\n",
+          "retrieved_at": 1795670309,
+          "count": 7179
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2009.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-05T03:03:45-05:00",
+            "size": "43665073",
+            "zipSize": "4529639",
+            "gzSize": "4529503",
+            "sha256": "D5EE9D2E8350E1DD7F338A2F32F0438B78A46F70E38D8AC06101A7808B046019"
+          },
+          "meta_text": "lastModifiedDate:2026-11-05T03:03:45-05:00\r\nsize:43665073\r\nzipSize:4529639\r\ngzSize:4529503\r\nsha256:D5EE9D2E8350E1DD7F338A2F32F0438B78A46F70E38D8AC06101A7808B046019\r\n",
+          "retrieved_at": 1795670309,
+          "count": 5054
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2010.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-19T03:04:52-05:00",
+            "size": "47126297",
+            "zipSize": "4361103",
+            "gzSize": "4360967",
+            "sha256": "0F95897AC8C32A02BA9747932059C07AB9F331418B0D6CADAC17D666BD70B406"
+          },
+          "meta_text": "lastModifiedDate:2026-11-19T03:04:52-05:00\r\nsize:47126297\r\nzipSize:4361103\r\ngzSize:4360967\r\nsha256:0F95897AC8C32A02BA9747932059C07AB9F331418B0D6CADAC17D666BD70B406\r\n",
+          "retrieved_at": 1795670309,
+          "count": 5251
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2011.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:49-05:00",
+            "size": "46656431",
+            "zipSize": "4277217",
+            "gzSize": "4277081",
+            "sha256": "28862D4E308635993833E2B97B24595EB05412CC8A128D88C53BE8821C164CEC"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:49-05:00\r\nsize:46656431\r\nzipSize:4277217\r\ngzSize:4277081\r\nsha256:28862D4E308635993833E2B97B24595EB05412CC8A128D88C53BE8821C164CEC\r\n",
+          "retrieved_at": 1795670309,
+          "count": 4900
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2012.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:44-05:00",
+            "size": "54478771",
+            "zipSize": "4873349",
+            "gzSize": "4873213",
+            "sha256": "2A880127149680BF2FB7519E5870B55BADE1D206DDD6DF4FB9026DC77937969A"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:44-05:00\r\nsize:54478771\r\nzipSize:4873349\r\ngzSize:4873213\r\nsha256:2A880127149680BF2FB7519E5870B55BADE1D206DDD6DF4FB9026DC77937969A\r\n",
+          "retrieved_at": 1795670309,
+          "count": 5946
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2013.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-18T03:04:48-05:00",
+            "size": "59700006",
+            "zipSize": "5803719",
+            "gzSize": "5803583",
+            "sha256": "90EC137EE814DE5F3125421D07620F0027C5130F42C2B8E4657300A585303261"
+          },
+          "meta_text": "lastModifiedDate:2026-11-18T03:04:48-05:00\r\nsize:59700006\r\nzipSize:5803719\r\ngzSize:5803583\r\nsha256:90EC137EE814DE5F3125421D07620F0027C5130F42C2B8E4657300A585303261\r\n",
+          "retrieved_at": 1795670309,
+          "count": 6836
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2014.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-06T03:03:39-05:00",
+            "size": "55315176",
+            "zipSize": "4552110",
+            "gzSize": "4551974",
+            "sha256": "41B944530910D1C4A172DD0E682D917130979620C14B24B3434ADAD488281163"
+          },
+          "meta_text": "lastModifiedDate:2026-11-06T03:03:39-05:00\r\nsize:55315176\r\nzipSize:4552110\r\ngzSize:4551974\r\nsha256:41B944530910D1C4A172DD0E682D917130979620C14B24B3434ADAD488281163\r\n",
+          "retrieved_at": 1795670309,
+          "count": 9011
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2015.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:38-05:00",
+            "size": "55302726",
+            "zipSize": "4214397",
+            "gzSize": "4214261",
+            "sha256": "DDFC2886F4B816A7C9E4EDE909BE5C2DE4F094EE63606CB095595A8AB1CC8AFC"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:38-05:00\r\nsize:55302726\r\nzipSize:4214397\r\ngzSize:4214261\r\nsha256:DDFC2886F4B816A7C9E4EDE909BE5C2DE4F094EE63606CB095595A8AB1CC8AFC\r\n",
+          "retrieved_at": 1795670309,
+          "count": 8787
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2016.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-19T03:04:37-05:00",
+            "size": "70308486",
+            "zipSize": "5172464",
+            "gzSize": "5172328",
+            "sha256": "8683D99165054DBA8F2514A3340F8D30263D5B86CBEBE898AF6AC5B1238D101A"
+          },
+          "meta_text": "lastModifiedDate:2026-11-19T03:04:37-05:00\r\nsize:70308486\r\nzipSize:5172464\r\ngzSize:5172328\r\nsha256:8683D99165054DBA8F2514A3340F8D30263D5B86CBEBE898AF6AC5B1238D101A\r\n",
+          "retrieved_at": 1795670309,
+          "count": 10658
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2017.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-18T03:04:24-05:00",
+            "size": "101841619",
+            "zipSize": "7709915",
+            "gzSize": "7709779",
+            "sha256": "4C9F71083E6B97BC8BE55301310C424C9189C639E661A855BA9C917753A32913"
+          },
+          "meta_text": "lastModifiedDate:2026-11-18T03:04:24-05:00\r\nsize:101841619\r\nzipSize:7709915\r\ngzSize:7709779\r\nsha256:4C9F71083E6B97BC8BE55301310C424C9189C639E661A855BA9C917753A32913\r\n",
+          "retrieved_at": 1795670309,
+          "count": 17113
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2018.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-21T03:04:08-05:00",
+            "size": "108764652",
+            "zipSize": "8274699",
+            "gzSize": "8274563",
+            "sha256": "330717EC421C64825C4467BDAE7AECC83CFA2AFACD420D6F5293AE3F46D4FDD4"
+          },
+          "meta_text": "lastModifiedDate:2026-11-21T03:04:08-05:00\r\nsize:108764652\r\nzipSize:8274699\r\ngzSize:8274563\r\nsha256:330717EC421C64825C4467BDAE7AECC83CFA2AFACD420D6F5293AE3F46D4FDD4\r\n",
+          "retrieved_at": 1795670309,
+          "count": 17821
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2019.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:26-05:00",
+            "size": "126157984",
+            "zipSize": "10203861",
+            "gzSize": "10203725",
+            "sha256": "E047A7EAE9EF65B5B326167D4D733E30FDA8D52ACDF3A3D4E7878B3A0D11DF35"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:26-05:00\r\nsize:126157984\r\nzipSize:10203861\r\ngzSize:10203725\r\nsha256:E047A7EAE9EF65B5B326167D4D733E30FDA8D52ACDF3A3D4E7878B3A0D11DF35\r\n",
+          "retrieved_at": 1795670309,
+          "count": 17689
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2020.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:03:10-05:00",
+            "size": "165730090",
+            "zipSize": "14018402",
+            "gzSize": "14018266",
+            "sha256": "C2BCCF4C4B943FCAFA86A99746855C55171C9B10CC811E67C0D8607FD55B17F0"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:03:10-05:00\r\nsize:165730090\r\nzipSize:14018402\r\ngzSize:14018266\r\nsha256:C2BCCF4C4B943FCAFA86A99746855C55171C9B10CC811E67C0D8607FD55B17F0\r\n",
+          "retrieved_at": 1795670309,
+          "count": 21142
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2021.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:02:51-05:00",
+            "size": "197968087",
+            "zipSize": "16873185",
+            "gzSize": "16873049",
+            "sha256": "46362D9A91C8D6DC6CB767D76DE6D6AF3FA70E91020B4E5E6B78F4D0F5DE2C44"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:02:51-05:00\r\nsize:197968087\r\nzipSize:16873185\r\ngzSize:16873049\r\nsha256:46362D9A91C8D6DC6CB767D76DE6D6AF3FA70E91020B4E5E6B78F4D0F5DE2C44\r\n",
+          "retrieved_at": 1795670309,
+          "count": 23501
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2022.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-24T03:02:44-05:00",
+            "size": "217468203",
+            "zipSize": "18468554",
+            "gzSize": "18468418",
+            "sha256": "B78F74AFCA7503BAACE757D13E255286A84ADFCA4CCFC8D0969572AFB9A5478F"
+          },
+          "meta_text": "lastModifiedDate:2026-11-24T03:02:44-05:00\r\nsize:217468203\r\nzipSize:18468554\r\ngzSize:18468418\r\nsha256:B78F74AFCA7503BAACE757D13E255286A84ADFCA4CCFC8D0969572AFB9A5478F\r\n",
+          "retrieved_at": 1795670309,
+          "count": 27642
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2023.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:02:28-05:00",
+            "size": "248592810",
+            "zipSize": "20330717",
+            "gzSize": "20330581",
+            "sha256": "7F4D155308D24781F69301EB73D24E93BAB7EE83447D511D06680A421027AF3D"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:02:28-05:00\r\nsize:248592810\r\nzipSize:20330717\r\ngzSize:20330581\r\nsha256:7F4D155308D24781F69301EB73D24E93BAB7EE83447D511D06680A421027AF3D\r\n",
+          "retrieved_at": 1795670309,
+          "count": 31517
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2024.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:02:00-05:00",
+            "size": "293994082",
+            "zipSize": "25178720",
+            "gzSize": "25178584",
+            "sha256": "7D3615D22AC6BD2A7F9BD36473487A2E87406314F62B88E8986F4D76E4917CFA"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:02:00-05:00\r\nsize:293994082\r\nzipSize:25178720\r\ngzSize:25178584\r\nsha256:7D3615D22AC6BD2A7F9BD36473487A2E87406314F62B88E8986F4D76E4917CFA\r\n",
+          "retrieved_at": 1795670309,
+          "count": 39382
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2025.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:01:29-05:00",
+            "size": "296314058",
+            "zipSize": "25918166",
+            "gzSize": "25918030",
+            "sha256": "3F2DB215A870242178B9D209049D991924B6F64A37C7CE09D799D8E588A4181E"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:01:29-05:00\r\nsize:296314058\r\nzipSize:25918166\r\ngzSize:25918030\r\nsha256:3F2DB215A870242178B9D209049D991924B6F64A37C7CE09D799D8E588A4181E\r\n",
+          "retrieved_at": 1795670309,
+          "count": 45545
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-2026.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T03:00:29-05:00",
+            "size": "586176233",
+            "zipSize": "49030159",
+            "gzSize": "49030023",
+            "sha256": "D10D44A891304735BF7D7CA198A20002A9123CDC2F0778D714FE84811B4D3B63"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T03:00:29-05:00\r\nsize:586176233\r\nzipSize:49030159\r\ngzSize:49030023\r\nsha256:D10D44A891304735BF7D7CA198A20002A9123CDC2F0778D714FE84811B4D3B63\r\n",
+          "retrieved_at": 1795670309,
+          "count": 97463
+        },
+        {
+          "url": "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-modified.json.gz",
+          "meta": {
+            "lastModifiedDate": "2026-11-25T20:00:06-05:00",
+            "size": "63531340",
+            "zipSize": "4884306",
+            "gzSize": "4884162",
+            "sha256": "77D1062826319A2F6DFA7820E9FA88A03EA623420A9AD30AECC5FE31A7F4919A"
+          },
+          "meta_text": "lastModifiedDate:2026-11-25T20:00:06-05:00\r\nsize:63531340\r\nzipSize:4884306\r\ngzSize:4884162\r\nsha256:77D1062826319A2F6DFA7820E9FA88A03EA623420A9AD30AECC5FE31A7F4919A\r\n",
+          "retrieved_at": 1795670309,
+          "count": 10185
+        }
+      ],
+      "mode": "bootstrap"
+    },
+    "baseline_latest_exploitable": null,
+    "updated_latest_exploitable": null
+  },
+  "logs": {
+    "output/wpa-2.12.2-audit.log": {
+      "bytes": 1208,
+      "sha256": "b194ccc491854eb71e6b05a979cbc5ed74cde1bd85e04a1327748e048d5bd6e0"
+    },
+    "output/wpa-2.12.2-baseline-build.log": {
+      "bytes": 355922,
+      "sha256": "417c6f8a94760f313018fea1ef4eb1a302d72f3a46cdd62b98b5f2bfb33ddfb6"
+    },
+    "output/wpa-2.12.2-baseline-legal.log": {
+      "bytes": 23393,
+      "sha256": "73d4aba0ca1bcd625f42659f0173c3bff69d35e026a1fe1b35c25b69f8b31c2e"
+    },
+    "output/wpa-2.12.2-boot-a/serial-mmcblk0p5-fresh.log": {
+      "bytes": 57369,
+      "sha256": "3d4e9706d9e155fa4c6259528fc94033c80bad9c19893c31436c24dd17fdedbb"
+    },
+    "output/wpa-2.12.2-boot-a/serial-mmcblk0p5.log": {
+      "bytes": 22519,
+      "sha256": "f466fc0f13d6437454ca133bc25554cd66b7c2ccedd6ffe75b10ee16c9a76738"
+    },
+    "output/wpa-2.12.2-boot-a.log": {
+      "bytes": 655,
+      "sha256": "d19551bd0c065a31c5e2fa59728d465f7f6b2de36450efefcc52c4b7732315c4"
+    },
+    "output/wpa-2.12.2-boot-b/serial-mmcblk0p6-fresh.log": {
+      "bytes": 59091,
+      "sha256": "9d81bf5e24df46551ed8f5f447ed2103e0bbcffaac9dbda4133e7c3427fb3ed2"
+    },
+    "output/wpa-2.12.2-boot-b/serial-mmcblk0p6.log": {
+      "bytes": 22518,
+      "sha256": "881a4c4ee4c4658837d151ea088a0de09ca8b5291b02faee67f4207593880ffa"
+    },
+    "output/wpa-2.12.2-boot-b.log": {
+      "bytes": 655,
+      "sha256": "1c0ed29619b30c0674526327654aa692a86d26383782caa7160c07a12e944cb2"
+    },
+    "output/wpa-2.12.2-boot-baseline/serial-mmcblk0p5-fresh.log": {
+      "bytes": 57816,
+      "sha256": "cf24f9497374bf159488cbf664791675f9c485fadb6134325af701bc0d4b6223"
+    },
+    "output/wpa-2.12.2-boot-baseline/serial-mmcblk0p5.log": {
+      "bytes": 22629,
+      "sha256": "26f4232cdc28ffe86d26328de89721cb49d57100ad3fa5b7ba5d2b9089c2c350"
+    },
+    "output/wpa-2.12.2-boot-baseline.log": {
+      "bytes": 655,
+      "sha256": "d01b20ca28f1d8d2a0471a81f584b090c56ee79f50e5d04dd49320706a52d15f"
+    },
+    "output/wpa-2.12.2-build-final.log": {
+      "bytes": 117377,
+      "sha256": "cff2db8bbea712baf770ceedc39f4a7a53c0f8ce455c367c86bc59b4d4c82ce0"
+    },
+    "output/wpa-2.12.2-build.log": {
+      "bytes": 117353,
+      "sha256": "ef4131c6578dde9eea80e995174f6b8c90966c02e6190d9086fe08ad7058b9ca"
+    },
+    "output/wpa-2.12.2-cve-state.log": {
+      "bytes": 95,
+      "sha256": "50f73be9e022ad2c42bdf065a47a54ee47544b329d6a34a27330cbd18d3e10a2"
+    },
+    "output/wpa-2.12.2-cve.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "output/wpa-2.12.2-dirclean-final.log": {
+      "bytes": 71,
+      "sha256": "8e31c0724b156d008fd005b1dcda43f802745a72810ab9500462c47105871335"
+    },
+    "output/wpa-2.12.2-dirclean.log": {
+      "bytes": 71,
+      "sha256": "8e31c0724b156d008fd005b1dcda43f802745a72810ab9500462c47105871335"
+    },
+    "output/wpa-2.12.2-doc-review-0.log": {
+      "bytes": 20619,
+      "sha256": "97cc4138d6860299588cc69025fd19dce4564c3e9f68113a6337abaee20a520b"
+    },
+    "output/wpa-2.12.2-doc-review-1.log": {
+      "bytes": 35335,
+      "sha256": "c5c1828b9025b9b1fe168afd3f437f47e318f107ca9faffe9d7cc218e62ed0d7"
+    },
+    "output/wpa-2.12.2-doc-review-2.log": {
+      "bytes": 5414,
+      "sha256": "2921193bc5ed78980f6e638ce92cb0d3b8ad2a72ea6e3b8e7bdf15dcce8cb80f"
+    },
+    "output/wpa-2.12.2-doc-review-3.log": {
+      "bytes": 6084,
+      "sha256": "97c60450516f2042a3a152353b0b5d4c640f25db94ac94083c96fe8b055ba177"
+    },
+    "output/wpa-2.12.2-doc-review-4.log": {
+      "bytes": 6486,
+      "sha256": "7c90164aa2331a751663bf189873bfb464007e798d5da5645345107e45d302e1"
+    },
+    "output/wpa-2.12.2-doc-review-5.log": {
+      "bytes": 18597,
+      "sha256": "c903e34fce08bfe876f4a5b07a8442f2f59778e0102030de2c7512db32c81665"
+    },
+    "output/wpa-2.12.2-doc-review-6.log": {
+      "bytes": 12016,
+      "sha256": "7bdff6795c93795e31f46e620dd51dd7399ef83823c081cfa94b13fe9c3936d4"
+    },
+    "output/wpa-2.12.2-doc-review-7.log": {
+      "bytes": 56847,
+      "sha256": "3384200186197796928ef345ca4176d58f802eb19db61c7f91010ce2a9150b46"
+    },
+    "output/wpa-2.12.2-doc-review-8.log": {
+      "bytes": 38484,
+      "sha256": "ea272d758b5a35ebd96c586835219b331287fde5169342d8e831f2a55f5bbff5"
+    },
+    "output/wpa-2.12.2-doc-review-9.log": {
+      "bytes": 23329,
+      "sha256": "b38713860b13b396d6f2abb2524263a6c1feb94b30f502ea066bf59b683022fc"
+    },
+    "output/wpa-2.12.2-doc-review.log": {
+      "bytes": 9032,
+      "sha256": "c35cd80a0dda7c361a8e9cf809ca7a10ab0a37fcb55c23d9edf66b70b0cfb090"
+    },
+    "output/wpa-2.12.2-host-network.log": {
+      "bytes": 188,
+      "sha256": "10ab814ad32a1ae5b2a664515eb4d6505de50ddf4f3b220a67d28f87d82f887d"
+    },
+    "output/wpa-2.12.2-host-pins-final.log": {
+      "bytes": 4602,
+      "sha256": "dacb8420c82e97ce754c5c178f367128fb9a7273f6197690241db53c8230f051"
+    },
+    "output/wpa-2.12.2-host-pins.log": {
+      "bytes": 4509,
+      "sha256": "4ef4338534efc7b7a95503c51008b17ebff628c5e54f1d581b328c395886d8d6"
+    },
+    "output/wpa-2.12.2-host-rauc-backend.log": {
+      "bytes": 1853,
+      "sha256": "01fabe069362fc78066746db563c20adc723482b073980690de939060e8c85ff"
+    },
+    "output/wpa-2.12.2-host-rauc-update.log": {
+      "bytes": 5266,
+      "sha256": "0c708744b9e6962deac78d85d610529137d5aa4d517ce360f914215b0d581d75"
+    },
+    "output/wpa-2.12.2-hwsim/build.log": {
+      "bytes": 76450,
+      "sha256": "de3a5c8390eea24455f6b3b18d65aa598b84c2f950bbd2821e66dc40066ce74a"
+    },
+    "output/wpa-2.12.2-hwsim/guest.log": {
+      "bytes": 516709,
+      "sha256": "d870b1afc8640fd93900ddacd8a4323cf3a49d34d3f3d4b6a8ade346b61f6d9f"
+    },
+    "output/wpa-2.12.2-hwsim/serial.log": {
+      "bytes": 564433,
+      "sha256": "49df2f8cb7af64626edc135260573b86b74f9a30dd02e9c59c53a847b81580ce"
+    },
+    "output/wpa-2.12.2-hwsim.log": {
+      "bytes": 250,
+      "sha256": "842b8abdf838e92ab3815195c4f75d848afebab8ca4c4f1cad179820dd7a3e01"
+    },
+    "output/wpa-2.12.2-legal-final.log": {
+      "bytes": 23395,
+      "sha256": "d5cccf205d75aa0a7c4f1f4c1e30bc199c7a5eaaebc3e7181f82e6d50e38d012"
+    },
+    "output/wpa-2.12.2-patch-final.log": {
+      "bytes": 7509,
+      "sha256": "bcce3fbed50ff4a6887b851900f03af2964e8630386d79f0f48e84daf88d7851"
+    },
+    "output/wpa-2.12.2-patch.log": {
+      "bytes": 370,
+      "sha256": "ee6bc780f22a0668949c053e5d024fea75cc7a70dd49b23b1fe2bdc045c9b8df"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/sae-restore/delete.log": {
+      "bytes": 3964,
+      "sha256": "92fff4a705c568e971cd29fa1161544c2097ea8038f73c2c3a778b80737fdb6a"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/sae-restore/guest.log": {
+      "bytes": 891,
+      "sha256": "640099874ce1c9f4b3c39f57d940ce5b44dc69866e04812a0760bc7c4707faf8"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/sae-restore/serial.log": {
+      "bytes": 12783,
+      "sha256": "a75e649bf74e0c47777604ae8ca1bc52d2e060ce07fcb8ac9342efe95f94bc2a"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/sae-save/guest.log": {
+      "bytes": 11895,
+      "sha256": "6d39e564cd4087c8cc6dc3bb05cb3f4dc6bb6049858fa517de44ad93c2e60c0b"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/sae-save/serial.log": {
+      "bytes": 16507,
+      "sha256": "e5870aac4b81ae029f633b3172a66e100d51f014dfa757a8e89536ca4680659d"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/wpa2-restore/delete.log": {
+      "bytes": 3964,
+      "sha256": "50dcbace312977e977ee4f3007aa2ebc2b17e7d6f5657b0ab6d7bbc35ea61126"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/wpa2-restore/guest.log": {
+      "bytes": 889,
+      "sha256": "916bdb5e0cf3d6ed4fbdbb7f6e2b04d11136cbf0fd805211dc50387d0deb7b15"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/wpa2-restore/serial.log": {
+      "bytes": 13105,
+      "sha256": "222240a5000717f3730803e779b8125bc15d66661586e034832d08794e07fe8d"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/wpa2-save/guest.log": {
+      "bytes": 10750,
+      "sha256": "b6545577783098ff2921435513a83a03983b5bbe5b5e1528e9ca3d60937b9cba"
+    },
+    "output/wpa-2.12.2-persist-fakeroot/wpa2-save/serial.log": {
+      "bytes": 15302,
+      "sha256": "6547657ad8e906d658d961aa573da56476c452657997fc99c01f47c8ca475305"
+    },
+    "output/wpa-2.12.2-persist-fakeroot.log": {
+      "bytes": 3410,
+      "sha256": "2e71e037c3ee59b82a677264314f8eb0fac6f19f953ee1b40579da4fe2e12f59"
+    },
+    "output/wpa-2.12.2-persist.log": {
+      "bytes": 1594,
+      "sha256": "1e87cf08aceb4dd28529d645c561cf394e85ce838c91d9ffa83c03eeaf0aa7c5"
+    },
+    "output/wpa-2.12.2-rauc-backend.log": {
+      "bytes": 1853,
+      "sha256": "f36638d5c916ffcd6b4b0ec7cea39175f16210af4722528cb1ec8d1e6fe6e121"
+    },
+    "output/wpa-2.12.2-rauc-update.log": {
+      "bytes": 5266,
+      "sha256": "83d58186ad653b2cda36c1346c2505e1d20638e49385d8321beeba3ace61c09c"
+    },
+    "output/wpa-2.12.2-refresh-config.log": {
+      "bytes": 134,
+      "sha256": "6da46ddb275af5f87bff167789888ecc58518029d1c33d6e32f933ac7a284d0c"
+    },
+    "output/wpa-2.12.2-sbom-tests.log": {
+      "bytes": 1383,
+      "sha256": "ee1b97209447adb0f2a085fda4a3624ddb346ab3a0efbeb379e2bf4b78266123"
+    },
+    "output/wpa-2.12.2-yomiyasu-experiment-final.log": {
+      "bytes": 38505,
+      "sha256": "f938d52b54b224454373f7c1edc2d3d802ee69f388b75216621906a0e5dcda82"
+    },
+    "output/wpa-2.12.2-yomiyasu-lint.log": {
+      "bytes": 638,
+      "sha256": "b1bd487959179b04441d5a16992a643ba90e2346d46c34edfe3899432cb66ab0"
+    },
+    "output/wpa-2.12.2-yomiyasu-power.log": {
+      "bytes": 69853,
+      "sha256": "83a122b104d5c74d9d3c2c00a56cb405d756aa9e74acdd97e9649896326636f8"
+    }
+  },
+  "research_inputs": {
+    "2026-1-0001-AP-MLD-Fix-link-ID-validation-in-Basic-MLE-parsing.patch": "2fa127d18b3ba5973e84ce5384df82143916dd1ca758a320bd45cd002419f5f2",
+    "2026-1-0002-BSS-Add-bounds-check-for-link_id-in-Basic-MLE-parsin.patch": "0ea9306ed8cb1fc0e6c38517738e2c90b63fc088d6c2ed93c6d2aa5f656fc72c",
+    "2026-1-0003-MLD-Validate-MLE-Link-ID-fields-in-association-rejec.patch": "84d891fb2f4a919142d1aaac6ddfb25a8252a04cba9c1ff0c4cc4039796a6869",
+    "2026-1-0004-AP-MLD-Verify-AP-MLD-link-ID-validity-before-updatin.patch": "6e3bface9d9d200ebd1266ad716e7269e13a4b6926d7a3cf55925bc6a870dbb8",
+    "2026-1-0005-MLD-Fix-length-check-in-common-info-for-association-.patch": "c041cef77beae0450c23c2fc2dac09b5b74dba2470ce67d0c5364025974a4535",
+    "2026-1-index.html": "66b9162bc6eaf36871f615d5a44d1e8d0d4c998a1b8ffd14360d256f8b6345a0",
+    "2026-1-missing-ml-parsing-validation.txt": "ccd634e3537865969fe709ce5945698bc7e1ac3dacf3a8b9f8496e6a9e2f292a",
+    "2026-2-index.html": "f5da3cdb123975dbd5f996f36aaae7ee134d7a103fc5cf9dd37bf980799a57b7",
+    "2026-2-missing-network-context-validation-for-pmksa-caching.txt": "4e364b01b371782939f185dcab1fbdbeb866933c0a8f7aa59e36e19e5bbebbfc",
+    "2026-3-index.html": "e54d2bdc5fb193157ec32e23edf3773d33f8c6c2adc6a1d5b7e2417a5eeb810f",
+    "2026-3-unexpected-sae-commit-message-contents-terminating-wpa_suppliant.txt": "59fbf9452baffed2925cc0b6cabf365b0ff3af5d1c12e14f83d7fa29dbed4272",
+    "2026-4-incomplete-bounds-checking-of-mesh-ampe-messages-in-wpa_supplicant.txt": "8dd562b3fd32aebfd4675b0e5fcd274567a5aaf475ad872d92acec8685c8806e",
+    "2026-4-index.html": "233a6dbbc0d28ac97c7538feb0d6ab5449078c00fd279fc0a0be3a9c2e793c21",
+    "2026-5-incomplete-radius-message-authenticator-attribute-validation-in-hostapd.txt": "9dfae6f3d518e0b2e246da104f8a6c83fafd7e27a3e7ee85643f435ea069895e",
+    "2026-5-index.html": "42a0cbcf0adc7e8676343336e45d00f7d845c5327104e04824ce078fae623e4b",
+    "commit-list.txt": "61211350846f305f4c47eed5c60b1ad9735d665980fa6faba327e08b34cfb847",
+    "notes-2.12.1.txt": "b2a16ab2c44b567dd428d876197252ef53fe2cff82524f7b9140e6f4273432e5",
+    "notes-2.12.2.txt": "47bd4d1294fb90063145e53f1e7a96721c4107eee244fad5d4c125710387a45f",
+    "release-2.12.1.html": "bc4be230497c741f4ea68607db696c1760415c3dd18020ad2ba086d4800f5619",
+    "releases-index.html": "bc4be230497c741f4ea68607db696c1760415c3dd18020ad2ba086d4800f5619",
+    "security-index.html": "208ed663a843da4476152f0e1afaf7f34d55aa4504cb0f42bf6bcfd54401f15f",
+    "tag-diff-u0.patch": "9da9a7e108b22da2215e83d1ddd94c1dbed952de094861b0d2f8f499807c632d",
+    "tag-diff.html": "adb335e008ed12eeb49551b2dcc3168141da0cbf251dd799231609c098b96e6f",
+    "tag-diff.patch": "381c952ab4bf0d03d7c148355000318a22aafd3de722e80314b0596834b763b7"
+  },
+  "persist_windows": [
+    {
+      "run": "sae-restore",
+      "operation": "DELETE",
+      "before": {
+        "mmcblk0": 872,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 872
+      },
+      "after": {
+        "mmcblk0": 1344,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 1344
+      },
+      "delta": {
+        "mmcblk0": 472,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 472
+      }
+    },
+    {
+      "run": "sae-save",
+      "operation": "SAVE",
+      "before": {
+        "mmcblk0": 872,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 872
+      },
+      "after": {
+        "mmcblk0": 1480,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 1480
+      },
+      "delta": {
+        "mmcblk0": 608,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 608
+      }
+    },
+    {
+      "run": "wpa2-restore",
+      "operation": "DELETE",
+      "before": {
+        "mmcblk0": 872,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 872
+      },
+      "after": {
+        "mmcblk0": 1344,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 1344
+      },
+      "delta": {
+        "mmcblk0": 472,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 472
+      }
+    },
+    {
+      "run": "wpa2-save",
+      "operation": "SAVE",
+      "before": {
+        "mmcblk0": 872,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 872
+      },
+      "after": {
+        "mmcblk0": 1752,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 1752
+      },
+      "delta": {
+        "mmcblk0": 880,
+        "mmcblk0p1": 0,
+        "mmcblk0p2": 0,
+        "mmcblk0p3": 0,
+        "mmcblk0p4": 0,
+        "mmcblk0p5": 0,
+        "mmcblk0p6": 0,
+        "mmcblk0p7": 880
+      }
+    }
+  ],
+  "calibrations": [
+    {
+      "run": "sae-save",
+      "before": 0,
+      "after": 536
+    },
+    {
+      "run": "wpa2-save",
+      "before": 0,
+      "after": 536
+    }
+  ]
+}

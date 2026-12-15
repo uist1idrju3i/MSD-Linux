@@ -1,7 +1,8 @@
 {
   "archives": {
     "dhcpcd-10.5.3.tar.xz": "d6ed68a8ab4abe8759c5ec35545d2b3e4abbb9bf3c184d2c7a88eb4cac887fe1",
-    "wpa_supplicant-2.12.2.tar.gz": "69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5"
+    "wpa_supplicant-2.12.2.tar.gz": "69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5",
+    "wpa_supplicant-2.12.tar.gz": "08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6"
   },
   "dhcpcd-runtime": {
     "added": [],
@@ -18,5 +19,19 @@
   "wpa-build": {
     "added": [],
     "removed": []
+  },
+  "wpa-inputs": {
+    "2.12": {
+      "src/common/version.h": "ed47e2d111b08082eeb85fcea077a7b6faade43dee278de24c31750c98610f2e",
+      "wpa_supplicant/Makefile": "53ecf962256e2e311d4426b6de3f5dc795a5dbdfeb91d1a3040d9d4e3f8c95c5",
+      "wpa_supplicant/config.c": "95c3aa3817068a01de65879ee90c7b7c7dc58ec64e57c9bef434f7e1621bd06b",
+      "wpa_supplicant/defconfig": "538d17cd4f483790f19da571c2498c04e440cba48d315e6a7693c411a69ceb95"
+    },
+    "2.12.2": {
+      "src/common/version.h": "69766f52224be67ccd9a5f4ab4baa75af30239b9a3db47d4979db9d6ce4bd4cc",
+      "wpa_supplicant/Makefile": "53ecf962256e2e311d4426b6de3f5dc795a5dbdfeb91d1a3040d9d4e3f8c95c5",
+      "wpa_supplicant/config.c": "2aa986ad86fd1c4fd85ea5e1cab23b56b8b0187f14dfc35138fda5427345be96",
+      "wpa_supplicant/defconfig": "538d17cd4f483790f19da571c2498c04e440cba48d315e6a7693c411a69ceb95"
+    }
   }
 }
