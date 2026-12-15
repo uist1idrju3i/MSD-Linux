@@ -1,0 +1,22 @@
+{
+  "archives": {
+    "dhcpcd-10.5.3.tar.xz": "d6ed68a8ab4abe8759c5ec35545d2b3e4abbb9bf3c184d2c7a88eb4cac887fe1",
+    "wpa_supplicant-2.12.2.tar.gz": "69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5"
+  },
+  "dhcpcd-runtime": {
+    "added": [],
+    "removed": []
+  },
+  "global_fields": {
+    "added": [],
+    "removed": []
+  },
+  "ssid_fields": {
+    "added": [],
+    "removed": []
+  },
+  "wpa-build": {
+    "added": [],
+    "removed": []
+  }
+}
