@@ -1,0 +1,24 @@
+{
+  "scope": "final reproduction inputs; historical diagnostic scripts not reconstructed",
+  "sha256": {
+    "tests/msd-network/dual-diagnostic.sh": "0dc63e66946584feb4a61b089ebcb84a65160d434ccd52ae3e5b504789655494",
+    "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+    "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+    "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+    "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+    "tests/msd-network/dual_nts_qemu.py": "32fa973a608e593cd47785f1c9291794c73e45a196896c26fa6d4e5aa034930e",
+    "tests/msd-network/dual_qemu.py": "45715fdb557ca62d688f2fec8eaee2d488805f116c6d99d8e1a812ab02c0c96e",
+    "tests/msd-network/dual_report.py": "ce20e0d3a3467691a67944fbd10c7b99d7ed11c1ed2b6777f1193961d0897eb5",
+    "tests/msd-network/dual_restore_qemu.py": "fd245fa847dfc64f836667bdcf2425873b840bef5661d691ff3aa4d98f8916ca",
+    "tests/msd-network/dual_test.py": "a231b87569abdce0ca794a1f6cb7ec544367c30e7fc74b4834d7f3368e192bb8",
+    "tests/msd-network/dual_transport.py": "3311094e8592155ea7a20907d8f24b578256c06574731dd36032b3bec886c45c",
+    "tests/msd-dns/query.c": "e86403c9f4572760e4d43593bf3a210bbcad542fb5107357843d64784a77e6e7",
+    "tests/msd-time/query.c": "ed9bf582e1d196d982e9e78c9133b888cbea631893d2f6f9060ad43b791e4fd1",
+    "package/msd-dns/launch.c": "02ac03200f19122c222ca6f5410be8119abd20ef2aaf65f656184492e8a45d7a",
+    "package/msd-network/resolv.c": "61bbbc9ec23c84b793473f1d652598f0bf455f84de1d78cc8af89de10a19a1c8",
+    "board/cardputerzero/rootfs-overlay/etc/unbound/unbound.conf": "983d7f0058d2a8284e6354e383fa8c4c3739702153874842836c98455748bf14",
+    "board/cardputerzero/rootfs-overlay/etc/msd-time.conf": "81a0c49f08549d12f9ae348c6ad54505e60a828560f192fa4bb71461abe66433",
+    "board/cardputerzero/rootfs-overlay/etc/nftables.conf": "f09e9bf7f0725dfa50a9a0f35a334e6a717c86d8becaf065e018b7bca758b067",
+    "output/nts-work/host-build-final/config.log": "949660ec692f2932217dceb25d2601b9d1515f93b8c0600ae1f258ed5d7a3bc1"
+  }
+}

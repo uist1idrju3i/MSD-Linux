@@ -144,6 +144,10 @@ filterを削除すると、3秒待った後の有線TCPは両familyで成功し�
 
 ## DNSと時刻
 
+この節は初回測定の結果である。[追加切り分け](2026-12-15-dual-network-services.md)では、
+Wi-Fi側のIPv4 DoT到達、cold restartとIPv4限定設定、試験CAとlocal NTS serverを比較した。
+初回のtimeoutと未同期は以下のとおり残し、追加試験と混ぜて合格にはしない。
+
 両候補で、両側接続時の`example.org`はDNS query終了0、
 Wi-Fiだけの`www.kernel.org`はtimeoutで終了1、
 有線復帰後の`www.debian.org`は終了0だった。

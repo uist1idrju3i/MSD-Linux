@@ -160,7 +160,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mode", choices=("control", "candidate"), required=True)
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
-    parser.add_argument("--scenario", choices=("full", "timing"), default="full")
+    parser.add_argument("--scenario", choices=("full", "timing", "services"), default="full")
     args = parser.parse_args()
     build, fixture, out = args.build.resolve(), args.fixture.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
@@ -186,6 +186,11 @@ def main():
     script = (HERE / "dual-guest.sh").read_text()
     commands = {"dual-setup": ("/bin/sh", "-c", prefix + script, "dual", "setup", args.auth)}
     services = (HERE / "dual-services.sh").read_text()
+    diagnostic = (HERE / "dual-diagnostic.sh").read_text()
+    for name in ("snapshot", "tls", "restart", "v4", "v6", "steady", "debug", "upstream-unreachable"):
+        commands["diagnostic-" + name] = ("/bin/sh", "-c", diagnostic, "diagnostic", name)
+    for name in ("www.kernel.org", "www.debian.org", "example.net", "www.iana.org"):
+        commands["resolve-" + name] = ("/bin/sh", "-c", diagnostic, "diagnostic", "query", name)
     commands["services-setup"] = ("/bin/sh", "-c", services, "services", "setup", str(int(time.time())))
     for phase, name in (("both", "example.org"), ("wifi", "www.kernel.org"), ("wired", "www.debian.org")):
         commands["services-" + phase] = ("/bin/sh", "-c", services, "services", "query", phase, name)
@@ -230,9 +235,33 @@ def main():
                     step(name)
                 return
             step("dual-ipv6-default")
+            if args.scenario == "services":
+                step("diagnostic-debug")
             step("services-setup")
             time.sleep(60)
             step("services-both")
+            if args.scenario == "services":
+                step("diagnostic-steady")
+                step("diagnostic-snapshot")
+                step("usb-off")
+                step("resolve-www.kernel.org")
+                step("diagnostic-snapshot")
+                step("resolve-www.debian.org")
+                step("resolve-example.net")
+                step("diagnostic-tls")
+                step("diagnostic-restart")
+                step("resolve-www.debian.org")
+                step("diagnostic-v4")
+                step("resolve-www.debian.org")
+                step("resolve-www.iana.org")
+                step("diagnostic-upstream-unreachable")
+                step("diagnostic-v6")
+                step("resolve-www.debian.org")
+                step("diagnostic-snapshot")
+                step("usb-on")
+                step("dual-up")
+                step("services-wired")
+                return
             for _ in range(5):
                 step("dual-link-off"); step("dual-link-on")
             if args.mode == "control":

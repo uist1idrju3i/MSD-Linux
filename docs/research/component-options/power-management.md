@@ -159,4 +159,8 @@ SDのguest counterも記録する。FTL内部の書込みは別の未確認事�
 QEMU事前検証の結果は[実験記録](../../experiments/2026-12-15-dual-network-qemu.md)に置いた。
 候補は新規TCPの切替を確認したが、gateway不通では有線経路を維持した。
 Wi-Fi単独のDNSと、基準から未同期だったNTSは受入れ未達である。
+[追加切り分け](../../experiments/2026-12-15-dual-network-services.md)では、
+Wi-Fi側のIPv4 DoT到達とresolver hookの維持を確認した。
+DNSのcold restartとfamily選択、NTSの認証済み受信とpeer再選択を分けて評価する。
+local NTSの四つのserverは同じhost時計を使うため、独立した時刻源の受入れではない。
 製品への併用実装、PS/roaming、Bluetooth、画面の設定は変更していない。

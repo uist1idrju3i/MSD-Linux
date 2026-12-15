@@ -4,10 +4,84 @@ import json
 from pathlib import Path
 import tempfile
 import struct
+from unittest.mock import patch
 
 import dual_qemu as dual
 import dual_report as report
 import dual_restore_qemu as restore
+import dual_nts_qemu as nts
+import dual_transport as transport
+
+
+class ServiceFixtureTests(unittest.TestCase):
+    def test_private_network_and_docker_identity(self):
+        self.assertEqual(str(nts.private_network("172.30.77.0/24")[11]), "172.30.77.11")
+        with patch.dict(nts.os.environ, {"MSD_DEV_ROOTLESS": "1"}):
+            self.assertEqual(nts.docker_user(), "0:0")
+        with patch.dict(nts.os.environ, {"MSD_DEV_ROOTLESS": "0"}):
+            self.assertEqual(nts.docker_user(), f"{nts.os.getuid()}:{nts.os.getgid()}")
+
+    def test_empty_public_or_ambiguous_network_is_rejected(self):
+        for network in ("", "1.1.1.0/24", "0.0.0.0/24", "127.0.0.0/24", "::/24", "10.0.0.0/8"):
+            with self.subTest(network=network), self.assertRaises(ValueError):
+                nts.private_network(network)
+        with patch.dict(nts.os.environ, {"MSD_DEV_ROOTLESS": ""}), self.assertRaises(ValueError):
+            nts.docker_user()
+
+    def test_rootless_detection_uses_daemon_information(self):
+        with patch.dict(nts.os.environ, {}, clear=True), patch.object(nts, "run") as command:
+            command.return_value.stdout = "[name=rootless]"
+            self.assertEqual(nts.docker_user(), "0:0")
+            command.assert_called_once_with("docker", "info", "--format", "{{.SecurityOptions}}", capture_output=True, text=True)
+
+    def test_transport_counts_are_not_authentication_results(self):
+        header = struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1)
+        udp = struct.pack("!4H", 123, 123, 56, 0) + bytes(48)
+        ip = bytes([0x45, 0, 0, 76]) + bytes(5) + bytes([17]) + bytes(2) + bytes([10, 0, 2, 15, 172, 30, 77, 11])
+        packet = bytes(12) + b"\x08\x00" + ip + udp
+        capture = header + struct.pack("<4I", 1, 50, len(packet), len(packet)) + packet
+        flow, = transport.flows(capture)
+        self.assertEqual((flow["protocol"], flow["packets_ab"], flow["packets_ba"], flow["bytes_ab"]), ("udp", 1, 0, 48))
+        self.assertEqual(list(transport.flows(header)), [])
+        for invalid in (b"", capture[:-1], header + b"x"):
+            with self.subTest(invalid=len(invalid)), self.assertRaises(ValueError):
+                transport.flows(invalid)
+
+    def test_resolver_and_nts_counters_are_retained(self):
+        rows = list(report.observations("DUAL_NTS_BEGIN phase=wifi\n"
+            "nts_ke_probes_bad=0, nts_client_recv_good=60, nts_client_recv_bad=0\n"
+            "DUAL_RESOLVE name=example.org elapsed_ms=320 status=0\n"))
+        self.assertEqual(rows[1]["phase"], "wifi")
+        self.assertIn("nts_client_recv_good=60", rows[1]["raw"])
+        self.assertEqual((rows[2]["value"], rows[2]["unit"]), ("320", "ms"))
+        row, = report.observations("DUAL_NTS_SNAPSHOT phase=wifi-hold query_status=1\n")
+        self.assertEqual(row["status"], "failed")
+        wifi, wired = report.observations("WIRED_USB_REMOVED=PASS\nDUAL_RESOLVE status=0\n"
+                                         "WIRED_USB_RETURNED=PASS\nDUAL_RESOLVE status=0\n")
+        self.assertEqual((wifi["phase"], wired["phase"]), ("wifi", "wired"))
+
+    def test_nested_nts_runs_keep_unique_run_names_and_failures(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nts-failed"
+            (path / "qemu").mkdir(parents=True)
+            (path / "qemu/result.json").write_text(json.dumps(dict(status=1, seconds=620)))
+            row, = report.load_run(path)
+        self.assertEqual((row["run"], row["run_status"], row["status"]), ("nts-failed", 1, "failed"))
+
+    def test_ipv6_tcp_extensions_and_bidirectional_counts(self):
+        header = struct.pack("<IHHIIII", 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1)
+        addresses = [transport.ipaddress.ip_address(address).packed for address in ("2001:db8::1", "2001:db8::2")]
+        def packet(reverse=False, extension_length=0):
+            a, b = addresses[::-1] if reverse else addresses
+            ports = (853, 40000) if reverse else (40000, 853)
+            tcp = struct.pack("!HHIIBBHHH", *ports, 0, 0, 0x50, 0x12 if reverse else 2, 65535, 0, 0)
+            ip = bytes([0x60, 0, 0, 0, 0, 28, 0, 64]) + a + b
+            frame = bytes(12) + b"\x86\xdd" + ip + bytes([6, extension_length]) + bytes(6) + tcp
+            return struct.pack("<4I", 1, 0, len(frame), len(frame)) + frame
+        flow, = transport.flows(header + packet() + packet(True))
+        self.assertEqual((flow["syn"], flow["packets_ab"], flow["packets_ba"], flow["rst"]), (2, 1, 1, 0))
+        with self.assertRaises(ValueError):
+            transport.flows(header + packet(extension_length=255))
 
 
 class RestoreTests(unittest.TestCase):
