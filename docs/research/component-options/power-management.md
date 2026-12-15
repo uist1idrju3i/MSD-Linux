@@ -155,3 +155,8 @@ backlightの根拠は
 実機では電圧・電流・周囲温度・RSSI・APのDTIM・traffic・輝度を固定し、
 対照と候補を交互に測る。IRQ/wakeup数、latency、disconnect、thermal throttleと
 SDのguest counterも記録する。FTL内部の書込みは別の未確認事項である。
+
+QEMU事前検証の結果は[実験記録](../../experiments/2026-12-15-dual-network-qemu.md)に置いた。
+候補は新規TCPの切替を確認したが、gateway不通では有線経路を維持した。
+Wi-Fi単独のDNSと、基準から未同期だったNTSは受入れ未達である。
+製品への併用実装、PS/roaming、Bluetooth、画面の設定は変更していない。

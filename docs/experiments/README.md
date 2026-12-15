@@ -1,5 +1,7 @@
 # 実験記録
 
+- [有線とWi-FiのQEMU併用検証](2026-12-15-dual-network-qemu.md)：metricと実通信、切替、保存復元、write、DNS/NTSの未達。[初期治具の失敗](2026-12-15-dual-network-qemu-failures.md)も保存。
+
 - [P1のWi-Fi保存の追加受入れ](2026-12-15-p1-wifi-persist-acceptance.md)：修正image、有線・故障・強制停止、socket競合と失敗の証拠。
 - [P1のWi-Fi保存](2026-12-15-p1-wifi-persist.md)：初期実装・厳格loader・同期窓と再起動の記録。
 

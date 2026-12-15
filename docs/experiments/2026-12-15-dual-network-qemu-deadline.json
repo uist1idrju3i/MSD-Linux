@@ -1,0 +1,104 @@
+{
+  "dual-deadline-wpa2-01": {
+    "metadata": {
+      "mode": "candidate-restore",
+      "auth": "wpa2",
+      "scenario": "deadline",
+      "seed": "output/dual-candidate-wpa2-04/disk.img",
+      "wpa_supplicant": "2.12.2",
+      "wpa_update_commit": "27d6919a22d41d9be96d251caa0da569c764ad7e",
+      "sha256": {
+        "output/dual-candidate-wpa2-04/disk.img": "164601b666b087502596847d675309af8e4a625d68687c2dc522ea8072bf2c28",
+        "output/dual-deadline-wpa2-01/rootfs.squashfs": "5d674eeeece6ba40878fc4c5ef22fe515251f03d77b272e9acabf35670860a49",
+        "output/dual-deadline-wpa2-01/fixture.img": "5cf5b5e5f6b2096c1b98c692f7e3af965585a0b0f9c8263799f56eb547b8d9b0",
+        "tests/msd-network/dual_restore_qemu.py": "fd245fa847dfc64f836667bdcf2425873b840bef5661d691ff3aa4d98f8916ca",
+        "tests/msd-network/dual_qemu.py": "a6efa71f47058c98d7ead1c8130482b0cf8db182e8582975369b09dfedb3f8e6"
+      }
+    },
+    "result": {
+      "mode": "candidate-restore",
+      "auth": "wpa2",
+      "scenario": "deadline",
+      "seed": "output/dual-candidate-wpa2-04/disk.img",
+      "wpa_supplicant": "2.12.2",
+      "wpa_update_commit": "27d6919a22d41d9be96d251caa0da569c764ad7e",
+      "sha256": {
+        "output/dual-candidate-wpa2-04/disk.img": "164601b666b087502596847d675309af8e4a625d68687c2dc522ea8072bf2c28",
+        "output/dual-deadline-wpa2-01/rootfs.squashfs": "5d674eeeece6ba40878fc4c5ef22fe515251f03d77b272e9acabf35670860a49",
+        "output/dual-deadline-wpa2-01/fixture.img": "5cf5b5e5f6b2096c1b98c692f7e3af965585a0b0f9c8263799f56eb547b8d9b0",
+        "tests/msd-network/dual_restore_qemu.py": "fd245fa847dfc64f836667bdcf2425873b840bef5661d691ff3aa4d98f8916ca",
+        "tests/msd-network/dual_qemu.py": "a6efa71f47058c98d7ead1c8130482b0cf8db182e8582975369b09dfedb3f8e6"
+      },
+      "status": 0,
+      "seconds": 388
+    },
+    "artifacts": {
+      "msd-wifi": "7c097aeaa740de8c172f79573ee1589897abbd79cf755a0c68246c9bbb72ae67",
+      "serial.process.json": "9754dc90ba1d6ed64f4d684a1a4d595dfa9dbc0c81600ac8491ada93831628f3",
+      "ps-read": "d646e1804924950cbb17d98bb8574e82cc17f44f986b76fae4916cf00ef0cfbd",
+      "store-interact": "3ebe42551a2a128479951e7cdc84916492f52e4b457808896731e99992709c08",
+      "helper": "aa3d2308934b2176401e09043f4c353d2a2a2dbcb567eac5fae486e639e3df90",
+      "serial.log": "e8ec5d17a12fe1ad34f23c06fe49f1f80ff897f8d625721b4d8b8df85d64efae",
+      "serial.log.diagnostic.json": "80ff035d72a2dce1ac4d371ad6eeae43e6a20a2382fb6877236736fc7bf2a5b2",
+      "candidate.patch": "af955d391815a17daa25db551487d3901a90252c747017889bebd6cd9d924ef8",
+      "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "d69bcaaab0cfad11f988fd937f4f572f138739741743f3d11e8c072c0a4dc6bc",
+      "dns-query": "fcfd246f4808430917d1456d128819603466f40e6b05eada27d034cd53f0b563",
+      "metadata.json": "0fa882bcbdd19ffd63e64a151dce1c233f128cb6cc0a30f004b73fe5cd7f79cf",
+      "nts-query": "026f114ce2212e2d930ee23aa2a9c9189a0be556e67435ace4430aa50f491c32",
+      "guest.log": "1f23f40badfaebf67fcce5fca2409dcc58c2d15481eb5b503c98b600f7641269",
+      "msd-monitor": "e74584329695359a8d3e7280df45c506775ad15efe60f63c349faf24c3462b81"
+    }
+  },
+  "dual-deadline-sae-01": {
+    "metadata": {
+      "mode": "candidate-restore",
+      "auth": "sae",
+      "scenario": "deadline",
+      "seed": "output/dual-candidate-sae-02/disk.img",
+      "wpa_supplicant": "2.12.2",
+      "wpa_update_commit": "27d6919a22d41d9be96d251caa0da569c764ad7e",
+      "sha256": {
+        "output/dual-candidate-sae-02/disk.img": "4ffa42087354aed2fe859023b41453f0554a397835de518d18d0c9ac96ec99cc",
+        "output/dual-deadline-sae-01/rootfs.squashfs": "d3efdc5b2c564f13348ba6ed7eadfbde8192475fa709038f25b1b03fc6e76b7f",
+        "output/dual-deadline-sae-01/fixture.img": "d1b277bf9b48ab6e01c99b0139b56c96d34fd2cdb5710c9c03c9a43d73259d66",
+        "tests/msd-network/dual_restore_qemu.py": "fd245fa847dfc64f836667bdcf2425873b840bef5661d691ff3aa4d98f8916ca",
+        "tests/msd-network/dual_qemu.py": "a6efa71f47058c98d7ead1c8130482b0cf8db182e8582975369b09dfedb3f8e6"
+      }
+    },
+    "result": {
+      "mode": "candidate-restore",
+      "auth": "sae",
+      "scenario": "deadline",
+      "seed": "output/dual-candidate-sae-02/disk.img",
+      "wpa_supplicant": "2.12.2",
+      "wpa_update_commit": "27d6919a22d41d9be96d251caa0da569c764ad7e",
+      "sha256": {
+        "output/dual-candidate-sae-02/disk.img": "4ffa42087354aed2fe859023b41453f0554a397835de518d18d0c9ac96ec99cc",
+        "output/dual-deadline-sae-01/rootfs.squashfs": "d3efdc5b2c564f13348ba6ed7eadfbde8192475fa709038f25b1b03fc6e76b7f",
+        "output/dual-deadline-sae-01/fixture.img": "d1b277bf9b48ab6e01c99b0139b56c96d34fd2cdb5710c9c03c9a43d73259d66",
+        "tests/msd-network/dual_restore_qemu.py": "fd245fa847dfc64f836667bdcf2425873b840bef5661d691ff3aa4d98f8916ca",
+        "tests/msd-network/dual_qemu.py": "a6efa71f47058c98d7ead1c8130482b0cf8db182e8582975369b09dfedb3f8e6"
+      },
+      "status": 0,
+      "seconds": 390
+    },
+    "artifacts": {
+      "msd-wifi": "7c097aeaa740de8c172f79573ee1589897abbd79cf755a0c68246c9bbb72ae67",
+      "serial.process.json": "9754dc90ba1d6ed64f4d684a1a4d595dfa9dbc0c81600ac8491ada93831628f3",
+      "ps-read": "d646e1804924950cbb17d98bb8574e82cc17f44f986b76fae4916cf00ef0cfbd",
+      "store-interact": "3ebe42551a2a128479951e7cdc84916492f52e4b457808896731e99992709c08",
+      "helper": "aa3d2308934b2176401e09043f4c353d2a2a2dbcb567eac5fae486e639e3df90",
+      "serial.log": "e4c1f464f67ccfca9f839ccb605f474923b264150d1929a9c366269ed112371f",
+      "serial.log.diagnostic.json": "d0e888ab61b968632394d8cd7628858e36b70caa4f505b098238fc315c232bb4",
+      "candidate.patch": "af955d391815a17daa25db551487d3901a90252c747017889bebd6cd9d924ef8",
+      "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.json": "22af4ae28fef0e1a268803a8158c2596951a2b1144da94530b80dcc286981c33",
+      "dns-query": "fcfd246f4808430917d1456d128819603466f40e6b05eada27d034cd53f0b563",
+      "metadata.json": "1a53355109d5a249ec89ea504b295fc376f6e41e312fc6d3aab19056538fad13",
+      "nts-query": "026f114ce2212e2d930ee23aa2a9c9189a0be556e67435ace4430aa50f491c32",
+      "guest.log": "4d978e37ffca51ef63f32a02f38288d041f5c67360b79a7509f7faaaf8499281",
+      "msd-monitor": "e74584329695359a8d3e7280df45c506775ad15efe60f63c349faf24c3462b81"
+    }
+  }
+}
