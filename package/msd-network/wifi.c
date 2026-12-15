@@ -1008,6 +1008,16 @@ static int admin_directory(void)
     return failed ? -1 : 0;
 }
 
+static int admin_bind(int listener, const struct sockaddr_un *local)
+{
+    mode_t previous = umask(0177);
+    int result = bind(listener, (const struct sockaddr *)local, sizeof(*local));
+    int saved = errno;
+    umask(previous);
+    errno = saved;
+    return result;
+}
+
 static void server(void)
 {
     if (setsid() < 0) _exit(1);
@@ -1026,7 +1036,7 @@ static void server(void)
     struct sockaddr_un local = {.sun_family = AF_UNIX, .sun_path = CONTROL};
     if (listener < 0) _exit(1);
     if (unlink(CONTROL) && errno != ENOENT) _exit(1);
-    if (bind(listener, (struct sockaddr *)&local, sizeof(local)) || chmod(CONTROL, 0600) || listen(listener, 8)) _exit(1);
+    if (admin_bind(listener, &local) || chmod(CONTROL, 0600) || listen(listener, 8)) _exit(1);
     struct manager manager = {.client = -1, .network = -1,
         .command = {.fd = -1}, .monitor = {.fd = -1}, .addresses = {.fd = -1}};
     (void)mlock(&manager.profile, sizeof(manager.profile));

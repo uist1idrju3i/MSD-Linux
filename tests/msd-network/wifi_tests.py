@@ -606,6 +606,7 @@ class WiFi(unittest.TestCase):
 
     def test_address_notification_before_link_is_not_ready(self):
         process, text = self.credentials(fault="prelink")
+        self.assertEqual((self.runtime / "admin/control.bind-mode").read_text(), "600\n")
         self.assertNotEqual(process.returncode, 0)
         self.assertNotIn(b"Ready /", text)
         self.assertIn(b"Address acquisition failed /", text)

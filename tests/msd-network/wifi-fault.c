@@ -1,12 +1,16 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <linux/rtnetlink.h>
 #include <net/if.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/un.h>
 #include <termios.h>
 #include <unistd.h>
 
@@ -18,6 +22,27 @@ __attribute__((constructor)) static void initialize(void)
 {
     const char *value = getenv("MSD_WIFI_FAULT");
     if (value && strlen(value) < sizeof(fault)) strcpy(fault, value);
+}
+
+int bind(int fd, const struct sockaddr *address, socklen_t length)
+{
+    int (*original)(int, const struct sockaddr *, socklen_t) = dlsym(RTLD_NEXT, "bind");
+    int result = original(fd, address, length);
+    if (!result && !strcmp(fault, "prelink") && address->sa_family == AF_UNIX) {
+        const char *path = ((const struct sockaddr_un *)address)->sun_path;
+        if (strstr(path, "/admin/control")) {
+            char marker[256], mode[32];
+            struct stat info;
+            if (lstat(path, &info)) _exit(120);
+            snprintf(marker, sizeof(marker), "%s.bind-mode", path);
+            int output = open(marker, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600);
+            int size = snprintf(mode, sizeof(mode), "%o\n", info.st_mode & 0777);
+            if (output < 0 || write(output, mode, size) != size) _exit(121);
+            close(output);
+            usleep(150000);
+        }
+    }
+    return result;
 }
 
 uid_t geteuid(void)

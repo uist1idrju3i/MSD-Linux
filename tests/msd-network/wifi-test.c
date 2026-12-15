@@ -3,6 +3,26 @@
 #undef main
 #include <assert.h>
 
+static void admin_socket_mode(void)
+{
+    struct sockaddr_un local = {.sun_family = AF_UNIX, .sun_path = WIFI_RUN "/bind-mode"};
+    int fd = socket(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0);
+    assert(fd >= 0);
+    mode_t previous = umask(0022);
+    assert(!admin_bind(fd, &local));
+    struct stat info;
+    assert(!lstat(local.sun_path, &info));
+    assert(S_ISSOCK(info.st_mode) && (info.st_mode & 0777) == 0600);
+    assert(umask(0022) == 0022);
+    assert(admin_bind(fd, &local) == -1 && errno == EADDRINUSE);
+    assert(umask(0022) == 0022);
+    assert(admin_bind(-1, &local) == -1 && errno == EBADF);
+    assert(umask(previous) == 0022);
+    close(fd);
+    assert(!unlink(local.sun_path));
+    puts("WIFI_NATIVE_BIND_MODE=PASS");
+}
+
 static void address_policy(void)
 {
     unsigned char bytes[16];
@@ -201,7 +221,7 @@ int main(void)
     struct profile empty = {0};
     assert(!memcmp(&erased.profile, &empty, sizeof(empty)));
     assert(!erased.resume && !erased.resume_pending);
-    address_policy(); address_messages(); address_generation();
+    address_policy(); address_messages(); address_generation(); admin_socket_mode();
     assert(!harden());
     struct rlimit core; assert(!getrlimit(RLIMIT_CORE, &core) && !core.rlim_cur && !core.rlim_max);
     assert(prctl(PR_GET_DUMPABLE) == 0);
