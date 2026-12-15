@@ -57,6 +57,11 @@ HZ_100/HZ_250/HZ_300/HZ_1000が欠落した。parserと表が同じ欠落を持�
 help内の説明・設定例とバックスラッシュで継続した条件は宣言や境界と区別するよう修正した。
 全kernel表は676項目から680項目になった。選択中のHZ_250も表に含む。
 
+初版の設定読取りは`# CONFIG_X is not set`を捨てていた。
+修正版はkernelとBuildrootの明示的な無効値を`n`とし、
+そのsymbol自体が生成.configに存在しない場合を「生成.configに項目なし」と区別する。
+同じ規則をwpaのbuild設定にも適用し、普通のコメント行は設定として採らない。
+
 ## 再現
 
 入力は生成済みの`output-kernel-hardening-product`。

@@ -27,6 +27,21 @@ class PowerOptions(unittest.TestCase):
     def test_assignment_comments_are_not_defaults(self):
         self.assertEqual(POWER.assignments("#CONFIG_FOO=y\nCONFIG_BAR=n\n"), {"CONFIG_BAR": "n"})
 
+    def test_explicit_disabled_is_distinct_from_absent(self):
+        values = POWER.assignments("# CONFIG_OFF is not set\n# BR2_OFF is not set\n"
+                                   "# CONFIG_COMMENT=y\n# CONFIG_TRAILING is not set extra\n"
+                                   "CONFIG_ON=y\nCONFIG_MODULE=m\n")
+        self.assertEqual(values, {"CONFIG_OFF": "n", "BR2_OFF": "n",
+                                  "CONFIG_ON": "y", "CONFIG_MODULE": "m"})
+        self.assertNotIn("CONFIG_ABSENT", values)
+        self.assertEqual(POWER.assignments(""), {})
+
+    def test_assignment_last_entry_wins(self):
+        self.assertEqual(POWER.assignments("# CONFIG_X is not set\nCONFIG_X=y\n"),
+                         {"CONFIG_X": "y"})
+        self.assertEqual(POWER.assignments("CONFIG_X=y\n# CONFIG_X is not set\n"),
+                         {"CONFIG_X": "n"})
+
     def test_kconfig_help_and_continued_condition_are_not_boundaries(self):
         text = ("config FOO\n\tbool \"Foo\" \\\n\t\tif BAR\n"
                 "\tdefault y\n\thelp\n\t  if unsure, say Y.\n"

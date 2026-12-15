@@ -19,7 +19,9 @@ FW = "https://github.com/LibreELEC/brcmfmac_sdio-firmware-rpi/blob/6596d332eaadd
 
 
 def assignments(text):
-    return dict(re.findall(r"^([A-Za-z_0-9]+)=(.*)$", text, re.M))
+    entries = re.finditer(r"^(?:([A-Za-z_0-9]+)=(.*)|# ((?:CONFIG_|BR2_)[A-Za-z_0-9]+) is not set)$",
+                          text, re.M)
+    return {m[1] or m[3]: m[2] if m[1] else "n" for m in entries}
 
 
 def table(text, name):
@@ -165,7 +167,7 @@ def collect(build):
             default = re.findall(r"^\s*(?:def_bool|def_tristate|default)\s+([^\n]+)", block, re.M)
             add("kernel:" + str(path.relative_to(kernel)), "CONFIG_" + token,
                 " | ".join(default) or "明示defaultなし。型・依存・select/choiceに従う",
-                kcurrent.get("CONFIG_" + token, "n/未生成（依存条件による）"),
+                kcurrent.get("CONFIG_" + token, "生成.configに項目なし"),
                 LINUX + str(path.relative_to(kernel)), block)
     for directory in directories[:2] + ("drivers/net/wireless/broadcom/brcm80211/brcmfmac",):
         for path in sorted((kernel / directory).rglob("*.c")):
@@ -193,7 +195,7 @@ def collect(build):
         for token, block in kconfigs(read(ROOT / "vendor/buildroot/package" / package / "Config.in")):
             default = re.findall(r"^\s*default\s+(.*)", block, re.M)
             add("buildroot:" + package, token, " | ".join(default) or "n（依存・selectで変わる）",
-                brcurrent.get(token, "n/未生成"), BR + package + "/Config.in", block)
+                brcurrent.get(token, "生成.configに項目なし"), BR + package + "/Config.in", block)
     for path in (ROOT / "board/cardputerzero/config.txt", ROOT / "board/cardputerzero/cmdline_rootfs_a.txt",
                  ROOT / "board/cardputerzero/linux.fragment",
                  kernel / "arch/arm/boot/dts/broadcom/bcm2710-rpi-cm0.dts",
