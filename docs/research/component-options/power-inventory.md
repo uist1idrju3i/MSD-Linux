@@ -120,11 +120,29 @@ CSVの初回生成だけに`--record`を使う。既存fileがある場合は上
 | firmware/Buildroot | 上記固定commit | fixed recipeを正本とした | firmwareの非公開内部設定と、上流最新版の全option差分は未確認。今回の採用・更新はない |
 
 上の「追加・削除なし」は[比較記録](power-version-diff.json)で再照合する。
-引数`--latest-dir`には次を展開して置く。archive hashも記録と比較する。
+現在値の表には製品buildの2.12.2を使うが、版間比較の入力は別である。
+引数`--latest-dir`には更新前の2.12と更新後の2.12.2を両方展開して置く。
+各directoryの`src/common/version.h`が期待する版と一致することを検査し、
+`config.c`、`defconfig`、`Makefile`、版headerのSHA-256を版別に記録する。
+2.12の入力が欠ける・読めない・版が違う場合は、現在の製品sourceへ代替せず失敗する。
+archive hashも記録と比較する。
 
+- [wpa_supplicant 2.12](https://w1.fi/releases/wpa_supplicant-2.12.tar.gz)：`wpa_supplicant-2.12/`へ展開する。archiveのSHA-256は固定Buildrootの`package/wpa_supplicant/wpa_supplicant.hash`と照合した。
 - [wpa_supplicant 2.12.2](https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz)
 - [dhcpcd 10.5.3](https://github.com/NetworkConfiguration/dhcpcd/releases/tag/v10.5.3)
 - [kernel.org release一覧](https://www.kernel.org/releases.json)
+
+### 版間比較のReview訂正
+
+`27d6919`では、`--latest-dir`の比較元も製品buildの2.12.2へ変えてしまっていた。
+2.12を置かずに再照合しても`POWER_VERSION_TOKEN_DIFF=PASS`が出ることを再現した。
+この版のPASSは2.12からの版間差分を裏付けない。初回の2.12調査と区別して訂正する。
+
+比較元を上記の独立した2.12へ戻し、両版のheaderと4入力のhashを比較記録に追加した。
+実sourceの再照合でもglobal/network field集合とbuild option集合の追加・削除は0で、上表の結論は変わらない。
+これはtoken集合の比較であり、既定値・実装・security修正が同じという意味ではない。
+回帰試験では版ごとに異なるtokenを検出し、空集合も比較する。
+基準fileの欠落・不正な版headerを拒否し、基準が欠けたCLI実行でPASSを出さないことも検査する。
 
 ### 2.12.2までの新しい引数・AP設定
 
