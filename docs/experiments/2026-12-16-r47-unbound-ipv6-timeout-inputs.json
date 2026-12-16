@@ -1,0 +1,45 @@
+{
+  "base": "e6f8008b6ec4fd35c44dc964d7055be11824098c",
+  "host": "Linux 7.0.0-48-generic",
+  "qemu_binary_sha256": "d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36",
+  "images": {
+    "Image": {
+      "bytes": 19257856,
+      "sha256": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"
+    },
+    "rootfs.squashfs": {
+      "bytes": 30068736,
+      "sha256": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562"
+    },
+    "sdcard.img": {
+      "bytes": 1241513984,
+      "sha256": "45c34daf133f9b3c638a57caa1797ac6ef5a716ca664c88cfd251e5dc1b47fa5"
+    }
+  },
+  "binaries": {
+    "usr/sbin/unbound": {
+      "bytes": 1145408,
+      "sha256": "bc363a0054dc08fa88e42cdfb215612bcccfb44d50f6c5db4934397565c2fce8"
+    },
+    "usr/sbin/unbound-checkconf": {
+      "bytes": 1002048,
+      "sha256": "fdf69467bc42ebe0188d189d753fa5b91f6b3b2cc31993f3b0867ad4268f0e97"
+    },
+    "usr/libexec/msd/msd-dns-launch": {
+      "bytes": 22448,
+      "sha256": "61f10a55d9769509f6ef1723b6e66d9e5c0f214f0c1fd97884eadad9d09848c5"
+    },
+    "usr/sbin/ntpd": {
+      "bytes": 277472,
+      "sha256": "5d0d48a84f15726a69841d77e220b14138bfe1989a681053c3cd1fcc65f15072"
+    },
+    "usr/libexec/msd/msd-dns-anchor": {
+      "bytes": 18208,
+      "sha256": "ec5e2cd4114ebf805a796de687b32138e8b2111aa7e4e6eba23fb23458cec309"
+    }
+  },
+  "versions": {
+    "qemu": "QEMU emulator version 11.1.3",
+    "gcc": "aarch64-linux-gcc.br_real (toolchains.bootlin.com 2026.08-1) 15.3.0"
+  }
+}

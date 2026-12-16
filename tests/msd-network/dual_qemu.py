@@ -175,7 +175,11 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mode", choices=("control", "candidate", "product"), default="product")
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
-    parser.add_argument("--scenario", choices=("full", "timing", "services"), default="full")
+    parser.add_argument("--scenario", choices=("full", "timing", "services", "dns", "dns-product"), default="full")
+    parser.add_argument("--dns-phase", choices=("both", "cold", "wifi"), default="both")
+    parser.add_argument("--dns-variants", nargs="+",
+                        choices=("baseline", "retry", "discard", "combined", "endpoints"),
+                        default=("baseline", "retry", "discard", "combined", "endpoints"))
     args = parser.parse_args()
     build, fixture, out = args.build.resolve(), args.fixture.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
@@ -204,6 +208,15 @@ def main():
     commands = {"dual-setup": ("/bin/sh", "-c", prefix + script, "dual", "setup", args.auth)}
     services = (HERE / "dual-services.sh").read_text()
     diagnostic = (HERE / "dual-diagnostic.sh").read_text()
+    if args.scenario in ("dns", "dns-product"):
+        dns = (HERE / "r47-guest.sh").read_text()
+        commands["r47-setup"] = ("/bin/sh", "-c", dns, "r47", "setup", str(int(time.time())))
+        for variant in ("baseline", "retry", "discard", "combined", "endpoints"):
+            for phase in ("cold", "wifi"):
+                commands["r47-" + variant + "-" + phase] = (
+                    "/bin/sh", "-c", dns, "r47", "measure", variant, phase)
+        for phase, name in (("both", "cloudflare.com"), ("wifi", "www.debian.org"), ("wired", "example.org")):
+            commands["r47-product-" + phase] = ("/bin/sh", "-c", dns, "r47", "product", phase, name)
     for name in ("snapshot", "tls", "restart", "v4", "v6", "steady", "debug", "upstream-unreachable"):
         commands["diagnostic-" + name] = ("/bin/sh", "-c", diagnostic, "diagnostic", name)
     for name in ("www.kernel.org", "www.debian.org", "example.net", "www.iana.org"):
@@ -231,7 +244,7 @@ def main():
             start = time.monotonic()
             offset = len(session.text)
             try:
-                text = session.admin(name, timeout=400)
+                text = session.admin(name, timeout=700 if name.startswith("r47-") else 400)
                 records.append(dict(step=name, seconds=time.monotonic() - start, status="pass"))
             except Exception:
                 records.append(dict(step=name, seconds=time.monotonic() - start, status="error"))
@@ -252,6 +265,25 @@ def main():
                     step(name)
                 return
             step("dual-ipv6-default")
+            if args.scenario == "dns-product":
+                step("services-setup")
+                step("r47-product-both")
+                step("usb-off")
+                step("r47-product-wifi")
+                step("usb-on")
+                step("dual-up")
+                step("r47-product-wired")
+                return
+            if args.scenario == "dns":
+                step("r47-setup")
+                if args.dns_phase in ("both", "cold"):
+                    for variant in args.dns_variants:
+                        step("r47-" + variant + "-cold")
+                if args.dns_phase in ("both", "wifi"):
+                    step("usb-off")
+                    for variant in args.dns_variants:
+                        step("r47-" + variant + "-wifi")
+                return
             if args.scenario == "services":
                 step("diagnostic-debug")
             step("services-setup")
@@ -308,14 +340,17 @@ def main():
                    f"-object filter-dump,id=wired-trace,netdev=wired,file={out / 'wired.pcap'}"))
     metadata = dict(baseline=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     mode=args.mode, auth=args.auth, scenario=args.scenario, build=str(args.build), seed=str(args.seed))
+    if args.scenario == "dns":
+        metadata.update(dns_phase=args.dns_phase, dns_variants=args.dns_variants)
     metadata["sha256"] = {str(path.relative_to(ROOT)): hwsim.digest(path) for path in
                           [args.seed.resolve(), build / "images/Image", build / "images/rootfs.squashfs",
                            HERE / "dual_qemu.py", HERE / "dual-guest.sh", HERE / "dual-fixture.c", HERE / "dual-ps.c",
-                           HERE / "dual-services.sh", image]}
+                           HERE / "dual-services.sh", HERE / "r47-guest.sh", image]}
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     try:
         status, seconds = boot.supervise(out / "serial.log", out / "qmp.log",
-            [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)], 2400, 10, env,
+            [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
+            7200 if args.scenario == "dns" else 2400, 10, env,
             credentials=credentials, fresh=False, inspector=inspect, login_mode="user",
             preserve_evidence=True, admin_commands=commands)
     finally:

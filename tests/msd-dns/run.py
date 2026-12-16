@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import ast
+import io
 import json
 import os
 import qemu
@@ -12,6 +13,9 @@ import tempfile
 import threading
 import unittest
 import urllib.request
+from unittest.mock import patch
+
+import dot_fixture
 
 from failover_fixture import Fixtures, answer as fixture_answer
 
@@ -119,6 +123,37 @@ class DNS(unittest.TestCase):
         result = self.probe()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('DOT_PROBE=1', result.stdout)
+
+    def test_ipv6_fixture_records_authenticated_dns_frames(self):
+        server = dot_fixture.create(self.base / 'ca', self.base / 'key', ipv6=True)
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        context = ssl.create_default_context(cafile=str(self.base / 'ca'))
+        context.minimum_version = ssl.TLSVersion.TLSv1_3
+        try:
+            with patch.object(dot_fixture.urllib.request, 'urlopen', return_value=io.BytesIO(bytes(12))):
+                with socket.create_connection(server.server_address[:2], timeout=3) as connection:
+                    with context.wrap_socket(connection, server_hostname='dot.test') as tls:
+                        tls.sendall(struct.pack('!H', 12) + bytes(12))
+                        self.assertEqual(dot_fixture.exact(tls, 14), struct.pack('!H', 12) + bytes(12))
+            self.assertEqual(server.events, [dict(family=6, peer='::1', size=12, tls='TLSv1.3')])
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join(timeout=3)
+        self.assertFalse(worker.is_alive())
+
+    def test_dot_framing_empty_and_short_stream(self):
+        reader, writer = socket.socketpair()
+        try:
+            self.assertEqual(dot_fixture.exact(reader, 0), b'')
+            writer.sendall(b'x')
+            writer.shutdown(socket.SHUT_WR)
+            with self.assertRaisesRegex(ConnectionError, 'short DNS frame'):
+                dot_fixture.exact(reader, 2)
+        finally:
+            reader.close()
+            writer.close()
 
     def test_qemu_process_match_excludes_kernel_worker(self):
         expression = '^Name:[[:space:]]*unbound$'
@@ -327,6 +362,31 @@ class DNS(unittest.TestCase):
         self.assertLess(source.index('drop_privileges(1);'), source.index('execl("/usr/sbin/unbound"'))
         self.assertNotIn('/data', source)
         self.assertIn('PR_CAPBSET_DROP', source)
+
+    def test_unreachable_ipv6_retry_budget_preserves_validation(self):
+        config = (OVERLAY / 'etc/unbound/unbound.conf').read_text()
+        values = {}
+        for line in config.splitlines():
+            if line.startswith('  ') and ':' in line:
+                name, value = line.strip().split(':', 1)
+                values.setdefault(name, []).append(value.strip())
+        for name, value in {
+                'discard-timeout': '0', 'tcp-auth-query-timeout': '1000',
+                'infra-cache-max-rtt': '2000', 'outbound-msg-retry': '2',
+                'do-ip4': 'yes', 'do-ip6': 'yes', 'tls-upstream': 'yes',
+                'tls-use-sni': 'yes', 'tls-protocols': '"TLSv1.3"',
+                'module-config': '"validator iterator"', 'serve-expired': 'no',
+                'num-queries-per-thread': '128', 'outgoing-num-tcp': '16',
+                'incoming-num-tcp': '16'}.items():
+            self.assertEqual(values[name], [value], name)
+        self.assertNotIn('prefer-ip4', values)
+        self.assertNotIn('outgoing-interface', values)
+
+    def test_rss_check_refreshes_pid_after_cold_restarts(self):
+        self.assertLess(qemu.PROBE.index('@IPV6_REPEAT@'),
+                        qemu.PROBE.index('pid=$(pidof unbound)'))
+        self.assertLess(qemu.PROBE.index('pid=$(pidof unbound)'),
+                        qemu.PROBE.index('DNS_RSS_AFTER_NTS_KIB='))
 
     def init_script(self, blocked):
         with tempfile.TemporaryDirectory() as directory:
