@@ -179,6 +179,22 @@ Ran 34 tests in 2.819s
 OK
 ```
 
+### POLLERR経由の追加確認
+
+PR #387のreviewで、wait_untilがPOLLERRを受けるとdrain前にfdを閉じることが分かった。
+POLLHUPとPOLLNVALがないPOLLERRはdrainへ渡し、ENOBUFSならfdと通知の監視を維持する。
+実際のkernel queueをあふれさせる代わりに、host試験でpollがPOLLERRだけを返し、
+続くrecvmsgがENOBUFSを返す状態を再現した。
+OFF中のpending、2秒の最小間隔、後続通知の受信、稼働中の待機維持を確認した。
+EAGAINならfdを維持し、読取り失敗とPOLLHUP/POLLNVALでは周期検査へ戻ることも確認した。
+QEMUは再実行せず、次のhost試験だけで確認した。
+
+```text
+docker/msd-dev python3 tests/msd-dns/run.py
+Ran 34 tests in 2.786s
+OK
+```
+
 ## 限界
 
 周期は検査完了から数える。probe時間とUnbound再起動・active probeが加わるので、

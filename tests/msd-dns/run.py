@@ -61,6 +61,7 @@ class DNS(unittest.TestCase):
         result = subprocess.run([str(self.recheck)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('DNS_OFF_RECHECK periodic=10s coalesced=128 minimum=2s', result.stdout)
+        self.assertIn('DNS_ROUTE_POLLERR enobufs=retained empty=retained read-error=fallback hup/nval=closed', result.stdout)
 
     def test_route_notification_failures_use_periodic_fallback(self):
         result = subprocess.run([str(self.unit), 'route-failure'], capture_output=True, text=True)

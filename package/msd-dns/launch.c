@@ -221,12 +221,12 @@ static void wait_until(uint64_t deadline, unsigned active, int *route, uint64_t 
 		int result = poll(&event, 1, 100);
 		if (result < 0 && errno == EINTR)
 			continue;
-		if (result < 0 || (event.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+		if (result < 0 || (event.revents & (POLLHUP | POLLNVAL))) {
 			if (*route >= 0)
 				close(*route);
 			*route = -1;
 			*pending = 0;
-		} else if (event.revents & POLLIN) {
+		} else if (event.revents & (POLLIN | POLLERR)) {
 			int changed = dns_route_drain(route);
 			if (changed < 0)
 				*pending = 0;
