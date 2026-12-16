@@ -54,14 +54,13 @@ class Firewall:
                         continue
                     delay, self.policy_delay = self.policy_delay, 0
                     time.sleep(delay)
-                    client.sendall(struct.pack("=IIQ", 7 if self.wired else 8,
-                                               1 if self.wired else 0, self.generation))
+                    client.sendall(struct.pack("=IIQ", 7, 1 if self.wired else 0, 0))
                     continue
                 self.requests.append((operation, index, generation))
                 if operation == 2 and self.wire_on_connect:
                     self.wired = True
                     self.generation += 1
-                reply = struct.pack("=IIQ", 7 if self.wired else 5 if self.mode == "deny" else 4,
+                reply = struct.pack("=IIQ", 5 if self.mode == "deny" else 4,
                                     index, generation + (self.mode == "stale"))
                 if self.mode == "short":
                     reply = reply[:8]
@@ -413,7 +412,7 @@ class WiFi(unittest.TestCase):
         self.assertIn(b"RAM profile: absent", self.command("status").stdout)
         self.assertEqual(len(self.firewall.requests), count)
 
-    def test_restore_once_wired_priority_and_disconnect(self):
+    def test_restore_once_while_wired_ready_and_disconnect(self):
         path = self.saved_path()
         path.parent.mkdir(mode=0o700)
         path.write_bytes(b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
@@ -422,9 +421,8 @@ class WiFi(unittest.TestCase):
         self.wired(True)
         self.assertEqual(self.command("restore").returncode, 0)
         self.await_status(b"RAM profile: present")
-        self.assertFalse(self.firewall.requests)
-        self.wired(False)
-        self.await_status(b"Ready /")
+        text = self.await_status(b"Ready /")
+        self.assertIn(b"Wired ready /", text)
         self.assertTrue(self.firewall.requests)
         self.command("disconnect")
         count = len(self.firewall.requests)
@@ -500,24 +498,26 @@ class WiFi(unittest.TestCase):
             time.sleep(0.02)
         self.fail(f"status did not contain {marker!r}")
 
-    def test_wired_rejects_connect_retry_without_replacing_profile_and_auto_restores(self):
+    def test_wired_connect_retry_and_link_changes_preserve_ready_connection(self):
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)
-        original = next(iter(self.supplicant.networks.values()))["psk"]
         self.wired(True)
-        text = self.await_status(b"Wi-Fi standby:")
+        text = self.await_status(b"Wired ready /")
         self.assertIn("有線がready".encode(), text)
+        self.assertIn(b"Ready /", text)
         self.assertIn(b"RAM profile: present", text)
-        before = len(self.supplicant.commands)
         process, text = self.credentials(password=b"replacement-secret")
-        self.assertNotEqual(process.returncode, 0)
-        self.assertIn("有線を優先中".encode(), text)
-        self.assertNotEqual(self.command("retry").returncode, 0)
-        self.assertEqual(len(self.supplicant.commands), before)
+        self.assertEqual(process.returncode, 0)
+        self.assertEqual(self.command("retry").returncode, 0)
+        network = max(self.supplicant.networks)
+        expected = hashlib.pbkdf2_hmac("sha1", b"replacement-secret", b'fixture"ssid', 4096, dklen=32).hex()
+        self.assertEqual(self.supplicant.networks[network]["psk"], expected)
+        before = len(self.supplicant.commands)
         self.wired(False)
-        self.await_status(b"Ready /")
-        self.assertTrue(self.supplicant.networks[max(self.supplicant.networks)]["psk"] == original,
-                        "original profile was replaced")
+        text = self.await_status(b"Wired not ready /")
+        self.assertIn("有線はreadyではありません".encode(), text)
+        self.assertIn(b"Ready /", text)
+        self.assertEqual(len(self.supplicant.commands), before)
 
     def test_manual_disconnect_and_forget_disable_automatic_restore(self):
         for operation in ("disconnect", "forget"):
@@ -525,72 +525,72 @@ class WiFi(unittest.TestCase):
                 process, _ = self.credentials()
                 self.assertEqual(process.returncode, 0)
                 self.wired(True)
-                self.await_status(b"Wi-Fi standby:")
+                self.await_status(b"Wired ready /")
                 self.assertEqual(self.command(operation).returncode, 0)
+                self.assertFalse(self.supplicant.networks)
                 before = len(self.supplicant.commands)
                 self.wired(False)
                 self.await_status(b"Offline /")
                 time.sleep(0.15)
                 self.assertEqual(len(self.supplicant.commands), before)
 
-    def test_wired_between_policy_query_and_connect_gate_preserves_profile(self):
+    def test_wired_becoming_ready_at_connect_gate_does_not_block_connect(self):
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)
-        original = self.supplicant.networks[max(self.supplicant.networks)]["psk"]
         self.firewall.wire_on_connect = True
         process, _ = self.credentials(password=b"replacement-secret")
-        self.assertNotEqual(process.returncode, 0)
-        self.await_status(b"Wi-Fi standby:")
+        self.assertEqual(process.returncode, 0)
+        text = self.await_status(b"Wired ready /")
+        self.assertIn(b"Ready /", text)
         self.firewall.wire_on_connect = False
         self.wired(False)
         self.assertEqual(self.command("retry").returncode, 0)
-        self.assertTrue(self.supplicant.networks[max(self.supplicant.networks)]["psk"] == original,
-                        "original profile was replaced")
+        expected = hashlib.pbkdf2_hmac("sha1", b"replacement-secret", b'fixture"ssid', 4096, dklen=32).hex()
+        self.assertEqual(self.supplicant.networks[max(self.supplicant.networks)]["psk"], expected)
 
-    def test_restore_allows_policy_check_latency(self):
+    def test_connect_does_not_depend_on_wired_status_query(self):
+        self.firewall.policy_invalid = True
         process, _ = self.credentials()
         self.assertEqual(process.returncode, 0)
-        self.wired(True)
-        self.await_status(b"Wi-Fi standby:")
-        self.firewall.policy_delay = 0.65
-        self.wired(False)
-        self.await_status(b"Ready /")
+        status = self.command("status")
+        self.assertIn(b"Wired status unavailable /", status.stdout)
+        self.assertIn(b"Control unavailable /", status.stdout)
+        self.firewall.policy_invalid = False
+        self.assertIn(b"Ready /", self.command("status").stdout)
+
+    def prepare_restore_without_control(self):
+        self.prepare_saved_profile()
+        self.supplicant.close()
+        (self.runtime / "wifi/ctrl/wlan0").unlink()
+        self.assertEqual(self.command("restore").returncode, 0)
+        self.await_status(b"Restoring Wi-Fi /")
+
+    def prepare_saved_profile(self):
+        path = self.saved_path()
+        path.parent.mkdir(mode=0o700)
+        path.write_bytes(b"MSDWIFI\x01" + bytes((4, 12)) + b"test".ljust(32, b"\0") +
+                         b"test-secret!".ljust(64, b"\0"))
+        path.chmod(0o600)
 
     def test_restore_waits_for_restarted_control_within_overall_deadline(self):
-        process, _ = self.credentials()
-        self.assertEqual(process.returncode, 0)
-        self.wired(True)
-        self.await_status(b"Wi-Fi standby:")
-        self.supplicant.close()
+        self.prepare_restore_without_control()
         path = self.runtime / "wifi/ctrl/wlan0"
-        path.unlink()
-        self.wired(False)
-        self.await_status(b"Restoring Wi-Fi /")
         time.sleep(5.1)
         self.supplicant = Supplicant(path)
         self.await_status(b"Ready /")
 
     def test_restore_missing_control_expires_without_extending_overall_deadline(self):
-        process, _ = self.credentials()
-        self.assertEqual(process.returncode, 0)
-        self.wired(True)
-        self.await_status(b"Wi-Fi standby:")
-        self.supplicant.close()
-        (self.runtime / "wifi/ctrl/wlan0").unlink()
-        self.wired(False)
-        self.await_status(b"Restoring Wi-Fi /")
+        self.prepare_restore_without_control()
         time.sleep(6.2)
         text = self.await_status(b"Control unavailable /")
         self.assertIn(b"Use retry to reconnect.", text)
         self.assertIn(b"RAM profile: present", text)
 
     def test_restore_failure_reports_reason_and_manual_retry(self):
-        process, _ = self.credentials()
-        self.assertEqual(process.returncode, 0)
+        self.prepare_saved_profile()
         self.wired(True)
-        self.await_status(b"Wi-Fi standby:")
         self.firewall.mode = "deny"
-        self.wired(False)
+        self.command("restore")
         text = self.await_status(b"Control unavailable /")
         self.assertIn(b"Use retry to reconnect.", text)
 

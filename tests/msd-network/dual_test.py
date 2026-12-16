@@ -96,31 +96,95 @@ class RestoreTests(unittest.TestCase):
                 restore.require_saved_run(previous, "sae")
 
 
-class CandidateTests(unittest.TestCase):
+class ProductTests(unittest.TestCase):
+    def test_persist_report_keeps_operations_counters_and_failed_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "persist"
+            (root / "sae-save").mkdir(parents=True)
+            (root / "metadata.json").write_text(json.dumps(dict(runs=[
+                dict(mode="sae", phase="save", status=1, seconds=12)])))
+            (root / "sae-save/guest.log").write_text(
+                "PERSIST_SAVE_WINDOW_BEGIN\n/sys/class/block/mmcblk0/stat 10\n"
+                "/sys/class/block/mmcblk0/stat 20\nPERSIST_SAVE_WINDOW_END\n"
+                "PERSIST_OPERATION_WRITES=status:0\n")
+            rows = report.load_run(root)
+        self.assertEqual((rows[0]["run_status"], rows[0]["status"]), (1, "failed"))
+        counters = [row for row in rows if row["kind"] == "block-counter"]
+        self.assertEqual([row["value"] for row in counters], ["10", "20"])
+        self.assertTrue(all(row["phase"] == "save" for row in counters))
+        self.assertEqual((rows[-1]["phase"], rows[-1]["value"], rows[-1]["unit"]),
+                         ("status", "0", "sectors"))
+
+    def test_incomplete_persist_report_is_not_a_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "metadata.json").write_text(json.dumps(dict(runs=[])))
+            row, = report.load_run(root)
+        self.assertEqual((row["run_status"], row["status"]), ("incomplete", "failed"))
+
+    def test_empty_persist_observations_are_empty(self):
+        self.assertEqual(list(report.observations("")), [])
+
     def test_monitor_keeps_firewall_gate(self):
         original = (dual.ROOT / "package/msd-network/monitor.c").read_text()
-        candidate = dual.candidate(original, "monitor.c")
-        self.assertIn("result ? CHECK_DENIED : CHECK_ALLOWED", candidate)
-        self.assertIn("check() || wired_refresh()", candidate)
-        self.assertIn("events_check(events)", candidate)
-        self.assertIn('children[0] = launch("wifi", &links[0]);', candidate)
-        self.assertIn("if (false && previous != wired.ready)", candidate)
+        self.assertIn("result ? CHECK_DENIED : CHECK_ALLOWED", original)
+        self.assertIn("check() || wired_refresh()", original)
+        self.assertIn("events_check(events)", original)
+        self.assertIn('children[0] = launch("wifi", &links[0]);', original)
+        self.assertNotIn("WIRED_STOP", original)
+        self.assertNotIn("guard_flush(true)", original)
 
-    def test_manager_changes_only_wired_policy(self):
+    def test_manager_keeps_generation_deadline_and_gate_without_wired_priority(self):
         original = (dual.ROOT / "package/msd-network/wifi.c").read_text()
-        candidate = dual.candidate(original, "wifi.c")
-        before, after = original.split("static int sync_policy(", 1)
-        suffix = after[after.index("static void erase_profile("):]
-        self.assertTrue(candidate.startswith(before))
-        self.assertTrue(candidate.endswith(suffix))
-        self.assertIn("if (policy_query(&policy)) return -1;", candidate)
-        self.assertIn("manager->policy_generation = policy.generation;", candidate)
-        self.assertIn("if (manager->resume && manager->profile.present)", candidate)
-        self.assertIn("manager->resume_pending = true;", candidate)
-        self.assertIn("manager->resume_deadline = manager->started + 300 * WIFI_SECOND;", candidate)
-        self.assertIn("manager->status.attempt >= 3", candidate)
-        self.assertEqual(len(original.splitlines()), len(candidate.splitlines()))
-        self.assertEqual(sum(left != right for left, right in zip(original.splitlines(), candidate.splitlines())), 2)
+        self.assertNotIn("WIRED_PRIORITY", original)
+        self.assertNotIn("sync_policy", original)
+        self.assertIn("manager->resume_pending = true;", original)
+        self.assertIn("manager->resume_deadline = manager->started + 300 * WIFI_SECOND;", original)
+        self.assertIn("manager->status.attempt >= 3", original)
+        self.assertIn("reply.generation != request.generation", original)
+        self.assertIn("firewall_check(manager, operation)", original)
+
+    def test_product_rootfs_is_copied_to_both_slots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "images").mkdir()
+            (root / "images/rootfs.squashfs").write_bytes(b"product-rootfs")
+            disk = root / "disk.img"
+            disk.write_bytes(bytes(4096))
+            with patch.object(dual.qemu, "module") as module:
+                module.return_value.partitions.return_value = {
+                    5: dict(start=1, size=1), 6: dict(start=3, size=1)}
+                dual.install_product_rootfs(root, disk)
+            data = disk.read_bytes()
+            for offset in (512, 1536):
+                self.assertEqual(data[offset:offset + 14], b"product-rootfs")
+
+    def test_product_rootfs_rejects_oversize_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "images").mkdir()
+            (root / "images/rootfs.squashfs").write_bytes(bytes(513))
+            disk = root / "disk.img"
+            disk.write_bytes(b"unchanged")
+            with patch.object(dual.qemu, "module") as module:
+                module.return_value.partitions.return_value = {
+                    5: dict(start=1, size=2), 6: dict(start=3, size=1)}
+                with self.assertRaises(ValueError):
+                    dual.install_product_rootfs(root, disk)
+            self.assertEqual(disk.read_bytes(), b"unchanged")
+
+    def test_product_rootfs_rejects_missing_or_empty_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "images").mkdir()
+            disk = root / "disk.img"
+            disk.write_bytes(b"unchanged")
+            with self.assertRaises(FileNotFoundError):
+                dual.install_product_rootfs(root, disk)
+            (root / "images/rootfs.squashfs").touch()
+            with self.assertRaises(ValueError):
+                dual.install_product_rootfs(root, disk)
+            self.assertEqual(disk.read_bytes(), b"unchanged")
 
     def test_empty_source_fails_closed(self):
         with self.assertRaises(ValueError):

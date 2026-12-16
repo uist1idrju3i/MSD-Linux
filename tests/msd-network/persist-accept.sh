@@ -15,12 +15,13 @@ wait_status() {
     cat /run/hwsim/status
 }
 expect_wired_ready() {
-    wait_status 'Wi-Fi standby:'
-    test ! -e /run/msd-network/wifi.pid
+    wait_status '^Wired ready /'
+    wait_status '^Ready /'
+    test -e /run/msd-network/wifi.pid
     grep 'RAM profile: present' /run/hwsim/status
     ip -4 addr show usb0 | grep 'inet 10.0.2.'
     /usr/libexec/msd/msd-firewall check
-    printf 'PERSIST_WIRED_READY_POLICY=standby\n'
+    printf 'PERSIST_WIRED_READY_POLICY=dual\n'
 }
 measure() {
     label=$1
@@ -63,6 +64,7 @@ case "$1" in
             printf '#!/bin/sh\nprintf "checked\\n" >> /run/hwsim/gate-check\nexit 1\n' > /run/hwsim/bad-firewall
             chmod 700 /run/hwsim/bad-firewall
             mount --bind /run/hwsim/bad-firewall /usr/libexec/msd/msd-firewall
+            if msd-wifi retry; then exit 1; fi
             usb_off
             closed
             test -s /run/hwsim/gate-check
@@ -76,7 +78,8 @@ case "$1" in
             /usr/libexec/msd/msd-firewall check
             measure disconnect msd-wifi disconnect
             usb_on
-            wait_status 'Wi-Fi standby:'
+            wait_status '^Wired ready /'
+            wait_status '^Offline /'
             usb_off
             sleep 15
             wait_status '^Offline /'

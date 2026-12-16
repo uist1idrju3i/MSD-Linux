@@ -1,5 +1,6 @@
 # 実験記録
 
+- [有線とWi-Fiの製品併用方式](2026-12-15-dual-network-product.md)：製品buildによる同時接続・切替・故障・保存復元・通常writeの受入れ。
 - [DNS・NTSの追加切り分け](2026-12-15-dual-network-services.md)：Wi-Fi側DoT、cold restart、試験CAとlocal NTS serverによる切断後の観測。
 - [有線とWi-FiのQEMU併用検証](2026-12-15-dual-network-qemu.md)：metricと実通信、切替、保存復元、write、初回のDNS/NTSの未達。[初期治具の失敗](2026-12-15-dual-network-qemu-failures.md)も保存。
 - [wpa_supplicant 2.12.2](2026-12-15-wpa-supplicant-2.12.2.md)：dirclean・patch・製品build・host・QEMU・legal-info・SBOMの更新確認。

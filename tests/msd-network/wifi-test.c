@@ -215,12 +215,12 @@ int main(void)
     manager.overall = 0;
     tick(&manager);
     assert(!manager.status.active && manager.status.failure == ADDRESS_FAILED);
-    struct manager erased = {.resume = true, .resume_pending = true};
+    struct manager erased = {.resume_pending = true};
     memset(&erased.profile, 0xa5, sizeof(erased.profile));
     erase_profile(&erased);
     struct profile empty = {0};
     assert(!memcmp(&erased.profile, &empty, sizeof(empty)));
-    assert(!erased.resume && !erased.resume_pending);
+    assert(!erased.resume_pending);
     address_policy(); address_messages(); address_generation(); admin_socket_mode();
     assert(!harden());
     struct rlimit core; assert(!getrlimit(RLIMIT_CORE, &core) && !core.rlim_cur && !core.rlim_max);

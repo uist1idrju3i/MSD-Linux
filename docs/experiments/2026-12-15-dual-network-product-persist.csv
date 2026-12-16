@@ -1,0 +1,305 @@
+run,mode,auth,run_status,kind,phase,value,unit,status,raw,evidence
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,run,save,212,s,completed,"{""mode"": ""wpa2"", ""phase"": ""save"", ""seconds"": 212, ""status"": 0}",output/dual-product-persist-01/metadata.json
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_CALIBRATION_SECTORS,boot,,,observed,PERSIST_CALIBRATION_SECTORS 0,output/dual-product-persist-01/wpa2-save/guest.log:2
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=15,output/dual-product-persist-01/wpa2-save/guest.log:268
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_REFUSAL_WRITES,boot,0,sectors,observed,PERSIST_REFUSAL_WRITES=0,output/dual-product-persist-01/wpa2-save/guest.log:277
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_SAVE_WINDOW_BEGIN,save,,,observed,PERSIST_SAVE_WINDOW_BEGIN,output/dual-product-persist-01/wpa2-save/guest.log:290
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0/stat 1480,output/dual-product-persist-01/wpa2-save/guest.log:291
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:292
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:293
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:294
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:295
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:296
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:297
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0p7/stat 1480,output/dual-product-persist-01/wpa2-save/guest.log:298
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:299
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:300
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:301
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:302
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:303
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:304
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:305
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0p7/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:306
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_SAVE_WINDOW_END,save,,,observed,PERSIST_SAVE_WINDOW_END,output/dual-product-persist-01/wpa2-save/guest.log:307
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:309
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:310
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:311
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:312
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:313
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:314
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:315
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0p7/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:316
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:317
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:318
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:319
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:320
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:321
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:322
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-save/guest.log:323
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,block-counter,save,2360,sectors,observed,/sys/class/block/mmcblk0p7/stat 2360,output/dual-product-persist-01/wpa2-save/guest.log:324
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_AFTER_OPERATION_WRITES,save,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/wpa2-save/guest.log:325
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,save,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-persist-01/wpa2-save/guest.log:326
+dual-product-persist-01-wpa2-save,product-persist,wpa2,0,PERSIST_SAVED,save,,,observed,PERSIST_SAVED=PASS,output/dual-product-persist-01/wpa2-save/guest.log:327
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,run,restore,222,s,completed,"{""mode"": ""wpa2"", ""phase"": ""restore"", ""seconds"": 222, ""status"": 0}",output/dual-product-persist-01/metadata.json
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_BOOT_LOAD_AUTO_WRITES,boot,0,sectors,observed,PERSIST_BOOT_LOAD_AUTO_WRITES=0,output/dual-product-persist-01/wpa2-restore/guest.log:2
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/wpa2-restore/guest.log:3
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:4
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:5
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:6
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:7
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:8
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:9
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/wpa2-restore/guest.log:10
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/wpa2-restore/guest.log:11
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:12
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:13
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:14
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:15
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:16
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/guest.log:17
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/wpa2-restore/guest.log:18
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_AFTER_OPERATION_WRITES,boot,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/wpa2-restore/guest.log:19
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,boot,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-persist-01/wpa2-restore/guest.log:20
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_RESTORED,boot,,,observed,PERSIST_RESTORED=PASS,output/dual-product-persist-01/wpa2-restore/guest.log:21
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_DELETE_REFUSAL_WRITES,boot,0,sectors,observed,PERSIST_DELETE_REFUSAL_WRITES=0,output/dual-product-persist-01/wpa2-restore/delete.log:14
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_DELETE_WINDOW_BEGIN,delete,,,observed,PERSIST_DELETE_WINDOW_BEGIN,output/dual-product-persist-01/wpa2-restore/delete.log:36
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/wpa2-restore/delete.log:37
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:38
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:39
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:40
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:41
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:42
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:43
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/wpa2-restore/delete.log:44
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:45
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:46
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:47
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:48
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:49
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:50
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:51
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:52
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_DELETE_WINDOW_END,delete,,,observed,PERSIST_DELETE_WINDOW_END,output/dual-product-persist-01/wpa2-restore/delete.log:53
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:54
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:55
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:56
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:57
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:58
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:59
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:60
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:61
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:62
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:63
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:64
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:65
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:66
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:67
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/wpa2-restore/delete.log:68
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/wpa2-restore/delete.log:69
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_AFTER_OPERATION_WRITES,delete,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/wpa2-restore/delete.log:70
+dual-product-persist-01-wpa2-restore,product-persist,wpa2,0,PERSIST_DELETED,delete,,,observed,PERSIST_DELETED=PASS,output/dual-product-persist-01/wpa2-restore/delete.log:71
+dual-product-persist-01-sae-save,product-persist,sae,0,run,save,208,s,completed,"{""mode"": ""sae"", ""phase"": ""save"", ""seconds"": 208, ""status"": 0}",output/dual-product-persist-01/metadata.json
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_CALIBRATION_SECTORS,boot,,,observed,PERSIST_CALIBRATION_SECTORS 0,output/dual-product-persist-01/sae-save/guest.log:2
+dual-product-persist-01-sae-save,product-persist,sae,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=sae status=PASS seconds=16,output/dual-product-persist-01/sae-save/guest.log:300
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_REFUSAL_WRITES,boot,0,sectors,observed,PERSIST_REFUSAL_WRITES=0,output/dual-product-persist-01/sae-save/guest.log:309
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_SAVE_WINDOW_BEGIN,save,,,observed,PERSIST_SAVE_WINDOW_BEGIN,output/dual-product-persist-01/sae-save/guest.log:322
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/sae-save/guest.log:323
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-save/guest.log:324
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-save/guest.log:325
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-save/guest.log:326
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-save/guest.log:327
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-save/guest.log:328
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-save/guest.log:329
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/sae-save/guest.log:330
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0/stat 1480,output/dual-product-persist-01/sae-save/guest.log:331
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-save/guest.log:332
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-save/guest.log:333
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-save/guest.log:334
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-save/guest.log:335
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-save/guest.log:336
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-save/guest.log:337
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0p7/stat 1480,output/dual-product-persist-01/sae-save/guest.log:338
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_SAVE_WINDOW_END,save,,,observed,PERSIST_SAVE_WINDOW_END,output/dual-product-persist-01/sae-save/guest.log:339
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0/stat 1480,output/dual-product-persist-01/sae-save/guest.log:341
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-save/guest.log:342
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-save/guest.log:343
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-save/guest.log:344
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-save/guest.log:345
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-save/guest.log:346
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-save/guest.log:347
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0p7/stat 1480,output/dual-product-persist-01/sae-save/guest.log:348
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0/stat 1480,output/dual-product-persist-01/sae-save/guest.log:349
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-save/guest.log:350
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-save/guest.log:351
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-save/guest.log:352
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-save/guest.log:353
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-save/guest.log:354
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-save/guest.log:355
+dual-product-persist-01-sae-save,product-persist,sae,0,block-counter,save,1480,sectors,observed,/sys/class/block/mmcblk0p7/stat 1480,output/dual-product-persist-01/sae-save/guest.log:356
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_AFTER_OPERATION_WRITES,save,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/sae-save/guest.log:357
+dual-product-persist-01-sae-save,product-persist,sae,0,HWSIM_SECRET_AUDIT,save,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-persist-01/sae-save/guest.log:358
+dual-product-persist-01-sae-save,product-persist,sae,0,PERSIST_SAVED,save,,,observed,PERSIST_SAVED=PASS,output/dual-product-persist-01/sae-save/guest.log:359
+dual-product-persist-01-sae-restore,product-persist,sae,0,run,restore,263,s,completed,"{""mode"": ""sae"", ""phase"": ""restore"", ""seconds"": 263, ""status"": 0}",output/dual-product-persist-01/metadata.json
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_BOOT_LOAD_AUTO_WRITES,boot,0,sectors,observed,PERSIST_BOOT_LOAD_AUTO_WRITES=0,output/dual-product-persist-01/sae-restore/guest.log:2
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/sae-restore/guest.log:3
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/guest.log:4
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/guest.log:5
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/guest.log:6
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/guest.log:7
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/guest.log:8
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/guest.log:9
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/sae-restore/guest.log:10
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/sae-restore/guest.log:11
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/guest.log:12
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/guest.log:13
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/guest.log:14
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/guest.log:15
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/guest.log:16
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/guest.log:17
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,boot,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/sae-restore/guest.log:18
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_AFTER_OPERATION_WRITES,boot,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/sae-restore/guest.log:19
+dual-product-persist-01-sae-restore,product-persist,sae,0,HWSIM_SECRET_AUDIT,boot,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-persist-01/sae-restore/guest.log:20
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_RESTORED,boot,,,observed,PERSIST_RESTORED=PASS,output/dual-product-persist-01/sae-restore/guest.log:21
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_DELETE_REFUSAL_WRITES,boot,0,sectors,observed,PERSIST_DELETE_REFUSAL_WRITES=0,output/dual-product-persist-01/sae-restore/delete.log:14
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_DELETE_WINDOW_BEGIN,delete,,,observed,PERSIST_DELETE_WINDOW_BEGIN,output/dual-product-persist-01/sae-restore/delete.log:36
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-persist-01/sae-restore/delete.log:37
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/delete.log:38
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/delete.log:39
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/delete.log:40
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/delete.log:41
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/delete.log:42
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/delete.log:43
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-persist-01/sae-restore/delete.log:44
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:45
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/delete.log:46
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/delete.log:47
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/delete.log:48
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/delete.log:49
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/delete.log:50
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/delete.log:51
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:52
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_DELETE_WINDOW_END,delete,,,observed,PERSIST_DELETE_WINDOW_END,output/dual-product-persist-01/sae-restore/delete.log:53
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:54
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/delete.log:55
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/delete.log:56
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/delete.log:57
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/delete.log:58
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/delete.log:59
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/delete.log:60
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:61
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:62
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-persist-01/sae-restore/delete.log:63
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-persist-01/sae-restore/delete.log:64
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-persist-01/sae-restore/delete.log:65
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-persist-01/sae-restore/delete.log:66
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-persist-01/sae-restore/delete.log:67
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-persist-01/sae-restore/delete.log:68
+dual-product-persist-01-sae-restore,product-persist,sae,0,block-counter,delete,1344,sectors,observed,/sys/class/block/mmcblk0p7/stat 1344,output/dual-product-persist-01/sae-restore/delete.log:69
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_AFTER_OPERATION_WRITES,delete,0,sectors,observed,PERSIST_AFTER_OPERATION_WRITES=0,output/dual-product-persist-01/sae-restore/delete.log:70
+dual-product-persist-01-sae-restore,product-persist,sae,0,PERSIST_DELETED,delete,,,observed,PERSIST_DELETED=PASS,output/dual-product-persist-01/sae-restore/delete.log:71
+dual-product-runtime-01-seed,product-persist,wpa2,0,run,seed,211,s,completed,"{""detail"": """", ""name"": ""seed"", ""phase"": ""seed"", ""seconds"": 211, ""status"": 0}",output/dual-product-runtime-01/metadata.json
+dual-product-runtime-01-seed,product-persist,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=17,output/dual-product-runtime-01/seed/guest.log:282
+dual-product-runtime-01-seed,product-persist,wpa2,0,PERSIST_SEED_WINDOW_BEGIN,seed,,,observed,PERSIST_SEED_WINDOW_BEGIN,output/dual-product-runtime-01/seed/guest.log:295
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,1480,sectors,observed,/sys/class/block/mmcblk0/stat 1480,output/dual-product-runtime-01/seed/guest.log:296
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/seed/guest.log:297
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/seed/guest.log:298
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/seed/guest.log:299
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/seed/guest.log:300
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/seed/guest.log:301
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/seed/guest.log:302
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,1480,sectors,observed,/sys/class/block/mmcblk0p7/stat 1480,output/dual-product-runtime-01/seed/guest.log:303
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,2360,sectors,observed,/sys/class/block/mmcblk0/stat 2360,output/dual-product-runtime-01/seed/guest.log:304
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/seed/guest.log:305
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/seed/guest.log:306
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/seed/guest.log:307
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/seed/guest.log:308
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/seed/guest.log:309
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/seed/guest.log:310
+dual-product-runtime-01-seed,product-persist,wpa2,0,block-counter,seed,2360,sectors,observed,/sys/class/block/mmcblk0p7/stat 2360,output/dual-product-runtime-01/seed/guest.log:311
+dual-product-runtime-01-seed,product-persist,wpa2,0,PERSIST_SEED_WINDOW_END,seed,,,observed,PERSIST_SEED_WINDOW_END,output/dual-product-runtime-01/seed/guest.log:312
+dual-product-runtime-01-seed,product-persist,wpa2,0,PERSIST_SEED_AFTER_WRITES,seed,0,sectors,observed,PERSIST_SEED_AFTER_WRITES=0,output/dual-product-runtime-01/seed/guest.log:313
+dual-product-runtime-01-seed,product-persist,wpa2,0,PERSIST_ACCEPT,seed,,,observed,PERSIST_ACCEPT=PASS,output/dual-product-runtime-01/seed/guest.log:314
+dual-product-runtime-01-wired,product-persist,wpa2,0,run,wired,218,s,completed,"{""detail"": """", ""name"": ""wired"", ""phase"": ""wired"", ""seconds"": 218, ""status"": 0}",output/dual-product-runtime-01/metadata.json
+dual-product-runtime-01-wired,product-persist,wpa2,0,network,boot,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/dual-product-runtime-01/wired/guest.log:13
+dual-product-runtime-01-wired,product-persist,wpa2,0,PERSIST_WIRED_READY_POLICY,boot,,,observed,PERSIST_WIRED_READY_POLICY=dual,output/dual-product-runtime-01/wired/guest.log:14
+dual-product-runtime-01-wired,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,disconnect,0,sectors,observed,PERSIST_OPERATION_WRITES=disconnect:0,output/dual-product-runtime-01/wired/guest.log:33
+dual-product-runtime-01-wired,product-persist,wpa2,0,PERSIST_NO_RECONNECT,wifi,,,observed,PERSIST_NO_RECONNECT=PASS,output/dual-product-runtime-01/wired/guest.log:71
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/wired/guest.log:72
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/wired/guest.log:73
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/wired/guest.log:74
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/wired/guest.log:75
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/wired/guest.log:76
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/wired/guest.log:77
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/wired/guest.log:78
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/wired/guest.log:79
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/wired/guest.log:80
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/wired/guest.log:81
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/wired/guest.log:82
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/wired/guest.log:83
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/wired/guest.log:84
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/wired/guest.log:85
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/wired/guest.log:86
+dual-product-runtime-01-wired,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/wired/guest.log:87
+dual-product-runtime-01-wired,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,wifi,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-runtime-01/wired/guest.log:88
+dual-product-runtime-01-wired,product-persist,wpa2,0,PERSIST_RUNTIME_WRITES,wifi,0,sectors,observed,PERSIST_RUNTIME_WRITES=0,output/dual-product-runtime-01/wired/guest.log:89
+dual-product-runtime-01-wired,product-persist,wpa2,0,PERSIST_ACCEPT,wifi,,,observed,PERSIST_ACCEPT=PASS,output/dual-product-runtime-01/wired/guest.log:90
+dual-product-runtime-01-firewall,product-persist,wpa2,0,run,firewall,204,s,completed,"{""detail"": """", ""name"": ""firewall"", ""phase"": ""firewall"", ""seconds"": 204, ""status"": 0}",output/dual-product-runtime-01/metadata.json
+dual-product-runtime-01-firewall,product-persist,wpa2,0,network,boot,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/dual-product-runtime-01/firewall/guest.log:13
+dual-product-runtime-01-firewall,product-persist,wpa2,0,PERSIST_WIRED_READY_POLICY,boot,,,observed,PERSIST_WIRED_READY_POLICY=dual,output/dual-product-runtime-01/firewall/guest.log:14
+dual-product-runtime-01-firewall,product-persist,wpa2,0,PERSIST_GATE_CLOSED,wifi,,,observed,PERSIST_GATE_CLOSED=PASS,output/dual-product-runtime-01/firewall/guest.log:43
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/firewall/guest.log:44
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/firewall/guest.log:45
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/firewall/guest.log:46
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/firewall/guest.log:47
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/firewall/guest.log:48
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/firewall/guest.log:49
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/firewall/guest.log:50
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/firewall/guest.log:51
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/firewall/guest.log:52
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/firewall/guest.log:53
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/firewall/guest.log:54
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/firewall/guest.log:55
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/firewall/guest.log:56
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/firewall/guest.log:57
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/firewall/guest.log:58
+dual-product-runtime-01-firewall,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/firewall/guest.log:59
+dual-product-runtime-01-firewall,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,wifi,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-runtime-01/firewall/guest.log:60
+dual-product-runtime-01-firewall,product-persist,wpa2,0,PERSIST_RUNTIME_WRITES,wifi,0,sectors,observed,PERSIST_RUNTIME_WRITES=0,output/dual-product-runtime-01/firewall/guest.log:61
+dual-product-runtime-01-firewall,product-persist,wpa2,0,PERSIST_ACCEPT,wifi,,,observed,PERSIST_ACCEPT=PASS,output/dual-product-runtime-01/firewall/guest.log:62
+dual-product-runtime-01-monitor,product-persist,wpa2,0,run,monitor,205,s,completed,"{""detail"": """", ""name"": ""monitor"", ""phase"": ""monitor"", ""seconds"": 205, ""status"": 0}",output/dual-product-runtime-01/metadata.json
+dual-product-runtime-01-monitor,product-persist,wpa2,0,network,boot,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/dual-product-runtime-01/monitor/guest.log:13
+dual-product-runtime-01-monitor,product-persist,wpa2,0,PERSIST_WIRED_READY_POLICY,boot,,,observed,PERSIST_WIRED_READY_POLICY=dual,output/dual-product-runtime-01/monitor/guest.log:14
+dual-product-runtime-01-monitor,product-persist,wpa2,0,PERSIST_GATE_CLOSED,wifi,,,observed,PERSIST_GATE_CLOSED=PASS,output/dual-product-runtime-01/monitor/guest.log:17
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/monitor/guest.log:178
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/monitor/guest.log:179
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/monitor/guest.log:180
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/monitor/guest.log:181
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/monitor/guest.log:182
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/monitor/guest.log:183
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/monitor/guest.log:184
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/monitor/guest.log:185
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0/stat 872,output/dual-product-runtime-01/monitor/guest.log:186
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p1/stat 0,output/dual-product-runtime-01/monitor/guest.log:187
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p2/stat 0,output/dual-product-runtime-01/monitor/guest.log:188
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p3/stat 0,output/dual-product-runtime-01/monitor/guest.log:189
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p4/stat 0,output/dual-product-runtime-01/monitor/guest.log:190
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p5/stat 0,output/dual-product-runtime-01/monitor/guest.log:191
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,0,sectors,observed,/sys/class/block/mmcblk0p6/stat 0,output/dual-product-runtime-01/monitor/guest.log:192
+dual-product-runtime-01-monitor,product-persist,wpa2,0,block-counter,wifi,872,sectors,observed,/sys/class/block/mmcblk0p7/stat 872,output/dual-product-runtime-01/monitor/guest.log:193
+dual-product-runtime-01-monitor,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,wifi,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-runtime-01/monitor/guest.log:202
+dual-product-runtime-01-monitor,product-persist,wpa2,0,PERSIST_RUNTIME_WRITES,wifi,0,sectors,observed,PERSIST_RUNTIME_WRITES=0,output/dual-product-runtime-01/monitor/guest.log:203
+dual-product-runtime-01-monitor,product-persist,wpa2,0,PERSIST_ACCEPT,wifi,,,observed,PERSIST_ACCEPT=PASS,output/dual-product-runtime-01/monitor/guest.log:204
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,run,ordinary,273,s,completed,"{""detail"": """", ""name"": ""ordinary"", ""phase"": ""ordinary"", ""seconds"": 273, ""status"": 0}",output/dual-product-runtime-01/metadata.json
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,status,0,sectors,observed,PERSIST_OPERATION_WRITES=status:0,output/dual-product-runtime-01/ordinary/guest.log:12
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,retry,0,sectors,observed,PERSIST_OPERATION_WRITES=retry:0,output/dual-product-runtime-01/ordinary/guest.log:167
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,disconnect,0,sectors,observed,PERSIST_OPERATION_WRITES=disconnect:0,output/dual-product-runtime-01/ordinary/guest.log:179
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=14,output/dual-product-runtime-01/ordinary/guest.log:428
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,connect,0,sectors,observed,PERSIST_OPERATION_WRITES=connect:0,output/dual-product-runtime-01/ordinary/guest.log:429
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,save-refusal,0,sectors,observed,PERSIST_OPERATION_WRITES=save-refusal:0,output/dual-product-runtime-01/ordinary/guest.log:440
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,delete-refusal,0,sectors,observed,PERSIST_OPERATION_WRITES=delete-refusal:0,output/dual-product-runtime-01/ordinary/guest.log:453
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=11,output/dual-product-runtime-01/ordinary/guest.log:670
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,connect-again,0,sectors,observed,PERSIST_OPERATION_WRITES=connect-again:0,output/dual-product-runtime-01/ordinary/guest.log:671
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_OPERATION_WRITES,forget,0,sectors,observed,PERSIST_OPERATION_WRITES=forget:0,output/dual-product-runtime-01/ordinary/guest.log:683
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,HWSIM_SECRET_AUDIT,boot,,,observed,HWSIM_SECRET_AUDIT=PASS,output/dual-product-runtime-01/ordinary/guest.log:685
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_IDLE_WRITES,boot,0,sectors,observed,PERSIST_IDLE_WRITES=0,output/dual-product-runtime-01/ordinary/guest.log:686
+dual-product-runtime-01-ordinary,product-persist,wpa2,0,PERSIST_ACCEPT,boot,,,observed,PERSIST_ACCEPT=PASS,output/dual-product-runtime-01/ordinary/guest.log:687

@@ -67,7 +67,7 @@ class Echo6(EchoServer):
 def prepare(build, fixture, out, mode, endpoint):
     source = out / "source"
     source.mkdir()
-    for path in (ROOT / "package/msd-network").iterdir():
+    for path in (() if mode == "product" else (ROOT / "package/msd-network").iterdir()):
         if path.is_file():
             shutil.copyfile(path, source / path.name)
     if mode == "candidate":
@@ -119,6 +119,21 @@ def prepare(build, fixture, out, mode, endpoint):
     return image
 
 
+def install_product_rootfs(build, disk):
+    image = build / "images/rootfs.squashfs"
+    if not image.stat().st_size:
+        raise ValueError("empty product rootfs")
+    external = qemu.module("dual_product_image", ROOT / "board/cardputerzero/tools/bench/rauc-writer-external.py")
+    partitions = external.partitions(disk)
+    for number in (5, 6):
+        if image.stat().st_size > partitions[number]["size"] * 512:
+            raise ValueError("product rootfs exceeds partition")
+    for number in (5, 6):
+        with disk.open("r+b") as target, image.open("rb") as source:
+            target.seek(partitions[number]["start"] * 512)
+            shutil.copyfileobj(source, target)
+
+
 def qmp(path, operation, arguments):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
         connection.connect(str(path))
@@ -158,7 +173,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("build", "fixture", "seed", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--mode", choices=("control", "candidate"), required=True)
+    parser.add_argument("--mode", choices=("control", "candidate", "product"), default="product")
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
     parser.add_argument("--scenario", choices=("full", "timing", "services"), default="full")
     args = parser.parse_args()
@@ -173,6 +188,8 @@ def main():
     image = prepare(build, fixture, out, args.mode, endpoint)
     disk = out / "disk.img"
     hwsim.run(["cp", "--sparse=always", args.seed.resolve(), disk])
+    if args.mode == "product":
+        install_product_rootfs(build, disk)
     servers = [EchoServer(("127.0.0.1", 18080), Echo), EchoServer((endpoint, 18080), Echo), Echo6(("::1", 18080), Echo)]
     for server in servers:
         threading.Thread(target=server.serve_forever, daemon=True).start()

@@ -144,34 +144,33 @@ class Monitor(unittest.TestCase):
         self.event()
         self.stopped()
 
-    def test_wired_planned_stop_redump_loss_and_resume_gate(self):
+    def test_wired_ready_and_loss_keep_both_children_and_firewall_gate(self):
         self.start()
+        wifi = int((self.root / "wifi.pid").read_text())
         dhcp = int((self.root / "dhcp.pid").read_text())
         (self.root / "wired").touch()
         self.route_writer.send(b"LOSS")
-        self.wait(lambda: struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 6, 0, 0)))[0] == 7)
-        self.wait(lambda: not (self.root / "wifi.pid").exists())
+        self.wait(lambda: struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 6, 0, 0)))[1] > 0)
         self.assertIsNone(self.process.poll())
+        self.assertEqual(int((self.root / "wifi.pid").read_text()), wifi)
         self.assertEqual(int((self.root / "dhcp.pid").read_text()), dhcp)
-        self.assertEqual((self.root / "flushes").read_text().splitlines(),
-                         ["link set dev wlan0 down", "-4 address flush dev wlan0",
-                          "-6 address flush dev wlan0", "-4 route flush table all dev wlan0",
-                          "-6 route flush table all dev wlan0"])
+        self.assertFalse((self.root / "flushes").exists())
+        self.assertEqual(struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 2, 1, 7))), (4, 1, 7))
+        (self.root / "wired").unlink()
+        self.route_writer.send(b"LOSS")
+        self.wait(lambda: struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 6, 0, 0))) == (7, 0, 0))
+        self.assertEqual(int((self.root / "wifi.pid").read_text()), wifi)
         (self.root / "blocked").touch()
-        (self.root / "wired").unlink()
-        self.route_writer.send(b"LOSS")
-        self.stopped(15)
+        self.assertEqual(struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 3, 1, 8))), (5, 1, 8))
+        self.stopped()
 
-    def test_wired_loss_checks_before_restarting_wifi(self):
-        self.start()
+    def test_wired_ready_at_start_still_launches_wifi(self):
         (self.root / "wired").touch()
-        self.route_writer.send(b"LOSS")
-        self.wait(lambda: not (self.root / "wifi.pid").exists())
-        checks = self.checks()
-        (self.root / "wired").unlink()
-        self.route_writer.send(b"LOSS")
-        self.wait(lambda: (self.root / "wifi.pid").exists())
-        self.assertGreater(self.checks(), checks)
+        self.start()
+        self.assertTrue((self.root / "wifi.pid").exists())
+        operation, index, generation = struct.unpack("=IIQ", self.request(struct.pack("=IIQ", 6, 0, 0)))
+        self.assertEqual((operation, generation), (7, 0))
+        self.assertGreater(index, 0)
         self.assertIsNone(self.process.poll())
 
     def test_monitor_sigkill_stops_daemons_and_workers(self):
@@ -202,6 +201,7 @@ class Monitor(unittest.TestCase):
         self.assertEqual((self.root / "guard/control").stat().st_mode & 0o777, 0o660)
         self.assertEqual((self.root / "guard/control").stat().st_gid, 0)
         for packet in (b"", b"short", struct.pack("=IIQ", 999, 1, 7),
+                       struct.pack("=IIQ", 6, 1, 0), struct.pack("=IIQ", 6, 0, 1),
                        struct.pack("=IIQ", 2, 0, 7), struct.pack("=IIQ", 2, 1, 0)):
             self.assertFalse(self.request(packet))
         reply = self.request(struct.pack("=IIQ", 2, 1, 7))

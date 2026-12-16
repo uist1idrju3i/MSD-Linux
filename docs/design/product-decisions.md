@@ -5,7 +5,14 @@
 ## 有線とWi-Fiを併用する方針（2026-12-15）
 
 利用者は、有線とWi-Fiの両方を接続し、metricで使い分ける方式への変更を決めた。
-実装は別のPRで行う。P1段階3の保存の受入れでは、現行の有線ready時にWi-Fiを待機させる方式を維持する。
+状態: このbranchで製品実装を変更し、[受入れ記録](../experiments/2026-12-15-dual-network-product.md)で検証する。
+有線100・Wi-Fi 600のmetricを使い、有線readyでもWi-Fiを止めない。
+#379で採用した有線待機からの変更であり、connect・retry・保存設定の復元も待機させない。
+gatewayだけの不通には対応せず、定期的な到達性検査を加えない。
+切替時に既存TCP接続が切れることは許容する。
+Wi-Fiの省電力とroaming、Bluetoothの利用、画面の省電力設定は維持する。
+disconnect/forgetによる同一起動中の抑止、generation照合、3試行・300秒、
+firewallとmonitorのfail-closed、通常動作のwrite 0は変更しない。
 
 ## Wi-Fi保存の5つの判断（2026-12-15）
 
@@ -13,7 +20,7 @@
 
 1. SSIDと元のpasswordを1件保存し、SAEを維持する。PSKはRAMで導出する。
 2. 保存fileはroot:rootの0600、directoryは0700。UID 202へ読取り権限を広げない。
-3. `msd-wifi save`を既定Nの確認付きにし、保存を解錠後の自動接続への同意とする。有線優先とfirewall gateを維持する。
+3. `msd-wifi save`を既定Nの確認付きにし、保存を解錠後の自動接続への同意とする。当時の有線優先は上の併用方針へ変更し、firewall gateは維持する。
 4. 同じ起動中のdisconnect/forget後は再読込みしない。`forget --saved`だけを確認付きの永続削除にする。
 5. 削除はLUKS2を前提にした論理削除とし、物理消去を保証しない。保存・削除のBtrfs同期はprogress窓内に収め、操作後のwrite 0を測る。
 
@@ -22,6 +29,8 @@
 [追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)を参照する。
 
 ## 有線優先とWi-Fi待機（2026-12-14）
+
+以下は#379当時の決定と検証である。待機方式は上の2026-12-15の併用方針で置き換えた。
 
 利用者は、有線のcarrierと使用可能なaddressでreadyを判定する方式を承認した。
 抜去・carrier downの追加猶予は0秒。有線にdefault routeがなくてもWi-Fiを停止する。

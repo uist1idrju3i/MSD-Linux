@@ -54,6 +54,12 @@ def observations(text):
     phase = "boot"
     for number, line in enumerate(text.replace("\r", "").splitlines(), 1):
         line = line.strip()
+        if line.startswith("PERSIST_") and line.endswith("_WINDOW_BEGIN"):
+            phase = line.removeprefix("PERSIST_").removesuffix("_WINDOW_BEGIN").lower()
+        block = re.fullmatch(r"(/sys/class/block/mmcblk0(?:p[0-9]+)?/stat) ([0-9]+)", line)
+        if block:
+            yield dict(kind="block-counter", phase=phase, value=block[2], unit="sectors",
+                       status="observed", raw=line, line=number)
         if line == "WIRED_USB_REMOVED=PASS":
             phase = "wifi"
         elif line == "WIRED_USB_RETURNED=PASS":
@@ -62,7 +68,7 @@ def observations(text):
             match = re.search(r"phase=([^ ]+)", line)
             if match:
                 phase = match[1]
-        if line.startswith(("DUAL_", "HWSIM_", "DHCP_LIMITS_RA_SENT", "NTP_", "nts_", "KERNEL_", "DNS ", "DNS_TIMEOUT",
+        if line.startswith(("DUAL_", "HWSIM_", "PERSIST_", "DHCP_LIMITS_RA_SENT", "NTP_", "nts_", "KERNEL_", "DNS ", "DNS_TIMEOUT",
                             "DNS_PROFILE=", "CONNECTION ESTABLISHED", "Protocol version:", "Verification:")) or (
                 "unbound[" in line and any(message in line for message in ("error:", "start of service", "service stopped"))):
             kind = line.split()[0].split("=")[0]
@@ -71,6 +77,11 @@ def observations(text):
             if values.get("query_status", "0") != "0":
                 status = "failed"
             value, unit = "", ""
+            persistent = re.fullmatch(r"(PERSIST_[A-Z_]*WRITES)=(?:([a-z-]+):)?([0-9]+)", line)
+            if persistent:
+                value, unit = persistent[3], "sectors"
+                if persistent[2]:
+                    values["phase"] = persistent[2]
             for name, measurement in (("elapsed_ms", "ms"), ("delta", "sectors"), ("progress_sectors", "sectors")):
                 if name in values:
                     value, unit = values[name], measurement
@@ -92,6 +103,21 @@ def load_run(path):
     metadata_path = path / "metadata.json"
     result = json.loads(result_path.read_text()) if result_path.exists() else {}
     metadata = json.loads(metadata_path.read_text()) if metadata_path.exists() else {}
+    if metadata.get("runs"):
+        rows = []
+        for run in metadata["runs"]:
+            name = run.get("name") or run["mode"] + "-" + run["phase"]
+            common = dict(run=run_id + "-" + name, mode="product-persist",
+                          auth=run.get("mode", "wpa2"), run_status=run["status"])
+            rows.append(dict(common, kind="run", phase=run["phase"], value=run["seconds"], unit="s",
+                             status="completed" if run["status"] == 0 else "failed",
+                             raw=json.dumps(run, sort_keys=True), evidence=str(metadata_path)))
+            for log in (path / name / "guest.log", path / name / "delete.log"):
+                if log.exists():
+                    for item in observations(log.read_text(errors="replace")):
+                        number = item.pop("line")
+                        rows.append(dict(common, **item, evidence=f"{log}:{number}"))
+        return rows
     common = dict(run=run_id, mode=metadata.get("mode", "unknown"), auth=metadata.get("auth", "unknown"),
                   run_status=result.get("status", "incomplete"))
     rows = [dict(common, kind="run", phase="whole", value=result.get("seconds", ""), unit="s",
