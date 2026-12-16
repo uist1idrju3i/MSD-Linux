@@ -4,6 +4,8 @@
 
 ## 何を防ぐ設計か
 
+wpa_supplicantの2.12から2.12.2への更新は[全変更と採否](../dependencies/wpa-supplicant-2.12.2.md)、[修正別のbuildと到達性](../dependencies/wpa-supplicant-2.12.2-security.md)、[試験](../../experiments/2026-12-15-wpa-supplicant-2.12.2.md)に記録する。SAE/RRM/共通parserと、未buildのEAP/TLS/meshを分け、IP firewallで無線管理frameまで防げるとはしない。CVEの例外は追加しない。
+
 Wi-Fiのdriver・firmwareが存在しても、認証・IP・DNS・時刻・HTTPSとpolicyが稼働した証拠にはなりません。R07でnftables userland・RO ruleset・通信前gateを実装しました。P1の起動基盤とNTSは下記に記録し、接続profile、実機時刻同期、AppArmor profileは残件です。[採否](../component-options/nftables.md)と[検証記録](../../experiments/2026-12-08-r07-firewall.md)で確認範囲を分けます。
 
 | 入力・故障 | 影響 | 必要な境界 |

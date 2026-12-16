@@ -1,0 +1,63 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+hwsim-1,wpa2,1,case_seconds,15,s,1,機能確認。性能反復ではない
+hwsim-2,wpa2,1,case_seconds,13,s,1,機能確認。性能反復ではない
+hwsim-3,wpa2,1,case_seconds,12,s,1,機能確認。性能反復ではない
+hwsim-4,sae,1,case_seconds,14,s,1,機能確認。性能反復ではない
+hwsim-5,wrong,1,case_seconds,34,s,1,機能確認。性能反復ではない
+hwsim-6,missing,1,case_seconds,69,s,1,機能確認。性能反復ではない
+hwsim-7,nonpmf,1,case_seconds,20,s,1,機能確認。性能反復ではない
+hwsim-8,noaddr,1,case_seconds,159,s,1,機能確認。性能反復ではない
+hwsim,ordinary,1,HWSIM_IDLE_WRITES,0,512-byte sectors,1,
+hwsim,ordinary,1,HWSIM_PRODUCT_WRITES,0,512-byte sectors,1,
+hwsim,counter-calibration,1,pass,1,boolean,1,
+sae-restore,delete,1,PERSIST_DELETE_REFUSAL_WRITES,0,512-byte sectors,1,
+sae-restore,delete,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+sae-restore,delete,1,progress-delete-before,872,512-byte sectors,1,
+sae-restore,delete,1,progress-delete-after,1344,512-byte sectors,1,
+sae-restore,delete,1,progress-delete-delta,472,512-byte sectors,1,
+sae-restore,delete,1,PERSIST_DELETED,1,boolean,1,
+sae-restore,guest,1,PERSIST_BOOT_LOAD_AUTO_WRITES,0,512-byte sectors,1,
+sae-restore,guest,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+sae-restore,guest,1,PERSIST_RESTORED,1,boolean,1,
+sae-save,guest,1,PERSIST_REFUSAL_WRITES,0,512-byte sectors,1,
+sae-save,guest,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+sae-save,guest,1,progress-save-before,872,512-byte sectors,1,
+sae-save,guest,1,progress-save-after,1480,512-byte sectors,1,
+sae-save,guest,1,progress-save-delta,608,512-byte sectors,1,
+sae-save,counter-calibration,1,delta,536,512-byte sectors,1,
+sae-save,guest,1,PERSIST_SAVED,1,boolean,1,
+wpa2-restore,delete,1,PERSIST_DELETE_REFUSAL_WRITES,0,512-byte sectors,1,
+wpa2-restore,delete,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+wpa2-restore,delete,1,progress-delete-before,872,512-byte sectors,1,
+wpa2-restore,delete,1,progress-delete-after,1344,512-byte sectors,1,
+wpa2-restore,delete,1,progress-delete-delta,472,512-byte sectors,1,
+wpa2-restore,delete,1,PERSIST_DELETED,1,boolean,1,
+wpa2-restore,guest,1,PERSIST_BOOT_LOAD_AUTO_WRITES,0,512-byte sectors,1,
+wpa2-restore,guest,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+wpa2-restore,guest,1,PERSIST_RESTORED,1,boolean,1,
+wpa2-save,guest,1,PERSIST_REFUSAL_WRITES,0,512-byte sectors,1,
+wpa2-save,guest,1,PERSIST_AFTER_OPERATION_WRITES,0,512-byte sectors,1,
+wpa2-save,guest,1,progress-save-before,872,512-byte sectors,1,
+wpa2-save,guest,1,progress-save-after,1752,512-byte sectors,1,
+wpa2-save,guest,1,progress-save-delta,880,512-byte sectors,1,
+wpa2-save,counter-calibration,1,delta,536,512-byte sectors,1,
+wpa2-save,guest,1,PERSIST_SAVED,1,boolean,1,
+wpa2-save,persist,1,status,0,exit,1,
+wpa2-save,persist,1,elapsed,153,s,1,
+wpa2-restore,persist,1,status,0,exit,1,
+wpa2-restore,persist,1,elapsed,185,s,1,
+sae-save,persist,1,status,0,exit,1,
+sae-save,persist,1,elapsed,150,s,1,
+sae-restore,persist,1,status,0,exit,1,
+sae-restore,persist,1,elapsed,180,s,1,
+boot-baseline,fresh,1,ready,420,s,1,機能確認。並行負荷あり・性能比較しない
+boot-baseline,restart,1,ready,54,s,1,機能確認。並行負荷あり・性能比較しない
+boot-a,fresh,1,ready,435,s,1,機能確認。並行負荷あり・性能比較しない
+boot-a,restart,1,ready,77,s,1,機能確認。並行負荷あり・性能比較しない
+boot-b,fresh,1,ready,455,s,1,機能確認。並行負荷あり・性能比較しない
+boot-b,restart,1,ready,75,s,1,機能確認。並行負荷あり・性能比較しない
+persist-prepare-01,without-fakeroot,1,status,1,exit,0,rootless環境のchown失敗。出力を保全して別directoryで再試行
+cve-state,stale-feed,1,status,1,exit,0,cve-monitor: 監視不能: NVD verified sync or modified meta is older than 24 hours / invalid
+manifest,target,1,changed_packages,1,package,1,
+size-before,rootfs.squashfs,1,bytes,30068736,bytes,1,
+size-after,rootfs.squashfs,1,bytes,30072832,bytes,1,
