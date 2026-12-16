@@ -126,8 +126,8 @@ backlightの根拠は
 - 接続中のセッションを切り替え時も維持する必要があるか。metricだけでは保証できない。
 
 初回調査で挙げたwpa_supplicant更新の先行評価は、別件として依頼され実施した。
-併用方式は製品には未実装である。以下のQEMU案は初回調査時点では未実施だったが、
-その後に試験専用の写しで検証した。結果は本節末尾を参照する。
+以下のQEMU案は初回調査時点では未実施だったが、その後に試験専用の写しで検証した。
+製品実装と製品buildの受入れは[併用方式の製品記録](../../experiments/2026-12-15-dual-network-product.md)に分ける。
 
 ## 併用方式のQEMU事前検証案
 
@@ -164,4 +164,5 @@ Wi-Fi単独のDNSと、基準から未同期だったNTSは受入れ未達であ
 Wi-Fi側のIPv4 DoT到達とresolver hookの維持を確認した。
 DNSのcold restartとfamily選択、NTSの認証済み受信とpeer再選択を分けて評価する。
 local NTSの四つのserverは同じhost時計を使うため、独立した時刻源の受入れではない。
-製品への併用実装、PS/roaming、Bluetooth、画面の設定は変更していない。
+事前検証では製品への併用実装、PS/roaming、Bluetooth、画面の設定を変更しなかった。
+その後の製品実装でも、PS/roaming、Bluetooth、画面の設定は維持する。

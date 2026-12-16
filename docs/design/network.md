@@ -49,7 +49,7 @@ DHCPv4の68未満の丸めを含む上流の動作を維持する。
 SLAACはprivate temporaryを使う。RFC 7217のsecret、lease、DUIDは/run/msd-network/dhcpcd内だけに置く。
 起動時に既存interfaceとdefaultのuse_tempaddrを2にし、一時addressを送信元として優先する。
 [option表](../research/component-options/dhcp-limits.md)と[実験](../experiments/2026-12-14-p1-dhcp-limits.md)で検証範囲を分ける。
-有線優先は以下の切替契約を使う。
+有線とWi-Fiは以下の併用方式を使う。
 DHCPv6のSOL_MAX_RT（82）・INF_MAX_RT（83）は、取得手順に必要なため除外しない。
 既定のrequest印でOROへ要求する。値域と範囲外の無視は上流のままである。
 source・configの確認と、未実施のwire捕捉は[option表](../research/component-options/dhcp-limits.md)で分ける。
@@ -92,8 +92,8 @@ clientはroot所有・socket型・0600の厳格な検査を維持する。
 通常file、link数1、固定size、versionと全fieldを検査し、不正ならofflineにする。
 読込みはO_NOATIMEを使い、作成・修復・掃除はしない。S03のetc取込みは解禁しない。
 
-有線readyで起動した場合はRAMに保持して待機し、有線喪失後に接続する。
-初回接続も既存のpolicy/firewall gateを通り、3試行・300秒の上限を維持する。
+有線readyで起動した場合も、保存設定をRAMへ読み、Wi-Fiへ接続する。
+初回接続も既存のfirewall gateを通り、3試行・300秒の上限を維持する。
 disconnect又はforget後はRAMの復元要求も破棄し、同じ起動中は再読込みしない。
 
 `forget`は従来どおりRAMだけを消す。
@@ -108,6 +108,12 @@ host・QEMUの結果と未確認項目は[段階3の追加受入れ](../experime
 
 ## 有線優先とWi-Fiの待機
 
+この見出しは旧リンクのために残す。#379で採用した待機方式は、
+2026-12-15の利用者決定により次の併用方式へ変更した。
+以前の結果は[有線優先の実験](../experiments/2026-12-14-p1-wired-priority.md)に残す。
+
+## 有線とWi-Fiの併用
+
 root monitorはnft通知とは別のNETLINK_ROUTE socketでlinkとIPv4/IPv6 addressを監視する。
 起動時と通知後にlink・addressのdumpを取り、通知欠落でもdumpし直す。
 中断されたdumpは最大3回やり直し、復元できなければ全体を停止する。
@@ -117,28 +123,26 @@ ifindexだけのaddress cacheは持たず、削除通知で旧interfaceの情報
 抜去・carrier downには猶予を足さず、carrierがあるままのaddress喪失もdumpで確認する。
 観測したcarrier down以前のaddress更新時刻は、新たなreadyの根拠にしない。
 
-ready時はWi-Fi launcherだけを計画停止し、wlan*のaddress・routeをflushする。
-共通dhcpcdと有線は止めない。予期しないdaemon終了やmonitor・firewallの異常は従来どおり全停止する。
+monitorは有線readyでもWi-Fiと共通dhcpcdを起動し、link変化でWi-Fiを停止・再起動しない。
+有線readyに伴うwlan*のaddress・routeのflushも行わない。
+予期しないdaemon終了やmonitor・firewallの異常は従来どおり全停止する。
 有線のmetricは100、Wi-Fiは600を設定する。同じ宛先prefixでは有線を優先するが、
-metricは送信禁止ではなく、片方のprotocolしか使えない有線でもWi-Fi全体を止める。
+metricは送信禁止ではない。新規通信は残っている経路を使い、既存TCP接続の切断は許容する。
+gatewayだけが通じない状態には対応せず、定期的な到達性検査を加えない。
+Wi-Fiの省電力とroamingは変更せず、Bluetoothを残す。画面の省電力も変更しない。
 
-msd-wifiのRAM profileは残し、世代を更新して進行中の操作と古い通知を無効にする。
-固定enum・ifindex・generationのpolicy照会を既存のroot:202 socketへ追加する。
-有線ready中のconnect/retryは、操作による世代更新・中断・profile変更の前に非0で拒否する。
-有線優先で止めた接続だけを自動復帰の対象にし、disconnect/forgetはその許可を消す。
-disconnect/forgetではpolicy照会の成否にかかわらずRAM profileをzeroizeする。
+有線状態の照会はstatusの表示に限る。既存のroot:202 socketでifindexを返し、
+有線policyの世代や待機・復帰の通知は持たない。表示用照会は接続の許否に使わない。
+statusは有線readyの有無と、通常のWi-Fi状態・復元中・失敗理由を英日で表示する。
+照会失敗は状態を取得できない旨を示し、有線not readyと混同しない。
+有線readyでもconnect・retry・保存復元を拒否・保留せず、有線変化でWi-Fi状態を消さない。
+disconnect/forgetでは有線状態や照会の成否にかかわらずnetworkを削除し、RAM profileをzeroizeする。
 disconnectもprofileとsecretを消去するのは利用者の判断（#379）である。
 disconnect後のretryでは接続できず、connectで資格情報を入れ直す。
-有線喪失時は実際のfirewall checkに成功してからsupplicantを起動し、
-既存の3試行、2秒・5秒の待機、300秒の全体期限で認証とaddress取得をやり直す。
-statusは有線ready、Wi-Fi待機、復帰中、失敗理由を英日で区別する。
-失敗後はofflineのまま手動retryを案内する。永続保存はしない。
-
-検出からsupplicant停止までの送信は許容する。
-その時間をmonitorの単調時計で測り、約64KiBで追記を止める/run/msd-network/monitor.logへ残す。
-実測・故障注入と未確認範囲は[有線優先の実験](../experiments/2026-12-14-p1-wired-priority.md)へ分ける。
-QEMUではUSB coreのauthorizedによるnetdevの消滅・再生成を試す。
-carrierだけの喪失はnetlink fixtureのhost試験に限り、実機の抜線試験は未確認である。
+同じ起動中の再読込み抑止、操作と通知のgeneration照合、3試行、2秒・5秒の待機、
+300秒の全体期限、firewall gateは維持する。通常操作では永続保存しない。
+製品buildの[受入れ記録](../experiments/2026-12-15-dual-network-product.md)と、
+[事前検証](../experiments/2026-12-15-dual-network-qemu.md)を区別する。
 
 ## firewallの常時監視
 

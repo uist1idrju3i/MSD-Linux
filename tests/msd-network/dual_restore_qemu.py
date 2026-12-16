@@ -22,6 +22,7 @@ def main():
     for name in ("build", "fixture", "seed", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
+    parser.add_argument("--mode", choices=("candidate", "product"), default="product")
     parser.add_argument("--scenario", choices=("normal", "deadline"), default="normal")
     args = parser.parse_args()
     build, fixture, seed, out = (path.resolve() for path in (args.build, args.fixture, args.seed, args.out))
@@ -32,18 +33,23 @@ def main():
     endpoint = socket.gethostbyname(socket.gethostname())
     if not ipaddress.ip_address(endpoint).is_private or ipaddress.ip_address(endpoint).is_loopback:
         raise ValueError("fixture requires a private container address")
-    fixture_image = dual.prepare(build, fixture, out, "candidate", endpoint)
+    fixture_image = dual.prepare(build, fixture, out, args.mode, endpoint)
     disk = out / "disk.img"
     dual.hwsim.run(["cp", "--sparse=always", seed, disk])
     root = out / "root"
     dual.hwsim.run([build / "host/bin/unsquashfs", "-no-progress", "-no-xattrs", "-d", root,
                     build / "images/rootfs.squashfs"])
-    early = dual.guest_prefix(build, "candidate") + f'''
+    early = dual.guest_prefix(build, args.mode) + f'''
 modprobe cdc_ether
 ip link set usb0 name uplink0
 ip link set usb1 name usb0
-mount --bind /run/hwsim/msd-monitor /usr/libexec/msd/msd-firewall-monitor
-mount --bind /run/hwsim/msd-wifi /usr/sbin/msd-wifi
+ip link set usb0 up
+ip addr add 10.0.2.15/24 dev usb0
+ip route add default via 10.0.2.2 dev usb0 metric 100
+if test -f /run/hwsim/msd-monitor; then
+    mount --bind /run/hwsim/msd-monitor /usr/libexec/msd/msd-firewall-monitor
+    mount --bind /run/hwsim/msd-wifi /usr/sbin/msd-wifi
+fi
 /run/hwsim/helper config {args.auth}
 touch /run/hwsim/limits
 /run/hwsim/helper ap /run/hwsim/hostapd /run/hwsim/ap.conf dhcp > /run/hwsim/ap.log 2>&1 &
@@ -93,6 +99,7 @@ awk '{{print $7}}' /sys/class/block/mmcblk0/stat > /run/hwsim/write-baseline
     restored = script.split('case "$1" in')[0] + '''
 i=0
 while ! msd-wifi status | grep -q '^Ready /'; do i=$((i+1)); test "$i" -lt 90; sleep 1; done
+msd-wifi status | grep '^Wired ready /'
 snapshot restored-boot
 probe
 echo 'DUAL_RESTORE status=ready'
@@ -141,7 +148,7 @@ echo "DUAL_DEADLINE phase=deadline elapsed_ms=$elapsed status=pass"
                    "-device usb-net,netdev=ap-uplink,mac=02:00:00:00:78:01 "
                    "-netdev user,id=wired,restrict=off,ipv6-prefix=2001:db8:88::,ipv6-prefixlen=64 "
                    "-device usb-net,netdev=wired,mac=02:00:00:00:07:01 "))
-    metadata = dict(mode="candidate-restore", auth=args.auth, scenario=args.scenario, seed=str(args.seed),
+    metadata = dict(mode=args.mode + "-restore", auth=args.auth, scenario=args.scenario, seed=str(args.seed),
                     wpa_supplicant="2.12.2", wpa_update_commit="27d6919a22d41d9be96d251caa0da569c764ad7e",
                     sha256={str(path.relative_to(dual.ROOT)): dual.hwsim.digest(path) for path in
                             (seed, squash, fixture_image, Path(__file__).resolve(), dual.HERE / "dual_qemu.py")})

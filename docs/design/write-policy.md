@@ -71,10 +71,10 @@ consoleへ届くkernel log、fbconとserial consoleの出力も同じ扱いで�
 
 ## RAMに置いているもの
 
-有線優先の状態、世代、自動復帰の許可はroot processのRAMだけに置く。
-切替の計測logも/run/msd-network/monitor.logに限り、永続storageへ保存しない。
-Wi-Fiの計画停止でRAM profileを保持し、disconnect/forgetで自動復帰を無効にする。
-測定と未確認は[有線優先の記録](../experiments/2026-12-14-p1-wired-priority.md)を参照する。
+有線readyの表示用状態、Wi-Fi操作の世代、profileと復元の一度限りのmarkerはRAMだけに置く。
+有線readyによるWi-Fiの計画停止と切替logを削除した。通常の併用・切断・復帰では永続保存しない。
+disconnect/forgetはRAM profileを消し、同じ起動中の保存設定の再読込みを抑止する。
+製品併用の測定と未確認は[受入れ記録](../experiments/2026-12-15-dual-network-product.md)を参照する。
 
 [移動先](service-write-audit.md#ramに置いているもの)。
 

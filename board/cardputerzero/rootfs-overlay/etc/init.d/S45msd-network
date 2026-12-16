@@ -34,7 +34,7 @@ stop_network() {
 
 case "${1:-}" in
 	start)
-		printf '%s\n' 'Starting RAM-only network: 0%. Safe to power off.'
+		printf '%s\n' 'Starting RAM-only wired and Wi-Fi network: 0%. Safe to power off.'
 		if ! /usr/libexec/msd/msd-firewall check; then
 			stop_network
 			printf '%s\n' 'Firewall unavailable. Network daemons refused; boot will continue.' >&2
@@ -64,8 +64,8 @@ case "${1:-}" in
 		done
 		start-stop-daemon -S -q -b -m -p /run/msd-network/monitor.pid -x /usr/libexec/msd/msd-firewall-monitor || exit 1
 		/usr/libexec/msd/msd-firewall-monitor check || { stop_network; exit 1; }
-		/usr/sbin/msd-wifi restore || printf '%s\n' 'Saved Wi-Fi unavailable; remaining offline.'
-		printf '%s\n' 'Starting RAM-only network: 100%.'
+		/usr/sbin/msd-wifi restore || printf '%s\n' 'Saved Wi-Fi unavailable; continuing without automatic Wi-Fi.'
+		printf '%s\n' 'Starting RAM-only wired and Wi-Fi network: 100%.'
 		;;
 	stop) stop_network ;;
 	restart|reload)

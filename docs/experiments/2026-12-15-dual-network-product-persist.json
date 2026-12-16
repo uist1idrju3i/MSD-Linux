@@ -1,0 +1,158 @@
+{
+  "dual-product-persist-01": {
+    "metadata": {
+      "seed_sha256": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+      "baseline": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+      "wifi_sha256": "41d664c7abd619018d73328b44e3222a52ab23a51122f3492bccd0d50f599597",
+      "test_only_rootfs_changes": [
+        "S44persist-ap",
+        "S46persist-counter"
+      ],
+      "runs": [
+        {
+          "mode": "wpa2",
+          "phase": "save",
+          "status": 0,
+          "seconds": 212
+        },
+        {
+          "mode": "wpa2",
+          "phase": "restore",
+          "status": 0,
+          "seconds": 222
+        },
+        {
+          "mode": "sae",
+          "phase": "save",
+          "status": 0,
+          "seconds": 208
+        },
+        {
+          "mode": "sae",
+          "phase": "restore",
+          "status": 0,
+          "seconds": 263
+        }
+      ]
+    },
+    "result": {},
+    "artifacts": {
+      "store-interact": "3ebe42551a2a128479951e7cdc84916492f52e4b457808896731e99992709c08",
+      "metadata.json": "47d61ec1a86db1bf87e3763519ea6da758fab086022d08626c78f9d7117e34b0",
+      "sae-save/serial.process.json": "9e7ed75e55c95f5a3134891456bd7867259e30912daf850bf3995142515eff8e",
+      "sae-save/serial.log": "b5b2492be0beae30adefde8c9d7c4243edad33058c00e50655d49bbe2d2d187e",
+      "sae-save/serial.log.diagnostic.json": "fab9db14ac721aca1dd5e253d6fca702a2ed194f3451344028114560bd620d8d",
+      "sae-save/guest.log": "74ef67880c8b5ed498733bf7ce4b9c06e7095dab8d5141bb377d0946f74096e2",
+      "sae-restore/delete.log": "fac047110cf158c0a13189a7a05b689972c427d08b42bc49b076d1eb3e32e5d6",
+      "sae-restore/serial.process.json": "06a067ae910ebfb0fae5d704198c2f2a36cd36f4ef0902a1a1d8c7f0fe573446",
+      "sae-restore/serial.log": "e493d458645c27e02e6eacf027de2e826c90be15eaefb977ce7382a701ab220b",
+      "sae-restore/serial.log.diagnostic.json": "d75773108d9b2c0f1bf282ae91442d76b81789bcad588843f6cac2b2795fbf3a",
+      "sae-restore/guest.log": "8baf2efa447f180c5b9583909bd4fdef245b1d12de0cc9a146f99fc9b10b258a",
+      "wpa2-restore/delete.log": "4d09b8c83b407703d26ef56a8c5ac6a686a53c21954b00f87b589245ffcde6ac",
+      "wpa2-restore/serial.process.json": "81876514e03bb3163533972e56086a4f338093de3c2e2cbe397fc4b2e50d4592",
+      "wpa2-restore/serial.log": "749f6c922ff24ba49ad497dd88571c9f66225fc8b79b3ca6d965e71617c1cd78",
+      "wpa2-restore/serial.log.diagnostic.json": "8118e01827d34978cd9e80bed0c21fbb9fd23f66e75e420191206e988582b2dc",
+      "wpa2-restore/guest.log": "7577221b03ca483cdb87e779207e22ab24910cc9cd0c131ef57f9b13fd85f6cf",
+      "wpa2-save/serial.process.json": "098370b60afd452b18fe728364795b7e91ecfdbc8d33718c2f25b26595946e7a",
+      "wpa2-save/serial.log": "075053c216d41bf540e03dd78e7f7b3c66113eb58baa02265798626f0a79a61a",
+      "wpa2-save/serial.log.diagnostic.json": "fe087d4efd8533d277967bb61108e5a0943ff99cf0d95119f022836c58e4ec25",
+      "wpa2-save/guest.log": "caf3f0f5694df3edf65762d2cab56e7791544c98e710f5f1d2eaf04938c8789c",
+      "root/usr/sbin/msd-wifi": "41d664c7abd619018d73328b44e3222a52ab23a51122f3492bccd0d50f599597",
+      "../dual-product-persist-01.log": "6222e17e2850e52b70e3d25f418b882cd4b56d2f7f626c634a0d98e001e44df0"
+    }
+  },
+  "dual-product-runtime-01": {
+    "metadata": {
+      "head": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+      "product_image": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+      "wifi": "41d664c7abd619018d73328b44e3222a52ab23a51122f3492bccd0d50f599597",
+      "seed": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+      "suite": "runtime",
+      "forced_stop": "QMP quit without guest shutdown or sync",
+      "source": {
+        "persist_accept_qemu.py": "210240a3ef9dae9a61fd1eb5a7a9250672203b80f7de3f83ce39e73e7ab36e89",
+        "persist-accept.sh": "4edf244094ec876f121f7b4d5815dcfc7860485306ab37a561564f3de32f17d3",
+        "persist-cut.c": "12272719653bcb9fb01c637c3ddd028ac389599c5971171400ce9f84fbded3d4",
+        "persist-profile.c": "dfb204afb920984561bbb7c9c650ab85907721e77c382373c17a2b6c00e454f9",
+        "persist-diagnostic.sh": "db5c5d3d4d3019110687ed9a429e45cb66c612435203408198f74e513d1ed529",
+        "store-interact.c": "edbe431932fe3aa3155b98c7337cb4cf54f641a691493cdf49d7118874cdc20e",
+        "wifi.c": "7e179725aba6928cba215f49a9bf6898f0bf8cabd9b73160cc2e09273f49ff65",
+        "wifi-store.h": "20e0a6d4df041e62f7a298961bca986c99135bdfc04dc607c7b6f29f515ada56"
+      },
+      "test_only_changes": [
+        "S44persist-ap",
+        "S46persist-counter",
+        "fixture helpers"
+      ],
+      "runs": [
+        {
+          "name": "seed",
+          "phase": "seed",
+          "detail": "",
+          "status": 0,
+          "seconds": 211
+        },
+        {
+          "name": "wired",
+          "phase": "wired",
+          "detail": "",
+          "status": 0,
+          "seconds": 218
+        },
+        {
+          "name": "firewall",
+          "phase": "firewall",
+          "detail": "",
+          "status": 0,
+          "seconds": 204
+        },
+        {
+          "name": "monitor",
+          "phase": "monitor",
+          "detail": "",
+          "status": 0,
+          "seconds": 205
+        },
+        {
+          "name": "ordinary",
+          "phase": "ordinary",
+          "detail": "",
+          "status": 0,
+          "seconds": 273
+        }
+      ]
+    },
+    "result": {},
+    "artifacts": {
+      "store-interact": "3ebe42551a2a128479951e7cdc84916492f52e4b457808896731e99992709c08",
+      "metadata.json": "e376f5939081719c8ec8e1e6c1c586aa1c485e4eb1d93781a17f5196373b4060",
+      "monitor/restore-diagnostic.log": "9943ac7bfb59e50df1fe7e039350738cfc3c66790029a3091c211adb18bce18e",
+      "monitor/serial.process.json": "82d3f5289d04b533ea45114a76f94a2669140d98ef18a58c9ec5615eb176214f",
+      "monitor/serial.log": "1b451c0602310aa44e8ded2f6f7d440500b7e7fe24c39ce4a6d1ec40cc4507db",
+      "monitor/serial.log.diagnostic.json": "705af806b22fcf0c512aeb5719c38852a185998af8aeca6d58aeaf9a63562d7b",
+      "monitor/guest.log": "a92f0c0ba4521343dafcf4a6ce0e3b0ee4be7f920752db7c05218f16767669c2",
+      "seed/restore-diagnostic.log": "eb2a75788595e85dca00e9e51c300aad3a79325420d329727a5f521959046df3",
+      "seed/serial.process.json": "e498a82e0b62d84a720ea4794e3a98eb5ab3a67bad7dd21ad409b08a5b2b92f8",
+      "seed/serial.log": "a480f06f61fad943afdb3215d2e925cfbf27b996fc6a9b83344bbda21e37fefd",
+      "seed/serial.log.diagnostic.json": "c773ae40c0bc1964c59044430dc1a6e8e4f56b6d642ac8b4a23083a6f767ebe6",
+      "seed/guest.log": "e18b1e84d370ee0ce3a9cc8a18d89ed210e6376f0fc996d26df648e48c78512c",
+      "wired/restore-diagnostic.log": "c5161841e72ad1aa111737ef54340c1258f6af78d65ee26dd7144c7eafdab968",
+      "wired/serial.process.json": "17fa757e6f3816cba2a436c70700826cac9c234d34088a25084363ebd2e49de7",
+      "wired/serial.log": "86a07bcdb1624ef4ced9bdedd920ae62c6d6108e6cf2d7b171cf537e2fc6cb66",
+      "wired/serial.log.diagnostic.json": "a0eb72fb0c35805ba30d1c85b2d57d83bb329129e519c1732e28170341aefe18",
+      "wired/guest.log": "303bba326dd9e28df3c58fd636cd30b4c0da3b7e3e437453c383f0fbe8f68c6a",
+      "firewall/restore-diagnostic.log": "d954e20b41c965da4c5dac1b92c18a067ce2a253141cfdcd4cfb3a77dcc2d90e",
+      "firewall/serial.process.json": "16491102c9151296ccf5cb1aa8ea3f7440243e98d0ad83d8600fa89b17a005c0",
+      "firewall/serial.log": "cfbe3f8f6f542fcdb7813bfceedb204bcabfb3345f389de08143456fedb8976e",
+      "firewall/serial.log.diagnostic.json": "cb0be85c40ca221e67d190949d615c728e9bfdb191706f4398a9755153bf4b1c",
+      "firewall/guest.log": "54fa1ef8ea00ef82d4f2aa68d0e3d66d1d882e005d608a8b7d3a38fe3011dada",
+      "ordinary/restore-diagnostic.log": "2424a997b485a87da7308bf3a496ca7e1dcd6fcfdbbb1096ad07df775dc98122",
+      "ordinary/serial.process.json": "ba80aa45b59e52bf3c03a7b70be9bf36f42c327552a320a5d3b95a37fc0e2e2b",
+      "ordinary/serial.log": "e54b77cbc8c009ab824ea1bab038b7cdd52b3637d0e7170cd1483008b988d94e",
+      "ordinary/serial.log.diagnostic.json": "ce03f06a90f467405499b320903bbfa315f3ebee5078b147fa8f2528c6458782",
+      "ordinary/guest.log": "2af94b6181ad264c3e03df524bfd508e3ff64c05a04598b137f509981d2c246c",
+      "root/usr/sbin/msd-wifi": "41d664c7abd619018d73328b44e3222a52ab23a51122f3492bccd0d50f599597",
+      "../dual-product-runtime-01.log": "027662f86ff11797855d66b3af4ac95b308a62e014bbe2e541dc511768a14a11"
+    }
+  }
+}
