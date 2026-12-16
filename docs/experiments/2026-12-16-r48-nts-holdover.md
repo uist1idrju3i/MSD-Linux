@@ -1,6 +1,6 @@
 # R48: 有線切断後のNTS再選択とholdoverの調査
 
-- 状態: 調査中・基準の有効反復不足
+- 状態: 基準3回・候補3回を測定、製品への採用は未決定
 - 日付: 2026-12-16
 - branch: `devin/1797436411-nts-holdover`
 - 関連: [旧local NTS試験](2026-12-15-dual-network-services.md)
@@ -12,7 +12,10 @@ WPA2で有線切断前からWi-Fiでの認証付き同期まで連続採取す�
 旧記録の130秒は固定の待機時間で、復帰時間の上限ではなかった。
 peer選択、認証済み受信、kernelのSTA_UNSYNCを別々に測る。
 
-基準は5回、minpoll 4・maxpoll 6の候補は3回測る。
+当初は基準5回を計画したが、S45起動失敗の調査で中断した。
+継続依頼の最小条件に合わせて基準3回、minpoll 4・maxpoll 6の候補3回とした。
+各runが10～24分程度かかり、起動診断も別に行うため5回へは増やしていない。
+小標本であり、実機や公開serverに対する統計的な優位性の証明とはしない。
 interface再検査はsource上の到達性を調べる。intervalは起動引数-Uであり
 設定fileだけの候補ではないため、今回の比較測定には含めない。
 各runの切断前にpeer選択とkernel同期を確認する。
@@ -74,11 +77,11 @@ phase 3で全peerの送信元を再選択する。
 routeに合うlocal addressを調べる。peerの`dstadr`はserverではなくlocal addressである。
 したがって、serverのIPが変わらなくても有線からWi-Fiへの変更でfilterを作り直す。
 
-`ntpd/ntp_proto.c:1295-1360`の`peer_clear()`と`include/ntp.h:286-322`は、
+`ntpd/ntp_proto.c:1295-1360`の`peer_clear()`と`include/ntp.h:286-322`は
 reach・burst/retry・filter・offset・dispersion等を消す。
 hpollはminpollへ戻し、次のpollを0～`2^minpoll - 1`秒後へ分散する。
 rate制限のthrottleとNTSのcookie配列はこの消去範囲に含まれない。
-再bind後のreach=0は、古い有線peerで8回pollが失敗したことの証拠にはならない。
+再bind後のreach=0は古い有線peerで8回pollが失敗したことの証拠にはならない。
 
 ### CookieとNTS-KE
 
@@ -126,7 +129,7 @@ stateの置場は既存の`/run/msd-time/ntp/`で変えない。
 | 候補 | 再選択への作用 | wake-up・通信 | 今回の扱い |
 | --- | --- | --- | --- |
 | 既定minpoll 6 / maxpoll 10、iburst | 現行のpoll・filter・rate制限 | 4者合計の定常要求は理論上約14～225回/時。burstやKEは別 | 基準を反復 |
-| minpoll 4 / maxpoll 6、iburst維持 | poll待ちとrate制限の時間尺度を縮める | 理論上約225～900回/時。短い側で基準の4倍、長い側では64倍になり得る | 設定だけの比較 |
+| minpoll 4 / maxpoll 6、iburst維持 | poll待ちとrate制限の時間尺度を縮める | 理論上約225～900回/時。対応する端点では4～16倍。既定の最長pollと候補の最短pollを比べると64倍 | 設定だけで3回測定 |
 | maxpoll 6だけ | 長期安定後の1024秒pollを64秒へ制限 | minpoll 6の225回/時へ近づく。短い起動試験で差がなくても長時間では増える | 未測定 |
 | iburst追加 | すでに有効なので追加余地なし | 現状維持 | 採用済みの項目として確認 |
 | burst追加 | 到達中にも標本を増やせるが切替直後を直接保証しない | 到達時のburst・wake-up増加。rate制限も残る | 非推奨・未測定 |
@@ -139,21 +142,36 @@ stateの置場は既存の`/run/msd-time/ntp/`で変えない。
 minsaneを下げる、といった案は品質・信頼方針を変えるため候補から除く。
 providerが許すpoll頻度は公開serverで別途確認しなければならない。
 
-## 途中結果と停止理由
+## 測定結果
 
-製品source・設定は変更していない。基準の有効runは2回であり、依頼の3回以上にも、
-当初計画の5回にも足りない。候補設定のNTS測定は開始できていない。
-この段階では候補の採用や基準の代表的な復帰時間を推薦しない。
+製品source・設定は変更していない。途中記録をcommit・pushしてから調査を再開した。
+基準の前2回には他のQEMUとの重なりがある。
+追加の基準1回と候補3回は順番に起動し、同時に別のQEMUを動かしていない。
+したがって設定とhost負荷を完全に分離したA/Bではない。
+逐次の基準1回でも418.03秒かかったことを反証として併記する。
 
 | run | 過程 | USB切断beginから復帰marker | 通常操作のsector増分 | NTS受信good増分 / bad増分 | KE good増分 / bad増分 |
 | --- | --- | ---: | ---: | --- | --- |
 | baseline-02 | kernel同期を確認してから切断 | 276.87秒 | 0 | 23 / 0 | 0 / 0 |
 | baseline-03 | 同上 | 601.53秒 | 0 | 39 / 0 | 0 / 0 |
+| sequential-baseline-08 | 逐次、同上 | 418.03秒 | 0 | 27 / 0 | 0 / 0 |
+| sequential-poll4-04 | 逐次、同上 | 63.22秒 | 0 | 35 / 0 | 0 / 0 |
+| sequential-poll4-05 | 逐次、同上 | 20.69秒 | 0 | 20 / 0 | 0 / 0 |
+| sequential-poll4-06 | 逐次、同上 | 17.04秒 | 0 | 24 / 0 | 0 / 0 |
 
 時刻はguest uptimeである。切断操作のbegin/endの幅は0.37秒と0.43秒。
-観測間隔の最大は3.10秒と4.09秒であり、標本間の状態変化は連続追跡していない。
+追加4回の幅と観測間隔は同名JSONに記録した。
+観測間隔の最大は全6回で4.11秒であり、標本間の状態変化は連続追跡していない。
 baseline-03は600秒境界の最後の照会で復帰を検出した。
 600秒以内の復帰を満たしたとは扱わない。
+
+| 設定 | 有効数 | 復帰の最小 / 中央 / 最大 | 600秒以内 | 通常操作の書込み |
+| --- | ---: | --- | ---: | --- |
+| 既定 | 3 | 276.87 / 418.03 / 601.53秒 | 2/3 | 全回0 sectors |
+| minpoll 4・maxpoll 6 | 3 | 17.04 / 20.69 / 63.22秒 | 3/3 | 全回0 sectors |
+
+候補の中央値は基準より約95%短く、事前の30%短縮条件を満たした。
+ただし基準の条件混在があり、実機や任意の負荷で95%短縮すると保証しない。
 
 clock診断は同じprivate test serverへ送る独立した48-byte UDP要求で、
 NTSの選択にもclock設定にも使わない。製品の平文fallbackではない。
@@ -165,9 +183,47 @@ Wi-Fi観測窓のclock offsetは次のとおり。符号はserver時刻からgue
 | --- | --- | ---: | ---: | ---: |
 | baseline-02 | 4.094124 / 11.361957 ms | +7.267833 ms | 263.66秒 | 16.041994 ms |
 | baseline-03 | -1.940489 / 2.572775 ms | +4.513264 ms | 588.02秒 | 15.694141 ms |
+| sequential-baseline-08 | -2.536774 / -2.811432 ms | -0.274658 ms | 401.21秒 | 14.260769 ms |
+| sequential-poll4-04 | -2.506971 / -4.198551 ms | -1.691580 ms | 53.58秒 | 12.036800 ms |
+| sequential-poll4-05 | -1.009822 / -2.934098 ms | -1.924276 ms | 18.36秒 | 14.735937 ms |
+| sequential-poll4-06 | 4.639864 msの1標本 | 評価不能 | 0秒 | 27.887344 ms |
 
-両方とも切断後にKEの増加なしで認証済み受信が増えた。
-少なくともこの2回は、NTS-KEの再handshake待ちを復帰時間の原因とはしない。
+poll4-06はholdoverが短く、定期診断の標本を1個しか採れなかった。
+JSONのclock_change_ms=0は同じ標本の差であり、driftが0だったとは扱わない。
+
+### 観測した通信
+
+PCAP全体からUDPの両portが123のflowだけを数えた。
+独立したclock診断のclient portはephemeralなので除外した。
+これはpacket数であり、暗号検証の成否は上のNTS counterで別に確認した。
+表の幅は最初から最後の該当packetまでで、全boot時間や定常状態の時間ではない。
+CPU wake-upと電力は測っていない。
+
+| run | 有線の要求数 / 観測幅 | Wi-Fiの要求数 / 観測幅 |
+| --- | --- | --- |
+| baseline-02 | 69 / 638.08秒 | 23 / 234.00秒 |
+| baseline-03 | 70 / 643.09秒 | 41 / 586.02秒 |
+| sequential-baseline-08 | 51 / 309.21秒 | 29 / 387.02秒 |
+| sequential-poll4-04 | 111 / 340.07秒 | 28 / 60.03秒 |
+| sequential-poll4-05 | 115 / 358.95秒 | 26 / 18.02秒 |
+| sequential-poll4-06 | 115 / 356.12秒 | 26 / 20.01秒 |
+
+候補は起動直後や切断後の短い窓で多くのpacketを送る。
+burstとfilter初期化を含むため、この表を定常時の1時間当たり要求数へ外挿しない。
+長期安定後の比較は候補表の理論値であり、公開providerの許容頻度は未確認である。
+
+### 推奨と判断事項
+
+次の実機・公開NTS受入れの候補としてminpoll 4・maxpoll 6を推奨する。
+今回の候補3回は事前の復帰条件、NTS認証、3-of-4、通常書込み0を満たした。
+製品へはまだ採用していない。
+利用者にはholdover中の時刻品質と長い再選択待ちを受け入れるか、
+より短いpollによる通信・wake-up増加を受け入れるかの判断が必要である。
+「130秒を受け入れる」という固定時間の選択肢にはしない。
+公開serverの利用条件、長期安定後、低電圧・実機負荷で再測定してから採用を決める。
+
+全6回で切断後にKEの増加なしで認証済み受信が増えた。
+この6回ではNTS-KEの再handshake待ちを復帰時間の原因とはしない。
 baseline-02では切断beginがuptime 804.04秒、
 807.68秒に4 peerのlocal addressがWi-Fiへ変わりreach=0、headway=408～469だった。
 845.70秒には認証済み受信71、peer=0、全peerのflash=0x1600となった。
@@ -189,12 +245,10 @@ kernelのSTA_UNSYNCはこの間0だった。
   6件の所要host時間は順に494、480、479、341、488、496秒だった。
   一部を並行起動したため同じ失敗がまとめて発生した。繰り返しを追加せず停止した。
   CPU負荷との関係は未確認であり、S45失敗の原因は断定しない。
-- 最小BusyBoxのversion表示で`busybox: applet not found`が出る。
-  これは既存fixtureの引数なし表示commandでも出る警告で、後続のDHCP helperは起動している。
-  hostの開発環境の未読込みと混同しない。今回この既存箇所は変更しない。
 
-次はS45 setupの失敗を切り分けてから、同じ条件で基準と候補を取り直す必要がある。
-今回の2値だけで「130秒を受け入れるか」を判断するのは避ける。
+継続調査は[S45の起動失敗](2026-12-17-r48-s45-startup.md)に分けた。
+sequential-baseline-07は診断用の文字列置換が複数行に一致してhost側で停止した。
+guestを起動しておらず、S45失敗やNTS失敗には数えない。rawは別出力先に保持した。
 長い安定後のpoll、IPv6 transport、公開NTS server、実SD/FTL、実機の電力は未測定。
 今回の追加runnerはIPv4のprivate fixtureであり、製品のIPv6設定は変更していない。
 
@@ -219,7 +273,7 @@ rootfs全体は旧R47と異なるが、旧R47と同じhashの保存imageから�
 各`output/r48-*/qemu/metadata.json`に入力image・計測器・test certificateのhashがある。
 private keyやcookieの実値は文書に載せない。
 
-実行例:
+実行例
 
 ```sh
 python3 tests/msd-network/dual_nts_qemu.py \
@@ -234,7 +288,7 @@ poll4-01/02/03は172.30.93/97/98.0/24である。
 各runを新しいseedの写しから起動した。hostのblock counterではなく、
 guestのmmcblk0と全partitionを読んだ値であり、物理SD/FTLの検証ではない。
 
-CSVとJSONは9 runを対象とする途中集計で、失敗を成功の中央値へ混ぜていない。
+CSVとJSONは13 run、982行の集計で、失敗を成功の中央値へ混ぜていない。
 初回の集計ではDNS解決前のpeerにsrcadrがない場合を想定せず停止した。
 rawを変更せず集計器を修正し、同じ入力を別出力へ再集計した。
-最終の索引・pending-work更新、文書検査一式、commit/pushは未完了である。
+途中記録のCSV/JSONはcommit `005138e`と`output/r48-previous-record.*`にも残した。

@@ -1,0 +1,761 @@
+{
+  "r48-sequential-baseline-07": {
+    "sha256": {
+      "output/r48-sequential-baseline-07/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-baseline-07/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-baseline-07/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-sequential-baseline-07/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-sequential-baseline-07/server0/ntpd.log": "f85775cb2e4a9e73793139b483726e08b40117a1fe6cbe232e4e9040a7072b88",
+      "output/r48-sequential-baseline-07/server1/ntpd.log": "6074fe85f9c4d5a9772c2e221273efd5be68ac425b75b31ad946b88f428499d9",
+      "output/r48-sequential-baseline-07/server2/ntpd.log": "5447cb2d7d1c97aa76f7f747a4df303608ebae30dbe4f704c3cd95dcad7e238d",
+      "output/r48-sequential-baseline-07/server3/ntpd.log": "799a2a7268486d4c4bdb8dcc0f9f95633b0798cf0173f4c909ab2cf4be216e22"
+    }
+  },
+  "r48-sequential-baseline-08": {
+    "metadata": {
+      "config": "baseline",
+      "auth": "wpa2",
+      "subnet": "172.30.100.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-baseline-08/qemu/fixture.img": "afc92a271f28994c85ec6e69f2c606fd1c6d0e0eba483c16722f02f5ea628565",
+        "tests/msd-network/r48_nts_qemu.py": "946fba70648cfd6757ab1db1dd2fea2493f0cc4a558b8fdc3a0a37cfa5b71a3c",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-baseline-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-baseline-08/ca.pem": "c5e7f49b7d1ef7cd442bfc8e9f4c7f6cc7d031ce4b83bfebdf18f2126fb0db86",
+        "output/r48-sequential-baseline-08/server.pem": "4c377a0fbc129b40d2e39e5786ee4e11f9b787b224baa129321b4eaf2668db2d",
+        "tests/msd-network/dual_nts_qemu.py": "a1ea09bfcb187aad08b6b50e397d3c6f55dfd0e4afe6a0119b15c65bd3489ee2"
+      }
+    },
+    "result": {
+      "status": 0,
+      "seconds": 959
+    },
+    "sha256": {
+      "output/r48-sequential-baseline-08/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-baseline-08/qemu/guest.log": "04f67b9627e0bd5f878985b5ceecaba849d449f82f8f380e1b21532c2306dee2",
+      "output/r48-sequential-baseline-08/qemu/metadata.json": "f89458a47dbdbc363270af03c8d6879cf3c7035250d429d4c01da67d5710d89a",
+      "output/r48-sequential-baseline-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-baseline-08/qemu/result.json": "5bbd1f87ec7aa354805f5941af8140a9c92e9a763e180eb3fd432ae9ca5260ab",
+      "output/r48-sequential-baseline-08/qemu/serial.log": "faa3e4b9ee56b9ae9aba982bced967953bf66ae9d5d30f4ed5f95c3c74aebe9e",
+      "output/r48-sequential-baseline-08/qemu/serial.log.diagnostic.json": "acde79a17641be3bcf97c72e47f23386a99615f695e9b969baf57ef75eeb4105",
+      "output/r48-sequential-baseline-08/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-baseline-08/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-sequential-baseline-08/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-sequential-baseline-08/server0/ntpd.log": "f2bc3fce877390cb18dc528948be2183db6a8b0a8a8ab714641cc2759db84fb3",
+      "output/r48-sequential-baseline-08/server1/ntpd.log": "7b21b2925eba91cd8246c4249dc8320a461e55d8bc63360a7e4d7d9b5a967455",
+      "output/r48-sequential-baseline-08/server2/ntpd.log": "afea4d6a07318f90b843abab38c8d4295104250934116a80507835cb65393cfb",
+      "output/r48-sequential-baseline-08/server3/ntpd.log": "358c0421e99146a6202174c6bfff4f3b6cce327fb526050b2cde3f25b74b5a15"
+    }
+  },
+  "r48-sequential-poll4-04": {
+    "metadata": {
+      "config": "poll4",
+      "auth": "wpa2",
+      "subnet": "172.30.101.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-04/qemu/fixture.img": "ac2ba855724aba308de796dad338cfbeff777f3f02de17c4320bd72bb97d94d4",
+        "tests/msd-network/r48_nts_qemu.py": "946fba70648cfd6757ab1db1dd2fea2493f0cc4a558b8fdc3a0a37cfa5b71a3c",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-04/ca.pem": "69341e55972665f27830cb4e4db654154963b28bb9d99e9a83fa3b65f1e0e8e5",
+        "output/r48-sequential-poll4-04/server.pem": "533c2cc744876eea60a950cd78ecd4496c168d0fb9fa9fa22f7ace55876f7448",
+        "tests/msd-network/dual_nts_qemu.py": "a1ea09bfcb187aad08b6b50e397d3c6f55dfd0e4afe6a0119b15c65bd3489ee2"
+      }
+    },
+    "result": {
+      "status": 0,
+      "seconds": 637
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-04/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-04/qemu/guest.log": "813395a39e7d9a9e703e245c7e963610a34593e0e20bc5888463e0e113312fe8",
+      "output/r48-sequential-poll4-04/qemu/metadata.json": "73f3e06c8c7b8279ee31323e638f95781cee22061571e016e5ee0b375bbcd751",
+      "output/r48-sequential-poll4-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-04/qemu/result.json": "47e600113a52b49a75a35ab77e06eef4225ed1e484910a7dde4412f625466643",
+      "output/r48-sequential-poll4-04/qemu/serial.log": "08951ce592b513bc8b9331ae70e59b9de4d69845dd51d1162fb36ed9bb5e8b20",
+      "output/r48-sequential-poll4-04/qemu/serial.log.diagnostic.json": "99cff1cef152777130bdd2ccbf84ca9c668146c2eafa06b4b8abc436bc715830",
+      "output/r48-sequential-poll4-04/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-04/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-sequential-poll4-04/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-sequential-poll4-04/server0/ntpd.log": "385d751b142120e36533a74f6c4b0b4b6e63e96b0385e1eead46c5a39692588e",
+      "output/r48-sequential-poll4-04/server1/ntpd.log": "dd538b7edf2118b3d6198d63dabc42493430376c37029366bb3c86f3c349e06a",
+      "output/r48-sequential-poll4-04/server2/ntpd.log": "d89ac11a7b1ceb7c4a1fa88fd66a85248b691ad9ce1494d33335ceb16c8d2706",
+      "output/r48-sequential-poll4-04/server3/ntpd.log": "87597593e7abaf0a28ae1b9109d5de7ee0a0859a1c14a61b04c4b26bbc1d9d1f"
+    }
+  },
+  "r48-sequential-poll4-05": {
+    "metadata": {
+      "config": "poll4",
+      "startup_only": false,
+      "auth": "wpa2",
+      "subnet": "172.30.102.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-05/qemu/fixture.img": "14cca07fe7ccb1a5f12a662a5e5f19f0f4a230ec78981a7e364b45253e92f761",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-05/ca.pem": "852951a3f52d78c47834af2a282e8322618feae38b1250533cfb49445ac62334",
+        "output/r48-sequential-poll4-05/server.pem": "4ca056d8adce1486db3d86850558cc185e7a95322a68a84027cec4881fa6b0b0",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 0,
+      "seconds": 612
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-05/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-05/qemu/guest.log": "28041f00b848ff1adb45e8aeee8662dceed84bd74932bdc6b1ec7f54fc1d85df",
+      "output/r48-sequential-poll4-05/qemu/metadata.json": "d4d266ebaec0156f5f61104b39664a872deac363d086ec3230d245eb5a0903fd",
+      "output/r48-sequential-poll4-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-05/qemu/result.json": "834b8622c57bfa67fec074fa4dbc943d56cb6c261092fe806cf56a7b0450f309",
+      "output/r48-sequential-poll4-05/qemu/serial.log": "950c5e6955afd61eb93c7e74d9d9d51cc2bd6e6c642923bbd3b881225b477adc",
+      "output/r48-sequential-poll4-05/qemu/serial.log.diagnostic.json": "a123bfb4a0ab2dd1ca46018cf4251e9f588e07d088208c8d18408262d76557a9",
+      "output/r48-sequential-poll4-05/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-05/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-sequential-poll4-05/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-sequential-poll4-05/server0/ntpd.log": "1e51aa8b9de4ab079ef7a5dfae0482f00c9eb72641738c1d197c742832138946",
+      "output/r48-sequential-poll4-05/server1/ntpd.log": "bfcb56d31a97f51fc51dfd1fbf4eca550eee66b1eb18105e8a9a36639d740ead",
+      "output/r48-sequential-poll4-05/server2/ntpd.log": "07f763bde3baf0cd38985017dd014dff1e281aa3a99770b175833ce2f853ae62",
+      "output/r48-sequential-poll4-05/server3/ntpd.log": "ef61281e61117ebde6c0b50098335d2e6ea9c1e8334379ede6fcc332335c8015"
+    }
+  },
+  "r48-sequential-poll4-06": {
+    "metadata": {
+      "config": "poll4",
+      "startup_only": false,
+      "auth": "wpa2",
+      "subnet": "172.30.103.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-06/qemu/fixture.img": "784f681d7210626b46ced46037697fd59271ab80760f1678e16c164a2f14d529",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-06/ca.pem": "9abd9b9c1aa449adbdd9aaee994dee4e6ca98322b709a1f06ee98113355e4ad0",
+        "output/r48-sequential-poll4-06/server.pem": "01ad3ec96e04a12c8106a817a7c861ef679f389aca797891167b68231db549e7",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 0,
+      "seconds": 604
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-06/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-06/qemu/guest.log": "61627c65e9ce97bc6c05f6bccde04189597a951100f3e6519487dbf56a02b585",
+      "output/r48-sequential-poll4-06/qemu/metadata.json": "aecbb45db4e17a4b2691f83cd99857dfbb077e1d9870f4f49d0b0495e855ed39",
+      "output/r48-sequential-poll4-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-06/qemu/result.json": "2b2ad2817bfb25f35621b1661801dc12523503db3cf11e1a594e333f41c795db",
+      "output/r48-sequential-poll4-06/qemu/serial.log": "b64bdf537d3b6bfc9b65bf73f71e6fb4e911c483a1a66c2ed9dc3c02c42619a9",
+      "output/r48-sequential-poll4-06/qemu/serial.log.diagnostic.json": "a190fa55088a691f6d6d725e0655f5589c09614bd088facd3711d1878cff1e36",
+      "output/r48-sequential-poll4-06/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-06/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-sequential-poll4-06/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-sequential-poll4-06/server0/ntpd.log": "ea418fbe7c17afe4440e8ccebe19c7fe408e77a71e3a9d48d5faf5b0404f5085",
+      "output/r48-sequential-poll4-06/server1/ntpd.log": "01f316f0df26affe09e220a72774991b94acabcdcbe0bee49df1b240375f2621",
+      "output/r48-sequential-poll4-06/server2/ntpd.log": "319b32de0cab4321af62d256296476462e653770070fc1c810bc430ebf1343ce",
+      "output/r48-sequential-poll4-06/server3/ntpd.log": "dd8e1e74261fe4bc3a2cdd70da555e161c8b83382e4dadc1ccf15b21c6d0d75e"
+    }
+  },
+  "r48-startup-parallel-01": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.104.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-01/qemu/fixture.img": "55238f21580fdd7122ff092d138855bd8f8ef855d2eea817058635a46c677077",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-01/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-01/ca.pem": "b2516f24af2179b8d3b542017757d7e920e114149fea01932273e92451d9fdb9",
+        "output/r48-startup-parallel-01/server.pem": "e32224b504762b8063cde3868c23787dc2b80b840bd84a6f46a9b2f93b960c87",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 362
+    },
+    "sha256": {
+      "output/r48-startup-parallel-01/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-01/qemu/guest.log": "27e7da7a4b2a881e4e73e0fbc597aae989a07bb5dc5ee820cb7b7df9efbc8e31",
+      "output/r48-startup-parallel-01/qemu/metadata.json": "fe8f52786709700dac5a20c05190c31b62dfbf0b31b964e96e9e4cfdaf702b45",
+      "output/r48-startup-parallel-01/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-01/qemu/result.json": "f14ebc1eca50efdc3214dfdf78635d5ac9e886c6575b4b1ec09f1401f138d787",
+      "output/r48-startup-parallel-01/qemu/serial.log": "6e835ea1133c126397856565ece5920fcbb5655f6faad8e72e7b63694da1d03c",
+      "output/r48-startup-parallel-01/qemu/serial.log.diagnostic.json": "ec92d40e26ab19e173964e6e3e0bbf14a8a37c596d29f0d9593a072e0fa8b105",
+      "output/r48-startup-parallel-01/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
+      "output/r48-startup-parallel-01/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-01/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-01/server0/ntpd.log": "e5efd594e1fc4b5b482399a20f03558c3623bad266e3fcdf3e753026afa99f76",
+      "output/r48-startup-parallel-01/server1/ntpd.log": "7ed6619978e8538e6abcc71e35cc02c9dd6779de19b6247be9cd154ef9bb20bb",
+      "output/r48-startup-parallel-01/server2/ntpd.log": "42479c6d80e2a4e2c88f594d174d6705de34cb5f2ba730855d887f2024c7447b",
+      "output/r48-startup-parallel-01/server3/ntpd.log": "1a98d825b8968807bd8f9cd843bbd85c67301e49cb67dc9efdac74b31e2512f6"
+    }
+  },
+  "r48-startup-parallel-02": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.105.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-02/qemu/fixture.img": "74b76aa217859b2167810afc1c1d47f689247645ee3c00de209f455a4350bc16",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-02/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-02/ca.pem": "504dff82fc8d1edde325a08fc687cc1a9e39ea5b6f18f7d05297c4eeb707500c",
+        "output/r48-startup-parallel-02/server.pem": "873ad44df2639686b74631367ce1bdb533b479fdabcba838b91fbc8607b7b2db",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 363
+    },
+    "sha256": {
+      "output/r48-startup-parallel-02/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-02/qemu/guest.log": "f8bf590267664f5bd0b7d74a8a6386cca922c0a04ad3787588471b86da0e8fbe",
+      "output/r48-startup-parallel-02/qemu/metadata.json": "224ae067d4d4c83bcbe905c40a23cf70a7e62acedb9377d71dc67a13d27d97f6",
+      "output/r48-startup-parallel-02/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-02/qemu/result.json": "4be17efd63206a2d4d8ea3e0b0007b0890ff066230fe1f0e3657e537284a487b",
+      "output/r48-startup-parallel-02/qemu/serial.log": "a80410e9423e07db9af5f0191c45e44dfdc5a6f44a001d6ca01cc2b697f15acc",
+      "output/r48-startup-parallel-02/qemu/serial.log.diagnostic.json": "568d68bdaf6431c3bbe9a785b25ab30c4cc2a9cd7ea8a1ffef50fa5b66dda0d1",
+      "output/r48-startup-parallel-02/qemu/serial.process.json": "2b4ca21266dbd79a9083d482fc94e266fb02d01a2630702f476d0f2b406375f1",
+      "output/r48-startup-parallel-02/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-02/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-02/server0/ntpd.log": "474e43023a55e5a86a59a391e9609c5e08fc5a15aca942e1348e1cfbda1c3650",
+      "output/r48-startup-parallel-02/server1/ntpd.log": "31fade3bf601a683078291620be5e83aeefa82136fe86b06d6b73b59b0b76fa0",
+      "output/r48-startup-parallel-02/server2/ntpd.log": "d5660edcee8d6bd2163c9688856aa501e6fa9d9f2682ac248ff47277ce55881c",
+      "output/r48-startup-parallel-02/server3/ntpd.log": "f3b8c16f3df1d45e1df2418507fb1f84ccb7c475ee3563a8cbdec07b747a9a88"
+    }
+  },
+  "r48-startup-parallel-03": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.106.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-03/qemu/fixture.img": "ea9cf557c4f34a9a6868bb343407907459fde4b175e887c929658d816ad2ca44",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-03/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-03/ca.pem": "498e7b4eab59e33ede5f935ec8aa9bc23019ff82db0ef358c753d71125b34d8c",
+        "output/r48-startup-parallel-03/server.pem": "a84a8375d6d6451b23586fb90d0efb6a4c619a3fc963ea3623e9e73103c7aee7",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 355
+    },
+    "sha256": {
+      "output/r48-startup-parallel-03/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-03/qemu/guest.log": "df8755122ea021006da008ed18004e6c0ed3157c0faae06663821eb00226dddd",
+      "output/r48-startup-parallel-03/qemu/metadata.json": "9ef845751f74ab0a1a1433b16257b067e64720004a44f619fffaab52307510ac",
+      "output/r48-startup-parallel-03/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-03/qemu/result.json": "dbe4519d2f595f15e5bb139ad4a48129b75f0c33cdf1904de93b0c8b96d71431",
+      "output/r48-startup-parallel-03/qemu/serial.log": "cf0249658f6d327e53675e202f38894141c081898535b5b6a4b01fdab7eedcf5",
+      "output/r48-startup-parallel-03/qemu/serial.log.diagnostic.json": "96863c90131fa140d3aa2d91ffc3426b4de30bc59cbc4a9281b696c47a96dc55",
+      "output/r48-startup-parallel-03/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
+      "output/r48-startup-parallel-03/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-03/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-03/server0/ntpd.log": "491f4fa6531a67518ff88c7b2201c12ec8cf00916ed4f706caa980073e75e51f",
+      "output/r48-startup-parallel-03/server1/ntpd.log": "2a12552ea2633b8e6b9c700c53953c116e7b585e21dedc352bc9add0f851115f",
+      "output/r48-startup-parallel-03/server2/ntpd.log": "2ff6305ef7dcbf05fe85f16bb45571a6041d98278e9565561f32960ae4ad43ed",
+      "output/r48-startup-parallel-03/server3/ntpd.log": "e89b4f827dd6d09ee69e734d77ffa093ebde300c574dff8adfde9758ba977e8c"
+    }
+  },
+  "r48-startup-parallel-04": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.107.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-04/qemu/fixture.img": "6f5ec7396566f1176afd78b3c5b53008f106b8f0af42b1cd32d81b86982d6dbb",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-04/ca.pem": "d4e8fa2f8876b6429025b2111039852e9c83a885fde8a4229f6e87f65e60dde0",
+        "output/r48-startup-parallel-04/server.pem": "cfc033922e4a9ecc76995326241cc64eb23f6c66074b69190373b6fdc4e68fd5",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 361
+    },
+    "sha256": {
+      "output/r48-startup-parallel-04/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-04/qemu/guest.log": "7d48adf1e75f214fbb591828023f73c1b7bfee4a93ec3dd4eb01ff49dc7e93be",
+      "output/r48-startup-parallel-04/qemu/metadata.json": "fa87bcf1abcd1e10feb6674ebe169d6c1eef64bce66359c7d74bb8c905b0d291",
+      "output/r48-startup-parallel-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-04/qemu/result.json": "ccc16ef6dfb7dd42080566f8320623248be8e80a88f6c8c8304f220837afdd5d",
+      "output/r48-startup-parallel-04/qemu/serial.log": "5a9a9db1e7527b3f1d1f8ea27b3fbfa7f0d1e301cebddae121c6a3350a6ccb0c",
+      "output/r48-startup-parallel-04/qemu/serial.log.diagnostic.json": "267fbdeea5febe0d49c7face18bb9220398e91b5e104dc9b35f1444c58e1fa68",
+      "output/r48-startup-parallel-04/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
+      "output/r48-startup-parallel-04/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-04/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-04/server0/ntpd.log": "e6c97d89d9e45bd161dae5e1759f035b24161d42e0c46856ecee7f59f968d055",
+      "output/r48-startup-parallel-04/server1/ntpd.log": "7dd7e68ee5b0572d37cf8789cecf6e8c33ba5078a1eabb9cde1489fea6840dae",
+      "output/r48-startup-parallel-04/server2/ntpd.log": "dc27e609ca3fd27d3c3569d3f601ba98f691480979bf1e152be759bdc3c734a0",
+      "output/r48-startup-parallel-04/server3/ntpd.log": "fa63fbd4dad5c79aa930079777f202ae11a12df010acd3978859f46dab4834b7"
+    }
+  },
+  "r48-startup-parallel-05": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.108.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-05/qemu/fixture.img": "77e7ed0469d604677545fd0b732a07b2375abdf73b49e063e3ba6765d2df805a",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-05/ca.pem": "e1a090a31e592256248ee8a7d52883166f0ffe505d5a0c80dd8ccf02b496da91",
+        "output/r48-startup-parallel-05/server.pem": "f975b48ec7822dd8a9cce4a80d6156bc34de42f74a4d51441d4c94e778bb6e02",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 362
+    },
+    "sha256": {
+      "output/r48-startup-parallel-05/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-05/qemu/guest.log": "7133c95a9eb3f4edf489b9a0c0bb72f325e4451008f564d0e7cd8502180cbb5a",
+      "output/r48-startup-parallel-05/qemu/metadata.json": "e840f2600f00067fd8477b031bc44b0e12f3a89cadf12046e6d3bb43afb9fffe",
+      "output/r48-startup-parallel-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-05/qemu/result.json": "f14ebc1eca50efdc3214dfdf78635d5ac9e886c6575b4b1ec09f1401f138d787",
+      "output/r48-startup-parallel-05/qemu/serial.log": "2ec23634444ecf0a90cd2237bab181c70d074f6f9715c20c8656ee34c08a60e0",
+      "output/r48-startup-parallel-05/qemu/serial.log.diagnostic.json": "24ed64661464fcf8bd724c52ccef6b33a0f3949d59ee9a0c43ae21a31a6476cf",
+      "output/r48-startup-parallel-05/qemu/serial.process.json": "2b4ca21266dbd79a9083d482fc94e266fb02d01a2630702f476d0f2b406375f1",
+      "output/r48-startup-parallel-05/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-05/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-05/server0/ntpd.log": "842bb912a790236135fe6700d73b590e749526077a907027746ae0c190af6d2f",
+      "output/r48-startup-parallel-05/server1/ntpd.log": "bb1e8f85400e52613d4c80d3c19d89b83f4c475e00ddad8e9950be6077455b0d",
+      "output/r48-startup-parallel-05/server2/ntpd.log": "027ca6b0949fdf60ff69f4f4c07ef31c83050ccdf7853bfa1e919a82cc6e17fc",
+      "output/r48-startup-parallel-05/server3/ntpd.log": "a2b4b3a31242af800994a471bdfa3b8672af851457c1b130dd9419ffecaee25e"
+    }
+  },
+  "r48-startup-parallel-06": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.109.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-06/qemu/fixture.img": "3bdbe94426043a4e58f0b822377ce865f9234c85f76a248ff2e0e74141f1e862",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-06/ca.pem": "e802ba537cf624e1ce767f87d940a0b5ed365f2c3465724572f948b67b4f0d7f",
+        "output/r48-startup-parallel-06/server.pem": "5185d8d0b3a155c18acc4ab5f7b31a881911f6cf754d7f3ce7773334e24f91b6",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 362
+    },
+    "sha256": {
+      "output/r48-startup-parallel-06/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-06/qemu/guest.log": "721d02697ae63590ec4621f617378c0a9fa47df05959d496854f467a06e97eb5",
+      "output/r48-startup-parallel-06/qemu/metadata.json": "723db22aa7219f1b85cf88fd85f592079bf0453d789eb503ae4a16847f5dff0f",
+      "output/r48-startup-parallel-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-06/qemu/result.json": "f14ebc1eca50efdc3214dfdf78635d5ac9e886c6575b4b1ec09f1401f138d787",
+      "output/r48-startup-parallel-06/qemu/serial.log": "91988eacff6af37457d49071e98b74b7b17c9520fe2960bb9049144ac83e378d",
+      "output/r48-startup-parallel-06/qemu/serial.log.diagnostic.json": "1cfd9a62315284d581e817e9a15a94cee9c421bd94154a7db6ef09613fe28de4",
+      "output/r48-startup-parallel-06/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
+      "output/r48-startup-parallel-06/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-06/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-06/server0/ntpd.log": "f741e42e34e61d2307107aad1d08ecf763f006cd1b258622a408a3ff6910814a",
+      "output/r48-startup-parallel-06/server1/ntpd.log": "1b600dfced438eb203e6354c39b1068f23b53d78e8cb6940ec773e46f5213416",
+      "output/r48-startup-parallel-06/server2/ntpd.log": "114d9c0b3e33e7dc6539e533a836965a1a291c1b9ba2433f18b0e1516f52503c",
+      "output/r48-startup-parallel-06/server3/ntpd.log": "99cd8cd7600fafdcd72313cd46ac3e2d5cb3f2272f49a03fd5bf3b332264f576"
+    }
+  },
+  "r48-startup-parallel-07": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.110.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-07/qemu/fixture.img": "6b7add6f06414faa1314441448615725fd50af0534a9877e02bcbca4eb81b6a9",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-07/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-07/ca.pem": "39c24a4b9239201055b3c6fa6db320c039f4eaefa11f02b982a9da26e5feb13d",
+        "output/r48-startup-parallel-07/server.pem": "b7cc79547a4c98905ec4011a106cb63c262f81705b0ab81d7d14dddb68e6368a",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-07/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-07/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 364
+    },
+    "sha256": {
+      "output/r48-startup-parallel-07/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-07/qemu/guest.log": "503aa0980771cb2ba771a4cfe875676bd60835f594127f00fffe93fa15214764",
+      "output/r48-startup-parallel-07/qemu/metadata.json": "9146a9c709e655646dce44dfea5152a3141fa602aa80da04b3fb62e76a15638e",
+      "output/r48-startup-parallel-07/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-07/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-07/qemu/result.json": "201dbaedc2e33f1f2ed899b300a49da19e4fe4d9474ef12872ce72acb976a7e1",
+      "output/r48-startup-parallel-07/qemu/serial.log": "b33188998f768df57d3fe5dccde49addde237bad1259e57b83f97fd496bc724c",
+      "output/r48-startup-parallel-07/qemu/serial.log.diagnostic.json": "9c121e80a7e92d94607131b76147f26b4a2619d8a8ef14f720c623190f24456e",
+      "output/r48-startup-parallel-07/qemu/serial.process.json": "e189acacd6cdceb5f60943a6cccdc0d7b918ce66e6763bf10e8b236894f28ce8",
+      "output/r48-startup-parallel-07/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-07/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-07/server0/ntpd.log": "9badc053372c156cb96f4e8bbccecffa1009ce1788e73dc443cf5e578e66436b",
+      "output/r48-startup-parallel-07/server1/ntpd.log": "9684b15248a1121cc9b3f016932962ac792b89d839b923436c2bb4dae3782eca",
+      "output/r48-startup-parallel-07/server2/ntpd.log": "5ea504e41bc37886a89c2239df53fd48301764b006889036087d7958b8a58503",
+      "output/r48-startup-parallel-07/server3/ntpd.log": "8aa8172089de9db8e6976c3b6c4d8cc3ec47b7de25ab2bdbb5a05936b8caf400"
+    }
+  },
+  "r48-startup-parallel-08": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.111.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-08/qemu/fixture.img": "d702228f5953eb11dfdbe70ddde0c47a561f5b9983cae6de9ab996291cec6671",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-08/ca.pem": "a3b13fcf318b628c59bf3bfaa3651e21e16b71075a5f3b4c6b8bb98ed023665c",
+        "output/r48-startup-parallel-08/server.pem": "5f7043fc33aca63cc4d1a688765450163fe0371b8b5ccfde8c1d7ce27dca9c95",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-08/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-08/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 363
+    },
+    "sha256": {
+      "output/r48-startup-parallel-08/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-08/qemu/guest.log": "e4407744fc0bb3a05703a1662f721c155512e74cc1e62c0fb3f1a76440d981d4",
+      "output/r48-startup-parallel-08/qemu/metadata.json": "1bfd565698218cc13ed12ae188ce30a0322c233fe0475161aae9bc99ec151b09",
+      "output/r48-startup-parallel-08/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-08/qemu/result.json": "4be17efd63206a2d4d8ea3e0b0007b0890ff066230fe1f0e3657e537284a487b",
+      "output/r48-startup-parallel-08/qemu/serial.log": "0f696fd41f7849d61b874aa7e943fd9dad28350442ccb3f04998619f05ec13b8",
+      "output/r48-startup-parallel-08/qemu/serial.log.diagnostic.json": "16e3803b292e10d3175acd79bcd4f1fedf4e4f29075a712b4380ff8eb3e8a65f",
+      "output/r48-startup-parallel-08/qemu/serial.process.json": "e189acacd6cdceb5f60943a6cccdc0d7b918ce66e6763bf10e8b236894f28ce8",
+      "output/r48-startup-parallel-08/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-08/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-08/server0/ntpd.log": "1c0359d44256b2eb3c4eadd10e6a6e60f249d85d56ce57b80f5e65384b7271a0",
+      "output/r48-startup-parallel-08/server1/ntpd.log": "a7dc820a09b1dd161f8ffb18268f7ca2b13babfccd22152d0d98b6c2eaf6abfa",
+      "output/r48-startup-parallel-08/server2/ntpd.log": "dbb33425f1834a09f40af4e180fdf0ae8d4df612936b02ae82c6e54a872bf3bc",
+      "output/r48-startup-parallel-08/server3/ntpd.log": "4dafb1ea51902bb48114f443a97bb3901baecc230c98d6f9949cbab64d51dd72"
+    }
+  },
+  "r48-startup-parallel-09": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.112.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-09/qemu/fixture.img": "9ee62c694eebedc66d8f0216957624f0b47882d89e99bac8e15fa88935ff4395",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-09/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-09/ca.pem": "b1881cdebf7c2fee38583d5bac432ab5f333aa347d5fb0d045f864242b809c2d",
+        "output/r48-startup-parallel-09/server.pem": "7eeaf748c0ec4fe673c958d2d25cffb74ca8871812d2801ae1e15cfd51520d02",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-09/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-09/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 362
+    },
+    "sha256": {
+      "output/r48-startup-parallel-09/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-09/qemu/guest.log": "53e131ec06ad31d4a57ef5f7678587403cd14b4cd555049a221a2bc6bdc01697",
+      "output/r48-startup-parallel-09/qemu/metadata.json": "06047775231829170cb72abdc879829788972870a4b49ea97557609c1c04277f",
+      "output/r48-startup-parallel-09/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-09/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-09/qemu/result.json": "f14ebc1eca50efdc3214dfdf78635d5ac9e886c6575b4b1ec09f1401f138d787",
+      "output/r48-startup-parallel-09/qemu/serial.log": "9514d75b609d07ed1bdd3299b44cc474be3ecb7881e248d03db01129106cd8d1",
+      "output/r48-startup-parallel-09/qemu/serial.log.diagnostic.json": "4011fd7efcacc73db1efe73682e903486aa1cff4fac661470b318cd567a58d2d",
+      "output/r48-startup-parallel-09/qemu/serial.process.json": "5bc1bf798673f3ecde57937dcec89826142579bd5d93186a588ccf301e378750",
+      "output/r48-startup-parallel-09/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-09/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-09/server0/ntpd.log": "16b07226f40c0ac32587c780ef9a0e2fd77e1be0657bc8dc18266f7364b47c43",
+      "output/r48-startup-parallel-09/server1/ntpd.log": "b1b2449ae6903dd8229357ea9ac2bda81f90f2e42ef47d730bdb3e22957d8bd1",
+      "output/r48-startup-parallel-09/server2/ntpd.log": "86b1f10e02706a5ccbedd7350e2c2bcb12a65b0cff69deef19adfd8565225ac8",
+      "output/r48-startup-parallel-09/server3/ntpd.log": "cf64bf80a1d8777264f59b07b5c9c1bb1b7500f7e35e99552e6cb04c48cf8746"
+    }
+  },
+  "r48-startup-parallel-10": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.113.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-10/qemu/fixture.img": "1489825a2c1aa3c9f1e15013f871c8d3d138705ac9bc5233f465fc9eb0f52958",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-10/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-10/ca.pem": "95ad05c2f8cc9d8f71993f645c0a834680700a8388c4322a6c464b89170ee464",
+        "output/r48-startup-parallel-10/server.pem": "fe6620bae1551c7d69660ba15df9371c3299d895d0f595a889f24a62ab49edc5",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-10/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-10/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 358
+    },
+    "sha256": {
+      "output/r48-startup-parallel-10/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-10/qemu/guest.log": "35b8e82175e9d1ae0f7590ddb33bb0be150256583b44e2b4db327c470af2adde",
+      "output/r48-startup-parallel-10/qemu/metadata.json": "5c2b1a762c72d3a9719135addd25d8fdbba34fbf68ad0119e7ef86711bef229c",
+      "output/r48-startup-parallel-10/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-10/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-10/qemu/result.json": "b7247952dcfdfeebf7a29838e9af45b345ca7ad4c6f7c0876d4a03a005e8e2e8",
+      "output/r48-startup-parallel-10/qemu/serial.log": "58c6d79e5e46ea9c4f9910ad8e4fa392885ee8c745d3bf187b02b84dc669260b",
+      "output/r48-startup-parallel-10/qemu/serial.log.diagnostic.json": "ace3395fa41568b8fd5573f1df76eed49c0552570e429a635a710eb2d7f920a3",
+      "output/r48-startup-parallel-10/qemu/serial.process.json": "e189acacd6cdceb5f60943a6cccdc0d7b918ce66e6763bf10e8b236894f28ce8",
+      "output/r48-startup-parallel-10/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-10/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-10/server0/ntpd.log": "11ed9c600130dc227239b951d89cf07c6cd73cf4a850ae2067fe819f8890c9ca",
+      "output/r48-startup-parallel-10/server1/ntpd.log": "79898434b17ecce4bffc7bfaf59c86db5c29c70cc0fc06d641cfdd819db772d6",
+      "output/r48-startup-parallel-10/server2/ntpd.log": "4e3214ba5817e3d0d2502664edecde44e0a9d118611fc836d127e4e58fb111b2",
+      "output/r48-startup-parallel-10/server3/ntpd.log": "a5d8620e4d49db2d2736dcb197b77c46e30f065fa5cd6ba49b8a4679e3e03870"
+    }
+  },
+  "r48-startup-parallel-11": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.114.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-11/qemu/fixture.img": "0e055a02c32914dd1f87b4cd634886d65ff11be6eb9089ce7f7a43f4bcb660e0",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-11/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-11/ca.pem": "fa103cee331836ddb639befca4a116a79f26588c80e1d5a194581924f014d918",
+        "output/r48-startup-parallel-11/server.pem": "c7b406082d924041cac5d71373ef4bcc06a01c88c9303efdcfe743b8b6bbc10d",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-11/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-11/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 364
+    },
+    "sha256": {
+      "output/r48-startup-parallel-11/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-11/qemu/guest.log": "dd4782c2530f44d83072484112c3023f14dc57f62ca82029f8191bb56df04604",
+      "output/r48-startup-parallel-11/qemu/metadata.json": "64775eda02eb3c78bf6310f1d629f4d5e879ce1690306ddf1faec1aeb274b1fb",
+      "output/r48-startup-parallel-11/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-11/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-11/qemu/result.json": "201dbaedc2e33f1f2ed899b300a49da19e4fe4d9474ef12872ce72acb976a7e1",
+      "output/r48-startup-parallel-11/qemu/serial.log": "5fecb27c8eb09c583ed1e306562acdeac502795fa90702940fb4937949e54024",
+      "output/r48-startup-parallel-11/qemu/serial.log.diagnostic.json": "d2d1ad3de9b40af1de5b75824d0811e9367bc1caddffb6a62b6bd804e5e2b87f",
+      "output/r48-startup-parallel-11/qemu/serial.process.json": "e189acacd6cdceb5f60943a6cccdc0d7b918ce66e6763bf10e8b236894f28ce8",
+      "output/r48-startup-parallel-11/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-11/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-11/server0/ntpd.log": "1eb32346e9750c2a8b5b2ed41777d92922e63e347a3159b7425a20550e9a8c96",
+      "output/r48-startup-parallel-11/server1/ntpd.log": "a68e3e65c0f542bb0a583a751d63e396b626761c647fe54a6fefbf6fbb39058e",
+      "output/r48-startup-parallel-11/server2/ntpd.log": "c23d758b8c4890cbabcf9f04fb1c76c0481c16952216c67b5166421709e24b82",
+      "output/r48-startup-parallel-11/server3/ntpd.log": "1e4e333d9fda37ec6f40aeaee5619bf19610c15fe01f0a9b11800b6e8a5ed0f2"
+    }
+  },
+  "r48-startup-parallel-12": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.115.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-parallel-12/qemu/fixture.img": "3aaefc670182ce046c10d839ce63534371ea35cf56dca43a3dd5b171c03c69c5",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-parallel-12/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-parallel-12/ca.pem": "08bb6396eee84ac594ff4683056eec94650599ce3258e5a91cb8280d02b56b5c",
+        "output/r48-startup-parallel-12/server.pem": "d3844ffcb8db29207b051862ae10fc921a502f57f60bf584c68febedb6d5d5fd",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-parallel-12/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-parallel-12/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 1,
+      "seconds": 362
+    },
+    "sha256": {
+      "output/r48-startup-parallel-12/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-parallel-12/qemu/guest.log": "fa99c525bf99a98c7f4f902891ca7fb1556420b15c467777d7eb08e55861cfa6",
+      "output/r48-startup-parallel-12/qemu/metadata.json": "9a9cb7180f033c0eba9935a19da3e1d09af64868c77db2d8a0d76e99ef2ad6e6",
+      "output/r48-startup-parallel-12/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-parallel-12/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-parallel-12/qemu/result.json": "f14ebc1eca50efdc3214dfdf78635d5ac9e886c6575b4b1ec09f1401f138d787",
+      "output/r48-startup-parallel-12/qemu/serial.log": "27842d8f9dcc66a1d39e1daa5889c1e879127eea65d2febd26a28cae95deaf68",
+      "output/r48-startup-parallel-12/qemu/serial.log.diagnostic.json": "97bfebb52d28adf1917cb90108313ade39debd3f882f0127c45eb111d73ff237",
+      "output/r48-startup-parallel-12/qemu/serial.process.json": "e189acacd6cdceb5f60943a6cccdc0d7b918ce66e6763bf10e8b236894f28ce8",
+      "output/r48-startup-parallel-12/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-parallel-12/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-parallel-12/server0/ntpd.log": "41bb027476910c9062ba3e7ebae8656e6e10f9365d2c2fd4023482f93b701242",
+      "output/r48-startup-parallel-12/server1/ntpd.log": "6ec1541788f159bb781e4896865bbb69fe313b6d775d57c0e319366fbb312239",
+      "output/r48-startup-parallel-12/server2/ntpd.log": "ffff3bdcbb09ecaafe9377522f3478541bf31a88eb0e5c5f5d1cea353979ee33",
+      "output/r48-startup-parallel-12/server3/ntpd.log": "87500d86dc36bcb37af972c90c88cdc21eb956c396bc163bc1c9e7669d683542"
+    }
+  },
+  "r48-startup-sequential-13": {
+    "metadata": {
+      "config": "baseline",
+      "startup_only": true,
+      "auth": "wpa2",
+      "subnet": "172.30.116.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-startup-sequential-13/qemu/fixture.img": "ab31b2818a0cbeea9cf235731bda07f2dcc7aa73175233c0599f621c929c2210",
+        "tests/msd-network/r48_nts_qemu.py": "3f690cad3f67831337b883f03bacd726b690ce4d9b5e0462b65375de80dd6bf1",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-startup-sequential-13/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-startup-sequential-13/ca.pem": "92d50ba0c7b851ea33e4d7998641b4d07d33b2466ad6a0aea1b34ddd1ae7e73d",
+        "output/r48-startup-sequential-13/server.pem": "d10b1ab5a63c478a600d3b95e507e3921bd4e5461ef470561d5d128f0f3eb4d8",
+        "tests/msd-network/dual_nts_qemu.py": "18c2a6b2cecff4e6a139c562b749aaa0dbf89a1c2891448509fcfa9f46ef1220",
+        "package/msd-network/monitor.c": "1949607b2764f400c8237054e36f0bbc5eab87000cd098c39c1ebe948c48e78e",
+        "tests/msd-network/r48-monitor-diag.h": "85c281a5410ccbd23d0e98634aa7bbbbcd3a342b4d2521e4d5062962d7d50326",
+        "output/r48-startup-sequential-13/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+        "output/r48-startup-sequential-13/qemu/r48-monitor": "e796d011257b9c3901f3f112ec67bd3d391596ad810dd7be1faa2e25a20b67e9"
+      }
+    },
+    "result": {
+      "status": 0,
+      "seconds": 184
+    },
+    "sha256": {
+      "output/r48-startup-sequential-13/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-startup-sequential-13/qemu/guest.log": "611496b8cb24cb8358f1f2b8066f0ebeec3f4b3b1bfedea2c9554060a18495a0",
+      "output/r48-startup-sequential-13/qemu/metadata.json": "41a12d0c555cd15ae58130a89736cb31462feff8cb5077fd0204849dfad7d2ac",
+      "output/r48-startup-sequential-13/qemu/monitor-diag.c": "75266376b9b1afc4734f7ef7a335b5ff05c010deda0c0f325fae70012d34777a",
+      "output/r48-startup-sequential-13/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-startup-sequential-13/qemu/result.json": "fe7d243737a66c639648de9df1698858dfa7ded82333cf33d14e74838e591fbc",
+      "output/r48-startup-sequential-13/qemu/serial.log": "709c637faa0f11c75699d61e5046e8e7fd8a945f959bfebbcf9830186227c002",
+      "output/r48-startup-sequential-13/qemu/serial.log.diagnostic.json": "9e8759f8c492fc822c35f436842b1c3366513a7d4963df7b761b5d6093a7ec74",
+      "output/r48-startup-sequential-13/qemu/serial.process.json": "8e440dbd090e19705823de88e163312e1c90cd3174ec70fb3f17094eb6195f33",
+      "output/r48-startup-sequential-13/qemu/source/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "output/r48-startup-sequential-13/qemu/source/dual-source.c": "6dfab4373db81f4b90df3f58100a9bec9dba93d9dbe8d8ac12cf8340b440d61e",
+      "output/r48-startup-sequential-13/server0/ntpd.log": "e676a73c33cb3e770c641c8464aa9cf3d260951d4718b89fdf9ef95ac0679a5c",
+      "output/r48-startup-sequential-13/server1/ntpd.log": "94b39f285b94fb1db53ceeb68dd08e71bd6573b34696a746b471bd5fb0f13e5f",
+      "output/r48-startup-sequential-13/server2/ntpd.log": "55ba05e521fcba447872dc43f390b190c29dc28e5b069b126d68e6e3b950504b",
+      "output/r48-startup-sequential-13/server3/ntpd.log": "9c4c635f77ca2964aa58f08d67c3b7d9205419b4037643be592fd8172fabc6b7"
+    }
+  }
+}

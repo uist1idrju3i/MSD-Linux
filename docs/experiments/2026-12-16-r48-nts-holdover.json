@@ -32,6 +32,18 @@
       "output/r48-baseline-01/qemu/serial.process.json": "2b4ca21266dbd79a9083d482fc94e266fb02d01a2630702f476d0f2b406375f1",
       "output/r48-baseline-01/qemu/wifi.pcap": "27bd3e9ac1b44581638bccaffe021b8257210675343ad838f227ef48b248060a",
       "output/r48-baseline-01/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-baseline-02": {
@@ -86,6 +98,20 @@
       "output/r48-baseline-02/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
       "output/r48-baseline-02/qemu/wifi.pcap": "911a73d28b25dcf45733114a48892d735c0339a7e584ea465036fa0e25557ec1",
       "output/r48-baseline-02/qemu/wired.pcap": "6cf86b4eb2d4fd6e88fea42aabbee9d38ce1af3dab7378f85751182ed785e9d1"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 69,
+        "responses": 69,
+        "request_bytes": 16008,
+        "span_s": 638.0849380493164
+      },
+      "wifi": {
+        "requests": 23,
+        "responses": 23,
+        "request_bytes": 5336,
+        "span_s": 234.00387501716614
+      }
     }
   },
   "r48-baseline-03": {
@@ -140,6 +166,20 @@
       "output/r48-baseline-03/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
       "output/r48-baseline-03/qemu/wifi.pcap": "babe808d10cec16f0c0c3cb1c96d128f46c7ee99ff1ae537df157e7b8a87d02a",
       "output/r48-baseline-03/qemu/wired.pcap": "b5e2e3d7a3c7daa5b44b4f6d5acef48de15449faa127ba22ca801a66a5fef654"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 70,
+        "responses": 70,
+        "request_bytes": 16240,
+        "span_s": 643.0882239341736
+      },
+      "wifi": {
+        "requests": 41,
+        "responses": 41,
+        "request_bytes": 9620,
+        "span_s": 586.0217709541321
+      }
     }
   },
   "r48-baseline-04": {
@@ -177,6 +217,18 @@
       "output/r48-baseline-04/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-baseline-04/qemu/wifi.pcap": "0539790126fe771f0a844f3d4d9c089676773764e824cfea4e3d230fa6ec3002",
       "output/r48-baseline-04/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-baseline-05": {
@@ -214,6 +266,18 @@
       "output/r48-baseline-05/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-baseline-05/qemu/wifi.pcap": "db96ad9f6a8d935aa25a9bebf811c779ed16d7731215e62bc3b742018c1f988c",
       "output/r48-baseline-05/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-baseline-06": {
@@ -251,6 +315,18 @@
       "output/r48-baseline-06/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-baseline-06/qemu/wifi.pcap": "a471ec3295d7f69465a74e455ef187ddb11d14688b3bdba8840f2277d5af67be",
       "output/r48-baseline-06/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-poll4-01": {
@@ -288,6 +364,18 @@
       "output/r48-poll4-01/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-poll4-01/qemu/wifi.pcap": "b8b0ec3378432392f13731041bd2252ada401ea3201f47b54025b896f8966ff7",
       "output/r48-poll4-01/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-poll4-02": {
@@ -325,6 +413,18 @@
       "output/r48-poll4-02/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-poll4-02/qemu/wifi.pcap": "b7d425f43ec1b45798eed5f56d6ab36a26b30410d8392cf533a81bf4c3994a69",
       "output/r48-poll4-02/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
     }
   },
   "r48-poll4-03": {
@@ -362,6 +462,292 @@
       "output/r48-poll4-03/qemu/serial.process.json": "e9a52f546a104d0b6a9ff86110471deda96aef43bbe86a35a698bc6dfe81ec38",
       "output/r48-poll4-03/qemu/wifi.pcap": "4db090e6e83c82a218e3200973cf379e6d2fd4bd7d791bbaabc808518978d69d",
       "output/r48-poll4-03/qemu/wired.pcap": "653932defd05743054207942b60e946cfd591200e6ab808d058e382a8999d9fc"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      },
+      "wifi": {
+        "requests": 0,
+        "responses": 0,
+        "request_bytes": 0
+      }
+    }
+  },
+  "r48-sequential-baseline-08": {
+    "summary": {
+      "status": "completed",
+      "recovery_s": 418.03,
+      "disconnect_s": 0.6100000000000136,
+      "samples": 115,
+      "peer_zero_samples": 103,
+      "write_delta": 0,
+      "good_delta": 27,
+      "bad_delta": 0,
+      "ke_delta": 0,
+      "ke_bad_delta": 0,
+      "max_sample_gap_s": 4.110000000000014,
+      "clock_samples": 23,
+      "clock_first_ms": -2.536774,
+      "clock_last_ms": -2.811432,
+      "clock_change_ms": -0.27465800000000007,
+      "clock_span_s": 401.2099999999999,
+      "clock_max_delay_ms": 14.260769,
+      "clock_min_ms": -3.782749,
+      "clock_max_ms": -0.663519
+    },
+    "metadata": {
+      "config": "baseline",
+      "auth": "wpa2",
+      "subnet": "172.30.100.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-baseline-08/qemu/fixture.img": "afc92a271f28994c85ec6e69f2c606fd1c6d0e0eba483c16722f02f5ea628565",
+        "tests/msd-network/r48_nts_qemu.py": "946fba70648cfd6757ab1db1dd2fea2493f0cc4a558b8fdc3a0a37cfa5b71a3c",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-baseline-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-baseline-08/ca.pem": "c5e7f49b7d1ef7cd442bfc8e9f4c7f6cc7d031ce4b83bfebdf18f2126fb0db86",
+        "output/r48-sequential-baseline-08/server.pem": "4c377a0fbc129b40d2e39e5786ee4e11f9b787b224baa129321b4eaf2668db2d",
+        "tests/msd-network/dual_nts_qemu.py": "a1ea09bfcb187aad08b6b50e397d3c6f55dfd0e4afe6a0119b15c65bd3489ee2"
+      }
+    },
+    "sha256": {
+      "output/r48-sequential-baseline-08/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-baseline-08/qemu/guest.log": "04f67b9627e0bd5f878985b5ceecaba849d449f82f8f380e1b21532c2306dee2",
+      "output/r48-sequential-baseline-08/qemu/metadata.json": "f89458a47dbdbc363270af03c8d6879cf3c7035250d429d4c01da67d5710d89a",
+      "output/r48-sequential-baseline-08/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-baseline-08/qemu/result.json": "5bbd1f87ec7aa354805f5941af8140a9c92e9a763e180eb3fd432ae9ca5260ab",
+      "output/r48-sequential-baseline-08/qemu/serial.log": "faa3e4b9ee56b9ae9aba982bced967953bf66ae9d5d30f4ed5f95c3c74aebe9e",
+      "output/r48-sequential-baseline-08/qemu/serial.log.diagnostic.json": "acde79a17641be3bcf97c72e47f23386a99615f695e9b969baf57ef75eeb4105",
+      "output/r48-sequential-baseline-08/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-baseline-08/qemu/wifi.pcap": "0b81269a17ccc4f1b4094236849665b6142e45b3d304e9a9ff8866cc931a97e4",
+      "output/r48-sequential-baseline-08/qemu/wired.pcap": "39c643c3ed59e35010118dd39789889df4ba3ab0ffe7621a2da9b03b04d4d915"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 51,
+        "responses": 51,
+        "request_bytes": 11832,
+        "span_s": 309.21365094184875
+      },
+      "wifi": {
+        "requests": 29,
+        "responses": 29,
+        "request_bytes": 6728,
+        "span_s": 387.02210998535156
+      }
+    }
+  },
+  "r48-sequential-poll4-04": {
+    "summary": {
+      "status": "completed",
+      "recovery_s": 63.22000000000003,
+      "disconnect_s": 0.6300000000001091,
+      "samples": 18,
+      "peer_zero_samples": 15,
+      "write_delta": 0,
+      "good_delta": 35,
+      "bad_delta": 0,
+      "ke_delta": 0,
+      "ke_bad_delta": 0,
+      "max_sample_gap_s": 3.8099999999999454,
+      "clock_samples": 4,
+      "clock_first_ms": -2.506971,
+      "clock_last_ms": -4.198551,
+      "clock_change_ms": -1.69158,
+      "clock_span_s": 53.58000000000004,
+      "clock_max_delay_ms": 12.0368,
+      "clock_min_ms": -4.198551,
+      "clock_max_ms": -1.958728
+    },
+    "metadata": {
+      "config": "poll4",
+      "auth": "wpa2",
+      "subnet": "172.30.101.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-04/qemu/fixture.img": "ac2ba855724aba308de796dad338cfbeff777f3f02de17c4320bd72bb97d94d4",
+        "tests/msd-network/r48_nts_qemu.py": "946fba70648cfd6757ab1db1dd2fea2493f0cc4a558b8fdc3a0a37cfa5b71a3c",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-04/ca.pem": "69341e55972665f27830cb4e4db654154963b28bb9d99e9a83fa3b65f1e0e8e5",
+        "output/r48-sequential-poll4-04/server.pem": "533c2cc744876eea60a950cd78ecd4496c168d0fb9fa9fa22f7ace55876f7448",
+        "tests/msd-network/dual_nts_qemu.py": "a1ea09bfcb187aad08b6b50e397d3c6f55dfd0e4afe6a0119b15c65bd3489ee2"
+      }
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-04/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-04/qemu/guest.log": "813395a39e7d9a9e703e245c7e963610a34593e0e20bc5888463e0e113312fe8",
+      "output/r48-sequential-poll4-04/qemu/metadata.json": "73f3e06c8c7b8279ee31323e638f95781cee22061571e016e5ee0b375bbcd751",
+      "output/r48-sequential-poll4-04/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-04/qemu/result.json": "47e600113a52b49a75a35ab77e06eef4225ed1e484910a7dde4412f625466643",
+      "output/r48-sequential-poll4-04/qemu/serial.log": "08951ce592b513bc8b9331ae70e59b9de4d69845dd51d1162fb36ed9bb5e8b20",
+      "output/r48-sequential-poll4-04/qemu/serial.log.diagnostic.json": "99cff1cef152777130bdd2ccbf84ca9c668146c2eafa06b4b8abc436bc715830",
+      "output/r48-sequential-poll4-04/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-04/qemu/wifi.pcap": "34bd514015824df4274372061599fb552ba1dcc4e8886f4b803d505f7cdc2856",
+      "output/r48-sequential-poll4-04/qemu/wired.pcap": "cf47e026a934d22665d81ff992b8c19cd87f81a48e54ef19961ef1eda0fa344a"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 111,
+        "responses": 111,
+        "request_bytes": 25752,
+        "span_s": 340.06501603126526
+      },
+      "wifi": {
+        "requests": 28,
+        "responses": 29,
+        "request_bytes": 6496,
+        "span_s": 60.03067898750305
+      }
+    }
+  },
+  "r48-sequential-poll4-05": {
+    "summary": {
+      "status": "completed",
+      "recovery_s": 20.690000000000055,
+      "disconnect_s": 0.5800000000000409,
+      "samples": 6,
+      "peer_zero_samples": 3,
+      "write_delta": 0,
+      "good_delta": 20,
+      "bad_delta": 0,
+      "ke_delta": 0,
+      "ke_bad_delta": 0,
+      "max_sample_gap_s": 4.009999999999991,
+      "clock_samples": 2,
+      "clock_first_ms": -1.009822,
+      "clock_last_ms": -2.934098,
+      "clock_change_ms": -1.924276,
+      "clock_span_s": 18.360000000000014,
+      "clock_max_delay_ms": 14.735937,
+      "clock_min_ms": -2.934098,
+      "clock_max_ms": -1.009822
+    },
+    "metadata": {
+      "config": "poll4",
+      "startup_only": false,
+      "auth": "wpa2",
+      "subnet": "172.30.102.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-05/qemu/fixture.img": "14cca07fe7ccb1a5f12a662a5e5f19f0f4a230ec78981a7e364b45253e92f761",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-05/ca.pem": "852951a3f52d78c47834af2a282e8322618feae38b1250533cfb49445ac62334",
+        "output/r48-sequential-poll4-05/server.pem": "4ca056d8adce1486db3d86850558cc185e7a95322a68a84027cec4881fa6b0b0",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-05/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-05/qemu/guest.log": "28041f00b848ff1adb45e8aeee8662dceed84bd74932bdc6b1ec7f54fc1d85df",
+      "output/r48-sequential-poll4-05/qemu/metadata.json": "d4d266ebaec0156f5f61104b39664a872deac363d086ec3230d245eb5a0903fd",
+      "output/r48-sequential-poll4-05/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-05/qemu/result.json": "834b8622c57bfa67fec074fa4dbc943d56cb6c261092fe806cf56a7b0450f309",
+      "output/r48-sequential-poll4-05/qemu/serial.log": "950c5e6955afd61eb93c7e74d9d9d51cc2bd6e6c642923bbd3b881225b477adc",
+      "output/r48-sequential-poll4-05/qemu/serial.log.diagnostic.json": "a123bfb4a0ab2dd1ca46018cf4251e9f588e07d088208c8d18408262d76557a9",
+      "output/r48-sequential-poll4-05/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-05/qemu/wifi.pcap": "77fe33bba40632c7bad25d56473cde719e72c235ba4c3d2f5c8c4f28a72e9d6e",
+      "output/r48-sequential-poll4-05/qemu/wired.pcap": "d47fc8f6b4f6eca9378847e36e129e1be888724e87817d0dc729daf7b9199084"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 115,
+        "responses": 115,
+        "request_bytes": 26680,
+        "span_s": 358.9521920681
+      },
+      "wifi": {
+        "requests": 26,
+        "responses": 26,
+        "request_bytes": 6032,
+        "span_s": 18.019479036331177
+      }
+    }
+  },
+  "r48-sequential-poll4-06": {
+    "summary": {
+      "status": "completed",
+      "recovery_s": 17.039999999999964,
+      "disconnect_s": 0.4900000000000091,
+      "samples": 5,
+      "peer_zero_samples": 3,
+      "write_delta": 0,
+      "good_delta": 24,
+      "bad_delta": 0,
+      "ke_delta": 0,
+      "ke_bad_delta": 0,
+      "max_sample_gap_s": 3.810000000000059,
+      "clock_samples": 1,
+      "clock_first_ms": 4.639864,
+      "clock_last_ms": 4.639864,
+      "clock_change_ms": 0.0,
+      "clock_span_s": 0.0,
+      "clock_max_delay_ms": 27.887344,
+      "clock_min_ms": 4.639864,
+      "clock_max_ms": 4.639864
+    },
+    "metadata": {
+      "config": "poll4",
+      "startup_only": false,
+      "auth": "wpa2",
+      "subnet": "172.30.103.0/24",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output/nts-work/host-tools/sbin/ntpd": "b527a60a93cd6c91382272c46561f8992e3a1d182767a131c3e36f54ccda0d63",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "output/r48-sequential-poll4-06/qemu/fixture.img": "784f681d7210626b46ced46037697fd59271ab80760f1678e16c164a2f14d529",
+        "tests/msd-network/r48_nts_qemu.py": "5133d2b54d5f2f7e1921ebe91016396fd1d0ad24da887eaa4f3275678ad6cb6b",
+        "tests/msd-network/r48-nts-guest.sh": "7851101795651599d09ee50d1c0869e945b276f08840a439a4531b4595ed0c0c",
+        "tests/msd-network/r48-clock.c": "d311a6c9e0799db2670da7492db2e0b90a47d5b76631246794ab90f172f742c4",
+        "output/r48-sequential-poll4-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+        "output/r48-sequential-poll4-06/ca.pem": "9abd9b9c1aa449adbdd9aaee994dee4e6ca98322b709a1f06ee98113355e4ad0",
+        "output/r48-sequential-poll4-06/server.pem": "01ad3ec96e04a12c8106a817a7c861ef679f389aca797891167b68231db549e7",
+        "tests/msd-network/dual_nts_qemu.py": "5182a2313a45db9b7b856e041a5783bfaeb5474cda21e47978889caf42ed8cd3"
+      }
+    },
+    "sha256": {
+      "output/r48-sequential-poll4-06/qemu/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output/r48-sequential-poll4-06/qemu/guest.log": "61627c65e9ce97bc6c05f6bccde04189597a951100f3e6519487dbf56a02b585",
+      "output/r48-sequential-poll4-06/qemu/metadata.json": "aecbb45db4e17a4b2691f83cd99857dfbb077e1d9870f4f49d0b0495e855ed39",
+      "output/r48-sequential-poll4-06/qemu/nts-detail.c": "09320df261acc1cac34445c006680bd2f7383fad3141d711ea59744deba9ab29",
+      "output/r48-sequential-poll4-06/qemu/result.json": "2b2ad2817bfb25f35621b1661801dc12523503db3cf11e1a594e333f41c795db",
+      "output/r48-sequential-poll4-06/qemu/serial.log": "b64bdf537d3b6bfc9b65bf73f71e6fb4e911c483a1a66c2ed9dc3c02c42619a9",
+      "output/r48-sequential-poll4-06/qemu/serial.log.diagnostic.json": "a190fa55088a691f6d6d725e0655f5589c09614bd088facd3711d1878cff1e36",
+      "output/r48-sequential-poll4-06/qemu/serial.process.json": "ec075bee9f5a6fd17e76a08f9957913c3fccaeca4d168d014dd582b5206f9361",
+      "output/r48-sequential-poll4-06/qemu/wifi.pcap": "e95a3ee82168313c410773a245c425dafdf2d68f3339a5559bfe1ff8e3a2047c",
+      "output/r48-sequential-poll4-06/qemu/wired.pcap": "8828e2fff8b980e1e51774793edac11676a86df1bc354dd649c1381f56281c1c"
+    },
+    "traffic": {
+      "wired": {
+        "requests": 115,
+        "responses": 115,
+        "request_bytes": 26680,
+        "span_s": 356.1161689758301
+      },
+      "wifi": {
+        "requests": 26,
+        "responses": 26,
+        "request_bytes": 6032,
+        "span_s": 20.0056369304657
+      }
     }
   }
 }

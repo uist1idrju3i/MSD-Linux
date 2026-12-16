@@ -1,5 +1,7 @@
 # 実験記録
 
+- [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：基準3回・poll4候補3回の連続測定、clock診断、通常書込み0。製品は未変更。
+- [R48のS45起動失敗](2026-12-17-r48-s45-startup.md)：逐次の成功と並行起動の負荷対照を分け、guestの起動経路を調べる。
 - [R47のUnbound timeout比較](2026-12-16-r47-unbound-ipv6-timeout.md)：不通IPv6、再試行、UDP応答破棄、転送先集合を分ける。
 - [有線とWi-Fiの製品併用方式](2026-12-15-dual-network-product.md)：製品buildによる同時接続・切替・故障・保存復元・通常writeの受入れ。
 - [DNS・NTSの追加切り分け](2026-12-15-dual-network-services.md)：Wi-Fi側DoT、cold restart、試験CAとlocal NTS serverによる切断後の観測。

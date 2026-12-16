@@ -18,6 +18,32 @@ def setup_script(config):
                              "nts iburst minpoll 4 maxpoll 6\"") if config == "poll4" else nts.GUEST
 
 
+def diagnostic_setup(script):
+    return dual.replace_once(script, "        /etc/init.d/S45msd-network start\n        sleep 3", r"""        if test -f /run/hwsim/r48-monitor; then
+            mount --bind /run/hwsim/r48-monitor /usr/libexec/msd/msd-firewall-monitor
+        fi
+        if /bin/sh -x /etc/init.d/S45msd-network start > /run/hwsim/r48-s45.log 2>&1; then
+            cat /run/hwsim/r48-s45.log
+        else
+            status=$?
+            printf 'R48_S45_FAILED status=%s uptime=' "$status"
+            cat /proc/uptime
+            cat /run/hwsim/r48-s45.log
+            ps
+            ls -la /run/msd-network /run/msd-network/guard
+            for log in /run/msd-network/wifi.log /run/msd-network/dhcpcd.log; do
+                if test -f "$log"; then
+                    printf 'R48_NETWORK_LOG path=%s\n' "$log"
+                    cat "$log"
+                fi
+            done
+            /usr/libexec/msd/msd-firewall check
+            dmesg | tail -n 60
+            exit "$status"
+        fi
+        sleep 3""")
+
+
 def inside(args):
     network = nts.private_network(args.subnet)
     out = args.out.resolve() / "qemu"
@@ -35,6 +61,16 @@ def inside(args):
     for source, name in ((out / "nts-detail.c", "nts-detail"), (HERE / "r48-clock.c", "clock-sample")):
         nts.run(build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror",
                 "-O2", source, "-o", out / name)
+    if args.holdover_monitor_diagnostics:
+        source = ROOT / "package/msd-network/monitor.c"
+        diagnostic = dual.replace_once(source.read_text(), '#include "firewall-ipc.h"',
+                                      '#include "firewall-ipc.h"\n#include "r48-monitor-diag.h"')
+        diagnostic = dual.replace_once(diagnostic, "    return 1;\n}\nint main",
+            '    r48_log("startup-no-connect", __LINE__, 1, errno, 0);\n    return 1;\n}\nint main')
+        (out / "monitor-diag.c").write_text(diagnostic)
+        nts.run(build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror", "-O2",
+                "-I" + str(source.parent), "-I" + str(HERE), out / "monitor-diag.c", "-o", out / "r48-monitor")
+        nts.run("mcopy", "-i", image, out / "r48-monitor", "::/r48-monitor")
     for source, name in ((args.out.resolve() / "ca.pem", "ca.pem"),
                          (out / "nts-detail", "nts-detail"),
                          (out / "clock-sample", "clock-sample"),
@@ -45,10 +81,13 @@ def inside(args):
     dual.install_product_rootfs(build, disk)
     prefix = dual.guest_prefix(build, "product").replace(
         "umount /run/hwsim-input",
+        "if test -f /run/hwsim-input/r48-monitor; then cp /run/hwsim-input/r48-monitor /run/hwsim/; chmod 755 /run/hwsim/r48-monitor; fi\n"
         "cp /run/hwsim-input/ca.pem /run/hwsim-input/nts-detail /run/hwsim/\n"
         "cp /run/hwsim-input/clock-sample /run/hwsim-input/r48-unplug /run/hwsim/\n"
         "chmod 755 /run/hwsim/nts-detail /run/hwsim/clock-sample\numount /run/hwsim-input")
-    script = (HERE / "dual-guest.sh").read_text()
+    script = diagnostic_setup((HERE / "dual-guest.sh").read_text())
+    script = dual.replace_once(script, "/run/hwsim/ap.log; do",
+                               "/run/hwsim/ap.log /run/hwsim/r48-monitor.log; do")
     reference = str(network[11])
     guest = (HERE / "r48-nts-guest.sh").read_text()
     commands = {
@@ -70,6 +109,8 @@ def inside(args):
                     f.write(session.text[offset:])
         try:
             step("setup")
+            if args.holdover_startup_only:
+                return
             dual.qmp(path, "device_add", dict(driver="usb-net", id="wired-nic", netdev="wired", mac="02:00:00:00:07:01"))
             step("up")
             session.admin_commands["nts-setup"] = (*commands["nts-setup"][:-1], str(int(time.time())))
@@ -95,8 +136,12 @@ def inside(args):
              HERE / "r48-nts-guest.sh", HERE / "r48-clock.c", out / "nts-detail.c",
              args.out.resolve() / "ca.pem", args.out.resolve() / "server.pem",
              ROOT / "tests/msd-network/dual_nts_qemu.py"]
+    if args.holdover_monitor_diagnostics:
+        paths += [ROOT / "package/msd-network/monitor.c", HERE / "r48-monitor-diag.h",
+                  out / "monitor-diag.c", out / "r48-monitor"]
     (out / "metadata.json").write_text(json.dumps(dict(
-        config=args.holdover_config, auth=args.auth, subnet=str(network),
+        config=args.holdover_config, startup_only=args.holdover_startup_only,
+        auth=args.auth, subnet=str(network),
         sha256={str(p.relative_to(ROOT)): dual.hwsim.digest(p) for p in paths}), indent=2) + "\n")
     status, seconds = boot.supervise(out / "serial.log", out / "qmp.log",
         [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)], 2400, 10, env,

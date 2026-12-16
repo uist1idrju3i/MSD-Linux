@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import statistics
 
+import dual_transport
+
 FIELDS = ("run config status phase uptime peer leap stratum recv_good recv_bad ke_good ke_bad "
           "unsync offset_ms frequency_ppm clock_offset_ms clock_delay_ms sectors dstadr reach "
           "hpoll headway timer flash selections").split()
@@ -102,6 +104,19 @@ def summarize(rows, text, status):
     return result
 
 
+def traffic(qemu):
+    result = {}
+    for name in ("wired", "wifi"):
+        flows = [flow for flow in dual_transport.flows((qemu / (name + ".pcap")).read_bytes(), ports=(123,))
+                 if flow["protocol"] == "udp" and flow["a"][1] == flow["b"][1] == 123]
+        result[name] = dict(requests=sum(flow["packets_ab"] for flow in flows),
+                            responses=sum(flow["packets_ba"] for flow in flows),
+                            request_bytes=sum(flow["bytes_ab"] for flow in flows))
+        if flows:
+            result[name]["span_s"] = max(flow["last"] for flow in flows) - min(flow["first"] for flow in flows)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -124,6 +139,8 @@ def main():
             data = []
         summary = summarize(data, text, status)
         manifest[name] = dict(summary=summary, metadata=metadata, sha256={})
+        if all((qemu / (name + ".pcap")).exists() for name in ("wired", "wifi")):
+            manifest[name]["traffic"] = traffic(qemu)
         for p in sorted(qemu.glob("*")):
             if p.is_file() and p.suffix in (".log", ".json", ".pcap", ".c"):
                 manifest[name]["sha256"][str(p)] = hashlib.sha256(p.read_bytes()).hexdigest()
