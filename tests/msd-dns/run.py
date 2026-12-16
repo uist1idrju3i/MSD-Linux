@@ -43,10 +43,34 @@ class DNS(unittest.TestCase):
         cls.policy = cls.base / 'policy'
         subprocess.run(['cc', '-Wall', '-Wextra', '-Werror',
                         str(ROOT / 'tests/msd-dns/policy.c'), '-o', str(cls.policy)], check=True)
+        cls.recheck = cls.base / 'recheck'
+        subprocess.run(['cc', '-Wall', '-Wextra', '-Werror',
+                        str(ROOT / 'tests/msd-dns/recheck.c'), '-o', str(cls.recheck),
+                        '-lssl', '-lcrypto'], check=True)
 
     @classmethod
     def tearDownClass(cls):
         cls.temp.cleanup()
+
+    def test_route_notifications_without_new_capabilities(self):
+        result = subprocess.run([str(self.unit), 'route-open'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('DNS_ROUTE_UNPRIVILEGED=1', result.stdout)
+
+    def test_off_wait_coalescing_minimum_interval_and_failure_fallback(self):
+        result = subprocess.run([str(self.recheck)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('DNS_OFF_RECHECK periodic=10s coalesced=128 minimum=2s', result.stdout)
+
+    def test_route_notification_failures_use_periodic_fallback(self):
+        result = subprocess.run([str(self.unit), 'route-failure'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('DNS_ROUTE_FAILURE=periodic', result.stdout)
+
+    def test_route_notification_coalescing_and_malformed_messages(self):
+        result = subprocess.run([str(self.unit), 'route-messages'], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('DNS_ROUTE_EVENTS=coalesced', result.stdout)
 
     def config(self, minimum='TLSv1.3', groups='X25519:secp384r1'):
         path = self.base / 'openssl.cnf'

@@ -27,6 +27,7 @@
 #include <unistd.h>
 
 #include "policy.h"
+#include "route.h"
 
 #ifndef DNS_CA_BUNDLE
 #define DNS_CA_BUNDLE "/etc/ssl/certs/ca-certificates.crt"
@@ -213,10 +214,26 @@ static uint64_t monotonic_ms(void)
 	return (uint64_t)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-static void wait_until(uint64_t deadline)
+static void wait_until(uint64_t deadline, unsigned active, int *route, uint64_t last, int *pending)
 {
-	while (!stopping && monotonic_ms() < deadline)
-		usleep(100000);
+	while (!stopping && monotonic_ms() < dns_recheck_deadline(active, deadline, last, *pending)) {
+		struct pollfd event = {.fd = *pending ? -1 : *route, .events = POLLIN};
+		int result = poll(&event, 1, 100);
+		if (result < 0 && errno == EINTR)
+			continue;
+		if (result < 0 || (event.revents & (POLLERR | POLLHUP | POLLNVAL))) {
+			if (*route >= 0)
+				close(*route);
+			*route = -1;
+			*pending = 0;
+		} else if (event.revents & POLLIN) {
+			int changed = dns_route_drain(route);
+			if (changed < 0)
+				*pending = 0;
+			else if (changed && active == DNS_OFF)
+				*pending = 1;
+		}
+	}
 }
 
 static enum probe_result probe_profile(SSL_CTX *ctx, unsigned profile)
@@ -408,6 +425,8 @@ int main(int argc, char **argv)
 	struct dns_policy policy = {0};
 	start_daemon(&daemon, 0);
 	uint64_t recovery_at = monotonic_ms() + 30000;
+	int route = dns_route_open(), pending = 0;
+	uint64_t last_recheck = 0;
 	int previous = -1, status;
 	while (!stopping) {
 		uint64_t begin = monotonic_ms();
@@ -421,6 +440,11 @@ int main(int argc, char **argv)
 			return EXIT_FAILURE;
 		}
 		unsigned next = policy.active;
+		int changed = dns_route_drain(&route);
+		if (policy.active != DNS_OFF || changed < 0)
+			pending = 0;
+		else if (changed)
+			pending = 1;
 		int available = 0;
 		if (policy.active < DNS_OFF) {
 			enum probe_result result = probe_profile(ctx, policy.active);
@@ -429,7 +453,9 @@ int main(int argc, char **argv)
 				policy.unreachable_since = begin;
 			next = dns_active_result(&policy, result, monotonic_ms());
 		}
-		if (next == policy.active && policy.active && monotonic_ms() >= recovery_at) {
+		if (next == policy.active && policy.active &&
+		    monotonic_ms() >= dns_recheck_deadline(policy.active, recovery_at, last_recheck, pending)) {
+			pending = 0;
 			for (unsigned i = 0; i < policy.active; i++) {
 				enum probe_result result = probe_profile(ctx, i);
 				unsigned recovered = policy.active == DNS_OFF ?
@@ -437,7 +463,8 @@ int main(int argc, char **argv)
 				if (recovered < next)
 					next = recovered;
 			}
-			recovery_at = monotonic_ms() + 30000;
+			last_recheck = monotonic_ms();
+			recovery_at = last_recheck + dns_recheck_interval(policy.active);
 		}
 		if (stopping)
 			break;
@@ -446,7 +473,10 @@ int main(int argc, char **argv)
 			if (next < DNS_OFF)
 				start_daemon(&daemon, next);
 			dns_policy_switch(&policy, next);
-			recovery_at = monotonic_ms() + 30000;
+			(void)dns_route_drain(&route);
+			pending = 0;
+			last_recheck = monotonic_ms();
+			recovery_at = last_recheck + dns_recheck_interval(policy.active);
 			previous = -1;
 			available = 0;
 		}
@@ -454,10 +484,13 @@ int main(int argc, char **argv)
 			publish_status(console, policy.active, available);
 			previous = available;
 		}
-		wait_until(dns_probe_deadline(policy.active, begin, recovery_at));
+		wait_until(dns_probe_deadline(policy.active, begin, recovery_at),
+			   policy.active, &route, last_recheck, &pending);
 	}
 	stop_daemon(&daemon);
 	publish_status(console, DNS_OFF, 0);
 	SSL_CTX_free(ctx);
+	if (route >= 0)
+		close(route);
 	return EXIT_SUCCESS;
 }
