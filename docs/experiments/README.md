@@ -1,5 +1,6 @@
 # 実験記録
 
+- [R47のUnbound timeout比較](2026-12-16-r47-unbound-ipv6-timeout.md)：不通IPv6、再試行、UDP応答破棄、転送先集合を分ける。
 - [有線とWi-Fiの製品併用方式](2026-12-15-dual-network-product.md)：製品buildによる同時接続・切替・故障・保存復元・通常writeの受入れ。
 - [DNS・NTSの追加切り分け](2026-12-15-dual-network-services.md)：Wi-Fi側DoT、cold restart、試験CAとlocal NTS serverによる切断後の観測。
 - [有線とWi-FiのQEMU併用検証](2026-12-15-dual-network-qemu.md)：metricと実通信、切替、保存復元、write、初回のDNS/NTSの未達。[初期治具の失敗](2026-12-15-dual-network-qemu-failures.md)も保存。

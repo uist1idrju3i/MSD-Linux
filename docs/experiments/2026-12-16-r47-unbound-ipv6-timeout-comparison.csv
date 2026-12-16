@@ -1,0 +1,179 @@
+run,phase,variant,iteration,metric,value,unit,status,raw
+r47-dns-matrix-04,,,,run,1,exit,failed,"{""auth"": ""wpa2"", ""baseline"": ""e6f8008b6ec4fd35c44dc964d7055be11824098c"", ""build"": ""output-kernel-hardening-product"", ""mode"": ""product"", ""reusable_account"": true, ""scenario"": ""dns"", ""seconds"": 2262, ""seed"": ""output/wpa-2.12.2-hwsim/disk.img"", ""sha256"": {""output-kernel-hardening-product/images/Image"": ""be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"", ""output-kernel-hardening-product/images/rootfs.squashfs"": ""1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab"", ""output/r47-dns-matrix-04/fixture.img"": ""65c0f924a0193b4903e259894f074537daef6dc0225284f14928561e8d99d275"", ""output/wpa-2.12.2-hwsim/disk.img"": ""a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b"", ""tests/msd-network/dual-fixture.c"": ""701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6"", ""tests/msd-network/dual-guest.sh"": ""d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805"", ""tests/msd-network/dual-ps.c"": ""db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b"", ""tests/msd-network/dual-services.sh"": ""6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac"", ""tests/msd-network/dual_qemu.py"": ""5c5cf58aecaad9e236e4105ac12e1ddeb91c8a8693c5e7332eb511e5d8c4ae25""}, ""status"": 1}"
+r47-dns-matrix-04,cold,baseline,1,query,46600,ms,failed,R47_QUERY variant=baseline phase=cold iteration=1 elapsed_ms=46600 status=1
+r47-dns-matrix-04,cold,baseline,2,query,46430,ms,failed,R47_QUERY variant=baseline phase=cold iteration=2 elapsed_ms=46430 status=1
+r47-dns-matrix-04,cold,baseline,3,query,2340,ms,pass,R47_QUERY variant=baseline phase=cold iteration=3 elapsed_ms=2340 status=0
+r47-dns-matrix-04,cold,baseline,4,query,47340,ms,failed,R47_QUERY variant=baseline phase=cold iteration=4 elapsed_ms=47340 status=1
+r47-dns-matrix-04,cold,baseline,5,query,46410,ms,failed,R47_QUERY variant=baseline phase=cold iteration=5 elapsed_ms=46410 status=1
+r47-dns-matrix-04,cold,retry,1,query,45940,ms,failed,R47_QUERY variant=retry phase=cold iteration=1 elapsed_ms=45940 status=1
+r47-dns-matrix-04,cold,retry,2,query,46450,ms,failed,R47_QUERY variant=retry phase=cold iteration=2 elapsed_ms=46450 status=1
+r47-dns-matrix-04,cold,retry,3,query,46050,ms,failed,R47_QUERY variant=retry phase=cold iteration=3 elapsed_ms=46050 status=1
+r47-dns-matrix-04,cold,retry,4,query,1890,ms,pass,R47_QUERY variant=retry phase=cold iteration=4 elapsed_ms=1890 status=0
+r47-dns-matrix-04,cold,retry,5,query,46260,ms,failed,R47_QUERY variant=retry phase=cold iteration=5 elapsed_ms=46260 status=1
+r47-dns-matrix-04,cold,discard,1,query,2360,ms,pass,R47_QUERY variant=discard phase=cold iteration=1 elapsed_ms=2360 status=0
+r47-dns-matrix-04,cold,discard,2,query,2500,ms,pass,R47_QUERY variant=discard phase=cold iteration=2 elapsed_ms=2500 status=0
+r47-dns-matrix-04,cold,discard,3,query,2470,ms,pass,R47_QUERY variant=discard phase=cold iteration=3 elapsed_ms=2470 status=0
+r47-dns-matrix-04,cold,discard,4,query,2270,ms,pass,R47_QUERY variant=discard phase=cold iteration=4 elapsed_ms=2270 status=0
+r47-dns-matrix-04,cold,discard,5,query,2780,ms,pass,R47_QUERY variant=discard phase=cold iteration=5 elapsed_ms=2780 status=0
+r47-dns-matrix-04,cold,combined,1,query,2550,ms,pass,R47_QUERY variant=combined phase=cold iteration=1 elapsed_ms=2550 status=0
+r47-dns-matrix-04,cold,combined,2,query,2040,ms,pass,R47_QUERY variant=combined phase=cold iteration=2 elapsed_ms=2040 status=0
+r47-dns-matrix-04,cold,combined,3,query,3010,ms,pass,R47_QUERY variant=combined phase=cold iteration=3 elapsed_ms=3010 status=0
+r47-dns-matrix-04,cold,combined,4,query,2660,ms,pass,R47_QUERY variant=combined phase=cold iteration=4 elapsed_ms=2660 status=0
+r47-dns-matrix-04,cold,combined,5,query,2240,ms,pass,R47_QUERY variant=combined phase=cold iteration=5 elapsed_ms=2240 status=0
+r47-dns-matrix-04,cold,endpoints,1,query,2090,ms,pass,R47_QUERY variant=endpoints phase=cold iteration=1 elapsed_ms=2090 status=0
+r47-dns-matrix-04,cold,endpoints,2,query,1700,ms,pass,R47_QUERY variant=endpoints phase=cold iteration=2 elapsed_ms=1700 status=0
+r47-dns-matrix-04,cold,endpoints,3,query,1970,ms,pass,R47_QUERY variant=endpoints phase=cold iteration=3 elapsed_ms=1970 status=0
+r47-dns-matrix-04,cold,endpoints,4,query,1610,ms,pass,R47_QUERY variant=endpoints phase=cold iteration=4 elapsed_ms=1610 status=0
+r47-dns-matrix-04,cold,endpoints,5,query,1790,ms,pass,R47_QUERY variant=endpoints phase=cold iteration=5 elapsed_ms=1790 status=0
+r47-dns-matrix-04,wifi,baseline,1,query,46050,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=1 elapsed_ms=46050 status=1
+r47-dns-matrix-04,wifi,baseline,2,query,46370,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=2 elapsed_ms=46370 status=1
+r47-dns-matrix-04,wifi,baseline,3,query,46920,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=3 elapsed_ms=46920 status=1
+r47-dns-matrix-04,wifi,baseline,4,query,45400,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=4 elapsed_ms=45400 status=1
+r47-dns-matrix-04,wifi,baseline,5,query,46580,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=5 elapsed_ms=46580 status=1
+r47-dns-matrix-04,cold,baseline,,writes,0,sectors,pass,R47_WRITE variant=baseline phase=cold sectors=0
+r47-dns-matrix-04,cold,retry,,writes,0,sectors,pass,R47_WRITE variant=retry phase=cold sectors=0
+r47-dns-matrix-04,cold,discard,,writes,0,sectors,pass,R47_WRITE variant=discard phase=cold sectors=0
+r47-dns-matrix-04,cold,combined,,writes,0,sectors,pass,R47_WRITE variant=combined phase=cold sectors=0
+r47-dns-matrix-04,cold,endpoints,,writes,0,sectors,pass,R47_WRITE variant=endpoints phase=cold sectors=0
+r47-dns-matrix-04,wifi,baseline,,writes,0,sectors,pass,R47_WRITE variant=baseline phase=wifi sectors=0
+r47-dns-matrix-04,cold,baseline,1,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=cold iteration=1 replies=1
+r47-dns-matrix-04,cold,baseline,2,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=cold iteration=2 replies=1
+r47-dns-matrix-04,cold,baseline,3,discarded,0,replies,observed,R47_DISCARD variant=baseline phase=cold iteration=3 replies=0
+r47-dns-matrix-04,cold,baseline,4,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=cold iteration=4 replies=1
+r47-dns-matrix-04,cold,baseline,5,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=cold iteration=5 replies=1
+r47-dns-matrix-04,cold,retry,1,discarded,1,replies,observed,R47_DISCARD variant=retry phase=cold iteration=1 replies=1
+r47-dns-matrix-04,cold,retry,2,discarded,1,replies,observed,R47_DISCARD variant=retry phase=cold iteration=2 replies=1
+r47-dns-matrix-04,cold,retry,3,discarded,1,replies,observed,R47_DISCARD variant=retry phase=cold iteration=3 replies=1
+r47-dns-matrix-04,cold,retry,4,discarded,0,replies,observed,R47_DISCARD variant=retry phase=cold iteration=4 replies=0
+r47-dns-matrix-04,cold,retry,5,discarded,1,replies,observed,R47_DISCARD variant=retry phase=cold iteration=5 replies=1
+r47-dns-matrix-04,cold,discard,1,discarded,0,replies,observed,R47_DISCARD variant=discard phase=cold iteration=1 replies=0
+r47-dns-matrix-04,cold,discard,2,discarded,0,replies,observed,R47_DISCARD variant=discard phase=cold iteration=2 replies=0
+r47-dns-matrix-04,cold,discard,3,discarded,0,replies,observed,R47_DISCARD variant=discard phase=cold iteration=3 replies=0
+r47-dns-matrix-04,cold,discard,4,discarded,0,replies,observed,R47_DISCARD variant=discard phase=cold iteration=4 replies=0
+r47-dns-matrix-04,cold,discard,5,discarded,0,replies,observed,R47_DISCARD variant=discard phase=cold iteration=5 replies=0
+r47-dns-matrix-04,cold,combined,1,discarded,0,replies,observed,R47_DISCARD variant=combined phase=cold iteration=1 replies=0
+r47-dns-matrix-04,cold,combined,2,discarded,0,replies,observed,R47_DISCARD variant=combined phase=cold iteration=2 replies=0
+r47-dns-matrix-04,cold,combined,3,discarded,0,replies,observed,R47_DISCARD variant=combined phase=cold iteration=3 replies=0
+r47-dns-matrix-04,cold,combined,4,discarded,0,replies,observed,R47_DISCARD variant=combined phase=cold iteration=4 replies=0
+r47-dns-matrix-04,cold,combined,5,discarded,0,replies,observed,R47_DISCARD variant=combined phase=cold iteration=5 replies=0
+r47-dns-matrix-04,cold,endpoints,1,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=cold iteration=1 replies=0
+r47-dns-matrix-04,cold,endpoints,2,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=cold iteration=2 replies=0
+r47-dns-matrix-04,cold,endpoints,3,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=cold iteration=3 replies=0
+r47-dns-matrix-04,cold,endpoints,4,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=cold iteration=4 replies=0
+r47-dns-matrix-04,cold,endpoints,5,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=cold iteration=5 replies=0
+r47-dns-matrix-04,wifi,baseline,1,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=1 replies=1
+r47-dns-matrix-04,wifi,baseline,2,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=2 replies=1
+r47-dns-matrix-04,wifi,baseline,3,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=3 replies=1
+r47-dns-matrix-04,wifi,baseline,4,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=4 replies=1
+r47-dns-matrix-04,wifi,baseline,5,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=5 replies=1
+r47-dns-matrix-04,cold,baseline,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1342"", ""READY"": ""1342""}"
+r47-dns-matrix-04,cold,baseline,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""1578"", ""READY"": ""1578""}"
+r47-dns-matrix-04,cold,baseline,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""1815"", ""READY"": ""1815""}"
+r47-dns-matrix-04,cold,baseline,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""1988"", ""READY"": ""1988""}"
+r47-dns-matrix-04,cold,baseline,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""2225"", ""READY"": ""2225""}"
+r47-dns-matrix-04,cold,retry,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""2477"", ""READY"": ""2477""}"
+r47-dns-matrix-04,cold,retry,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""2709"", ""READY"": ""2709""}"
+r47-dns-matrix-04,cold,retry,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""2949"", ""READY"": ""2949""}"
+r47-dns-matrix-04,cold,retry,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""3186"", ""READY"": ""3186""}"
+r47-dns-matrix-04,cold,retry,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""3358"", ""READY"": ""3358""}"
+r47-dns-matrix-04,cold,discard,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""3610"", ""READY"": ""3610""}"
+r47-dns-matrix-04,cold,discard,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""3787"", ""READY"": ""3787""}"
+r47-dns-matrix-04,cold,discard,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""3954"", ""READY"": ""3954""}"
+r47-dns-matrix-04,cold,discard,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""4126"", ""READY"": ""4126""}"
+r47-dns-matrix-04,cold,discard,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""4298"", ""READY"": ""4298""}"
+r47-dns-matrix-04,cold,combined,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""4485"", ""READY"": ""4485""}"
+r47-dns-matrix-04,cold,combined,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""4657"", ""READY"": ""4657""}"
+r47-dns-matrix-04,cold,combined,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""4829"", ""READY"": ""4829""}"
+r47-dns-matrix-04,cold,combined,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""4999"", ""READY"": ""4999""}"
+r47-dns-matrix-04,cold,combined,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""5175"", ""READY"": ""5175""}"
+r47-dns-matrix-04,cold,endpoints,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""5363"", ""READY"": ""5363""}"
+r47-dns-matrix-04,cold,endpoints,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""5533"", ""READY"": ""5533""}"
+r47-dns-matrix-04,cold,endpoints,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""5705"", ""READY"": ""5705""}"
+r47-dns-matrix-04,cold,endpoints,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""5877"", ""READY"": ""5877""}"
+r47-dns-matrix-04,cold,endpoints,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""6047"", ""READY"": ""6047""}"
+r47-dns-matrix-04,wifi,baseline,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""6243"", ""READY"": ""6243""}"
+r47-dns-matrix-04,wifi,baseline,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""6486"", ""READY"": ""6486""}"
+r47-dns-matrix-04,wifi,baseline,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""6725"", ""READY"": ""6725""}"
+r47-dns-matrix-04,wifi,baseline,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""6967"", ""READY"": ""6967""}"
+r47-dns-matrix-04,wifi,baseline,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""7211"", ""READY"": ""7211""}"
+r47-dns-wifi-05,,,,run,0,exit,pass,"{""auth"": ""wpa2"", ""baseline"": ""e6f8008b6ec4fd35c44dc964d7055be11824098c"", ""build"": ""output-kernel-hardening-product"", ""dns_phase"": ""wifi"", ""dns_variants"": [""discard"", ""retry"", ""combined"", ""endpoints"", ""baseline""], ""mode"": ""product"", ""reusable_account"": true, ""scenario"": ""dns"", ""seconds"": 1928, ""seed"": ""output/wpa-2.12.2-hwsim/disk.img"", ""sha256"": {""output-kernel-hardening-product/images/Image"": ""be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"", ""output-kernel-hardening-product/images/rootfs.squashfs"": ""1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab"", ""output/r47-dns-wifi-05/fixture.img"": ""b12c99637463d4b09638867d0da63d4d63f4249ede662b783dc864cd522505ea"", ""output/wpa-2.12.2-hwsim/disk.img"": ""a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b"", ""tests/msd-network/dual-fixture.c"": ""701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6"", ""tests/msd-network/dual-guest.sh"": ""d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805"", ""tests/msd-network/dual-ps.c"": ""db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b"", ""tests/msd-network/dual-services.sh"": ""6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac"", ""tests/msd-network/dual_qemu.py"": ""2f4d1cf5711bd502c0670cae47aed0bed4ba22643d3def565d77ca6313c87e62"", ""tests/msd-network/r47-guest.sh"": ""b95986fd48a114048d78a4f0f7b18cb80a55b761c286a54eda8793b7f9781d5d""}, ""status"": 0}"
+r47-dns-wifi-05,wifi,discard,1,query,14360,ms,pass,R47_QUERY variant=discard phase=wifi iteration=1 elapsed_ms=14360 status=0
+r47-dns-wifi-05,wifi,discard,2,query,14620,ms,pass,R47_QUERY variant=discard phase=wifi iteration=2 elapsed_ms=14620 status=0
+r47-dns-wifi-05,wifi,discard,3,query,14610,ms,pass,R47_QUERY variant=discard phase=wifi iteration=3 elapsed_ms=14610 status=0
+r47-dns-wifi-05,wifi,discard,4,query,14760,ms,pass,R47_QUERY variant=discard phase=wifi iteration=4 elapsed_ms=14760 status=0
+r47-dns-wifi-05,wifi,discard,5,query,11320,ms,pass,R47_QUERY variant=discard phase=wifi iteration=5 elapsed_ms=11320 status=0
+r47-dns-wifi-05,wifi,retry,1,query,47160,ms,failed,R47_QUERY variant=retry phase=wifi iteration=1 elapsed_ms=47160 status=1
+r47-dns-wifi-05,wifi,retry,2,query,46010,ms,failed,R47_QUERY variant=retry phase=wifi iteration=2 elapsed_ms=46010 status=1
+r47-dns-wifi-05,wifi,retry,3,query,46270,ms,failed,R47_QUERY variant=retry phase=wifi iteration=3 elapsed_ms=46270 status=1
+r47-dns-wifi-05,wifi,retry,4,query,46260,ms,failed,R47_QUERY variant=retry phase=wifi iteration=4 elapsed_ms=46260 status=1
+r47-dns-wifi-05,wifi,retry,5,query,45530,ms,failed,R47_QUERY variant=retry phase=wifi iteration=5 elapsed_ms=45530 status=1
+r47-dns-wifi-05,wifi,combined,1,query,6030,ms,pass,R47_QUERY variant=combined phase=wifi iteration=1 elapsed_ms=6030 status=0
+r47-dns-wifi-05,wifi,combined,2,query,6730,ms,pass,R47_QUERY variant=combined phase=wifi iteration=2 elapsed_ms=6730 status=0
+r47-dns-wifi-05,wifi,combined,3,query,6370,ms,pass,R47_QUERY variant=combined phase=wifi iteration=3 elapsed_ms=6370 status=0
+r47-dns-wifi-05,wifi,combined,4,query,6650,ms,pass,R47_QUERY variant=combined phase=wifi iteration=4 elapsed_ms=6650 status=0
+r47-dns-wifi-05,wifi,combined,5,query,6250,ms,pass,R47_QUERY variant=combined phase=wifi iteration=5 elapsed_ms=6250 status=0
+r47-dns-wifi-05,wifi,endpoints,1,query,1760,ms,pass,R47_QUERY variant=endpoints phase=wifi iteration=1 elapsed_ms=1760 status=0
+r47-dns-wifi-05,wifi,endpoints,2,query,1720,ms,pass,R47_QUERY variant=endpoints phase=wifi iteration=2 elapsed_ms=1720 status=0
+r47-dns-wifi-05,wifi,endpoints,3,query,46710,ms,failed,R47_QUERY variant=endpoints phase=wifi iteration=3 elapsed_ms=46710 status=1
+r47-dns-wifi-05,wifi,endpoints,4,query,2140,ms,pass,R47_QUERY variant=endpoints phase=wifi iteration=4 elapsed_ms=2140 status=0
+r47-dns-wifi-05,wifi,endpoints,5,query,47210,ms,failed,R47_QUERY variant=endpoints phase=wifi iteration=5 elapsed_ms=47210 status=1
+r47-dns-wifi-05,wifi,baseline,1,query,45890,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=1 elapsed_ms=45890 status=1
+r47-dns-wifi-05,wifi,baseline,2,query,45810,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=2 elapsed_ms=45810 status=1
+r47-dns-wifi-05,wifi,baseline,3,query,45610,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=3 elapsed_ms=45610 status=1
+r47-dns-wifi-05,wifi,baseline,4,query,46880,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=4 elapsed_ms=46880 status=1
+r47-dns-wifi-05,wifi,baseline,5,query,46190,ms,failed,R47_QUERY variant=baseline phase=wifi iteration=5 elapsed_ms=46190 status=1
+r47-dns-wifi-05,wifi,discard,,writes,0,sectors,pass,R47_WRITE variant=discard phase=wifi sectors=0
+r47-dns-wifi-05,wifi,retry,,writes,0,sectors,pass,R47_WRITE variant=retry phase=wifi sectors=0
+r47-dns-wifi-05,wifi,combined,,writes,0,sectors,pass,R47_WRITE variant=combined phase=wifi sectors=0
+r47-dns-wifi-05,wifi,endpoints,,writes,0,sectors,pass,R47_WRITE variant=endpoints phase=wifi sectors=0
+r47-dns-wifi-05,wifi,baseline,,writes,0,sectors,pass,R47_WRITE variant=baseline phase=wifi sectors=0
+r47-dns-wifi-05,wifi,discard,1,discarded,0,replies,observed,R47_DISCARD variant=discard phase=wifi iteration=1 replies=0
+r47-dns-wifi-05,wifi,discard,2,discarded,0,replies,observed,R47_DISCARD variant=discard phase=wifi iteration=2 replies=0
+r47-dns-wifi-05,wifi,discard,3,discarded,0,replies,observed,R47_DISCARD variant=discard phase=wifi iteration=3 replies=0
+r47-dns-wifi-05,wifi,discard,4,discarded,0,replies,observed,R47_DISCARD variant=discard phase=wifi iteration=4 replies=0
+r47-dns-wifi-05,wifi,discard,5,discarded,0,replies,observed,R47_DISCARD variant=discard phase=wifi iteration=5 replies=0
+r47-dns-wifi-05,wifi,retry,1,discarded,1,replies,observed,R47_DISCARD variant=retry phase=wifi iteration=1 replies=1
+r47-dns-wifi-05,wifi,retry,2,discarded,1,replies,observed,R47_DISCARD variant=retry phase=wifi iteration=2 replies=1
+r47-dns-wifi-05,wifi,retry,3,discarded,1,replies,observed,R47_DISCARD variant=retry phase=wifi iteration=3 replies=1
+r47-dns-wifi-05,wifi,retry,4,discarded,1,replies,observed,R47_DISCARD variant=retry phase=wifi iteration=4 replies=1
+r47-dns-wifi-05,wifi,retry,5,discarded,1,replies,observed,R47_DISCARD variant=retry phase=wifi iteration=5 replies=1
+r47-dns-wifi-05,wifi,combined,1,discarded,0,replies,observed,R47_DISCARD variant=combined phase=wifi iteration=1 replies=0
+r47-dns-wifi-05,wifi,combined,2,discarded,0,replies,observed,R47_DISCARD variant=combined phase=wifi iteration=2 replies=0
+r47-dns-wifi-05,wifi,combined,3,discarded,0,replies,observed,R47_DISCARD variant=combined phase=wifi iteration=3 replies=0
+r47-dns-wifi-05,wifi,combined,4,discarded,0,replies,observed,R47_DISCARD variant=combined phase=wifi iteration=4 replies=0
+r47-dns-wifi-05,wifi,combined,5,discarded,0,replies,observed,R47_DISCARD variant=combined phase=wifi iteration=5 replies=0
+r47-dns-wifi-05,wifi,endpoints,1,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=wifi iteration=1 replies=0
+r47-dns-wifi-05,wifi,endpoints,2,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=wifi iteration=2 replies=0
+r47-dns-wifi-05,wifi,endpoints,3,discarded,1,replies,observed,R47_DISCARD variant=endpoints phase=wifi iteration=3 replies=1
+r47-dns-wifi-05,wifi,endpoints,4,discarded,0,replies,observed,R47_DISCARD variant=endpoints phase=wifi iteration=4 replies=0
+r47-dns-wifi-05,wifi,endpoints,5,discarded,1,replies,observed,R47_DISCARD variant=endpoints phase=wifi iteration=5 replies=1
+r47-dns-wifi-05,wifi,baseline,1,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=1 replies=1
+r47-dns-wifi-05,wifi,baseline,2,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=2 replies=1
+r47-dns-wifi-05,wifi,baseline,3,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=3 replies=1
+r47-dns-wifi-05,wifi,baseline,4,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=4 replies=1
+r47-dns-wifi-05,wifi,baseline,5,discarded,1,replies,observed,R47_DISCARD variant=baseline phase=wifi iteration=5 replies=1
+r47-dns-wifi-05,wifi,discard,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1346"", ""READY"": ""1346""}"
+r47-dns-wifi-05,wifi,discard,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""1539"", ""READY"": ""1539""}"
+r47-dns-wifi-05,wifi,discard,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""1732"", ""READY"": ""1732""}"
+r47-dns-wifi-05,wifi,discard,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""1925"", ""READY"": ""1925""}"
+r47-dns-wifi-05,wifi,discard,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""2119"", ""READY"": ""2119""}"
+r47-dns-wifi-05,wifi,retry,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""2324"", ""READY"": ""2324""}"
+r47-dns-wifi-05,wifi,retry,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""2564"", ""READY"": ""2564""}"
+r47-dns-wifi-05,wifi,retry,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""2803"", ""READY"": ""2803""}"
+r47-dns-wifi-05,wifi,retry,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""3045"", ""READY"": ""3045""}"
+r47-dns-wifi-05,wifi,retry,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""3286"", ""READY"": ""3286""}"
+r47-dns-wifi-05,wifi,combined,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""3536"", ""READY"": ""3536""}"
+r47-dns-wifi-05,wifi,combined,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""3715"", ""READY"": ""3715""}"
+r47-dns-wifi-05,wifi,combined,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""3895"", ""READY"": ""3895""}"
+r47-dns-wifi-05,wifi,combined,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""4074"", ""READY"": ""4074""}"
+r47-dns-wifi-05,wifi,combined,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""4255"", ""READY"": ""4255""}"
+r47-dns-wifi-05,wifi,endpoints,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""4453"", ""READY"": ""4453""}"
+r47-dns-wifi-05,wifi,endpoints,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""4625"", ""READY"": ""4625""}"
+r47-dns-wifi-05,wifi,endpoints,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""4800"", ""READY"": ""4800""}"
+r47-dns-wifi-05,wifi,endpoints,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""5045"", ""READY"": ""5045""}"
+r47-dns-wifi-05,wifi,endpoints,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""5225"", ""READY"": ""5225""}"
+r47-dns-wifi-05,wifi,baseline,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""5478"", ""READY"": ""5478""}"
+r47-dns-wifi-05,wifi,baseline,2,daemon_restarts,0,count,pass,"{""FINISHED"": ""5721"", ""READY"": ""5721""}"
+r47-dns-wifi-05,wifi,baseline,3,daemon_restarts,0,count,pass,"{""FINISHED"": ""5961"", ""READY"": ""5961""}"
+r47-dns-wifi-05,wifi,baseline,4,daemon_restarts,0,count,pass,"{""FINISHED"": ""6201"", ""READY"": ""6201""}"
+r47-dns-wifi-05,wifi,baseline,5,daemon_restarts,0,count,pass,"{""FINISHED"": ""6444"", ""READY"": ""6444""}"

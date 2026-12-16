@@ -176,6 +176,17 @@ probeはUID 205・caps空で同じTLS/CA/hostname条件を使い、平文DNSを�
 証明書・hostname失敗と既知名への連続2回のREFUSEDも切替条件とする。
 Cloudflareへ切り替わった状態は、filtering主体が変わるため利用者に示す。
 
+## 不通IPv6と応答待ちの追加調査
+
+R47では[Unbound 1.26.2のsourceとman](../unbound-ipv6-timeout.md)を再照合した。
+TLSの初期待ちと、local UDPへの`discard-timeout`は別の期限である。
+約46秒というclientの待ち時間を、そのままTCP connect timeoutとは扱わない。
+providerの順位と、profile内のfamily選択を分けた
+[比較記録](../../experiments/2026-12-16-r47-unbound-ipv6-timeout.md)を残す。
+製品では`discard-timeout: 0`、`tcp-auth-query-timeout: 1000`、
+`infra-cache-max-rtt: 2000`、`outbound-msg-retry: 2`を採用する。
+後述のstage 1の設定案とは区別し、現行値は製品設定とruntime CSVを正本とする。
+
 ## DNSSEC、privacy、可用性の背反
 
 静的anchorはIANAの現用・次期KSKを確認してrootfsへ収録し、`trust-anchor-file`で読む。

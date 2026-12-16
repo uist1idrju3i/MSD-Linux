@@ -1,0 +1,57 @@
+run,phase,variant,iteration,metric,value,unit,status,raw
+r47-ipv6-baseline-01,,,,run,0,exit,pass,"{""runner_sha256"": ""41c1870a0f038d98a66e3a99ca4c20c28a389b26bea2f87db87eba8b5b0ea2ee"", ""seconds"": 878, ""slot"": ""B"", ""status"": 0}"
+r47-ipv6-baseline-01,cold,ipv6,1,query,780,ms,pass,DNS_IPV6_COLD iteration=1 elapsed_ms=780 status=0
+r47-ipv6-baseline-01,cold,ipv6,2,query,800,ms,pass,DNS_IPV6_COLD iteration=2 elapsed_ms=800 status=0
+r47-ipv6-baseline-01,cold,ipv6,3,query,1060,ms,pass,DNS_IPV6_COLD iteration=3 elapsed_ms=1060 status=0
+r47-ipv6-baseline-01,cold,ipv6,4,query,670,ms,pass,DNS_IPV6_COLD iteration=4 elapsed_ms=670 status=0
+r47-ipv6-baseline-01,cold,ipv6,5,query,630,ms,pass,DNS_IPV6_COLD iteration=5 elapsed_ms=630 status=0
+r47-ipv6-baseline-01,transport,ipv6,,dot_queries_reported,374,queries,observed,DNS_IPV6_DOT_QUERIES=374
+r47-ipv6-baseline-01,transport,ipv6,,dot_events,374,events,unverified,dot-events.json: historical IPv6 events without size/tls
+r47-dns-product-ipv6-01,,,,run,1,exit,failed,"{""runner_sha256"": ""ea1889a7370795650042bb022cea2b8a78f5c5e47f19894040044531dbfe5500"", ""seconds"": 542, ""slot"": ""B"", ""status"": 1}"
+r47-dns-product-ipv6-01,transport,ipv6,,dot_queries_reported,0,queries,observed,DNS_IPV6_DOT_QUERIES=0
+r47-dns-product-ipv4-02,,,,run,0,exit,pass,"{""runner_sha256"": ""ea1889a7370795650042bb022cea2b8a78f5c5e47f19894040044531dbfe5500"", ""seconds"": 887, ""slot"": ""A"", ""status"": 0}"
+qemu-a,,,,run,0,exit,pass,"{""runner_sha256"": ""ea1889a7370795650042bb022cea2b8a78f5c5e47f19894040044531dbfe5500"", ""seconds"": 932, ""slot"": ""A"", ""status"": 0}"
+qemu-b,,,,run,1,exit,failed,"{""runner_sha256"": ""ea1889a7370795650042bb022cea2b8a78f5c5e47f19894040044531dbfe5500"", ""seconds"": 914, ""slot"": ""B"", ""status"": 1}"
+qemu-b,cold,ipv6,1,query,630,ms,pass,DNS_IPV6_COLD iteration=1 elapsed_ms=630 status=0
+qemu-b,cold,ipv6,2,query,660,ms,pass,DNS_IPV6_COLD iteration=2 elapsed_ms=660 status=0
+qemu-b,cold,ipv6,3,query,690,ms,pass,DNS_IPV6_COLD iteration=3 elapsed_ms=690 status=0
+qemu-b,cold,ipv6,4,query,630,ms,pass,DNS_IPV6_COLD iteration=4 elapsed_ms=630 status=0
+qemu-b,cold,ipv6,5,query,630,ms,pass,DNS_IPV6_COLD iteration=5 elapsed_ms=630 status=0
+qemu-b,transport,ipv6,,dot_queries_reported,70,queries,observed,DNS_IPV6_DOT_QUERIES=70
+qemu-b,transport,ipv6,,dot_queries,70,queries,pass,dot-events.json: family=6 size>17 tls=TLSv1.3
+qemu-a-02,,,,run,0,exit,pass,"{""runner_sha256"": ""03ac48dd177f17a803f52ed669898d1782e3bd777abcdfd17b9e65b242bdcc9a"", ""seconds"": 931, ""slot"": ""A"", ""status"": 0}"
+qemu-b-02,,,,run,0,exit,pass,"{""runner_sha256"": ""03ac48dd177f17a803f52ed669898d1782e3bd777abcdfd17b9e65b242bdcc9a"", ""seconds"": 837, ""slot"": ""B"", ""status"": 0}"
+qemu-b-02,cold,ipv6,1,query,660,ms,pass,DNS_IPV6_COLD iteration=1 elapsed_ms=660 status=0
+qemu-b-02,cold,ipv6,2,query,640,ms,pass,DNS_IPV6_COLD iteration=2 elapsed_ms=640 status=0
+qemu-b-02,cold,ipv6,3,query,630,ms,pass,DNS_IPV6_COLD iteration=3 elapsed_ms=630 status=0
+qemu-b-02,cold,ipv6,4,query,640,ms,pass,DNS_IPV6_COLD iteration=4 elapsed_ms=640 status=0
+qemu-b-02,cold,ipv6,5,query,630,ms,pass,DNS_IPV6_COLD iteration=5 elapsed_ms=630 status=0
+qemu-b-02,transport,ipv6,,dot_queries_reported,79,queries,observed,DNS_IPV6_DOT_QUERIES=79
+qemu-b-02,transport,ipv6,,dot_queries,79,queries,pass,dot-events.json: family=6 size>17 tls=TLSv1.3
+r47-dns-product-network-01,,,,run,1,exit,failed,"{""auth"": ""wpa2"", ""baseline"": ""e6f8008b6ec4fd35c44dc964d7055be11824098c"", ""build"": ""output-kernel-hardening-product"", ""mode"": ""product"", ""reusable_account"": true, ""scenario"": ""dns-product"", ""seconds"": 214, ""seed"": ""output/wpa-2.12.2-hwsim/disk.img"", ""sha256"": {""output-kernel-hardening-product/images/Image"": ""be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"", ""output-kernel-hardening-product/images/rootfs.squashfs"": ""e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562"", ""output/r47-dns-product-network-01/fixture.img"": ""2f9d4d72f6a0a60e89dfd1dea8230b26b6395fdbcbaba7103506bde693237347"", ""output/wpa-2.12.2-hwsim/disk.img"": ""a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b"", ""tests/msd-network/dual-fixture.c"": ""701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6"", ""tests/msd-network/dual-guest.sh"": ""d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805"", ""tests/msd-network/dual-ps.c"": ""db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b"", ""tests/msd-network/dual-services.sh"": ""6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac"", ""tests/msd-network/dual_qemu.py"": ""33549ebdb157159a6ba13886abb008ca1ed7bdfc54117d5a52bc82f2f86f86bb"", ""tests/msd-network/r47-guest.sh"": ""8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac""}, ""status"": 1}"
+r47-dns-product-network-01,both,product,1,query,810,ms,pass,R47_QUERY variant=product phase=both iteration=1 elapsed_ms=810 status=0
+r47-dns-product-network-01,wifi,product,1,query,2640,ms,failed,R47_QUERY variant=product phase=wifi iteration=1 elapsed_ms=2640 status=1
+r47-dns-product-network-01,both,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=both sectors=0
+r47-dns-product-network-01,wifi,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wifi sectors=0
+r47-dns-product-network-01,both,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1174"", ""READY"": ""1174""}"
+r47-dns-product-network-01,wifi,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1174"", ""READY"": ""1174""}"
+r47-dns-product-network-02,,,,run,0,exit,pass,"{""auth"": ""wpa2"", ""baseline"": ""e6f8008b6ec4fd35c44dc964d7055be11824098c"", ""build"": ""output-kernel-hardening-product"", ""mode"": ""product"", ""reusable_account"": true, ""scenario"": ""dns-product"", ""seconds"": 233, ""seed"": ""output/wpa-2.12.2-hwsim/disk.img"", ""sha256"": {""output-kernel-hardening-product/images/Image"": ""be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"", ""output-kernel-hardening-product/images/rootfs.squashfs"": ""e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562"", ""output/r47-dns-product-network-02/fixture.img"": ""3768767b63dbc1ec1ddb7f7b685dc4ff423f58effcda1f28537018b43df6be1f"", ""output/wpa-2.12.2-hwsim/disk.img"": ""a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b"", ""tests/msd-network/dual-fixture.c"": ""701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6"", ""tests/msd-network/dual-guest.sh"": ""d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805"", ""tests/msd-network/dual-ps.c"": ""db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b"", ""tests/msd-network/dual-services.sh"": ""6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac"", ""tests/msd-network/dual_qemu.py"": ""bdc9843472e998f6af7c4ffb8633cfd858c26a43e72a0575985c9119a0468aab"", ""tests/msd-network/r47-guest.sh"": ""8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac""}, ""status"": 0}"
+r47-dns-product-network-02,both,product,1,query,1070,ms,pass,R47_QUERY variant=product phase=both iteration=1 elapsed_ms=1070 status=0
+r47-dns-product-network-02,wifi,product,1,query,1290,ms,pass,R47_QUERY variant=product phase=wifi iteration=1 elapsed_ms=1290 status=0
+r47-dns-product-network-02,wired,product,1,query,230,ms,pass,R47_QUERY variant=product phase=wired iteration=1 elapsed_ms=230 status=0
+r47-dns-product-network-02,both,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=both sectors=0
+r47-dns-product-network-02,wifi,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wifi sectors=0
+r47-dns-product-network-02,wired,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wired sectors=0
+r47-dns-product-network-02,both,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1176"", ""READY"": ""1176""}"
+r47-dns-product-network-02,wifi,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1176"", ""READY"": ""1176""}"
+r47-dns-product-network-02,wired,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1176"", ""READY"": ""1176""}"
+r47-dns-product-network-sae-01,,,,run,0,exit,pass,"{""auth"": ""sae"", ""baseline"": ""e6f8008b6ec4fd35c44dc964d7055be11824098c"", ""build"": ""output-kernel-hardening-product"", ""mode"": ""product"", ""reusable_account"": true, ""scenario"": ""dns-product"", ""seconds"": 238, ""seed"": ""output/wpa-2.12.2-hwsim/disk.img"", ""sha256"": {""output-kernel-hardening-product/images/Image"": ""be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"", ""output-kernel-hardening-product/images/rootfs.squashfs"": ""e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562"", ""output/r47-dns-product-network-sae-01/fixture.img"": ""ff9da20096f1563b99b352a3632d43ed57f6e26154007030f8abdc130cadb58c"", ""output/wpa-2.12.2-hwsim/disk.img"": ""a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b"", ""tests/msd-network/dual-fixture.c"": ""701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6"", ""tests/msd-network/dual-guest.sh"": ""d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805"", ""tests/msd-network/dual-ps.c"": ""db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b"", ""tests/msd-network/dual-services.sh"": ""6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac"", ""tests/msd-network/dual_qemu.py"": ""bdc9843472e998f6af7c4ffb8633cfd858c26a43e72a0575985c9119a0468aab"", ""tests/msd-network/r47-guest.sh"": ""8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac""}, ""status"": 0}"
+r47-dns-product-network-sae-01,both,product,1,query,920,ms,pass,R47_QUERY variant=product phase=both iteration=1 elapsed_ms=920 status=0
+r47-dns-product-network-sae-01,wifi,product,1,query,2940,ms,pass,R47_QUERY variant=product phase=wifi iteration=1 elapsed_ms=2940 status=0
+r47-dns-product-network-sae-01,wired,product,1,query,1810,ms,pass,R47_QUERY variant=product phase=wired iteration=1 elapsed_ms=1810 status=0
+r47-dns-product-network-sae-01,both,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=both sectors=0
+r47-dns-product-network-sae-01,wifi,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wifi sectors=0
+r47-dns-product-network-sae-01,wired,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wired sectors=0
+r47-dns-product-network-sae-01,both,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"
+r47-dns-product-network-sae-01,wifi,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"
+r47-dns-product-network-sae-01,wired,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"

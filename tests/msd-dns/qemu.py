@@ -148,6 +148,7 @@ grep -q 'rcode=0 ad=1 answers=' /run/dns-v6
 /run/dns-query 127.0.0.1 dnssec-failed.org | tee /run/dns-bogus
 grep -q 'rcode=2 ad=0 answers=0' /run/dns-bogus
 printf 'DNS_DOT_DNSSEC=1\n'
+@IPV6_REPEAT@
 i=0
 while ! /usr/libexec/msd/msd-time-state; do
     test "$i" -lt 180
@@ -155,6 +156,7 @@ while ! /usr/libexec/msd/msd-time-state; do
     i=$((i+1))
 done
 printf 'DNS_NTS_SYS_SYNC=1\n'
+pid=$(pidof unbound)
 awk '/^VmRSS:/ {if($2>32768) exit 1; print "DNS_RSS_AFTER_NTS_KIB=" $2}
      /^VmHWM:/ {print "DNS_PEAK_RSS_KIB=" $2}' /proc/$pid/status
 for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
@@ -240,6 +242,7 @@ def main():
     parser.add_argument('--slot', choices=('A', 'B'), required=True)
     parser.add_argument('--public-only', action='store_true')
     parser.add_argument('--fixture', action='store_true')
+    parser.add_argument('--ipv6-fixture', action='store_true')
     parser.add_argument('--checkpoint-reboot', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
@@ -250,6 +253,8 @@ def main():
                     '-O2', '-s', str(ROOT / 'tests/msd-dns/query.c'), '-o', str(query)], check=True)
     if args.public_only and args.fixture:
         parser.error('--public-only and --fixture are incompatible')
+    if args.ipv6_fixture and not args.fixture:
+        parser.error('--ipv6-fixture requires --fixture')
     command = upload('/run/dns-query', query.read_bytes())
     servers = []
     fixture_setup = ''
@@ -267,8 +272,15 @@ def main():
         command += upload('/run/dns-fixture-ca.pem', certificate.read_bytes(), '644')
         command += 'cp /etc/unbound/unbound.conf /run/dns-original.conf\n'
         if args.fixture:
+            positive = servers[0]
+            address = '10.0.2.2'
+            if args.ipv6_fixture:
+                positive = dot_fixture.create(certificate, key, ipv6=True)
+                threading.Thread(target=positive.serve_forever, daemon=True).start()
+                servers.append(positive)
+                address = 'fec0::2'
             header = args.out / 'fixture-profiles.h'
-            profile = '{"dot.test",{"10.0.2.2","10.0.2.2","10.0.2.2","10.0.2.2"},' + str(servers[0].server_address[1]) + '}'
+            profile = '{"dot.test",{' + ','.join(['"' + address + '"'] * 4) + '},' + str(positive.server_address[1]) + '}'
             header.write_text('#define DNS_PROFILE_TABLE {' + ','.join([profile] * 3) + '}\n')
             launcher = args.out / 'fixture-launch'
             subprocess.run([str(build / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
@@ -287,12 +299,30 @@ mount --bind /run/dns-positive.conf /etc/unbound/unbound.conf
 mount --bind /run/dns-positive-profile.conf /etc/unbound/quad9-853.conf
 /etc/init.d/S48msd-dns start
 printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
-'''.replace('@PORT@', str(servers[0].server_address[1]))
-        command += PROBE.replace('@FIXTURE_SETUP@', fixture_setup)
+'''.replace('@PORT@', str(positive.server_address[1])).replace('forward-addr: 10.0.2.2@', 'forward-addr: ' + address + '@')
+        repeated = r'''
+for iteration in 1 2 3 4 5; do
+    /etc/init.d/S48msd-dns restart
+    i=0
+    while ! grep -q '^available=1$' /run/msd-dns/status; do
+        test "$i" -lt 60
+        i=$((i+1))
+        sleep 1
+    done
+    sleep 2
+    start=$(awk '{printf "%.0f", $1*1000}' /proc/uptime)
+    /run/dns-query ::1 www.debian.org > /run/dns-ipv6-repeat
+    finish=$(awk '{printf "%.0f", $1*1000}' /proc/uptime)
+    cat /run/dns-ipv6-repeat
+    grep -q 'rcode=0 ad=1 answers=' /run/dns-ipv6-repeat
+    printf 'DNS_IPV6_COLD iteration=%s elapsed_ms=%s status=0\n' "$iteration" "$((finish-start))"
+done
+''' if args.ipv6_fixture else ''
+        command += PROBE.replace('@FIXTURE_SETUP@', fixture_setup).replace('@IPV6_REPEAT@', repeated)
         command += NEGATIVES.replace('@TLS13_PORT@', str(servers[0].server_address[1])).replace(
             '@TLS12_PORT@', str(servers[1].server_address[1]))
     else:
-        command += PROBE.replace('@FIXTURE_SETUP@', '')
+        command += PROBE.replace('@FIXTURE_SETUP@', '').replace('@IPV6_REPEAT@', '')
         command += "printf 'DNS_QEMU_DONE=1\\n'\n"
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', '--', str(build / 'images/sdcard.img'), str(image)], check=True)
@@ -351,6 +381,14 @@ printf 'DNS_LOCAL_DOT_FIXTURE=1\n'
     for server in servers:
         server.shutdown()
         server.server_close()
+    events = [event for server in servers for event in server.events]
+    (args.out / 'dot-events.json').write_text(json.dumps(events, indent=2) + '\n')
+    ipv6_queries = sum(event['family'] == 6 and event['size'] > 17 and event['tls'] == 'TLSv1.3'
+                       for event in events)
+    if args.ipv6_fixture and not ipv6_queries:
+        status = 1
+    if args.ipv6_fixture:
+        print('DNS_IPV6_DOT_QUERIES=' + str(ipv6_queries), flush=True)
     if not status:
         packets = counts((args.out / 'fresh.pcap').read_bytes())
         (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')

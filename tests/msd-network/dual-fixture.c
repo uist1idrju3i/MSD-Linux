@@ -2,6 +2,7 @@
 #include <ifaddrs.h>
 #include <netdb.h>
 #include <linux/rtnetlink.h>
+#include <sys/resource.h>
 static void dual_services(void);
 static void dual_uplink_move(pid_t pid);
 #define main fixture_main
@@ -150,6 +151,15 @@ static int probe(const char *destination)
 
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "dns-log-limit")) {
+        char *end;
+        errno = 0;
+        long pid = strtol(argv[2], &end, 10);
+        struct rlimit limit = {1048576, 1048576};
+        if (errno || *end || pid <= 0 || (pid_t)pid != pid) return 2;
+        if (prlimit((pid_t)pid, RLIMIT_FSIZE, &limit, NULL)) die("DNS diagnostic log limit");
+        return 0;
+    }
     if (argc == 3 && !strcmp(argv[1], "probe")) return probe(argv[2]);
     if (argc >= 4 && !strcmp(argv[1], "namespace")) {
         char path[80], *end;
