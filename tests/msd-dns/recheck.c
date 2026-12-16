@@ -18,7 +18,7 @@ static ssize_t test_recvmsg(int fd, struct msghdr *message, int flags);
 #undef clock_gettime
 #undef poll
 
-enum { QUIET, BURST, POLL_FAILURE, READ_FAILURE };
+enum { QUIET, BURST, POLL_FAILURE, READ_FAILURE, BUFFER_OVERRUN };
 static uint64_t now, event_at;
 static unsigned mode, queued, delivered;
 
@@ -52,6 +52,11 @@ static ssize_t test_recvmsg(int fd, struct msghdr *message, int flags)
 	assert(fd >= 0 && flags == MSG_DONTWAIT);
 	if (mode == READ_FAILURE) {
 		errno = EIO;
+		return -1;
+	}
+	if (mode == BUFFER_OVERRUN && queued == 128) {
+		queued--;
+		errno = ENOBUFS;
 		return -1;
 	}
 	if (!queued) {
@@ -109,6 +114,26 @@ int main(void)
 		wait_until(10000, DNS_OFF, &fd, 0, &pending);
 		assert(now == 10000 && !pending && fd == -1);
 	}
+	pending = 0;
+	fd = begin(BUFFER_OVERRUN, 0);
+	int original = fd;
+	wait_until(10000, DNS_OFF, &fd, 0, &pending);
+	assert(now == 2000 && pending == 1 && fd == original);
+	assert(fcntl(fd, F_GETFD) >= 0);
+	assert(dns_route_drain(&fd) == 1 && dns_route_drain(&fd) == 1 && dns_route_drain(&fd) == 0);
+	pending = 0;
+	delivered = 0;
+	event_at = now + 100;
+	wait_until(12000, DNS_OFF, &fd, 2000, &pending);
+	assert(now == 4000 && pending == 1 && fd == original);
+	close(fd);
+
+	pending = 0;
+	fd = begin(BUFFER_OVERRUN, 0);
+	wait_until(5000, 2, &fd, 0, &pending);
+	assert(now == 5000 && !pending && fd >= 0 && !queued);
+	close(fd);
 	puts("DNS_OFF_RECHECK periodic=10s coalesced=128 minimum=2s active=unchanged poll/read=fallback");
+	puts("DNS_ROUTE_ENOBUFS changed=1 fd=retained minimum=2s subsequent=received active=unchanged");
 	return 0;
 }

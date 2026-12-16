@@ -162,6 +162,23 @@ CSVの全170行は、生logの指定行と値が一致した。
 SHA-256は`9855d0b80d0976c4df19f65c134fc69d6a95b9487a0787f92d185e60209533dc`。
 disk imageは含めず、同じseedと製品buildから再生成する。
 
+## 追加修正: ENOBUFSの扱い
+
+上記のQEMU結果・image・sourceのhashは`c130b1a`時点の記録である。
+その後のreviewで、recvmsgのENOBUFSは通知を取りこぼした状態として扱うよう修正した。
+fdを閉じずに変化ありを返し、OFF中の再検査を前倒しする。
+検査完了後2秒の最小間隔と、稼働中は前倒ししない条件を維持した。
+他の異常の扱いは変えていない。
+
+host試験でENOBUFSを与え、fdの維持、変化あり、2秒の最小間隔、
+後続通知の受信継続、稼働中の待機維持を確認した。
+この追加修正ではQEMUと製品imageの再生成は行わない。
+
+```text
+Ran 34 tests in 2.819s
+OK
+```
+
 ## 限界
 
 周期は検査完了から数える。probe時間とUnbound再起動・active probeが加わるので、

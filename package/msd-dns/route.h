@@ -53,6 +53,8 @@ static int dns_route_drain(int *fd)
 			.msg_iov = &vector, .msg_iovlen = 1,
 		};
 		ssize_t size = recvmsg(*fd, &message, MSG_DONTWAIT);
+		if (size < 0 && errno == ENOBUFS)
+			return 1;
 		if (size < 0 && (errno == EAGAIN || errno == EWOULDBLOCK))
 			return changed;
 		if (size < 0 && errno == EINTR)
