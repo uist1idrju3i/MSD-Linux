@@ -14,10 +14,10 @@ readbackは署名済みの長さ・SHA-256から両imageを全長照合する。
 各段に英日併記の開始・完了・経過秒と中断可否を表示する。画像別のbyte率は未対応。⑥aで中断をinstall/readback終了まで保留し、trying保存開始後は受付を止める処理を接続した。
 通常起動のS99は必要性の読取りだけを行い、必要な回復時だけlock・progressの下で保存する。
 
-[task 73の測定](../experiments/2026-12-16-t73-boot-write-272.md)では、
+[task 73の測定](../experiments/2026-12-16-t73-boot-write-272.md)では
 旧seedの版下限回復中に272 sectors、その後のBtrfs commitで336〜400 sectorsを観測した。
 回復済みdiskの通常再起動2回は0だった。回復後の遅延writeをprogress窓へ収める処理は
-**未対応（R50）**であり、既知の保存経路であることを理由に例外として承認しない。
+未対応（R50）であり、既知の保存経路であることを理由に例外として承認しない。
 
 単体helperの呼出しを製品の更新入口として案内しない。fake argv・実host RAUC・hostの保存失敗と無書込みを検査し、QEMUの受入は[⑤bの記録](../experiments/2026-11-29-rauc-writer-switch.md)に分ける。実SDの電断は未確認である。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
