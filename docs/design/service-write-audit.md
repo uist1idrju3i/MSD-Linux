@@ -16,8 +16,11 @@ readbackは署名済みの長さ・SHA-256から両imageを全長照合する。
 
 [task 73の測定](../experiments/2026-12-16-t73-boot-write-272.md)では
 旧seedの版下限回復中に272 sectors、その後のBtrfs commitで336〜400 sectorsを観測した。
-回復済みdiskの通常再起動2回は0だった。回復後の遅延writeをprogress窓へ収める処理は
-未対応（R50）であり、既知の保存経路であることを理由に例外として承認しない。
+回復済みdiskの通常再起動2回は0だった。
+R50は[同期の追加と再測定](../experiments/2026-12-16-r50-floor-syncfs.md)で対応済み。
+`save_floor`はdirectory fsync後に`msd-syncfs /data`を待ち、失敗をcallerへ返す。
+初回init・mark-good後のraise・必要なreconcileは全て既存のprogress内で待つ。
+回復不要の通常起動には同期を加えない。実SD・FTL・電断は未確認である。
 
 単体helperの呼出しを製品の更新入口として案内しない。fake argv・実host RAUC・hostの保存失敗と無書込みを検査し、QEMUの受入は[⑤bの記録](../experiments/2026-11-29-rauc-writer-switch.md)に分ける。実SDの電断は未確認である。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。

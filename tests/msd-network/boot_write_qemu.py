@@ -47,7 +47,11 @@ def instrument(root):
     text = version.read_text().replace("set -eu\n", "set -eux\n", 1)
     before = 'save_floor() {\n'
     after = 'save_floor() {\n\t' + SNAPSHOT + ' floor-before\n\tprintf "T73_WRITER pid=%s command=rauc-version\\n" "$$"\n'
-    end = '\tfsync "$STATE_DIR" || die "cannot sync state directory"\n}'
+    end = '\tfsync "$STATE_DIR" || die "cannot sync state directory"\n'
+    sync = '\tmsd-syncfs /data || die "cannot sync data filesystem"\n'
+    if sync in text:
+        end += sync
+    end += '}'
     if text.count(before) != 1 or text.count(end) != 1:
         raise ValueError("version-floor source drift")
     text = text.replace(before, after).replace(end,
@@ -60,7 +64,11 @@ def main():
     for name in ("build", "seed", "reference", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--boots", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--version-helper", type=Path)
+    parser.add_argument("--trial", action="store_true")
     args = parser.parse_args()
+    if args.trial and args.boots != 2:
+        parser.error("--trial requires --boots 2")
     build, seed, reference, out = (path.resolve() for path in
                                    (args.build, args.seed, args.reference, args.out))
     qemu.require_local_patches(build)
@@ -80,6 +88,8 @@ def main():
         raise ValueError("reference rootfs changed")
     root = out / "root"
     hwsim.run([build / "host/bin/unsquashfs", "-no-progress", "-no-xattrs", "-d", root, squash])
+    if args.version_helper:
+        shutil.copyfile(args.version_helper, root / "usr/libexec/msd/rauc-version")
     instrument(root)
     traced = out / "instrumented.squashfs"
     tool = build / "host/bin/mksquashfs.orig"
@@ -102,15 +112,39 @@ def main():
                  HERE / "boot-write-snapshot.sh")},
         changes=["S00/S03/S98/S99zz RAM snapshots", "rauc-version xtrace and save_floor snapshots"],
         stop="QMP quit after syncfs and idle; no guest shutdown")
+    if args.version_helper:
+        metadata["version_helper"] = dict(path=str(args.version_helper),
+                                          sha256=hwsim.digest(args.version_helper))
     boot = qemu.module("boot_write_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
-    for phase in ("stale-seed", "same-disk-restart")[:args.boots]:
+    phases = ("stale-seed", "same-disk-restart")[:args.boots]
+    if args.trial:
+        phases += ("B-tryboot", "B-normal")
+    for phase in phases:
         work = out / phase
         work.mkdir()
+        environment = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
+                           ROOT_DEVICE="/dev/mmcblk0p6" if phase.startswith("B-") else "/dev/mmcblk0p5",
+                           QEMU_EXTRA_APPEND="quiet")
+        if phase == "B-tryboot":
+            dtb = work / "trial.dtb"
+            shutil.copyfile(build / "images/bcm2710-rpi-cm0.dtb", dtb)
+            hwsim.run([build / "host/bin/fdtput", "-p", "-c", dtb, "/chosen/bootloader"])
+            hwsim.run([build / "host/bin/fdtput", "-t", "x", dtb,
+                       "/chosen/bootloader", "tryboot", "1"])
+            environment["DTB_IMAGE"] = str(dtb)
         credentials = boot.serial_helpers().Credentials()
         credentials.pin = b"Hwsim-only-PIN-2026"
         credentials.password = b"Hwsim-only-password-2026"
         credentials.pins = [credentials.pin]
         credentials.passwords = [credentials.password]
+        fixture = ""
+        if args.trial and phase == "same-disk-restart":
+            fixture = """printf 'T73_TRIAL_SETUP=begin\\n'
+printf 'format=1\\ntrying=B\\nbad=\\n' > /data/rauc/bootstate
+printf 'format=1\\nversion=1\\n' > /data/rauc/min-version
+/usr/sbin/msd-syncfs /data
+printf 'T73_TRIAL_SETUP=done\\n'
+"""
         command = f"""set -eu
 cat /run/t73.log
 test ! -f /run/msd-rauc/health.log || cat /run/msd-rauc/health.log
@@ -123,6 +157,7 @@ done
 {SNAPSHOT} idle
 /usr/sbin/msd-syncfs /data
 {SNAPSHOT} synced
+{fixture}
 printf 'T73_DONE=1\n'
 """
 
@@ -134,8 +169,7 @@ printf 'T73_DONE=1\n'
 
         status, seconds = boot.supervise(work / "serial.log", work / "qmp.log",
             [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)], 400, 10,
-            dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
-                 ROOT_DEVICE="/dev/mmcblk0p5", QEMU_EXTRA_APPEND="quiet"),
+            environment,
             credentials=credentials, fresh=False, inspector=inspect, login_mode="user",
             preserve_evidence=True, admin_commands={"boot-write": ("/bin/sh", "-c", command)})
         metadata["runs"].append(dict(phase=phase, status=status, seconds=seconds))

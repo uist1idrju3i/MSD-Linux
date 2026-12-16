@@ -9,6 +9,14 @@ import boot_write_qemu as boot
 
 
 class BootWriteTests(unittest.TestCase):
+    def test_trial_requires_restart_before_any_input_is_used(self):
+        result = subprocess.run(["python3", str(boot.HERE / "boot_write_qemu.py"),
+                                 "--build", "missing", "--seed", "missing",
+                                 "--reference", "missing", "--out", "missing",
+                                 "--boots", "1", "--trial"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--trial requires --boots 2", result.stderr)
+
     def test_sector_field_with_padding(self):
         for text, expected in (("1 2 3 4 5 6 272 8\n", "272\n"),
                                ("    1    2  3    4 5  6   608  8\n", "608\n"),
@@ -46,9 +54,14 @@ class BootWriteTests(unittest.TestCase):
             self.assertIn('set -eux', version.read_text())
             self.assertIn('floor-before', version.read_text())
             self.assertIn('floor-after', version.read_text())
+            self.assertLess(version.read_text().index('msd-syncfs /data'),
+                            version.read_text().index(' floor-after'))
             self.assertEqual(len(list((root / "etc/init.d").iterdir())), 4)
             for script in [version, library / "t73-snapshot", *(root / "etc/init.d").iterdir()]:
                 self.assertEqual(subprocess.run(["sh", "-n", str(script)]).returncode, 0)
+            version.write_text(source.replace('\tmsd-syncfs /data || die "cannot sync data filesystem"\n', ''))
+            boot.instrument(root)
+            self.assertIn('floor-after', version.read_text())
             version.write_text("")
             with self.assertRaisesRegex(ValueError, "source drift"):
                 boot.instrument(root)

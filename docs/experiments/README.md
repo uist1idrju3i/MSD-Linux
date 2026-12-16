@@ -1,5 +1,6 @@
 # 実験記録
 
+- [R50の版下限同期](2026-12-16-r50-floor-syncfs.md)：全save_floor callerの同期をprogress内で待ち、回復後の遅延writeと通常再起動を対照測定する。
 - [task 73のboot書込み](2026-12-16-t73-boot-write-272.md)：旧seedの版下限回復272 sectorsと遅延commit、同じdiskの通常再起動0を分ける。
 - [R47のUnbound timeout比較](2026-12-16-r47-unbound-ipv6-timeout.md)：不通IPv6、再試行、UDP応答破棄、転送先集合を分ける。
 - [有線とWi-Fiの製品併用方式](2026-12-15-dual-network-product.md)：製品buildによる同時接続・切替・故障・保存復元・通常writeの受入れ。
