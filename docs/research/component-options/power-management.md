@@ -125,11 +125,13 @@ backlightの根拠は
 - roamingを維持するか、固定APだけに限定できるか。PSで許容する遅延・瞬断の範囲。
 - 接続中のセッションを切り替え時も維持する必要があるか。metricだけでは保証できない。
 
-初回調査で挙げたwpa_supplicant更新の先行評価は、別件として依頼され実施した。併用方式は未実装であり、以下のQEMU案もまだ実行していない。
+初回調査で挙げたwpa_supplicant更新の先行評価は、別件として依頼され実施した。
+併用方式は製品には未実装である。以下のQEMU案は初回調査時点では未実施だったが、
+その後に試験専用の写しで検証した。結果は本節末尾を参照する。
 
 ## 併用方式のQEMU事前検証案
 
-**まだ実行していない。** 製品sourceを直す前に、試験専用の写しで行う。
+以下は初回調査時点の検証案である。製品sourceを直す前に、試験専用の写しで行う計画とした。
 
 1. 既存のpatch適用検査を通したimageを対照にする。
    有線readyの期待は既存`expect_wired_ready()`だけを新方式へ差し替える。
@@ -154,3 +156,12 @@ backlightの根拠は
 実機では電圧・電流・周囲温度・RSSI・APのDTIM・traffic・輝度を固定し、
 対照と候補を交互に測る。IRQ/wakeup数、latency、disconnect、thermal throttleと
 SDのguest counterも記録する。FTL内部の書込みは別の未確認事項である。
+
+QEMU事前検証の結果は[実験記録](../../experiments/2026-12-15-dual-network-qemu.md)に置いた。
+候補は新規TCPの切替を確認したが、gateway不通では有線経路を維持した。
+Wi-Fi単独のDNSと、基準から未同期だったNTSは受入れ未達である。
+[追加切り分け](../../experiments/2026-12-15-dual-network-services.md)では、
+Wi-Fi側のIPv4 DoT到達とresolver hookの維持を確認した。
+DNSのcold restartとfamily選択、NTSの認証済み受信とpeer再選択を分けて評価する。
+local NTSの四つのserverは同じhost時計を使うため、独立した時刻源の受入れではない。
+製品への併用実装、PS/roaming、Bluetooth、画面の設定は変更していない。

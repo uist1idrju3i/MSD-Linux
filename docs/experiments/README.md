@@ -1,5 +1,7 @@
 # 実験記録
 
+- [DNS・NTSの追加切り分け](2026-12-15-dual-network-services.md)：Wi-Fi側DoT、cold restart、試験CAとlocal NTS serverによる切断後の観測。
+- [有線とWi-FiのQEMU併用検証](2026-12-15-dual-network-qemu.md)：metricと実通信、切替、保存復元、write、初回のDNS/NTSの未達。[初期治具の失敗](2026-12-15-dual-network-qemu-failures.md)も保存。
 - [wpa_supplicant 2.12.2](2026-12-15-wpa-supplicant-2.12.2.md)：dirclean・patch・製品build・host・QEMU・legal-info・SBOMの更新確認。
 
 - [P1のWi-Fi保存の追加受入れ](2026-12-15-p1-wifi-persist-acceptance.md)：修正image、有線・故障・強制停止、socket競合と失敗の証拠。
