@@ -1,0 +1,530 @@
+{
+  "legacy": {
+    "r47-dual-product-02": {
+      "metadata.json": {
+        "baseline": "e6f8008b6ec4fd35c44dc964d7055be11824098c",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "2f4d1cf5711bd502c0670cae47aed0bed4ba22643d3def565d77ca6313c87e62",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "9860b49bf0eb4d7b3358b2e390e9d99cffbe400d131d422b565d089fc6ca9857",
+          "output/r47-dual-product-02/fixture.img": "9a99099a6ff2fd43081871bb3d38f02cc5164dd7f627ea6ffc6d1e11045bdb42"
+        }
+      },
+      "result.json": {
+        "baseline": "e6f8008b6ec4fd35c44dc964d7055be11824098c",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "2f4d1cf5711bd502c0670cae47aed0bed4ba22643d3def565d77ca6313c87e62",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "9860b49bf0eb4d7b3358b2e390e9d99cffbe400d131d422b565d089fc6ca9857",
+          "output/r47-dual-product-02/fixture.img": "9a99099a6ff2fd43081871bb3d38f02cc5164dd7f627ea6ffc6d1e11045bdb42"
+        },
+        "status": 0,
+        "seconds": 843,
+        "reusable_account": true
+      }
+    },
+    "t72-dns-gateway-01": {
+      "metadata.json": {
+        "baseline": "ad13485af806d9c44a5cca6352d6bd9f151326a1",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "db31a3489edf9b2aadf10ac0219206635b5a4a639ac121689254c8cf57195048",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-dns-gateway-01/fixture.img": "495e69bc96bfaae8aabbc7a47f808a80dd9b040e273c0a597b3a1e7a57670d0f",
+          "tests/msd-network/dns-gateway-guest.sh": "02c72230545d3857723c99a2c89f14af3d306f24120a70050bfd7fdb52e42633"
+        }
+      },
+      "result.json": {
+        "baseline": "ad13485af806d9c44a5cca6352d6bd9f151326a1",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "db31a3489edf9b2aadf10ac0219206635b5a4a639ac121689254c8cf57195048",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-dns-gateway-01/fixture.img": "495e69bc96bfaae8aabbc7a47f808a80dd9b040e273c0a597b3a1e7a57670d0f",
+          "tests/msd-network/dns-gateway-guest.sh": "02c72230545d3857723c99a2c89f14af3d306f24120a70050bfd7fdb52e42633"
+        },
+        "status": 0,
+        "seconds": 364,
+        "reusable_account": true
+      }
+    },
+    "t72-off-baseline-01": {
+      "metadata.json": {
+        "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-off-baseline-01/fixture.img": "0fd57952dd3692a55caa4550028bde14928be3149f0103f469b84cbfb61c20dc",
+          "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+        }
+      },
+      "result.json": {
+        "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+          "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-off-baseline-01/fixture.img": "0fd57952dd3692a55caa4550028bde14928be3149f0103f469b84cbfb61c20dc",
+          "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+        },
+        "status": 0,
+        "seconds": 358,
+        "reusable_account": true
+      }
+    },
+    "t72-off-after-01": {
+      "metadata.json": {
+        "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+          "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-off-after-01/fixture.img": "c51ec3de13da77423185f377e7150494f3d800ac92d9b5da6740902f5d4a545d",
+          "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+        }
+      },
+      "result.json": {
+        "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "dns-gateway",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+          "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+          "output/t72-off-after-01/fixture.img": "c51ec3de13da77423185f377e7150494f3d800ac92d9b5da6740902f5d4a545d",
+          "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+        },
+        "status": 0,
+        "seconds": 305,
+        "reusable_account": true
+      }
+    },
+    "dual-product-wpa2-01": {
+      "metadata.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-wpa2-01/fixture.img": "86c8275fb4c3c6a29ec7c9c5f7aa548e506758c0ded66e0b84b8ca490aa6d7d8"
+        }
+      },
+      "result.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-wpa2-01/fixture.img": "86c8275fb4c3c6a29ec7c9c5f7aa548e506758c0ded66e0b84b8ca490aa6d7d8"
+        },
+        "status": 1,
+        "seconds": 907,
+        "reusable_account": true
+      }
+    },
+    "dual-product-sae-01": {
+      "metadata.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "sae",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-sae-01/fixture.img": "c6d10786d81172ca0cbb090a423e1add541c7a667fa83ca26963d9942715de1f"
+        }
+      },
+      "result.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "sae",
+        "scenario": "full",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-sae-01/fixture.img": "c6d10786d81172ca0cbb090a423e1add541c7a667fa83ca26963d9942715de1f"
+        },
+        "status": 0,
+        "seconds": 1151,
+        "reusable_account": true
+      }
+    },
+    "dual-product-timing-wpa2-01": {
+      "metadata.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "timing",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-timing-wpa2-01/fixture.img": "1a4c93fd77707846396e36d2aba44549c1bc0b7b7880a8764954e205d47e810f"
+        }
+      },
+      "result.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "wpa2",
+        "scenario": "timing",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-timing-wpa2-01/fixture.img": "1a4c93fd77707846396e36d2aba44549c1bc0b7b7880a8764954e205d47e810f"
+        },
+        "status": 1,
+        "seconds": 234,
+        "reusable_account": true
+      }
+    },
+    "dual-product-timing-sae-01": {
+      "metadata.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "sae",
+        "scenario": "timing",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-timing-sae-01/fixture.img": "74c198ce588b76715c9fb3ed08c68646cd363de40c758af3c821305b145e6168"
+        }
+      },
+      "result.json": {
+        "baseline": "d4fd23a89923a640cf7a329d64f85a4fdf1fdae4",
+        "mode": "product",
+        "auth": "sae",
+        "scenario": "timing",
+        "build": "output-kernel-hardening-product",
+        "seed": "output/wpa-2.12.2-hwsim/disk.img",
+        "sha256": {
+          "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "1c299b42cb513173f760d46846abbb97c0283be195f07e6f8185af6d71c988ab",
+          "tests/msd-network/dual_qemu.py": "16dbd3141a02583f9dd9cab4e140050f6e949f664885160b514127c080cc2e81",
+          "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+          "tests/msd-network/dual-fixture.c": "57d40b0a30340b9b70a57eae60a64ae82d609653f21015a64b9c5eff2d0aaf58",
+          "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+          "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+          "output/dual-product-timing-sae-01/fixture.img": "74c198ce588b76715c9fb3ed08c68646cd363de40c758af3c821305b145e6168"
+        },
+        "status": 1,
+        "seconds": 234,
+        "reusable_account": true
+      }
+    }
+  },
+  "measurements": {
+    "t73-boot-write-02": {
+      "head": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+      "reference": "output/r47-dual-product-02",
+      "runs": [
+        {
+          "phase": "stale-seed",
+          "status": 0,
+          "seconds": 144
+        },
+        {
+          "phase": "same-disk-restart",
+          "status": 0,
+          "seconds": 133
+        }
+      ],
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output/t73-boot-write-02/original.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+        "output/t73-boot-write-02/instrumented.squashfs": "b1dcd33989ca964f1ec8dafe031ae105fac0027ee79bce3d617d4a1bd00c40be",
+        "tests/msd-network/boot_write_qemu.py": "dc5fd2e87c6bc32f4808f2ad0bd656dddbe59aa1b567a5c8d4642ae6fd4bcc03",
+        "tests/msd-network/boot-write-snapshot.sh": "1abec0fd968210e9b505d66104a989ba835a5d5764acbf9c0592f24f0d16b541"
+      },
+      "changes": [
+        "S00/S03/S98/S99zz RAM snapshots",
+        "rauc-version xtrace and save_floor snapshots"
+      ],
+      "stop": "QMP quit after syncfs and idle; no guest shutdown"
+    },
+    "t73-boot-write-03": {
+      "head": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+      "reference": "output/r47-dual-product-02",
+      "runs": [
+        {
+          "phase": "stale-seed",
+          "status": 0,
+          "seconds": 161
+        },
+        {
+          "phase": "same-disk-restart",
+          "status": 0,
+          "seconds": 147
+        }
+      ],
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output/t73-boot-write-03/original.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+        "output/t73-boot-write-03/instrumented.squashfs": "15fec65793650631911ba9c7db0de5efba9820055fea9029f1e11652f484c34b",
+        "tests/msd-network/boot_write_qemu.py": "a6f5f1d548f82e03f9da4fda05441e8449b3d0f43399b9209f6029e2fc71f26d",
+        "tests/msd-network/boot-write-snapshot.sh": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25"
+      },
+      "changes": [
+        "S00/S03/S98/S99zz RAM snapshots",
+        "rauc-version xtrace and save_floor snapshots"
+      ],
+      "stop": "QMP quit after syncfs and idle; no guest shutdown"
+    },
+    "t73-boot-write-04": {
+      "head": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+      "reference": "output/r47-dual-product-02",
+      "runs": [
+        {
+          "phase": "stale-seed",
+          "status": 0,
+          "seconds": 160
+        }
+      ],
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output/t73-boot-write-04/original.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+        "output/t73-boot-write-04/instrumented.squashfs": "d6e2115821a3c885422eed8d6d668c758a8747d0d546f262f21d5af0a5cae957",
+        "tests/msd-network/boot_write_qemu.py": "bcc9ea8650a03c23c36f880c8657bfae44ffd96357d94c36f6c479956d894d80",
+        "tests/msd-network/boot-write-snapshot.sh": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25"
+      },
+      "changes": [
+        "S00/S03/S98/S99zz RAM snapshots",
+        "rauc-version xtrace and save_floor snapshots"
+      ],
+      "stop": "QMP quit after syncfs and idle; no guest shutdown"
+    }
+  },
+  "missing": [
+    "initial host source-drift failure: tool output only",
+    "03 tick sectors: empty, not zero-filled"
+  ],
+  "csv_sha256": "649a6d2645972f1ae9f477df98a245ee649ef96be202e7350b2e51f70d0dae82",
+  "rows": 264,
+  "regular_boots": 2,
+  "logs": {
+    "output/dual-product-sae-01/guest.log": "3e52df4a10c5df1ff45127bfaa1e8dabe2f896702a084f9b506636558693b2de",
+    "output/dual-product-sae-01/metadata.json": "af5acc493a25384e635cc4d21b0181d517f6e947bcf68c1303be4de93479525e",
+    "output/dual-product-sae-01/result.json": "f1e4b80fc06239977c38d8dffa3e21ffc35dfe3a41e6485e1e72a6365d668e2e",
+    "output/dual-product-sae-01/serial.log": "829c7e75e72d3ade9b48b68aba9ec04aecb6ccf20fa0623a050bf67deb3b9edc",
+    "output/dual-product-timing-sae-01/guest.log": "ce5bd85fd2c19c63d020b45fb682463545faa0484be969cab2880c385b5015d8",
+    "output/dual-product-timing-sae-01/metadata.json": "773a06ba37ab20c75cdd0275aa044db0e4dce940a9203cc18e9e09332e67bb95",
+    "output/dual-product-timing-sae-01/result.json": "caf6cd549d368008377b8b301aac553aaabffa6075c6e2a6701dd6cd3ca99c08",
+    "output/dual-product-timing-sae-01/serial.log": "bd64f3cb323f0cb0632ed0544e2fbbc92e0eedc61cc38f9c2990cb5d8c3e4b45",
+    "output/dual-product-timing-wpa2-01/guest.log": "42f21825c58315dd7b6155046d135bff5afb6dae0df167f2e6ff7d9dede6a5e5",
+    "output/dual-product-timing-wpa2-01/metadata.json": "00551a242cae86e1938f8b85ecfbb4fe3d8d965216124e823d44a0b745af3f17",
+    "output/dual-product-timing-wpa2-01/result.json": "27016eec4ba539214bee4b1b74d5bfadf770af3ef4b54fdc1753b7f6266f15b1",
+    "output/dual-product-timing-wpa2-01/serial.log": "f784b8215f0e3532830b4f5279a8878fc150f26e428cc674f87f65e1ced90cf0",
+    "output/dual-product-wpa2-01/guest.log": "0abc0702d78ab566a04111d38702413130e68773d670abe2c21f31323420849c",
+    "output/dual-product-wpa2-01/metadata.json": "22d0219260601dcac871e0d5986b5285b8b792e0b66ba374a0cd5e980c899b57",
+    "output/dual-product-wpa2-01/result.json": "6af79318e6f3721545eab58a45713dd47ffc106952562994581851304cd3061e",
+    "output/dual-product-wpa2-01/serial.log": "8979872fa79d4f80394cd8186f11db668f936b58ae03f8f55b6ef9dff252e05f",
+    "output/r47-dual-product-02/guest.log": "0586f1a1a54a7473e848cf901ff0f226418824f66f565cd7803035c796f3709c",
+    "output/r47-dual-product-02/metadata.json": "00578dd94f19e3269b5654b34a1aeec883e7b6134634a84b967fafa6ed2b9aeb",
+    "output/r47-dual-product-02/result.json": "fb5e5f967611048d63c4628c915b2fb091d28b26b3ed5f400301bb527f9d5bd6",
+    "output/r47-dual-product-02/serial.log": "faf000e4a3e645d04d9856849f2df808320a87f894478ddb7d8be7f792d095b3",
+    "output/t72-dns-gateway-01/guest.log": "6226d57e2c37402d0ee542dec60b3d140e0d8df2ac59721535a70eb5954e9b13",
+    "output/t72-dns-gateway-01/metadata.json": "009776ef7add898e62dac8c137292d48beb8cfadf0ef5632eccaf9eee9dd73dd",
+    "output/t72-dns-gateway-01/result.json": "83e8b8cba4432298d6444423fd0c9f706583d0d985081d9dab1c2e2bfc96aac6",
+    "output/t72-dns-gateway-01/serial.log": "0dbbb374c14a62575022c9e2d287980fb9c32edcf27e0cfe89b6773d1db1a955",
+    "output/t72-off-after-01/guest.log": "880bfee816cc2e75a7bf525b3a97b3bc6081aff8ff1dc46bc0215b483e275ae2",
+    "output/t72-off-after-01/metadata.json": "35f7df2912dac761b1df9b4bea4921311a254aeb762ae710a6901bfbf84bf2d8",
+    "output/t72-off-after-01/result.json": "5f7a699d3a03f00758de0596e33c3889ffb1a9d621ca82c53bb61670d05ae8f1",
+    "output/t72-off-after-01/serial.log": "458130ca990c8e512f3b7ccdf3e39c975a65974a89ee43192f0149c0b295a43a",
+    "output/t72-off-baseline-01/guest.log": "d74dc84f12bed9e2192395dc65cca34f6535aded8eb08181944674abef7da6e1",
+    "output/t72-off-baseline-01/metadata.json": "2decc47043631843f193ac646990c8066051cadced196b708af7c04c8f864b30",
+    "output/t72-off-baseline-01/result.json": "cac010640d89873abd11ab4eb84ccff6a8ec1da736043ed5d8587c30b3e6b0df",
+    "output/t72-off-baseline-01/serial.log": "339a6d9f12a0341257576de2dffe67c946ce5236412562547946ed66427c5fc2",
+    "output/t73-boot-write-01.log": "0513cfb30b19144712b067701b2f0de68d17a05462b80f2bc1ffe6c201814b83",
+    "output/t73-boot-write-02/metadata.json": "bf57bd037f26a8de60f37c10a75c9a0fe0b4f227674040ee68b5ce06dc26df39",
+    "output/t73-boot-write-02/root/usr/libexec/msd/rauc-version": "e7d1cb828ab92055d4d89365d4a689825a8957dc6ad47eb77612273757a9476d",
+    "output/t73-boot-write-02/root/usr/libexec/msd/t73-snapshot": "1abec0fd968210e9b505d66104a989ba835a5d5764acbf9c0592f24f0d16b541",
+    "output/t73-boot-write-02/same-disk-restart/guest.log": "4a0d1956b3df49f814ec26d37dbbf6d0b91ca584e316262bec11fc53c456a243",
+    "output/t73-boot-write-02/same-disk-restart/serial.log": "5da72d9d126007fae2a47cea3b183b7f5068a2c51aecd0eb9ed3969c52c0fdb8",
+    "output/t73-boot-write-02/same-disk-restart/serial.log.diagnostic.json": "0a7294004365136431591b74ad00f7ba6afdfdc0c35f29201af943b98d1ec8a6",
+    "output/t73-boot-write-02/same-disk-restart/serial.process.json": "691333b5a9a3ecc04f1e649c3a338a0ab846229fc64d08e035e4cabab6b45499",
+    "output/t73-boot-write-02/stale-seed/guest.log": "f73dbdbeda7163cf17f5a8e6f4623c81b7c087bcfaf11250f9f93a3f6f7393e7",
+    "output/t73-boot-write-02/stale-seed/serial.log": "6f4d1d6c92274c21746bc720122203544858e1798f48a0b96f47fcfac38b9f94",
+    "output/t73-boot-write-02/stale-seed/serial.log.diagnostic.json": "a039a82252f4cb5c25d3dd64a095def37afd57ce3ad74cc07ee88ed1fe968c3c",
+    "output/t73-boot-write-02/stale-seed/serial.process.json": "3d25786421b11fb5a3ac51fb1eb1ff310127d0ae7ca666c296c4cd67ade22db7",
+    "output/t73-boot-write-02.log": "694e40625af24703288f039714da85e2a736559577def077df17eb75688a1628",
+    "output/t73-boot-write-03/metadata.json": "751d761fb6872b6b07a5c91f4d38356b7f2b2351275eee9c54d517693291fee8",
+    "output/t73-boot-write-03/root/usr/libexec/msd/rauc-version": "e7d1cb828ab92055d4d89365d4a689825a8957dc6ad47eb77612273757a9476d",
+    "output/t73-boot-write-03/root/usr/libexec/msd/t73-snapshot": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25",
+    "output/t73-boot-write-03/same-disk-restart/guest.log": "828f9a84c30ea0c252d02b12b07bbf27fef5433fe9b7ba0aa0fc89c5c237f7fa",
+    "output/t73-boot-write-03/same-disk-restart/serial.log": "b24c5935912c74527100f32a551b876b0f11880fd6f6279dd511508e3b5c3470",
+    "output/t73-boot-write-03/same-disk-restart/serial.log.diagnostic.json": "e27ae7d02aa94ff9e12a870da3d9297df6d246d632b8351907c8c78c7780957f",
+    "output/t73-boot-write-03/same-disk-restart/serial.process.json": "2498500502b5f59f364526c8726d79e831a89bf1878d5f4894318c41c3f98c82",
+    "output/t73-boot-write-03/stale-seed/guest.log": "392247c130309207f9591aa49813cda12cc036a1841daeb17a2d33ca5b965de2",
+    "output/t73-boot-write-03/stale-seed/serial.log": "d5811083a8ef364b0d7ade239d087efc0f4d0d6977125b01fd120cd91a183844",
+    "output/t73-boot-write-03/stale-seed/serial.log.diagnostic.json": "bffd119da6049a90525d9c05f4b9e9e4cf974524341e203143c4502bfb45c686",
+    "output/t73-boot-write-03/stale-seed/serial.process.json": "3d25786421b11fb5a3ac51fb1eb1ff310127d0ae7ca666c296c4cd67ade22db7",
+    "output/t73-boot-write-03.log": "16d3908dc562f10fa2d25c2fbf8f705ec8f845d61e519ee44a67105929c3b814",
+    "output/t73-boot-write-04/metadata.json": "e011b059abc3e9f3d318cea01ea4bfb18d1e301255b7b35ec0650d24b9930a5a",
+    "output/t73-boot-write-04/root/usr/libexec/msd/rauc-version": "e7d1cb828ab92055d4d89365d4a689825a8957dc6ad47eb77612273757a9476d",
+    "output/t73-boot-write-04/root/usr/libexec/msd/t73-snapshot": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25",
+    "output/t73-boot-write-04/stale-seed/guest.log": "3da5a271ccf215c737f8016f4bbe4a309cd7b14e294866c9247d49817203e85d",
+    "output/t73-boot-write-04/stale-seed/serial.log": "9e38dbc3e85444afbdb415e4ea8eca0281692f3731209948d4c32bf8cab7da93",
+    "output/t73-boot-write-04/stale-seed/serial.log.diagnostic.json": "7bfea50373d07685dc260691a739ebfbfe7186468c7f0d482a2582da08da263f",
+    "output/t73-boot-write-04/stale-seed/serial.process.json": "3d25786421b11fb5a3ac51fb1eb1ff310127d0ae7ca666c296c4cd67ade22db7",
+    "output/t73-boot-write-04.log": "e07bdd266dd5f5dc602dd85ad8e4795a18fb151e7462c65e9870b049e8bf5405",
+    "output/t73-container.log": "9831a63742093e84109774d5785c3cd4388d9afd990c00eb04448457e2a2833c",
+    "output/t73-host-04.log": "f9509899b0785aa5fe98a7f1fd4861ef5254a839521cb915b3596c7a969a95bb",
+    "output/t73-host-final.log": "53b77ed73b881186e0f76e3a51bce55b2d9b1423f4fc18759eb12e7a5b519b65",
+    "output/t73-host.log": "ca79dcdf51b9c5da7857508bc8d19bbe59c2caa461f0158153993999cb469bb6",
+    "output/t73-versions.log": "12a065660fe5b0b167b611da25a057626e651e3422235c9ae7d43ec29d384e79"
+  },
+  "archive": {
+    "path": "output/t73-boot-write-evidence-01.tar.gz",
+    "sha256": "1f3fc545f32cde1aaa8ace77d8e957f0b8909ae6acc5a0c0fde8dc1f2b6ae0e9",
+    "files": 70
+  }
+}
