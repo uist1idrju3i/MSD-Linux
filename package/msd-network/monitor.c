@@ -48,7 +48,7 @@ static int wired_refresh(void)
         if (!wired_snapshot(&wired)) return 0;
     return -1;
 }
-static int check(void)
+static int check_until(long long deadline)
 {
     pid_t parent = getpid(), child = fork();
     if (child < 0) return -1;
@@ -57,7 +57,6 @@ static int check(void)
         execl(FIREWALL_CHECK, "msd-firewall", "check", (char *)NULL); _exit(127);
     }
     (void)setpgid(child, child);
-    long long deadline = now() + 2000;
     int status;
     do {
         pid_t result = waitpid(child, &status, WNOHANG);
@@ -67,6 +66,16 @@ static int check(void)
     } while (!stopped && now() < deadline);
     (void)kill(-child, SIGKILL);
     while (waitpid(child, &status, 0) < 0 && errno == EINTR) {}
+    return -1;
+}
+static int check(void)
+{
+    return check_until(now() + 2000);
+}
+static int initial_check(void)
+{
+    for (int attempt = 0; attempt < 2 && !stopped; attempt++)
+        if (!check_until(now() + 5000)) return 0;
     return -1;
 }
 static int events_open(void)
@@ -125,6 +134,7 @@ static int listener_open(void)
 }
 static int request_check(int listener)
 {
+    static bool initial_request = true;
     int fd = accept4(listener, NULL, NULL, SOCK_CLOEXEC | SOCK_NONBLOCK);
     if (fd < 0) return errno == EAGAIN || errno == EINTR ? 0 : -1;
     struct ucred peer;
@@ -146,7 +156,8 @@ static int request_check(int listener)
         if (peer.uid || request.ifindex || request.generation) goto done;
     } else if ((request.operation != CHECK_CONNECT && request.operation != CHECK_RETRY) ||
                !request.generation || !if_indextoname(request.ifindex, name)) goto done;
-    result = check();
+    result = request.operation == CHECK_START && initial_request ? initial_check() : check();
+    if (request.operation == CHECK_START) initial_request = false;
     request.operation = result ? CHECK_DENIED : CHECK_ALLOWED;
     (void)send(fd, &request, sizeof(request), MSG_NOSIGNAL);
 done:
@@ -181,7 +192,7 @@ static int startup_check(void)
             struct pollfd waiting = {.fd = fd, .events = POLLIN};
             int failed = getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) || peer.uid ||
                 send(fd, &request, sizeof(request), MSG_NOSIGNAL) != sizeof(request) ||
-                poll(&waiting, 1, 3000) != 1 || recv(fd, &request, sizeof(request), MSG_TRUNC) != sizeof(request) ||
+                poll(&waiting, 1, 25000) != 1 || recv(fd, &request, sizeof(request), MSG_TRUNC) != sizeof(request) ||
                 request.operation != CHECK_ALLOWED || request.ifindex || request.generation;
             close(fd); return failed;
         }
@@ -204,7 +215,7 @@ int main(int argc, char **argv)
     int routes = wired_socket(RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV6_IFADDR);
     pid_t children[2] = {-1, -1};
     if (routes < 0 || events < 0 || (listener = listener_open()) < 0 ||
-        check() || wired_refresh()) goto done;
+        initial_check() || wired_refresh()) goto done;
     children[0] = launch("wifi", &links[0]);
     children[1] = launch("dhcp", &links[1]);
     if (children[0] < 0 || children[1] < 0) goto done;

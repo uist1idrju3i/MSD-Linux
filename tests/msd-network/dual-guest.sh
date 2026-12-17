@@ -171,6 +171,7 @@ case "$1" in
         for log in /run/msd-network/*.log /run/msd-dns/*.log /run/msd-time/ntp/*.log /run/hwsim/ap.log; do
             test ! -f "$log" || cat "$log"
         done
+        printf 'DUAL_FINAL_SECTORS='; awk '{print $7}' /sys/class/block/mmcblk0/stat
         ;;
     *) exit 1 ;;
 esac

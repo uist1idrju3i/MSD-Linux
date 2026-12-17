@@ -155,8 +155,18 @@ disconnect後のretryでは接続できず、connectで資格情報を入れ直�
 rootの`msd-firewall-monitor`が`NFNLGRP_NFTABLES`を購読する。
 network起動時、connect開始時、明示retry前、nftablesの各変更通知で
 `msd-firewall check`を実行する。markerだけの判定には置き換えない。
-check失敗、2秒の期限超過、通知欠損や監視異常では両daemonを停止する。
+稼働中はcheck失敗、2秒の期限超過、通知欠損や監視異常で両daemonを停止する。
 自動復旧はせず、規則を直してserviceを明示的に起動し直す。
+
+初回検査は1回5秒、最大2回の試行を許し、成功するまでnetwork子を起動しない。
+続く最初のroot専用CHECK_STARTも同じ起動時の期限と再試行を使う。
+以後のCHECK_START、Wi-Fi要求、変更通知の検査は従来の2秒のままとする。
+最終失敗時の停止は変えない。S45のclientは接続を5秒、replyを25秒待つ。
+reply待ちは2段の起動検査の計20秒に余裕を加えた値である。
+clientの待機予算は計30秒で、scheduleの遅れや子の回収時間は含まない。
+S45全体の停止処理やrestoreも別であり、起動全体の30秒上限ではない。
+検査前から既存の0%と中断可の表示を出し、成功後だけ100%を出す。
+[R51の条件と検証](../experiments/2026-12-17-r51-monitor-initial-check.md)を参照。
 
 監視processは各launcherとsocketpairで接続する。
 launcherはdaemonの親として残り、監視終了によるsocket切断又は親終了signalで
@@ -206,7 +216,7 @@ R48の利用者判断によりminpoll/maxpollは変更せず、分単位の復�
 130秒を復帰の固定時間や上限とはしない。
 NTS認証、4 serverとminsane 3、既存の同期gate、RAM状態と通常書込み0は変えない。
 [比較と採否の記録](../experiments/2026-12-16-r48-nts-holdover.md)を参照。
-S45初回firewall checkの負荷依存の失敗は別件のR51で追跡し、ここでは修正しない。
+S45初回firewall checkの負荷依存の失敗は別件のR51で扱い、NTS設定は変えない。
 
 ## TLSと権限
 

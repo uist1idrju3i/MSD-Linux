@@ -1,7 +1,9 @@
 # 実験記録
 
+- [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
+
 - [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：既定pollを維持し分単位の復帰待ちを受容する利用者判断で完了。比較値と通常書込み0の記録。
-- [R48調査で見つかったS45起動失敗](2026-12-17-r48-s45-startup.md)：初回checkの2秒制限到達を再現。R51として別branchの修正待ち。
+- [R48調査で見つかったS45起動失敗](2026-12-17-r48-s45-startup.md)：初回checkの2秒制限到達を再現した履歴。当時は製品未修正で、対処はR51へ記録。
 - [R50の版下限同期](2026-12-16-r50-floor-syncfs.md)：全save_floor callerの同期をprogress内で待ち、回復後の遅延writeと通常再起動を対照測定する。
 - [task 73のboot書込み](2026-12-16-t73-boot-write-272.md)：旧seedの版下限回復272 sectorsと遅延commit、同じdiskの通常再起動0を分ける。
 - [task 72のDNS_OFF再検査](2026-12-16-t72-dns-off-recheck.md)：停止中だけ10秒周期とlink/address/route通知を使い、2秒の最小間隔・通知失敗時の継続・前後の復帰を確認。

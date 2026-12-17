@@ -17,6 +17,19 @@ HERE = Path(__file__).resolve().parent
 
 
 class Holdover(unittest.TestCase):
+    def test_startup_only_excludes_auth_and_measures_before_gate(self):
+        script = r48.diagnostic_setup((HERE / "dual-guest.sh").read_text())
+        startup = r48.startup_gate_script(script)
+        setup = startup.split("    up)")[0]
+        self.assertNotIn('/run/hwsim/helper manage "$2"', setup)
+        self.assertIn('sleep 10', startup)
+        self.assertLess(startup.index("R51_START_SECTORS="),
+                        startup.index("if /bin/sh -x /etc/init.d/S45msd-network start"))
+        self.assertIn("snapshot setup", startup)
+        for invalid in ("", script.replace('        sleep 8', '        sleep 9')):
+            with self.assertRaises(ValueError):
+                r48.startup_gate_script(invalid)
+
     def test_startup_report_uses_lf_and_retains_a_successful_control(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

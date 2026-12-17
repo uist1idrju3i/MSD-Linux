@@ -1,0 +1,1164 @@
+run,mode,auth,run_status,kind,phase,value,unit,status,raw,evidence
+r51-parallel-01,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-01/qemu/result.json
+r51-parallel-02,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-02/qemu/result.json
+r51-parallel-03,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-03/qemu/result.json
+r51-parallel-04,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-04/qemu/result.json
+r51-parallel-05,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-05/qemu/result.json
+r51-parallel-06,unknown,unknown,incomplete,run,whole,,s,failed,,output/r51-parallel-06/qemu/result.json
+r51-parallel-07,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-07/qemu/result.json
+r51-parallel-07,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-07/qemu/guest.log:2
+r51-parallel-07,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-07/qemu/guest.log:3
+r51-parallel-07,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-07/qemu/guest.log:14
+r51-parallel-07,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-07/qemu/guest.log:15
+r51-parallel-07,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-07/qemu/guest.log:16
+r51-parallel-07,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-07/qemu/guest.log:322
+r51-parallel-07,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-07/qemu/guest.log:325
+r51-parallel-07,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=717 phy=1,output/r51-parallel-07/qemu/guest.log:327
+r51-parallel-07,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=719,output/r51-parallel-07/qemu/guest.log:328
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:544
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:566
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:567
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:568
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:569
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:570
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:571
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:572
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:573
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:574
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:575
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:576
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:577
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:578
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:579
+r51-parallel-07,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-07/qemu/guest.log:580
+r51-parallel-08,unknown,wpa2,1,run,whole,354,s,failed,,output/r51-parallel-08/qemu/result.json
+r51-parallel-08,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-08/qemu/guest.log:2
+r51-parallel-08,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-08/qemu/guest.log:3
+r51-parallel-08,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-08/qemu/guest.log:14
+r51-parallel-08,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-08/qemu/guest.log:15
+r51-parallel-08,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-08/qemu/guest.log:16
+r51-parallel-08,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-08/qemu/guest.log:321
+r51-parallel-08,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-08/qemu/guest.log:324
+r51-parallel-08,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=716 phy=1,output/r51-parallel-08/qemu/guest.log:326
+r51-parallel-08,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=718,output/r51-parallel-08/qemu/guest.log:327
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:565
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:566
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:567
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:568
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:569
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:570
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:571
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:572
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:573
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:574
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:575
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:576
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:577
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:578
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:579
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:580
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:581
+r51-parallel-08,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-08/qemu/guest.log:582
+r51-parallel-09,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-09/qemu/result.json
+r51-parallel-09,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-09/qemu/guest.log:2
+r51-parallel-09,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-09/qemu/guest.log:3
+r51-parallel-09,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-09/qemu/guest.log:14
+r51-parallel-09,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-09/qemu/guest.log:15
+r51-parallel-09,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-09/qemu/guest.log:16
+r51-parallel-09,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-09/qemu/guest.log:321
+r51-parallel-09,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-09/qemu/guest.log:324
+r51-parallel-09,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=713 phy=1,output/r51-parallel-09/qemu/guest.log:326
+r51-parallel-09,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=715,output/r51-parallel-09/qemu/guest.log:327
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:543
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:565
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:566
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:567
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:568
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:569
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:570
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:571
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:572
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:573
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:574
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:575
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:576
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:577
+r51-parallel-09,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-09/qemu/guest.log:578
+r51-parallel-10,unknown,wpa2,1,run,whole,368,s,failed,,output/r51-parallel-10/qemu/result.json
+r51-parallel-10,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-10/qemu/guest.log:2
+r51-parallel-10,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-10/qemu/guest.log:3
+r51-parallel-10,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-10/qemu/guest.log:14
+r51-parallel-10,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-10/qemu/guest.log:15
+r51-parallel-10,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-10/qemu/guest.log:16
+r51-parallel-10,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-10/qemu/guest.log:321
+r51-parallel-10,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-10/qemu/guest.log:324
+r51-parallel-10,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=716 phy=1,output/r51-parallel-10/qemu/guest.log:326
+r51-parallel-10,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=718,output/r51-parallel-10/qemu/guest.log:327
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:565
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:566
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:567
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:568
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:569
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:570
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:571
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:572
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:573
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:574
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:575
+r51-parallel-10,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-10/qemu/guest.log:576
+r51-parallel-11,unknown,wpa2,1,run,whole,359,s,failed,,output/r51-parallel-11/qemu/result.json
+r51-parallel-11,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-11/qemu/guest.log:2
+r51-parallel-11,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-11/qemu/guest.log:3
+r51-parallel-11,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-11/qemu/guest.log:14
+r51-parallel-11,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-11/qemu/guest.log:15
+r51-parallel-11,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-11/qemu/guest.log:16
+r51-parallel-11,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-11/qemu/guest.log:322
+r51-parallel-11,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-11/qemu/guest.log:325
+r51-parallel-11,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=716 phy=1,output/r51-parallel-11/qemu/guest.log:327
+r51-parallel-11,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=718,output/r51-parallel-11/qemu/guest.log:328
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:544
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:566
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:567
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:568
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:569
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:570
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:571
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:572
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:573
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:574
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:575
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:576
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:577
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:578
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:579
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:580
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:581
+r51-parallel-11,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-11/qemu/guest.log:582
+r51-parallel-12,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-12/qemu/result.json
+r51-parallel-12,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-12/qemu/guest.log:2
+r51-parallel-12,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-12/qemu/guest.log:3
+r51-parallel-12,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-12/qemu/guest.log:14
+r51-parallel-12,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-12/qemu/guest.log:15
+r51-parallel-12,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-12/qemu/guest.log:16
+r51-parallel-12,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-12/qemu/guest.log:321
+r51-parallel-12,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-12/qemu/guest.log:324
+r51-parallel-12,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=715 phy=1,output/r51-parallel-12/qemu/guest.log:326
+r51-parallel-12,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=717,output/r51-parallel-12/qemu/guest.log:327
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:565
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:566
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:567
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:568
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:569
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:570
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:571
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:572
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:573
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:574
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:575
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:576
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:577
+r51-parallel-12,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-12/qemu/guest.log:578
+r51-parallel-13,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-13/qemu/result.json
+r51-parallel-13,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-13/qemu/guest.log:2
+r51-parallel-13,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-13/qemu/guest.log:3
+r51-parallel-13,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-13/qemu/guest.log:14
+r51-parallel-13,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-13/qemu/guest.log:15
+r51-parallel-13,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-13/qemu/guest.log:16
+r51-parallel-13,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-13/qemu/guest.log:322
+r51-parallel-13,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-13/qemu/guest.log:325
+r51-parallel-13,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=718 phy=1,output/r51-parallel-13/qemu/guest.log:327
+r51-parallel-13,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=720,output/r51-parallel-13/qemu/guest.log:328
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:544
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:566
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:567
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:568
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:569
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:570
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:571
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:572
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:573
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:574
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:575
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:576
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:577
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:578
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:579
+r51-parallel-13,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-13/qemu/guest.log:580
+r51-parallel-14,unknown,wpa2,1,run,whole,354,s,failed,,output/r51-parallel-14/qemu/result.json
+r51-parallel-14,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-14/qemu/guest.log:2
+r51-parallel-14,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-14/qemu/guest.log:3
+r51-parallel-14,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-14/qemu/guest.log:14
+r51-parallel-14,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-14/qemu/guest.log:15
+r51-parallel-14,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-14/qemu/guest.log:16
+r51-parallel-14,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-14/qemu/guest.log:320
+r51-parallel-14,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-14/qemu/guest.log:323
+r51-parallel-14,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=718 phy=1,output/r51-parallel-14/qemu/guest.log:325
+r51-parallel-14,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=720,output/r51-parallel-14/qemu/guest.log:326
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:542
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:564
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:565
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:566
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:567
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:568
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:569
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:570
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:571
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:572
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:573
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:574
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:575
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:576
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:577
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:578
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:579
+r51-parallel-14,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-14/qemu/guest.log:580
+r51-parallel-15,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-15/qemu/result.json
+r51-parallel-15,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-15/qemu/guest.log:2
+r51-parallel-15,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-15/qemu/guest.log:3
+r51-parallel-15,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-15/qemu/guest.log:14
+r51-parallel-15,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-15/qemu/guest.log:15
+r51-parallel-15,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-15/qemu/guest.log:16
+r51-parallel-15,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-15/qemu/guest.log:321
+r51-parallel-15,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-15/qemu/guest.log:324
+r51-parallel-15,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=718 phy=1,output/r51-parallel-15/qemu/guest.log:326
+r51-parallel-15,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=720,output/r51-parallel-15/qemu/guest.log:327
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:565
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:566
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:567
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:568
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:569
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:570
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:571
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:572
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:573
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:574
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:575
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:576
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:577
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:578
+r51-parallel-15,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-15/qemu/guest.log:579
+r51-parallel-16,unknown,wpa2,1,run,whole,365,s,failed,,output/r51-parallel-16/qemu/result.json
+r51-parallel-16,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-16/qemu/guest.log:2
+r51-parallel-16,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-16/qemu/guest.log:3
+r51-parallel-16,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-16/qemu/guest.log:14
+r51-parallel-16,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-16/qemu/guest.log:15
+r51-parallel-16,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-16/qemu/guest.log:16
+r51-parallel-16,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-16/qemu/guest.log:321
+r51-parallel-16,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-16/qemu/guest.log:324
+r51-parallel-16,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=717 phy=1,output/r51-parallel-16/qemu/guest.log:326
+r51-parallel-16,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=719,output/r51-parallel-16/qemu/guest.log:327
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:565
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:566
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:567
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:568
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:569
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:570
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:571
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:572
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:573
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:574
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:575
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:576
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:577
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:578
+r51-parallel-16,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-16/qemu/guest.log:579
+r51-parallel-17,unknown,wpa2,1,run,whole,366,s,failed,,output/r51-parallel-17/qemu/result.json
+r51-parallel-17,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-17/qemu/guest.log:2
+r51-parallel-17,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-17/qemu/guest.log:3
+r51-parallel-17,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-17/qemu/guest.log:14
+r51-parallel-17,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-17/qemu/guest.log:15
+r51-parallel-17,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-17/qemu/guest.log:16
+r51-parallel-17,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-17/qemu/guest.log:322
+r51-parallel-17,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-17/qemu/guest.log:325
+r51-parallel-17,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=718 phy=1,output/r51-parallel-17/qemu/guest.log:327
+r51-parallel-17,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=720,output/r51-parallel-17/qemu/guest.log:328
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:566
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:567
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:568
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:569
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:570
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:571
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:572
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:573
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:574
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:575
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:576
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:577
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:578
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:579
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:580
+r51-parallel-17,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-17/qemu/guest.log:581
+r51-parallel-18,unknown,wpa2,1,run,whole,366,s,failed,,output/r51-parallel-18/qemu/result.json
+r51-parallel-18,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-18/qemu/guest.log:2
+r51-parallel-18,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-18/qemu/guest.log:3
+r51-parallel-18,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-18/qemu/guest.log:14
+r51-parallel-18,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-18/qemu/guest.log:15
+r51-parallel-18,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-18/qemu/guest.log:16
+r51-parallel-18,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-18/qemu/guest.log:321
+r51-parallel-18,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-18/qemu/guest.log:324
+r51-parallel-18,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=720 phy=1,output/r51-parallel-18/qemu/guest.log:326
+r51-parallel-18,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=722,output/r51-parallel-18/qemu/guest.log:327
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:565
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:566
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:567
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:568
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:569
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:570
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:571
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:572
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:573
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:574
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:575
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:576
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:577
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:578
+r51-parallel-18,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-18/qemu/guest.log:579
+r51-parallel-19,unknown,wpa2,1,run,whole,396,s,failed,,output/r51-parallel-19/qemu/result.json
+r51-parallel-19,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-19/qemu/guest.log:2
+r51-parallel-19,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-19/qemu/guest.log:3
+r51-parallel-19,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-19/qemu/guest.log:14
+r51-parallel-19,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-19/qemu/guest.log:15
+r51-parallel-19,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-19/qemu/guest.log:16
+r51-parallel-19,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-19/qemu/guest.log:109
+r51-parallel-19,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-19/qemu/guest.log:112
+r51-parallel-19,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=735 phy=1,output/r51-parallel-19/qemu/guest.log:137
+r51-parallel-19,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=737,output/r51-parallel-19/qemu/guest.log:138
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:354
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:376
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:377
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:378
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:379
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:380
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:381
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:382
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:383
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:384
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:385
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:386
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:387
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:388
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:389
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:390
+r51-parallel-19,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-19/qemu/guest.log:391
+r51-parallel-20,unknown,wpa2,1,run,whole,397,s,failed,,output/r51-parallel-20/qemu/result.json
+r51-parallel-20,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-20/qemu/guest.log:2
+r51-parallel-20,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-20/qemu/guest.log:3
+r51-parallel-20,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-20/qemu/guest.log:14
+r51-parallel-20,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-20/qemu/guest.log:15
+r51-parallel-20,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-20/qemu/guest.log:16
+r51-parallel-20,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-20/qemu/guest.log:109
+r51-parallel-20,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-20/qemu/guest.log:112
+r51-parallel-20,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=736 phy=1,output/r51-parallel-20/qemu/guest.log:137
+r51-parallel-20,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=738,output/r51-parallel-20/qemu/guest.log:138
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:376
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:377
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:378
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:379
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:380
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:381
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:382
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:383
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:384
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:385
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:386
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:387
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:388
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:389
+r51-parallel-20,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-20/qemu/guest.log:390
+r51-parallel-21,unknown,wpa2,1,run,whole,402,s,failed,,output/r51-parallel-21/qemu/result.json
+r51-parallel-21,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-21/qemu/guest.log:2
+r51-parallel-21,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-21/qemu/guest.log:3
+r51-parallel-21,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-21/qemu/guest.log:14
+r51-parallel-21,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-21/qemu/guest.log:15
+r51-parallel-21,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-21/qemu/guest.log:16
+r51-parallel-21,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-21/qemu/guest.log:109
+r51-parallel-21,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-21/qemu/guest.log:112
+r51-parallel-21,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=736 phy=1,output/r51-parallel-21/qemu/guest.log:137
+r51-parallel-21,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=738,output/r51-parallel-21/qemu/guest.log:138
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:376
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:377
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:378
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:379
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:380
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:381
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:382
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:383
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:384
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:385
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:386
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:387
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:388
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:389
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:390
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:391
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:392
+r51-parallel-21,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-21/qemu/guest.log:393
+r51-parallel-22,unknown,wpa2,1,run,whole,397,s,failed,,output/r51-parallel-22/qemu/result.json
+r51-parallel-22,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-22/qemu/guest.log:2
+r51-parallel-22,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-22/qemu/guest.log:3
+r51-parallel-22,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-22/qemu/guest.log:14
+r51-parallel-22,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-22/qemu/guest.log:15
+r51-parallel-22,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-22/qemu/guest.log:16
+r51-parallel-22,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-22/qemu/guest.log:109
+r51-parallel-22,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-22/qemu/guest.log:112
+r51-parallel-22,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=737 phy=1,output/r51-parallel-22/qemu/guest.log:137
+r51-parallel-22,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=739,output/r51-parallel-22/qemu/guest.log:138
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:376
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:377
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:378
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:379
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:380
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:381
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:382
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:383
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:384
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:385
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:386
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:387
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:388
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:389
+r51-parallel-22,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-22/qemu/guest.log:390
+r51-parallel-23,unknown,wpa2,1,run,whole,394,s,failed,,output/r51-parallel-23/qemu/result.json
+r51-parallel-23,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-23/qemu/guest.log:2
+r51-parallel-23,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-23/qemu/guest.log:3
+r51-parallel-23,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-23/qemu/guest.log:14
+r51-parallel-23,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-23/qemu/guest.log:15
+r51-parallel-23,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-23/qemu/guest.log:16
+r51-parallel-23,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-23/qemu/guest.log:109
+r51-parallel-23,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-23/qemu/guest.log:112
+r51-parallel-23,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=735 phy=1,output/r51-parallel-23/qemu/guest.log:137
+r51-parallel-23,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=737,output/r51-parallel-23/qemu/guest.log:138
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:354
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:376
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:377
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:378
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:379
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:380
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:381
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:382
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:383
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:384
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:385
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:386
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:387
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:388
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:389
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:390
+r51-parallel-23,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-23/qemu/guest.log:391
+r51-parallel-24,unknown,wpa2,1,run,whole,395,s,failed,,output/r51-parallel-24/qemu/result.json
+r51-parallel-24,unknown,wpa2,1,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-24/qemu/guest.log:2
+r51-parallel-24,unknown,wpa2,1,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-24/qemu/guest.log:3
+r51-parallel-24,unknown,wpa2,1,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-24/qemu/guest.log:14
+r51-parallel-24,unknown,wpa2,1,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-24/qemu/guest.log:15
+r51-parallel-24,unknown,wpa2,1,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-24/qemu/guest.log:16
+r51-parallel-24,unknown,wpa2,1,network,boot,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-24/qemu/guest.log:109
+r51-parallel-24,unknown,wpa2,1,network,boot,,,observed,inet6 ::1/128 scope host,output/r51-parallel-24/qemu/guest.log:112
+r51-parallel-24,unknown,wpa2,1,HWSIM_AP_NETNS,boot,,,observed,HWSIM_AP_NETNS pid=738 phy=1,output/r51-parallel-24/qemu/guest.log:137
+r51-parallel-24,unknown,wpa2,1,HWSIM_DHCP_STARTED,boot,,,observed,HWSIM_DHCP_STARTED pid=740,output/r51-parallel-24/qemu/guest.log:138
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:354
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:376
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:377
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:378
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:379
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:380
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:381
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:382
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:383
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:384
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:385
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:386
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:387
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:388
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:389
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:390
+r51-parallel-24,unknown,wpa2,1,DHCP_LIMITS_RA_SENT,boot,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-24/qemu/guest.log:391
+r51-parallel-25,unknown,wpa2,0,run,whole,412,s,completed,,output/r51-parallel-25/qemu/result.json
+r51-parallel-25,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-25/qemu/guest.log:2
+r51-parallel-25,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-25/qemu/guest.log:3
+r51-parallel-25,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-25/qemu/guest.log:14
+r51-parallel-25,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-25/qemu/guest.log:15
+r51-parallel-25,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-25/qemu/guest.log:16
+r51-parallel-25,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=387.63,output/r51-parallel-25/qemu/guest.log:85
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-25/qemu/guest.log:87
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-25/qemu/guest.log:90
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-25/qemu/guest.log:92
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-25/qemu/guest.log:93
+r51-parallel-25,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-25/qemu/guest.log:100
+r51-parallel-25,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-parallel-25/qemu/guest.log:101
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-25/qemu/guest.log:106
+r51-parallel-25,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-25/qemu/guest.log:109
+r51-parallel-25,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=734 phy=1,output/r51-parallel-25/qemu/guest.log:134
+r51-parallel-25,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=736,output/r51-parallel-25/qemu/guest.log:135
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:373
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:374
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:375
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:376
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:377
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:378
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:379
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:380
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:381
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:382
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:383
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:384
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:385
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:386
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:387
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:388
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:389
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:390
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:391
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:392
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:393
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:394
+r51-parallel-25,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-25/qemu/guest.log:395
+r51-parallel-26,unknown,wpa2,0,run,whole,411,s,completed,,output/r51-parallel-26/qemu/result.json
+r51-parallel-26,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=800,output/r51-parallel-26/qemu/guest.log:2
+r51-parallel-26,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-26/qemu/guest.log:3
+r51-parallel-26,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-26/qemu/guest.log:14
+r51-parallel-26,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-26/qemu/guest.log:15
+r51-parallel-26,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-26/qemu/guest.log:16
+r51-parallel-26,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=385.53,output/r51-parallel-26/qemu/guest.log:85
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-26/qemu/guest.log:87
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-26/qemu/guest.log:90
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-26/qemu/guest.log:92
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-26/qemu/guest.log:93
+r51-parallel-26,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-26/qemu/guest.log:100
+r51-parallel-26,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1472 delta=0,output/r51-parallel-26/qemu/guest.log:101
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-26/qemu/guest.log:106
+r51-parallel-26,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-26/qemu/guest.log:109
+r51-parallel-26,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=737 phy=1,output/r51-parallel-26/qemu/guest.log:134
+r51-parallel-26,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=739,output/r51-parallel-26/qemu/guest.log:135
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:372
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:373
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:374
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:375
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:376
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:377
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:378
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:379
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:380
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:381
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:382
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:383
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:384
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:385
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:386
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:387
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:388
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:389
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:390
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:391
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:392
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:393
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:394
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:395
+r51-parallel-26,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-26/qemu/guest.log:396
+r51-parallel-27,unknown,wpa2,0,run,whole,411,s,completed,,output/r51-parallel-27/qemu/result.json
+r51-parallel-27,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-27/qemu/guest.log:2
+r51-parallel-27,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-27/qemu/guest.log:3
+r51-parallel-27,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-27/qemu/guest.log:14
+r51-parallel-27,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-27/qemu/guest.log:15
+r51-parallel-27,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-27/qemu/guest.log:16
+r51-parallel-27,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=382.93,output/r51-parallel-27/qemu/guest.log:85
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-27/qemu/guest.log:87
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-27/qemu/guest.log:90
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-27/qemu/guest.log:92
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-27/qemu/guest.log:93
+r51-parallel-27,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-27/qemu/guest.log:100
+r51-parallel-27,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-parallel-27/qemu/guest.log:101
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-27/qemu/guest.log:106
+r51-parallel-27,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-27/qemu/guest.log:109
+r51-parallel-27,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=736 phy=1,output/r51-parallel-27/qemu/guest.log:134
+r51-parallel-27,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=738,output/r51-parallel-27/qemu/guest.log:135
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:351
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:373
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:374
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:375
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:376
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:377
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:378
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:379
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:380
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:381
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:382
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:383
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:384
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:385
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:386
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:387
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:388
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:389
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:390
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:391
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:392
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:393
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:394
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:395
+r51-parallel-27,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-27/qemu/guest.log:396
+r51-parallel-28,unknown,wpa2,0,run,whole,412,s,completed,,output/r51-parallel-28/qemu/result.json
+r51-parallel-28,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-28/qemu/guest.log:2
+r51-parallel-28,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-28/qemu/guest.log:3
+r51-parallel-28,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-28/qemu/guest.log:14
+r51-parallel-28,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-28/qemu/guest.log:15
+r51-parallel-28,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-28/qemu/guest.log:16
+r51-parallel-28,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=387.61,output/r51-parallel-28/qemu/guest.log:85
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-28/qemu/guest.log:87
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-28/qemu/guest.log:90
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-28/qemu/guest.log:92
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-28/qemu/guest.log:93
+r51-parallel-28,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-28/qemu/guest.log:100
+r51-parallel-28,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-parallel-28/qemu/guest.log:101
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-28/qemu/guest.log:106
+r51-parallel-28,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-28/qemu/guest.log:109
+r51-parallel-28,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=737 phy=1,output/r51-parallel-28/qemu/guest.log:134
+r51-parallel-28,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=739,output/r51-parallel-28/qemu/guest.log:135
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253wlan1: nl80211: Ignored unknown event (cmd=15),output/r51-parallel-28/qemu/guest.log:368
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:374
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:375
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:376
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:377
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:378
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:379
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:380
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:381
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:382
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:383
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:384
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:385
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:386
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:387
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:388
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:389
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:390
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:391
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:392
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:393
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:394
+r51-parallel-28,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-28/qemu/guest.log:395
+r51-parallel-29,unknown,wpa2,0,run,whole,414,s,completed,,output/r51-parallel-29/qemu/result.json
+r51-parallel-29,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-29/qemu/guest.log:2
+r51-parallel-29,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-29/qemu/guest.log:3
+r51-parallel-29,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-29/qemu/guest.log:14
+r51-parallel-29,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-29/qemu/guest.log:15
+r51-parallel-29,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-29/qemu/guest.log:16
+r51-parallel-29,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=396.32,output/r51-parallel-29/qemu/guest.log:85
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-29/qemu/guest.log:87
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-29/qemu/guest.log:90
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-29/qemu/guest.log:92
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-29/qemu/guest.log:93
+r51-parallel-29,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-29/qemu/guest.log:100
+r51-parallel-29,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-parallel-29/qemu/guest.log:101
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-29/qemu/guest.log:106
+r51-parallel-29,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-29/qemu/guest.log:109
+r51-parallel-29,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=739 phy=1,output/r51-parallel-29/qemu/guest.log:134
+r51-parallel-29,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=741,output/r51-parallel-29/qemu/guest.log:135
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:352
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:374
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:375
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:376
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:377
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:378
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:379
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:380
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:381
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:382
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:383
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:384
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:385
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:386
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:387
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:388
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:389
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:390
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:391
+r51-parallel-29,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-29/qemu/guest.log:392
+r51-parallel-30,unknown,wpa2,0,run,whole,409,s,completed,,output/r51-parallel-30/qemu/result.json
+r51-parallel-30,unknown,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=672,output/r51-parallel-30/qemu/guest.log:2
+r51-parallel-30,unknown,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-parallel-30/qemu/guest.log:3
+r51-parallel-30,unknown,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-parallel-30/qemu/guest.log:14
+r51-parallel-30,unknown,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-parallel-30/qemu/guest.log:15
+r51-parallel-30,unknown,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-parallel-30/qemu/guest.log:16
+r51-parallel-30,unknown,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=381.17,output/r51-parallel-30/qemu/guest.log:85
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-30/qemu/guest.log:87
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-30/qemu/guest.log:90
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-parallel-30/qemu/guest.log:92
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-parallel-30/qemu/guest.log:93
+r51-parallel-30,unknown,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-parallel-30/qemu/guest.log:100
+r51-parallel-30,unknown,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-parallel-30/qemu/guest.log:101
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-parallel-30/qemu/guest.log:106
+r51-parallel-30,unknown,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-parallel-30/qemu/guest.log:109
+r51-parallel-30,unknown,wpa2,0,HWSIM_AP_NETNS,setup,,,observed,HWSIM_AP_NETNS pid=736 phy=1,output/r51-parallel-30/qemu/guest.log:134
+r51-parallel-30,unknown,wpa2,0,HWSIM_DHCP_STARTED,setup,,,observed,HWSIM_DHCP_STARTED pid=738,output/r51-parallel-30/qemu/guest.log:135
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:373
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:374
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:375
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:376
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:377
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:378
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:379
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:380
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:381
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:382
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:383
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:384
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:385
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:386
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:387
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:388
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:389
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:390
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:391
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:392
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:393
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:394
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:395
+r51-parallel-30,unknown,wpa2,0,DHCP_LIMITS_RA_SENT,setup,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-parallel-30/qemu/guest.log:396
+r51-dual-01,product,wpa2,0,run,whole,294,s,completed,,output/r51-dual-01/result.json
+r51-dual-01,product,wpa2,0,admin,dual-setup,67.25309529301012,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-up,23.182944050000515,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,usb-off,5.06209702801425,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,usb-on,15.003543036000337,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-address-off,6.07931361196097,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-address-on,15.710238130006474,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-flush,12.167905933049042,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-firewall-on,4.873812289966736,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-restart,16.2782188099809,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-kill,12.686042569985148,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,admin,dual-diagnostics,4.123328215035144,s,pass,command exit only,output/r51-dual-01/steps.json
+r51-dual-01,product,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=272,output/r51-dual-01/guest.log:2
+r51-dual-01,product,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-dual-01/guest.log:3
+r51-dual-01,product,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-dual-01/guest.log:14
+r51-dual-01,product,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-dual-01/guest.log:15
+r51-dual-01,product,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-dual-01/guest.log:16
+r51-dual-01,product,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=16,output/r51-dual-01/guest.log:296
+r51-dual-01,product,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=169.37,output/r51-dual-01/guest.log:297
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:299
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-01/guest.log:302
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:305
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet6 2001:db8:77:0:995a:f419:384:ee10/64 scope global secondary dynamic,output/r51-dual-01/guest.log:308
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet6 2001:db8:77:0:9b21:68b6:53c8:3b06/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:310
+r51-dual-01,product,wpa2,0,network,setup,,,observed,inet6 fe80::99c9:9be3:2458:bef0/64 scope link,output/r51-dual-01/guest.log:312
+r51-dual-01,product,wpa2,0,network,setup,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:314
+r51-dual-01,product,wpa2,0,network,setup,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:315
+r51-dual-01,product,wpa2,0,network,setup,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:316
+r51-dual-01,product,wpa2,0,network,setup,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-01/guest.log:317
+r51-dual-01,product,wpa2,0,network,setup,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:318
+r51-dual-01,product,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-dual-01/guest.log:319
+r51-dual-01,product,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-dual-01/guest.log:320
+r51-dual-01,product,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-dual-01/guest.log:326
+r51-dual-01,product,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-dual-01/guest.log:327
+r51-dual-01,product,wpa2,0,DUAL_SNAPSHOT,up,,,observed,DUAL_SNAPSHOT phase=up uptime=192.17,output/r51-dual-01/guest.log:332
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:334
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-01/guest.log:337
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/r51-dual-01/guest.log:340
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:343
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 2001:db8:77:0:995a:f419:384:ee10/64 scope global secondary dynamic,output/r51-dual-01/guest.log:346
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 2001:db8:77:0:9b21:68b6:53c8:3b06/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:348
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 fe80::99c9:9be3:2458:bef0/64 scope link,output/r51-dual-01/guest.log:350
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 2001:db8:88:0:658d:ece7:838e:e27/64 scope global secondary dynamic,output/r51-dual-01/guest.log:353
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 2001:db8:88:0:3cc0:4a58:9cf9:5ff/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:355
+r51-dual-01,product,wpa2,0,network,up,,,observed,inet6 fe80::eb75:e90a:327b:9df9/64 scope link,output/r51-dual-01/guest.log:357
+r51-dual-01,product,wpa2,0,network,up,,,observed,default via 10.0.2.2 dev usb0  src 10.0.2.15  metric 100,output/r51-dual-01/guest.log:359
+r51-dual-01,product,wpa2,0,network,up,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:360
+r51-dual-01,product,wpa2,0,network,up,,,observed,10.0.2.0/24 dev usb0 scope link  src 10.0.2.15  metric 100,output/r51-dual-01/guest.log:361
+r51-dual-01,product,wpa2,0,network,up,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:362
+r51-dual-01,product,wpa2,0,network,up,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:363
+r51-dual-01,product,wpa2,0,network,up,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:364
+r51-dual-01,product,wpa2,0,network,up,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-01/guest.log:365
+r51-dual-01,product,wpa2,0,network,up,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-01/guest.log:366
+r51-dual-01,product,wpa2,0,network,up,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:367
+r51-dual-01,product,wpa2,0,network,up,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:368
+r51-dual-01,product,wpa2,0,network,up,,,observed,nameserver 127.0.0.1,output/r51-dual-01/guest.log:369
+r51-dual-01,product,wpa2,0,network,up,,,observed,nameserver ::1,output/r51-dual-01/guest.log:370
+r51-dual-01,product,wpa2,0,DUAL_PS,up,,,observed,DUAL_PS state=0,output/r51-dual-01/guest.log:376
+r51-dual-01,product,wpa2,0,DUAL_WRITE,up,0,sectors,observed,DUAL_WRITE phase=up sectors=1344 delta=0,output/r51-dual-01/guest.log:377
+r51-dual-01,product,wpa2,0,DUAL_TCP,up,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-01/guest.log:378
+r51-dual-01,product,wpa2,0,DUAL_PROBE,up,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-01/guest.log:379
+r51-dual-01,product,wpa2,0,DUAL_TCP,up,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:658d:ece7:838e:e27 path=wired peer=::1,output/r51-dual-01/guest.log:380
+r51-dual-01,product,wpa2,0,DUAL_PROBE,up,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-01/guest.log:381
+r51-dual-01,product,wpa2,0,DUAL_TCP,wifi,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-01/guest.log:387
+r51-dual-01,product,wpa2,0,DUAL_TCP,wifi,,,observed,DUAL_TCP family=6 interface=wlan0 source=2001:db8:77:0:995a:f419:384:ee10 path=wifi peer=2001:db8:77:0:995a:f419:384:ee10,output/r51-dual-01/guest.log:388
+r51-dual-01,product,wpa2,0,DUAL_SWITCH,usb-off,1220,ms,pass,DUAL_SWITCH phase=usb-off path=wifi elapsed_ms=1220 status=pass,output/r51-dual-01/guest.log:389
+r51-dual-01,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-01/guest.log:396
+r51-dual-01,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:bbb:690:1832:e13a path=wired peer=::1,output/r51-dual-01/guest.log:397
+r51-dual-01,product,wpa2,0,DUAL_SWITCH,usb-on,12000,ms,pass,DUAL_SWITCH phase=usb-on path=wired elapsed_ms=12000 status=pass,output/r51-dual-01/guest.log:398
+r51-dual-01,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-01/guest.log:402
+r51-dual-01,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:bbb:690:1832:e13a path=wired peer=::1,output/r51-dual-01/guest.log:403
+r51-dual-01,product,wpa2,0,DUAL_SWITCH,address-off,670,ms,pass,DUAL_SWITCH phase=address-off path=wifi elapsed_ms=670 status=pass,output/r51-dual-01/guest.log:404
+r51-dual-01,product,wpa2,0,DUAL_SNAPSHOT,address-off,,,observed,DUAL_SNAPSHOT phase=address-off uptime=218.07,output/r51-dual-01/guest.log:405
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:407
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-01/guest.log:410
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:413
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:77:0:995a:f419:384:ee10/64 scope global secondary dynamic,output/r51-dual-01/guest.log:416
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:77:0:9b21:68b6:53c8:3b06/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:418
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 fe80::99c9:9be3:2458:bef0/64 scope link,output/r51-dual-01/guest.log:420
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:88:0:bbb:690:1832:e13a/64 scope global secondary dynamic,output/r51-dual-01/guest.log:423
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:88:0:3cc0:4a58:9cf9:5ff/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:425
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,inet6 fe80::eb75:e90a:327b:9df9/64 scope link,output/r51-dual-01/guest.log:427
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:429
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:430
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:431
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:432
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-01/guest.log:433
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-01/guest.log:434
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:435
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:436
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,nameserver 127.0.0.1,output/r51-dual-01/guest.log:437
+r51-dual-01,product,wpa2,0,network,address-off,,,observed,nameserver ::1,output/r51-dual-01/guest.log:438
+r51-dual-01,product,wpa2,0,DUAL_PS,address-off,,,observed,DUAL_PS state=0,output/r51-dual-01/guest.log:444
+r51-dual-01,product,wpa2,0,DUAL_WRITE,address-off,0,sectors,observed,DUAL_WRITE phase=address-off sectors=1344 delta=0,output/r51-dual-01/guest.log:445
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-01/guest.log:446
+r51-dual-01,product,wpa2,0,DUAL_PROBE,address-off,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-01/guest.log:447
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:bbb:690:1832:e13a path=wired peer=::1,output/r51-dual-01/guest.log:448
+r51-dual-01,product,wpa2,0,DUAL_PROBE,address-off,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-01/guest.log:449
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-01/guest.log:453
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:de0f:fc4c:9377:217b path=wired peer=::1,output/r51-dual-01/guest.log:454
+r51-dual-01,product,wpa2,0,DUAL_SWITCH,address-on,10150,ms,pass,DUAL_SWITCH phase=address-on path=wired elapsed_ms=10150 status=pass,output/r51-dual-01/guest.log:455
+r51-dual-01,product,wpa2,0,DUAL_SNAPSHOT,address-on,,,observed,DUAL_SNAPSHOT phase=address-on uptime=234.27,output/r51-dual-01/guest.log:456
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:458
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-01/guest.log:461
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/r51-dual-01/guest.log:464
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:467
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:77:0:995a:f419:384:ee10/64 scope global secondary dynamic,output/r51-dual-01/guest.log:470
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:77:0:9b21:68b6:53c8:3b06/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:472
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 fe80::99c9:9be3:2458:bef0/64 scope link,output/r51-dual-01/guest.log:474
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:88:0:de0f:fc4c:9377:217b/64 scope global secondary dynamic,output/r51-dual-01/guest.log:477
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:88:0:3cc0:4a58:9cf9:5ff/64 scope global dynamic noprefixroute flags 100,output/r51-dual-01/guest.log:479
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 fe80::eb75:e90a:327b:9df9/64 scope link,output/r51-dual-01/guest.log:481
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,default via 10.0.2.2 dev usb0  src 10.0.2.15  metric 100,output/r51-dual-01/guest.log:483
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:484
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,10.0.2.0/24 dev usb0 scope link  src 10.0.2.15  metric 100,output/r51-dual-01/guest.log:485
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-01/guest.log:486
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:487
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:488
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-01/guest.log:489
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-01/guest.log:490
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-01/guest.log:491
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-01/guest.log:492
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,nameserver 127.0.0.1,output/r51-dual-01/guest.log:493
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,nameserver ::1,output/r51-dual-01/guest.log:494
+r51-dual-01,product,wpa2,0,DUAL_PS,address-on,,,observed,DUAL_PS state=0,output/r51-dual-01/guest.log:500
+r51-dual-01,product,wpa2,0,DUAL_WRITE,address-on,0,sectors,observed,DUAL_WRITE phase=address-on sectors=1344 delta=0,output/r51-dual-01/guest.log:501
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-on,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-01/guest.log:502
+r51-dual-01,product,wpa2,0,DUAL_PROBE,address-on,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-01/guest.log:503
+r51-dual-01,product,wpa2,0,DUAL_TCP,address-on,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:de0f:fc4c:9377:217b path=wired peer=::1,output/r51-dual-01/guest.log:504
+r51-dual-01,product,wpa2,0,DUAL_PROBE,address-on,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-01/guest.log:505
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:542
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:549
+r51-dual-01,product,wpa2,0,DUAL_GATE,address-on,,,closed,DUAL_GATE fault=flush status=closed,output/r51-dual-01/guest.log:551
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:597
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:600
+r51-dual-01,product,wpa2,0,DUAL_GATE,address-on,,,closed,DUAL_GATE fault=kill status=closed,output/r51-dual-01/guest.log:602
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-01/guest.log:607
+r51-dual-01,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-01/guest.log:610
+r51-dual-01,product,wpa2,0,HWSIM_AP_NETNS,address-on,,,observed,HWSIM_AP_NETNS pid=725 phy=1,output/r51-dual-01/guest.log:743
+r51-dual-01,product,wpa2,0,HWSIM_DHCP_STARTED,address-on,,,observed,HWSIM_DHCP_STARTED pid=727,output/r51-dual-01/guest.log:744
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:977
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:978
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:979
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:980
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:981
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:982
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:983
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:997
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:998
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1027
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1170
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1171
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1174
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1175
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1176
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1177
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1178
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1179
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1180
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1181
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1182
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1183
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1184
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1185
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1186
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1187
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1188
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1189
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1190
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1191
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1192
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1193
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1194
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1195
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1196
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1197
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1198
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1199
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1200
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1201
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1202
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1203
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1204
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1205
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1206
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1207
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1208
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1209
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1210
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1211
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1212
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1213
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1214
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1247
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1248
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1249
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1250
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1251
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1252
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1253
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1254
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1255
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1256
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1257
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1258
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1259
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1260
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1261
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1262
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1263
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1264
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1265
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1266
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1267
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1268
+r51-dual-01,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-01/guest.log:1269
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470845.130376 source=fe80::2 preference=medium lifetime=1800 prefix=fec0:78::/64 valid=86400 preferred=14400,output/r51-dual-01/wifi.pcap:packet-12
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470971.572120 source=fe80::2 preference=medium lifetime=1800 prefix=fec0:78::/64 valid=86400 preferred=14400,output/r51-dual-01/wifi.pcap:packet-31
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470944.380169 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-01/wired.pcap:packet-8
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470974.897179 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-01/wired.pcap:packet-55
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470991.600076 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-01/wired.pcap:packet-114
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797470995.611329 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-01/wired.pcap:packet-126
+r51-dual-01,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471037.406023 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-01/wired.pcap:packet-238
+r51-dual-02,product,wpa2,0,run,whole,299,s,completed,,output/r51-dual-02/result.json
+r51-dual-02,product,wpa2,0,admin,dual-setup,63.42686197703006,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-up,25.956458272004966,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,usb-off,3.4558762610540725,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,usb-on,15.34889674599981,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-address-off,7.463907520985231,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-address-on,17.826829031982925,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-flush,13.148947031993885,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-firewall-on,5.165941398998257,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-restart,15.867306706029922,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-kill,13.170120758994017,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,admin,dual-diagnostics,4.460328580986243,s,pass,command exit only,output/r51-dual-02/steps.json
+r51-dual-02,product,wpa2,0,DUAL_BOOT_SECTORS,boot,,,observed,DUAL_BOOT_SECTORS=272,output/r51-dual-02/guest.log:2
+r51-dual-02,product,wpa2,0,HWSIM_START,boot,,,observed,HWSIM_START=1,output/r51-dual-02/guest.log:3
+r51-dual-02,product,wpa2,0,HWSIM_WRITE_CALIBRATION,boot,,,observed,HWSIM_WRITE_CALIBRATION=PASS,output/r51-dual-02/guest.log:14
+r51-dual-02,product,wpa2,0,HWSIM_IDLE_WRITES,boot,,,observed,HWSIM_IDLE_WRITES=0,output/r51-dual-02/guest.log:15
+r51-dual-02,product,wpa2,0,HWSIM_RADIOS,boot,,,observed,HWSIM_RADIOS=2,output/r51-dual-02/guest.log:16
+r51-dual-02,product,wpa2,0,HWSIM_CASE,boot,,,PASS,HWSIM_CASE case=wpa2 status=PASS seconds=14,output/r51-dual-02/guest.log:264
+r51-dual-02,product,wpa2,0,DUAL_SNAPSHOT,setup,,,observed,DUAL_SNAPSHOT phase=setup uptime=167.92,output/r51-dual-02/guest.log:265
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:267
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-02/guest.log:270
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:273
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet6 2001:db8:77:0:a84c:9f47:d1e6:fe5f/64 scope global secondary dynamic,output/r51-dual-02/guest.log:276
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet6 2001:db8:77:0:5bb8:4847:669d:7f1f/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:278
+r51-dual-02,product,wpa2,0,network,setup,,,observed,inet6 fe80::f2eb:b298:2e66:dd76/64 scope link,output/r51-dual-02/guest.log:280
+r51-dual-02,product,wpa2,0,network,setup,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:282
+r51-dual-02,product,wpa2,0,network,setup,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:283
+r51-dual-02,product,wpa2,0,network,setup,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:284
+r51-dual-02,product,wpa2,0,network,setup,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-02/guest.log:285
+r51-dual-02,product,wpa2,0,network,setup,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:286
+r51-dual-02,product,wpa2,0,network,setup,,,observed,nameserver 127.0.0.1,output/r51-dual-02/guest.log:287
+r51-dual-02,product,wpa2,0,network,setup,,,observed,nameserver ::1,output/r51-dual-02/guest.log:288
+r51-dual-02,product,wpa2,0,DUAL_PS,setup,,,observed,DUAL_PS state=0,output/r51-dual-02/guest.log:294
+r51-dual-02,product,wpa2,0,DUAL_WRITE,setup,0,sectors,observed,DUAL_WRITE phase=setup sectors=1344 delta=0,output/r51-dual-02/guest.log:295
+r51-dual-02,product,wpa2,0,DUAL_SNAPSHOT,up,,,observed,DUAL_SNAPSHOT phase=up uptime=192.79,output/r51-dual-02/guest.log:300
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:302
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-02/guest.log:305
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/r51-dual-02/guest.log:308
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:311
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 2001:db8:77:0:a84c:9f47:d1e6:fe5f/64 scope global secondary dynamic,output/r51-dual-02/guest.log:314
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 2001:db8:77:0:5bb8:4847:669d:7f1f/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:316
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 fe80::f2eb:b298:2e66:dd76/64 scope link,output/r51-dual-02/guest.log:318
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 2001:db8:88:0:7741:aeda:c604:28ad/64 scope global secondary dynamic,output/r51-dual-02/guest.log:321
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 2001:db8:88:0:3b27:d10d:64e4:37ed/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:323
+r51-dual-02,product,wpa2,0,network,up,,,observed,inet6 fe80::d9c7:5a4a:61ff:ec70/64 scope link,output/r51-dual-02/guest.log:325
+r51-dual-02,product,wpa2,0,network,up,,,observed,default via 10.0.2.2 dev usb0  src 10.0.2.15  metric 100,output/r51-dual-02/guest.log:327
+r51-dual-02,product,wpa2,0,network,up,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:328
+r51-dual-02,product,wpa2,0,network,up,,,observed,10.0.2.0/24 dev usb0 scope link  src 10.0.2.15  metric 100,output/r51-dual-02/guest.log:329
+r51-dual-02,product,wpa2,0,network,up,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:330
+r51-dual-02,product,wpa2,0,network,up,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:331
+r51-dual-02,product,wpa2,0,network,up,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:332
+r51-dual-02,product,wpa2,0,network,up,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-02/guest.log:333
+r51-dual-02,product,wpa2,0,network,up,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-02/guest.log:334
+r51-dual-02,product,wpa2,0,network,up,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:335
+r51-dual-02,product,wpa2,0,network,up,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:336
+r51-dual-02,product,wpa2,0,network,up,,,observed,nameserver 127.0.0.1,output/r51-dual-02/guest.log:337
+r51-dual-02,product,wpa2,0,network,up,,,observed,nameserver ::1,output/r51-dual-02/guest.log:338
+r51-dual-02,product,wpa2,0,DUAL_PS,up,,,observed,DUAL_PS state=0,output/r51-dual-02/guest.log:344
+r51-dual-02,product,wpa2,0,DUAL_WRITE,up,0,sectors,observed,DUAL_WRITE phase=up sectors=1344 delta=0,output/r51-dual-02/guest.log:345
+r51-dual-02,product,wpa2,0,DUAL_TCP,up,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-02/guest.log:346
+r51-dual-02,product,wpa2,0,DUAL_PROBE,up,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-02/guest.log:347
+r51-dual-02,product,wpa2,0,DUAL_TCP,up,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:7741:aeda:c604:28ad path=wired peer=::1,output/r51-dual-02/guest.log:348
+r51-dual-02,product,wpa2,0,DUAL_PROBE,up,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-02/guest.log:349
+r51-dual-02,product,wpa2,0,DUAL_TCP,wifi,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-02/guest.log:355
+r51-dual-02,product,wpa2,0,DUAL_TCP,wifi,,,observed,DUAL_TCP family=6 interface=wlan0 source=2001:db8:77:0:a84c:9f47:d1e6:fe5f path=wifi peer=2001:db8:77:0:a84c:9f47:d1e6:fe5f,output/r51-dual-02/guest.log:356
+r51-dual-02,product,wpa2,0,DUAL_SWITCH,usb-off,1040,ms,pass,DUAL_SWITCH phase=usb-off path=wifi elapsed_ms=1040 status=pass,output/r51-dual-02/guest.log:357
+r51-dual-02,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-02/guest.log:364
+r51-dual-02,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:7e12:b761:1b1d:5a4b path=wired peer=::1,output/r51-dual-02/guest.log:365
+r51-dual-02,product,wpa2,0,DUAL_SWITCH,usb-on,12240,ms,pass,DUAL_SWITCH phase=usb-on path=wired elapsed_ms=12240 status=pass,output/r51-dual-02/guest.log:366
+r51-dual-02,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-02/guest.log:370
+r51-dual-02,product,wpa2,0,DUAL_TCP,wired,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:7e12:b761:1b1d:5a4b path=wired peer=::1,output/r51-dual-02/guest.log:371
+r51-dual-02,product,wpa2,0,DUAL_SWITCH,address-off,620,ms,pass,DUAL_SWITCH phase=address-off path=wifi elapsed_ms=620 status=pass,output/r51-dual-02/guest.log:372
+r51-dual-02,product,wpa2,0,DUAL_SNAPSHOT,address-off,,,observed,DUAL_SNAPSHOT phase=address-off uptime=218.83,output/r51-dual-02/guest.log:373
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:375
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-02/guest.log:378
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:381
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:77:0:a84c:9f47:d1e6:fe5f/64 scope global secondary dynamic,output/r51-dual-02/guest.log:384
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:77:0:5bb8:4847:669d:7f1f/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:386
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 fe80::f2eb:b298:2e66:dd76/64 scope link,output/r51-dual-02/guest.log:388
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:88:0:7e12:b761:1b1d:5a4b/64 scope global secondary dynamic,output/r51-dual-02/guest.log:391
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 2001:db8:88:0:3b27:d10d:64e4:37ed/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:393
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,inet6 fe80::d9c7:5a4a:61ff:ec70/64 scope link,output/r51-dual-02/guest.log:395
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:397
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:398
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:399
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:400
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-02/guest.log:401
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-02/guest.log:402
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:403
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:404
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,nameserver 127.0.0.1,output/r51-dual-02/guest.log:405
+r51-dual-02,product,wpa2,0,network,address-off,,,observed,nameserver ::1,output/r51-dual-02/guest.log:406
+r51-dual-02,product,wpa2,0,DUAL_PS,address-off,,,observed,DUAL_PS state=0,output/r51-dual-02/guest.log:412
+r51-dual-02,product,wpa2,0,DUAL_WRITE,address-off,0,sectors,observed,DUAL_WRITE phase=address-off sectors=1344 delta=0,output/r51-dual-02/guest.log:413
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=4 interface=wlan0 source=10.77.0.2 path=wifi peer=10.77.0.2,output/r51-dual-02/guest.log:414
+r51-dual-02,product,wpa2,0,DUAL_PROBE,address-off,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-02/guest.log:415
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:7e12:b761:1b1d:5a4b path=wired peer=::1,output/r51-dual-02/guest.log:416
+r51-dual-02,product,wpa2,0,DUAL_PROBE,address-off,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-02/guest.log:417
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-02/guest.log:422
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-off,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:5886:f16:c7ba:69dd path=wired peer=::1,output/r51-dual-02/guest.log:423
+r51-dual-02,product,wpa2,0,DUAL_SWITCH,address-on,11890,ms,pass,DUAL_SWITCH phase=address-on path=wired elapsed_ms=11890 status=pass,output/r51-dual-02/guest.log:424
+r51-dual-02,product,wpa2,0,DUAL_SNAPSHOT,address-on,,,observed,DUAL_SNAPSHOT phase=address-on uptime=237.16,output/r51-dual-02/guest.log:425
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:427
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 10.77.0.2/24 brd 10.77.0.255 scope global dynamic noprefixroute wlan0,output/r51-dual-02/guest.log:430
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic noprefixroute usb0,output/r51-dual-02/guest.log:433
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:436
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:77:0:a84c:9f47:d1e6:fe5f/64 scope global secondary dynamic,output/r51-dual-02/guest.log:439
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:77:0:5bb8:4847:669d:7f1f/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:441
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 fe80::f2eb:b298:2e66:dd76/64 scope link,output/r51-dual-02/guest.log:443
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:88:0:5886:f16:c7ba:69dd/64 scope global secondary dynamic,output/r51-dual-02/guest.log:446
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 2001:db8:88:0:3b27:d10d:64e4:37ed/64 scope global dynamic noprefixroute flags 100,output/r51-dual-02/guest.log:448
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 fe80::d9c7:5a4a:61ff:ec70/64 scope link,output/r51-dual-02/guest.log:450
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,default via 10.0.2.2 dev usb0  src 10.0.2.15  metric 100,output/r51-dual-02/guest.log:452
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,default via 10.77.0.1 dev wlan0  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:453
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,10.0.2.0/24 dev usb0 scope link  src 10.0.2.15  metric 100,output/r51-dual-02/guest.log:454
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,10.77.0.0/24 dev wlan0 scope link  src 10.77.0.2  metric 600,output/r51-dual-02/guest.log:455
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,2001:db8:77::/64 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:456
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,2001:db8:88::/64 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:457
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,fe80::/64 dev wlan0  metric 256,output/r51-dual-02/guest.log:458
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,fe80::/64 dev usb0  metric 256,output/r51-dual-02/guest.log:459
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,default via fe80::2 dev usb0  metric 100  expires 0sec,output/r51-dual-02/guest.log:460
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,default via fe80::ff:fe00:100 dev wlan0  metric 600  expires 0sec,output/r51-dual-02/guest.log:461
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,nameserver 127.0.0.1,output/r51-dual-02/guest.log:462
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,nameserver ::1,output/r51-dual-02/guest.log:463
+r51-dual-02,product,wpa2,0,DUAL_PS,address-on,,,observed,DUAL_PS state=0,output/r51-dual-02/guest.log:469
+r51-dual-02,product,wpa2,0,DUAL_WRITE,address-on,0,sectors,observed,DUAL_WRITE phase=address-on sectors=1344 delta=0,output/r51-dual-02/guest.log:470
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-on,,,observed,DUAL_TCP family=4 interface=usb0 source=10.0.2.15 path=wired peer=172.17.0.2,output/r51-dual-02/guest.log:471
+r51-dual-02,product,wpa2,0,DUAL_PROBE,address-on,,,0,DUAL_PROBE destination=172.17.0.2 status=0,output/r51-dual-02/guest.log:472
+r51-dual-02,product,wpa2,0,DUAL_TCP,address-on,,,observed,DUAL_TCP family=6 interface=usb0 source=2001:db8:88:0:5886:f16:c7ba:69dd path=wired peer=::1,output/r51-dual-02/guest.log:473
+r51-dual-02,product,wpa2,0,DUAL_PROBE,address-on,,,0,DUAL_PROBE destination=2001:db8:88::2 status=0,output/r51-dual-02/guest.log:474
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:515
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:518
+r51-dual-02,product,wpa2,0,DUAL_GATE,address-on,,,closed,DUAL_GATE fault=flush status=closed,output/r51-dual-02/guest.log:520
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:566
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:569
+r51-dual-02,product,wpa2,0,DUAL_GATE,address-on,,,closed,DUAL_GATE fault=kill status=closed,output/r51-dual-02/guest.log:571
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet 127.0.0.1/8 scope host lo,output/r51-dual-02/guest.log:576
+r51-dual-02,product,wpa2,0,network,address-on,,,observed,inet6 ::1/128 scope host,output/r51-dual-02/guest.log:579
+r51-dual-02,product,wpa2,0,HWSIM_AP_NETNS,address-on,,,observed,HWSIM_AP_NETNS pid=727 phy=1,output/r51-dual-02/guest.log:711
+r51-dual-02,product,wpa2,0,HWSIM_DHCP_STARTED,address-on,,,observed,HWSIM_DHCP_STARTED pid=729,output/r51-dual-02/guest.log:712
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:945
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:946
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:947
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:948
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:949
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:950
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:964
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:965
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1075
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1164
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1167
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1168
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1169
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1170
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1171
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1172
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1173
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1174
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1175
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1176
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1177
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1178
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1179
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1180
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1181
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1182
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1183
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1184
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1185
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1186
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1187
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1188
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1189
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1190
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1191
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1192
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1193
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1194
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1195
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1196
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1197
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1198
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1199
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1200
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1201
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1202
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1203
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1204
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1205
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1206
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1207
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1208
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1209
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1210
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1243
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1244
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1245
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1246
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1247
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1248
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1249
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1250
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1251
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1252
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1253
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1254
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1255
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1256
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1257
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1258
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1259
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1260
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1261
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1262
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1263
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1264
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1265
+r51-dual-02,product,wpa2,0,DHCP_LIMITS_RA_SENT,address-on,,,observed,DHCP_LIMITS_RA_SENT prefix=2001:db8:77::/64 dns=2001:db8:77::53 search=poison.invalid unknown=253,output/r51-dual-02/guest.log:1266
+r51-dual-02,product,wpa2,0,DUAL_FINAL_SECTORS,address-on,,,observed,DUAL_FINAL_SECTORS=1344,output/r51-dual-02/guest.log:1267
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471601.299620 source=fe80::2 preference=medium lifetime=1800 prefix=fec0:78::/64 valid=86400 preferred=14400,output/r51-dual-02/wifi.pcap:packet-12
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471765.275152 source=fe80::2 preference=medium lifetime=1800 prefix=fec0:78::/64 valid=86400 preferred=14400,output/r51-dual-02/wifi.pcap:packet-31
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471698.341153 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-02/wired.pcap:packet-9
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471729.864892 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-02/wired.pcap:packet-55
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471752.756045 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-02/wired.pcap:packet-127
+r51-dual-02,product,wpa2,0,ra,capture,1800,s,observed,timestamp=1797471797.401636 source=fe80::2 preference=medium lifetime=1800 prefix=2001:db8:88::/64 valid=86400 preferred=14400,output/r51-dual-02/wired.pcap:packet-198
