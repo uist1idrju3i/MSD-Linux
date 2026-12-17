@@ -52,9 +52,10 @@ python3 docs/research/component-options/stage1_inventory.py \
 そろっていない。APTの欄に記すsource分類は、各binary packageの全optionを示すものではない。
 変更した固定版と古いoptionの記録は同一視しない。
 
-arm64最終OCI、OCIの中間stage・静的内包物、runnerに同梱されるtool、Actionの子参照・実bundle、
-rootfs overlayにあるscriptや生成後の同梱物には独立した母集団照合が残る。
-したがって段階1全体を完了とはしない。生成に使った実効引数や最終画像・実機動作も未検証。
+[段階1の追加照合](stage1-remainder.md)はarm64 OCI、OCIの中間段と非APTの同梱物、
+runner同梱ツール、Actionの子参照とbundle、rootfs overlayと生成後の項目を別の母集団で扱う。
+各母集団の限界と、引き続き未確認の事項は追加照合の記録に示す。
+生成に使った実効引数や実機動作は未検証。
 
 ## 段階2〜4の候補
 

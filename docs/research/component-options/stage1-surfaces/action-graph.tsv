@@ -1,0 +1,11 @@
+./.github/actions/setup-dev-image -> actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9	action-reference		action-cache
+./.github/actions/setup-dev-image -> actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9	action-reference		action-cache
+actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 -> actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d	action-reference		action-attest
+actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e -> actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26	action-reference		action-attest
+actions/attest@508db95dd578ae2727ebd6217d5ba78e4fbda05d:main	node24	./dist/index.js sha256:a5dbd3960c8098dab5c3f87ed9111d47a4e9f5664f8614cf43d6ebcc84bf48fd	action-attest
+actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26:main	node24	./dist/index.js sha256:b8b1ab02d45833f537b3622cccfdfbc27c5523f232de324a51c22e465e8c6353	action-attest
+actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9:main	node24	../dist/restore-only/index.js sha256:8522c6be9a4650a3b1571f7222293f262cc4c4708fbe061d8ed04654d476cf16	action-cache
+actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9:main	node24	../dist/save-only/index.js sha256:0d3cf341a79cdc0a8ce5a71103f46174e12cf4f98db46f15b8e604932eefd487	action-cache
+actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1:main	node24	dist/index.js sha256:b604bf1c08a471aedf51ddddbd3e8d03041683db270692d66cd1b4b097457818	action-source-artifacts
+actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1:post	node24	dist/index.js sha256:b604bf1c08a471aedf51ddddbd3e8d03041683db270692d66cd1b4b097457818	action-source-artifacts
+actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9:main	node24	dist/upload/index.js sha256:c0e58b240360573e6d6c82ea1bb22deff4f85883e00211a52bd27822c3a22617	action-source-artifacts
