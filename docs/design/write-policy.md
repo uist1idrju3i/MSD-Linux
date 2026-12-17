@@ -25,6 +25,11 @@ syncfsをprogress中に待ち、QEMUで保存・削除後40秒のwrite増分0を
 回復不要の通常起動には同期を足さない。
 [測定と未確認範囲](../experiments/2026-12-16-r50-floor-syncfs.md)は実SD・電断の確認と区別する。
 
+対話中のHOMEへの自動保存は[task 59の棚卸しと対話計測](../experiments/2026-12-17-t59-home-write-audit.md)で区別する。
+commandの入力・実行と明示logoutは利用者の操作中と分類するが、自動logのRAM配置とは別の条件である。
+永続shell historyは例外を承認しておらず、[service台帳](service-write-audit.md)の未対応として残す。
+HISTFILEのRAM化・保存無効化・明示save・現行維持の採否は利用者判断が必要で、task 59では製品を変更しない。
+
 ## progressの共通要件
 
 wpa_supplicantの2.12.2更新でも、設定・control・logはRAM、update_config=0を維持する。明示save/delete以外の書込みを増やす設計変更はない。[更新後の受入れと失敗の記録](../experiments/2026-12-15-wpa-supplicant-2.12.2.md)を既存の保存試験と区別する。実機の無書込みを保証する記述ではない。
