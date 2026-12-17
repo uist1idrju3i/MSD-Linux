@@ -1,7 +1,7 @@
 component,kind,selected_version,alternatives,build_options,runtime_settings,decision_reason,evidence
 brcmfmac_sdio-firmware-rpi,target,6596d332eaadd63e2413e3937715a084f61c39e2,汎用linux-firmware一式,BTとWi-Fiの両方を選択しpost-buildで整理,brcmfmacの基板別firmwareとNVRAM,カードの無線機器に必要な組合せを維持,vendor/buildroot/package/brcmfmac_sdio-firmware-rpi;kernel-firmware.md
 btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceとext2 convertなし・zstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を維持し旧ext媒体の変換は配布しない,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
-busybox,target,1.38.0,Toyboxと個別GNU tool,Buildroot基底Kconfigとboard fragment,init・ash・mdevとappletの呼出し,小さなrootfsで起動と復旧に必要なcommandを提供。個別置換は引数互換未確認,vendor/buildroot/package/busybox;userspace.md
+busybox,target,1.38.0,Toyboxと個別GNU tool,board fragmentでinetd・dnsd・tftp・telnetを無効化,init・ash・mdevと残るappletの呼出し,起動と復旧に必要なcommandを維持し製品から呼ばれない通信appletを除く,vendor/buildroot/package/busybox;userspace.md
 ca-certificates,target,20260816+nmu1,独自CA一式,Debian証明書からbundleを生成,HTTPS検証のCA path。DoT固定CAは別,公開HTTPSの検証に必要。検証なしの運用は見送り,vendor/buildroot/package/ca-certificates;../alternatives/update-delivery.md
 cryptsetup,target,2.8.9,dmsetup直接操作,OpenSSL・blkid・libargon2あり、SSH tokenなし,LUKS2のformat・unlock・救援,既存LUKS2 metadataを維持。直接操作は鍵slot管理を代替しない,vendor/buildroot/package/cryptsetup;cryptsetup-2.8.9.md
 dhcpcd,target,10.5.2,BusyBox udhcpc,privsep・seccompあり、stateは/run,msd-networkの引数とDHCP/RA設定,権限分離とIPv4/IPv6管理を維持,vendor/buildroot/package/dhcpcd;network-stage1.md
