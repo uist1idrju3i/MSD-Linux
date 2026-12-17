@@ -1,0 +1,77 @@
+run,state,error,boot,phase,uptime,p7,dm0,delta_p7,delta_dm0
+t59-history-ram-01,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-01/result.json',,,,,,,
+t59-history-ram-02,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-02/reboot.log',,,,,,,
+t59-history-ram-03,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-03/reboot.log',fresh,login,450.44,79112,12448,,
+t59-history-ram-03,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-03/reboot.log',fresh,idle,490.8,79112,12448,,
+t59-history-ram-03,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-03/reboot.log',fresh,substitution,531.19,79112,12448,,
+t59-history-ram-03,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-03/reboot.log',fresh,inherited,571.76,79112,12448,,
+t59-history-ram-04,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-04/reboot.log',,,,,,,
+t59-history-ram-05,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-05/reboot.log',,,,,,,
+t59-history-ram-06,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-06/reboot.log',,,,,,,
+t59-history-ram-07,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-07/reboot.log',,,,,,,
+t59-history-ram-08,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-08/reboot.log',,,,,,,
+t59-history-ram-09,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-09/reboot.log',,,,,,,
+t59-history-ram-10,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-10/reboot.log',,,,,,,
+t59-history-ram-11,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-11/reboot.log',,,,,,,
+t59-history-ram-12,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-12/reboot.log',,,,,,,
+t59-history-ram-13,failed,[Errno 2] No such file or directory: 'output/t59-history-ram-13/reboot.log',,,,,,,
+t59-history-ram-14,passed,,fresh,login,444.32,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,idle,484.65,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,substitution,524.98,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,inherited,565.37,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,sudo,607.33,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,empty,650.74,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,logout-login,693.39,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,diagnostic-sync,694.35,79112,12448,0,0
+t59-history-ram-14,passed,,fresh,cleared-environment,734.82,79448,12784,336,336
+t59-history-ram-14,passed,,fresh,residual-sync,735.77,79448,12784,0,0
+t59-history-ram-14,passed,,reboot,login,53.31,0,0,0,0
+t59-history-ram-14,passed,,reboot,idle,93.56,0,0,0,0
+t59-history-ram-15,passed,,fresh,login,442.73,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,idle,483.04,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,substitution,523.33,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,inherited,563.78,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,sudo,605.54,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,empty,649.04,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,logout-login,692.28,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,diagnostic-sync,693.26,79112,12448,0,0
+t59-history-ram-15,passed,,fresh,cleared-environment,733.85,79448,12784,336,336
+t59-history-ram-15,passed,,fresh,residual-sync,734.74,79448,12784,0,0
+t59-history-ram-15,passed,,reboot,login,53.17,0,0,0,0
+t59-history-ram-15,passed,,reboot,idle,93.6,0,0,0,0
+t59-history-ram-16,passed,,fresh,login,447.72,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,idle,487.94,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,substitution,528.29,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,inherited,568.63,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,sudo,610.39,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,empty,653.92,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,logout-login,696.44,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,diagnostic-sync,697.37,79112,12448,0,0
+t59-history-ram-16,passed,,fresh,cleared-environment,737.9,79448,12784,336,336
+t59-history-ram-16,passed,,fresh,residual-sync,739.01,79448,12784,0,0
+t59-history-ram-16,passed,,reboot,login,53.37,0,0,0,0
+t59-history-ram-16,passed,,reboot,idle,93.61,0,0,0,0
+t59-history-ram-17,passed,,fresh,login,446.07,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,idle,486.36,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,substitution,526.72,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,inherited,567.09,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,sudo,608.89,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,empty,652.54,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,logout-login,695.19,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,diagnostic-sync,696.11,79112,12448,0,0
+t59-history-ram-17,passed,,fresh,cleared-environment,736.66,79448,12784,336,336
+t59-history-ram-17,passed,,fresh,residual-sync,737.64,79448,12784,0,0
+t59-history-ram-17,passed,,reboot,login,53.59,0,0,0,0
+t59-history-ram-17,passed,,reboot,idle,93.9,0,0,0,0
+t59-history-ram-18,passed,,fresh,login,448.38,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,idle,488.66,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,substitution,528.92,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,inherited,569.29,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,sudo,611.13,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,empty,654.78,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,logout-login,697.39,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,diagnostic-sync,698.33,79112,12448,0,0
+t59-history-ram-18,passed,,fresh,cleared-environment,738.94,79448,12784,336,336
+t59-history-ram-18,passed,,fresh,residual-sync,740.11,79448,12784,0,0
+t59-history-ram-18,passed,,reboot,login,53.15,0,0,0,0
+t59-history-ram-18,passed,,reboot,idle,93.34,0,0,0,0

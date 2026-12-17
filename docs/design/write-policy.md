@@ -27,8 +27,18 @@ syncfsをprogress中に待ち、QEMUで保存・削除後40秒のwrite増分0を
 
 対話中のHOMEへの自動保存は[task 59の棚卸しと対話計測](../experiments/2026-12-17-t59-home-write-audit.md)で区別する。
 commandの入力・実行と明示logoutは利用者の操作中と分類するが、自動logのRAM配置とは別の条件である。
-永続shell historyは例外を承認しておらず、[service台帳](service-write-audit.md)の未対応として残す。
-HISTFILEのRAM化・保存無効化・明示save・現行維持の採否は利用者判断が必要で、task 59では製品を変更しない。
+**通常のlogin shellのRAM化は対応済み・実機未確認**。
+UID別の`/run/msd-ash-history/<uid>/history`をHISTFILEとしてexportし、同じboot中だけ保持する。
+安全なtmpfs・所有者・mode・非symlinkを確認できない場合は空文字をexportし、HOMEへfallbackしない。
+通常のloginから起動したnon-login shも値を継承する。既存の/dataの履歴は削除しない。
+[実装と測定](../experiments/2026-12-17-t59-ash-history-ram.md)を以前の調査と区別する。
+
+**既知の制限**：利用者が意図して環境を消す、またはHISTFILEを書き換えるshellは対象外。
+例えば`sudo -u muromi sh`や、HOMEを/dataへ再指定した`env -i`の対話shellは
+`$HOME/.ash_history`へfallbackし得る。`env -i sh`単独はHOMEも消すため、このfallbackとは条件が違う。
+BusyBox自体の変更や全shellの強制はしない。rootのnon-login `sudo sh`は
+env_resetでHISTFILEを失うが、HOMEはROの`/root`であり/dataの履歴へは保存しない。
+これらは自動logの永続保存を一律に防ぐ保証ではなく、[service台帳](service-write-audit.md)にも制限を残す。
 
 初回account保存後の336 sectorsは、[追加の切分け](../experiments/2026-12-17-t59-first-setup-commit.md)で
 `msd-auth`のHOME作成・hash保存後のBtrfs遅延commitに帰属した。

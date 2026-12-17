@@ -43,6 +43,12 @@ CardputerZeroの電源を切ってからmicroSDを挿入し、安定した電源
 
 製品はmuromiでloginし、管理操作には本人passwordでのsudo再認証を必要とします。root lock、初回password設定とreadyへ進む条件、権限とQEMU確認範囲は[製品認証の設計](design/r02-login.md#pr2-製品認証とr03の接続)を参照してください。
 
+通常のlogin shellのcommand履歴はUID別にRAMへ置き、同じboot中だけ残します。
+再起動すると消え、安全なRAM保存先を確認できない場合は保存しません。
+既存の/dataの履歴は削除しません。環境を消したりHISTFILEを変更したりする対話shellは
+この方針を外れることがあります。rootのsudo shを含む適用範囲と既知の制限は
+[書込み台帳](design/write-policy.md)を参照してください。
+
 [権限調査の旧設定照合](research/security/README.md#照合した範囲と限界)で記録したroot login有効・初期password空は、現行の製品設定ではありません。空passwordのroot loginは明示的な`BR2_MSD_DEVELOPMENT_IMAGE`に限ります。開発consoleを本番の認可手段として扱わず、不特定の人やネットワークにさらさないでください。
 
 管理用consoleで操作できた場合、READMEの確認commandと[実機確認](VERIFY.md)に沿い、`msd-boot-info`のslot・tryboot、`/usr/lib/rauc/key-origin`のCA由来、`/usr/lib/msd/version`の内部版、rootfs、`/data`、入力・表示を記録します。
