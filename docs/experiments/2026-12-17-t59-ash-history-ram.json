@@ -1,0 +1,1687 @@
+{
+  "passed": 5,
+  "failed": [
+    "t59-history-ram-01",
+    "t59-history-ram-02",
+    "t59-history-ram-03",
+    "t59-history-ram-04",
+    "t59-history-ram-05",
+    "t59-history-ram-06",
+    "t59-history-ram-07",
+    "t59-history-ram-08",
+    "t59-history-ram-09",
+    "t59-history-ram-10",
+    "t59-history-ram-11",
+    "t59-history-ram-12",
+    "t59-history-ram-13"
+  ],
+  "runs": [
+    {
+      "run": "t59-history-ram-01",
+      "result": {},
+      "inputs": null,
+      "processes": {},
+      "sha256": {
+        "fixture.py": "469c1a9e01d23fcaf6c59b8dd4df6e4b7e2b9e847ea835015a9e7bdacdf9ab99",
+        "t59-history-ram-01.log": "1edbe2e17677b0c93367247f0122d0cefc45d9c8fb274ea6ed7bc9dcfaf7e21d"
+      }
+    },
+    {
+      "run": "t59-history-ram-02",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 58
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "469c1a9e01d23fcaf6c59b8dd4df6e4b7e2b9e847ea835015a9e7bdacdf9ab99",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-02/instrumented.squashfs": "a60544e80ee1cda90c779da38d8692bf5c218a27bad3e758c6c3a29121f5dfb0",
+          "output/t59-history-ram-02/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-02/root/etc/profile.d/msd-ash-history.sh": "daa513ff46cc60ae212d5c3541061e6dd3160e6ca36c65b506740c5342ad7477",
+          "output/t59-history-ram-02/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-02/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-02/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-02/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-02/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-02/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-02/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-02/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-02/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-02/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-02/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-02/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-02/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-02/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-02/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-02/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-02/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 89,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "96741ab36ee91940f1ac7e35f6ece8dd1703442ef175c66fc9e4003129b9363e",
+        "result.json": "e71421ce2090fa268913624f3b5e17b7063a109f08114fb808cab72baf906ab3",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "e99c4966e0c6d85962faa4ddc2a7c82507d624989c8d2537e24b5c6ffd8550a1",
+        "inputs.json": "c1c178d6eeaf9e960a187640b09e5ff7ced8ad1e04a9affdfb76732ee0445d3e",
+        "fixture.py": "469c1a9e01d23fcaf6c59b8dd4df6e4b7e2b9e847ea835015a9e7bdacdf9ab99",
+        "t59-history-ram-02.log": "afe4b3398c199ddb02c56ffd9179d9314ad08a9b037c15536d014609e8f82219"
+      }
+    },
+    {
+      "run": "t59-history-ram-03",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 641
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 450.44,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 490.8,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 531.19,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 571.76,
+            "p7": 79112,
+            "dm0": 12448
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "4b695780d3e8a3c2ed0bd85f3d60ccfb5c57f68da495ef80cffe5d6dcf1168f4",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-03/instrumented.squashfs": "b4086476ce8cd830647ba1a4db545a00054d56b9529549c50fb60d93dca3dd75",
+          "output/t59-history-ram-03/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-03/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-03/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-03/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-03/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-03/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-03/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-03/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-03/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-03/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-03/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-03/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-03/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-03/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-03/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-03/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-03/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-03/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-03/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "TimeoutError",
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "9bc077429a1d1249176604fb52e46968e1bdfbacea476a316090b603c6c173e1",
+        "result.json": "109005c8700c5e2cc962af95d46f644a94ad7aae6e3d49009a42b8fd0f6f0196",
+        "fresh.log.diagnostic.json": "9ce1edbe9e99a7a0bb4f24aac315265e7a81eaa8a999a29d15fd07e6d89fa142",
+        "fresh.process.json": "1f3e786821a9a37f051756407d090624a28727eb1dbf414e2e99ed1d67ea40b7",
+        "inputs.json": "42c7f64b28200dd21e9b9f824d229a1707bb6963de3dc1cc5914f4c7849b5c7c",
+        "fixture.py": "4b695780d3e8a3c2ed0bd85f3d60ccfb5c57f68da495ef80cffe5d6dcf1168f4",
+        "t59-history-ram-03.log": "b486dfefa4f81d0e06bbc09bc02915927a1ae85f03138d14213d2a4b790b038c"
+      }
+    },
+    {
+      "run": "t59-history-ram-04",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 446
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-04/instrumented.squashfs": "268292f8e0554d6a50870cddfc63a4632575dc12f826fa98b14b18b00703ff9b",
+          "output/t59-history-ram-04/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-04/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-04/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-04/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-04/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-04/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-04/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-04/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-04/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-04/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-04/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-04/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-04/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-04/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-04/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-04/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-04/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-04/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-04/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "fb62cea1ddab20a1e01a17d17eb6c8041d13c264267d441d3830552a3388549e",
+        "result.json": "4e68e133f2cf6061da5a50b9bd8c74c0d38622f3e1b4cd0693a2937b195d5fd8",
+        "fresh.log.diagnostic.json": "f7725b1da900a64c5f143534d50ec0f13a41daf5b3deea079c1fdd280f19db7b",
+        "fresh.process.json": "4df2198b25d31edd9aaf1e239c14dcc12f74affaef534ec71d00ede5eeb3bc9b",
+        "inputs.json": "555e437269691823ce2690d412038483c03966bfe551fe03d6dd5dd20dcfb393",
+        "fixture.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+        "t59-history-ram-04.log": "8c13f5f0bc1efd3ba5dcb8f65c2fe6d4c04ece31ef7c27cc3108462df35f4805"
+      }
+    },
+    {
+      "run": "t59-history-ram-05",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 440
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-05/instrumented.squashfs": "d775190d73b061bf58f843628862cb88d43f777b70c56809a0d04eb5f0b37aa8",
+          "output/t59-history-ram-05/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-05/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-05/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-05/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-05/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-05/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-05/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-05/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-05/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-05/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-05/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-05/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-05/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-05/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-05/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-05/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-05/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-05/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-05/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "c50e3da4a5d4e0993f52bc4300009299d2408970bc943b43c9704596e2548b55",
+        "result.json": "cd74ddfeee526c3b8092d04cb094cb9a11de672ee9beb78de21256055ad691ce",
+        "fresh.log.diagnostic.json": "d69f3a4651a551ad7167a690acc135f3cc4132c7564b23e46251835f37632d6e",
+        "fresh.process.json": "4df2198b25d31edd9aaf1e239c14dcc12f74affaef534ec71d00ede5eeb3bc9b",
+        "inputs.json": "620d86d4edb8b17b2a8fdb85a98ee9e8218e937210c293d9a131a6007cd83aaf",
+        "fixture.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+        "t59-history-ram-05.log": "0f816bb3bab1f3bfa01b6cafeb7a21e8e4a9d8bf77357058b6047752dda85f97"
+      }
+    },
+    {
+      "run": "t59-history-ram-06",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 447
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-06/instrumented.squashfs": "d775190d73b061bf58f843628862cb88d43f777b70c56809a0d04eb5f0b37aa8",
+          "output/t59-history-ram-06/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-06/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-06/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-06/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-06/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-06/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-06/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-06/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-06/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-06/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-06/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-06/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-06/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-06/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-06/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-06/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-06/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-06/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-06/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 89,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "bb981ab2071ea07b3460cad4737c19d45b6c70a078bb7fa1eddcdd35c0155ad3",
+        "result.json": "db44ce3f7a7dbb7ccbb480f99f33e75de505c5c60271f3b0dbc8554ffbcac3ae",
+        "fresh.log.diagnostic.json": "f1484e0e36702371c8fc49a1282811afff920d115a27346a9807011d895227ec",
+        "fresh.process.json": "e99c4966e0c6d85962faa4ddc2a7c82507d624989c8d2537e24b5c6ffd8550a1",
+        "inputs.json": "d7aedebaf3b5738fc7b0c0b4b8bc63c496d01fb16e529b7eb7ae33842ee0bdd5",
+        "fixture.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+        "t59-history-ram-06.log": "6310e88b0fd0b87d40804cf34cf89cec484e93087b1e64bd59983efb5e84c234"
+      }
+    },
+    {
+      "run": "t59-history-ram-07",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 438
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-07/instrumented.squashfs": "d775190d73b061bf58f843628862cb88d43f777b70c56809a0d04eb5f0b37aa8",
+          "output/t59-history-ram-07/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-07/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-07/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-07/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-07/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-07/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-07/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-07/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-07/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-07/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-07/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-07/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-07/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-07/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-07/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-07/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-07/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-07/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-07/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "21a5dd5fbdd7e6d57552e206639ebc58db4ceba66b6e1c0d39477dad6ee84b07",
+        "result.json": "4d3a9355d05682609a7a21da0fca86e978aa2876977ef05d003b36e9017abd60",
+        "fresh.log.diagnostic.json": "29da5fce086bab57573b6c82424e53d3d34b622f420f54a8a3f19a21746f0ff3",
+        "fresh.process.json": "4df2198b25d31edd9aaf1e239c14dcc12f74affaef534ec71d00ede5eeb3bc9b",
+        "inputs.json": "b06e7cdbdb4870c2f6995a22c5f03cebd559ad72594351298dc9a2b20c26beb9",
+        "fixture.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+        "t59-history-ram-07.log": "c04857f48e866bd0766402013ca340a6af84ed9ecafb18bf5a766b212f02d926"
+      }
+    },
+    {
+      "run": "t59-history-ram-08",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 441
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-08/instrumented.squashfs": "68b510c09fd498f59d554eb3d2e0c3bb6b05d83129bac947a190dbf5edfb70d0",
+          "output/t59-history-ram-08/root/usr/libexec/msd/ash-history.sh": "b05610c140775dcf9a70dadf22f92e6208f78f274dfa2218c70229bdf9bd6465",
+          "output/t59-history-ram-08/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-08/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-08/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-08/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-08/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-08/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-08/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-08/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-08/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-08/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-08/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-08/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-08/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-08/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-08/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-08/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-08/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-08/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "03ca64826bbc21df5a59a315aacee6dfdccae58b833a204666e7b5375c1e7513",
+        "result.json": "d16d589593fc828b97f7650220601af06559840e6785f0eeab8994b8be299169",
+        "fresh.log.diagnostic.json": "9abb9bad6f5fe9da75bd9d8681d6aa45f8f12e5683ddfd3af018949febdafb92",
+        "fresh.process.json": "4df2198b25d31edd9aaf1e239c14dcc12f74affaef534ec71d00ede5eeb3bc9b",
+        "inputs.json": "1c2281c33a25a9e619e8e1be6157a2761d65bd004c6cd9786a4ab106e018b9c6",
+        "fixture.py": "da22dda88439d641d0f45eb4ff9a32bd4b8cca695125ba78b8b6a0d98fdb424d",
+        "t59-history-ram-08.log": "0f73e3259ea90a7b2aac0159ba860e262d8c177dc09f2319180463c9cd2735da"
+      }
+    },
+    {
+      "run": "t59-history-ram-09",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 80
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-09/instrumented.squashfs": "3f794a04a0ebf05aaf7f773dd9e6d5bbcb0968f90d685c945425422bb1bd1e99",
+          "output/t59-history-ram-09/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-09/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-09/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-09/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-09/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-09/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-09/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-09/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-09/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-09/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-09/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-09/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-09/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-09/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-09/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-09/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-09/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-09/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-09/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 89,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "1843e1ace086b3a71dc8e7a17c168bd5453cb3783153525496193edfd73fa299",
+        "result.json": "24372b2a63fd51371ac66713de482283ca645ea68990a03e32d09cca889a5d5d",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "e99c4966e0c6d85962faa4ddc2a7c82507d624989c8d2537e24b5c6ffd8550a1",
+        "inputs.json": "1ed5bbe10ce9146246fb1b3c77e1314cd0c923df83463719ac1f56f12306e505",
+        "fixture.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+        "t59-history-ram-09.log": "c26ad6e47ce5399aa1daed7d5a12d7a4032fff5f6aebc39c2e9efe007fb5f31c"
+      }
+    },
+    {
+      "run": "t59-history-ram-10",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 79
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-10/instrumented.squashfs": "8dbf7c6c9b5bbf808a3d2ed805ba235bf520cd6d76dec20a93d751fc15d5beac",
+          "output/t59-history-ram-10/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-10/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-10/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-10/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-10/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-10/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-10/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-10/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-10/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-10/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-10/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-10/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-10/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-10/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-10/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-10/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-10/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-10/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-10/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 88,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "64bf9c17eda9f4365af031ab9ed8ddd24aa060215c08b39dcee8eda4f86ea094",
+        "result.json": "e2997070c0c555afd090b86b352011c0657d50aab64c49e98f432333b05ab010",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "8dfce5c7279592a35c563334175134fe3f5d4d5e03af7627a9260a491f5de946",
+        "inputs.json": "7be8cfe68553372f4f29d35b6392a19e492395f052af7e2a221255f1a174eab0",
+        "fixture.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+        "t59-history-ram-10.log": "35241a9209bb1336c1840b31214613ff88aa39f8a6cfdea2263387e313f5ab40"
+      }
+    },
+    {
+      "run": "t59-history-ram-11",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 80
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-11/instrumented.squashfs": "3f794a04a0ebf05aaf7f773dd9e6d5bbcb0968f90d685c945425422bb1bd1e99",
+          "output/t59-history-ram-11/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-11/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-11/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-11/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-11/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-11/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-11/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-11/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-11/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-11/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-11/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-11/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-11/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-11/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-11/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-11/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-11/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-11/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-11/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 89,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "18d80734c9a984b4c875394a18b975c0f342defc2af18481383147c7fd238b4f",
+        "result.json": "24372b2a63fd51371ac66713de482283ca645ea68990a03e32d09cca889a5d5d",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "e99c4966e0c6d85962faa4ddc2a7c82507d624989c8d2537e24b5c6ffd8550a1",
+        "inputs.json": "34b9eff8df875f25c33cc235e9cbed181667615dd9d89f3cb29a4c84b177cbe0",
+        "fixture.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+        "t59-history-ram-11.log": "e5947006772c250537f918b911c694a40ccd8fa65eb119499a2c8bdea153ca2e"
+      }
+    },
+    {
+      "run": "t59-history-ram-12",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 79
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-12/instrumented.squashfs": "8dbf7c6c9b5bbf808a3d2ed805ba235bf520cd6d76dec20a93d751fc15d5beac",
+          "output/t59-history-ram-12/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-12/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-12/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-12/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-12/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-12/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-12/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-12/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-12/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-12/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-12/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-12/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-12/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-12/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-12/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-12/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-12/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-12/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-12/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 89,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "4b09fe33964b48d025276544cfc49bc7759b6bac89e93bc9aef4af8af414312f",
+        "result.json": "e2997070c0c555afd090b86b352011c0657d50aab64c49e98f432333b05ab010",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "e99c4966e0c6d85962faa4ddc2a7c82507d624989c8d2537e24b5c6ffd8550a1",
+        "inputs.json": "c79e0c087b4ceadb378fe8441fb9a54749da7a8bbeb9df4bec39a6de16a8cb3b",
+        "fixture.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+        "t59-history-ram-12.log": "7c67df3db9bf04532ebdb20af4fb815f13a5ee4ff1db1da65e5d0f18154f65bd"
+      }
+    },
+    {
+      "run": "t59-history-ram-13",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 1,
+            "seconds": 80
+          }
+        ],
+        "points": []
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-13/instrumented.squashfs": "68f90ad75430e9bbbd43b0b7abb2908cc714d8efc94450a9cb0368a5767ebc39",
+          "output/t59-history-ram-13/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-13/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-13/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-13/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-13/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-13/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-13/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-13/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-13/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-13/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-13/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-13/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-13/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-13/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-13/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-13/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-13/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-13/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-13/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "fresh.process.json": {
+          "qmp_quit": false,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [
+            "SIGTERM"
+          ],
+          "error": "ValueError",
+          "interrupted": 2,
+          "pid": 90,
+          "failure_phase": "measurement"
+        }
+      },
+      "sha256": {
+        "fresh.log": "b218ff2a9e097abdca56c0f2dd91a97bf9b4fb7c836e27d5b075c0182288ca1e",
+        "result.json": "24372b2a63fd51371ac66713de482283ca645ea68990a03e32d09cca889a5d5d",
+        "fresh.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "fresh.process.json": "7a44e4c054691538016cd86c3131fc92bb3b032bbe56ecfe33bfdb7d2a1d86b4",
+        "inputs.json": "3efd9f27c53a67619d864cc4a15e80fa388a1aad4c524987a75f72c8c3f4c1b7",
+        "fixture.py": "3cc104ac25daf3de3044c7cedecd7e42430c78e17f2ec60cc63076cd27b33d81",
+        "t59-history-ram-13.log": "7920d534cd1a7115d8b4146461aee0bbe12bb7f0b858ade1ce7448bc449c7dff"
+      }
+    },
+    {
+      "run": "t59-history-ram-14",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 0,
+            "seconds": 746
+          },
+          {
+            "boot": "reboot",
+            "status": 0,
+            "seconds": 104
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 444.32,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 484.65,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 524.98,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 565.37,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "sudo",
+            "uptime": 607.33,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "empty",
+            "uptime": 650.74,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "logout-login",
+            "uptime": 693.39,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "diagnostic-sync",
+            "uptime": 694.35,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "cleared-environment",
+            "uptime": 734.82,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "fresh",
+            "phase": "residual-sync",
+            "uptime": 735.77,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "reboot",
+            "phase": "login",
+            "uptime": 53.31,
+            "p7": 0,
+            "dm0": 0
+          },
+          {
+            "boot": "reboot",
+            "phase": "idle",
+            "uptime": 93.56,
+            "p7": 0,
+            "dm0": 0
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-14/instrumented.squashfs": "04daf38438f729d0d59e5fab919984301d4099bb356dfcde22a31c2630e0f4e2",
+          "output/t59-history-ram-14/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-14/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-14/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-14/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-14/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-14/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-14/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-14/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-14/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-14/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-14/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-14/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-14/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-14/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-14/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-14/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-14/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-14/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-14/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "reboot.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 129,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        },
+        "fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        }
+      },
+      "sha256": {
+        "fresh.log": "d1cedd48f7cd41c4ef433454560808f5f0ec52d52fd5db77d71c50917e36a0cf",
+        "reboot.log": "84aafea6013c58e426a5ce0a736895005ad853e1192c6b8d42176f1db91dc80c",
+        "reboot.process.json": "65d2aa9c48b5597f74a31dc52526285b5267821272225a4e5f3d0eed10ae541d",
+        "result.json": "2a342e3a93d82fe2e2d3effbb3f248c92cff8a8d65a0520f4060c7c452ebc879",
+        "fresh.log.diagnostic.json": "7d8bb7a4ee831e539383ce54415322c2ebbc866a6cef110547d435acab1683a6",
+        "fresh.process.json": "baa284b2dc66bb7fc221fa9fd143ef8e85722dbe80b8df9adf80d70930140ace",
+        "inputs.json": "e3c560b6417fadd2b1d10a2b928f9e06284bed8a8a333690ca4d5d66e91e88a4",
+        "reboot.log.diagnostic.json": "9fffcfd326374612bbcdf196a7f8f42f2fe6269e3b40c64d14064ab6b134aaae",
+        "fixture.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+        "t59-history-ram-14.log": "f430987c236b1d7af7161077f30ac0d96980ce3c6e4f137e14d73d7c96ed26c6"
+      }
+    },
+    {
+      "run": "t59-history-ram-15",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 0,
+            "seconds": 744
+          },
+          {
+            "boot": "reboot",
+            "status": 0,
+            "seconds": 104
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 442.73,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 483.04,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 523.33,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 563.78,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "sudo",
+            "uptime": 605.54,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "empty",
+            "uptime": 649.04,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "logout-login",
+            "uptime": 692.28,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "diagnostic-sync",
+            "uptime": 693.26,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "cleared-environment",
+            "uptime": 733.85,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "fresh",
+            "phase": "residual-sync",
+            "uptime": 734.74,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "reboot",
+            "phase": "login",
+            "uptime": 53.17,
+            "p7": 0,
+            "dm0": 0
+          },
+          {
+            "boot": "reboot",
+            "phase": "idle",
+            "uptime": 93.6,
+            "p7": 0,
+            "dm0": 0
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-15/instrumented.squashfs": "04daf38438f729d0d59e5fab919984301d4099bb356dfcde22a31c2630e0f4e2",
+          "output/t59-history-ram-15/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-15/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-15/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-15/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-15/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-15/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-15/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-15/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-15/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-15/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-15/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-15/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-15/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-15/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-15/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-15/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-15/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-15/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-15/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "reboot.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 128,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        },
+        "fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        }
+      },
+      "sha256": {
+        "fresh.log": "1793ca0238f2bfeb02f5598b4e45091dbbcab489d736097629aaf59447fe3f9c",
+        "reboot.log": "d72734d8e4ececf7566bd16817ff410b9b2c1c3d60363b987df5f992468b3577",
+        "reboot.process.json": "d6e93fd3b6fca48b0c03d2fd4b1bfccf3b4bdd7c6a2430174a6aca83c2d475b1",
+        "result.json": "bcdb19055ac982fcde00dca08ecf1fcb2ebe78ce0c877ee747ae6d30e532b4f0",
+        "fresh.log.diagnostic.json": "69b29035e9d0414e3db6baf3268b3f6280d39f8aa71f8b05c9fe5125c0839b04",
+        "fresh.process.json": "baa284b2dc66bb7fc221fa9fd143ef8e85722dbe80b8df9adf80d70930140ace",
+        "inputs.json": "50954b6355bf9196cf87d64c1876715c1a6c4f6b0086297f6c0151f80d189c98",
+        "reboot.log.diagnostic.json": "c621e54b440a61c154ec6bee83b7715a5614b4b04f18eca0fdddbbbc21dfe6d2",
+        "fixture.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+        "t59-history-ram-15.log": "e808343df6d80cdad3e935567ac2bd37ec769a0846baec896e6878d003e15ab7"
+      }
+    },
+    {
+      "run": "t59-history-ram-16",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 0,
+            "seconds": 749
+          },
+          {
+            "boot": "reboot",
+            "status": 0,
+            "seconds": 103
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 447.72,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 487.94,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 528.29,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 568.63,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "sudo",
+            "uptime": 610.39,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "empty",
+            "uptime": 653.92,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "logout-login",
+            "uptime": 696.44,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "diagnostic-sync",
+            "uptime": 697.37,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "cleared-environment",
+            "uptime": 737.9,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "fresh",
+            "phase": "residual-sync",
+            "uptime": 739.01,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "reboot",
+            "phase": "login",
+            "uptime": 53.37,
+            "p7": 0,
+            "dm0": 0
+          },
+          {
+            "boot": "reboot",
+            "phase": "idle",
+            "uptime": 93.61,
+            "p7": 0,
+            "dm0": 0
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-16/instrumented.squashfs": "d7ceb982e8ba15cf6eb2362218343c05fe17d8b724c0f953803818046a732ebf",
+          "output/t59-history-ram-16/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-16/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-16/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-16/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-16/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-16/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-16/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-16/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-16/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-16/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-16/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-16/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-16/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-16/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-16/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-16/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-16/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-16/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-16/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "reboot.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 130,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        },
+        "fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        }
+      },
+      "sha256": {
+        "fresh.log": "9678663dc8f6c61758e5b92f077dd949960d3787e1d8d9aaaa62914b73854a83",
+        "reboot.log": "d49ab9eb93752f6a6ebe0678c349a23fc69275bf7ef20555a98285b38a8ce177",
+        "reboot.process.json": "37fd52cc0cf05d4554d050e8007c74c54bb0d0968d1873d4c7374d2ab524640d",
+        "result.json": "7833db7cb6c7e482ff1f77582d11b7aa7f80b14aaa8f5566605b3c39d9543566",
+        "fresh.log.diagnostic.json": "04e725ca5200e66333c9cb53ba2e2cc5adc3a2b0b7e48bfe307f6a8ad6c80392",
+        "fresh.process.json": "baa284b2dc66bb7fc221fa9fd143ef8e85722dbe80b8df9adf80d70930140ace",
+        "inputs.json": "c7c361a57f0fd5c4878d122bb7ef877f9f3b8573658360903ef88c68f0eff93e",
+        "reboot.log.diagnostic.json": "81ca19256648460857e0a067a299ec4a360c30270c6bc52803378a57b620b99f",
+        "fixture.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+        "t59-history-ram-16.log": "89cb541344326759b172f07988aee23333450ef5756525e1b2f7cf03647b269d"
+      }
+    },
+    {
+      "run": "t59-history-ram-17",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 0,
+            "seconds": 748
+          },
+          {
+            "boot": "reboot",
+            "status": 0,
+            "seconds": 104
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 446.07,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 486.36,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 526.72,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 567.09,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "sudo",
+            "uptime": 608.89,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "empty",
+            "uptime": 652.54,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "logout-login",
+            "uptime": 695.19,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "diagnostic-sync",
+            "uptime": 696.11,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "cleared-environment",
+            "uptime": 736.66,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "fresh",
+            "phase": "residual-sync",
+            "uptime": 737.64,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "reboot",
+            "phase": "login",
+            "uptime": 53.59,
+            "p7": 0,
+            "dm0": 0
+          },
+          {
+            "boot": "reboot",
+            "phase": "idle",
+            "uptime": 93.9,
+            "p7": 0,
+            "dm0": 0
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-17/instrumented.squashfs": "731688fd86ea47fd4b9a35f44874e8c001bce89615317768698f8e9f5e0df39f",
+          "output/t59-history-ram-17/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-17/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-17/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-17/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-17/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-17/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-17/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-17/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-17/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-17/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-17/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-17/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-17/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-17/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-17/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-17/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-17/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-17/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-17/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "reboot.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 128,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        },
+        "fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 88,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        }
+      },
+      "sha256": {
+        "fresh.log": "25820482a6024fa6caa0f5666e71ba33b13465bbd56953b82675af1b8400e3e2",
+        "reboot.log": "cf2ce46f43a078496cff77c94cd71f365263609ae86d1015813be04e7ad90961",
+        "reboot.process.json": "d6e93fd3b6fca48b0c03d2fd4b1bfccf3b4bdd7c6a2430174a6aca83c2d475b1",
+        "result.json": "6c3c5be718e758e59e606a7107e27f1b5becac5a1783aa083fe2b8d85568a936",
+        "fresh.log.diagnostic.json": "33c5c7e4dab8430eac48e7a020277ba78310e9cba4939a3f0e325ba3be864d94",
+        "fresh.process.json": "cec170eb3f2f913646e48102effd8dcae86edba4dc109a2cc276feed7fcffc18",
+        "inputs.json": "c0e36436044b918addba5e760fa09911cf0e496077a3dacb8e7bff7b97c996f8",
+        "reboot.log.diagnostic.json": "39ca937e1a3a0ad136548d962c0a73bc6ebfc18fada278c2f7a606b0fbccd4ab",
+        "fixture.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+        "t59-history-ram-17.log": "5c953f72dfb3220c22790bf44c6918fa16d49e0d0ec09d88c6ddc93056c309ae"
+      }
+    },
+    {
+      "run": "t59-history-ram-18",
+      "result": {
+        "results": [
+          {
+            "boot": "fresh",
+            "status": 0,
+            "seconds": 750
+          },
+          {
+            "boot": "reboot",
+            "status": 0,
+            "seconds": 104
+          }
+        ],
+        "points": [
+          {
+            "boot": "fresh",
+            "phase": "login",
+            "uptime": 448.38,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "idle",
+            "uptime": 488.66,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "substitution",
+            "uptime": 528.92,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "inherited",
+            "uptime": 569.29,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "sudo",
+            "uptime": 611.13,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "empty",
+            "uptime": 654.78,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "logout-login",
+            "uptime": 697.39,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "diagnostic-sync",
+            "uptime": 698.33,
+            "p7": 79112,
+            "dm0": 12448
+          },
+          {
+            "boot": "fresh",
+            "phase": "cleared-environment",
+            "uptime": 738.94,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "fresh",
+            "phase": "residual-sync",
+            "uptime": 740.11,
+            "p7": 79448,
+            "dm0": 12784
+          },
+          {
+            "boot": "reboot",
+            "phase": "login",
+            "uptime": 53.15,
+            "p7": 0,
+            "dm0": 0
+          },
+          {
+            "boot": "reboot",
+            "phase": "idle",
+            "uptime": 93.34,
+            "p7": 0,
+            "dm0": 0
+          }
+        ]
+      },
+      "inputs": {
+        "sha256": {
+          "tests/home-write-audit/history_qemu.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+          "tests/home-write-audit/first-observer.sh": "143e807c9bc02006ec42abdf67038ca70e8feea6f27c4132874f247a9af217ea",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-history-ram-18/instrumented.squashfs": "04daf38438f729d0d59e5fab919984301d4099bb356dfcde22a31c2630e0f4e2",
+          "output/t59-history-ram-18/root/usr/libexec/msd/ash-history.sh": "352f41596725306e7e7758d64cae76e0cb2354a7436657af71dfa7552644e1f6",
+          "output/t59-history-ram-18/root/etc/profile.d/msd-ash-history.sh": "2f94ad49c111f2caf8a07e70cb4b15f4e38f66945f9bec1d33592ae849cb6b8f",
+          "output/t59-history-ram-18/root/etc/init.d/S05msd-ash-history": "fa0ce8f861642872edda75364b2e17bbe2bad88769a3ed152d20e0b245f3d9e2",
+          "output/t59-history-ram-18/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output/t59-history-ram-18/auth/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "output/t59-history-ram-18/auth/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "output/t59-history-ram-18/auth/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "output/t59-history-ram-18/auth/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "output/t59-history-ram-18/auth/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "output/t59-history-ram-18/auth/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "output/t59-history-ram-18/auth/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "output/t59-history-ram-18/auth/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "output/t59-history-ram-18/auth/terminal.c": "b254932953027e2e46936ce87cccb3556b83cc97ec3ef2db2e6672b3a1da20e5",
+          "output/t59-history-ram-18/auth/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "output/t59-history-ram-18/auth/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "output/t59-history-ram-18/auth/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+          "output/t59-history-ram-18/root/usr/sbin/msd-auth": "b5fb5c03a39eacff1bc3c578def6089e976525a27f48f3c739ac13fc66e549a1",
+          "output/t59-history-ram-18/root/usr/sbin/msd-data-boot": "627e0e6fcf52db6f1d6ab0530fb5f8d9c75cbda63fc54019bd766841d1ca9b7a",
+          "output/t59-history-ram-18/root/usr/sbin/msd-data-unlock": "29abdc0e838084bab8ce81aa4444b9fb23fa9dc87116713f9db1411717f5a783"
+        }
+      },
+      "processes": {
+        "reboot.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 129,
+          "account_setup_steps": 0,
+          "recovery_unlock": false,
+          "authentication_steps": 1
+        },
+        "fresh.process.json": {
+          "qmp_quit": true,
+          "returncode": 0,
+          "reaped": true,
+          "fallback": [],
+          "error": null,
+          "interrupted": null,
+          "pid": 89,
+          "account_setup_steps": 2,
+          "recovery_unlock": false,
+          "authentication_steps": 3
+        }
+      },
+      "sha256": {
+        "fresh.log": "8926b1389ed18d88cb2a0d2246e540bba023579a19f0713768ff54f3ce60798e",
+        "reboot.log": "2eae1fbf41e1a108fa499ce06b51ac9e43318c2b7a69a0c976db8588f0c5a989",
+        "reboot.process.json": "65d2aa9c48b5597f74a31dc52526285b5267821272225a4e5f3d0eed10ae541d",
+        "result.json": "a3e3e7d31d67f46d0283acaf7aa3d344a33983d2f6195bef2886823e54bbc4e7",
+        "fresh.log.diagnostic.json": "4cfe705a89605798b0e7279a24e2da79ea5f70201bdd8b61f8e77fff8b79b3f8",
+        "fresh.process.json": "baa284b2dc66bb7fc221fa9fd143ef8e85722dbe80b8df9adf80d70930140ace",
+        "inputs.json": "63ba7a908f21d3eed48ffa6ee0ad3bfc6b88c700d88af59ebb87e559ad508e09",
+        "reboot.log.diagnostic.json": "8ea979ecc8a2342efd2fe328ab7152477db4ca75aa500cb3ad8ca35ee67f2145",
+        "fixture.py": "2bc215c73a3b6f05a50eeaee3fb48959c943a22389516bf40951e29592917c82",
+        "t59-history-ram-18.log": "ddcf6d57aa000038ae46fc516827d23d5b44408be8497f1eb8a4d9eff5ea07d2"
+      }
+    }
+  ]
+}

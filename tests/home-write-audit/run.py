@@ -17,6 +17,7 @@ from qemu import login_user, split_sudo_prompt
 from first_test import FirstSetup
 from r54_test import R54
 from t77_test import TerminalRetry
+from history_test import HistoryProfile, HistoryEvidence
 
 
 class Audit(unittest.TestCase):

@@ -1,0 +1,20 @@
+#!/bin/sh
+
+case "${1:-start}" in
+	start) ;;
+	*) exit 0 ;;
+esac
+
+# shellcheck source=board/cardputerzero/rootfs-overlay/usr/libexec/msd/ash-history.sh
+. /usr/libexec/msd/ash-history.sh
+msd_history_ram || exit 0
+mkdir -m 0755 /run/msd-ash-history 2>/dev/null || :
+msd_history_directory /run/msd-ash-history 0 755 || exit 0
+while IFS=: read -r _name _password uid _rest; do
+	case "$uid" in
+		''|*[!0-9]*) continue ;;
+	esac
+	if mkdir -m 0700 "/run/msd-ash-history/$uid" 2>/dev/null; then
+		chown "$uid" "/run/msd-ash-history/$uid" || :
+	fi
+done < /etc/passwd
