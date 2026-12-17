@@ -80,7 +80,7 @@ libcap,target,2.78,libcap-ng,shared・pthreadあり、toolsなし,NTPsecのcapab
 libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSLあり。proxy・cookie・追加protocol群とcurl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,更新入口で使用しない追加機能を除きrange通信とTLS検証を維持,vendor/buildroot/package/libcurl;rauc-tls-groups.md
 libevent,target,2.1.13,libuvまたは組込みevent loop,OpenSSLあり・sample/regressなし,UnboundのイベントとTLSのAPI,既存のresolver設定を維持。別event loopは同じABIでない,vendor/buildroot/package/libevent;unbound.md
 libffi,target,3.8.0,静的wrapper,multi-os-directory無効。残るtrampoline条件はrecipe参照,GLib経由のFFI呼出し,GLibの既存ABIを維持。干渉しない置換は未確認,vendor/buildroot/package/libffi;../alternatives/host-interfaces.md
-libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用,RAUC/GIOのI/Oとmodule設定,RAUCの既存GLib APIを維持。個別実装へ置き換えない,vendor/buildroot/package/libglib2;rauc.md
+libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用。独立した診断CLIは配布しない,RAUC/GIOのI/O・module設定とgio-querymodulesを維持,RAUCの既存GLib APIは保ち製品から呼ばれないCLIを除く,vendor/buildroot/package/libglib2;rauc.md
 libmnl,target,1.0.5,生のAF_NETLINKまたはlibnl,autoreconf、examples無効、shared選択,nftables/libnftnlがnetlink APIを呼ぶ,nftablesで必要なABIのみ維持。標本CLIは配布しない,vendor/buildroot/package/libmnl;nftables.md
 libnftnl,target,1.3.2,直接netlink message生成,Autotools、libmnl依存,nftables経由でnf_tables messageを構築,upstreamのobject表現を維持。自前のkernel版差対応は見送り,vendor/buildroot/package/libnftnl;nftables.md
 libnl,target,3.12.0,libmnl,CLIとunit testsは無効の分岐,wpa_supplicantのnl80211、RAUCの依存,既存consumerのnetlink APIを維持。代替はAPI互換でない,vendor/buildroot/package/libnl;network-stage1.md
@@ -91,7 +91,7 @@ libxcrypt,target,4.5.2,glibc libcrypt、別password hash,固定Buildroot recipe�
 libzlib,target,1.4,zlib-ng,共有 libraryとPIC、staging上の静的版は削除,consumerのdeflate API,既存zlib ABIとformatを維持。別providerは読み書き互換確認後,vendor/buildroot/package/libzlib;userspace.md
 linux,target,custom,upstream Linux・別OS,RPi固定tarball、bcm2711とlinux.fragment,cmdline・sysctl・module・DTB,CM0 boot、周辺機器、verityとRTを同じ基盤で維持,vendor/buildroot/linux;kernel-firmware.md
 lvm2,target,2.03.31,LVM標準導入,STANDARD_INSTALL=n、device-mapper専用導入,cryptsetupのdevmapper APIとRAUCのdmsetupによる回収を維持,VG/LV管理の利用経路がないため製品に配布しない,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
-lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし,Btrfs toolのLZO互換,既存形式を扱うライブラリを維持。別codecではLZOを読めない,vendor/buildroot/package/lzo;../alternatives/filesystems.md
+lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし。例題CLIは配布しない,Btrfs toolのLZO互換,既存形式を扱うライブラリは維持し利用しない例題を除く,vendor/buildroot/package/lzo;../alternatives/filesystems.md
 m5stack-cardputerzero,target,a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持,package/m5stack-cardputerzero;kernel-firmware.md
 msd-console,target,1,shell redirection,TARGET_CC/CFLAGS/LDFLAGS,early-ioから文字列とconsole/tty pathを指定,初期表示を複数consoleへ出す小さい入口を保持,package/msd-console;../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io
 msd-data-unlock,target,1,cryptsetup CLIとshell,libcryptsetup・libxcrypt・pthread,復号処理と進捗を起動側から呼ぶ,秘密の受渡しと進捗の製品仕様を維持,package/msd-data-unlock;../../design/data-unlock-helper.md

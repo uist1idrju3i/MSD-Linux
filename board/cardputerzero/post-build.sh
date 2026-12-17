@@ -127,6 +127,12 @@ done
 python3 "$(dirname "$0")/tools/prune-kbd.py" "$target_dir"
 python3 "$(dirname "$0")/tools/prune-sdio-firmware.py" "$target_dir"
 
+rm -rf "$target_dir/usr/libexec/lzo/examples"
+for glib_tool in gapplication gdbus gio gresource gsettings \
+	gi-compile-repository gi-decompile-typelib gi-inspect-typelib; do
+	rm -f "$target_dir/usr/bin/$glib_tool"
+done
+
 # libv4l-utils は meson の単一トグルで全 utility を target に入れるため、
 # カメラ/IR の確認に必要な 4 本（v4l2-ctl, media-ctl, ir-keytable, ir-ctl）
 # 以外のツールと RC keymap・udev rule をここで削除する。
