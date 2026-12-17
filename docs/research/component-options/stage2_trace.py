@@ -54,6 +54,7 @@ def cwd_path(cwd, path):
 
 def trace_execs(lines, initial_cwd):
     directories = {}
+    last_exec = {}
     for number, pid, call in trace_calls(lines):
         if not directories:
             directories[pid] = [initial_cwd]
@@ -62,8 +63,11 @@ def trace_execs(lines, initial_cwd):
         cwd = directories[pid]
         if call.startswith("+++ "):
             del directories[pid]
+            last_exec.pop(pid, None)
         elif fork := FORK.fullmatch(call):
-            directories[int(fork[1])] = cwd if "CLONE_FS" in call else cwd.copy()
+            child = int(fork[1])
+            directories[child] = cwd if "CLONE_FS" in call else cwd.copy()
+            last_exec[child] = last_exec.get(pid)
         elif change := CHDIR.fullmatch(call):
             cwd[0] = cwd_path(cwd[0], literal_eval(change[1]))
         elif change := FCHDIR.fullmatch(call):
@@ -74,7 +78,8 @@ def trace_execs(lines, initial_cwd):
                 raise ValueError(f"missing or truncated exec arguments at line {number}")
             path = literal_eval(match[1])
             args = literal_eval("[" + match[2] + "]")
-            yield number, pid, cwd[0], path, args
+            yield number, pid, cwd[0], path, args, last_exec.get(pid)
+            last_exec[pid] = number
 
 
 COMPILER = re.compile(r"(?:.*-)?(?:gcc|g\+\+|cc|c\+\+)(?:-\d+(?:\.\d+)*)?$")

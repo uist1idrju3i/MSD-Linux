@@ -78,7 +78,8 @@ def trace_inventory(lines, initial_cwd, build_prefix, packages):
     link_outputs = defaultdict(dict)
     compile_outputs = defaultdict(dict)
     wrappers = {}
-    for number, pid, cwd, program, args in trace_execs(lines, initial_cwd):
+    drivers = {}
+    for number, pid, cwd, program, args, previous_exec in trace_execs(lines, initial_cwd):
         path = cwd_path(cwd, program)
         package_prefix = build_prefix + "/build/"
         candidates = [cwd] if cwd.startswith(package_prefix) else [
@@ -88,21 +89,37 @@ def trace_inventory(lines, initial_cwd, build_prefix, packages):
         package, scope = packages.get(directory, ("buildroot", "build-system"))
         kind = command_kind(path, args)
         name = PurePosixPath(path).name
+        driver = drivers.get(previous_exec)
+        if driver and kind in {"compile", "link"} and scope == "build-system":
+            package, scope = driver[:2]
         key = str(number)
         record = {"package": package, "package_scope": scope,
                   "cwd": cwd, "executable": program, "argv": args}
+        if name == "install" and scope == "target" and len(args) >= 3:
+            source, destination = (cwd_path(cwd, arg) for arg in args[-2:])
+            if source in link_outputs and destination.startswith(build_prefix + "/target/"):
+                domains["target-install-link"][key] = {
+                    **record, "source": source.removeprefix(build_prefix + "/"),
+                    "destination": destination.removeprefix(build_prefix + "/target/"),
+                }
         if kind:
             command_scope = scope
             if kind in {"compile", "link"} and scope != "build-system":
                 cross = (name.startswith("aarch64-") or "/host/opt/ext-toolchain/" in path)
                 command_scope = "target" if cross else "host"
             domain = f"{command_scope}-{kind}"
+            if driver and kind == "compile":
+                record["driver_link"] = driver[2]
             domains[domain][key] = record
+            if kind == "link" and COMPILER.fullmatch(name.removesuffix(".br_real")):
+                drivers[number] = (package, scope, (domain, key))
             if output := command_output(kind, args):
                 full_output = cwd_path(cwd, output)
                 if full_output.startswith(build_prefix + "/"):
                     outputs = link_outputs if kind == "link" else compile_outputs
                     outputs[full_output][name] = [domain, key]
+        if name == "ccache" and driver:
+            drivers[number] = driver
         if path.startswith(build_prefix + "/host/bin/") and name.startswith("aarch64-") and (
                 COMPILER.fullmatch(name) or name.endswith("-cpp")):
             wrappers[pid] = (cwd, key, record)
@@ -168,6 +185,15 @@ def elf_info(path, readelf):
 
 def linked_elfs(out, prefix, domains, link_outputs, compile_outputs, readelf):
     linked = defaultdict(list)
+    installs = defaultdict(list)
+    for key, row in domains.get("target-install-link", {}).items():
+        installs[row["source"]].append((key, row))
+    driver_compiles = defaultdict(set)
+    for domain, records in domains.items():
+        if domain.endswith("-compile"):
+            for key, record in records.items():
+                if ref := record.get("driver_link"):
+                    driver_compiles[ref].add((domain, key))
     for path, commands in sorted(link_outputs.items()):
         relative = path.removeprefix(prefix + "/")
         local = out / relative
@@ -176,6 +202,7 @@ def linked_elfs(out, prefix, domains, link_outputs, compile_outputs, readelf):
         build_id = elf_info(local, readelf)["build_id"]
         compile_commands = set()
         for domain, key in commands.values():
+            compile_commands.update(driver_compiles.get((domain, key), ()))
             row = domains[domain][key]
             for arg in row["argv"][1:]:
                 if arg.startswith("-") or not arg.endswith((".o", ".os", ".obj")):
@@ -189,6 +216,8 @@ def linked_elfs(out, prefix, domains, link_outputs, compile_outputs, readelf):
             linked["id", build_id].append(evidence)
         else:
             linked["bytes", digest(local)].append(evidence)
+        for key, row in installs[relative]:
+            linked["install", row["destination"], row["package"]].append({**evidence, "install": key})
     return linked
 
 
@@ -230,6 +259,8 @@ def map_elf(name, record, owners, linked, modules, package_commands):
         return {"method": "same-bytes", "outputs": matches}
     if len(owners) == 1:
         owner = next(iter(owners))
+        if len(matches := linked.get(("install", name, owner), [])) == 1:
+            return {"method": "install-source", "package": owner, "outputs": matches}
         method = "prebuilt-sdk" if owner == "toolchain-external-bootlin" else "package-install"
         return {"method": method, "package": owner, "package_domains": sorted(package_commands.get(owner, ()))}
     return None

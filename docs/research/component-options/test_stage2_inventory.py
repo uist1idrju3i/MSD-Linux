@@ -22,7 +22,7 @@ class TraceTests(unittest.TestCase):
             '11  1.000006 execve("/bin/false", ["false"], 0xff) = -1 ENOENT\n',
         ]
         self.assertEqual(list(trace_execs(lines, "/")), [
-            (3, 11, "/output/build/openssl", "./configure", ["./configure", "--flag=a b"]),
+            (3, 11, "/output/build/openssl", "./configure", ["./configure", "--flag=a b"], None),
         ])
 
     def test_truncated_argv_is_not_silently_counted(self):
@@ -57,6 +57,31 @@ class TraceTests(unittest.TestCase):
 
 
 class MappingTests(unittest.TestCase):
+    def test_driver_assembly_in_tmp_keeps_package_and_elf_link(self):
+        lines = [
+            '10  1.000000 execve("/out/host/opt/ext-toolchain/bin/aarch64-linux-gcc.br_real", '
+            '["gcc", "/out/build/app/a.c", "-o", "/out/build/app/a"], 0xff) = 0\n',
+            '10  1.000001 vfork() = 11\n',
+            '11  1.000002 execve("/out/host/opt/ext-toolchain/bin/aarch64-linux-as", '
+            '["as", "-o", "/tmp/a.o", "/tmp/a.s"], 0xff) = 0\n',
+            '10  1.000003 execve("/usr/bin/install", '
+            '["install", "-D", "/out/build/app/a", "/out/target/bin/a"], 0xff) = 0\n',
+        ]
+        domains, link, objects = trace_inventory(lines, "/work", "/out", {"app": ("app", "target")})
+        self.assertEqual(domains["target-compile"]["3"]["package"], "app")
+        with TemporaryDirectory() as directory:
+            tree = Path(directory)
+            binary = tree / "build/app/a"
+            binary.parent.mkdir(parents=True)
+            binary.write_bytes(b"\x7fELF")
+            with patch("stage2_inventory.elf_info", return_value={"build_id": "ab"}):
+                result = linked_elfs(tree, "/out", domains, link, objects, "readelf")
+        self.assertEqual(result[("id", "ab")][0]["compile_candidates"], [("target-compile", "3")])
+        mapped = map_elf("bin/a", {"build_id": "", "elf_sha256": "cd"}, {"app"}, result, {}, {})
+        self.assertEqual(mapped["method"], "install-source")
+        self.assertEqual(mapped["outputs"][0]["install"], "4")
+        self.assertEqual(mapped["outputs"][0]["compile_candidates"], [("target-compile", "3")])
+
     def test_rootless_extraction_only_accepts_ownership_failure(self):
         ownership_error = "set_attributes: failed to change uid and gids on /out/var/www, because Operation not permitted"
         with patch("stage2_inventory.subprocess.run") as run:

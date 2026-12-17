@@ -4,8 +4,8 @@
     "sha256": "35621755ca77c982f194484c3b88a6391f21c92f31da23598b70eefd2604f276"
   },
   "build-system-compile": {
-    "count": 105,
-    "sha256": "3b3ebb6a53d78dd43351f705534aa3441b205ed13cd5d56bdccaff4614e02d5f"
+    "count": 78,
+    "sha256": "a34cdfe4ab0c452e36339c6c765a35bd8cdcfc238f233e35a105479794b3a875"
   },
   "build-system-link": {
     "count": 12,
@@ -20,8 +20,8 @@
     "sha256": "3e4bed8c5128274ba8b061435fcb8468717fbfbd750caec23d91fb916b33fe11"
   },
   "host-compile": {
-    "count": 28622,
-    "sha256": "85e0f38e061936726bca86f44a412c9954234eed9f8c929d61015b22f9016a3a"
+    "count": 28626,
+    "sha256": "1087d9f8eb0810eb197b415ba4b2342833c383169c18f1b552ca97057b69a9f5"
   },
   "host-configure": {
     "count": 66,
@@ -33,7 +33,7 @@
   },
   "host-elf": {
     "count": 275,
-    "sha256": "c3131b631ee9f73f436c26972564871bec7c4a9703f2f5644bbfd34608440382"
+    "sha256": "955e78c0272dea8d6b7c69ef11f7315a93ee6c11674f2798e1adad624276d1a1"
   },
   "host-install-files": {
     "count": 122,
@@ -65,15 +65,15 @@
   },
   "package-trace": {
     "count": 96,
-    "sha256": "b1be0ffa61ad4583e44dc7efcc3d792fc7161dbff09b0a1a7044869a12bb533b"
+    "sha256": "783a94686b5855c915c1513c7a4384697ab02c50af68035f2da19beae32886c7"
   },
   "target-cmake": {
     "count": 8,
     "sha256": "ba18b32a9259681e5c64bb00c6fe6b99d9a3434c5b4a7f7ff16fbac12cc02a09"
   },
   "target-compile": {
-    "count": 64446,
-    "sha256": "dbd624d5370e19838d5faf80303b1ad385c45597567ba7514f796d66c968408b"
+    "count": 64469,
+    "sha256": "e3b94e68e9958ed4755878058fee18aeeacd4b10c8c94a3aac3bd61f47cebb98"
   },
   "target-configure": {
     "count": 46,
@@ -85,11 +85,15 @@
   },
   "target-elf": {
     "count": 1280,
-    "sha256": "a9b8b94c0c18addc8400056ae1d8a1f2f4a85f52ed0b9cf54db3b6da3edad443"
+    "sha256": "ba3b2edcb8dfb1344010a5e0d6cb4e6b4d295b7b38662fc0e39ac3537b49b9ee"
   },
   "target-install-files": {
     "count": 122,
     "sha256": "c7e818b17b53a9af74a04aaf122f0012ebe095314e78592471b8663e9124a9e5"
+  },
+  "target-install-link": {
+    "count": 161,
+    "sha256": "a090f15f554fc8e872a7e111ee037ea07e004fbbca2913a1f0cdef4269fa804c"
   },
   "target-link": {
     "count": 7745,
@@ -127,7 +131,8 @@
   },
   "elf-mapping-counts": {
     "build-id": 270,
-    "package-install": 237,
+    "package-install": 105,
+    "install-source": 132,
     "prebuilt-sdk": 16,
     "kernel-build-id": 1032
   }
