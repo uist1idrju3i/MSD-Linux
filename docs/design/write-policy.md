@@ -41,6 +41,14 @@ R53の履歴保持方針とは分け、書込みの例外として承認しな�
 
 ## progressの共通要件
 
+task 77で共通の端末出力に1回の送信全体で1秒の期限を設けた。
+一時的なEAGAIN/EWOULDBLOCKとEINTRだけを再試行し、期限切れ・中断・
+永続的な出力不良は処理失敗とする。progressを省略して保存を続ける変更ではない。
+永続write・画面文言・読取り検査は変えない。
+計測fixtureの毎秒counterは/runだけへ保存して後で回収する。
+[実装とQEMUの受入れ](../experiments/2026-12-17-t77-terminal-retry.md)を参照。
+実LCD・実SD・電断は未確認。
+
 wpa_supplicantの2.12.2更新でも、設定・control・logはRAM、update_config=0を維持する。明示save/delete以外の書込みを増やす設計変更はない。[更新後の受入れと失敗の記録](../experiments/2026-12-15-wpa-supplicant-2.12.2.md)を既存の保存試験と区別する。実機の無書込みを保証する記述ではない。
 
 - 2秒以上かかり得る処理では、開始前に何をするかを表示し、実行中は進み具合（割合、件数、bytesのいずれか）を表示します。

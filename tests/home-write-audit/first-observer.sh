@@ -19,10 +19,12 @@ snapshot() {
     done
     line="T59F_POINT phase=$1 uptime=$uptime p7=$p7 dm0=$dm generation=$generation commits=$commits"
     printf '%s\n' "$line" >> /run/t59-first/samples
-    printf '%s\n' "$line" > /dev/ttyAMA1
 }
 case "$1" in
-    point) snapshot "$2" ;;
+    point)
+        snapshot "$2"
+        printf '%s\n' "$line" > /dev/ttyAMA1
+        ;;
     run)
         while :; do
             snapshot tick

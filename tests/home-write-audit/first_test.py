@@ -12,6 +12,17 @@ from first_report import parse, PHASES, EVENTS, number
 
 
 class FirstSetup(unittest.TestCase):
+    def test_periodic_observer_is_ram_only_and_ticks_are_collected_after_idle(self):
+        observer = (ROOT / "tests/home-write-audit/first-observer.sh").read_text()
+        snapshot, dispatch = observer.split('case "$1" in')
+        self.assertIn(">> /run/t59-first/samples", snapshot)
+        self.assertNotIn("/dev/tty", snapshot)
+        self.assertIn("snapshot tick", dispatch)
+        source = (ROOT / "tests/home-write-audit/first_qemu.py").read_text()
+        self.assertIn("sed -n '/^T59F_POINT phase=tick /p' /run/t59-first/samples", source)
+        self.assertLess(source.index("point synced-idle-ended"), source.index("{collect}"))
+        self.assertNotIn('self.receive(b"T59F_POINT phase=tick "', source)
+
     def test_auth_diagnostics_preserve_operations_and_never_log_secrets(self):
         original = (ROOT / "package/msd-data-unlock/auth-main.c").read_text()
         changed = auth_source(original)
@@ -37,6 +48,11 @@ class FirstSetup(unittest.TestCase):
             self.assertIn("sleep 50", (root / "etc/init.d/S03zz-t59-first").read_text())
             self.assertEqual(len(list((root / "etc/init.d").iterdir())), 5)
             self.assertNotIn("syncfs", "\n".join(p.read_text() for p in (root / "etc/init.d").iterdir()))
+            instrument(root, 45, 50, tty_observer=True)
+            observer = (root / "usr/libexec/msd/t59-first-observer").read_text()
+            snapshot, _ = observer.split('case "$1" in')
+            self.assertIn('> /dev/ttyAMA1', snapshot)
+            self.assertEqual(observer.count('> /dev/ttyAMA1'), 1)
 
     def test_empty_failed_and_empty_success(self):
         self.assertEqual(parse("", 1), [])

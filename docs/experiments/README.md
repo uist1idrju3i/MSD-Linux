@@ -1,6 +1,6 @@
 # 実験記録
 
-- [task 77の空領域検査中の停止](2026-12-17-t77-fresh-read-check.md)：progressのTTY writeがEAGAINとなる停止を5並行で1/5件再現。観測用出力なしは0/5件。製品未修正。
+- [task 77の端末出力retry](2026-12-17-t77-terminal-retry.md)：1秒期限の再試行とRAM専用observerを実装。旧TTY条件のEAGAIN注入5件と新fixture5件でboot完了、保存progress後の増分0。実機未確認。
 
 - [R54の認証保存とprogress内同期](2026-12-17-r54-auth-syncfs.md)：成功・部分失敗後のsyncfsと読取り経路の非同期を確認し、fresh設定後の遅延writeを比較する。
 

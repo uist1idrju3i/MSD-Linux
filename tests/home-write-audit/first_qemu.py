@@ -48,8 +48,16 @@ static void t59_event(const char *event, int result)
     return text
 
 
-def instrument(root, pause, pre_pause=0):
+def instrument(root, pause, pre_pause=0, tty_observer=False):
     shutil.copyfile(HERE / "first-observer.sh", root / OBSERVER.lstrip("/"))
+    if tty_observer:
+        path = root / OBSERVER.lstrip("/")
+        text = replace_once(path.read_text(),
+            '        printf \'%s\\n\' "$line" > /dev/ttyAMA1\n', "")
+        text = replace_once(text, '    printf \'%s\\n\' "$line" >> /run/t59-first/samples',
+            '    printf \'%s\\n\' "$line" >> /run/t59-first/samples\n'
+            '    printf \'%s\\n\' "$line" > /dev/ttyAMA1')
+        path.write_text(text)
     (root / OBSERVER.lstrip("/")).chmod(0o755)
     for name, command in (
         ("S01t59-first", f"{OBSERVER} run </dev/null >/run/t59-first-worker.log 2>&1 &"),
@@ -71,6 +79,8 @@ def main():
     parser.add_argument("--pre-auth-pause", type=int, default=0)
     parser.add_argument("--login-delay", type=int, default=0)
     parser.add_argument("--skip-auth-sync", action="store_true")
+    parser.add_argument("--tty-observer", action="store_true")
+    parser.add_argument("--inject-write-eagain", action="store_true")
     args = parser.parse_args()
     if min(args.auth_pause, args.login_delay, args.pre_auth_pause) < 0:
         parser.error("negative delay")
@@ -81,7 +91,7 @@ def main():
     root = out / "root"
     subprocess.run([build / "host/bin/unsquashfs", "-no-progress", "-no-xattrs",
                     "-d", root, build / "images/rootfs.squashfs"], check=True)
-    instrument(root, args.auth_pause, args.pre_auth_pause)
+    instrument(root, args.auth_pause, args.pre_auth_pause, args.tty_observer)
     source = ROOT / "package/msd-data-unlock"
     copied = out / "auth"
     shutil.copytree(source, copied)
@@ -90,6 +100,34 @@ def main():
                     "-pthread", "-o", root / "usr/sbin/msd-auth",
                     *[copied / p for p in ("auth-main.c", "auth-state.c", "terminal.c", "unlock.c")],
                     "-lcrypt"], check=True)
+    terminal = copied / "terminal.c"
+    if args.inject_write_eagain:
+        terminal = copied / "terminal-eagain.c"
+        terminal.write_text(replace_once((copied / "terminal.c").read_text(),
+            "\t\tssize_t written = write(fd, text, size);", """
+        static int injection;
+        ssize_t written;
+        if (!injection && !strncmp(text, "Checking empty data region:", 27)) {
+            injection = 1;
+            fprintf(stderr, "\\nT77_INJECT write=-1 errno=11\\n");
+            errno = EAGAIN;
+            written = -1;
+        } else {
+            written = write(fd, text, size);
+            if (injection == 1 && written > 0) {
+                injection = 2;
+                fprintf(stderr, "\\nT77_RETRY_SUCCESS\\n");
+            }
+        }"""))
+    for binary, names, flags, output_terminal in (
+        ("msd-data-boot", ("boot-main.c", "boot.c", "unlock.c"),
+         ["-DMSD_DATA_INITIAL_BYTES=536870912ULL"], terminal),
+        ("msd-data-unlock", ("main.c", "unlock.c", "crypt-backend.c"),
+         [], copied / "terminal.c"),
+    ):
+        subprocess.run([build / "host/bin/aarch64-linux-gcc", "-Os", "-Wall", "-Wextra", "-Werror",
+                        "-pthread", *flags, "-o", root / "usr/sbin" / binary,
+                        *[copied / p for p in names], output_terminal, "-lcryptsetup"], check=True)
     squash = out / "instrumented.squashfs"
     tool = build / "host/bin/mksquashfs.orig"
     if not tool.exists():
@@ -111,12 +149,16 @@ def main():
               root / "usr/sbin/msd-auth", squash]
     inputs.extend(sorted(source.glob("*.c")))
     inputs.extend(sorted(source.glob("*.h")))
+    inputs.extend(sorted(copied.glob("*.[ch]")))
+    inputs.extend(root / "usr/sbin" / name for name in ("msd-data-boot", "msd-data-unlock"))
+    inputs.append(root / OBSERVER.lstrip("/"))
     fixture = out / "fixture"
     fixture.mkdir()
     for path in (Path(__file__).resolve(), HERE / "first-observer.sh"):
         shutil.copy2(path, fixture / path.name)
     (out / "inputs.json").write_text(json.dumps(dict(auth_pause=args.auth_pause, pre_auth_pause=args.pre_auth_pause,
         login_delay=args.login_delay, skip_auth_sync=args.skip_auth_sync,
+        tty_observer=args.tty_observer, inject_write_eagain=args.inject_write_eagain,
         sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in inputs}), indent=2) + "\n")
     boot = module("first_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
@@ -129,9 +171,7 @@ def main():
 
         def login(self, mode, timeout=30, prompt_seen=False):
             if args.login_delay:
-                end = time.monotonic() + args.login_delay
-                while time.monotonic() < end:
-                    self.receive(b"T59F_POINT phase=tick ", 30)
+                time.sleep(args.login_delay)
                 print("T59F_HOST_LOGIN_DELAY_DONE", flush=True)
             login_user(self, mode, timeout, prompt_seen)
 
@@ -155,6 +195,7 @@ def main():
         session.admin("first-inspect", 200)
         print("T59F_COMPLETE", flush=True)
 
+    collect = "" if args.tty_observer else "sed -n '/^T59F_POINT phase=tick /p' /run/t59-first/samples"
     command = f"""{OBSERVER} point login-observed
 sleep 45
 {OBSERVER} point login-idle-ended
@@ -163,6 +204,7 @@ find /data -xdev -exec stat -c 'T59F_FILE %n size=%s mtime=%Y ctime=%Z' '{{}}' \
 {OBSERVER} point diagnostic-sync-ended
 sleep 35
 {OBSERVER} point synced-idle-ended
+{collect}
 printf 'T59F_INSPECTION_DONE\\n'
 """
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",

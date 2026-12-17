@@ -1,0 +1,11 @@
+run_id,status,seconds,tty_observer,inject_write_eagain,injected,retry_success,scan_zero,error,progress_seconds,post_progress_first,progress_ended,post_progress_p7,pre_auth_p7,login_p7,login_idle_p7,diagnostic_sync_p7,synced_idle_p7,post_progress_dm0,pre_auth_dm0,login_dm0,login_idle_dm0,diagnostic_sync_dm0,synced_idle_dm0,commits_after
+tty-01,0,573,True,True,1,1,True,,1.5199999999999818,417.45,417.226,0,0,0,0,0,0,0,0,0,0,0,0,0
+tty-02,0,571,True,True,1,1,True,,1.5749999999999886,416.81,415.95,0,0,0,0,0,0,0,0,0,0,0,0,0
+tty-03,0,578,True,True,1,1,True,,1.4920000000000186,425.54,424.81,0,0,0,0,0,0,0,0,0,0,0,0,0
+tty-04,0,570,True,True,1,1,True,,1.2629999999999768,414.93,414.614,0,0,0,0,0,0,0,0,0,0,0,0,0
+tty-05,0,571,True,True,1,1,True,,1.3069999999999595,416.46,415.633,0,0,0,0,0,0,0,0,0,0,0,0,0
+ram-01,0,575,False,False,0,0,,,1.6030000000000086,416.47,416.134,0,0,0,0,0,0,0,0,0,0,0,0,0
+ram-02,0,574,False,False,0,0,,,1.7530000000000427,416.46,415.319,0,0,0,0,0,0,0,0,0,0,0,0,0
+ram-03,0,574,False,False,0,0,,,1.4660000000000082,416.83,415.75,0,0,0,0,0,0,0,0,0,0,0,0,0
+ram-04,0,573,False,False,0,0,,,1.3170000000000073,415.81,414.997,0,0,0,0,0,0,0,0,0,0,0,0,0
+ram-05,0,571,False,False,0,0,,,1.2100000000000364,414.03,413.605,0,0,0,0,0,0,0,0,0,0,0,0,0
