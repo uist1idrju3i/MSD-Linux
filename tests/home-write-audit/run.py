@@ -14,6 +14,7 @@ import shlex
 from inventory import inventory
 from report import parse
 from qemu import login_user, split_sudo_prompt
+from first_test import FirstSetup
 
 
 class Audit(unittest.TestCase):

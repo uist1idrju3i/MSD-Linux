@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 59の初回設定後の遅延commit](2026-12-17-t59-first-setup-commit.md)：336 sectorsを初回account保存へ切り分ける。login遅延・init待機・Btrfs観測と、progress内同期の未実装案。
+
 - [task 59のHOME書込み監査](2026-12-17-t59-home-write-audit.md)：ashはcommand substitutionの子とlogoutで履歴を保存する。対話計測とRAM対照を分け、製品未変更・永続履歴は利用者判断待ち。
 
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。

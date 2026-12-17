@@ -196,6 +196,11 @@ dm-0が12,112→12,448で336 sectors増えた。最初のsudo後は増えなか�
 通常loginのwriteやhistoryの量へ加算しない。どの初期設定requestに由来するかは未確定である。
 `home()`の作成・fsyncだけを根拠に、この336の原因を断定しない。
 
+追記: [fresh設定の追加実験](2026-12-17-t59-first-setup-commit.md)では、
+loginを遅らせてもaccount保存後に同じ336 sectorsとBtrfs commit回数増加を再現した。
+初回`msd-auth`のHOME作成・hash保存後の遅延commitとしてR54へ分離した。
+上記は当時の未帰属状態を残した記録である。製品修正とR53の履歴方針は未実施のまま。
+
 ### 生ログと再照合
 
 生ログ・入力・実行したfixtureの写し・CSVは`output/t59-home-write-evidence-01.tar.gz`に保存した。

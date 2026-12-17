@@ -30,6 +30,12 @@ commandの入力・実行と明示logoutは利用者の操作中と分類する�
 永続shell historyは例外を承認しておらず、[service台帳](service-write-audit.md)の未対応として残す。
 HISTFILEのRAM化・保存無効化・明示save・現行維持の採否は利用者判断が必要で、task 59では製品を変更しない。
 
+初回account保存後の336 sectorsは、[追加の切分け](../experiments/2026-12-17-t59-first-setup-commit.md)で
+`msd-auth`のHOME作成・hash保存後のBtrfs遅延commitに帰属した。
+loginとsudoより前にも発生し、progress終了後のwriteを残すため**未対応・R54**とする。
+変更した/dataのfilesystem同期を認証保存のprogress内で待つ案で、製品には未実装。
+R53の履歴保持方針とは分け、書込みの例外として承認しない。
+
 ## progressの共通要件
 
 wpa_supplicantの2.12.2更新でも、設定・control・logはRAM、update_config=0を維持する。明示save/delete以外の書込みを増やす設計変更はない。[更新後の受入れと失敗の記録](../experiments/2026-12-15-wpa-supplicant-2.12.2.md)を既存の保存試験と区別する。実機の無書込みを保証する記述ではない。
