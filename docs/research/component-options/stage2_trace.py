@@ -102,11 +102,15 @@ def command_kind(path, args):
         return "meson"
     if name == "cmake" and args[1:] and not args[1].startswith(("--", "-E", "-P")):
         return "cmake"
+    if name == "dtc" and "-o" in args:
+        return "dtc"
     if name in {"cc1", "cc1plus", "f951", "as"} or name.endswith("-as"):
         return "compile"
     if LINKER.fullmatch(name):
         return "link" if "-o" in args else None
     if COMPILER.fullmatch(name):
+        if "-E" in args and "-o" in args and any(arg.endswith(".dts") for arg in args[1:]):
+            return "dts-preprocess"
         if any(arg in args for arg in ("-c", "-S")):
             return "compile"
         if "-o" in args and not any(arg in args for arg in ("-E", "-M", "-MM")):
@@ -115,7 +119,7 @@ def command_kind(path, args):
 
 
 def command_output(kind, args):
-    if kind not in {"link", "compile"} or "-o" not in args:
+    if kind not in {"link", "compile", "dtc", "dts-preprocess"} or "-o" not in args:
         return None
     index = args.index("-o") + 1
     return args[index] if index < len(args) else None

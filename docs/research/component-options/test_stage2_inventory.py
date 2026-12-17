@@ -5,7 +5,8 @@ import unittest
 from unittest.mock import patch
 
 from stage2_inventory import (
-    compare, extract_rootfs, linked_elfs, map_elf, no_duplicate_keys, package_trace, summarize, trace_inventory,
+    compare, extract_rootfs, linked_elfs, map_elf, no_duplicate_keys, overlay_evidence,
+    package_trace, summarize, trace_inventory,
 )
 from stage2_trace import command_kind, trace_execs
 
@@ -62,6 +63,21 @@ class TraceTests(unittest.TestCase):
 
 
 class MappingTests(unittest.TestCase):
+    def test_overlay_matches_preprocessor_dtc_and_artifact(self):
+        lines = [
+            '10  1.000000 execve("/usr/bin/gcc", '
+            '["gcc", "-E", "/out/build/board/a.dts", "-o", "/out/build/board/a.tmp"], 0xff) = 0\n',
+            '10  1.000001 execve("/out/host/bin/dtc", '
+            '["dtc", "-o", "/out/images/overlays/a.dtbo", "/out/build/board/a.tmp"], 0xff) = 0\n',
+        ]
+        domains, _, _ = trace_inventory(lines, "/work", "/out", {"board": ("board", "target")})
+        domains["artifacts"] = {"overlays/a.dtbo": "abc"}
+        self.assertEqual(overlay_evidence(domains, "/out"), (
+            {"overlays/a.dtbo": {"sha256": "abc", "dtc": "2", "preprocess": "1"}}, [],
+        ))
+        domains["target-dts-preprocess"].clear()
+        self.assertEqual(overlay_evidence(domains, "/out"), ({}, ["overlay evidence:overlays/a.dtbo"]))
+
     def test_driver_assembly_in_tmp_keeps_package_and_elf_link(self):
         lines = [
             '10  1.000000 execve("/out/host/opt/ext-toolchain/bin/aarch64-linux-gcc.br_real", '

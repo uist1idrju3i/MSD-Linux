@@ -115,7 +115,7 @@ def trace_inventory(lines, initial_cwd, build_prefix, packages):
                 drivers[number] = (package, scope, (domain, key))
             if output := command_output(kind, args):
                 full_output = cwd_path(cwd, output)
-                if full_output.startswith(build_prefix + "/"):
+                if kind in {"link", "compile"} and full_output.startswith(build_prefix + "/"):
                     outputs = link_outputs if kind == "link" else compile_outputs
                     outputs[full_output][name] = [domain, key]
         if name == "ccache" and driver:
@@ -284,6 +284,33 @@ def artifact_hashes(out):
             for path in sorted(images.rglob("*")) if path.is_file() and not path.is_symlink()}
 
 
+def overlay_evidence(domains, prefix):
+    producers = defaultdict(list)
+    for key, row in domains.get("target-dts-preprocess", {}).items():
+        output = command_output("dts-preprocess", row["argv"])
+        producers[cwd_path(row["cwd"], output)].append((key, row["package"]))
+    overlays = {}
+    missing = []
+    output_prefix = prefix + "/images/"
+    for key, row in domains.get("target-dtc", {}).items():
+        args = row["argv"]
+        output = cwd_path(row["cwd"], command_output("dtc", args))
+        if not output.startswith(output_prefix + "overlays/") or not output.endswith(".dtbo"):
+            continue
+        name = output.removeprefix(output_prefix)
+        input_path = cwd_path(row["cwd"], args[-1])
+        candidates = [line for line, package in producers[input_path]
+                      if package == row["package"] and int(line) < int(key)]
+        if len(candidates) != 1 or name not in domains["artifacts"] or name in overlays:
+            missing.append(f"overlay evidence:{name}")
+            continue
+        overlays[name] = {"sha256": domains["artifacts"][name], "dtc": key, "preprocess": candidates[0]}
+    missing.extend(f"overlay evidence:{name}" for name in domains["artifacts"]
+                   if name.startswith("overlays/") and name.endswith(".dtbo") and name not in overlays
+                   and f"overlay evidence:{name}" not in missing)
+    return overlays, missing
+
+
 def extract_rootfs(image, tree):
     result = subprocess.run(
         ["unsquashfs", "-processors", "2", "-no-progress", "-no-xattrs",
@@ -336,6 +363,8 @@ def collect(out, prefix, initial_cwd, readelf):
         "artifacts": ["Image", "kernel8.img"],
     }
     domains["artifacts"] = artifact_hashes(out)
+    domains["board-overlay"], overlay_missing = overlay_evidence(domains, prefix)
+    missing.extend(overlay_missing)
     missing.extend(f"images:{name}" for name in ARTIFACTS if name not in domains["artifacts"])
     invalid = []
     if len(kernel_commands) != 2:
@@ -356,7 +385,7 @@ def collect(out, prefix, initial_cwd, readelf):
         "configure.log", "build.log", "build.exit")}
     for domain in (*(f"{scope}-{kind}" for scope in ("host", "target")
                      for kind in ("configure", "cmake", "meson", "compile", "link", "configure-files", "elf")),
-                   "target-wrapper", "kernel-cmd", "image-elf"):
+                   "target-wrapper", "kernel-cmd", "image-elf", "board-overlay"):
         if not domains.get(domain):
             missing.append(domain)
     return domains, missing, invalid

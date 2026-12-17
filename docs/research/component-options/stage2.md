@@ -8,10 +8,11 @@
 
 | 証拠 | 採取元と単位 |
 |---|---|
-| configure・Meson・CMake | 実行時の `execve`、作業ディレクトリー、引数。構成後の `config.status`、Mesonの設定、CMakeキャッシュなどもパスとハッシュで照合 |
+| configure・Waf・Meson・CMake | 実行時の `execve`、作業ディレクトリー、引数。構成後の `config.status`、Mesonの設定、CMakeキャッシュなどもパスとハッシュで照合 |
 | コンパイルとリンク | コンパイラー、内部コンパイラー、アセンブラー、リンカーの実行引数。作業ディレクトリーか引数内の構築先から部品を特定し、使用したツールでhostとtargetを分ける |
 | 交差ラッパー | Buildrootのラッパーと、その先のSDKコンパイラーに渡った引数を同じプロセスで対応付ける |
 | カーネル | Linux本体とボードの外部モジュールの `.cmd` のパスとSHA-256。引数は元の `.cmd` で確認する |
+| ボードのoverlay | `images/overlays` の `.dtbo` について前処理と `dtc` の出力先を追い、ファイルのSHA-256に対応付ける |
 | ELF | SquashFSの通常ファイルと圧縮済みモジュール、Buildrootが記録したhostへの導入先、`vmlinux`、イメージ出力中のELF |
 | 配布物 | `images` 以下の通常ファイルのSHA-256。Linuxの `Image` と出荷用の `Image`、および `kernel8.img` の展開後のバイト列を照合 |
 
