@@ -161,7 +161,8 @@ def guest_prefix(build, mode):
                              'chmod 755 /run/hwsim/msd-monitor /run/hwsim/msd-wifi\n'
                              if mode == "candidate" else '') + 'umount /run/hwsim-input')
     prefix = "printf 'DUAL_BOOT_SECTORS='; awk '{print $7}' /sys/class/block/mmcblk0/stat\n" + prefix
-    checked = {"/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
+    checked = {"/usr/libexec/msd/msd-firewall": build / "target/usr/libexec/msd/msd-firewall",
+               "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
                "/usr/sbin/msd-wifi": build / "target/usr/sbin/msd-wifi",
                "/usr/libexec/msd/msd-firewall-monitor": build / "target/usr/libexec/msd/msd-firewall-monitor"}
     prefix += "\n".join(f"printf '%s  %s\\n' '{hwsim.digest(path)}' '{name}' | sha256sum -c -"

@@ -1,5 +1,11 @@
 # 実験記録
 
+- [R52のC版firewall製品化](2026-12-17-r52-product-firewall.md)：毎回取得と10秒watchdogをC入口へ移す。full製品build、逐次dual、6並行の接続と通常bootを確認する。
+
+- [R52のfirewall検査時間](2026-12-17-r52-firewall-cost.md)：原本の段階内訳と、毎回取得するC/libnftables候補を比較した履歴。6並行の候補最大1.328秒、当時は製品未変更。
+
+- [task 75の負荷下の制御失敗](2026-12-17-t75-load-control-failure.md)：接続時のfirewall再検査の2秒期限と、失敗後のfixture確認を分ける。R52で継続追跡。
+
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
 
 - [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：既定pollを維持し分単位の復帰待ちを受容する利用者判断で完了。比較値と通常書込み0の記録。
