@@ -1,0 +1,126 @@
+component,kind,selected_version,alternatives,build_options,runtime_settings,decision_reason,evidence
+brcmfmac_sdio-firmware-rpi,target,6596d332eaadd63e2413e3937715a084f61c39e2,汎用linux-firmware一式,BTとWi-Fiの両方を選択しpost-buildで整理,brcmfmacの基板別firmwareとNVRAM,カードの無線機器に必要な組合せを維持,vendor/buildroot/package/brcmfmac_sdio-firmware-rpi;kernel-firmware.md
+btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceなし・ext2 convertとzstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を扱えるため維持。convertの要否は別途確認,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
+busybox,target,1.38.0,Toyboxと個別GNU tool,Buildroot基底Kconfigとboard fragment,init・ash・mdevとappletの呼出し,小さなrootfsで起動と復旧に必要なcommandを提供。個別置換は引数互換未確認,vendor/buildroot/package/busybox;userspace.md
+ca-certificates,target,20260816+nmu1,独自CA一式,Debian証明書からbundleを生成,HTTPS検証のCA path。DoT固定CAは別,公開HTTPSの検証に必要。検証なしの運用は見送り,vendor/buildroot/package/ca-certificates;../alternatives/update-delivery.md
+cryptsetup,target,2.8.9,dmsetup直接操作,OpenSSL・blkid・libargon2あり、SSH tokenなし,LUKS2のformat・unlock・救援,既存LUKS2 metadataを維持。直接操作は鍵slot管理を代替しない,vendor/buildroot/package/cryptsetup;cryptsetup-2.8.9.md
+dhcpcd,target,10.5.2,BusyBox udhcpc,privsep・seccompあり、stateは/run,msd-networkの引数とDHCP/RA設定,権限分離とIPv4/IPv6管理を維持,vendor/buildroot/package/dhcpcd;network-stage1.md
+e2fsprogs,target,1.47.4,BusyBox appletとFS形式変更,fsck・resize2fsあり、debugfsとfuse2fsなし,ext系の検査・拡張、Btrfs convert依存は別,既存FSの操作を維持。不要utilityの追加は見送り,vendor/buildroot/package/e2fsprogs;../storage/filesystem-options-ext4-tools.md
+expat,target,2.11.0,libxml2,Autotools recipe。上流全既定値未照合,UnboundがXML parser APIを使う,既存の依存APIを維持。別parserは呼出し側変更が必要,vendor/buildroot/package/expat;unbound.md
+host-acl,host,2.4.0,属性を捨てる,Autotools・attr依存,fakerootのACL API,image作成時の属性処理のABIを維持,vendor/buildroot/package/acl;host-image.md
+host-attr,host,2.6.0,libc xattr直結,Autotools,ACL側のxattr API,host-aclの依存を維持,vendor/buildroot/package/attr;host-image.md
+host-autoconf,host,2.73,固定configureをそのまま使う,m4とlibtool依存,autoreconfのmacro探索,patchを適用したconfigure再生成に必要,vendor/buildroot/package/autoconf;host-image.md
+host-autoconf-archive,host,2024.10.16,macroを個別同梱,macroの配置,autoreconfのmacro探索,host-python3の既存macro参照を満たす,vendor/buildroot/package/autoconf-archive;host-image.md
+host-automake,host,1.16.5,手書きMakefile,Autoconf依存,autoreconfとMakefile.inの生成,選択recipeの再生成経路を変えない,vendor/buildroot/package/automake;host-image.md
+host-bison,host,3.8.2,byacc,m4依存,grammarと出力先,kernel/DTC等の生成前提を維持,vendor/buildroot/package/bison;host-image.md
+host-blake3,host,1.8.3,別hash API,pkgconf依存,ccacheからdigest計算,キャッシュ実装の既存hash APIを維持,vendor/buildroot/package/blake3;host-image.md
+host-ccache,host,4.14.3,cacheなし・sccache,BR2_CCACHE=y、BLAKE3/XXH/zstd/hiredis,CCACHE_*・developer cache,コンパイル結果を再利用。remote利用は別設定,vendor/buildroot/package/ccache;host-image.md
+host-dosfstools,host,4.2,mtoolsのmformat,Make,FAT formatのsize・cluster・label,boot partition作成用mkfsを維持,vendor/buildroot/package/dosfstools;host-image.md
+host-dtc,host,1.7.2,dt-schemaのみ,Bison/Flex依存,DTSからDTB/DTBO、overlay指定,検査器だけではDTBを生成しない,vendor/buildroot/package/dtc;host-image.md
+host-e2fsprogs,host,1.47.4,genext2fs,Autotools、libarchive/util-linux依存,mkfsのfeature/UUID/size,image生成の既存toolとext metadataを維持,vendor/buildroot/package/e2fsprogs;host-image.md
+host-expat,host,2.11.0,libxml2,Autotools,PythonのXML API,build Pythonの既存拡張を維持,vendor/buildroot/package/expat;host-image.md
+host-fakeroot,host,1.37.2,root・user namespace,ACL依存,uid/gidやmodeの模擬,root常用なしで出荷metadataを組み立てる,vendor/buildroot/package/fakeroot;host-image.md
+host-flex,host,2.6.4,re2c,autotools/gettext/m4依存,scanner入力と生成先,固定kernel/DTCのgrammar生成を維持,vendor/buildroot/package/flex;host-image.md
+host-genimage,host,20,手書きdd・sfdisk,libconfuse依存,genimage.cfgのpartition・alignment,boot layoutの再現には既存configを維持,vendor/buildroot/package/genimage;host-image.md
+host-gettext,host-virtual,,GNU gettext,仮想。gettext-tinyを選択,翻訳生成toolの呼出し,必要なhost interfaceを小さい実装で満たす,vendor/buildroot/package/gettext;host-image.md
+host-gettext-tiny,host,0.3.3,GNU gettext,既存recipeで生成,hostのcatalog処理,GLib/Flexの依存を満たす,vendor/buildroot/package/gettext-tiny;host-image.md
+host-gperf,host,3.3,手書きlookup table,Autotools,perfect hashのCコード生成,libcap/libseccompのbuild手順を維持,vendor/buildroot/package/gperf;host-image.md
+host-hiredis,host,1.3.0,別Redis client,pkgconf依存,ccacheのremote backend API,recipeの既存依存。remote接続の使用を意味しない,vendor/buildroot/package/hiredis;host-image.md
+host-json-glib,host,1.10.8,JSONの自前serializer,Meson・host GLib,host RAUCのJSON API,既存のhost RAUCをbuildできるよう維持,vendor/buildroot/package/json-glib;host-image.md
+host-kmod,host,34.3,target modprobe転用,Meson・xzあり,rootfsに対するdepmod,host上でtarget module metadataを生成,vendor/buildroot/package/kmod;host-image.md
+host-libarchive,host,3.8.10,各archive CLIを呼ぶ,zlib依存,host e2fsprogsのarchive API,image生成の既存APIを維持,vendor/buildroot/package/libarchive;host-image.md
+host-libconfuse,host,3.4,JSON parserへ変更,Autotools,genimage.cfgのparse,既存genimage設定構文を維持,vendor/buildroot/package/libconfuse;host-image.md
+host-libffi,host,3.8.0,静的wrapper,Autotools再生成,Python/GLibのFFI呼出し,hostの既存ABIを保持,vendor/buildroot/package/libffi;host-image.md
+host-libglib2,host,2.90.1,個別POSIX API,Meson・FFI/regex等の依存,host RAUC等のGObject/GIO API,既存のbuild helper依存を維持,vendor/buildroot/package/libglib2;host-image.md
+host-libopenssl,host,3.5.10,GnuTLS/LibreSSL,shared host版、zlib依存,kernel build、RAUC等のhost暗号CLI/API,targetとは別に署名・bundle生成経路を保持,vendor/buildroot/package/libopenssl;host-image.md
+host-libtool,host,2.5.4,個別link rule,m4依存,autoreconfとlibtoolize,Autotoolsの共有library生成を維持,vendor/buildroot/package/libtool;host-image.md
+host-libxcrypt,host,4.5.2,libc crypt,Autotools,mkpasswdのhash API,rootfs生成の既存hash処理を維持,vendor/buildroot/package/libxcrypt;host-image.md
+host-libzlib,host,1.4,zlib-ng,host prefixとsysconfdirを指定,Python等のdeflate API,host用zlib ABIを維持,vendor/buildroot/package/libzlib;host-image.md
+host-lz4,host,1.10.0,zstdのみ,host recipeで生成,host SquashFSのLZ4 backend,生成toolの対応形式を現状維持。配布形式の追加ではない,vendor/buildroot/package/lz4;host-image.md
+host-lzip,host,1.26,xzのみ,host recipeで生成,mtoolsのsource archive展開,.tar.lzの既存入力を再現,vendor/buildroot/package/lzip;host-image.md
+host-lzo,host,2.10,zstdのみ,CMake sharedあり・staticなし,host SquashFSのLZO backend,生成toolの対応形式を維持,vendor/buildroot/package/lzo;host-image.md
+host-m4,host,1.4.21,macro処理自作,Autotools,Autoconf/Bison/Flexのmacro,固定入力のmacro意味を保持,vendor/buildroot/package/m4;host-image.md
+host-makedevs,host,,rootでmknod,Buildroot内C source,device tableとrootfs directory,配布metadataを共通形式から生成,vendor/buildroot/package/makedevs;host-image.md
+host-meson,host,1.12.1,CMake移植,Python wheelとNinja依存,cross file、project -D option,Meson packageの既存build契約を維持,vendor/buildroot/package/meson;host-image.md
+host-mkpasswd,host,,独自hash script,host-libxcryptにlink,rootfs作成時のpassword hash,Buildroot既存の認証生成と整合,vendor/buildroot/package/mkpasswd;host-image.md
+host-mtools,host,4.0.49,mountしてコピー,.tar.lz source、host-lzip依存,FAT imageへのfile配置,root権限を使わないFAT操作を維持,vendor/buildroot/package/mtools;host-image.md
+host-ninja,host,1.13.2,Make generatorに変更,host pkgconf依存,Mesonの生成ruleと並列数,Mesonのbuild backendを維持,vendor/buildroot/package/ninja;host-image.md
+host-openssl,host-virtual,,他provider,仮想。host-libopensslを選択,hostの暗号toolとlibrary,既存host consumerのAPIを維持,vendor/buildroot/package/openssl;host-image.md
+host-patchelf,host,0.13,再linkのみ,host recipeで生成,ELF interpreter/RPATHの編集,Buildrootの再配置工程を維持,vendor/buildroot/package/patchelf;host-image.md
+host-pcre2,host,10.49,POSIX regex,Autotools再生成,host GLibのregex API,既存ABIを維持,vendor/buildroot/package/pcre2;host-image.md
+host-pigz,host,2.8,gzip,zlib依存,圧縮level・thread,並列gzip toolの選択を保持。速度差は未測定,vendor/buildroot/package/pigz;host-image.md
+host-pkgconf,host,2.3.0,pkg-config,host recipeで生成,PKG_CONFIG_PATH・sysroot,固定された.pc探索でhost/targetを分ける,vendor/buildroot/package/pkgconf;host-image.md
+host-python-flit-core,host,3.12.0,setuptoolsへ移植,PEP 517 backend,flit wheelの生成,依存projectのbackendを再実装しない,vendor/buildroot/package/python-flit-core;host-image.md
+host-python-installer,host,1.1.0,pip install,flit-coreでbuild,wheel配置先、installの引数,Buildrootのwheel配置工程を維持,vendor/buildroot/package/python-installer;host-image.md
+host-python-packaging,host,26.3,metadata解析自作,installerで配置,version/tag解析 API,PyPA buildの依存を維持,vendor/buildroot/package/python-packaging;host-image.md
+host-python-pypa-build,host,1.6.1,pip wheel,installer、packaging、pyproject-hooks依存,backend呼出し・build isolation,host Meson等のwheel生成に必要,vendor/buildroot/package/python-pypa-build;host-image.md
+host-python-pyproject-hooks,host,1.3.3,直接backend import,installerで配置,PEP 517 hook呼出し,PyPA buildの既存interfaceを維持,vendor/buildroot/package/python-pyproject-hooks;host-image.md
+host-python-setuptools,host,84.2.1,flit-only,Buildrootのwheel bootstrap,setup backendとmetadata,setuptoolsを指定したhost packageに必要,vendor/buildroot/package/python-setuptools;host-image.md
+host-python-wheel,host,0.48.0,自作zip,flit-core・installer・packaging依存,wheel形式とCLI,既存のsetuptools依存を維持,vendor/buildroot/package/python-wheel;host-image.md
+host-python3,host,3.14.10,PyPy,Autotools・Expat/FFI/zlib依存,Mesonや生成scriptを実行,固定CPythonの標準libraryを前提とするbuildを維持,vendor/buildroot/package/python3;host-image.md
+host-rauc,host,1.15.2,自前bundle作成tool,Mesonとhost GLib/JSON/OpenSSL/SquashFS,bundleの作成・署名・検査,targetが読む形式に揃える,vendor/buildroot/package/rauc;rauc.md
+host-skeleton,host,,host directoryを手作業で作成,Buildrootのhost初期配置,HOST_DIRの基礎,host tool配置を共通化,vendor/buildroot/package/skeleton;host-image.md
+host-squashfs,host,4.7.5,EROFS、別compressor,hostはgzip/xz/lz4/lzo/zstdを含む,mksquashfsのcompressor/level/block,rootfsとRAUCの既存形式を生成,vendor/buildroot/package/squashfs;host-image.md
+host-tzdata,host,2026e,既成zoneinfoをコピー,host-zic依存,zone sourceと生成先,固定tzdbからtarget用dataを生成,vendor/buildroot/package/tzdata;host-image.md
+host-util-linux,host,2.41.5,mkfs/mount補助を個別導入,Autotools再生成、zlib依存,hostのblock/FS utilityとlibrary,e2fsprogs等と生成工程の前提を保持,vendor/buildroot/package/util-linux;host-image.md
+host-xxhash,host,0.8.4,別hash API,Make,ccacheから非暗号hash APIを呼ぶ,cache実装の既存ABIを維持,vendor/buildroot/package/xxhash;host-image.md
+host-xz,host,5.8.4,gzipのみ,host recipeで生成,.xzの展開と圧縮を選択,固定source archiveとSquashFSの形式に対応,vendor/buildroot/package/xz;host-image.md
+host-zic,host,2026b,既成zoneinfoをコピー,固定tzcodeをhost build,zone sourceからzoneinfoを生成,配布時刻data生成をhost実行で再現,vendor/buildroot/package/zic;host-image.md
+host-zlib,host-virtual,,zlib-ng,仮想。host-libzlibを選択,実装のdeflate API,既存host providerのlinkを保持,vendor/buildroot/package/zlib;host-image.md
+host-zstd,host,1.6.0,gzipのみ,host recipeで生成,ccacheの圧縮とSquashFS backend,cacheとrootfs生成に必要な形式を維持,vendor/buildroot/package/zstd;host-image.md
+ifupdown-scripts,target,,ipコマンド直接設定,scriptを配置。compileなし,起動時のinterface操作。Wi-Fi/DHCPは別service,Buildrootのinit系依存として選択。最終配置・使用は別途確認,vendor/buildroot/package/ifupdown-scripts;userspace.md
+initscripts,target,,OpenRC/systemd,SysV用scriptを配置,BusyBox initのrc順とboard overlay,既存の起動順を維持。init置換は再設計になる,vendor/buildroot/package/initscripts;../alternatives/init-detail.md
+json-c,target,0.19,Jansson,BUILD_APPS=OFF、DISABLE_EXTRA_LIBS=ON,cryptsetupのJSON API。独立daemonなし,LUKS2 metadataの依存を維持。CLIは不要,vendor/buildroot/package/json-c;../storage/filesystem-options-luks.md
+json-glib,target,1.10.8,json-c,Meson、GLib依存。実効option未採取,RAUCのJSON出力,既存のGObject APIを維持。別parserとはABIが異なる,vendor/buildroot/package/json-glib;rauc.md
+kbd,target,2.10.0,BusyBox loadkmap,kbdを選択しpost-buildでtool/keymapを限定,S04msd-keymapからloadkeys,内蔵鍵盤のkeymapを維持。font等の未使用物は配置しない,vendor/buildroot/package/kbd;kbd.md
+kmod,target,34.3,BusyBox modprobe,Meson、OpenSSL・zlib・zstd依存,modprobeとmodule探索、署名policyはkernel側,module運用を維持。BusyBox置換の形式・error互換は未確認,vendor/buildroot/package/kmod;userspace.md
+libaio,target,0.3.113,io_uring,Makeでcross compile,LVM2のLinux AIO API,LVM2の既存APIを維持。io_uringは同じAPIではない,vendor/buildroot/package/libaio;../storage/filesystem-options-luks.md
+libargon2,target,20190702,PBKDF2,Makeでtarget libraryを生成,cryptsetupがLUKS2のKDF設定を渡す,Argon2形式のunlockを維持。既存volumeのKDFを変更しない,vendor/buildroot/package/libargon2;../storage/filesystem-options-luks.md
+libcap,target,2.78,libcap-ng,shared・pthreadあり、toolsなし,NTPsecのcapability処理,既存APIだけ維持し不要なcapability CLIを追加しない,vendor/buildroot/package/libcap;nts-time.md
+libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSL・proxy・cookie・追加protocolあり、curl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,range通信とTLS検証を維持。不要機能はconsumer確認後に削減候補,vendor/buildroot/package/libcurl;rauc-tls-groups.md
+libevent,target,2.1.13,libuvまたは組込みevent loop,OpenSSLあり・sample/regressなし,UnboundのイベントとTLSのAPI,既存のresolver設定を維持。別event loopは同じABIでない,vendor/buildroot/package/libevent;unbound.md
+libffi,target,3.8.0,静的wrapper,multi-os-directory無効。残るtrampoline条件はrecipe参照,GLib経由のFFI呼出し,GLibの既存ABIを維持。干渉しない置換は未確認,vendor/buildroot/package/libffi;../alternatives/host-interfaces.md
+libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用,RAUC/GIOのI/Oとmodule設定,RAUCの既存GLib APIを維持。個別実装へ置き換えない,vendor/buildroot/package/libglib2;rauc.md
+libmnl,target,1.0.5,生のAF_NETLINKまたはlibnl,autoreconf、examples無効、shared選択,nftables/libnftnlがnetlink APIを呼ぶ,nftablesで必要なABIのみ維持。標本CLIは配布しない,vendor/buildroot/package/libmnl;nftables.md
+libnftnl,target,1.3.2,直接netlink message生成,Autotools、libmnl依存,nftables経由でnf_tables messageを構築,upstreamのobject表現を維持。自前のkernel版差対応は見送り,vendor/buildroot/package/libnftnl;nftables.md
+libnl,target,3.12.0,libmnl,CLIとunit testsは無効の分岐,wpa_supplicantのnl80211、RAUCの依存,既存consumerのnetlink APIを維持。代替はAPI互換でない,vendor/buildroot/package/libnl;network-stage1.md
+libopenssl,target,3.5.10,GnuTLS・Mbed TLS,3.5 LTS。target Configureとoverrideを参照,openssl.cnf・provider・呼出し側TLS group,RAUC・Wi-Fi・DNSほかのTLS/CMS APIを維持。別backendは下流再検証が必要,vendor/buildroot/package/libopenssl;openssl-minimal-runtime.md
+libseccomp,target,2.6.1,手書きBPF,Autotoolsとhost-gperf、対象arch確認,NTPsecのsyscall filter生成,既存のarch対応APIを維持。自前filterの保守は見送り,vendor/buildroot/package/libseccomp;nts-time.md
+libv4l,target,1.32.0,V4L2 ioctl直接操作,v4l-utilsあり。post-buildで4 toolを残す,cameraとIRの機器nodeを指定,機器診断を残し、GUI等の不要toolは追加しない,vendor/buildroot/package/libv4l;../alternatives/peripheral-userspace.md
+libxcrypt,target,4.5.2,glibc libcrypt、別password hash,固定Buildroot recipeと認証option表,sudo・login等のcrypt APIとyescrypt,既存password hashを保つ。互換性を確かめず別方式へ移さない,vendor/buildroot/package/libxcrypt;sudo-auth.md
+libzlib,target,1.4,zlib-ng,共有 libraryとPIC、staging上の静的版は削除,consumerのdeflate API,既存zlib ABIとformatを維持。別providerは読み書き互換確認後,vendor/buildroot/package/libzlib;userspace.md
+linux,target,custom,upstream Linux・別OS,RPi固定tarball、bcm2711とlinux.fragment,cmdline・sysctl・module・DTB,CM0 boot、周辺機器、verityとRTを同じ基盤で維持,vendor/buildroot/linux;kernel-firmware.md
+lvm2,target,2.03.31,dmsetupのみ、device-mapper専用install,STANDARD_INSTALL=y、libaio,cryptsetupがdevmapper APIを利用。CLI使用の有無は別途確認,dmの既存APIを維持。CLI削減は救援確認後,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
+lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし,Btrfs toolのLZO互換,既存形式を扱うライブラリを維持。別codecではLZOを読めない,vendor/buildroot/package/lzo;../alternatives/filesystems.md
+m5stack-cardputerzero,target,a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持,package/m5stack-cardputerzero;kernel-firmware.md
+msd-console,target,1,shell redirection,TARGET_CC/CFLAGS/LDFLAGS,early-ioから文字列とconsole/tty pathを指定,初期表示を複数consoleへ出す小さい入口を保持,package/msd-console;../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io
+msd-data-unlock,target,1,cryptsetup CLIとshell,libcryptsetup・libxcrypt・pthread,復号処理と進捗を起動側から呼ぶ,秘密の受渡しと進捗の製品仕様を維持,package/msd-data-unlock;../../design/data-unlock-helper.md
+msd-dns,target,1,stock Unbound init script,C helperをOpenSSLとlink、stock init/CLIを整理,S48、/run/msd-dns、Unbound固定設定,信頼anchorと起動順を製品の方針に合わせる,package/msd-dns;unbound.md
+msd-network,target,1,stock wpa/dhcpcd init script,C helper・nftables/OpenSSL、wpaとDHCP recipeを補正,S45、/run/msd-network、通信前firewall,資格情報・権限分離・起動順を維持,package/msd-network;network-stage1.md
+msd-ntpsec,target,1.2.6,chrony、BusyBox ntpd,Waf、early-droproot/seccompあり、Python/docsなし,S47配下のntpdとNTS設定,時刻認証と権限低下を維持。未認証NTPへの置換は見送り,package/msd-ntpsec;nts-time.md
+msd-syncfs,target,1,全system syncや個別fsync,TARGET_CC/CFLAGS/LDFLAGS,msd-syncfs DIRECTORY、設定fileなし,指定filesystemだけの同期とerror伝搬を維持,package/msd-syncfs;../storage/data-syncfs.md
+msd-time,target,1,stock ntpd init script,C launcherとstate helperを生成,S47、時刻の信頼状態と起動順,DNS・更新から信頼時刻を判定できるよう維持,package/msd-time;../../design/time-sync.md
+nftables,target,1.1.7,iptables-nftまたは生netlink,JSONなし・libmnl/libnftnl,S35と/etc/nftables.conf。C入口でloadと照会,通信前に一括適用する現行policyを維持,vendor/buildroot/package/nftables;nftables.md
+openssl,target-virtual,,別TLS provider,target仮想。libopensslを選択,実装のopenssl.cnfおよび各consumer,現在のTLS/CMS APIを維持。仮想packageは別配布物でない,vendor/buildroot/package/openssl;openssl-minimal.md
+pcre2,target,10.49,POSIX regex,8-bitのまま、16/32-bitとJITなし,GLib等のregex API、CLI追加なし,既存正規表現APIを保持し不要な幅とJITを追加しない,vendor/buildroot/package/pcre2;../alternatives/host-interfaces.md
+popt,target,1.19,getopt_long,Autotools recipe,cryptsetupのCLI parser,既存引数とerrorを維持。差し替えにCLI変更が必要,vendor/buildroot/package/popt;cryptsetup-2.8.9.md
+rauc,target,1.15.2,自前A/B writer・SWUpdate,network/streaming/JSONあり、D-Bus・GPTなし,MSDの更新入口とsystem.conf,署名、A/B、回復の製品契約を維持,vendor/buildroot/package/rauc;rauc.md
+rootfs-common,rootfs,,rootで直接image作成,fakeroot・makedevs・mkpasswdの共通工程,device/UID/GID/modeは生成側の値,root常用を避けつつ配布imageのmetadataを作る,vendor/buildroot/fs;host-image.md
+rootfs-squashfs,rootfs,,EROFS・ext4,zstd、128 KiB、level 22、padあり,read-only rootfs。verity処理は別工程,既存boot/A-Bと圧縮形式を維持,vendor/buildroot/fs;host-image.md
+rootfs-tar,rootfs,,cpio・出力なし,Buildrootの非圧縮tar、追加optionなし,生成物。製品の更新入口には使わない,現在の生成設定を記録。削除判断には消費先確認が必要,vendor/buildroot/fs;host-image.md
+rpi-firmware,target,063bcab6c8a90efb0d19f69d88cbbc7ec79cab68,別のPi boot構成,bootcode.bin、Pi CD variant、DT overlay配置,boardのconfig.txtとslotごとのboot設定,CM0のboot契約を維持。別firmwareの互換性は未確認,vendor/buildroot/package/rpi-firmware;kernel-firmware.md
+skeleton,target-virtual,,custom skeleton,default skeletonからskeleton-init-sysvを選択,overlayとpost-buildの設定・mode,既存rootfsの基礎を再利用し独自rootfs一式は作らない,vendor/buildroot/package/skeleton;userspace.md
+skeleton-init-common,target,,自前directory tree,共通fileの配置、compileなし,initに共通のdirectoryと権限,Buildroot共通baselineを維持,vendor/buildroot/package/skeleton-init-common;userspace.md
+skeleton-init-sysv,target,,systemd用skeleton,SysV filesystemの配置、compileなし,BusyBox initとSysV scriptの配置,現行initとの対応を維持,vendor/buildroot/package/skeleton-init-sysv;../alternatives/init-detail.md
+squashfs,target,4.7.5,EROFS tools,targetのgzipのみ選択、host側と異なる,target CLIのcompressorとinput path。rootfs zstd生成はhost,target選択を現状維持。全CLIの使用先は未確認,vendor/buildroot/package/squashfs;host-image.md
+sudo,target,1.9.17p2,doasまたはsu,固定recipeと認証option表,sudoers・yescrypt・auth状態,既存の権限付与と認証要件を維持,vendor/buildroot/package/sudo;sudo-auth.md
+toolchain,target-virtual,,Buildroot内部toolchain,仮想package、external providerを選択,target ELFのloaderとsysroot ABI,共通AArch64/glibc ABIを維持,vendor/buildroot/toolchain/toolchain;buildroot-toolchain.md
+toolchain-external,target-virtual,,SDKを自作,仮想package、Bootlin providerを選択,実装のsysroot・loader,固定SDKによる再現性を維持,vendor/buildroot/toolchain/toolchain-external;buildroot-202611.md
+toolchain-external-bootlin,target,2026.08-1,内部GCCまたはmusl SDK,AArch64 Cortex-A53 glibc stable 2026.08-1,loader・GLIBC_TUNABLESはglibc側。実機値未採取,既存ABIとbinutils/toolchain契約を維持,vendor/buildroot/toolchain/toolchain-external/toolchain-external-bootlin;buildroot-202611.md
+tzdata,target,2026e,UTC固定・別tzdb,host-zicでTZ dataを生成,TZ・zoneinfoと設定の選択,地域時刻の変更を扱う。UTC固定では要件を満たさない,vendor/buildroot/package/tzdata;timezone.md
+unbound,target,1.26.2,dnsmasq・Stubby,DoT向けoverrideと専用option表,S48、/etc/unbound/unbound.conf,DNSSEC/DoTと制限された運用を維持,vendor/buildroot/package/unbound;unbound.md
+urandom-scripts,target,,永続seedを標準のまま保存,BuildrootはS01seedrngを配置。MSDのpost-buildで除去,製品にseed保存の起動scriptを残さない,無操作時の書込みを避ける。選択と配布有無を分ける,vendor/buildroot/package/urandom-scripts;../../design/product-decisions.md
+util-linux,target,2.41.5,BusyBoxの同名toolだけで構成,blkid/fdisk/mount/smartcols/uuid・basic binaries・partx,block/partition操作。mountはfstabと引数,更新・LUKSの既存library ABIとblock操作を維持,vendor/buildroot/package/util-linux;userspace.md
+wpa_supplicant,target,2.12.2,iwd,nl80211・WPA3・ctrl_ifaceあり、TKIPとDPP等なし,msd-networkが専用設定で起動,WPA2/3の接続と権限分離を維持,vendor/buildroot/package/wpa_supplicant;network-stage1.md
+zlib,target-virtual,,zlib-ng,target仮想。libzlibを選択,実装のdeflate API,既存zlib ABIのproviderを維持,vendor/buildroot/package/zlib;userspace.md
+zstd,target,1.6.0,gzip・LZ4,zstd選択、pzstdなし,CLIとlibraryのlevel/threads。rootfs生成引数とは別,既存形式とconsumerを保持しpzstdは追加しない,vendor/buildroot/package/zstd;host-image.md

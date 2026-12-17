@@ -2,6 +2,8 @@
 
 [RESEARCH](../../../RESEARCH.md)へ戻る。
 
+[R17/R18・P2-2の段階1照合](stage1.md)に、現行選択の採用表、再照合手順、確認範囲と残件を記録する。
+
 2026-12の製品kernel/BR2の全symbol値と強化候補は[安全性調査](../security/kernel-hardening-2026-12.md)を参照する。従来の表は当時の採取条件のまま保持する。
 
 2026-12-09に承認したkernel・mount制限は[採用表](kernel-hardening-decisions.csv)と

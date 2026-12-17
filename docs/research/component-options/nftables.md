@@ -59,6 +59,23 @@ configureだけでなく、実際のlinkと生成物を実験記録で確認す�
 | Python/PDFのlegacy flag | recipeは`--disable-python --disable-pdf-doc`も渡すが、1.1.7のAC_ARGには存在しない。独立Python packageのnとman無効を実効値の根拠にし、flagだけで機能無効を証明したとはしない |
 | 非公開optionの上書き | 今回は不要。外部treeのmake変数でoverrideする余地と、保守可能な製品interfaceは同義ではない。vendorを変更せず既定値を使う |
 
+### libmnl 1.0.5
+
+[上流の配布一覧](https://netfilter.org/projects/libmnl/downloads.html)の最新版と固定版は1.0.5。
+固定tarballはBuildrootの`libmnl.hash`と照合した。固定版の`configure.ac`と
+`configure --help`で、固有のoptionはDoxygenと確認した。
+
+| option・呼出し | 固定版の既定とMSD/Linuxでの扱い | 理由 |
+|---|---|---|
+| `--with-doxygen` / `--without-doxygen` | 上流はDoxygenを探索し、なければ無効。recipeは指定しない。build時の検出値は未採取 | 製品で文書は使わない。host検出を明示無効にする案は生成物の照合後に判断 |
+| `--enable-shared` / `--disable-shared`、`--enable-static` / `--disable-static` | 上流はshared有効、static無効。MSD/LinuxはBuildroot共通のsharedを選択 | nftablesとlibnftnlが使う共有ABIを維持 |
+| `BR2_PACKAGE_LIBMNL_EXAMPLES` | n。recipeのexample buildとtarget installを行わない | 製品のfirewallはexampleを呼ばない |
+| `mnl_socket_open` / `mnl_socket_open2` / `mnl_socket_fdopen`、`mnl_socket_bind` / `mnl_socket_setsockopt` / `mnl_socket_getsockopt` | AF_NETLINKのbus、flags、group、optionは呼出し側が指定。nftablesの設定とkernel policyから利用 | libmnl独自のdaemonやCLI設定を追加しない。libnl置換や生netlinkへの移植は既存APIを失うため見送り |
+
+共通Autotools optionは固定Buildrootの`pkg-autotools.mk`で渡す。
+recipeはCAN exampleのpatch適用後にautoreconfするため、
+上流tarballのhelpを生成後の実効configure結果とは扱わない。
+
 ## 実行時とkernel
 
 `nft -f /etc/nftables.conf`はflushと再定義を1 transactionで反映する。
