@@ -19,7 +19,9 @@ class FirstSetup(unittest.TestCase):
             self.assertEqual(changed.count(operation), original.count(operation))
         for label in EVENTS:
             self.assertEqual(changed.count(f't59_event("{label}"'), 1)
-        self.assertNotIn("syncfs", changed)
+        self.assertEqual(changed.count("syncfs(data)"), original.count("syncfs(data)"))
+        self.assertIn('t59_event("saving-start", 0)', changed)
+        self.assertNotIn("syncfs(data)", auth_source(original, skip_sync=True))
         self.assertIn("event, (long long)now.tv_sec", changed)
         for source in ("", original + original, original.replace("r = home(data);", "r = 0;")):
             with self.assertRaises(ValueError):
@@ -51,6 +53,8 @@ class FirstSetup(unittest.TestCase):
         for event in EVENTS:
             text += f"T59F_AUTH event={event} uptime=20.001 result=0 pid=3\n"
         self.assertEqual(len(parse(text, 0)), len(PHASES) + 1 + len(EVENTS))
+        self.assertEqual(len(parse(text + "T59F_AUTH event=saving-start uptime=0 result=0 pid=3\n", 0)),
+                         len(PHASES) + 2 + len(EVENTS))
         for invalid in (text + text, text.replace("result=0", "result=-5"),
                         text.replace("uptime=0 ", "uptime=nan "),
                         text.replace("p7=1 ", "p7=0 ").replace("p7=2 ", "p7=0 ").replace("p7=3 ", "p7=-1 ")):

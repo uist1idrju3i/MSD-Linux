@@ -15,6 +15,7 @@ from inventory import inventory
 from report import parse
 from qemu import login_user, split_sudo_prompt
 from first_test import FirstSetup
+from r54_test import R54
 
 
 class Audit(unittest.TestCase):

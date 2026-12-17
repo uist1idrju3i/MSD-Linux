@@ -1,0 +1,7 @@
+run_id,control,status,progress_seconds,post_progress_first,progress_ended,post_progress_p7,pre_auth_p7,login_p7,login_idle_p7,diagnostic_sync_p7,synced_idle_p7,post_progress_dm0,pre_auth_dm0,login_dm0,login_idle_dm0,diagnostic_sync_dm0,synced_idle_dm0,commits_after
+r54-auth-02,0,0,1.3729999999999905,442.29,441.464,0,0,0,0,0,0,0,0,0,0,0,0,0
+r54-auth-03,0,0,1.2909999999999968,444.14,443.302,0,0,0,0,0,0,0,0,0,0,0,0,0
+r54-auth-05,0,0,1.72199999999998,454.57,454.149,0,0,0,0,0,0,0,0,0,0,0,0,0
+r54-auth-06,1,0,1.490000000000009,454.17,453.258,336,0,0,0,0,0,336,0,0,0,0,0,1
+r54-auth-01,0,124,,,,,,,,,,,,,,,,
+r54-auth-04,1,124,,,,,,,,,,,,,,,,

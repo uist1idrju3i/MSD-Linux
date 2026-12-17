@@ -58,7 +58,7 @@ def parse(text, status):
             rows.append(dict(kind="auth", phase=event, uptime=number(uptime, True),
                              result=int(result), pid=int(pid)))
     if not status:
-        if not PHASES <= phases or events != EVENTS or "tick" not in previous:
+        if not PHASES <= phases or not EVENTS <= events or events - EVENTS - {"saving-start"} or "tick" not in previous:
             raise ValueError("incomplete successful trial")
         if any(r.get("result", 0) for r in rows):
             raise ValueError("failed auth in successful trial")

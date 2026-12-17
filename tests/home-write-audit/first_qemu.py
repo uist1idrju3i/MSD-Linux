@@ -20,7 +20,9 @@ def replace_once(text, before, after):
     return text.replace(before, after)
 
 
-def auth_source(text):
+def auth_source(text, skip_sync=False):
+    if skip_sync:
+        text = replace_once(text, "synced = syncfs(data);", "synced = 0;")
     text = replace_once(text, "#include <unistd.h>", """#include <unistd.h>
 #include <time.h>
 
@@ -34,6 +36,8 @@ static void t59_event(const char *event, int result)
 }
 """)
     for before, after in (
+        ('\tif ((r = ui->progress(ui->ctx, boot ? "Saving password"',
+         '\tt59_event("saving-start", 0);\n\tif ((r = ui->progress(ui->ctx, boot ? "Saving password"'),
         ("\tr = password(&ui,", '\tt59_event("password-start", 0);\n\tr = password(&ui,'),
         ("\tif (!r)\n\t\tr = home(data);", '\tt59_event("password-derived", r);\n\tif (!r)\n\t\tr = home(data);\n\tt59_event("home-done", r);'),
         ("\t\tr = msd_auth_store(data, hash);", '\t\tr = msd_auth_store(data, hash);\n\tt59_event("store-done", r);'),
@@ -66,6 +70,7 @@ def main():
     parser.add_argument("--auth-pause", type=int, default=0)
     parser.add_argument("--pre-auth-pause", type=int, default=0)
     parser.add_argument("--login-delay", type=int, default=0)
+    parser.add_argument("--skip-auth-sync", action="store_true")
     args = parser.parse_args()
     if min(args.auth_pause, args.login_delay, args.pre_auth_pause) < 0:
         parser.error("negative delay")
@@ -80,7 +85,7 @@ def main():
     source = ROOT / "package/msd-data-unlock"
     copied = out / "auth"
     shutil.copytree(source, copied)
-    (copied / "auth-main.c").write_text(auth_source((source / "auth-main.c").read_text()))
+    (copied / "auth-main.c").write_text(auth_source((source / "auth-main.c").read_text(), args.skip_auth_sync))
     subprocess.run([build / "host/bin/aarch64-linux-gcc", "-Os", "-Wall", "-Wextra", "-Werror",
                     "-pthread", "-o", root / "usr/sbin/msd-auth",
                     *[copied / p for p in ("auth-main.c", "auth-state.c", "terminal.c", "unlock.c")],
@@ -104,12 +109,15 @@ def main():
     inputs = [Path(__file__).resolve(), HERE / "first-observer.sh", source / "auth-main.c",
               copied / "auth-main.c", build / "images/Image", build / "images/rootfs.squashfs",
               root / "usr/sbin/msd-auth", squash]
+    inputs.extend(sorted(source.glob("*.c")))
+    inputs.extend(sorted(source.glob("*.h")))
     fixture = out / "fixture"
     fixture.mkdir()
     for path in (Path(__file__).resolve(), HERE / "first-observer.sh"):
         shutil.copy2(path, fixture / path.name)
     (out / "inputs.json").write_text(json.dumps(dict(auth_pause=args.auth_pause, pre_auth_pause=args.pre_auth_pause,
-        login_delay=args.login_delay, sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+        login_delay=args.login_delay, skip_auth_sync=args.skip_auth_sync,
+        sha256={str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in inputs}), indent=2) + "\n")
     boot = module("first_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
     serial = boot.serial_helpers()

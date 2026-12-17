@@ -254,6 +254,7 @@ int main(int argc, char **argv)
 	}
 	terminal.bilingual = change;
 	r = password(&ui, secret, crypt, change ? current : NULL, hash, initialize);
+	bool modified = !r;
 	if (!r)
 		r = home(data);
 	if (!r && !msd_interrupted)
@@ -264,6 +265,14 @@ int main(int argc, char **argv)
 		r = publish(data, runtime);
 	if (!r && recovery && unlinkat(runtime, "recovery-used", 0))
 		r = -errno;
+	if (modified) {
+		int synced;
+		do {
+			synced = syncfs(data);
+		} while (synced && errno == EINTR);
+		if (synced && !r)
+			r = -errno;
+	}
 	if (terminal.ticking) {
 		int stopped = ui.progress(ui.ctx, "", false);
 		if (!r)
