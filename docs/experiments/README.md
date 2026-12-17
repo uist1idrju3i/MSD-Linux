@@ -1,5 +1,10 @@
 # 実験記録
 
+- [R54の認証保存とprogress内同期](2026-12-17-r54-auth-syncfs.md)：成功・部分失敗後のsyncfsと読取り経路の非同期を確認し、fresh設定後の遅延writeを比較する。
+
+- [task 59の初回設定後の遅延commit](2026-12-17-t59-first-setup-commit.md)：336 sectorsを初回account保存へ切り分ける。login遅延・init待機・Btrfs観測と、progress内同期の未実装案。
+
+- [task 59のHOME書込み監査](2026-12-17-t59-home-write-audit.md)：ashはcommand substitutionの子とlogoutで履歴を保存する。対話計測とRAM対照を分け、製品未変更・永続履歴は利用者判断待ち。
 - [R52のC版firewall製品化](2026-12-17-r52-product-firewall.md)：毎回取得と10秒watchdogをC入口へ移す。full製品build、逐次dual、6並行の接続と通常bootを確認する。
 
 - [R52のfirewall検査時間](2026-12-17-r52-firewall-cost.md)：原本の段階内訳と、毎回取得するC/libnftables候補を比較した履歴。6並行の候補最大1.328秒、当時は製品未変更。

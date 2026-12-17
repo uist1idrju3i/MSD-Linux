@@ -1,0 +1,185 @@
+{
+  "runs": [
+    {
+      "run_id": "t59-first-01",
+      "status": 0,
+      "seconds": 610,
+      "raw_sha256": {
+        "guest.log": "228a63661102a17edb14a6edc3cb98ab3b4a00eb25807634475e11fc3424b609",
+        "inputs.json": "d49e57f7b03f2c4140253e6f75f3413a417bc609962cdf16134a6578d8748228",
+        "result.json": "de0974413fbd043071cfd0c3d8206b1f9c9ac1c2bf3cd3b0d4c2b6f984dd7044",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      },
+      "inputs": {
+        "auth_pause": 45,
+        "login_delay": 70,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "33f72acd1a6bf16d607830162106bf5297e1a5518baa624429def7149092500c",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-01/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-01/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-01/instrumented.squashfs": "745f49a2276144697aaa747be546c1ee38f7a07703130012888d2545e78b9cae"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-02",
+      "status": 1,
+      "seconds": 1242,
+      "raw_sha256": {
+        "guest.log": "6959b86232a3ef3069cbacaf558c00c9682184b2bb64422bb19db752f56f315e",
+        "inputs.json": "4df2270fe6089dc05dd09f1d9e9b88ac1ffc9c4dfa9b23dabd797fe2b92edc72",
+        "result.json": "c8afc35a401b35300e4af00578020293e287339e9c70ae2199f2176ec3ac64cf",
+        "guest.process.json": "101705e2980da673461e7af45f211868fcbe73953a7ee855182a4f55c1ea6039"
+      },
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-02/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-02/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-02/instrumented.squashfs": "517f2b99bbff97415a4f5b197002e9e754f403f5271099df7b67d13ebc59674b"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-03",
+      "status": 0,
+      "seconds": 521,
+      "raw_sha256": {
+        "guest.log": "98ce057e4f699981bb0e6d0fad85207d4c0026904e3ffe215087e9d3ac7460e5",
+        "inputs.json": "6337b43968584f3f8c97c2e731c3fb75bb11c80733e7f2161d855ed456b1e891",
+        "result.json": "34c3b3a581af5c4cc9dca73366e75d92433db3bbc04196f612e6367ad92ec0b6",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      },
+      "inputs": {
+        "auth_pause": 0,
+        "pre_auth_pause": 0,
+        "login_delay": 0,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-03/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-03/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-03/instrumented.squashfs": "720642f3887f9acd9a806a0f7f340cee9ef0ea11c0eedd7b963e2703223ade58"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-04",
+      "status": 0,
+      "seconds": 580,
+      "raw_sha256": {
+        "guest.log": "1ba7dc787603dbc7a8ca2cbe8663b86c297ca54074ba189e80be03da9d96516a",
+        "inputs.json": "5b6f261ac8f84d1f96ae3af615b3ad40a4d1d04a7df0ef127f43e6ed8db4eb6c",
+        "result.json": "c18b7c10ce24acfc366fb08da4f2b75db16fb4165310c8d5dee5ad0b62f63e4f",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      },
+      "inputs": {
+        "auth_pause": 0,
+        "pre_auth_pause": 0,
+        "login_delay": 70,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-04/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-04/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-04/instrumented.squashfs": "d68cb525c852ae7e819338591c22ecc387f3b57da609539d3aade2159524726d"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-05",
+      "status": 1,
+      "seconds": 935,
+      "raw_sha256": {
+        "guest.log": "fd0fbead51d0d3e82cd27d5bdc2193f2cdcccddb8dc021c05ca0da8cd16850f6",
+        "inputs.json": "402748f8bc0ecafa6c3bb1d04da76b01ff3a0e80d78c8d445af1ec8595885b8e",
+        "result.json": "c186bbe495574fb8c6f51730fd8d389ac623b328f312c5e6c58d46c9c24e2561",
+        "guest.process.json": "101705e2980da673461e7af45f211868fcbe73953a7ee855182a4f55c1ea6039"
+      },
+      "inputs": {
+        "auth_pause": 0,
+        "pre_auth_pause": 0,
+        "login_delay": 70,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-05/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-05/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-05/instrumented.squashfs": "8bcd848167041c574ed69fa5dd09c0370a3893bd2b21583b1f71046dccab1c25"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-06",
+      "status": 0,
+      "seconds": 688,
+      "raw_sha256": {
+        "guest.log": "e42714e96601b10c57175c05904049d0661f74b88615589c8534d5349c46d1e8",
+        "inputs.json": "acc4bc50de0f1ae5cc14abc99effb64888936072b3f43c63ebc6578c83f77e83",
+        "result.json": "3989b6a84838a351852b3e3bf3a894bf12a4df8bfa2c5f47ec487dc42321054c",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      },
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-06/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-06/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-06/instrumented.squashfs": "1cdced8be1cb52fe712096fed1427c60ab9a2bb0d4dec54403142670ddb4f035"
+        }
+      }
+    },
+    {
+      "run_id": "t59-first-07",
+      "status": 0,
+      "seconds": 519,
+      "raw_sha256": {
+        "guest.log": "3b6e4143405de3e634d9ead8512b537ee81dae7a3592268a98fe5f0140479919",
+        "inputs.json": "d63fb22b8b802c9d40005de0b60a2ba3a8a1d8e5c1b88acddadfb42ec6e3f91b",
+        "result.json": "d26f46f0f3427c4e442d0b62c25e0e9d69a1ceeeb9f5613a995f6abe40e50a74",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      },
+      "inputs": {
+        "auth_pause": 0,
+        "pre_auth_pause": 0,
+        "login_delay": 0,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "1174cde4139468bf851623cba6e903dc62474f196c8118ee362963ede2a27010",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+          "output/t59-first-07/auth/auth-main.c": "843c6cd9585c1b3c683e18f11f6c129d4240cd6c0be40d925b4afda99ebd415f",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/t59-first-07/root/usr/sbin/msd-auth": "b0c0abe84421b9c3faecbe2ad13ae46e4a59dcdcc345b2bb19da1fb6f4c43975",
+          "output/t59-first-07/instrumented.squashfs": "b89b47d0b8262bfee0552e7af436811aa7461086fbfc1cc86eb7f903e59e4dc4"
+        }
+      }
+    }
+  ]
+}

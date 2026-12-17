@@ -25,6 +25,20 @@ syncfsをprogress中に待ち、QEMUで保存・削除後40秒のwrite増分0を
 回復不要の通常起動には同期を足さない。
 [測定と未確認範囲](../experiments/2026-12-16-r50-floor-syncfs.md)は実SD・電断の確認と区別する。
 
+対話中のHOMEへの自動保存は[task 59の棚卸しと対話計測](../experiments/2026-12-17-t59-home-write-audit.md)で区別する。
+commandの入力・実行と明示logoutは利用者の操作中と分類するが、自動logのRAM配置とは別の条件である。
+永続shell historyは例外を承認しておらず、[service台帳](service-write-audit.md)の未対応として残す。
+HISTFILEのRAM化・保存無効化・明示save・現行維持の採否は利用者判断が必要で、task 59では製品を変更しない。
+
+初回account保存後の336 sectorsは、[追加の切分け](../experiments/2026-12-17-t59-first-setup-commit.md)で
+`msd-auth`のHOME作成・hash保存後のBtrfs遅延commitに帰属した。
+loginとsudoより前にも発生した。**R54は実装済み・実機未確認**。
+HOME作成を試みた保存経路では、成功・部分失敗とも/dataのsyncfsを認証保存のprogress内で待つ。
+hashの一時fileのcleanup後も同期し、EINTRを再試行して他の同期失敗は成功表示にしない。
+compose・設定済みinitialize・password照合失敗の読取り経路には同期を追加しない。
+[製品修正の受入れと制限](../experiments/2026-12-17-r54-auth-syncfs.md)を原因調査と区別する。
+R53の履歴保持方針とは分け、書込みの例外として承認しない。
+
 ## progressの共通要件
 
 R52のfirewall検査は毎回libnftablesで実状態を読み、Cで構造を照合する。

@@ -1,0 +1,227 @@
+{
+  "runs": [
+    {
+      "run_id": "r54-auth-02",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": false,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-02/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-02/root/usr/sbin/msd-auth": "885335b02314184f976584b41db2b45b9e7490e911aed474d756a7b7a06bbb78",
+          "output/r54-auth-02/instrumented.squashfs": "96d97c3b4ed2e58c8eb4f2664805daae818f1694df363168c61b24cad5ef8968",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "276415457ec15a1a0da6945f202c363c8e88cdd34c6b3b44e00d509279b8ba4f",
+        "inputs.json": "c0b7d387ae4b6ae6a78e99e1828d8a328c86c60d76bf468aa719601e4e434523",
+        "result.json": "e5d7324efa7810a479c8657775a18f02d767520027c30b235eb55adf69292b85",
+        "guest.process.json": "624565d0870cd283672b1acbd7d756b581276bb48e595c6fda8799192bbd476c"
+      }
+    },
+    {
+      "run_id": "r54-auth-03",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": false,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-03/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-03/root/usr/sbin/msd-auth": "885335b02314184f976584b41db2b45b9e7490e911aed474d756a7b7a06bbb78",
+          "output/r54-auth-03/instrumented.squashfs": "96d97c3b4ed2e58c8eb4f2664805daae818f1694df363168c61b24cad5ef8968",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "ea0fd7374dee47f18c8dbb92f414eabf9357780d3f5e57ee82cb9a0e15e74be2",
+        "inputs.json": "46c5d70f9f19a25733a959b01217375594dc7359f314959bc6ecc34eee6b7318",
+        "result.json": "e5d7324efa7810a479c8657775a18f02d767520027c30b235eb55adf69292b85",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      }
+    },
+    {
+      "run_id": "r54-auth-05",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": false,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-05/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-05/root/usr/sbin/msd-auth": "885335b02314184f976584b41db2b45b9e7490e911aed474d756a7b7a06bbb78",
+          "output/r54-auth-05/instrumented.squashfs": "8e48180f261862771f76ecb71dd3cac4d5d17ef0bc4f879141eb1f519086a712",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "25523267e7cc98f362b29725cb660ed91bcb88e9a0bf1d535e7fbba77f830bd3",
+        "inputs.json": "203ad0b58998c09f83135394494a9870d53f38e893cf6283f16da641cb82e175",
+        "result.json": "a07fbccf84ee26516faff6cdcbd5ef7813b3c0bcd9c1d841646fda9062feed0f",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      }
+    },
+    {
+      "run_id": "r54-auth-06",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": true,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-06/auth/auth-main.c": "cec96dddb9336954c91248b53f24fc83852176984dfd3d5be02409605f37f081",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-06/root/usr/sbin/msd-auth": "7457f85224003328070bf4f2c5e91bcc41d0d6a3901b785bff455b138bf026bb",
+          "output/r54-auth-06/instrumented.squashfs": "d6bd21e2bc964343d5f5afcf78cc3e9be78592d9e11946c5024f216711c26f5f",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "52f27b9126e08ffe0223790e568d3c5bea332adad703b81f27ad799f818784a4",
+        "inputs.json": "3197cb8ca8c7e47b89f9b1a0a4b64f8e9e0415fdf145ce6cdad89e3c107aefdc",
+        "result.json": "af8abaaa93ad973107bfa3a95e2c8d3f9ce36078d6177003f11312fbbe1a6c30",
+        "guest.process.json": "951786ab12c7bbd1113aea6d900f6b5123d68b184c41f879d08ff3b910b9e136"
+      }
+    },
+    {
+      "run_id": "r54-auth-01",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": false,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-01/auth/auth-main.c": "fea6154f4f30529e5365842acf2cca8d4c21c78f0d1bc2c680c0e1a37a09cbb6",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-01/root/usr/sbin/msd-auth": "885335b02314184f976584b41db2b45b9e7490e911aed474d756a7b7a06bbb78",
+          "output/r54-auth-01/instrumented.squashfs": "f6315d1bde763358f6b0cfe9d26f2cc7afcbf45aedf7708c6f4ccfb6d09118aa",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "b6103059cf9229f852b775e8b7190a6e6736c33c90c797936ea26ec0da2cbefb",
+        "inputs.json": "c56ee8ac8444a6efaa6484b0adfcc5320f5e51a7c3b56fa5e80694253aa12dce",
+        "result.json": "0a075a4a82f800465e1738b81391f03da925ddf556da15e7562e68bc3a1bdeb2",
+        "guest.process.json": "d7dd539f177bba2c629f692b3ded073afaf96b7de86a03012c2a37c9c21e1082"
+      }
+    },
+    {
+      "run_id": "r54-auth-04",
+      "inputs": {
+        "auth_pause": 45,
+        "pre_auth_pause": 45,
+        "login_delay": 70,
+        "skip_auth_sync": true,
+        "sha256": {
+          "tests/home-write-audit/first_qemu.py": "3933f2a1a18295bdf1db153b1da305875aaca029143f2a28f6b75be6c81dfed5",
+          "tests/home-write-audit/first-observer.sh": "e1bc4b7b6705ad4577cb59b3b608f540029862d885b819678d73c11786970883",
+          "package/msd-data-unlock/auth-main.c": "5a0c3ae3eaac01de796bcd9204ac2688ab52ecb7fb939fd9c984d7805f62cb76",
+          "output/r54-auth-04/auth/auth-main.c": "cec96dddb9336954c91248b53f24fc83852176984dfd3d5be02409605f37f081",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output/r54-auth-04/root/usr/sbin/msd-auth": "7457f85224003328070bf4f2c5e91bcc41d0d6a3901b785bff455b138bf026bb",
+          "output/r54-auth-04/instrumented.squashfs": "dd962d96ce88e10b0dfbc5f45d84835897df5a9ddd8ebd7212ef2db82fc3c17f",
+          "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+          "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+          "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+          "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+          "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+          "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208",
+          "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+          "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+          "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+          "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+          "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+          "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d"
+        }
+      },
+      "raw_sha256": {
+        "guest.log": "2e6f50a074f9324b0c45a41119c65af7576a9445d8d0c48ad45d81164e4efdf3",
+        "inputs.json": "91c9fcad67c832e01ab903ea9cf79560c35124bf4a28ebd0189456fb054472e1",
+        "result.json": "0a075a4a82f800465e1738b81391f03da925ddf556da15e7562e68bc3a1bdeb2",
+        "guest.process.json": "d7dd539f177bba2c629f692b3ded073afaf96b7de86a03012c2a37c9c21e1082"
+      }
+    }
+  ],
+  "failures": []
+}
