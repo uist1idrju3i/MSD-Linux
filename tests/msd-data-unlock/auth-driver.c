@@ -16,6 +16,101 @@ static bool changing, swap_state, bad_null;
 static bool native_run;
 static uid_t fixture_uid;
 static gid_t fixture_gid;
+static const char *fault;
+static unsigned sync_attempts;
+static bool directory_synced, stored, cleaned;
+
+static void event(const char *text)
+{
+	char path[PATH_MAX];
+	assert(snprintf(path, sizeof(path), "%s/events", root) < (int)sizeof(path));
+	FILE *file = fopen(path, "a");
+	assert(file && fprintf(file, "%s\n", text) > 0 && !fclose(file));
+}
+
+int __real_fsync(int);
+int __wrap_fsync(int fd)
+{
+	struct stat st;
+	assert(!fstat(fd, &st));
+	char path[64], target[PATH_MAX];
+	assert(snprintf(path, sizeof(path), "/proc/self/fd/%d", fd) < (int)sizeof(path));
+	ssize_t size = readlink(path, target, sizeof(target) - 1);
+	assert(size >= 0);
+	target[size] = 0;
+	if (strstr(target, "/data/")) {
+		event(S_ISDIR(st.st_mode) ? "dir-fsync" : "file-fsync");
+		if (stored && S_ISDIR(st.st_mode))
+			directory_synced = true;
+		if (fault && !strcmp(fault, "file-fail") && S_ISREG(st.st_mode)) {
+			errno = EIO;
+			return -1;
+		}
+	}
+	return __real_fsync(fd);
+}
+
+int __real_renameat(int, const char *, int, const char *);
+int __wrap_renameat(int oldfd, const char *old, int newfd, const char *name)
+{
+	int r = __real_renameat(oldfd, old, newfd, name);
+	if (!r && !strcmp(name, "muromi.hash")) {
+		stored = true;
+		event("store");
+	}
+	return r;
+}
+
+int __real_unlinkat(int, const char *, int);
+int __wrap_unlinkat(int fd, const char *name, int flags)
+{
+	int r = __real_unlinkat(fd, name, flags);
+	if (!r && !strncmp(name, ".muromi.hash.", 13)) {
+		cleaned = true;
+		event("cleanup");
+	}
+	return r;
+}
+
+int __wrap_syncfs(int fd)
+{
+	assert(fd >= 0 && !faccessat(fd, "home", F_OK, 0));
+	if (stored)
+		assert(directory_synced);
+	if (fault && !strcmp(fault, "file-fail"))
+		assert(cleaned);
+	event("syncfs");
+	if (fault && !strcmp(fault, "sync-eintr") && !sync_attempts++) {
+		errno = EINTR;
+		return -1;
+	}
+	if (fault && !strcmp(fault, "sync-interrupt"))
+		msd_interrupted = 1;
+	if (fault && !strcmp(fault, "sync-fail")) {
+		errno = EIO;
+		return -1;
+	}
+	return 0;
+}
+
+static int (*terminal_progress)(void *, const char *, bool);
+static int trace_progress(void *ctx, const char *phase, bool start)
+{
+	event(start ? "progress-start" : "progress-end");
+	return terminal_progress(ctx, phase, start);
+}
+
+int __real_msd_terminal_open(struct msd_terminal *, int, int, struct msd_secret *, struct msd_ui *);
+int __wrap_msd_terminal_open(struct msd_terminal *t, int fd, int control,
+			    struct msd_secret *s, struct msd_ui *ui)
+{
+	int r = __real_msd_terminal_open(t, fd, control, s, ui);
+	if (!r) {
+		terminal_progress = ui->progress;
+		ui->progress = trace_progress;
+	}
+	return r;
+}
 
 extern char **environ;
 
@@ -129,6 +224,7 @@ int main(int argc, char **argv)
 {
 	assert(argc == 4 && strlen(argv[1]) < sizeof(root));
 	strcpy(root, argv[1]);
+	fault = !strncmp(argv[2], "initialize-", 11) ? argv[2] + 11 : NULL;
 	caller = (uid_t)strtoul(argv[3], NULL, 10);
 	fixture_uid = __real_geteuid();
 	fixture_gid = getegid();
@@ -171,7 +267,7 @@ int main(int argc, char **argv)
 		char *args[] = {"msd-auth", "compose", NULL};
 		return msd_auth_main(2, args);
 	}
-	if (!strcmp(argv[2], "initialize")) {
+	if (!strcmp(argv[2], "initialize") || fault) {
 		char *args[] = {"msd-auth", "initialize", "qemu", NULL};
 		return msd_auth_main(3, args);
 	}

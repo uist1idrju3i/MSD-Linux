@@ -51,11 +51,14 @@ jobs:
 
       - name: 文書に個人環境のパスがない
         run: |
-          if git grep -nE '/home/[A-Za-z0-9_-]+/|~/work/' -- \
+          if LC_ALL=C git grep -nE '(^|[^[:alnum:]_./~-])(/home/[A-Za-z0-9_-]+/|~/work/)' -- \
             docs public_html README.md AGENTS.md .agents ':!.agents/skills/yomiyasu'; then
             echo "::error::文書から VM・個人環境のパスを削除してください。"
             exit 1
           fi
+
+      - name: Test environment path boundaries
+        run: python3 tests/check-environment-paths.py
 
       - name: 追跡しているテキストの文字が JIS X 0213 の範囲内にある
         run: python3 .github/scripts/check-jisx0213.py

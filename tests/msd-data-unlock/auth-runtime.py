@@ -30,6 +30,7 @@ class AuthRuntime(unittest.TestCase):
                         str(ROOT / "tests/msd-data-unlock/auth-driver.c"),
                         str(source / "auth-state.c"), str(source / "terminal.c"), str(source / "unlock.c"),
                         "-Wl,--wrap=open,--wrap=openat,--wrap=getuid,--wrap=geteuid,--wrap=fstat,--wrap=fchown,--wrap=mount,--wrap=umount2",
+                        "-Wl,--wrap=fsync,--wrap=syncfs,--wrap=renameat,--wrap=unlinkat,--wrap=msd_terminal_open",
                         "-lcrypt", "-o", str(cls.binary)], check=True)
         cls.crypt = ctypes.CDLL("libcrypt.so.1")
         cls.crypt.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
@@ -102,6 +103,58 @@ class AuthRuntime(unittest.TestCase):
         self.run_helper("initialize", [(b"Set a new password for muromi:", PASSWORD),
                                        (b"Enter the new password again:", PASSWORD)])
 
+    def events(self):
+        path = self.root / "events"
+        lines = path.read_text().splitlines() if path.exists() else []
+        path.unlink(missing_ok=True)
+        return lines
+
+    def test_sync_order_and_no_sync_on_read_paths(self):
+        self.initialize()
+        events = self.events()
+        store = events.index("store")
+        directory = events.index("dir-fsync", store)
+        self.assertLess(directory, events.index("syncfs"))
+        self.assertLess(events.index("syncfs"), events.index("progress-end"))
+        self.assertEqual(events.count("syncfs"), 1)
+        for mode, answers, uid, expected in (
+            ("compose", [], 0, 0), ("initialize", [], 0, 0),
+            ("passwd", [(b"Current password", NEW)], 1000, 1),
+        ):
+            self.run_helper(mode, answers, uid=uid, expected=expected)
+            self.assertNotIn("syncfs", self.events())
+
+    def test_sync_failure_retry_and_signal(self):
+        for fault, expected, attempts in (("sync-fail", 1, 1), ("sync-eintr", 0, 2),
+                                           ("sync-interrupt", 1, 1)):
+            with self.subTest(fault=fault):
+                (self.root / "runtime/recovery-used").touch(mode=0o600)
+                transcript = self.run_helper("initialize-" + fault, [
+                    (b"Set a new password for muromi:", PASSWORD),
+                    (b"Enter the new password again:", PASSWORD)], expected=expected)
+                events = self.events()
+                self.assertEqual(events.count("syncfs"), attempts)
+                self.assertLess(events.index("syncfs"), events.index("progress-end"))
+                self.assertEqual(b"Password saved." in transcript, not expected)
+
+    def test_sync_after_partial_store_cleanup_and_home_failure(self):
+        transcript = self.run_helper("initialize-file-fail", [
+            (b"Set a new password for muromi:", PASSWORD),
+            (b"Enter the new password again:", PASSWORD)], expected=1)
+        events = self.events()
+        self.assertLess(events.index("cleanup"), events.index("syncfs"))
+        self.assertLess(events.index("syncfs"), events.index("progress-end"))
+        self.assertFalse(self.hash.exists())
+        self.assertEqual(list(self.hash.parent.glob(".muromi.hash.*")), [])
+        self.assertNotIn(b"Password saved.", transcript)
+        (self.root / "data/home/muromi").rmdir()
+        (self.root / "data/home/muromi").symlink_to(self.root / "readonly-shadow")
+        self.run_helper("initialize", [(b"Set a new password for muromi:", PASSWORD),
+                                       (b"Enter the new password again:", PASSWORD)], expected=1)
+        events = self.events()
+        self.assertEqual(events.count("syncfs"), 1)
+        self.assertLess(events.index("syncfs"), events.index("progress-end"))
+
     def test_first_password_persists_and_restart_does_not_write(self):
         self.initialize()
         value = self.hash.read_bytes().strip()
@@ -117,15 +170,20 @@ class AuthRuntime(unittest.TestCase):
 
     def test_password_change_authenticates_and_uses_atomic_writer(self):
         self.initialize()
+        self.events()
         old = self.hash.read_bytes()
         self.run_helper("passwd", [(b"Current password", NEW)], uid=1000, expected=1)
         self.assertEqual(self.hash.read_bytes(), old)
+        self.assertNotIn("syncfs", self.events())
         self.run_helper("passwd", [(b"Current password", PASSWORD),
                                    (b"Set a new password for muromi", NEW),
                                    (b"Enter the new password again", NEW)], uid=1000)
         value = self.hash.read_bytes().strip()
         self.assertEqual(self.crypt.crypt(NEW, value), value)
         self.assertNotEqual(value, old.strip())
+        events = self.events()
+        self.assertEqual(events.count("syncfs"), 1)
+        self.assertLess(events.index("syncfs"), events.index("progress-end", events.index("syncfs")))
 
     def test_empty_mismatch_and_interruption_do_not_commit(self):
         self.run_helper("initialize", [(b"Set a new password for muromi:", b""),
@@ -136,12 +194,16 @@ class AuthRuntime(unittest.TestCase):
 
     def test_recovery_forces_reset(self):
         self.initialize()
+        self.events()
         (self.root / "runtime/recovery-used").touch(mode=0o600)
         self.run_helper("initialize", [(b"Set a new password for muromi:", NEW),
                                        (b"Enter the new password again:", NEW)])
         self.assertFalse((self.root / "runtime/recovery-used").exists())
         value = self.hash.read_bytes().strip()
         self.assertEqual(self.crypt.crypt(NEW, value), value)
+        events = self.events()
+        self.assertEqual(events.count("syncfs"), 1)
+        self.assertLess(events.index("syncfs"), events.index("progress-end"))
 
     def test_invalid_boot_password_explains_length_and_charset_in_english(self):
         transcript = self.run_helper("initialize", [

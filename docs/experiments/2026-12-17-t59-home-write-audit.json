@@ -1,0 +1,3624 @@
+{
+  "schema": 1,
+  "main_run": "t59-home-04",
+  "product_changed": false,
+  "baseline_commit": "ad72d39bad73346a87deab316e87fbb5b50ef982",
+  "image_origin_commit": "c0d58dae1aa8c6231fc57fa70f9149d8c23bbb12",
+  "boot_banner": "e1829f1-dirty",
+  "conditions": {
+    "base_commit": "ad72d39bad73346a87deab316e87fbb5b50ef982",
+    "image_origin_commit": "c0d58dae1aa8c6231fc57fa70f9149d8c23bbb12",
+    "host": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "sha256": {
+      "output-kernel-hardening-product/images/sdcard.img": "f6346a5d13df57f87056b4c7b3313707b17c0a83a9e9b7822512d5bb28a4e25b",
+      "board/cardputerzero/users.txt": "cf9cc28bac963005809c54e4db5082824ba49f494095f63760bf2969a15223e7",
+      "board/cardputerzero/busybox.fragment": "46de197cbfcb45a9881ad4173a1abea0f77ad67a2742f24ae8926bc6b39103a5",
+      "board/cardputerzero/rootfs-overlay/etc/sudoers": "58fd642921aaeb22cf249c493829c68976fa1fc8b44e624cf92a978f25a5f0a9"
+    },
+    "buildroot_home_options": [
+      "# BR2_PACKAGE_NANOCOM is not set",
+      "# BR2_PACKAGE_PYTHON3 is not set",
+      "# BR2_PACKAGE_NANOMSG is not set",
+      "# BR2_PACKAGE_LIBEDIT is not set",
+      "# BR2_PACKAGE_READLINE is not set",
+      "# BR2_PACKAGE_DROPBEAR is not set",
+      "# BR2_PACKAGE_OPENSSH is not set",
+      "# BR2_PACKAGE_WPA_SUPPLICANT_CLI is not set",
+      "BR2_PACKAGE_SUDO=y",
+      "# BR2_PACKAGE_NANO is not set"
+    ],
+    "busybox_options": [
+      "CONFIG_FEATURE_UTMP=y",
+      "CONFIG_FEATURE_WTMP=y",
+      "CONFIG_FEATURE_EDITING_HISTORY=999",
+      "CONFIG_FEATURE_EDITING_SAVEHISTORY=y",
+      "CONFIG_FEATURE_EDITING_SAVE_ON_EXIT=y",
+      "# CONFIG_LOGIN_SESSION_AS_CHILD is not set",
+      "# CONFIG_HUSH_SAVEHISTORY is not set"
+    ]
+  },
+  "inventory": {
+    "rootfs_sha256": "fcc0ed0c9ab3860a45f72ad282d5b51c5e3019d4e482c6614c5ce605d15fa7d1",
+    "entries": [
+      {
+        "path": "./bin/arch",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/ash",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/base32",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/base64",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/busybox",
+        "mode": "0o4755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/cat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/chattr",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/chgrp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/chmod",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/chown",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/compile_et",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/cp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/cpio",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/date",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/dd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/df",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/dmesg",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/dnsdomainname",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/dumpkmap",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/echo",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/egrep",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/false",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/fdflush",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/fgrep",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/findmnt",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/fsync",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/getopt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/grep",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/gunzip",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/gzip",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/hostname",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/kill",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/link",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/linux32",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/linux64",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/ln",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/login",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/ls",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/lsattr",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/lsblk",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/mk_cmds",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/mkdir",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mknod",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mktemp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/more",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mount",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mountpoint",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/mv",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/netstat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/nice",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/nuke",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/pidof",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/ping",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/pipe_progress",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/pipesz",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./bin/printenv",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/ps",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/pwd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/resume",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/rm",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/rmdir",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/run-parts",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/sed",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/setarch",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/setpriv",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/setserial",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/sh",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/sleep",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/stat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/stty",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/su",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/sync",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/tar",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/touch",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/true",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/umount",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/uname",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/usleep",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/vi",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/vmstat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/watch",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./bin/zcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "busybox"
+      },
+      {
+        "path": "./sbin/arp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/badblocks",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/blkdiscard",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/blkid",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/blkpr",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/blkzone",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/blockdev",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/chcpu",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/ctrlaltdel",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/devmem",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/dhcpcd",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/dumpe2fs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/e2freefrag",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/e2fsck",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/e2label",
+        "mode": "0o777",
+        "type": "link",
+        "target": "tune2fs"
+      },
+      {
+        "path": "./sbin/e2mmpstatus",
+        "mode": "0o777",
+        "type": "link",
+        "target": "dumpe2fs"
+      },
+      {
+        "path": "./sbin/e2undo",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/e4crypt",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/fdisk",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/filefrag",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/findfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/freeramdisk",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/fsck",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/fsck.ext2",
+        "mode": "0o777",
+        "type": "link",
+        "target": "e2fsck"
+      },
+      {
+        "path": "./sbin/fsck.ext3",
+        "mode": "0o777",
+        "type": "link",
+        "target": "e2fsck"
+      },
+      {
+        "path": "./sbin/fsck.ext4",
+        "mode": "0o777",
+        "type": "link",
+        "target": "e2fsck"
+      },
+      {
+        "path": "./sbin/fsfreeze",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/fstrim",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/getty",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/halt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/hdparm",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/hwclock",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ifconfig",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ifdown",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ifup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/init",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/insmod",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ip",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ipaddr",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/iplink",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/ipneigh",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/iproute",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/iprule",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/iptunnel",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/klogd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/loadkmap",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/logsave",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/losetup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/lsmod",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/makedevs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/mdev",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/mkdosfs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/mke2fs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/mkfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/mkfs.ext2",
+        "mode": "0o777",
+        "type": "link",
+        "target": "mke2fs"
+      },
+      {
+        "path": "./sbin/mkfs.ext3",
+        "mode": "0o777",
+        "type": "link",
+        "target": "mke2fs"
+      },
+      {
+        "path": "./sbin/mkfs.ext4",
+        "mode": "0o777",
+        "type": "link",
+        "target": "mke2fs"
+      },
+      {
+        "path": "./sbin/mklost+found",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/mkswap",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/modprobe",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/nameif",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/pivot_root",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/poweroff",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/reboot",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/resize2fs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/rmmod",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/route",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/run-init",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/runlevel",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/setconsole",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/sfdisk",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/start-stop-daemon",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/sulogin",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/swaplabel",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/swapoff",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/swapon",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/switch_root",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/sysctl",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/syslogd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/tune2fs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./sbin/udhcpc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/uevent",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/vconfig",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./sbin/watchdog",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/[",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/[[",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ar",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/argon2",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/ascii",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/awk",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/basename",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/bc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/bits",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs-convert",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs-find-root",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs-image",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs-map-logical",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfs-select-super",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/btrfsck",
+        "mode": "0o777",
+        "type": "link",
+        "target": "btrfs"
+      },
+      {
+        "path": "./usr/bin/btrfstune",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/bunzip2",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/bzcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/choom",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/chrt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/chvt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/cksum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/clear",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/cmp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/col",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/colcrt",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/colrm",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/column",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/crc32",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/crontab",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/cut",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/cvtsudoers",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/dc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/deallocvt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/diff",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/dirname",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/dos2unix",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/du",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/eject",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/enosys",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/env",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/exch",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/expr",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/factor",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/fadvise",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/fallocate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/fincore",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/find",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/flock",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/fold",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/free",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/fsck.btrfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/fuser",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/gapplication",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gdbus",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/getfattr",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/getopt",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gi-compile-repository",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gi-decompile-typelib",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gi-inspect-typelib",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gio",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gio-querymodules",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gresource",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/gsettings",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/head",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/hexdump",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/hexedit",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/hostid",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/id",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/install",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ipcrm",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ipcs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ir-ctl",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/ir-keytable",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/isosize",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/json-glib-format",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/json-glib-validate",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/killall",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/last",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ldd",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/less",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/linux32",
+        "mode": "0o777",
+        "type": "link",
+        "target": "setarch"
+      },
+      {
+        "path": "./usr/bin/linux64",
+        "mode": "0o777",
+        "type": "link",
+        "target": "setarch"
+      },
+      {
+        "path": "./usr/bin/loadkeys",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/logger",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/logname",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/look",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lsblk",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lsclocks",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lscpu",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lsipc",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lsirq",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lslocks",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lsns",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/lsof",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lspci",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lsscsi",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lsusb",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lzcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lzma",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/lzopcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/mcookie",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/md5sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/media-ctl",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/mesg",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/microcom",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/mkfifo",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/mkfs.btrfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/mkpasswd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/mksquashfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/msd-console",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/namei",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/nl",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/nohup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/nproc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/nslookup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/od",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/openssl",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/openvt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/passwd",
+        "mode": "0o4755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/paste",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/patch",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/pcre2grep",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/pcre2test",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/printf",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/prlimit",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/rauc",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/readlink",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/realpath",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/renice",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/reset",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/resize",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/rev",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/scmp_sys_resolver",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/script",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/scriptlive",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/scriptreplay",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/seq",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/setarch",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/setfattr",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/setkeycodes",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/setpgid",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/setsid",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/sha1sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sha256sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sha384sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sha3sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sha512sum",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/shred",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sort",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sqfscat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "unsquashfs"
+      },
+      {
+        "path": "./usr/bin/sqfstar",
+        "mode": "0o777",
+        "type": "link",
+        "target": "mksquashfs"
+      },
+      {
+        "path": "./usr/bin/ssl_server",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/strings",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/sudo",
+        "mode": "0o4755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/sudoedit",
+        "mode": "0o777",
+        "type": "link",
+        "target": "sudo"
+      },
+      {
+        "path": "./usr/bin/sudoreplay",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/svc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/svok",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tail",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tee",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/telnet",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/test",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tftp",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/time",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/timeout",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/top",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tr",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/traceroute",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tree",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/truncate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/ts",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tsort",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/tty",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/uname26",
+        "mode": "0o777",
+        "type": "link",
+        "target": "setarch"
+      },
+      {
+        "path": "./usr/bin/uniq",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unix2dos",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unlink",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unlzma",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unlzop",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unsquashfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/unxz",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unzip",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/unzstd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "zstd"
+      },
+      {
+        "path": "./usr/bin/uptime",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/uudecode",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/uuencode",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/uuidgen",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/uuidparse",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/v4l2-ctl",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/vlock",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/w",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/wc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/wcurl",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/wget",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/whereis",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/which",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/who",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/whoami",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/xargs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/xxd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/xz",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/xzcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/yes",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/bin/zstd",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/zstdcat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "zstd"
+      },
+      {
+        "path": "./usr/bin/zstdgrep",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/zstdless",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/bin/zstdmt",
+        "mode": "0o777",
+        "type": "link",
+        "target": "zstd"
+      },
+      {
+        "path": "./usr/libexec/gio-launch-desktop",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lvresize_fs_helper",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo",
+        "mode": "0o755",
+        "type": "other",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo/examples",
+        "mode": "0o755",
+        "type": "other",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo/examples/lzopack",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo/examples/lzotest",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo/examples/simple",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/lzo/examples/testmini",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd",
+        "mode": "0o755",
+        "type": "other",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/cardputer-keyboard",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/early-io",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-boot-info",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-dns-anchor",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-dns-launch",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-firewall",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-firewall-monitor",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-network-launch",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-network-resolv",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-time-launch",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/msd-time-state",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/powerfail-notify",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-bootloader",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-common.sh",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-image-info.awk",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-network-timeout",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-progress.awk",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-readback",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-resource-cleanup",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-stage-progress",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/msd/rauc-version",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo",
+        "mode": "0o755",
+        "type": "other",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/audit_json.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/group_file.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/libsudo_util.so",
+        "mode": "0o777",
+        "type": "link",
+        "target": "libsudo_util.so.0.0.0"
+      },
+      {
+        "path": "./usr/libexec/sudo/libsudo_util.so.0",
+        "mode": "0o777",
+        "type": "link",
+        "target": "libsudo_util.so.0.0.0"
+      },
+      {
+        "path": "./usr/libexec/sudo/libsudo_util.so.0.0.0",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/sudo_intercept.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/sudo_noexec.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/sudoers.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/libexec/sudo/system_group.so",
+        "mode": "0o644",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/addgroup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/addpart",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/adduser",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/arping",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/blkdeactivate",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/chroot",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/crond",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/cryptsetup",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/delgroup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/delpart",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/deluser",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/dmeventd",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/dmsetup",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/dmstats",
+        "mode": "0o777",
+        "type": "link",
+        "target": "dmsetup"
+      },
+      {
+        "path": "./usr/sbin/dnsd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/ether-wake",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/fbset",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/fdformat",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/fsadm",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/fsfreeze",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/i2cdetect",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/i2cdump",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/i2cget",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/i2cset",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/i2ctransfer",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/inetd",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/integritysetup",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/killall5",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/ldattach",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/loadfont",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/lvchange",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvconvert",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvcreate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvdisplay",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvextend",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvm",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/lvm_import_vdo",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/lvmconfig",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvmdevices",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvmdiskscan",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvmdump",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/lvmsadc",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvmsar",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvreduce",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvremove",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvrename",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvresize",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/lvscan",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/mim",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/msd-auth",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-data-boot",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-data-partition-grow",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-data-unlock",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-hwinfo",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-rauc-update",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-syncfs",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/msd-wifi",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/nft",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/nologin",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/ntpd",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/partprobe",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/partx",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/pvchange",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvck",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvcreate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvdisplay",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvmove",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvremove",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvresize",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/pvscan",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/rdate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/readprofile",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/resizepart",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/rtcwake",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/seedrng",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/setlogcons",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/ubirename",
+        "mode": "0o777",
+        "type": "link",
+        "target": "../../bin/busybox"
+      },
+      {
+        "path": "./usr/sbin/unbound",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/unbound-checkconf",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/veritysetup",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/vgcfgbackup",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgcfgrestore",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgchange",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgck",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgconvert",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgcreate",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgdisplay",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgexport",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgextend",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgimport",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgimportclone",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgimportdevices",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgmerge",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgmknodes",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgreduce",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgremove",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgrename",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgs",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgscan",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/vgsplit",
+        "mode": "0o777",
+        "type": "link",
+        "target": "lvm"
+      },
+      {
+        "path": "./usr/sbin/visudo",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      },
+      {
+        "path": "./usr/sbin/wpa_supplicant",
+        "mode": "0o755",
+        "type": "file",
+        "target": ""
+      }
+    ],
+    "string_candidates": {
+      "./bin/busybox": [
+        "$HOME/.profile",
+        ".ash_history",
+        "Do not set new $HOME, $SHELL, $USER, $LOGNAME",
+        "HISTFILE",
+        "HOME",
+        "nohup.out"
+      ],
+      "./bin/dmesg": [
+        "XDG_CONFIG_HOME"
+      ],
+      "./bin/lsblk": [
+        "XDG_CONFIG_HOME"
+      ],
+      "./sbin/e2fsck": [
+        "HOME"
+      ],
+      "./sbin/fdisk": [
+        "XDG_CONFIG_HOME"
+      ],
+      "./sbin/mke2fs": [
+        "HOME"
+      ],
+      "./sbin/sfdisk": [
+        "XDG_CONFIG_HOME",
+        "failed to create a backup file, $HOME undefined"
+      ],
+      "./usr/bin/cvtsudoers": [
+        "Always set $HOME to the target user's home directory",
+        "Set $HOME to the target user when starting a shell with -s"
+      ],
+      "./usr/bin/gapplication": [
+        "XDG_ACTIVATION_TOKEN"
+      ],
+      "./usr/bin/gi-compile-repository": [
+        "Could not find GIR file '%s'; check XDG_DATA_DIRS or use --includedir"
+      ],
+      "./usr/bin/hexdump": [
+        "XDG_CONFIG_HOME"
+      ],
+      "./usr/bin/ir-keytable": [
+        "KEY_HOME",
+        "KEY_HOMEPAGE"
+      ],
+      "./usr/bin/mksquashfs": [
+        "FATAL ERROR: Could not read $HOME, use -recovery-path or -no-recovery options",
+        "HOME"
+      ],
+      "./usr/bin/openssl": [
+        "RANDFILE"
+      ],
+      "./usr/bin/sudo": [
+        "set HOME variable to target user's home dir"
+      ],
+      "./usr/bin/sudoreplay": [
+        "HOME=/"
+      ],
+      "./usr/sbin/lvm": [
+        "Number of lines of history to store in ~/.lvm_history."
+      ],
+      "./usr/sbin/visudo": [
+        "Always set $HOME to the target user's home directory",
+        "Set $HOME to the target user when starting a shell with -s"
+      ],
+      "./usr/sbin/wpa_supplicant": [
+        "REQ_REFUSED_HOME"
+      ]
+    }
+  },
+  "image_verification": {
+    "disk_tar_match": {
+      "bin/busybox": "2491c8ba02482580476b75647250bd3eefbf28b6098d1f321233c88a1e879e96",
+      "usr/bin/sudo": "c0fb30ab52ab55db89516ab41e6b2c37183bfeda7c66e91561812dc5f9eaadea",
+      "usr/sbin/msd-auth": "a59392212ec96e53710b3aa8695c9f4346b57e98a3e63a5652c6578eb44c067a",
+      "etc/passwd": "049d9e73c9a61cac2c80c58049bba3aa3af827c4f766fb5cf07537b8347b5fa3",
+      "etc/sudoers": "58fd642921aaeb22cf249c493829c68976fa1fc8b44e624cf92a978f25a5f0a9",
+      "etc/profile": "82aaa6819e07689a9ff2f1bf7fdb306e91bc9fac89dd650d214996b937cf49c6"
+    },
+    "auth_sources": {
+      "package/msd-data-unlock/auth-main.c": "db4b37fa9f8ef81a48d44094abff56ffc9e872f0173695a53c2c0306ce3158d6",
+      "package/msd-data-unlock/main.c": "9d708cf2df752ea671fe93c5cd18f356ccbb98cdcafbfc0c85d33e5b383d08a6",
+      "package/msd-data-unlock/crypt-backend.h": "50da8b945b971694f8eb7e0680fb5466495a1cf72f58c1ff6b5433398614aefe",
+      "package/msd-data-unlock/unlock.c": "743b9ec31639f95c70616cf2380e5083f9b55e125b8a07d5f3d01f1a4c54c9c8",
+      "package/msd-data-unlock/auth-state.c": "5bc7089f862b172e273c6f9d5e7f4f9c6524aadc74c1e77769f9e63416967833",
+      "package/msd-data-unlock/boot-main.c": "8a3fa3e05211cf125d29edcc1b70dd19b51af08a3287ee2897fa3a4d40bee2f1",
+      "package/msd-data-unlock/boot.h": "272c6445343db623d670fcfeeb9b251171d7793bc880e255e3f92543ff980d9f",
+      "package/msd-data-unlock/boot.c": "bc9c2dca7acfd65992fa3d587bf5ac74c6b7f7b6c1ecf6291f1808f217e71ed9",
+      "package/msd-data-unlock/auth-state.h": "953f9d489fc5c7fc89264f86ef236256f0b7f51ad576b5ea174aa8be63d09617",
+      "package/msd-data-unlock/crypt-backend.c": "a881cd1228d1a42d6a4777ececd139702e13923093af5044796b1ca41d22b827",
+      "package/msd-data-unlock/unlock.h": "b72326764025cda8c3759d53a5a46a743646a07b85d8b3b3af741f0c4444a70d",
+      "package/msd-data-unlock/terminal.h": "36c09d1d7cbd1c5599dcbc2864c07fd79b4f9d4aae79e7e0bd9b1dc21daf4b53",
+      "package/msd-data-unlock/terminal.c": "14f27f6db5b1721bcab32a073726ceb8b455023b3cc32d378da00b069731b208"
+    },
+    "config_sha256": {
+      "buildroot": "a5ba229612558562d056c08dc2f78e5dfa22d52d89c493374c09fa8e84c8ed11",
+      "busybox": "8910f930fad714501256fa63f4a957025784a13496901801aade8ed914eaa39b",
+      "sudo": "ae23ece0f2ec595b311b83344549f9bd6bcf72919e936974d43effd600542751",
+      "sudo_paths": "5a5374d8d4e101dba74291c913c123be39143ba9b31931a1ca49996461cadfab",
+      "lvm": "381d9c6d1a80d2093d92115a97fc59d4e45759987b352a68169f733e5825445a"
+    }
+  },
+  "busybox_sections": {
+    ".text": {
+      "size": 627684,
+      "sha256": "45fbbc97f68d52a40f1331a499597d3e5e81c0dd1b9df9447cf5eed8fb509d66",
+      "build_target_equal": true
+    },
+    ".rodata": {
+      "size": 160589,
+      "sha256": "aae8a9b86340944631f6fa91a0b8d9a62fc5fb1f7b4e765e61b3cc0c771973ff",
+      "build_target_equal": true
+    }
+  },
+  "runs": [
+    {
+      "id": "t59-home-01",
+      "result": {
+        "status": 1,
+        "seconds": 462
+      },
+      "inputs": {
+        "repeats": 5,
+        "product_modified": false,
+        "sha256": {
+          "tests/home-write-audit/qemu.py": "bf242198b770c4d7516882e6afa21773d6ccd915867114f5a8541b4a37eeb775",
+          "tests/home-write-audit/observer.sh": "8dca06ae2c575d0a7db06f330422faf06d51293b04a4a66dd1ecec2e978beaa4",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output-kernel-hardening-product/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f"
+        }
+      },
+      "process": {
+        "qmp_quit": false,
+        "returncode": 0,
+        "reaped": true,
+        "fallback": [
+          "SIGTERM"
+        ],
+        "error": "TimeoutError",
+        "interrupted": null,
+        "pid": 8,
+        "account_setup_steps": 2,
+        "recovery_unlock": false,
+        "authentication_steps": 3,
+        "failure_phase": "measurement"
+      },
+      "accepted": false,
+      "reason": "observerのnohupがTTY出力を変更してtimeout",
+      "raw_sha256": {
+        "output/t59-home-01/result.json": "b27e36624439af2850f076c6a15f583ab9b65af88a151864803f708b3051f3a4",
+        "output/t59-home-01/guest.log.diagnostic.json": "51895f9f0479015c2777b37f30a56c4cc1cb75aa33c374d370c1dcb64029bbd6",
+        "output/t59-home-01/inputs.json": "4d1e8275813f94855002c94db05bf2c1830ecfed273797316de3dc227dc09042",
+        "output/t59-home-01/guest.log": "167048fbd63b70eecea3ef851bbbcd2d489187f58f8d1c7813fe8e39740a2c6e",
+        "output/t59-home-01/guest.process.json": "452fdd7c9c4fa650669147f4922b9fa2e1774cc7f1a0e678aa515d3e6fa8cc6a",
+        "output/t59-home-01/fixture/qemu.py": "bf242198b770c4d7516882e6afa21773d6ccd915867114f5a8541b4a37eeb775",
+        "output/t59-home-01/fixture/observer.sh": "8dca06ae2c575d0a7db06f330422faf06d51293b04a4a66dd1ecec2e978beaa4"
+      }
+    },
+    {
+      "id": "t59-home-02",
+      "result": {
+        "status": 0,
+        "seconds": 1111
+      },
+      "inputs": {
+        "repeats": 5,
+        "product_modified": false,
+        "sha256": {
+          "tests/home-write-audit/qemu.py": "84d6abe85856cc9fc3e0c776307f662580101bbc3cf51ec0cf266878cee87e82",
+          "tests/home-write-audit/observer.sh": "049800d5df60715561c88c2214c16369ece954b4ddf8f5025b66c3b9bffe022d",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output-kernel-hardening-product/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f"
+        }
+      },
+      "process": {
+        "qmp_quit": true,
+        "returncode": 0,
+        "reaped": true,
+        "fallback": [],
+        "error": null,
+        "interrupted": null,
+        "pid": 8,
+        "account_setup_steps": 2,
+        "recovery_unlock": false,
+        "authentication_steps": 3
+      },
+      "accepted": false,
+      "reason": "echo-offにより履歴記録経路を通らず通常対話から除外",
+      "raw_sha256": {
+        "output/t59-home-02/result.json": "5c1d1f6e9a97e548e27c68a724fc944c8c7650dc84167e3f5533ab24ffb10012",
+        "output/t59-home-02/guest.log.diagnostic.json": "56c4c3b499dc4ff13ee7798c05b15dfee4496696da083f4bc5bf6b74677e8de2",
+        "output/t59-home-02/inputs.json": "75c973830d1fef82584bb52f610572b3437280d63dc1fba5f86c7374ba35192f",
+        "output/t59-home-02/guest.log": "a4c273ab10693ee9276e930c3d85d45f0ebfb6c59b64b93f3f7c64d46b8c0cf3",
+        "output/t59-home-02/guest.process.json": "b59821e227bc480f033d4d3a9faa8ec8f39a2d1d5ee7fc479e0d81ed1a668998",
+        "output/t59-home-02/fixture/qemu.py": "84d6abe85856cc9fc3e0c776307f662580101bbc3cf51ec0cf266878cee87e82",
+        "output/t59-home-02/fixture/observer.sh": "049800d5df60715561c88c2214c16369ece954b4ddf8f5025b66c3b9bffe022d"
+      }
+    },
+    {
+      "id": "t59-home-03",
+      "result": {
+        "status": 1,
+        "seconds": 170
+      },
+      "inputs": {
+        "repeats": 5,
+        "product_modified": false,
+        "sha256": {
+          "tests/home-write-audit/qemu.py": "898ea4d97d79d30fe9eecb78761a74d3c23c68c26adbbd71d452c6df379b54ea",
+          "tests/home-write-audit/observer.sh": "03a0c82e35c89980bb31b2cef0351b15122b38323f333b7e32fe3ee7eae6b852",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output-kernel-hardening-product/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f"
+        }
+      },
+      "process": {
+        "qmp_quit": false,
+        "returncode": 0,
+        "reaped": true,
+        "fallback": [
+          "SIGTERM"
+        ],
+        "error": "ValueError",
+        "interrupted": 15,
+        "pid": 8,
+        "failure_phase": "measurement"
+      },
+      "accepted": false,
+      "reason": "sudo promptのecho競合を予防してSIGTERM中断",
+      "raw_sha256": {
+        "output/t59-home-03/result.json": "c74b1929463b883428c1932dd1ec128ceef3c6002af0fc83d4dc99dce602dbd5",
+        "output/t59-home-03/guest.log.diagnostic.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "output/t59-home-03/inputs.json": "cf4ec56fc3a27c0ff1077d0b5ba1b357229df9f996f178afaf373fe7dcddf91c",
+        "output/t59-home-03/guest.log": "d0931b799d16dcb8a576b8bca4bc4c5bcc9efcaeee4e863b553ef07b68523140",
+        "output/t59-home-03/guest.process.json": "2359092aac5b043069af6b8ea32dcca470d494482ee94f26402790814a568cb7",
+        "output/t59-home-03/fixture/qemu.py": "898ea4d97d79d30fe9eecb78761a74d3c23c68c26adbbd71d452c6df379b54ea",
+        "output/t59-home-03/fixture/observer.sh": "03a0c82e35c89980bb31b2cef0351b15122b38323f333b7e32fe3ee7eae6b852"
+      }
+    },
+    {
+      "id": "t59-home-04",
+      "result": {
+        "status": 0,
+        "seconds": 1119
+      },
+      "inputs": {
+        "repeats": 5,
+        "product_modified": false,
+        "sha256": {
+          "tests/home-write-audit/qemu.py": "1beeafa59c2f57e4482a1b1aeeee456bc77f706ed9041097c23510f4dde8434f",
+          "tests/home-write-audit/observer.sh": "03a0c82e35c89980bb31b2cef0351b15122b38323f333b7e32fe3ee7eae6b852",
+          "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+          "output-kernel-hardening-product/images/rootfs.squashfs": "bad65c00602857a430a2da121519de7a32774b35767b7a959c5abc44d46dfe20",
+          "output-kernel-hardening-product/images/bcm2710-rpi-3-b.dtb": "a1bf19944b3c6cd1c8839de25a9a69f1f53a1ad1dd49993f394bd64a78022a2f"
+        }
+      },
+      "process": {
+        "qmp_quit": true,
+        "returncode": 0,
+        "reaped": true,
+        "fallback": [],
+        "error": null,
+        "interrupted": null,
+        "pid": 8,
+        "account_setup_steps": 2,
+        "recovery_unlock": false,
+        "authentication_steps": 3
+      },
+      "accepted": true,
+      "reason": "echo-onの主測定",
+      "raw_sha256": {
+        "output/t59-home-04/result.json": "98220e9dbeb8097b7f385090beb63f8e500bdc8264053bea1bd793f94de827a3",
+        "output/t59-home-04/guest.log.diagnostic.json": "1e03a2a2e9d74d10369d3248fae6b9a441c18feba447fc55df0b02c1124580f5",
+        "output/t59-home-04/inputs.json": "9be636831e8ea31d2d610d21291ebd9c25bca2a153d9b9eeb8d610b7795089bb",
+        "output/t59-home-04/guest.log": "eea44d6770cc35cdd8635b43de29c7cc45e3f10ae49b37f5b7abfa4942675923",
+        "output/t59-home-04/guest.process.json": "b59821e227bc480f033d4d3a9faa8ec8f39a2d1d5ee7fc479e0d81ed1a668998",
+        "output/t59-home-04/fixture/qemu.py": "1beeafa59c2f57e4482a1b1aeeee456bc77f706ed9041097c23510f4dde8434f",
+        "output/t59-home-04/fixture/observer.sh": "03a0c82e35c89980bb31b2cef0351b15122b38323f333b7e32fe3ee7eae6b852"
+      }
+    }
+  ],
+  "initial_block_stats": {
+    "T59_INITIAL": [
+      4265,
+      0,
+      1051862,
+      273089,
+      233,
+      1209,
+      78776,
+      42492,
+      0,
+      286144,
+      315582,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "T59_INITIAL_DM": [
+      65,
+      0,
+      1936,
+      1440,
+      1346,
+      0,
+      12112,
+      1576828,
+      0,
+      6844,
+      1578268,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "T59_IDLE": [
+      4265,
+      0,
+      1051862,
+      273089,
+      242,
+      1212,
+      79112,
+      42953,
+      0,
+      286396,
+      316042,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "T59_IDLE_DM": [
+      65,
+      0,
+      1936,
+      1440,
+      1358,
+      0,
+      12448,
+      1578116,
+      0,
+      7104,
+      1579556,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "T59_FIRST_SUDO": [
+      4265,
+      0,
+      1051862,
+      273089,
+      242,
+      1212,
+      79112,
+      42953,
+      0,
+      286396,
+      316042,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "changed_files": [
+    {
+      "phase": "positive",
+      "path": "/data/home/muromi",
+      "size": 24,
+      "mtime": 428
+    },
+    {
+      "phase": "positive",
+      "path": "/data/home/muromi/.t59-control",
+      "size": 4096,
+      "mtime": 428
+    },
+    {
+      "phase": "cleanup",
+      "path": "/data/home/muromi",
+      "size": 0,
+      "mtime": 430
+    },
+    {
+      "phase": "substitution-default-1",
+      "path": "/data/home/muromi",
+      "size": 24,
+      "mtime": 639
+    },
+    {
+      "phase": "substitution-default-1",
+      "path": "/data/home/muromi/.ash_history",
+      "size": 2641,
+      "mtime": 639
+    },
+    {
+      "phase": "exit-default-2",
+      "path": "/data/home/muromi",
+      "size": 24,
+      "mtime": 745
+    },
+    {
+      "phase": "exit-default-2",
+      "path": "/data/home/muromi/.ash_history",
+      "size": 5457,
+      "mtime": 745
+    },
+    {
+      "phase": "exit-default-3",
+      "path": "/data/home/muromi",
+      "size": 24,
+      "mtime": 849
+    },
+    {
+      "phase": "exit-default-3",
+      "path": "/data/home/muromi/.ash_history",
+      "size": 7276,
+      "mtime": 849
+    },
+    {
+      "phase": "exit-default-4",
+      "path": "/data/home/muromi",
+      "size": 24,
+      "mtime": 953
+    },
+    {
+      "phase": "exit-default-4",
+      "path": "/data/home/muromi/.ash_history",
+      "size": 9095,
+      "mtime": 953
+    }
+  ],
+  "find_limit": "mtimeのfindで全履歴変化を列挙できずsize・最終statも併用",
+  "evidence_archive": {
+    "path": "output/t59-home-write-evidence-01.tar.gz",
+    "sha256": "eafff103140e54820f056cf00f2667be3cd29be5b7a1e180633cca4c948922ac",
+    "files": 46
+  }
+}

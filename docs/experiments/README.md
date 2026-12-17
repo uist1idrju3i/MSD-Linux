@@ -2,6 +2,12 @@
 
 - [task 77の空領域検査中の停止](2026-12-17-t77-fresh-read-check.md)：progressのTTY writeがEAGAINとなる停止を5並行で1/5件再現。観測用出力なしは0/5件。製品未修正。
 
+- [R54の認証保存とprogress内同期](2026-12-17-r54-auth-syncfs.md)：成功・部分失敗後のsyncfsと読取り経路の非同期を確認し、fresh設定後の遅延writeを比較する。
+
+- [task 59の初回設定後の遅延commit](2026-12-17-t59-first-setup-commit.md)：336 sectorsを初回account保存へ切り分ける。login遅延・init待機・Btrfs観測と、progress内同期の未実装案。
+
+- [task 59のHOME書込み監査](2026-12-17-t59-home-write-audit.md)：ashはcommand substitutionの子とlogoutで履歴を保存する。対話計測とRAM対照を分け、製品未変更・永続履歴は利用者判断待ち。
+
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
 
 - [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：既定pollを維持し分単位の復帰待ちを受容する利用者判断で完了。比較値と通常書込み0の記録。
