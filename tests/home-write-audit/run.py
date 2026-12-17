@@ -16,6 +16,7 @@ from report import parse
 from qemu import login_user, split_sudo_prompt
 from first_test import FirstSetup
 from r54_test import R54
+from t77_test import TerminalRetry
 
 
 class Audit(unittest.TestCase):

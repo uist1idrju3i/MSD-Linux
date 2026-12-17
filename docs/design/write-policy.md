@@ -41,6 +41,14 @@ R53の履歴保持方針とは分け、書込みの例外として承認しな�
 
 ## progressの共通要件
 
+task 77で共通の端末出力に1回の送信全体で1秒の期限を設けた。
+一時的なEAGAIN/EWOULDBLOCKとEINTRだけを再試行し、期限切れ・中断・
+永続的な出力不良は処理失敗とする。progressを省略して保存を続ける変更ではない。
+永続write・画面文言・読取り検査は変えない。
+計測fixtureの毎秒counterは/runだけへ保存して後で回収する。
+[実装とQEMUの受入れ](../experiments/2026-12-17-t77-terminal-retry.md)を参照。
+実LCD・実SD・電断は未確認。
+
 R52のfirewall検査は毎回libnftablesで実状態を読み、Cで構造を照合する。
 check時のsnapshot一時fileと外部program起動を廃止し、永続書込みは追加しない。
 loadのready/blockedは引き続き/runだけに置く。10秒の直接caller向けwatchdogと、

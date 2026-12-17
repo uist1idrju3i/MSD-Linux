@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 77の端末出力retry](2026-12-17-t77-terminal-retry.md)：1秒期限の再試行とRAM専用observerを実装。旧TTY条件のEAGAIN注入5件と新fixture5件でboot完了、保存progress後の増分0。実機未確認。
+
 - [R54の認証保存とprogress内同期](2026-12-17-r54-auth-syncfs.md)：成功・部分失敗後のsyncfsと読取り経路の非同期を確認し、fresh設定後の遅延writeを比較する。
 
 - [task 59の初回設定後の遅延commit](2026-12-17-t59-first-setup-commit.md)：336 sectorsを初回account保存へ切り分ける。login遅延・init待機・Btrfs観測と、progress内同期の未実装案。

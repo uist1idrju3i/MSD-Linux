@@ -35,6 +35,10 @@ cc=${CC:-cc}
 	"$src/unlock.c" "$src/terminal.c" "$root/tests/msd-data-unlock/terminal-driver.c" \
 	-o "$work/terminal-driver"
 python3 "$root/tests/msd-data-unlock/terminal.py" "$work/terminal-driver"
+"$cc" -std=c11 -Wall -Wextra -Werror -pthread -I"$src" \
+	"$src/unlock.c" "$root/tests/msd-data-unlock/terminal-write.c" \
+	-Wl,--wrap=write,--wrap=poll,--wrap=clock_gettime -o "$work/terminal-write"
+"$work/terminal-write"
 python3 "$root/tests/msd-data-unlock/requirements.py"
 python3 "$root/tests/msd-data-unlock/auth-state.py"
 python3 "$root/tests/msd-data-unlock/auth-runtime.py"

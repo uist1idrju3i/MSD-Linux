@@ -38,18 +38,41 @@ int msd_security_init(void)
 
 static int put(int fd, const char *text, size_t size)
 {
+	if (!size)
+		return 0;
+	struct timespec start;
+	if (clock_gettime(CLOCK_MONOTONIC, &start))
+		return -errno;
 	while (size) {
 		if (msd_interrupted)
 			return -EINTR;
+		struct timespec now;
+		if (clock_gettime(CLOCK_MONOTONIC, &now))
+			return -errno;
+		long elapsed = (now.tv_sec - start.tv_sec) * 1000 +
+			(now.tv_nsec - start.tv_nsec) / 1000000;
+		if (elapsed >= 1000)
+			return -ETIMEDOUT;
 		struct pollfd p = { .fd = fd, .events = POLLOUT };
-		int n = poll(&p, 1, 1000);
+		int n = poll(&p, 1, 1000 - (int)elapsed);
+		if (n < 0 && errno == EINTR)
+			continue;
 		if (n < 0)
 			return -errno;
 		if (!n)
 			return -ETIMEDOUT;
 		if (!(p.revents & POLLOUT))
 			return -EIO;
+		if (msd_interrupted)
+			return -EINTR;
 		ssize_t written = write(fd, text, size);
+		if (written < 0 && errno == EINTR)
+			continue;
+		if (written < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+			if (poll(NULL, 0, 10) < 0 && errno != EINTR)
+				return -errno;
+			continue;
+		}
 		if (written <= 0)
 			return written < 0 ? -errno : -EIO;
 		text += written;

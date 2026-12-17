@@ -1,0 +1,295 @@
+{
+  "summary": {
+    "no-observer": {
+      "runs": 5,
+      "classified": 5,
+      "classify_failures": 0,
+      "errors": 0,
+      "success_seconds": {
+        "min": 368.4656431149924,
+        "median": 369.94216209097067,
+        "max": 372.1445909520262
+      },
+      "failure_seconds": null
+    },
+    "nonzero": {
+      "runs": 1,
+      "classified": 1,
+      "classify_failures": 1,
+      "errors": 0,
+      "success_seconds": null,
+      "failure_seconds": {
+        "min": 29.04925949900644,
+        "median": 29.04925949900644,
+        "max": 29.04925949900644
+      }
+    },
+    "parallel": {
+      "runs": 5,
+      "classified": 5,
+      "classify_failures": 1,
+      "errors": 0,
+      "success_seconds": {
+        "min": 347.3256081700092,
+        "median": 347.7443982209952,
+        "max": 348.51727009098977
+      },
+      "failure_seconds": {
+        "min": 73.67729444301222,
+        "median": 73.67729444301222,
+        "max": 73.67729444301222
+      }
+    },
+    "sequential": {
+      "runs": 5,
+      "classified": 5,
+      "classify_failures": 0,
+      "errors": 0,
+      "success_seconds": {
+        "min": 303.1829077169532,
+        "median": 317.2171151190414,
+        "max": 349.0253377450281
+      },
+      "failure_seconds": null
+    }
+  },
+  "sha256": {
+    "output/t77/sequential/run-01/guest.log": "52b895a406878bc104edef3472c3599dfbd7d94cf6e516760661f6a3f1f5afb8",
+    "output/t77/sequential/run-01/result.json": "a90fe04e164ade94fb62fdfe87dc32f0baba1955b708237952ab53df5c8bc996",
+    "output/t77/sequential/run-02/guest.log": "4067c0b9e3dd1a929207ed5ddeaa5785657044e5e2eff4306072b5162065ec95",
+    "output/t77/sequential/run-02/result.json": "c055247e59ba461aa9b22ed119a5fdcdb5b6496d6853d97f957a1c595c41929d",
+    "output/t77/sequential/run-03/guest.log": "0d36425adacd1fc459d3a040d121bb8725a58f6948ec122c3d36071c270a99d3",
+    "output/t77/sequential/run-03/result.json": "c5c38491174189ef8ac9429bdd2b5df6820e2aa3e957b172b27ec2b1d14379fa",
+    "output/t77/sequential/run-04/guest.log": "7f7a9eb3e2b4dd1ce855a8f0ae40349610ba6b1560cb42e6bb811932f756f494",
+    "output/t77/sequential/run-04/result.json": "2ae481160cf9d647ad46f03efe5b5634318fd745d7a92b597b4ba060f13477e7",
+    "output/t77/sequential/run-05/guest.log": "865f38995c346982dc4827fc972a50c89a72fad133e683483f85f2b3076afd07",
+    "output/t77/sequential/run-05/result.json": "44f4dc3ab8d6d8a5df6356138fa23c6cfd21ba4add667899c8e899657aa715fa",
+    "output/t77/parallel/run-01/guest.log": "e1f2b055cd0782e7174575b334315ccc07f2bfa1d069c83c8642f1839e7a87be",
+    "output/t77/parallel/run-01/result.json": "d1293ea5d07f4865a202de2a9c53f2962ceee019a8a707c401b1c307501b6c74",
+    "output/t77/parallel/run-02/guest.log": "6f23f8b8301408d85cc8cc007f5d37571ef483679d01afb084199f6c8e5e6853",
+    "output/t77/parallel/run-02/result.json": "1e2f0e00ebab0e88ed96936fa4af905c1d08b1d8a1826d7583b0cdbe0609c33d",
+    "output/t77/parallel/run-03/guest.log": "02ab3cb4e003c900ebb34be5ce3e79416304cef519404d09a543ef7f7fc7b35e",
+    "output/t77/parallel/run-03/result.json": "f442232c8b508e8b44f76d4165279638abda7e8c6713085bdd3fe412b9605ff6",
+    "output/t77/parallel/run-04/guest.log": "a6bb18b06f731d0fbf131d9f1966d40d9f2983992a1328ca53b26891e7f94bce",
+    "output/t77/parallel/run-04/result.json": "498614d7b3e6236df0558c69ddb149e82f6df8474963cd41275d1af1e3062cb4",
+    "output/t77/parallel/run-05/guest.log": "c7ed79731f2dabe748bea3b5cc6b571ed0d2f3c5127085d83f6473c417902721",
+    "output/t77/parallel/run-05/result.json": "01e7d357602b47121e5fe83175ef8ffa6478c4a55500b9715e59106bf097f070",
+    "output/t77/no-observer/run-01/guest.log": "73417304bac016cc221a4e4dc49c2a4708ea5b343412bd918315fe87dcc57320",
+    "output/t77/no-observer/run-01/result.json": "47c620ee9b4fea7bd6f8c0e4004536a52c3573e48099f600755605c7db2d3058",
+    "output/t77/no-observer/run-02/guest.log": "308b3f5840c64f5c738ac46a1310c958a84b90417e443eafbd19858ca67cb1ec",
+    "output/t77/no-observer/run-02/result.json": "6504aa1000ab6bf712ebd5b037b558082d7dab9c049bddb5d0c224ba8ff8695c",
+    "output/t77/no-observer/run-03/guest.log": "dec56e6b2c69ef32590cb85863bd62fae797e4a7ce68fb620b33e3714cd0769c",
+    "output/t77/no-observer/run-03/result.json": "90aeb8ea81b568de996df117aea7afe205d286b676a7721d5eb33c74cc202def",
+    "output/t77/no-observer/run-04/guest.log": "a82950dae9f93dabf3dd70f5b8f36d57d8d02811f27bf158c3dc3222a9b7ed74",
+    "output/t77/no-observer/run-04/result.json": "83b36a060754aadde459bb4c9cadb889332048f800f1833aebe90b07ecb9ea17",
+    "output/t77/no-observer/run-05/guest.log": "9253ab3faec19f2a6e23ee9ffb3f10ea08f8e0e947b8c3220ae250565b220372",
+    "output/t77/no-observer/run-05/result.json": "9c7e88db0084b10cac03edf1f704c22fa600cba8c669db325ccd317740b450ae",
+    "output/t77/nonzero/run-01/guest.log": "9db3951c0f1a4540233905f2ecdeaf56a63d135639458ab45e1cbe0a15c9aaac",
+    "output/t77/nonzero/run-01/result.json": "d6e5926e70134c16c1e95e533b001915a2915ff3f861fb2be850978fd1f7b81d"
+  },
+  "diagnostics": {
+    "sequential/run-01": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 341.215
+      }
+    ],
+    "sequential/run-02": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 318.798
+      }
+    ],
+    "sequential/run-03": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 295.332
+      }
+    ],
+    "sequential/run-04": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 307.09
+      }
+    ],
+    "sequential/run-05": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 309.369
+      }
+    ],
+    "parallel/run-01": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 339.179
+      }
+    ],
+    "parallel/run-02": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 338.622
+      }
+    ],
+    "parallel/run-03": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 338.983
+      }
+    ],
+    "parallel/run-04": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 339.796
+      }
+    ],
+    "parallel/run-05": [
+      {
+        "site": "put-write-error",
+        "a": -1,
+        "b": 11,
+        "c": 133122,
+        "errno": 11,
+        "interrupted": 0,
+        "uptime": 65.03
+      },
+      {
+        "site": "scanning-message",
+        "a": -11,
+        "b": 70189056,
+        "c": 46,
+        "errno": 11,
+        "interrupted": 0,
+        "uptime": 65.032
+      },
+      {
+        "site": "classify",
+        "a": -11,
+        "b": -1,
+        "c": 0,
+        "errno": 11,
+        "interrupted": 0,
+        "uptime": 65.033
+      }
+    ],
+    "no-observer/run-01": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 362.608
+      }
+    ],
+    "no-observer/run-02": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 361.298
+      }
+    ],
+    "no-observer/run-03": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 359.928
+      }
+    ],
+    "no-observer/run-04": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 360.855
+      }
+    ],
+    "no-observer/run-05": [
+      {
+        "site": "classify",
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 363.677
+      }
+    ],
+    "nonzero/run-01": [
+      {
+        "site": "nonzero-byte",
+        "a": 23,
+        "b": 1,
+        "c": 65536,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 21.187
+      },
+      {
+        "site": "classify",
+        "a": -39,
+        "b": -1,
+        "c": 0,
+        "errno": 2,
+        "interrupted": 0,
+        "uptime": 21.19
+      }
+    ]
+  }
+}
