@@ -1,6 +1,6 @@
 component,kind,selected_version,alternatives,build_options,runtime_settings,decision_reason,evidence
 brcmfmac_sdio-firmware-rpi,target,6596d332eaadd63e2413e3937715a084f61c39e2,汎用linux-firmware一式,BTとWi-Fiの両方を選択しpost-buildで整理,brcmfmacの基板別firmwareとNVRAM,カードの無線機器に必要な組合せを維持,vendor/buildroot/package/brcmfmac_sdio-firmware-rpi;kernel-firmware.md
-btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceなし・ext2 convertとzstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を扱えるため維持。convertの要否は別途確認,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
+btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceとext2 convertなし・zstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を維持し旧ext媒体の変換は配布しない,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
 busybox,target,1.38.0,Toyboxと個別GNU tool,Buildroot基底Kconfigとboard fragment,init・ash・mdevとappletの呼出し,小さなrootfsで起動と復旧に必要なcommandを提供。個別置換は引数互換未確認,vendor/buildroot/package/busybox;userspace.md
 ca-certificates,target,20260816+nmu1,独自CA一式,Debian証明書からbundleを生成,HTTPS検証のCA path。DoT固定CAは別,公開HTTPSの検証に必要。検証なしの運用は見送り,vendor/buildroot/package/ca-certificates;../alternatives/update-delivery.md
 cryptsetup,target,2.8.9,dmsetup直接操作,OpenSSL・blkid・libargon2あり、SSH tokenなし,LUKS2のformat・unlock・救援,既存LUKS2 metadataを維持。直接操作は鍵slot管理を代替しない,vendor/buildroot/package/cryptsetup;cryptsetup-2.8.9.md
@@ -90,7 +90,7 @@ libv4l,target,1.32.0,V4L2 ioctl直接操作,v4l-utilsあり。post-buildで4 too
 libxcrypt,target,4.5.2,glibc libcrypt、別password hash,固定Buildroot recipeと認証option表,sudo・login等のcrypt APIとyescrypt,既存password hashを保つ。互換性を確かめず別方式へ移さない,vendor/buildroot/package/libxcrypt;sudo-auth.md
 libzlib,target,1.4,zlib-ng,共有 libraryとPIC、staging上の静的版は削除,consumerのdeflate API,既存zlib ABIとformatを維持。別providerは読み書き互換確認後,vendor/buildroot/package/libzlib;userspace.md
 linux,target,custom,upstream Linux・別OS,RPi固定tarball、bcm2711とlinux.fragment,cmdline・sysctl・module・DTB,CM0 boot、周辺機器、verityとRTを同じ基盤で維持,vendor/buildroot/linux;kernel-firmware.md
-lvm2,target,2.03.31,dmsetupのみ、device-mapper専用install,STANDARD_INSTALL=y、libaio,cryptsetupがdevmapper APIを利用。CLI使用の有無は別途確認,dmの既存APIを維持。CLI削減は救援確認後,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
+lvm2,target,2.03.31,LVM標準導入,STANDARD_INSTALL=n、device-mapper専用導入,cryptsetupのdevmapper APIとRAUCのdmsetupによる回収を維持,VG/LV管理の利用経路がないため製品に配布しない,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
 lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし,Btrfs toolのLZO互換,既存形式を扱うライブラリを維持。別codecではLZOを読めない,vendor/buildroot/package/lzo;../alternatives/filesystems.md
 m5stack-cardputerzero,target,a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持,package/m5stack-cardputerzero;kernel-firmware.md
 msd-console,target,1,shell redirection,TARGET_CC/CFLAGS/LDFLAGS,early-ioから文字列とconsole/tty pathを指定,初期表示を複数consoleへ出す小さい入口を保持,package/msd-console;../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io

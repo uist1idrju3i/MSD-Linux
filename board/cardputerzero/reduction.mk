@@ -1,0 +1,1 @@
+BTRFS_PROGS_CONF_OPTS := $(filter-out --enable-convert --with-convert=%,$(BTRFS_PROGS_CONF_OPTS)) --disable-convert
