@@ -1,0 +1,247 @@
+run,file,line,kind,raw
+output/r51-parallel-19,,0,result,1
+output/r51-parallel-19,output/r51-parallel-19/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-19,output/r51-parallel-19/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-19,output/r51-parallel-19/qemu/guest.log,104,log,control connect: Connection refused
+output/r51-parallel-20,,0,result,1
+output/r51-parallel-20,output/r51-parallel-20/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-20,output/r51-parallel-20/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-20,output/r51-parallel-20/qemu/guest.log,104,log,control connect: Connection refused
+output/r51-parallel-21,,0,result,1
+output/r51-parallel-21,output/r51-parallel-21/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-21,output/r51-parallel-21/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-21,output/r51-parallel-21/qemu/guest.log,104,log,control timeout: Connection timed out
+output/r51-parallel-22,,0,result,1
+output/r51-parallel-22,output/r51-parallel-22/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-22,output/r51-parallel-22/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-22,output/r51-parallel-22/qemu/guest.log,104,log,control connect: Connection refused
+output/r51-parallel-23,,0,result,1
+output/r51-parallel-23,output/r51-parallel-23/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-23,output/r51-parallel-23/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-23,output/r51-parallel-23/qemu/guest.log,104,log,control connect: Connection refused
+output/r51-parallel-24,,0,result,1
+output/r51-parallel-24,output/r51-parallel-24/qemu/guest.log,83,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-parallel-24,output/r51-parallel-24/qemu/guest.log,101,log,Control unavailable / 制御に失敗しました
+output/r51-parallel-24,output/r51-parallel-24/qemu/guest.log,104,log,control send: Connection refused
+output/r51-dual-02,,0,result,0
+output/r51-dual-02,output/r51-dual-02/guest.log,31,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/r51-dual-02,output/r51-dual-02/guest.log,178,log,HWSIM_CASE case=wpa2 status=PASS seconds=14
+output/r51-dual-02,output/r51-dual-02/guest.log,475,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/dual-product-wpa2-01,,0,result,1
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,31,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,198,log,HWSIM_CASE case=wpa2 status=PASS seconds=15
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,1714,log,HWSIM_CASE case=wpa2 status=PASS seconds=13
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,2293,log,HWSIM_CASE case=wrong status=PASS seconds=37
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,2314,log,Control unavailable / 制御に失敗しました
+output/dual-product-wpa2-01,output/dual-product-wpa2-01/guest.log,2319,log,control timeout: Connection timed out
+output/t75-sequential-01,,0,result,build-failed
+output/t75-sequential-02,,0,result,0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=143.02 169.61
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=153.76 180.92
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,154,log,T75_CHILD uptime_s=169 status=0 stage=2 passed=1 elapsed_s=16
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,253,log,HWSIM_CASE case=wpa2 status=PASS seconds=16
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,254,log,T75_STEP phase=manage-end status=0 uptime=169.78 199.91
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,788,log,R48_MONITOR pid=798 uptime_ms=148217 line=191 call=connect result=0 errno=2 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,789,log,R48_MONITOR pid=797 uptime_ms=149284 line=63 call=waitpid result=799 errno=0 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,790,log,R48_MONITOR pid=797 uptime_ms=149360 line=147 call=poll result=1 errno=2 elapsed_ms=2
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,791,log,R48_MONITOR pid=797 uptime_ms=149366 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,792,log,R48_MONITOR pid=797 uptime_ms=150175 line=63 call=waitpid result=809 errno=0 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,793,log,R48_MONITOR pid=798 uptime_ms=150180 line=197 call=poll result=1 errno=2 elapsed_ms=1954
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,794,log,R48_MONITOR pid=797 uptime_ms=154050 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,795,log,R48_MONITOR pid=797 uptime_ms=154053 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,796,log,R48_MONITOR pid=797 uptime_ms=154859 line=63 call=waitpid result=847 errno=0 elapsed_ms=0
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,797,log,R48_MONITOR pid=797 uptime_ms=178922 line=147 call=poll result=1 errno=11 elapsed_ms=1
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,798,log,T75_WIFI pid=836 uptime_ms=154045 call=control-open result=0 errno=17 elapsed_ms=2
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,799,log,T75_WIFI pid=836 uptime_ms=154874 call=firewall-check result=0 errno=17 elapsed_ms=828
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,800,log,T75_WIFI pid=836 uptime_ms=154902 call=log-level result=0 errno=17 elapsed_ms=21
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,801,log,T75_WIFI pid=836 uptime_ms=155215 call=other-request result=0 errno=17 elapsed_ms=18
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,802,log,T75_WIFI pid=836 uptime_ms=155226 call=other-request result=0 errno=0 elapsed_ms=9
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,803,log,T75_WIFI pid=836 uptime_ms=155231 call=other-request result=0 errno=0 elapsed_ms=4
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,804,log,T75_WIFI pid=836 uptime_ms=155239 call=other-request result=0 errno=0 elapsed_ms=7
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,805,log,T75_WIFI pid=836 uptime_ms=155251 call=other-request result=0 errno=0 elapsed_ms=12
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,806,log,T75_WIFI pid=836 uptime_ms=155271 call=other-request result=0 errno=0 elapsed_ms=20
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,807,log,T75_WIFI pid=836 uptime_ms=155283 call=other-request result=0 errno=0 elapsed_ms=12
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,808,log,T75_WIFI pid=836 uptime_ms=155302 call=other-request result=0 errno=0 elapsed_ms=16
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,809,log,T75_WIFI pid=836 uptime_ms=155312 call=other-request result=0 errno=0 elapsed_ms=8
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,810,log,T75_WIFI pid=836 uptime_ms=155317 call=other-request result=0 errno=0 elapsed_ms=4
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,811,log,T75_WIFI pid=836 uptime_ms=155331 call=control-open result=0 errno=0 elapsed_ms=11
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,812,log,T75_WIFI pid=836 uptime_ms=155346 call=other-request result=0 errno=0 elapsed_ms=15
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,813,log,T75_WIFI pid=836 uptime_ms=155369 call=other-request result=0 errno=0 elapsed_ms=22
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,814,log,T75_WIFI pid=836 uptime_ms=159522 call=other-request result=0 errno=0 elapsed_ms=121
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,815,log,T75_WIFI pid=836 uptime_ms=159533 call=other-request result=0 errno=0 elapsed_ms=7
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,816,log,T75_WIFI pid=836 uptime_ms=159550 call=other-request result=0 errno=0 elapsed_ms=15
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,817,log,T75_WIFI pid=836 uptime_ms=160141 call=other-request result=0 errno=0 elapsed_ms=47
+output/t75-sequential-02,output/t75-sequential-02/qemu/guest.log,818,log,T75_WIFI pid=836 uptime_ms=169634 call=other-request result=0 errno=0 elapsed_ms=25
+output/t75-parallel-01,,0,result,1
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=347.46 360.44
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=375.98 381.41
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,103,log,Control unavailable / 制御に失敗しました
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,106,log,T75_CHILD uptime_s=379 status=256 stage=2 passed=0 elapsed_s=3
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,107,log,control connect: Connection refused
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,108,log,T75_STEP phase=manage-end status=1 uptime=380.14 384.38
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,397,log,R48_MONITOR pid=807 uptime_ms=363517 line=191 call=connect result=0 errno=0 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,398,log,R48_MONITOR pid=806 uptime_ms=366426 line=63 call=waitpid result=808 errno=0 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,399,log,R48_MONITOR pid=806 uptime_ms=366569 line=147 call=poll result=1 errno=2 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,400,log,R48_MONITOR pid=806 uptime_ms=366596 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,401,log,R48_MONITOR pid=806 uptime_ms=370717 line=63 call=waitpid result=818 errno=0 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,402,log,R48_MONITOR pid=807 uptime_ms=370776 line=197 call=poll result=1 errno=0 elapsed_ms=7258
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,403,log,R48_MONITOR pid=806 uptime_ms=377137 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,404,log,R48_MONITOR pid=806 uptime_ms=377142 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,405,log,R48_MONITOR pid=806 uptime_ms=379153 line=68 call=SIGKILL result=0 errno=11 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,406,log,R48_MONITOR pid=806 uptime_ms=379276 line=69 call=waitpid result=856 errno=9 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,407,log,R48_MONITOR pid=806 uptime_ms=379366 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,408,log,R48_MONITOR pid=806 uptime_ms=379368 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,409,log,R48_MONITOR pid=806 uptime_ms=379899 line=252 call=waitpid result=816 errno=256 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,410,log,R48_MONITOR pid=806 uptime_ms=382218 line=252 call=waitpid result=817 errno=256 elapsed_ms=0
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,411,log,T75_WIFI pid=845 uptime_ms=377086 call=control-open result=0 errno=17 elapsed_ms=34
+output/t75-parallel-01,output/t75-parallel-01/qemu/guest.log,412,log,T75_WIFI pid=845 uptime_ms=379301 call=firewall-check result=-1 errno=17 elapsed_ms=2196
+output/t75-parallel-02,,0,result,0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=362.23 375.10
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=392.34 397.16
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,158,log,T75_CHILD uptime_s=408 status=0 stage=2 passed=1 elapsed_s=16
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,263,log,HWSIM_CASE case=wpa2 status=PASS seconds=16
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,264,log,T75_STEP phase=manage-end status=0 uptime=408.53 424.76
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,807,log,R48_MONITOR pid=805 uptime_ms=379681 line=191 call=connect result=0 errno=2 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,808,log,R48_MONITOR pid=804 uptime_ms=382780 line=63 call=waitpid result=806 errno=0 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,809,log,R48_MONITOR pid=804 uptime_ms=382926 line=147 call=poll result=1 errno=2 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,810,log,R48_MONITOR pid=804 uptime_ms=382949 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,811,log,R48_MONITOR pid=804 uptime_ms=387133 line=63 call=waitpid result=816 errno=0 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,812,log,R48_MONITOR pid=805 uptime_ms=387155 line=197 call=poll result=1 errno=2 elapsed_ms=7473
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,813,log,R48_MONITOR pid=804 uptime_ms=393348 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,814,log,R48_MONITOR pid=804 uptime_ms=393353 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,815,log,R48_MONITOR pid=804 uptime_ms=394936 line=63 call=waitpid result=854 errno=0 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,816,log,R48_MONITOR pid=804 uptime_ms=417203 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,817,log,T75_WIFI pid=843 uptime_ms=393299 call=control-open result=0 errno=17 elapsed_ms=2
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,818,log,T75_WIFI pid=843 uptime_ms=394985 call=firewall-check result=0 errno=17 elapsed_ms=1674
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,819,log,T75_WIFI pid=843 uptime_ms=395005 call=log-level result=0 errno=17 elapsed_ms=17
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,820,log,T75_WIFI pid=843 uptime_ms=395465 call=other-request result=0 errno=17 elapsed_ms=8
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,821,log,T75_WIFI pid=843 uptime_ms=395490 call=other-request result=0 errno=0 elapsed_ms=23
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,822,log,T75_WIFI pid=843 uptime_ms=395507 call=other-request result=0 errno=0 elapsed_ms=17
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,823,log,T75_WIFI pid=843 uptime_ms=395532 call=other-request result=0 errno=0 elapsed_ms=23
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,824,log,T75_WIFI pid=843 uptime_ms=395557 call=other-request result=0 errno=0 elapsed_ms=14
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,825,log,T75_WIFI pid=843 uptime_ms=395578 call=other-request result=0 errno=0 elapsed_ms=21
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,826,log,T75_WIFI pid=843 uptime_ms=395608 call=other-request result=0 errno=0 elapsed_ms=27
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,827,log,T75_WIFI pid=843 uptime_ms=395618 call=other-request result=0 errno=0 elapsed_ms=9
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,828,log,T75_WIFI pid=843 uptime_ms=395647 call=other-request result=0 errno=0 elapsed_ms=28
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,829,log,T75_WIFI pid=843 uptime_ms=395673 call=other-request result=0 errno=0 elapsed_ms=24
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,830,log,T75_WIFI pid=843 uptime_ms=395674 call=control-open result=0 errno=0 elapsed_ms=1
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,831,log,T75_WIFI pid=843 uptime_ms=395679 call=other-request result=0 errno=0 elapsed_ms=5
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,832,log,T75_WIFI pid=843 uptime_ms=395693 call=other-request result=0 errno=0 elapsed_ms=14
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,833,log,T75_WIFI pid=843 uptime_ms=399978 call=other-request result=0 errno=0 elapsed_ms=128
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,834,log,T75_WIFI pid=843 uptime_ms=399984 call=other-request result=0 errno=0 elapsed_ms=5
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,835,log,T75_WIFI pid=843 uptime_ms=400004 call=other-request result=0 errno=0 elapsed_ms=15
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,836,log,T75_WIFI pid=843 uptime_ms=400319 call=other-request result=0 errno=0 elapsed_ms=29
+output/t75-parallel-02,output/t75-parallel-02/qemu/guest.log,837,log,T75_WIFI pid=843 uptime_ms=408426 call=other-request result=0 errno=0 elapsed_ms=12
+output/t75-parallel-03,,0,result,0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=387.89 408.15
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=403.81 425.68
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,146,log,T75_CHILD uptime_s=418 status=0 stage=2 passed=1 elapsed_s=15
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,233,log,HWSIM_CASE case=wpa2 status=PASS seconds=15
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,234,log,T75_STEP phase=manage-end status=0 uptime=418.31 454.80
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,771,log,R48_MONITOR pid=809 uptime_ms=398685 line=191 call=connect result=0 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,772,log,R48_MONITOR pid=808 uptime_ms=399468 line=63 call=waitpid result=810 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,773,log,R48_MONITOR pid=808 uptime_ms=399522 line=147 call=poll result=1 errno=2 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,774,log,R48_MONITOR pid=808 uptime_ms=399524 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,775,log,R48_MONITOR pid=808 uptime_ms=400418 line=63 call=waitpid result=820 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,776,log,R48_MONITOR pid=809 uptime_ms=400422 line=197 call=poll result=1 errno=0 elapsed_ms=1733
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,777,log,R48_MONITOR pid=808 uptime_ms=403993 line=147 call=poll result=1 errno=11 elapsed_ms=1
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,778,log,R48_MONITOR pid=808 uptime_ms=403995 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,779,log,R48_MONITOR pid=808 uptime_ms=404555 line=63 call=waitpid result=858 errno=0 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,780,log,R48_MONITOR pid=808 uptime_ms=427329 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,781,log,T75_WIFI pid=847 uptime_ms=403981 call=control-open result=0 errno=17 elapsed_ms=3
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,782,log,T75_WIFI pid=847 uptime_ms=404558 call=firewall-check result=0 errno=17 elapsed_ms=576
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,783,log,T75_WIFI pid=847 uptime_ms=404581 call=log-level result=0 errno=17 elapsed_ms=20
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,784,log,T75_WIFI pid=847 uptime_ms=404798 call=other-request result=0 errno=17 elapsed_ms=15
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,785,log,T75_WIFI pid=847 uptime_ms=404807 call=other-request result=0 errno=0 elapsed_ms=9
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,786,log,T75_WIFI pid=847 uptime_ms=404816 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,787,log,T75_WIFI pid=847 uptime_ms=404824 call=other-request result=0 errno=0 elapsed_ms=8
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,788,log,T75_WIFI pid=847 uptime_ms=404832 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,789,log,T75_WIFI pid=847 uptime_ms=404839 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,790,log,T75_WIFI pid=847 uptime_ms=404846 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,791,log,T75_WIFI pid=847 uptime_ms=404855 call=other-request result=0 errno=0 elapsed_ms=8
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,792,log,T75_WIFI pid=847 uptime_ms=404862 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,793,log,T75_WIFI pid=847 uptime_ms=404866 call=other-request result=0 errno=0 elapsed_ms=4
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,794,log,T75_WIFI pid=847 uptime_ms=404868 call=control-open result=0 errno=0 elapsed_ms=2
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,795,log,T75_WIFI pid=847 uptime_ms=404873 call=other-request result=0 errno=0 elapsed_ms=4
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,796,log,T75_WIFI pid=847 uptime_ms=404884 call=other-request result=0 errno=0 elapsed_ms=9
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,797,log,T75_WIFI pid=847 uptime_ms=408875 call=other-request result=0 errno=0 elapsed_ms=89
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,798,log,T75_WIFI pid=847 uptime_ms=408882 call=other-request result=0 errno=0 elapsed_ms=6
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,799,log,T75_WIFI pid=847 uptime_ms=408895 call=other-request result=0 errno=0 elapsed_ms=8
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,800,log,T75_WIFI pid=847 uptime_ms=409263 call=other-request result=0 errno=0 elapsed_ms=16
+output/t75-parallel-03,output/t75-parallel-03/qemu/guest.log,801,log,T75_WIFI pid=847 uptime_ms=418146 call=other-request result=0 errno=0 elapsed_ms=9
+output/t75-parallel-04,,0,result,1
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=357.88 381.01
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=387.51 402.00
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,103,log,Control unavailable / 制御に失敗しました
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,106,log,T75_CHILD uptime_s=391 status=256 stage=2 passed=0 elapsed_s=3
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,107,log,control connect: Connection refused
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,108,log,T75_STEP phase=manage-end status=1 uptime=391.36 404.84
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,396,log,R48_MONITOR pid=806 uptime_ms=374363 line=191 call=connect result=0 errno=0 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,397,log,R48_MONITOR pid=805 uptime_ms=377290 line=63 call=waitpid result=807 errno=0 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,398,log,R48_MONITOR pid=805 uptime_ms=377566 line=147 call=poll result=1 errno=2 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,399,log,R48_MONITOR pid=805 uptime_ms=377579 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,400,log,R48_MONITOR pid=805 uptime_ms=382094 line=63 call=waitpid result=817 errno=0 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,401,log,R48_MONITOR pid=806 uptime_ms=382130 line=197 call=poll result=1 errno=0 elapsed_ms=7762
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,402,log,R48_MONITOR pid=805 uptime_ms=388789 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,403,log,R48_MONITOR pid=805 uptime_ms=388816 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,404,log,R48_MONITOR pid=805 uptime_ms=390854 line=68 call=SIGKILL result=0 errno=11 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,405,log,R48_MONITOR pid=805 uptime_ms=390933 line=69 call=waitpid result=855 errno=9 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,406,log,R48_MONITOR pid=805 uptime_ms=391014 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,407,log,R48_MONITOR pid=805 uptime_ms=391023 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,408,log,R48_MONITOR pid=805 uptime_ms=391330 line=252 call=waitpid result=815 errno=256 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,409,log,R48_MONITOR pid=805 uptime_ms=393147 line=252 call=waitpid result=816 errno=256 elapsed_ms=0
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,410,log,T75_WIFI pid=844 uptime_ms=388777 call=control-open result=0 errno=17 elapsed_ms=15
+output/t75-parallel-04,output/t75-parallel-04/qemu/guest.log,411,log,T75_WIFI pid=844 uptime_ms=390959 call=firewall-check result=-1 errno=17 elapsed_ms=2182
+output/t75-parallel-05,,0,result,1
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=349.99 363.44
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=379.08 384.66
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,103,log,Control unavailable / 制御に失敗しました
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,106,log,T75_CHILD uptime_s=382 status=256 stage=2 passed=0 elapsed_s=3
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,107,log,control timeout: Connection timed out
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,108,log,T75_STEP phase=manage-end status=1 uptime=393.00 400.16
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,400,log,R48_MONITOR pid=807 uptime_ms=366183 line=191 call=connect result=0 errno=2 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,401,log,R48_MONITOR pid=806 uptime_ms=369035 line=63 call=waitpid result=808 errno=0 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,402,log,R48_MONITOR pid=806 uptime_ms=369202 line=147 call=poll result=1 errno=2 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,403,log,R48_MONITOR pid=806 uptime_ms=369202 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,404,log,R48_MONITOR pid=806 uptime_ms=373783 line=63 call=waitpid result=818 errno=0 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,405,log,R48_MONITOR pid=807 uptime_ms=373812 line=197 call=poll result=1 errno=2 elapsed_ms=7610
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,406,log,R48_MONITOR pid=806 uptime_ms=380332 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,407,log,R48_MONITOR pid=806 uptime_ms=380335 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,408,log,R48_MONITOR pid=806 uptime_ms=382377 line=68 call=SIGKILL result=0 errno=11 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,409,log,R48_MONITOR pid=806 uptime_ms=382441 line=69 call=waitpid result=856 errno=9 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,410,log,R48_MONITOR pid=806 uptime_ms=382566 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,411,log,R48_MONITOR pid=806 uptime_ms=382567 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,412,log,R48_MONITOR pid=806 uptime_ms=382775 line=252 call=waitpid result=816 errno=256 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,413,log,R48_MONITOR pid=806 uptime_ms=384917 line=252 call=waitpid result=817 errno=256 elapsed_ms=0
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,414,log,T75_WIFI pid=845 uptime_ms=380312 call=control-open result=0 errno=17 elapsed_ms=2
+output/t75-parallel-05,output/t75-parallel-05/qemu/guest.log,415,log,T75_WIFI pid=845 uptime_ms=382443 call=firewall-check result=-1 errno=17 elapsed_ms=2117
+output/t75-parallel-06,,0,result,1
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,23,log,T75_STEP phase=s45-begin uptime=354.53 379.61
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,84,log,Starting RAM-only wired and Wi-Fi network: 100%.
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,85,log,T75_STEP phase=manage-begin uptime=383.23 400.35
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,103,log,Control unavailable / 制御に失敗しました
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,106,log,T75_CHILD uptime_s=386 status=256 stage=2 passed=0 elapsed_s=3
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,107,log,control connect: Connection refused
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,108,log,T75_STEP phase=manage-end status=1 uptime=387.30 403.40
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,397,log,R48_MONITOR pid=805 uptime_ms=370451 line=191 call=connect result=0 errno=0 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,398,log,R48_MONITOR pid=804 uptime_ms=373234 line=63 call=waitpid result=806 errno=0 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,399,log,R48_MONITOR pid=804 uptime_ms=373499 line=147 call=poll result=1 errno=2 elapsed_ms=1
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,400,log,R48_MONITOR pid=804 uptime_ms=373523 line=160 call=request-operation result=1 errno=0 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,401,log,R48_MONITOR pid=804 uptime_ms=378177 line=63 call=waitpid result=816 errno=0 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,402,log,R48_MONITOR pid=805 uptime_ms=378216 line=197 call=poll result=1 errno=0 elapsed_ms=7754
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,403,log,R48_MONITOR pid=804 uptime_ms=384565 line=147 call=poll result=1 errno=11 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,404,log,R48_MONITOR pid=804 uptime_ms=384581 line=160 call=request-operation result=2 errno=0 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,405,log,R48_MONITOR pid=804 uptime_ms=386591 line=68 call=SIGKILL result=0 errno=11 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,406,log,R48_MONITOR pid=804 uptime_ms=386615 line=69 call=waitpid result=854 errno=9 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,407,log,R48_MONITOR pid=804 uptime_ms=386672 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,408,log,R48_MONITOR pid=804 uptime_ms=386672 line=248 call=kill result=0 errno=11 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,409,log,R48_MONITOR pid=804 uptime_ms=386981 line=252 call=waitpid result=814 errno=256 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,410,log,R48_MONITOR pid=804 uptime_ms=389303 line=252 call=waitpid result=815 errno=256 elapsed_ms=0
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,411,log,T75_WIFI pid=843 uptime_ms=384539 call=control-open result=0 errno=17 elapsed_ms=50
+output/t75-parallel-06,output/t75-parallel-06/qemu/guest.log,412,log,T75_WIFI pid=843 uptime_ms=386621 call=firewall-check result=-1 errno=17 elapsed_ms=2082

@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 75の負荷下の制御失敗](2026-12-17-t75-load-control-failure.md)：接続時のfirewall再検査の2秒期限と、失敗後のfixture確認を分ける。R52で継続追跡。
+
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
 
 - [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：既定pollを維持し分単位の復帰待ちを受容する利用者判断で完了。比較値と通常書込み0の記録。

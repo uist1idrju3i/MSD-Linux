@@ -6,6 +6,7 @@ import socket
 import time
 
 import dual_nts_qemu as nts
+import t75_diagnostics as t75
 
 dual = nts.dual
 HERE, ROOT = dual.HERE, dual.ROOT
@@ -60,6 +61,8 @@ def inside(args):
     dual.qemu.require_local_patches(build)
     image = dual.prepare(build, args.fixture.resolve(), out, "product",
                          socket.gethostbyname(socket.gethostname()))
+    if args.holdover_control_diagnostics:
+        t75.prepare(build, out, image)
     query = (ROOT / "tests/msd-time/query.c").read_text().replace(
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad",
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad,nts_client_recv_good,nts_client_recv_bad")
@@ -75,6 +78,10 @@ def inside(args):
                                       '#include "firewall-ipc.h"\n#include "r48-monitor-diag.h"')
         diagnostic = dual.replace_once(diagnostic, "    return 1;\n}\nint main",
             '    r48_log("startup-no-connect", __LINE__, 1, errno, 0);\n    return 1;\n}\nint main')
+        if args.holdover_control_diagnostics:
+            diagnostic = dual.replace_once(diagnostic, '    result = request.operation == CHECK_START',
+                '    r48_log("request-operation", __LINE__, request.operation, 0, 0);\n'
+                '    result = request.operation == CHECK_START')
         (out / "monitor-diag.c").write_text(diagnostic)
         nts.run(build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror", "-O2",
                 "-I" + str(source.parent), "-I" + str(HERE), out / "monitor-diag.c", "-o", out / "r48-monitor")
@@ -90,14 +97,17 @@ def inside(args):
     prefix = dual.guest_prefix(build, "product").replace(
         "umount /run/hwsim-input",
         "if test -f /run/hwsim-input/r48-monitor; then cp /run/hwsim-input/r48-monitor /run/hwsim/; chmod 755 /run/hwsim/r48-monitor; fi\n"
+        "if test -f /run/hwsim-input/t75-wifi; then cp /run/hwsim-input/t75-wifi /run/hwsim/; fi\n"
         "cp /run/hwsim-input/ca.pem /run/hwsim-input/nts-detail /run/hwsim/\n"
         "cp /run/hwsim-input/clock-sample /run/hwsim-input/r48-unplug /run/hwsim/\n"
         "chmod 755 /run/hwsim/nts-detail /run/hwsim/clock-sample\numount /run/hwsim-input")
     script = diagnostic_setup((HERE / "dual-guest.sh").read_text())
-    if args.holdover_startup_only:
+    if args.holdover_control_diagnostics:
+        script = t75.guest_script(script)
+    elif args.holdover_startup_only:
         script = startup_gate_script(script)
     script = dual.replace_once(script, "/run/hwsim/ap.log; do",
-                               "/run/hwsim/ap.log /run/hwsim/r48-monitor.log; do")
+                               "/run/hwsim/ap.log /run/hwsim/r48-monitor.log /run/hwsim/t75-wifi.log; do")
     reference = str(network[11])
     guest = (HERE / "r48-nts-guest.sh").read_text()
     commands = {
@@ -146,6 +156,9 @@ def inside(args):
              HERE / "r48-nts-guest.sh", HERE / "r48-clock.c", out / "nts-detail.c",
              args.out.resolve() / "ca.pem", args.out.resolve() / "server.pem",
              ROOT / "tests/msd-network/dual_nts_qemu.py"]
+    if args.holdover_control_diagnostics:
+        paths += [out / "t75-wifi.c", out / "t75-wifi", out / "helper",
+                  out / "source/hwsim-manage.h", HERE / "t75_diagnostics.py", HERE / "t75-diag.h"]
     if args.holdover_monitor_diagnostics:
         paths += [ROOT / "package/msd-network/monitor.c", HERE / "r48-monitor-diag.h",
                   out / "monitor-diag.c", out / "r48-monitor"]
