@@ -155,6 +155,16 @@ disconnect後のretryでは接続できず、connectで資格情報を入れ直�
 rootの`msd-firewall-monitor`が`NFNLGRP_NFTABLES`を購読する。
 network起動時、connect開始時、明示retry前、nftablesの各変更通知で
 `msd-firewall check`を実行する。markerだけの判定には置き換えない。
+入口はmsd-network packageのC実行fileである。readyが通常fileで、
+blockedが存在しないことを確認し、毎回新しいlibnftables contextで
+`list ruleset`を取得する。STATELESS出力に旧AWKと同じtable・chain・hook・
+priority・policyの構造条件を適用する。rule本文の完全比較は行わない。
+shell、mktemp、外部nft、AWK、rmをcheck経路から除き、cacheは持たない。
+直接callerにも内部10秒watchdogを適用し、signal・取得・判定の失敗は拒否する。
+loadはblocked設定、設定fileの一括反映、同じ構造条件の再検査、ready発行の順を守る。
+反映と再検査は別contextで、それぞれ10秒に制限する。markerは従来どおり/runだけに置く。
+callerのpath・引数、実行権限、capabilityは増やさない。
+[R52製品化の受入れ](../experiments/2026-12-17-r52-product-firewall.md)を参照。
 稼働中はcheck失敗、2秒の期限超過、通知欠損や監視異常で両daemonを停止する。
 自動復旧はせず、規則を直してserviceを明示的に起動し直す。
 
