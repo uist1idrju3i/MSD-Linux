@@ -19,6 +19,12 @@ syncfsをprogress中に待ち、QEMUで保存・削除後40秒のwrite増分0を
 有線待機・故障停止・強制停止と失敗の記録は[追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)を参照する。
 実SDのFTL、物理電源断、実機表示は未確認である。
 
+版下限保存後の遅延commit（R50）は対応済み。
+`save_floor`がdirectory fsync後に/dataのfilesystem同期を待つことで、
+初回init・更新確定後のraise・回復reconcileのprogress内へ同期を収める。
+回復不要の通常起動には同期を足さない。
+[測定と未確認範囲](../experiments/2026-12-16-r50-floor-syncfs.md)は実SD・電断の確認と区別する。
+
 ## progressの共通要件
 
 wpa_supplicantの2.12.2更新でも、設定・control・logはRAM、update_config=0を維持する。明示save/delete以外の書込みを増やす設計変更はない。[更新後の受入れと失敗の記録](../experiments/2026-12-15-wpa-supplicant-2.12.2.md)を既存の保存試験と区別する。実機の無書込みを保証する記述ではない。

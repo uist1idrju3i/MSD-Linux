@@ -1,0 +1,87 @@
+line,kind,uptime_s,pid,profile,available,udp53,sectors,phase,elapsed_ms,status,raw
+292,state,194.63,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=194.63 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+297,state,197.41,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=197.41 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+299,query,,,,,,,both,1470,0,T72_QUERY phase=both elapsed_ms=1470 status=0
+406,event,259.34,,,,,,gateway_restored,,,T72_EVENT phase=gateway_restored uptime=259.34
+409,state,259.50,1735,cloudflare-853,0,2,1344,,,,T72_STATE uptime=259.50 pid=1735 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+415,state,262.13,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=262.13 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+417,query,,,,,,,restored,1920,0,T72_QUERY phase=restored elapsed_ms=1920 status=0
+474,event,273.80,,,,,,usb_off_begin,,,T72_EVENT phase=usb_off_begin uptime=273.80
+475,state,273.91,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=273.91 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+484,event,279.06,,,,,,usb_off_end,,,T72_EVENT phase=usb_off_end uptime=279.06
+485,state,279.11,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=279.11 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+528,state,285.12,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=285.12 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+530,query,,,,,,,wifi,340,0,T72_QUERY phase=wifi elapsed_ms=340 status=0
+534,state,288.08,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=288.08 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+539,state,290.36,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=290.36 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+541,query,,,,,,,recovered,300,0,T72_QUERY phase=recovered elapsed_ms=300 status=0
+545,state,166.93,0,unavailable,0,0,1344,,,,T72_STATE uptime=166.93 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+546,state,169.22,1089,quad9-853,0,2,1344,,,,T72_STATE uptime=169.22 pid=1089 profile=quad9-853 available=0 udp53=2 sectors=1344
+547,state,171.06,1089,quad9-853,0,2,1344,,,,T72_STATE uptime=171.06 pid=1089 profile=quad9-853 available=0 udp53=2 sectors=1344
+548,state,172.85,1089,quad9-853,0,2,1344,,,,T72_STATE uptime=172.85 pid=1089 profile=quad9-853 available=0 udp53=2 sectors=1344
+549,state,174.63,0,quad9-8853,0,2,1344,,,,T72_STATE uptime=174.63 pid=0 profile=quad9-8853 available=0 udp53=2 sectors=1344
+550,state,176.49,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=176.49 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+551,state,178.40,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=178.40 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+552,state,180.35,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=180.35 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+553,state,182.12,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=182.12 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+554,state,183.98,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=183.98 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+555,state,185.78,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=185.78 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+556,state,187.69,1149,quad9-8853,0,2,1344,,,,T72_STATE uptime=187.69 pid=1149 profile=quad9-8853 available=0 udp53=2 sectors=1344
+557,state,189.56,1149,quad9-8853,0,0,1344,,,,T72_STATE uptime=189.56 pid=1149 profile=quad9-8853 available=0 udp53=0 sectors=1344
+558,state,191.46,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=191.46 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+559,state,193.22,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=193.22 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+560,state,195.06,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=195.06 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+561,state,197.05,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=197.05 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+562,state,198.98,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=198.98 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+563,state,200.78,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=200.78 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+564,state,202.45,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=202.45 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+565,state,204.33,1266,cloudflare-853,1,2,1344,,,,T72_STATE uptime=204.33 pid=1266 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+566,state,206.16,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=206.16 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+567,state,208.10,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=208.10 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+568,state,209.88,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=209.88 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+569,state,211.70,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=211.70 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+570,state,213.52,1266,cloudflare-853,0,2,1344,,,,T72_STATE uptime=213.52 pid=1266 profile=cloudflare-853 available=0 udp53=2 sectors=1344
+571,state,215.25,0,unavailable,0,0,1344,,,,T72_STATE uptime=215.25 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+572,state,217.05,0,unavailable,0,0,1344,,,,T72_STATE uptime=217.05 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+573,state,218.88,0,unavailable,0,0,1344,,,,T72_STATE uptime=218.88 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+574,state,220.78,0,unavailable,0,0,1344,,,,T72_STATE uptime=220.78 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+575,state,222.66,0,unavailable,0,0,1344,,,,T72_STATE uptime=222.66 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+576,state,224.43,0,unavailable,0,0,1344,,,,T72_STATE uptime=224.43 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+577,state,226.29,0,unavailable,0,0,1344,,,,T72_STATE uptime=226.29 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+578,state,228.14,0,unavailable,0,0,1344,,,,T72_STATE uptime=228.14 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+579,state,229.87,0,unavailable,0,0,1344,,,,T72_STATE uptime=229.87 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+580,state,231.66,0,unavailable,0,0,1344,,,,T72_STATE uptime=231.66 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+581,state,233.30,0,unavailable,0,0,1344,,,,T72_STATE uptime=233.30 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+582,state,235.15,0,unavailable,0,0,1344,,,,T72_STATE uptime=235.15 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+583,state,237.03,0,unavailable,0,0,1344,,,,T72_STATE uptime=237.03 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+584,state,238.74,0,unavailable,0,0,1344,,,,T72_STATE uptime=238.74 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+585,state,240.70,0,unavailable,0,0,1344,,,,T72_STATE uptime=240.70 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+586,state,242.33,0,unavailable,0,0,1344,,,,T72_STATE uptime=242.33 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+587,state,243.89,0,unavailable,0,0,1344,,,,T72_STATE uptime=243.89 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+588,state,245.70,0,unavailable,0,0,1344,,,,T72_STATE uptime=245.70 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+589,state,247.57,0,unavailable,0,0,1344,,,,T72_STATE uptime=247.57 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+590,state,249.49,0,unavailable,0,0,1344,,,,T72_STATE uptime=249.49 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+591,state,251.38,0,unavailable,0,0,1344,,,,T72_STATE uptime=251.38 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+592,state,253.21,0,unavailable,0,0,1344,,,,T72_STATE uptime=253.21 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+593,state,255.07,0,unavailable,0,0,1344,,,,T72_STATE uptime=255.07 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+594,state,256.89,0,unavailable,0,0,1344,,,,T72_STATE uptime=256.89 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+595,state,258.96,0,unavailable,0,0,1344,,,,T72_STATE uptime=258.96 pid=0 profile=unavailable available=0 udp53=0 sectors=1344
+596,state,260.89,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=260.89 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+597,state,262.69,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=262.69 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+598,state,264.48,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=264.48 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+599,state,266.71,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=266.71 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+600,state,268.47,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=268.47 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+601,state,270.08,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=270.08 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+602,state,272.16,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=272.16 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+603,state,273.97,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=273.97 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+604,state,275.85,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=275.85 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+605,state,277.59,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=277.59 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+606,state,279.44,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=279.44 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+607,state,281.64,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=281.64 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+608,state,283.51,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=283.51 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+609,state,285.39,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=285.39 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+610,state,287.15,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=287.15 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+611,state,288.98,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=288.98 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+612,state,290.74,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=290.74 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+613,state,292.65,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=292.65 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344
+614,state,293.31,1735,cloudflare-853,1,2,1344,,,,T72_STATE uptime=293.31 pid=1735 profile=cloudflare-853 available=1 udp53=2 sectors=1344

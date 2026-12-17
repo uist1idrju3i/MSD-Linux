@@ -1,0 +1,155 @@
+{
+  "base": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+  "branch": "devin/1797424060-dns-off-recheck",
+  "sha256": {
+    "package/msd-dns/launch.c": "8149aa666125fc31e2607a17175d9f58fa3c375c1081ce951201af000c62ea6f",
+    "package/msd-dns/policy.h": "b300046372dc041c06f1b3a5c20383a3d667478db1769a7a20fa9ccb5754dc72",
+    "package/msd-dns/route.h": "cccbb7fdc2dd3bccbe1470af785dc40f44ba4f47ae7a8d4c3bd3c8f080ab5dda",
+    "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+    "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+    "output-kernel-hardening-product/target/usr/libexec/msd/msd-dns-launch": "c25d5e54ab7f4688a963305ef39c3b177190df51570bd7f649cce30664867848",
+    "board/cardputerzero/rootfs-overlay/etc/unbound/unbound.conf": "8ce22f8c3a1a0dfc004713ded997c51eedd285dce447737a5509aeab64a9a2f9"
+  },
+  "baseline": {
+    "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+    "mode": "product",
+    "auth": "wpa2",
+    "scenario": "dns-gateway",
+    "build": "output-kernel-hardening-product",
+    "seed": "output/wpa-2.12.2-hwsim/disk.img",
+    "sha256": {
+      "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+      "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+      "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+      "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+      "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+      "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+      "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+      "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+      "output/t72-off-baseline-01/fixture.img": "0fd57952dd3692a55caa4550028bde14928be3149f0103f469b84cbfb61c20dc",
+      "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+    },
+    "status": 0,
+    "seconds": 358,
+    "reusable_account": true
+  },
+  "product_build": "msd-dns-dirclean; warm full build; output/t72-off-build-01.log",
+  "after": {
+    "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+    "mode": "product",
+    "auth": "wpa2",
+    "scenario": "dns-gateway",
+    "build": "output-kernel-hardening-product",
+    "seed": "output/wpa-2.12.2-hwsim/disk.img",
+    "sha256": {
+      "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+      "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+      "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+      "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+      "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+      "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+      "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+      "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+      "output/t72-off-after-01/fixture.img": "c51ec3de13da77423185f377e7150494f3d800ac92d9b5da6740902f5d4a545d",
+      "tests/msd-network/dns-gateway-guest.sh": "5917d05f671207fa8c54737065ca8eda26b6dce11901ac7e45d17e5c4948b6ff"
+    },
+    "status": 0,
+    "seconds": 305,
+    "reusable_account": true
+  },
+  "dual": {
+    "wpa2": {
+      "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+      "mode": "product",
+      "auth": "wpa2",
+      "scenario": "dns-product",
+      "build": "output-kernel-hardening-product",
+      "seed": "output/wpa-2.12.2-hwsim/disk.img",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+        "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+        "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+        "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+        "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+        "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+        "output/t72-dual-dns-wpa2-01/fixture.img": "9cca81d7e21639c59beff16812ef0eccb4490e4ad70e1c0ad05fb3a73bf2f9a0"
+      },
+      "status": 0,
+      "seconds": 244,
+      "reusable_account": true
+    },
+    "sae": {
+      "baseline": "c5ab49bb1f72e4b5dfe6e1b3ddf0d787619dd045",
+      "mode": "product",
+      "auth": "sae",
+      "scenario": "dns-product",
+      "build": "output-kernel-hardening-product",
+      "seed": "output/wpa-2.12.2-hwsim/disk.img",
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output-kernel-hardening-product/images/rootfs.squashfs": "938288acbeaf0cf3e6a266db039e647c661c28b13a74250cb8f16da5e7db0720",
+        "tests/msd-network/dual_qemu.py": "522a97b74efcdf080db89f38ba0baeb2ee820526d861bfeeb6af89354a0675ca",
+        "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+        "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+        "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+        "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+        "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+        "output/t72-dual-dns-sae-01/fixture.img": "0144293e01cbb624874472c0cd648fe2c2f2e6735c90c8cc5116780fb361b5c7"
+      },
+      "status": 0,
+      "seconds": 234,
+      "reusable_account": true
+    }
+  },
+  "dns": {
+    "A": {
+      "slot": "A",
+      "status": 0,
+      "seconds": 845,
+      "runner_sha256": "03ac48dd177f17a803f52ed669898d1782e3bd777abcdfd17b9e65b242bdcc9a"
+    },
+    "B": {
+      "slot": "B",
+      "status": 0,
+      "seconds": 992,
+      "runner_sha256": "03ac48dd177f17a803f52ed669898d1782e3bd777abcdfd17b9e65b242bdcc9a"
+    }
+  },
+  "versions": {
+    "host": "Linux 7.0.0-48-generic",
+    "qemu": "11.1.3",
+    "qemu_sha256": "d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36",
+    "gcc": "15.3.0 (Bootlin 2026.08-1)",
+    "buildroot": "2026.11",
+    "kernel": "6.18.64-v8"
+  },
+  "log_sha256": {
+    "output/t72-host-dns-final.log": "2be9c752382d50882ee785b2cd2e6c5db3f42cfae147817e8045992d5af84af2",
+    "output/t72-host-dns-compile-failure.log": "3f1cd0dcdc81e15f555b1f25d4f13c0856b0d181bfdc336987fd08c5785d1828",
+    "output/t72-off-build-01.log": "d6cc8e6f74005fdb0182da8020cc33b82318d5fb7d61b17cdd25e7fbdf55d3a2",
+    "output/t72-off-baseline-01/guest.log": "d74dc84f12bed9e2192395dc65cca34f6535aded8eb08181944674abef7da6e1",
+    "output/t72-off-baseline-01/result.json": "cac010640d89873abd11ab4eb84ccff6a8ec1da736043ed5d8587c30b3e6b0df",
+    "output/t72-off-baseline-01.log": "be647df1012f95e19ed4b113b5ca3025d24c3619517d8536267d13a54ee3189b",
+    "output/t72-off-after-01/guest.log": "880bfee816cc2e75a7bf525b3a97b3bc6081aff8ff1dc46bc0215b483e275ae2",
+    "output/t72-off-after-01/result.json": "5f7a699d3a03f00758de0596e33c3889ffb1a9d621ca82c53bb61670d05ae8f1",
+    "output/t72-off-after-01.log": "717c72a13b41ca701bcfc3b43ae8aace45735d7af311c64a9457ad57c7e6614d",
+    "output/t72-dual-dns-wpa2-01/guest.log": "dd287808fa2ff02b2c2378cea477b649d7678476f95a13aecb9969b516afe310",
+    "output/t72-dual-dns-wpa2-01/result.json": "faa1beea0de58ef473e2df30f4daa17b8ad5573ca80a2f0132e337bf6af7e792",
+    "output/t72-dual-dns-wpa2-01.log": "f6388073d32cc97ba12d067961dcf964ad8d9e7feb0572423a4573fc0a7a368f",
+    "output/t72-dual-dns-sae-01/guest.log": "880bd8db1d744e01b69692e88589467a2fa82db5bfedc2afdd6303552fed568c",
+    "output/t72-dual-dns-sae-01/result.json": "201d9641c17e6c701d877c5d0938163dece0a7ccf64c2de254ecf452ae262d84",
+    "output/t72-dual-dns-sae-01.log": "81f4c344b42b1221e563e84205a320a234988dc7aa0ebce2c1eff90163bf2488",
+    "output/t72-dns-qemu-a-01/fresh.log": "d495c61d7c532c8d95b76439a7390b936ceed9a5b351de182e8d3a13619a1e8f",
+    "output/t72-dns-qemu-a-01/result.json": "196f63a6b78fc00506e60cf7b313288c1300242ee29a7ec9473781500fd21b5f",
+    "output/t72-dns-qemu-a-01.log": "fd37075f7ee6c714140c00a52ad7bd7f13faad9ae0af0079743135f15c7d541d",
+    "output/t72-dns-qemu-b-01/fresh.log": "3cf7c83df307a49f1ef128893b7c354f033c89f12e035f486c0f8e5ca6e8533a",
+    "output/t72-dns-qemu-b-01/result.json": "d67a3b467079d9e71b549a61acee43e38443887cf670870c2c72d40c15bf9b59",
+    "output/t72-dns-qemu-b-01.log": "d66d864f1c2ac11e64271d68b88f9210ce28b40d75950187bb050c6a1a7dd5d9"
+  }
+}

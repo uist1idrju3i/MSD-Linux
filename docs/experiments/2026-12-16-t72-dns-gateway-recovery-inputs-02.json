@@ -1,0 +1,103 @@
+{
+  "head": "ad13485af806d9c44a5cca6352d6bd9f151326a1",
+  "branch": "devin/1797405495-dns-gateway-recovery",
+  "result": {
+    "baseline": "ad13485af806d9c44a5cca6352d6bd9f151326a1",
+    "mode": "product",
+    "auth": "wpa2",
+    "scenario": "dns-gateway",
+    "build": "output-kernel-hardening-product",
+    "seed": "output/wpa-2.12.2-hwsim/disk.img",
+    "sha256": {
+      "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+      "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+      "output-kernel-hardening-product/images/rootfs.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+      "tests/msd-network/dual_qemu.py": "db31a3489edf9b2aadf10ac0219206635b5a4a639ac121689254c8cf57195048",
+      "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+      "tests/msd-network/dual-fixture.c": "701fee41516b3eb5f0b0ee097e4ea288f1b721433bdff0f9e9c9ab1bbb35b0b6",
+      "tests/msd-network/dual-ps.c": "db454fa7513310fd1cb53a72ecc2e21e3f6982c192d03ca0504a2c493b835c3b",
+      "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+      "tests/msd-network/r47-guest.sh": "8eff48416ba8b290d52cb665ce04c4ca7f728e5ac954086d61c8ae0426e3f3ac",
+      "output/t72-dns-gateway-01/fixture.img": "495e69bc96bfaae8aabbc7a47f808a80dd9b040e273c0a597b3a1e7a57670d0f",
+      "tests/msd-network/dns-gateway-guest.sh": "02c72230545d3857723c99a2c89f14af3d306f24120a70050bfd7fdb52e42633"
+    },
+    "status": 0,
+    "seconds": 364,
+    "reusable_account": true
+  },
+  "toolchain_and_images": {
+    "base": "e6f8008b6ec4fd35c44dc964d7055be11824098c",
+    "host": "Linux 7.0.0-48-generic",
+    "qemu_binary_sha256": "d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36",
+    "images": {
+      "Image": {
+        "bytes": 19257856,
+        "sha256": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19"
+      },
+      "rootfs.squashfs": {
+        "bytes": 30068736,
+        "sha256": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562"
+      },
+      "sdcard.img": {
+        "bytes": 1241513984,
+        "sha256": "45c34daf133f9b3c638a57caa1797ac6ef5a716ca664c88cfd251e5dc1b47fa5"
+      }
+    },
+    "binaries": {
+      "usr/sbin/unbound": {
+        "bytes": 1145408,
+        "sha256": "bc363a0054dc08fa88e42cdfb215612bcccfb44d50f6c5db4934397565c2fce8"
+      },
+      "usr/sbin/unbound-checkconf": {
+        "bytes": 1002048,
+        "sha256": "fdf69467bc42ebe0188d189d753fa5b91f6b3b2cc31993f3b0867ad4268f0e97"
+      },
+      "usr/libexec/msd/msd-dns-launch": {
+        "bytes": 22448,
+        "sha256": "61f10a55d9769509f6ef1723b6e66d9e5c0f214f0c1fd97884eadad9d09848c5"
+      },
+      "usr/sbin/ntpd": {
+        "bytes": 277472,
+        "sha256": "5d0d48a84f15726a69841d77e220b14138bfe1989a681053c3cd1fcc65f15072"
+      },
+      "usr/libexec/msd/msd-dns-anchor": {
+        "bytes": 18208,
+        "sha256": "ec5e2cd4114ebf805a796de687b32138e8b2111aa7e4e6eba23fb23458cec309"
+      }
+    },
+    "versions": {
+      "qemu": "QEMU emulator version 11.1.3",
+      "gcc": "aarch64-linux-gcc.br_real (toolchains.bootlin.com 2026.08-1) 15.3.0"
+    }
+  },
+  "evidence_sha256": {
+    "tests/msd-network/dual_qemu.py": "db31a3489edf9b2aadf10ac0219206635b5a4a639ac121689254c8cf57195048",
+    "tests/msd-network/dual_test.py": "71d0613bd18735fe642a48468bd48ca76f862ef9e9ca11d818f72ffa7cf13cb4",
+    "tests/msd-network/dns-gateway-guest.sh": "02c72230545d3857723c99a2c89f14af3d306f24120a70050bfd7fdb52e42633",
+    "tests/msd-network/dns_gateway_report.py": "4dc3d49c0814021fc445240346101f8355fc9d9e22c679ed6d888b065aa34f39",
+    "tests/msd-network/dual-guest.sh": "d6c81c8903ec96fcc36a29846a29734cc9faf89740b66a3303971cd1386f2805",
+    "tests/msd-network/dual-services.sh": "6eeb6967a14db73909e246fa8bc0966df8993a02178e3d2d2312b568d5cc24ac",
+    "output/t72-dns-gateway-01/metadata.json": "009776ef7add898e62dac8c137292d48beb8cfadf0ef5632eccaf9eee9dd73dd",
+    "output/t72-dns-gateway-01/result.json": "83e8b8cba4432298d6444423fd0c9f706583d0d985081d9dab1c2e2bfc96aac6",
+    "output/t72-dns-gateway-01/steps.json": "c81727fc3d1b029cb2546089e929a156b235290c09fd67339d8b69bb9836b72c",
+    "output/t72-dns-gateway-01/guest.log": "6226d57e2c37402d0ee542dec60b3d140e0d8df2ac59721535a70eb5954e9b13",
+    "output/t72-dns-gateway-01/serial.log": "0dbbb374c14a62575022c9e2d287980fb9c32edcf27e0cfe89b6773d1db1a955",
+    "output/t72-dns-gateway-01/serial.process.json": "6a6a3ef4a8a1adad3123ca6efa91656f2217818f4f9fc015a3294c696236a380",
+    "output/t72-dns-gateway-01/serial.log.diagnostic.json": "7c476925912f8f03c9a71f72bd2c1071d9ad2bbb5c5123cdf7bc091010a0fd68",
+    "output/t72-dns-gateway-01/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output/t72-dns-gateway-01/wired.pcap": "1b9735c345642b7ac7b8bc9e62686d01a7bda5282f9a2877defa7e9bf4f79e6f",
+    "output/t72-dns-gateway-01/wifi.pcap": "3a2af7def2c8eda85778b12a932166e279fd827d0c63aee9762f2006b50c6a8e",
+    "output/r47-dual-product-02/metadata.json": "00578dd94f19e3269b5654b34a1aeec883e7b6134634a84b967fafa6ed2b9aeb",
+    "output/r47-dual-product-02/result.json": "fb5e5f967611048d63c4628c915b2fb091d28b26b3ed5f400301bb527f9d5bd6",
+    "output/r47-dual-product-02/steps.json": "eefbc2a3cf1d7f409862ae489cb491222bc08207b3fc8e24de001cb245234538",
+    "output/r47-dual-product-02/guest.log": "0586f1a1a54a7473e848cf901ff0f226418824f66f565cd7803035c796f3709c",
+    "output/r47-dual-product-02/wired.pcap": "6daa8b744ff2507bbbad26eaf27c76b69813b5ba271e1afda42f8d04264de5cb",
+    "output/r47-dual-product-02/wifi.pcap": "5c2945bbe1b68d3e88a230c9c5464d0282555627c676279f4ff21c9c4fd13028",
+    "docs/experiments/2026-12-16-t72-dns-gateway-recovery.csv": "c9c2b7aa3eb4e3c46cbe05d54ead682e3fe73fd874ecca077293aa985e08c162",
+    "docs/experiments/2026-12-16-t72-dns-gateway-recovery-02.csv": "b3ecd54998ec84864ec6cb511944cf80c0dc3d01dc830761d0bb60444a72deb1"
+  },
+  "archive": {
+    "path": "output/t72-dns-gateway-evidence-02.tar.gz",
+    "sha256": "7557eac061f04749796335a34f6932e023c141727d0a92a259903c511561d77c"
+  }
+}

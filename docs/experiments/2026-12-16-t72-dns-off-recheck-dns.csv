@@ -1,0 +1,7 @@
+run,phase,variant,iteration,metric,value,unit,status,raw
+dns-B,cold,ipv6,1,query,1130,ms,pass,DNS_IPV6_COLD iteration=1 elapsed_ms=1130 status=0
+dns-B,cold,ipv6,2,query,1130,ms,pass,DNS_IPV6_COLD iteration=2 elapsed_ms=1130 status=0
+dns-B,cold,ipv6,3,query,980,ms,pass,DNS_IPV6_COLD iteration=3 elapsed_ms=980 status=0
+dns-B,cold,ipv6,4,query,1360,ms,pass,DNS_IPV6_COLD iteration=4 elapsed_ms=1360 status=0
+dns-B,cold,ipv6,5,query,1040,ms,pass,DNS_IPV6_COLD iteration=5 elapsed_ms=1040 status=0
+dns-B,transport,ipv6,,dot_queries_reported,69,queries,observed,DNS_IPV6_DOT_QUERIES=69

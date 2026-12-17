@@ -95,6 +95,10 @@ exit 0
 ''')
         self.autoboot("A")
         self.current("A", 0)
+        self.write_shim("msd-syncfs", '''#!/bin/sh
+printf '%s\n' "$*" >> "$MSD_RAUC_TEST_LOG/syncfs"
+[ "${MSD_RAUC_TEST_SYNCFS_FAIL:-0}" = 0 ]
+''')
 
     def write_shim(self, name, text):
         path = self.bin / name
@@ -666,6 +670,23 @@ exec /bin/sh "$MSD_RAUC_TEST_BACKEND" set-state B good
         self.assertNotIn("reboot", log)
         self.assertEqual(self.unchanged("get-primary"), "B\n")
         self.assertEqual((self.state / "bootstate").read_text(), "format=1\ntrying=\nbad=\n")
+
+    def test_health_syncfs_failure_stays_inside_failed_progress(self):
+        for trial, label in ((0, "Recovering version floor"), (1, "Raising version floor")):
+            with self.subTest(trial=trial):
+                self.prepare_health()
+                self.current("B" if trial else "A", trial)
+                if trial:
+                    self.bootstate(trying="B")
+                (self.state / "min-version").write_text("format=1\nversion=99\n")
+                self.env["MSD_RAUC_TEST_SYNCFS_FAIL"] = "1"
+                log = self.health_run(success=False)
+                self.assertIn(label + ": 0%.", self.health_result.stdout)
+                self.assertNotIn(label + ": 100%.", self.health_result.stdout)
+                self.assertIn(label, self.health_result.stderr)
+                self.assertEqual("reboot" in log, bool(trial))
+                self.assertIn("cannot sync data filesystem",
+                              (self.root / "run/health.log").read_text())
 
     def test_health_firewall_failure_prevents_mark_good(self):
         self.prepare_health()
@@ -1395,6 +1416,35 @@ class VersionFloor(unittest.TestCase):
         self.assertIn("/.min-version.", calls[1])
         self.assertEqual(calls[2], str(self.state))
         self.assertEqual(len(calls), 5)
+
+    def test_all_saves_sync_filesystem_after_directory_and_propagate_failure(self):
+        for command in (("init",), ("raise", "100"), ("reconcile",)):
+            for fail in (False, True):
+                with self.subTest(command=command, fail=fail):
+                    self.floor("99")
+                    if command == ("init",):
+                        (self.state / "min-version").unlink()
+                    for name in ("fsync", "syncfs"):
+                        (self.logs / name).unlink(missing_ok=True)
+                    self.write_shim("msd-syncfs", '''#!/bin/sh
+[ "$(tail -n 1 "$MSD_RAUC_TEST_LOG/fsync")" = "$MSD_RAUC_STATE_DIR" ] || exit 3
+printf '%s\n' "$*" >> "$MSD_RAUC_TEST_LOG/syncfs"
+[ "${MSD_RAUC_TEST_SYNCFS_FAIL:-0}" = 0 ]
+''')
+                    self.env["MSD_RAUC_TEST_SYNCFS_FAIL"] = str(int(fail))
+                    result = self.run_helper(*command, code=2 if fail else 0)
+                    self.assertEqual((self.logs / "syncfs").read_text(), "/data\n")
+                    self.assertEqual((self.state / "min-version").read_text(),
+                                     "format=1\nversion=100\n")
+                    if fail:
+                        self.assertIn("cannot sync data filesystem", result.stderr)
+                    before = (self.logs / "syncfs").read_text()
+                    self.run_helper("init")
+                    self.run_helper("raise", "100")
+                    self.run_helper("reconcile")
+                    self.run_helper("reconcile", "--check", code=1)
+                    self.run_helper("check", "101")
+                    self.assertEqual((self.logs / "syncfs").read_text(), before)
 
     def test_check_uses_new_image_path_and_accepts_floor_equality(self):
         self.floor("102")
