@@ -108,6 +108,11 @@ supplicantの停止・起動、address/routeの消去はkernelとRAMの操作で
 
 DHCPのprivacy addressに使うRFC 7217のsecretも`/run/msd-network/dhcpcd/db`内だけに保存する。
 S45のuse_tempaddr設定はprocfsへのwriteであり、永続storageには書かない。
+
+R51の初回firewall検査と最初のroot起動確認は各5秒を最大2回待つ。
+検査前からS45の0%と電源断可の表示を出し、成功後だけ100%を出す。
+追加の永続fileはなく、既存の監視状態は`/run`のままである。
+期限と負荷試験は[R51の記録](../experiments/2026-12-17-r51-monitor-initial-check.md)を参照。
 測定の条件と未確認は[DHCPの実験](../experiments/2026-12-14-p1-dhcp-limits.md)へ分ける。
 
 ## 任意のrootfs検査（設計のみ、2026-11-16）

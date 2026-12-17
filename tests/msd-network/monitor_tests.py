@@ -21,6 +21,10 @@ class Monitor(unittest.TestCase):
         self.build = Path(tempfile.mkdtemp(prefix="monitor-build-"))
         self.gate = self.build / "gate"
         self.gate.write_text('#!/bin/sh\nprintf "check\\n" >> "' + str(self.root / 'checks') + '"\n'
+                             'if test -f "' + str(self.root / 'first-delay') + '"; then\n'
+                             ' delay=$(cat "' + str(self.root / 'first-delay') + '")\n'
+                             ' rm "' + str(self.root / 'first-delay') + '"\n'
+                             ' sleep "$delay"\nfi\n'
                              'test ! -f "' + str(self.root / 'blocked') + '" || exit 1\n'
                              'test ! -f "' + str(self.root / 'slow') + '" || sleep 10\n')
         self.gate.chmod(0o755)
@@ -187,8 +191,70 @@ class Monitor(unittest.TestCase):
     def test_check_timeout_stops_network(self):
         self.start()
         (self.root / "slow").touch()
+        begin = time.monotonic()
         self.event()
         self.stopped()
+        self.assertGreater(time.monotonic() - begin, 1.8)
+        self.assertLess(time.monotonic() - begin, 3.5)
+
+    def startup_client(self):
+        return subprocess.run([self.monitor, "check"], capture_output=True, timeout=30)
+
+    def test_first_start_request_has_startup_budget_only_once(self):
+        self.start()
+        (self.root / "first-delay").write_text("3\n")
+        self.assertEqual(self.startup_client().returncode, 0)
+        (self.root / "first-delay").write_text("3\n")
+        begin = time.monotonic()
+        self.assertNotEqual(self.startup_client().returncode, 0)
+        self.stopped()
+        self.assertLess(time.monotonic() - begin, 3.5)
+
+    def test_first_start_request_retries_then_fails_closed(self):
+        self.start()
+        (self.root / "blocked").touch()
+        before = self.checks()
+        self.assertNotEqual(self.startup_client().returncode, 0)
+        self.stopped()
+        self.assertEqual(self.checks() - before, 2)
+
+    def test_slow_initial_check_succeeds_with_client_waiting(self):
+        (self.root / "first-delay").write_text("3\n")
+        self.spawn()
+        self.wait(lambda: (self.root / "guard/control").exists())
+        begin = time.monotonic()
+        self.assertEqual(self.startup_client().returncode, 0)
+        self.assertGreater(time.monotonic() - begin, 2)
+        self.assertEqual(self.checks(), 2)
+        self.assertIsNone(self.process.poll())
+        self.pids = [int(path.read_text()) for path in self.root.glob("*.pid")]
+        self.pids += [int(path.read_text()) for path in self.root.glob("*.worker")]
+
+    def test_timed_out_initial_check_retries_before_reply(self):
+        (self.root / "first-delay").write_text("10\n")
+        self.spawn()
+        self.wait(lambda: (self.root / "guard/control").exists())
+        begin = time.monotonic()
+        self.assertEqual(self.startup_client().returncode, 0)
+        self.assertGreater(time.monotonic() - begin, 4)
+        self.assertLess(time.monotonic() - begin, 8)
+        self.assertEqual(self.checks(), 3)
+        self.pids = [int(path.read_text()) for path in self.root.glob("*.pid")]
+        self.pids += [int(path.read_text()) for path in self.root.glob("*.worker")]
+
+    def test_both_initial_timeouts_fail_closed(self):
+        (self.root / "slow").touch()
+        self.spawn()
+        self.wait(lambda: (self.root / "guard/control").exists())
+        begin = time.monotonic()
+        self.assertNotEqual(self.startup_client().returncode, 0)
+        self.process.wait(timeout=5)
+        self.assertGreater(time.monotonic() - begin, 9)
+        self.assertLess(time.monotonic() - begin, 13)
+        self.assertEqual(self.checks(), 2)
+        self.assertNotEqual(self.process.returncode, 0)
+        self.assertFalse(list(self.root.glob("*.pid")))
+        self.assertFalse((self.root / "guard/control").exists())
 
     def test_netlink_loss_is_fail_closed(self):
         self.start()
@@ -218,6 +284,7 @@ class Monitor(unittest.TestCase):
             stderr=subprocess.PIPE)
         self.process.wait(timeout=5)
         self.assertNotEqual(self.process.returncode, 0)
+        self.assertEqual(self.checks(), 2)
         self.assertFalse(list(self.root.glob("*.pid")))
 
     def test_unmanaged_launcher_is_refused(self):

@@ -44,6 +44,14 @@ def diagnostic_setup(script):
         sleep 3""")
 
 
+def startup_gate_script(script):
+    script = dual.replace_once(script, '        /run/hwsim/helper manage "$2"\n        sleep 8',
+                               '        sleep 10')
+    return dual.replace_once(script, '        if /bin/sh -x /etc/init.d/S45msd-network start',
+        '        printf "R51_START_SECTORS="; awk \'{print $7}\' /sys/class/block/mmcblk0/stat\n'
+        '        if /bin/sh -x /etc/init.d/S45msd-network start')
+
+
 def inside(args):
     network = nts.private_network(args.subnet)
     out = args.out.resolve() / "qemu"
@@ -86,6 +94,8 @@ def inside(args):
         "cp /run/hwsim-input/clock-sample /run/hwsim-input/r48-unplug /run/hwsim/\n"
         "chmod 755 /run/hwsim/nts-detail /run/hwsim/clock-sample\numount /run/hwsim-input")
     script = diagnostic_setup((HERE / "dual-guest.sh").read_text())
+    if args.holdover_startup_only:
+        script = startup_gate_script(script)
     script = dual.replace_once(script, "/run/hwsim/ap.log; do",
                                "/run/hwsim/ap.log /run/hwsim/r48-monitor.log; do")
     reference = str(network[11])
