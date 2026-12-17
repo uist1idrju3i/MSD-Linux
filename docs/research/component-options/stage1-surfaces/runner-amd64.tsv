@@ -1,0 +1,199 @@
+.NET Tools/.NET Core SDK: 8.0.134, 8.0.206, 8.0.319, 8.0.428, 9.0.124, 9.0.205, 9.0.321, 10.0.115, 10.0.204, 10.0.303, 10.0.404, 11.0.100	runner-tool		runner-incidental
+.NET Tools/nbgv 3.10.94+dea9a6c17c	runner-tool		runner-incidental
+Android/Android Command Line Tools	runner-tool	20.0	runner-incidental
+Android/Android SDK Build-tools	runner-tool	37.0.0<br>36.0.0 36.1.0<br>35.0.0 35.0.1<br>34.0.0	runner-incidental
+Android/Android SDK Platform-Tools	runner-tool	37.0.3	runner-incidental
+Android/Android SDK Platforms	runner-tool	android-37.2-beta3 (rev 3)<br>android-37.2-beta2 (rev 2)<br>android-37.2-beta1 (rev 1)<br>android-37.2 (rev 2)<br>android-37.1 (rev 1)<br>android-37.0 (rev 2)<br>android-36.1 (rev 1)<br>android-36-ext19 (rev 1)<br>android-36-ext18 (rev 1)<br>android-36 (rev 2)<br>android-35-ext15 (rev 1)<br>android-35-ext14 (rev 1)<br>android-35 (rev 2)<br>android-34-ext8 (rev 1)<br>android-34-ext12 (rev 1)<br>android-34-ext11 (rev 1)<br>android-34-ext10 (rev 1)<br>android-34 (rev 3)	runner-incidental
+Android/Android Support Repository	runner-tool	47.0.0	runner-incidental
+Android/CMake	runner-tool	3.31.5<br>4.1.2	runner-incidental
+Android/Google Play services	runner-tool	49	runner-incidental
+Android/Google Repository	runner-tool	58	runner-incidental
+Android/NDK	runner-tool	27.3.13750724 (default)<br>29.0.14206865<br>30.0.16248370	runner-incidental
+Browsers and Drivers/ChromeDriver 158.0.8127.88	runner-tool		runner-incidental
+Browsers and Drivers/Chromium 158.0.8127.0	runner-tool		runner-incidental
+Browsers and Drivers/Geckodriver 0.37.1	runner-tool		runner-incidental
+Browsers and Drivers/Google Chrome 158.0.8127.88	runner-tool		runner-incidental
+Browsers and Drivers/Microsoft Edge 158.0.4370.45	runner-tool		runner-incidental
+Browsers and Drivers/Microsoft Edge WebDriver 158.0.4370.45	runner-tool		runner-incidental
+Browsers and Drivers/Mozilla Firefox 161.0	runner-tool		runner-incidental
+Browsers and Drivers/Selenium server 4.54.0	runner-tool		runner-incidental
+CLI Tools/AWS CLI 2.42.5	runner-tool		runner-incidental
+CLI Tools/AWS CLI Session Manager Plugin 1.2.896.0	runner-tool		runner-incidental
+CLI Tools/AWS SAM CLI 1.174.1	runner-tool		runner-incidental
+CLI Tools/Azure CLI (azure-devops) 1.0.12	runner-tool		runner-incidental
+CLI Tools/Azure CLI 2.93.0	runner-tool		runner-incidental
+CLI Tools/GitHub CLI 2.106.0	runner-tool		runner-host-tools
+CLI Tools/Google Cloud CLI 594.0.1	runner-tool		runner-incidental
+Cached Tools/Go/1.25.14	runner-tool		runner-incidental
+Cached Tools/Go/1.26.11	runner-tool		runner-incidental
+Cached Tools/Go/1.27.4	runner-tool		runner-incidental
+Cached Tools/Node.js/22.23.5	runner-tool		runner-incidental
+Cached Tools/Node.js/24.22.3	runner-tool		runner-incidental
+Cached Tools/Node.js/26.13.1	runner-tool		runner-incidental
+Cached Tools/PyPy/3.10.16 [PyPy 7.3.19]	runner-tool		runner-incidental
+Cached Tools/PyPy/3.11.17 [PyPy 8.0.1]	runner-tool		runner-incidental
+Cached Tools/PyPy/3.9.19 [PyPy 7.3.16]	runner-tool		runner-incidental
+Cached Tools/Python/3.11.18	runner-tool		runner-incidental
+Cached Tools/Python/3.12.16	runner-tool		runner-incidental
+Cached Tools/Python/3.13.18	runner-tool		runner-incidental
+Cached Tools/Python/3.14.10	runner-tool		runner-incidental
+Cached Tools/Python/3.15.2	runner-tool		runner-incidental
+Cached Tools/Ruby/3.2.11	runner-tool		runner-incidental
+Cached Tools/Ruby/3.3.14	runner-tool		runner-incidental
+Cached Tools/Ruby/3.4.13	runner-tool		runner-incidental
+Cached Tools/Ruby/4.0.10	runner-tool		runner-incidental
+Databases/MySQL/MySQL 8.4.13-0ubuntu0.26.04.2	runner-tool		runner-incidental
+Databases/PostgreSQL/PostgreSQL 18.7	runner-tool		runner-incidental
+Databases/sqlite3 3.46.1	runner-tool		runner-incidental
+Haskell Tools/Cabal 3.18.2.0	runner-tool		runner-incidental
+Haskell Tools/GHC 9.14.1	runner-tool		runner-incidental
+Haskell Tools/GHCup 0.2.6.2	runner-tool		runner-incidental
+Haskell Tools/Stack 3.11.1	runner-tool		runner-incidental
+Java/JAVA_HOME_11_X64	runner-tool	11.0.33+1	runner-incidental
+Java/JAVA_HOME_17_X64	runner-tool	17.0.21+2	runner-incidental
+Java/JAVA_HOME_21_X64	runner-tool	21.0.13+2	runner-incidental
+Java/JAVA_HOME_25_X64	runner-tool	25.0.5+2 (default)	runner-incidental
+Language and Runtime/Bash 5.3.9(1)-release	runner-tool		runner-host-tools
+Language and Runtime/Clang-format: 20.1.8, 21.1.8, 22.1.2	runner-tool		runner-incidental
+Language and Runtime/Clang-tidy: 20.1.8, 21.1.8, 22.1.2	runner-tool		runner-incidental
+Language and Runtime/Clang: 20.1.8, 21.1.8, 22.1.2	runner-tool		runner-incidental
+Language and Runtime/Dash 0.5.12-12ubuntu3	runner-tool		runner-incidental
+Language and Runtime/GNU C++: 13.4.0, 14.3.0, 15.2.0	runner-tool		runner-incidental
+Language and Runtime/GNU Fortran: 13.4.0, 14.3.0, 15.2.0	runner-tool		runner-incidental
+Language and Runtime/Kotlin 2.4.21	runner-tool		runner-incidental
+Language and Runtime/Node.js 24.22.3	runner-tool		runner-host-tools
+Language and Runtime/Perl 5.40.1	runner-tool		runner-incidental
+Language and Runtime/Python 3.14.4	runner-tool		runner-host-tools
+Language and Runtime/Ruby 3.3.8	runner-tool		runner-incidental
+Language and Runtime/Swift 6.4.3	runner-tool		runner-incidental
+PHP Tools/Composer 2.11.3	runner-tool		runner-incidental
+PHP Tools/PHP: 8.5.4	runner-tool		runner-incidental
+PHP Tools/PHPUnit 8.5.57	runner-tool		runner-incidental
+Package Management/Helm 4.3.2	runner-tool		runner-incidental
+Package Management/Homebrew 7.0.17	runner-tool		runner-incidental
+Package Management/Npm 11.19.1	runner-tool		runner-incidental
+Package Management/Pip 25.1.1	runner-tool		runner-incidental
+Package Management/Pip3 25.1.1	runner-tool		runner-incidental
+Package Management/Pipx 1.17.10	runner-tool		runner-incidental
+Package Management/RubyGems 3.6.7	runner-tool		runner-incidental
+Package Management/Vcpkg (build from commit ba33ef1a2f)	runner-tool		runner-incidental
+Package Management/Yarn 1.22.22	runner-tool		runner-incidental
+Package Management/cpan 1.64	runner-tool		runner-incidental
+PowerShell Tools/PowerShell 7.6.10	runner-tool		runner-incidental
+PowerShell Tools/PowerShell Modules/Az: 15.6.1	runner-tool		runner-incidental
+PowerShell Tools/PowerShell Modules/Microsoft.Graph: 2.41.2	runner-tool		runner-incidental
+PowerShell Tools/PowerShell Modules/PSScriptAnalyzer: 1.25.0	runner-tool		runner-incidental
+PowerShell Tools/PowerShell Modules/Pester: 5.9.0	runner-tool		runner-incidental
+Project Management/Ant 1.10.15	runner-tool		runner-incidental
+Project Management/Gradle 9.9.3	runner-tool		runner-incidental
+Project Management/Maven 3.9.15	runner-tool		runner-incidental
+Rust Tools/Cargo 1.100.1	runner-tool		runner-incidental
+Rust Tools/Packages/Rustfmt 1.11.0	runner-tool		runner-incidental
+Rust Tools/Rust 1.100.1	runner-tool		runner-incidental
+Rust Tools/Rustdoc 1.100.1	runner-tool		runner-incidental
+Rust Tools/Rustup 1.29.3	runner-tool		runner-incidental
+Tools/Ansible 2.22.0	runner-tool		runner-incidental
+Tools/AzCopy 10.34.2 - available by azcopy and azcopy10 aliases	runner-tool		runner-incidental
+Tools/Bazel 9.3.3	runner-tool		runner-incidental
+Tools/Bazelisk 1.28.1	runner-tool		runner-incidental
+Tools/Bicep 0.49.2	runner-tool		runner-incidental
+Tools/Buildah 1.42.1	runner-tool		runner-incidental
+Tools/CMake 4.5.1	runner-tool		runner-incidental
+Tools/CodeQL Action Bundle 2.27.6	runner-tool		runner-incidental
+Tools/Docker Amazon ECR Credential Helper 0.13.0	runner-tool		runner-host-tools
+Tools/Docker Client 29.4.2	runner-tool		runner-host-tools
+Tools/Docker Compose 5.1.3	runner-tool		runner-host-tools
+Tools/Docker Server 29.4.2	runner-tool		runner-host-tools
+Tools/Docker-Buildx 0.39.1	runner-tool		runner-host-tools
+Tools/Git 2.56.1	runner-tool		runner-host-tools
+Tools/Git LFS 3.8.1	runner-tool		runner-host-tools
+Tools/Git-ftp 1.6.0	runner-tool		runner-incidental
+Tools/Kind 0.33.0	runner-tool		runner-incidental
+Tools/Kubectl 1.37.3	runner-tool		runner-incidental
+Tools/Kustomize 5.8.3	runner-tool		runner-incidental
+Tools/Minikube 1.39.0	runner-tool		runner-incidental
+Tools/Ninja 1.13.2	runner-tool		runner-incidental
+Tools/OpenSSL 3.5.5-1ubuntu3.7	runner-tool		runner-host-tools
+Tools/Packer 1.16.3	runner-tool		runner-incidental
+Tools/Podman 5.7.0	runner-tool		runner-incidental
+Tools/Skopeo 1.21.0-dev	runner-tool		runner-incidental
+Tools/jq 1.8.1	runner-tool		runner-host-tools
+Tools/n 12.0.0	runner-tool		runner-incidental
+Tools/nvm 0.41.0	runner-tool		runner-incidental
+Tools/yamllint 1.38.0	runner-tool		runner-incidental
+Tools/yq 4.54.3	runner-tool		runner-incidental
+Tools/zstd 1.6.0	runner-tool		runner-incidental
+Web Servers/apache2	runner-tool	2.4.66	runner-incidental
+Web Servers/nginx	runner-tool	1.28.3	runner-incidental
+apt/7zip	runner-apt	26.00+dfsg-1	runner-base-apt
+apt/7zip-rar	runner-apt	26.00+ds-1	runner-base-apt
+apt/acl	runner-apt	2.3.2-2	runner-base-apt
+apt/aria2	runner-apt	1.37.0+debian-4	runner-base-apt
+apt/autoconf	runner-apt	2.72-3.1ubuntu2	runner-base-apt
+apt/automake	runner-apt	1:1.18.1-3build1	runner-base-apt
+apt/bind9-dnsutils	runner-apt	1:9.20.24-1ubuntu0.5	runner-base-apt
+apt/binutils	runner-apt	2.46-3ubuntu2.1	runner-base-apt
+apt/bison	runner-apt	2:3.8.2+dfsg-1ubuntu0.26.04.1	runner-base-apt
+apt/brotli	runner-apt	1.2.0-3ubuntu0.1	runner-base-apt
+apt/bzip2	runner-apt	1.0.8-6ubuntu0.1	runner-base-apt
+apt/coreutils	runner-apt	9.5-1ubuntu2+0.0.0\~ubuntu25	runner-host-tools
+apt/curl	runner-apt	8.18.0-1ubuntu2.8	runner-base-apt
+apt/dbus	runner-apt	1.16.2-2ubuntu4	runner-base-apt
+apt/dpkg	runner-apt	1.23.7ubuntu1	runner-base-apt
+apt/dpkg-dev	runner-apt	1.23.7ubuntu1	runner-base-apt
+apt/fakeroot	runner-apt	1.37.2-1	runner-base-apt
+apt/file	runner-apt	1:5.46-5build2	runner-base-apt
+apt/findutils	runner-apt	4.10.0-3build2	runner-base-apt
+apt/flex	runner-apt	2.6.4-8.2build2	runner-base-apt
+apt/fonts-noto-color-emoji	runner-apt	2.051-1build1	runner-base-apt
+apt/ftp	runner-apt	20260211-1	runner-base-apt
+apt/g++	runner-apt	4:15.2.0-5ubuntu1	runner-base-apt
+apt/gcc	runner-apt	4:15.2.0-5ubuntu1	runner-base-apt
+apt/gnupg2	runner-apt	2.4.8-4ubuntu3.1	runner-base-apt
+apt/iproute2	runner-apt	6.19.0-1ubuntu1.1	runner-base-apt
+apt/iputils-ping	runner-apt	3:20250605-1ubuntu1	runner-base-apt
+apt/jq	runner-apt	1.8.1-4ubuntu2	runner-base-apt
+apt/libcrypt-dev	runner-apt	1:4.5.1-1	runner-base-apt
+apt/libicu-dev	runner-apt	78.2-2ubuntu1	runner-base-apt
+apt/libjitterentropy3-dev	runner-apt	3.6.3-1	runner-base-apt
+apt/libnss3-tools	runner-apt	2:3.120-1ubuntu2.2	runner-base-apt
+apt/libsqlite3-dev	runner-apt	3.46.1-9ubuntu0.4	runner-base-apt
+apt/libssl-dev	runner-apt	3.5.5-1ubuntu3.7	runner-base-apt
+apt/libtool	runner-apt	2.5.4-9	runner-base-apt
+apt/libyaml-dev	runner-apt	0.2.5-2build3	runner-base-apt
+apt/locales	runner-apt	2.43-2ubuntu2.7	runner-base-apt
+apt/lz4	runner-apt	1.10.0-8	runner-base-apt
+apt/m4	runner-apt	1.4.21-1	runner-base-apt
+apt/make	runner-apt	4.4.1-3	runner-base-apt
+apt/net-tools	runner-apt	2.10-2ubuntu1	runner-base-apt
+apt/netcat	runner-apt	1.234-1	runner-base-apt
+apt/openssh-client	runner-apt	1:10.2p1-2ubuntu3.8	runner-base-apt
+apt/parallel	runner-apt	20240222+ds-3	runner-base-apt
+apt/patchelf	runner-apt	0.18.0-1.4build1	runner-base-apt
+apt/pigz	runner-apt	2.8-1build1	runner-base-apt
+apt/pkg-config	runner-apt	2.5.1-4	runner-base-apt
+apt/pollinate	runner-apt	4.33-4ubuntu6	runner-base-apt
+apt/python-is-python3	runner-apt	3.13.3-1+build1	runner-base-apt
+apt/rpm	runner-apt	6.0.1-1build1	runner-base-apt
+apt/rsync	runner-apt	3.4.1+ds1-7ubuntu0.3	runner-base-apt
+apt/shellcheck	runner-apt	0.11.0-2	runner-base-apt
+apt/sqlite3	runner-apt	3.46.1-9ubuntu0.4	runner-base-apt
+apt/ssh	runner-apt	1:10.2p1-2ubuntu3.8	runner-base-apt
+apt/sshpass	runner-apt	1.10-0.1build1	runner-base-apt
+apt/sudo	runner-apt	1.9.17p2-1ubuntu3.2	runner-base-apt
+apt/swig	runner-apt	4.4.0-1	runner-base-apt
+apt/systemd-coredump	runner-apt	259.9-0ubuntu0.1	runner-base-apt
+apt/tar	runner-apt	1.35+dfsg-4ubuntu0.4	runner-base-apt
+apt/telnet	runner-apt	0.17+2.7-2ubuntu1.1	runner-base-apt
+apt/texinfo	runner-apt	7.2-5ubuntu2	runner-base-apt
+apt/time	runner-apt	1.9-0.4	runner-base-apt
+apt/tk	runner-apt	8.6.16build1	runner-base-apt
+apt/tree	runner-apt	2.3.1-1	runner-base-apt
+apt/tzdata	runner-apt	2026f-0ubuntu0.26.04.1	runner-base-apt
+apt/unzip	runner-apt	6.0-29ubuntu1	runner-base-apt
+apt/upx	runner-apt	4.2.4-1.1build1	runner-base-apt
+apt/wget	runner-apt	1.25.0-2ubuntu4.4	runner-base-apt
+apt/xvfb	runner-apt	2:21.1.22-1ubuntu1.3	runner-base-apt
+apt/xz-utils	runner-apt	5.8.3-1ubuntu0.1	runner-base-apt
+apt/zip	runner-apt	3.0-15ubuntu3	runner-base-apt
+apt/zsync	runner-apt	0.6.2-9	runner-base-apt

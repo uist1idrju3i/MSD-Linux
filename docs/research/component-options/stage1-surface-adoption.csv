@@ -1,0 +1,34 @@
+component,kind,selected_version,alternatives,build_options,runtime_settings,decision_reason,evidence
+oci-native-compiler,apt-family,,LLVMまたは交差SDK,ホストarchitecture用のDebianビルド,compiler・assembler・linkerのCLI,開発ホストのnative buildに必要。製品ABI用の交差SDKとは分ける,docker/msd-dev.Dockerfile
+oci-builder-base,apt-family,,専用の最小base,固定FROMのDebianビルドとsnapshot APT,構築stageのshell・loader・基本command,上流イメージの構築と実行に必要。最終stageには構築環境をコピーしない,docker/msd-dev.Dockerfile
+oci-builder-dev,apt-family,,vendored libraryまたは機能無効,固定snapshotのheadersとbuild toolを使う,QEMUのconfigure・Meson・Ninjaに渡す,システムfdtとslirp等を構築するために使用。最終stageへの構築用header同梱は見送り,docker/msd-dev.Dockerfile
+oci-go-toolchain,toolchain,,release binaryの採取,固定GoイメージとCGO_ENABLED=0・GOTOOLCHAIN=local・GOFLAGS=-trimpath,go installの版と環境変数を指定,両architectureで固定sourceからactionlintを構築する,docker/msd-dev.Dockerfile
+oci-actionlint,tool,,release binaryまたは手動review,CGO_ENABLED=0・-trimpath・-s -w,CIのworkflow lintで利用,構文と式を機械検査する。手動reviewだけにはしない,docker/msd-dev.Dockerfile;.github/workflows/lint.yml
+oci-actionlint-module,library-family,,上流の依存を差し替えたfork,固定actionlintが解決したGo moduleを静的に内包,ライブラリーには独立したMSD設定を設けない,元の依存版を保持しCI用の配布binaryを再現する,go version -m;docker/msd-dev.Dockerfile
+oci-shellcheck,tool,,APT版または手動review,architecture別上流binaryをSHA-256で固定,tracked shell scriptを検査,host差を避けてCIと同じ警告を使う,docker/msd-dev.Dockerfile;.github/scripts/shellcheck-tracked.py
+oci-qemu-bin,tool-family,,配布版QEMUまたは実機のみ,aarch64-softmmu・tools・slirpを有効化しGUIを無効化,機種・disk・networkをテスト引数で指定,QEMUの仮想bootとimage検査に必要。実機検証の代わりにはしない,docker/msd-dev.Dockerfile;board/cardputerzero/qemu
+oci-qemu-data,data-family,,選択machine専用のdataだけを抽出,make installのshare以下をそのままcopy,QEMUのfirmware・keymap・機種dataの検索path,選択機種と試験の依存範囲を調べてから削る,docker/msd-dev.Dockerfile
+oci-qemu-plugin,library-family,,plugin無効または外部trace,pluginを有効化して共有objectを収録,-pluginで任意に読み込む,命令などの調査用。通常bootで常時読み込まない,docker/msd-dev.Dockerfile
+oci-qemu-aux,tool-family,,必要なbinaryだけをcopy,make installのprefixをまとめてcopy,helperとplugin開発用headerを含む,再現性を優先してprefixを維持。不要ファイルは用途を確認してから削減,docker/msd-dev.Dockerfile
+oci-zizmor,tool,,APT版または手動review,hash固定のwheel・専用venv・pipを削除,--offlineとGitHub形式で実行,workflowの危険な構成を固定版で検査する,docker/msd-dev.Dockerfile;.github/zizmor-requirements.txt
+runner-host-tools,runner-family,,処理を開発OCIへ移す,GitHubのimageに同梱されMSDで再buildしない,jobのPATHまたは明示指定。詳細はworkflowを参照,OCI起動とCIの制御に必要なhost側tool。実行版はimage更新とともに変わる,.github/workflows;actions/runner-images
+runner-base-apt,runner-family,,必要分だけの専用runner,GitHubのimageが選ぶAPT package。個別flagsは未確認,runner OS側の基本command・library,host OSの前提を維持。製品・開発OCIの依存とは区別する,actions/runner-images
+runner-incidental,runner-family,,最小runnerまたはOCIだけを採用,GitHubの既定imageがまとめて同梱,個別に有効化・起動を指示しない。同梱は実行を意味しない,runner採用に伴う間接同梱でMSDの直接採用根拠とはしない,actions/runner-images
+action-cache,action-family,,毎回取得またはcacheの自前保存,固定manifestのcomposite参照とNode bundle,restore/saveのkeyとpathをworkflowから指定,開発imageとBuildrootの再取得を減らす,.github/actions/setup-dev-image;.github/workflows/build.yml
+action-attest,action-family,,署名と証明文書を自前で組み立てる,固定のwrapperから別々の固定版Node bundleを呼ぶ,subjectと述語をwrapperから渡す,来歴とSBOMの証明に利用。子の版を一つとみなさない,.github/workflows/publish-dev-image.yml
+action-source-artifacts,action-family,,gitや成果物転送の自前実装,固定manifestでNodeのentrypointを選択,checkout済みのtreeとアップロードするpathをworkflowで指定,CIの取得と成果物引き渡しをGitHub APIと揃える,.github/workflows
+overlay-boot,overlay-family,,各処理をpackageの初期化に統合,製品defconfigのoverlayで配置,watchdog・mount・初期I/O・状態通知と各起動順序,製品の起動順と書き込み契約を維持する,board/cardputerzero/rootfs-overlay;docs/design/write-policy.md
+overlay-auth,overlay-family,,root常用または上流sudoの既定値,製品defconfigのoverlayでファイルを配置,認証初期化・sudo認可・shell履歴を製品向けに指定,昇格を制限し履歴をRAMに置く,board/cardputerzero/rootfs-overlay;docs/design/write-policy.md
+overlay-network,overlay-family,,BusyBox標準機能のみ,製品defconfigのoverlayでファイルを配置,接続・ACL・名前解決・時刻設定と起動順を指定,製品の通信に必要な構成を固定する,board/cardputerzero/rootfs-overlay;network-stage1.md;unbound.md
+overlay-update,overlay-family,,旧writerまたはRAUCの汎用entrypoint,製品defconfigのoverlayでRAUC helperと設定を配置,slot・読戻し・進み具合・中断条件・確定を制御,唯一の更新入口とA/Bの復帰条件を維持する,board/cardputerzero/rootfs-overlay;docs/design/rauc-update-contract.md
+rootfs-kernel,rootfs-family,,より少ないmoduleまたは組み込み,製品defconfigとlinux.fragmentで選択,modules索引と機種に応じたmodule読み込み,現行kernel ABIと製品周辺機器の構成を維持する,configs/msd_cardputerzero_defconfig;board/cardputerzero/linux.fragment
+rootfs-firmware,rootfs-family,,基板に必要なblobだけを選択,Buildrootが選択しpost-buildで整理,driverが機種・機器に応じて読み込む,現行の基板と周辺機器対応を維持する,kernel-firmware.md;board/cardputerzero/post-build.sh
+rootfs-ca,rootfs-family,,独自CA束のみ,BuildrootでCAを選択しhash linkを生成,OpenSSL等が検証時に読む,公開HTTPSの検証用。製品の固定DoT CAとは区別する,stage1-buildroot.csv
+rootfs-timezone,rootfs-family,,UTCのみまたはより少ないzone,製品のtzdata選択を維持,TZとzoneinfoの対応,日本時間ほか現行の時刻表示を可能にする,stage1-buildroot.csv
+rootfs-applets,rootfs-family,,単体commandまたはToybox,Buildrootと製品BusyBox fragmentで選択,initと利用者のcommandから同じbinaryへlink,必要なcommandを小さくまとめる,userspace.md;stage1-buildroot.csv
+rootfs-library,rootfs-family,,静的linkまたは別library,製品Buildrootの選択とrecipeに従う,動的loader・SONAME・pluginの検索path,選択済みの製品アプリが使うABIとデータを提供する,stage1-buildroot.csv
+rootfs-program,rootfs-family,,単体実装・BusyBox代替・削除,製品Buildrootの選択またはMSD packageによって配置,運用・起動・更新・救援のCLI,現行機能と救援経路を維持。単独削除は利用元を調べてから判断する,stage1-buildroot.csv;package
+rootfs-system,rootfs-family,,自前skeletonまたは実行時の生成,Buildroot skeleton・package install・post-buildで構成,起動時の設定・リンク・補助dataを参照,rootfsの配置契約と実行時の初期条件を維持する,stage1-buildroot.csv;board/cardputerzero/post-build.sh
+rootfs-os-identification,rootfs-family,,固定のOS名だけを表示,post-buildで版とcommitからissueとos-releaseを生成,ログイン前の表示とOS識別に使う,配布イメージの版と構築元を識別できるようにする,board/cardputerzero/tools/write-version-info.sh
+rootfs-update-version,rootfs-family,,表示用の版を更新番号に兼用,post-buildでcommit時刻または指定値から正の整数を生成,RAUC更新と起動後の確定処理が版の下限を扱う際に読む,表示用の版と更新順序を分けて旧版への更新を防ぐ,board/cardputerzero/post-build.sh;docs/design/rauc-update-contract.md
+rootfs-rauc-trust,rootfs-family,,OSの汎用CA束を使う,RAUC専用の公開CAと開発用・本番用の区分を配置,更新時は公開CAで署名を検証し区分はbundleの構築時に照合する,更新の信頼範囲を専用CAに限定し開発用と本番用を混同しない,board/cardputerzero/tools/rauc-pki.py;board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf

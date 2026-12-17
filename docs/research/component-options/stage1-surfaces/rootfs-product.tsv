@@ -1,0 +1,2411 @@
+bin/arch	link	busybox	rootfs-applets
+bin/ash	link	busybox	rootfs-applets
+bin/base32	link	busybox	rootfs-applets
+bin/base64	link	busybox	rootfs-applets
+bin/busybox	file		rootfs-applets
+bin/cat	link	busybox	rootfs-applets
+bin/chattr	file		buildroot:e2fsprogs
+bin/chgrp	link	busybox	rootfs-applets
+bin/chmod	link	busybox	rootfs-applets
+bin/chown	link	busybox	rootfs-applets
+bin/compile_et	file		buildroot:e2fsprogs
+bin/cp	link	busybox	rootfs-applets
+bin/cpio	link	busybox	rootfs-applets
+bin/date	link	busybox	rootfs-applets
+bin/dd	link	busybox	rootfs-applets
+bin/df	link	busybox	rootfs-applets
+bin/dmesg	file		buildroot:util-linux
+bin/dnsdomainname	link	busybox	rootfs-applets
+bin/dumpkmap	link	busybox	rootfs-applets
+bin/echo	link	busybox	rootfs-applets
+bin/egrep	link	busybox	rootfs-applets
+bin/false	link	busybox	rootfs-applets
+bin/fdflush	link	busybox	rootfs-applets
+bin/fgrep	link	busybox	rootfs-applets
+bin/findmnt	file		buildroot:util-linux
+bin/fsync	link	busybox	rootfs-applets
+bin/getopt	link	busybox	rootfs-applets
+bin/grep	link	busybox	rootfs-applets
+bin/gunzip	link	busybox	rootfs-applets
+bin/gzip	link	busybox	rootfs-applets
+bin/hostname	link	busybox	rootfs-applets
+bin/kill	link	busybox	rootfs-applets
+bin/link	link	busybox	rootfs-applets
+bin/linux32	link	busybox	rootfs-applets
+bin/linux64	link	busybox	rootfs-applets
+bin/ln	link	busybox	rootfs-applets
+bin/login	link	busybox	rootfs-applets
+bin/ls	link	busybox	rootfs-applets
+bin/lsattr	file		buildroot:e2fsprogs
+bin/lsblk	file		buildroot:util-linux
+bin/mk_cmds	file		buildroot:e2fsprogs
+bin/mkdir	link	busybox	rootfs-applets
+bin/mknod	link	busybox	rootfs-applets
+bin/mktemp	link	busybox	rootfs-applets
+bin/more	link	busybox	rootfs-applets
+bin/mount	link	busybox	rootfs-applets
+bin/mountpoint	link	busybox	rootfs-applets
+bin/mt	link	busybox	rootfs-applets
+bin/mv	link	busybox	rootfs-applets
+bin/netstat	link	busybox	rootfs-applets
+bin/nice	link	busybox	rootfs-applets
+bin/nuke	link	busybox	rootfs-applets
+bin/pidof	link	busybox	rootfs-applets
+bin/ping	link	busybox	rootfs-applets
+bin/pipe_progress	link	busybox	rootfs-applets
+bin/pipesz	file		buildroot:util-linux
+bin/printenv	link	busybox	rootfs-applets
+bin/ps	link	busybox	rootfs-applets
+bin/pwd	link	busybox	rootfs-applets
+bin/resume	link	busybox	rootfs-applets
+bin/rm	link	busybox	rootfs-applets
+bin/rmdir	link	busybox	rootfs-applets
+bin/run-parts	link	busybox	rootfs-applets
+bin/sed	link	busybox	rootfs-applets
+bin/setarch	link	busybox	rootfs-applets
+bin/setpriv	link	busybox	rootfs-applets
+bin/setserial	link	busybox	rootfs-applets
+bin/sh	link	busybox	rootfs-applets
+bin/sleep	link	busybox	rootfs-applets
+bin/stat	link	busybox	rootfs-applets
+bin/stty	link	busybox	rootfs-applets
+bin/su	link	busybox	rootfs-applets
+bin/sync	link	busybox	rootfs-applets
+bin/tar	link	busybox	rootfs-applets
+bin/touch	link	busybox	rootfs-applets
+bin/true	link	busybox	rootfs-applets
+bin/umount	link	busybox	rootfs-applets
+bin/uname	link	busybox	rootfs-applets
+bin/usleep	link	busybox	rootfs-applets
+bin/vi	link	busybox	rootfs-applets
+bin/vmstat	link	busybox	rootfs-applets
+bin/watch	link	busybox	rootfs-applets
+bin/zcat	link	busybox	rootfs-applets
+dev/fd	link	../proc/self/fd	buildroot:skeleton-init-common
+dev/log	link	../tmp/log	buildroot:skeleton-init-sysv
+dev/stderr	link	../proc/self/fd/2	buildroot:skeleton-init-common
+dev/stdin	link	../proc/self/fd/0	buildroot:skeleton-init-common
+dev/stdout	link	../proc/self/fd/1	buildroot:skeleton-init-common
+etc/fstab	file		overlay-boot
+etc/group	file		buildroot:skeleton-init-common
+etc/hostname	file		rootfs-system
+etc/hosts	file		buildroot:skeleton-init-common
+etc/init.d/S01msd-watchdog	file		overlay-boot
+etc/init.d/S01syslogd	file		buildroot:busybox
+etc/init.d/S02a-msd-early-io	file		overlay-boot
+etc/init.d/S02klogd	file		buildroot:busybox
+etc/init.d/S02msd-data	file		overlay-boot
+etc/init.d/S02sysctl	file		buildroot:busybox
+etc/init.d/S03msd-etc-overlay	file		overlay-boot
+etc/init.d/S04msd-auth	file		overlay-auth
+etc/init.d/S04msd-keymap	file		overlay-boot
+etc/init.d/S05msd-ash-history	file		overlay-auth
+etc/init.d/S10mdev	file		overlay-network
+etc/init.d/S11modules	file		buildroot:initscripts
+etc/init.d/S35nftables	file		overlay-network
+etc/init.d/S40network	file		overlay-network
+etc/init.d/S45msd-network	file		overlay-network
+etc/init.d/S47msd-time	file		overlay-network
+etc/init.d/S48msd-dns	file		overlay-network
+etc/init.d/S50crond	file		buildroot:busybox
+etc/init.d/S97msd-hwinfo	file		overlay-boot
+etc/init.d/S98msd-ready	file		overlay-boot
+etc/init.d/S99msd-health	file		overlay-update
+etc/init.d/S99msd-zram	file		overlay-boot
+etc/init.d/rcK	file		buildroot:initscripts
+etc/init.d/rcS	file		buildroot:initscripts
+etc/inittab	file		buildroot:busybox
+etc/issue	file		rootfs-os-identification
+etc/libnl/classid	file		buildroot:libnl
+etc/libnl/pktloc	file		buildroot:libnl
+etc/localtime	link	../usr/share/zoneinfo/Asia/Tokyo	rootfs-timezone
+etc/lvm/lvm.conf	file		buildroot:lvm2
+etc/lvm/lvmlocal.conf	file		buildroot:lvm2
+etc/lvm/profile/cache-mq.profile	file		buildroot:lvm2
+etc/lvm/profile/cache-smq.profile	file		buildroot:lvm2
+etc/lvm/profile/command_profile_template.profile	file		buildroot:lvm2
+etc/lvm/profile/lvmdbusd.profile	file		buildroot:lvm2
+etc/lvm/profile/metadata_profile_template.profile	file		buildroot:lvm2
+etc/lvm/profile/thin-generic.profile	file		buildroot:lvm2
+etc/lvm/profile/thin-performance.profile	file		buildroot:lvm2
+etc/lvm/profile/vdo-small.profile	file		buildroot:lvm2
+etc/mdev.conf	file		buildroot:busybox
+etc/mke2fs.conf	file		buildroot:e2fsprogs
+etc/msd-network/dhcpcd.conf	file		overlay-network
+etc/msd-network/wpa_supplicant.conf	file		overlay-network
+etc/msd-time.conf	file		overlay-network
+etc/mtab	link	../proc/self/mounts	buildroot:skeleton-init-common
+etc/network/if-pre-up.d/wait_iface	file		buildroot:ifupdown-scripts
+etc/network/interfaces	file		buildroot:ifupdown-scripts
+etc/network/nfs_check	file		buildroot:ifupdown-scripts
+etc/nftables.conf	file		overlay-network
+etc/nftables/osf/pf.os	file		buildroot:nftables
+etc/nsswitch.conf	file		rootfs-system
+etc/os-release	link	../usr/lib/os-release	rootfs-os-identification
+etc/passwd	file		buildroot:skeleton-init-common
+etc/profile	file		buildroot:skeleton-init-common
+etc/profile.d/msd-ash-history.sh	file		overlay-auth
+etc/profile.d/umask.sh	file		buildroot:skeleton-init-common
+etc/protocols	file		buildroot:skeleton-init-common
+etc/resolv.conf	link	../run/resolv.conf	buildroot:skeleton-init-common
+etc/services	file		buildroot:skeleton-init-common
+etc/shadow	file		buildroot:skeleton-init-common
+etc/shells	file		rootfs-system
+etc/ssl/certs/002c0b4f.0	link	GlobalSign_Root_R46.pem	rootfs-ca
+etc/ssl/certs/0179095f.0	link	BJCA_Global_Root_CA1.pem	rootfs-ca
+etc/ssl/certs/062cdee6.0	link	GlobalSign_Root_CA_-_R3.pem	rootfs-ca
+etc/ssl/certs/064e0aa9.0	link	QuoVadis_Root_CA_2_G3.pem	rootfs-ca
+etc/ssl/certs/06dc52d5.0	link	SSL.com_EV_Root_Certification_Authority_RSA_R2.pem	rootfs-ca
+etc/ssl/certs/09789157.0	link	Starfield_Services_Root_Certificate_Authority_-_G2.pem	rootfs-ca
+etc/ssl/certs/0a775a30.0	link	GTS_Root_R3.pem	rootfs-ca
+etc/ssl/certs/0b1b94ef.0	link	CFCA_EV_ROOT.pem	rootfs-ca
+etc/ssl/certs/0b9bc432.0	link	ISRG_Root_X2.pem	rootfs-ca
+etc/ssl/certs/0bf05006.0	link	SSL.com_Root_Certification_Authority_ECC.pem	rootfs-ca
+etc/ssl/certs/0f5dc4f3.0	link	UCA_Extended_Validation_Root.pem	rootfs-ca
+etc/ssl/certs/0f6fa695.0	link	GDCA_TrustAUTH_R5_ROOT.pem	rootfs-ca
+etc/ssl/certs/1001acf7.0	link	GTS_Root_R1.pem	rootfs-ca
+etc/ssl/certs/1cef98f5.0	link	TrustAsia_Global_Root_CA_G4.pem	rootfs-ca
+etc/ssl/certs/1d3472b9.0	link	GlobalSign_ECC_Root_CA_-_R5.pem	rootfs-ca
+etc/ssl/certs/1e08bfd1.0	link	IdenTrust_Public_Sector_Root_CA_1.pem	rootfs-ca
+etc/ssl/certs/1e09d511.0	link	T-TeleSec_GlobalRoot_Class_2.pem	rootfs-ca
+etc/ssl/certs/2923b3f9.0	link	emSign_Root_CA_-_G1.pem	rootfs-ca
+etc/ssl/certs/2ae6433e.0	link	CA_Disig_Root_R2.pem	rootfs-ca
+etc/ssl/certs/2ccbdda3.0	link	TrustAsia_TLS_ECC_Root_CA.pem	rootfs-ca
+etc/ssl/certs/30e1580d.0	link	OISTE_Server_Root_RSA_G1.pem	rootfs-ca
+etc/ssl/certs/32888f65.0	link	Hellenic_Academic_and_Research_Institutions_RootCA_2015.pem	rootfs-ca
+etc/ssl/certs/36c6b318.0	link	SECOM_TLS_RSA_Root_CA_2024.pem	rootfs-ca
+etc/ssl/certs/3bde41ac.0	link	Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.pem	rootfs-ca
+etc/ssl/certs/3e359ba6.0	link	BJCA_Global_Root_CA2.pem	rootfs-ca
+etc/ssl/certs/3fb36b73.0	link	NAVER_Global_Root_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/40193066.0	link	Certum_Trusted_Network_CA_2.pem	rootfs-ca
+etc/ssl/certs/4042bcee.0	link	ISRG_Root_X1.pem	rootfs-ca
+etc/ssl/certs/406c9bb1.0	link	emSign_Root_CA_-_C1.pem	rootfs-ca
+etc/ssl/certs/422cf4bf.0	link	SECOM_TLS_ECC_Root_CA_2024.pem	rootfs-ca
+etc/ssl/certs/48bec511.0	link	Certum_Trusted_Network_CA.pem	rootfs-ca
+etc/ssl/certs/4b718d9b.0	link	emSign_ECC_Root_CA_-_C3.pem	rootfs-ca
+etc/ssl/certs/4bfab552.0	link	Starfield_Root_Certificate_Authority_-_G2.pem	rootfs-ca
+etc/ssl/certs/5443e9e3.0	link	T-TeleSec_GlobalRoot_Class_3.pem	rootfs-ca
+etc/ssl/certs/54657681.0	link	Buypass_Class_2_Root_CA.pem	rootfs-ca
+etc/ssl/certs/5860aaa6.0	link	Security_Communication_ECC_RootCA1.pem	rootfs-ca
+etc/ssl/certs/5931b5bc.0	link	D-TRUST_EV_Root_CA_1_2020.pem	rootfs-ca
+etc/ssl/certs/5f15c80c.0	link	TWCA_Global_Root_CA.pem	rootfs-ca
+etc/ssl/certs/5f618aec.0	link	certSIGN_Root_CA_G2.pem	rootfs-ca
+etc/ssl/certs/607986c7.0	link	DigiCert_Global_Root_G2.pem	rootfs-ca
+etc/ssl/certs/6805c744.0	link	OISTE_Server_Root_ECC_G1.pem	rootfs-ca
+etc/ssl/certs/68dd7389.0	link	Hongkong_Post_Root_CA_3.pem	rootfs-ca
+etc/ssl/certs/6a9bdba3.0	link	SecureSign_Root_CA15.pem	rootfs-ca
+etc/ssl/certs/6d41d539.0	link	Amazon_Root_CA_2.pem	rootfs-ca
+etc/ssl/certs/6fa5da56.0	link	SSL.com_Root_Certification_Authority_RSA.pem	rootfs-ca
+etc/ssl/certs/749e9e03.0	link	QuoVadis_Root_CA_1_G3.pem	rootfs-ca
+etc/ssl/certs/75d1b2ed.0	link	DigiCert_Trusted_Root_G4.pem	rootfs-ca
+etc/ssl/certs/7719f463.0	link	Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.pem	rootfs-ca
+etc/ssl/certs/773e07ad.0	link	OISTE_WISeKey_Global_Root_GC_CA.pem	rootfs-ca
+etc/ssl/certs/7a3adc42.0	link	vTrus_Root_CA.pem	rootfs-ca
+etc/ssl/certs/7a780d93.0	link	Certainly_Root_R1.pem	rootfs-ca
+etc/ssl/certs/7f3d5d1d.0	link	DigiCert_Assured_ID_Root_G3.pem	rootfs-ca
+etc/ssl/certs/7fa05551.0	link	Telekom_Security_TLS_RSA_Root_2023.pem	rootfs-ca
+etc/ssl/certs/8160b96c.0	link	Microsec_e-Szigno_Root_CA_2009.pem	rootfs-ca
+etc/ssl/certs/8508e720.0	link	Certainly_Root_E1.pem	rootfs-ca
+etc/ssl/certs/865fbdf9.0	link	SSL.com_TLS_ECC_Root_CA_2022.pem	rootfs-ca
+etc/ssl/certs/878d9bca.0	link	SecureSign_Root_CA14.pem	rootfs-ca
+etc/ssl/certs/8cb5ee0f.0	link	Amazon_Root_CA_3.pem	rootfs-ca
+etc/ssl/certs/8d89cda1.0	link	Microsoft_ECC_Root_Certificate_Authority_2017.pem	rootfs-ca
+etc/ssl/certs/8f103249.0	link	Telia_Root_CA_v2.pem	rootfs-ca
+etc/ssl/certs/9046744a.0	link	Sectigo_Public_Server_Authentication_Root_R46.pem	rootfs-ca
+etc/ssl/certs/90c5a3c8.0	link	HiPKI_Root_CA_-_G1.pem	rootfs-ca
+etc/ssl/certs/930ac5d2.0	link	Actalis_Authentication_Root_CA.pem	rootfs-ca
+etc/ssl/certs/9482e63a.0	link	Certum_EC-384_CA.pem	rootfs-ca
+etc/ssl/certs/9846683b.0	link	DigiCert_TLS_ECC_P384_Root_G5.pem	rootfs-ca
+etc/ssl/certs/988a38cb.0	link	NetLock_Arany_=Class_Gold=_Főtanúsítvány.pem	rootfs-ca
+etc/ssl/certs/9b46e03d.0	link	Atos_TrustedRoot_Root_CA_RSA_TLS_2021.pem	rootfs-ca
+etc/ssl/certs/9bf03295.0	link	TrustAsia_Global_Root_CA_G3.pem	rootfs-ca
+etc/ssl/certs/9cd9d94b.0	link	Telia_RSA_TLS_Root_CA_v3.pem	rootfs-ca
+etc/ssl/certs/9d04f354.0	link	DigiCert_Assured_ID_Root_G2.pem	rootfs-ca
+etc/ssl/certs/9e654b62.0	link	SwissSign_RSA_TLS_Root_CA_2022_-_1.pem	rootfs-ca
+etc/ssl/certs/9ef4a08a.0	link	D-TRUST_BR_Root_CA_1_2020.pem	rootfs-ca
+etc/ssl/certs/9f727ac7.0	link	HARICA_TLS_RSA_Root_CA_2021.pem	rootfs-ca
+etc/ssl/certs/ACCVRAIZ1.pem	link	../../../usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt	rootfs-ca
+etc/ssl/certs/AC_RAIZ_FNMT-RCM.pem	link	../../../usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt	rootfs-ca
+etc/ssl/certs/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.pem	link	../../../usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt	rootfs-ca
+etc/ssl/certs/ANF_Secure_Server_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt	rootfs-ca
+etc/ssl/certs/Actalis_Authentication_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt	rootfs-ca
+etc/ssl/certs/Amazon_Root_CA_1.pem	link	../../../usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt	rootfs-ca
+etc/ssl/certs/Amazon_Root_CA_2.pem	link	../../../usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt	rootfs-ca
+etc/ssl/certs/Amazon_Root_CA_3.pem	link	../../../usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt	rootfs-ca
+etc/ssl/certs/Amazon_Root_CA_4.pem	link	../../../usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt	rootfs-ca
+etc/ssl/certs/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.pem	link	../../../usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt	rootfs-ca
+etc/ssl/certs/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.pem	link	../../../usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt	rootfs-ca
+etc/ssl/certs/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.pem	link	../../../usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt	rootfs-ca
+etc/ssl/certs/BJCA_Global_Root_CA1.pem	link	../../../usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt	rootfs-ca
+etc/ssl/certs/BJCA_Global_Root_CA2.pem	link	../../../usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt	rootfs-ca
+etc/ssl/certs/Buypass_Class_2_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt	rootfs-ca
+etc/ssl/certs/Buypass_Class_3_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt	rootfs-ca
+etc/ssl/certs/CA_Disig_Root_R2.pem	link	../../../usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt	rootfs-ca
+etc/ssl/certs/CFCA_EV_ROOT.pem	link	../../../usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt	rootfs-ca
+etc/ssl/certs/COMODO_ECC_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/COMODO_RSA_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/Certainly_Root_E1.pem	link	../../../usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt	rootfs-ca
+etc/ssl/certs/Certainly_Root_R1.pem	link	../../../usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt	rootfs-ca
+etc/ssl/certs/Certigna_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt	rootfs-ca
+etc/ssl/certs/Certum_EC-384_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt	rootfs-ca
+etc/ssl/certs/Certum_Trusted_Network_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt	rootfs-ca
+etc/ssl/certs/Certum_Trusted_Network_CA_2.pem	link	../../../usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt	rootfs-ca
+etc/ssl/certs/Certum_Trusted_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_BR_Root_CA_1_2020.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_BR_Root_CA_2_2023.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_EV_Root_CA_1_2020.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_EV_Root_CA_2_2023.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_Root_Class_3_CA_2_2009.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt	rootfs-ca
+etc/ssl/certs/D-TRUST_Root_Class_3_CA_2_EV_2009.pem	link	../../../usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt	rootfs-ca
+etc/ssl/certs/DigiCert_Assured_ID_Root_G2.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt	rootfs-ca
+etc/ssl/certs/DigiCert_Assured_ID_Root_G3.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt	rootfs-ca
+etc/ssl/certs/DigiCert_Global_Root_G2.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt	rootfs-ca
+etc/ssl/certs/DigiCert_Global_Root_G3.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt	rootfs-ca
+etc/ssl/certs/DigiCert_TLS_ECC_P384_Root_G5.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt	rootfs-ca
+etc/ssl/certs/DigiCert_TLS_RSA4096_Root_G5.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt	rootfs-ca
+etc/ssl/certs/DigiCert_Trusted_Root_G4.pem	link	../../../usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt	rootfs-ca
+etc/ssl/certs/GDCA_TrustAUTH_R5_ROOT.pem	link	../../../usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt	rootfs-ca
+etc/ssl/certs/GTS_Root_R1.pem	link	../../../usr/share/ca-certificates/mozilla/GTS_Root_R1.crt	rootfs-ca
+etc/ssl/certs/GTS_Root_R3.pem	link	../../../usr/share/ca-certificates/mozilla/GTS_Root_R3.crt	rootfs-ca
+etc/ssl/certs/GTS_Root_R4.pem	link	../../../usr/share/ca-certificates/mozilla/GTS_Root_R4.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_ECC_Root_CA_-_R4.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_ECC_Root_CA_-_R5.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_Root_CA_-_R3.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_Root_CA_-_R6.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_Root_E46.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt	rootfs-ca
+etc/ssl/certs/GlobalSign_Root_R46.pem	link	../../../usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt	rootfs-ca
+etc/ssl/certs/Go_Daddy_Root_Certificate_Authority_-_G2.pem	link	../../../usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt	rootfs-ca
+etc/ssl/certs/HARICA_TLS_ECC_Root_CA_2021.pem	link	../../../usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt	rootfs-ca
+etc/ssl/certs/HARICA_TLS_RSA_Root_CA_2021.pem	link	../../../usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt	rootfs-ca
+etc/ssl/certs/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.pem	link	../../../usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt	rootfs-ca
+etc/ssl/certs/Hellenic_Academic_and_Research_Institutions_RootCA_2015.pem	link	../../../usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt	rootfs-ca
+etc/ssl/certs/HiPKI_Root_CA_-_G1.pem	link	../../../usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt	rootfs-ca
+etc/ssl/certs/Hongkong_Post_Root_CA_3.pem	link	../../../usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt	rootfs-ca
+etc/ssl/certs/ISRG_Root_X1.pem	link	../../../usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt	rootfs-ca
+etc/ssl/certs/ISRG_Root_X2.pem	link	../../../usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt	rootfs-ca
+etc/ssl/certs/IdenTrust_Commercial_Root_CA_1.pem	link	../../../usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt	rootfs-ca
+etc/ssl/certs/IdenTrust_Public_Sector_Root_CA_1.pem	link	../../../usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt	rootfs-ca
+etc/ssl/certs/Izenpe.com.pem	link	../../../usr/share/ca-certificates/mozilla/Izenpe.com.crt	rootfs-ca
+etc/ssl/certs/Microsec_e-Szigno_Root_CA_2009.pem	link	../../../usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt	rootfs-ca
+etc/ssl/certs/Microsoft_ECC_Root_Certificate_Authority_2017.pem	link	../../../usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt	rootfs-ca
+etc/ssl/certs/Microsoft_RSA_Root_Certificate_Authority_2017.pem	link	../../../usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt	rootfs-ca
+etc/ssl/certs/NAVER_Global_Root_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/NetLock_Arany_=Class_Gold=_Főtanúsítvány.pem	link	../../../usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_Főtanúsítvány.crt	rootfs-ca
+etc/ssl/certs/OISTE_Server_Root_ECC_G1.pem	link	../../../usr/share/ca-certificates/mozilla/OISTE_Server_Root_ECC_G1.crt	rootfs-ca
+etc/ssl/certs/OISTE_Server_Root_RSA_G1.pem	link	../../../usr/share/ca-certificates/mozilla/OISTE_Server_Root_RSA_G1.crt	rootfs-ca
+etc/ssl/certs/OISTE_WISeKey_Global_Root_GB_CA.pem	link	../../../usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt	rootfs-ca
+etc/ssl/certs/OISTE_WISeKey_Global_Root_GC_CA.pem	link	../../../usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt	rootfs-ca
+etc/ssl/certs/QuoVadis_Root_CA_1_G3.pem	link	../../../usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt	rootfs-ca
+etc/ssl/certs/QuoVadis_Root_CA_2_G3.pem	link	../../../usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt	rootfs-ca
+etc/ssl/certs/QuoVadis_Root_CA_3_G3.pem	link	../../../usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt	rootfs-ca
+etc/ssl/certs/SECOM_TLS_ECC_Root_CA_2024.pem	link	../../../usr/share/ca-certificates/mozilla/SECOM_TLS_ECC_Root_CA_2024.crt	rootfs-ca
+etc/ssl/certs/SECOM_TLS_RSA_Root_CA_2024.pem	link	../../../usr/share/ca-certificates/mozilla/SECOM_TLS_RSA_Root_CA_2024.crt	rootfs-ca
+etc/ssl/certs/SSL.com_EV_Root_Certification_Authority_ECC.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt	rootfs-ca
+etc/ssl/certs/SSL.com_EV_Root_Certification_Authority_RSA_R2.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt	rootfs-ca
+etc/ssl/certs/SSL.com_Root_Certification_Authority_ECC.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt	rootfs-ca
+etc/ssl/certs/SSL.com_Root_Certification_Authority_RSA.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt	rootfs-ca
+etc/ssl/certs/SSL.com_TLS_ECC_Root_CA_2022.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt	rootfs-ca
+etc/ssl/certs/SSL.com_TLS_RSA_Root_CA_2022.pem	link	../../../usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt	rootfs-ca
+etc/ssl/certs/SZAFIR_ROOT_CA2.pem	link	../../../usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt	rootfs-ca
+etc/ssl/certs/Sectigo_Public_Server_Authentication_Root_E46.pem	link	../../../usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt	rootfs-ca
+etc/ssl/certs/Sectigo_Public_Server_Authentication_Root_R46.pem	link	../../../usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt	rootfs-ca
+etc/ssl/certs/SecureSign_Root_CA14.pem	link	../../../usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt	rootfs-ca
+etc/ssl/certs/SecureSign_Root_CA15.pem	link	../../../usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt	rootfs-ca
+etc/ssl/certs/Security_Communication_ECC_RootCA1.pem	link	../../../usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt	rootfs-ca
+etc/ssl/certs/Security_Communication_RootCA2.pem	link	../../../usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt	rootfs-ca
+etc/ssl/certs/Starfield_Root_Certificate_Authority_-_G2.pem	link	../../../usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt	rootfs-ca
+etc/ssl/certs/Starfield_Services_Root_Certificate_Authority_-_G2.pem	link	../../../usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt	rootfs-ca
+etc/ssl/certs/SwissSign_RSA_TLS_Root_CA_2022_-_1.pem	link	../../../usr/share/ca-certificates/mozilla/SwissSign_RSA_TLS_Root_CA_2022_-_1.crt	rootfs-ca
+etc/ssl/certs/T-TeleSec_GlobalRoot_Class_2.pem	link	../../../usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt	rootfs-ca
+etc/ssl/certs/T-TeleSec_GlobalRoot_Class_3.pem	link	../../../usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt	rootfs-ca
+etc/ssl/certs/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.pem	link	../../../usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt	rootfs-ca
+etc/ssl/certs/TWCA_CYBER_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt	rootfs-ca
+etc/ssl/certs/TWCA_Global_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt	rootfs-ca
+etc/ssl/certs/TWCA_Root_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/Telekom_Security_TLS_ECC_Root_2020.pem	link	../../../usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt	rootfs-ca
+etc/ssl/certs/Telekom_Security_TLS_RSA_Root_2023.pem	link	../../../usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt	rootfs-ca
+etc/ssl/certs/Telia_EC_TLS_Root_CA_v3.pem	link	../../../usr/share/ca-certificates/mozilla/Telia_EC_TLS_Root_CA_v3.crt	rootfs-ca
+etc/ssl/certs/Telia_RSA_TLS_Root_CA_v3.pem	link	../../../usr/share/ca-certificates/mozilla/Telia_RSA_TLS_Root_CA_v3.crt	rootfs-ca
+etc/ssl/certs/Telia_Root_CA_v2.pem	link	../../../usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt	rootfs-ca
+etc/ssl/certs/TrustAsia_Global_Root_CA_G3.pem	link	../../../usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt	rootfs-ca
+etc/ssl/certs/TrustAsia_Global_Root_CA_G4.pem	link	../../../usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt	rootfs-ca
+etc/ssl/certs/TrustAsia_TLS_ECC_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/TrustAsia_TLS_ECC_Root_CA.crt	rootfs-ca
+etc/ssl/certs/TrustAsia_TLS_RSA_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/TrustAsia_TLS_RSA_Root_CA.crt	rootfs-ca
+etc/ssl/certs/TunTrust_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt	rootfs-ca
+etc/ssl/certs/UCA_Extended_Validation_Root.pem	link	../../../usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt	rootfs-ca
+etc/ssl/certs/UCA_Global_G2_Root.pem	link	../../../usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt	rootfs-ca
+etc/ssl/certs/USERTrust_ECC_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/USERTrust_RSA_Certification_Authority.pem	link	../../../usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt	rootfs-ca
+etc/ssl/certs/a09a51ae.0	link	D-TRUST_EV_Root_CA_2_2023.pem	rootfs-ca
+etc/ssl/certs/a3418fda.0	link	GTS_Root_R4.pem	rootfs-ca
+etc/ssl/certs/a89d74c2.0	link	SSL.com_TLS_RSA_Root_CA_2022.pem	rootfs-ca
+etc/ssl/certs/a94d09e5.0	link	ACCVRAIZ1.pem	rootfs-ca
+etc/ssl/certs/b0d5255e.0	link	TrustAsia_TLS_RSA_Root_CA.pem	rootfs-ca
+etc/ssl/certs/b0e59380.0	link	GlobalSign_ECC_Root_CA_-_R4.pem	rootfs-ca
+etc/ssl/certs/b433981b.0	link	ANF_Secure_Server_Root_CA.pem	rootfs-ca
+etc/ssl/certs/b7a5b843.0	link	TWCA_Root_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/b81b93f0.0	link	AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.pem	rootfs-ca
+etc/ssl/certs/b8d25de6.0	link	TWCA_CYBER_Root_CA.pem	rootfs-ca
+etc/ssl/certs/bf53fb88.0	link	Microsoft_RSA_Root_Certificate_Authority_2017.pem	rootfs-ca
+etc/ssl/certs/c01eb047.0	link	UCA_Global_G2_Root.pem	rootfs-ca
+etc/ssl/certs/c28a8a30.0	link	D-TRUST_Root_Class_3_CA_2_2009.pem	rootfs-ca
+etc/ssl/certs/ca-certificates.crt	file		rootfs-ca
+etc/ssl/certs/cbf06781.0	link	Go_Daddy_Root_Certificate_Authority_-_G2.pem	rootfs-ca
+etc/ssl/certs/cc450945.0	link	Izenpe.com.pem	rootfs-ca
+etc/ssl/certs/cd58d51e.0	link	Security_Communication_RootCA2.pem	rootfs-ca
+etc/ssl/certs/cd8c0d63.0	link	AC_RAIZ_FNMT-RCM.pem	rootfs-ca
+etc/ssl/certs/ce5e74ef.0	link	Amazon_Root_CA_1.pem	rootfs-ca
+etc/ssl/certs/certSIGN_Root_CA_G2.pem	link	../../../usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt	rootfs-ca
+etc/ssl/certs/d4dae3dd.0	link	D-TRUST_Root_Class_3_CA_2_EV_2009.pem	rootfs-ca
+etc/ssl/certs/d52c538d.0	link	DigiCert_TLS_RSA4096_Root_G5.pem	rootfs-ca
+etc/ssl/certs/d6325660.0	link	COMODO_RSA_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/da0cfd1d.0	link	Sectigo_Public_Server_Authentication_Root_E46.pem	rootfs-ca
+etc/ssl/certs/dc4d6a89.0	link	GlobalSign_Root_CA_-_R6.pem	rootfs-ca
+etc/ssl/certs/dd8e9d41.0	link	DigiCert_Global_Root_G3.pem	rootfs-ca
+etc/ssl/certs/ddcda989.0	link	Telekom_Security_TLS_ECC_Root_2020.pem	rootfs-ca
+etc/ssl/certs/de6d66f3.0	link	Amazon_Root_CA_4.pem	rootfs-ca
+etc/ssl/certs/e-Szigno_Root_CA_2017.pem	link	../../../usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt	rootfs-ca
+etc/ssl/certs/e-Szigno_TLS_Root_CA_2023.pem	link	../../../usr/share/ca-certificates/mozilla/e-Szigno_TLS_Root_CA_2023.crt	rootfs-ca
+etc/ssl/certs/e18bfb83.0	link	QuoVadis_Root_CA_3_G3.pem	rootfs-ca
+etc/ssl/certs/e35234b1.0	link	Certum_Trusted_Root_CA.pem	rootfs-ca
+etc/ssl/certs/e73d606e.0	link	OISTE_WISeKey_Global_Root_GB_CA.pem	rootfs-ca
+etc/ssl/certs/e868b802.0	link	e-Szigno_Root_CA_2017.pem	rootfs-ca
+etc/ssl/certs/e8de2f56.0	link	Buypass_Class_3_Root_CA.pem	rootfs-ca
+etc/ssl/certs/ecccd8db.0	link	HARICA_TLS_ECC_Root_CA_2021.pem	rootfs-ca
+etc/ssl/certs/ed858448.0	link	vTrus_ECC_Root_CA.pem	rootfs-ca
+etc/ssl/certs/eed8c118.0	link	COMODO_ECC_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/ef954a4e.0	link	IdenTrust_Commercial_Root_CA_1.pem	rootfs-ca
+etc/ssl/certs/emSign_ECC_Root_CA_-_C3.pem	link	../../../usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt	rootfs-ca
+etc/ssl/certs/emSign_Root_CA_-_C1.pem	link	../../../usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt	rootfs-ca
+etc/ssl/certs/emSign_Root_CA_-_G1.pem	link	../../../usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt	rootfs-ca
+etc/ssl/certs/f0c70a8d.0	link	SSL.com_EV_Root_Certification_Authority_ECC.pem	rootfs-ca
+etc/ssl/certs/f30dd6ad.0	link	USERTrust_ECC_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/f44703f1.0	link	e-Szigno_TLS_Root_CA_2023.pem	rootfs-ca
+etc/ssl/certs/f51bb24c.0	link	Certigna_Root_CA.pem	rootfs-ca
+etc/ssl/certs/faf4fe6b.0	link	Telia_EC_TLS_Root_CA_v3.pem	rootfs-ca
+etc/ssl/certs/fb717492.0	link	Atos_TrustedRoot_Root_CA_ECC_TLS_2021.pem	rootfs-ca
+etc/ssl/certs/fc5a8f99.0	link	USERTrust_RSA_Certification_Authority.pem	rootfs-ca
+etc/ssl/certs/fd64f3fc.0	link	TunTrust_Root_CA.pem	rootfs-ca
+etc/ssl/certs/fe8a2cd8.0	link	SZAFIR_ROOT_CA2.pem	rootfs-ca
+etc/ssl/certs/feffd413.0	link	GlobalSign_Root_E46.pem	rootfs-ca
+etc/ssl/certs/ff34af3f.0	link	TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.pem	rootfs-ca
+etc/ssl/certs/ffdd40f9.0	link	D-TRUST_BR_Root_CA_2_2023.pem	rootfs-ca
+etc/ssl/certs/vTrus_ECC_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt	rootfs-ca
+etc/ssl/certs/vTrus_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt	rootfs-ca
+etc/ssl/ct_log_list.cnf	file		buildroot:libopenssl
+etc/ssl/ct_log_list.cnf.dist	file		buildroot:libopenssl
+etc/ssl/misc/tsget.pl	file		buildroot:libopenssl
+etc/ssl/openssl.cnf	file		buildroot:libopenssl
+etc/ssl/openssl.cnf.dist	file		buildroot:libopenssl
+etc/sudo.conf	file		buildroot:sudo
+etc/sudoers	file		overlay-auth
+etc/timezone	file		rootfs-timezone
+etc/unbound/openssl.cnf	file		overlay-network
+etc/unbound/quad9-853.conf	file		overlay-network
+etc/unbound/root.key	file		overlay-network
+etc/unbound/unbound.conf	file		overlay-network
+lib/dhcpcd/dhcpcd-hooks/01-test	file		buildroot:dhcpcd
+lib/dhcpcd/dhcpcd-hooks/20-resolv.conf	file		buildroot:dhcpcd
+lib/dhcpcd/dhcpcd-hooks/30-hostname	file		buildroot:dhcpcd
+lib/dhcpcd/dhcpcd-run-hooks	file		buildroot:dhcpcd
+lib/firmware/bmi270-init-data.fw	file		rootfs-firmware
+lib/firmware/brcm/BCM43430A1.hcd	file		rootfs-firmware
+lib/firmware/brcm/BCM43430B0.hcd	file		rootfs-firmware
+lib/firmware/brcm/BCM4343A2.hcd	file		rootfs-firmware
+lib/firmware/brcm/brcmfmac43430-sdio.bin	link	../cypress/cyfmac43430-sdio.bin	rootfs-firmware
+lib/firmware/brcm/brcmfmac43430-sdio.clm_blob	link	../cypress/cyfmac43430-sdio.clm_blob	rootfs-firmware
+lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,0-compute-module.bin	link	brcmfmac43436s-sdio.bin	rootfs-firmware
+lib/firmware/brcm/brcmfmac43430-sdio.raspberrypi,0-compute-module.txt	link	brcmfmac43436s-sdio.nolpo.txt	rootfs-firmware
+lib/firmware/brcm/brcmfmac43430-sdio.txt	file		rootfs-firmware
+lib/firmware/brcm/brcmfmac43436s-sdio.bin	file		rootfs-firmware
+lib/firmware/brcm/brcmfmac43436s-sdio.nolpo.txt	file		rootfs-firmware
+lib/firmware/brcm/brcmfmac43436s-sdio.raspberrypi,0-compute-module.bin	link	brcmfmac43436s-sdio.bin	rootfs-firmware
+lib/firmware/brcm/brcmfmac43436s-sdio.raspberrypi,0-compute-module.txt	link	brcmfmac43436s-sdio.nolpo.txt	rootfs-firmware
+lib/firmware/brcm/brcmfmac43436s-sdio.txt	file		rootfs-firmware
+lib/firmware/brcm/brcmfmac43439-sdio.bin	link	../cypress/cyfmac43439-sdio.bin	rootfs-firmware
+lib/firmware/brcm/brcmfmac43439-sdio.clm_blob	link	../cypress/cyfmac43439-sdio.clm_blob	rootfs-firmware
+lib/firmware/brcm/brcmfmac43439-sdio.txt	link	../cypress/cyfmac43439-sdio.txt	rootfs-firmware
+lib/firmware/cardputerzero,st7789v_lcd.bin	file		rootfs-firmware
+lib/firmware/cypress/cyfmac43430-sdio.bin	file		rootfs-firmware
+lib/firmware/cypress/cyfmac43430-sdio.clm_blob	file		rootfs-firmware
+lib/firmware/cypress/cyfmac43439-sdio.bin	file		rootfs-firmware
+lib/firmware/cypress/cyfmac43439-sdio.clm_blob	file		rootfs-firmware
+lib/firmware/cypress/cyfmac43439-sdio.txt	file		rootfs-firmware
+lib/ld-linux-aarch64.so.1	file		buildroot:toolchain-external-bootlin
+lib/libanl.so.1	file		buildroot:toolchain-external-bootlin
+lib/libatomic.so.1	link	libatomic.so.1.2.0	buildroot:toolchain-external-bootlin
+lib/libatomic.so.1.2.0	file		buildroot:toolchain-external-bootlin
+lib/libblkid.so.1	link	libblkid.so.1.1.0	buildroot:util-linux
+lib/libblkid.so.1.1.0	file		buildroot:util-linux
+lib/libc.so.6	file		buildroot:toolchain-external-bootlin
+lib/libdl.so.2	file		buildroot:toolchain-external-bootlin
+lib/libfdisk.so.1	link	libfdisk.so.1.1.0	buildroot:util-linux
+lib/libfdisk.so.1.1.0	file		buildroot:util-linux
+lib/libgcc_s.so.1	file		buildroot:toolchain-external-bootlin
+lib/libm.so.6	file		buildroot:toolchain-external-bootlin
+lib/libmount.so.1	link	libmount.so.1.1.0	buildroot:util-linux
+lib/libmount.so.1.1.0	file		buildroot:util-linux
+lib/libmvec.so.1	file		buildroot:toolchain-external-bootlin
+lib/libnsl.so.1	file		buildroot:toolchain-external-bootlin
+lib/libnss_dns.so.2	file		buildroot:toolchain-external-bootlin
+lib/libnss_files.so.2	file		buildroot:toolchain-external-bootlin
+lib/libpthread.so.0	file		buildroot:toolchain-external-bootlin
+lib/libresolv.so.2	file		buildroot:toolchain-external-bootlin
+lib/librt.so.1	file		buildroot:toolchain-external-bootlin
+lib/libsmartcols.so.1	link	libsmartcols.so.1.1.0	buildroot:util-linux
+lib/libsmartcols.so.1.1.0	file		buildroot:util-linux
+lib/libutil.so.1	file		buildroot:toolchain-external-bootlin
+lib/libuuid.so.1	link	libuuid.so.1.3.0	buildroot:util-linux
+lib/libuuid.so.1.3.0	file		buildroot:util-linux
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-arm64.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-ce-blk.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-ce-ccm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-ce-cipher.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-neon-blk.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/aes-neon-bs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/ghash-ce.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/nhpoly1305-neon.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/sha3-ce.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/sm3-ce.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/arch/arm64/crypto/sm4-ce-cipher.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/adiantum.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/af_alg.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/algif_aead.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/algif_hash.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/algif_rng.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/algif_skcipher.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/asymmetric_keys/pkcs8_key_parser.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/async_tx/async_memcpy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/async_tx/async_pq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/async_tx/async_raid6_recov.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/async_tx/async_tx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/async_tx/async_xor.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/cast5_generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/cast_common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/ccm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/chacha.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/chacha20poly1305.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/cryptd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/crypto_null.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/crypto_user.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/ctr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/deflate.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/drbg.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/ecc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/ecdh_generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/echainiv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/gcm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/geniv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/ghash-generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/jitterentropy_rng.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/lz4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/lz4hc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/md4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/md5.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/nhpoly1305.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/seqiv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/sha3_generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/sm4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/twofish_common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/twofish_generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/wp512.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/crypto/xcbc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/accessibility/speakup/speakup.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/accessibility/speakup/speakup_soft.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/ata/ahci.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/ata/libahci.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/ata/libata.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/ata/sata_mv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/auxdisplay/charlcd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/auxdisplay/hd44780.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/auxdisplay/hd44780_common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/base/regmap/regmap-spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/bcma/bcma.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/block/aoe/aoe.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/block/drbd/drbd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/block/nbd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/block/rbd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/bluetooth/btbcm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/bluetooth/hci_uart.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/bluetooth/hci_vhci.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/cdrom/cdrom.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/broadcom/bcm2835_smi_dev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/raspberrypi-gpiomem.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/tpm/tpm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/tpm/tpm_tis_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/tpm/tpm_tis_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/char/tpm/tpm_tis_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/clk/clk-hog.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/clk/clk-si5351.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/connector/cn.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/firmware/rp1-fw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-fsm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-fxl6408.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-max7300.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-max7301.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-max730x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-pca953x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-pcf857x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpio/gpio-regmap.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/bridge/display-connector.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/bridge/lontium-lt8912b.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/clients/drm_client_lib.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/display/drm_display_helper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/drm_dma_helper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/drm_exec.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/drm_kms_helper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/drm_mipi_dbi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/tiny/panel-mipi-dbi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/gpu/drm/vc4/vc4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-a4tech.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-apple.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-asus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-axff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-belkin.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-betopff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-bigbenff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-cherry.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-chicony.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-cp2112.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-cypress.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-dr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-elecom.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-elo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-emsff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-ezkey.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-gaff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-gembird.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-gyration.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-holtek-kbd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-holtek-mouse.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-holtekff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-kensington.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-keytouch.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-kye.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-lcpower.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-led.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-lg-g15.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-logitech-dj.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-logitech-hidpp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-logitech.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-magicmouse.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-microsoft.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-monterey.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-multitouch.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-nintendo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-ntrig.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-ortek.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-petalynx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-picolcd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-pl.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-playstation.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-arvo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-isku.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-kone.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-koneplus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-konepure.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-kovaplus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-lua.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-pyra.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-ryos.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat-savu.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-roccat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-samsung.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-sjoy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-sony.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-speedlink.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-steam.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-sunplus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-thrustmaster.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-tmff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-topseed.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-twinhan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-uclogic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-waltop.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-wiimote.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-xinmo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-zpff.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/hid-zydacron.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/i2c-hid/i2c-hid-of.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/i2c-hid/i2c-hid.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/uhid.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hid/wacom.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/hwmon/raspberrypi-hwmon.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/algos/i2c-algo-bit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-bcm2708.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-brcmstb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-designware-core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-designware-platform.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-gpio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-robotfuzz-osif.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/busses/i2c-tiny-usb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/i2c-dev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/i2c-mux.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/muxes/i2c-mux-gpmux.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/muxes/i2c-mux-pca954x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/i2c/muxes/i2c-mux-pinctrl.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/accel/adxl355_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/accel/adxl355_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/adc/ad799x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/adc/hx711.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/adc/mcp320x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/adc/mcp3422.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/adc/ti-ads1015.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/buffer/industrialio-buffer-cb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/buffer/industrialio-triggered-buffer.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/buffer/kfifo_buf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/bme680_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/bme680_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/bme680_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/ccs811.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/scd4x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/sgp30.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/sps30.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/chemical/sps30_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/common/inv_sensors/inv_sensors_timestamp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/common/ms_sensors/ms_sensors_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/health/max30102.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/dht11.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/hdc100x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/hdc3020.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/hts221.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/hts221_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/hts221_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/htu21.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/humidity/si7020.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/bno055/bno055.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/bno055/bno055_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/inv_icm42600/inv-icm42600-i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/inv_icm42600/inv-icm42600.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/inv_mpu6050/inv-mpu6050-i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/inv_mpu6050/inv-mpu6050.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/imu/st_lsm6dsx/st_lsm6dsx_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/industrialio-configfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/industrialio-gts-helper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/industrialio-sw-trigger.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/industrialio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/apds9960.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/as73211.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/bh1750.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/tcs3472.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/tsl4531.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/veml6030.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/veml6040.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/veml6070.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/light/veml6075.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/magnetometer/bmc150_magn.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/magnetometer/bmc150_magn_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/pressure/bmp280-i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/pressure/bmp280-spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/pressure/bmp280.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/pressure/ms5637.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/temperature/max31856.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/temperature/maxim_thermocouple.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/temperature/tmp117.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/trigger/iio-trig-hrtimer.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/trigger/iio-trig-interrupt.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/iio/trigger/iio-trig-sysfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/ff-memless.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/gameport/gameport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joydev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/fsia6b.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/iforce/iforce-usb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/iforce/iforce.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/psxpad-spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/sensehat-joystick.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/joystick/xpad.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/keyboard/cap11xx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/keyboard/gpio_keys.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/keyboard/matrix_keypad.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/keyboard/tca8418_keypad.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/matrix-keymap.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/misc/pwm-beeper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/misc/rotary_encoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/misc/uinput.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/serio/serio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/serio/serio_raw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/input/serio/serport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/led-class-multicolor.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/leds-is31fl32xx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/leds-pca9532.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/leds-pca955x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/leds-pca963x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/trigger/ledtrig-camera.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/trigger/ledtrig-netdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/trigger/ledtrig-pattern.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/leds/trigger/ledtrig-transient.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mailbox/rp1-mailbox.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/bcache/bcache.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-bio-prison.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-cache-smq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-cache.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-delay.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-integrity.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-log-userspace.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-log.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-mirror.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-multipath.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-raid.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-region-hash.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-round-robin.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-snapshot.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-thin-pool.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-writecache.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/dm-zero.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/md-mod.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/persistent-data/dm-persistent-data.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/raid0.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/raid1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/raid10.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/md/raid456.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/cec/core/cec.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/common/videobuf2/videobuf2-common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/common/videobuf2/videobuf2-dma-contig.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/common/videobuf2/videobuf2-memops.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/common/videobuf2/videobuf2-v4l2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/i2c/imx219.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/mc/mc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/platform/broadcom/bcm2835-unicam.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/gpio-ir-recv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-imon-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-jvc-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-mce_kbd-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-nec-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-rc5-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-rc6-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-sanyo-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-sharp-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-sony-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/ir-xmp-decoder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/pwm-ir-tx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/rc/rc-loopback.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/v4l2-core/v4l2-async.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/v4l2-core/v4l2-cci.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/v4l2-core/v4l2-dv-timings.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/v4l2-core/v4l2-fwnode.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/media/v4l2-core/videodev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mfd/simple-mfd-i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mfd/wl1273-core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/misc/bcm2835_smi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/misc/eeprom/at24.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/misc/eeprom/at25.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mmc/host/mmc_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mmc/host/of_mmc_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/chips/chipreg.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/devices/block2mtd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/mtd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/mtd_blkdevs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/mtdblock.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/nand/nandcore.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/nand/spi/spinand.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/parsers/ofpart.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/spi-nor/spi-nor.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mtd/ubi/ubi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mux/mux-core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/mux/mux-gpio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/bonding/bonding.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/dsa/microchip/ksz_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/dsa/microchip/ksz_switch.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/dummy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ethernet/adi/adin1110.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/gtp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ifb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ipvlan/ipvlan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/macvlan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/macvtap.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/mdio/mdio-bitbang.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/netconsole.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ovpn/ovpn.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/pcs/pcs_xpcs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/phy/ax88796b.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/phy/realtek/realtek.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/bsd_comp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/ppp_async.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/ppp_deflate.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/ppp_generic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/ppp_mppe.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/ppp_synctty.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/pppoe.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/ppp/pppox.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/slip/slhc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/slip/slip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/tap.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/tun.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/aqc111.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/asix.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/ax88179_178a.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/catc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cdc_eem.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cdc_ether.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cdc_mbim.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cdc_ncm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cdc_subset.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/cx82310_eth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/dm9601.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/gl620a.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/hso.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/huawei_cdc_ncm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/int51x1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/ipheth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/kalmia.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/kaweth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/lg-vl600.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/mcs7830.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/net1080.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/pegasus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/plusb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/qmi_wwan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/r8152.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/r8153_ecm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/rndis_host.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/rtl8150.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/sierra_net.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/smsc75xx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/smsc95xx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/sr9700.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/sr9800.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/usbnet.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/usb/zaurus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/veth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/vrf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/vsockmon.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/vxlan/vxlan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireguard/wireguard.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/b43/b43.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/b43legacy/b43legacy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bca/brcmfmac-bca.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/brcmfmac.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cyw/brcmfmac-cyw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac/wcc/brcmfmac-wcc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/broadcom/brcm80211/brcmutil/brcmutil.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/net/wireless/virtual/mac80211_hwsim.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/nvmem/nvmem-rmem.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/perf/raspberrypi_axi_monitor.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pinctrl/pinctrl-mcp23s08.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pinctrl/pinctrl-mcp23s08_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pinctrl/pinctrl-mcp23s08_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/power/supply/gpio-charger.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/power/supply/ltc2941-battery-gauge.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/power/supply/max17040_battery.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pps/clients/pps-gpio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pps/clients/pps-ldisc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pwm/pwm-bcm2835.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pwm/pwm-gpio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/pwm/pwm-pca9685.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/iscsi_boot_sysfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/iscsi_tcp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/libiscsi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/libiscsi_tcp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/sg.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/sr_mod.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/scsi/st.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spi-bcm2835aux.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spi-bitbang.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spi-dw-mmio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spi-dw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spi-gpio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/spi/spidev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/ssb/ssb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/staging/fbtft/fb_st7789v.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/staging/fbtft/fbtft.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/tty/serial/rpi-fw-uart.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/tty/serial/sc16is7xx.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/tty/serial/sc16is7xx_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/tty/serial/sc16is7xx_spi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/uio/uio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/uio/uio_pdrv_genirq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/class/cdc-acm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/class/cdc-wdm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/class/usblp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/class/usbtmc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/u_audio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/u_ether.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/u_serial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_acm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_ecm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_ecm_subset.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_eem.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_fs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_hid.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_mass_storage.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_midi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_midi2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_ncm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_obex.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_printer.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_rndis.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_serial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_ss_lb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_uac1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/function/usb_f_uac2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/gadget/libcomposite.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/host/xhci-pci-renesas.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/image/mdc800.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/image/microtek.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/misc/ezusb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/mon/usbmon.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/aircable.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ark3116.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/belkin_sa.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ch341.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/cp210x.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/cyberjack.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/cypress_m8.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/digi_acceleport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/empeg.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/f81232.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/f81534.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ftdi_sio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/garmin_gps.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/io_edgeport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/io_ti.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ipaq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ipw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ir-usb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/iuu_phoenix.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/keyspan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/keyspan_pda.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/kl5kusb105.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/kobil_sct.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/mct_u232.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/metro-usb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/mos7720.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/mos7840.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/mxuport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/navman.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/omninet.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/opticon.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/option.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/oti6858.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/pl2303.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/qcaux.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/qcserial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/quatech2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/safe_serial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/sierra.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/spcp8x5.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ssu100.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/symbolserial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/ti_usb_3410_5052.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/upd78f0730.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/usb-serial-simple.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/usb_debug.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/usb_wwan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/usbserial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/visor.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/whiteheat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/wishbone-serial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/xr_serial.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/serial/xsens_mt.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-alauda.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-cypress.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-datafab.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-eneub6250.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-freecom.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-isd200.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-jumpshot.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-karma.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-onetouch.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-realtek.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-sddr09.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-sddr55.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/storage/ums-usbat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/typec/tcpm/fusb302.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/typec/tcpm/tcpm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/typec/typec.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/usbip/usbip-core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/usbip/usbip-host.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/usbip/usbip-vudc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/usb/usbip/vhci-hcd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/vhost/vhost.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/vhost/vhost_iotlb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/vhost/vhost_net.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/vhost/vhost_vsock.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/backlight/backlight.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/backlight/gpio_backlight.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/backlight/lm3630a_bl.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/backlight/pwm_bl.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/backlight/rpi_backlight.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/fbdev/rpisense-fb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/video/fbdev/ssd1307fb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/drivers/watchdog/gpio_wdt.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/binfmt_misc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/cachefiles/cachefiles.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/ceph/ceph.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/dlm/dlm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/ecryptfs/ecryptfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/efivarfs/efivarfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/exfat/exfat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/fuse/cuse.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/fuse/fuse.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/hfs/hfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/hfsplus/hfsplus.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/isofs/isofs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/jffs2/jffs2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/netfs/netfs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nfsd/nfsd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp1250.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp1251.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp1255.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp737.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp775.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp850.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp852.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp855.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp857.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp860.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp861.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp862.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp863.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp864.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp865.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp866.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp869.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp874.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp932.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp936.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp949.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_cp950.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_euc-jp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-13.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-14.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-15.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-3.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-5.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-7.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_iso8859-9.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_koi8-r.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_koi8-ru.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_koi8-u.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_ucs2_utils.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/nls/nls_utf8.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/ntfs3/ntfs3.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/quota/quota_tree.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/quota/quota_v1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/quota/quota_v2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/smb/common/cifs_md4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/smb/server/ksmbd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/ubifs/ubifs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/udf/udf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/fs/unicode/utf8data.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/kernel/configs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crc/crc-ccitt.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crc/crc-itu-t.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crc/crc7.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crc/crc8.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/gf128mul.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libarc4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libchacha.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libchacha20poly1305.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libcurve25519.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libmd5.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libpoly1305.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/crypto/libsm3.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/lru_cache.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/lz4/lz4hc_compress.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/math/cordic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/ts_bm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/ts_fsm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/lib/ts_kmp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/6lowpan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_dest.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_fragment.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_hop.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_mobility.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_routing.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/6lowpan/nhc_udp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/802/garp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/802/psnap.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/802/stp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/8021q/8021q.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/appletalk/appletalk.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/batman-adv/batman-adv.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bluetooth/bluetooth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bluetooth/bluetooth_6lowpan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bluetooth/bnep/bnep.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bluetooth/hidp/hidp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bluetooth/rfcomm/rfcomm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/br_netfilter.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/bridge.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_802_3.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_among.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_arp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_arpreply.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_dnat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_ip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_ip6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_limit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_log.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_mark.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_mark_m.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_nflog.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_pkttype.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_redirect.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_snat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_stp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/ebt_vlan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/nf_conntrack_bridge.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/nft_meta_bridge.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/bridge/netfilter/nft_reject_bridge.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ceph/libceph.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/core/pktgen.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/dsa/dsa_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/dsa/tag_ksz.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/dsa/tag_none.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ah4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/esp4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/fou.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/gre.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/inet_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ip_gre.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ip_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ip_vti.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ipcomp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/ipip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/arpt_mangle.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/ipt_ECN.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/ipt_REJECT.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/ipt_SYNPROXY.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/ipt_ah.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/ipt_rpfilter.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_dup_ipv4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_nat_h323.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_nat_pptp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_nat_snmp_basic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_socket_ipv4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nf_tproxy_ipv4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nft_dup_ipv4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/netfilter/nft_fib_ipv4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tcp_bbr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tcp_bic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tcp_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tcp_htcp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tcp_westwood.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/tunnel4.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/udp_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv4/xfrm4_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ah6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/esp6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/esp6_offload.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/fou6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ila/ila.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ip6_gre.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ip6_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ip6_udp_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ip6_vti.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/ipcomp6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_NPT.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_REJECT.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_SYNPROXY.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_ah.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_eui64.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_frag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_hbh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_ipv6header.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_mh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_rpfilter.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_rt.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/ip6t_srh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/nf_dup_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/nf_socket_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/nf_tproxy_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/nft_dup_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/netfilter/nft_fib_ipv6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/sit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/tunnel6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/ipv6/xfrm6_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/key/af_key.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_eth.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_ip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_ip6.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_netlink.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/l2tp/l2tp_ppp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/llc/llc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/mac80211/mac80211.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/mpls/mpls_gso.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/mptcp/mptcp_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_bitmap_ip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_bitmap_ipmac.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_bitmap_port.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_ip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_ipport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_ipportip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_ipportnet.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_net.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_netiface.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_hash_netport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipset/ip_set_list_set.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_dh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_ftp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_lblc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_lblcr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_lc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_nq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_pe_sip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_rr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_sed.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_sh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_wlc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/ipvs/ip_vs_wrr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conncount.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_amanda.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_broadcast.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_ftp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_h323.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_irc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_netbios_ns.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_netlink.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_pptp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_sane.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_sip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_snmp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_conntrack_tftp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_dup_netdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_flow_table.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_flow_table_inet.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_log_syslog.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat_amanda.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat_ftp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat_irc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat_sip.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_nat_tftp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nf_synproxy_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nfnetlink_acct.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nfnetlink_log.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nfnetlink_osf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nfnetlink_queue.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_chain_nat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_compat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_connlimit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_dup_netdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_fib.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_fib_inet.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_fib_netdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_flow_offload.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_fwd_netdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_hash.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_limit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_log.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_masq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_nat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_numgen.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_osf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_queue.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_quota.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_redir.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_socket.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_synproxy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_tproxy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_tunnel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/nft_xfrm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/x_tables.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_CHECKSUM.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_CLASSIFY.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_CT.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_DSCP.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_HL.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_HMARK.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_IDLETIMER.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_LED.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_LOG.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_MASQUERADE.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_NETMAP.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_NFLOG.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_NFQUEUE.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_RATEEST.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_REDIRECT.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_TCPMSS.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_TCPOPTSTRIP.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_TEE.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_TPROXY.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_addrtype.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_bpf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_cluster.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_comment.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_connbytes.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_connlabel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_connlimit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_connmark.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_conntrack.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_cpu.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_dccp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_devgroup.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_dscp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_ecn.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_esp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_hashlimit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_helper.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_hl.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_iprange.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_ipvs.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_l2tp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_length.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_limit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_mac.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_mark.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_multiport.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_nat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_nfacct.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_osf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_owner.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_physdev.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_pkttype.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_policy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_quota.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_rateest.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_realm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_recent.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_sctp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_set.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_socket.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_state.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_statistic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_string.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_tcpmss.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_tcpudp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_time.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/netfilter/xt_u32.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/nsh/nsh.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/openvswitch/openvswitch.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/openvswitch/vport-gre.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/openvswitch/vport-vxlan.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/rfkill/rfkill.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_csum.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_ctinfo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_gact.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_mirred.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_nat.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_pedit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_police.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_simple.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/act_skbedit.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_basic.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_cgroup.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_flow.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_flower.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_fw.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_matchall.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_route.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/cls_u32.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_cmp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_ipset.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_meta.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_nbyte.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_text.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/em_u32.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_cake.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_choke.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_codel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_drr.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_fq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_fq_codel.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_gred.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_hfsc.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_hhf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_htb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_ingress.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_mqprio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_mqprio_lib.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_multiq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_netem.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_pie.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_plug.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_prio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_qfq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_red.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_sfb.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_sfq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_tbf.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sched/sch_teql.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sctp/sctp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/sctp/sctp_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/tls/tls.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/unix/unix_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/vmw_vsock/vmw_vsock_virtio_transport_common.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/vmw_vsock/vsock.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/vmw_vsock/vsock_diag.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/vmw_vsock/vsock_loopback.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/wireless/cfg80211.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/xfrm/xfrm_algo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/xfrm/xfrm_interface.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/xfrm/xfrm_ipcomp.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/net/xfrm/xfrm_user.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/oss/snd-pcm-oss.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq-dummy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq-midi-event.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq-midi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq-ump-client.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq-virmidi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/seq/snd-seq.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-hrtimer.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-hwdep.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-pcm-dmaengine.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-pcm.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-rawmidi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-seq-device.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-timer.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd-ump.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/core/snd.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/drivers/snd-aloop.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/drivers/snd-dummy.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/drivers/snd-virmidi.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/bcm/snd-soc-bcm2835-i2s.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/codecs/snd-soc-es8389.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/codecs/snd-soc-hdmi-codec.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/codecs/snd-soc-tpa6130a2.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/dwc/designware_i2s.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/generic/snd-soc-audio-graph-card.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/generic/snd-soc-simple-card-utils.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/generic/snd-soc-simple-card.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/soc/snd-soc-core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/usb/snd-usb-audio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/kernel/sound/usb/snd-usbmidi-lib.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.alias	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.builtin	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.builtin.modinfo	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.dep	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.devname	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.order	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.softdep	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.symbols	file		rootfs-kernel
+lib/modules/6.18.64-v8/modules.weakdep	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bmc150_magn.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bmc150_magn_bmi270.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bmc150_magn_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bmi270_core.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bmi270_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bq27xxx_battery.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/bq27xxx_battery_i2c.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/cardputerzero-audio.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/es8389_m5stack.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/gpio-forwarder.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/m5ioe1.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/panel-mipi-dbi-m.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/powerfail_suo.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/pwm_bl_m5stack.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/simple-amplifier.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/st7789v_m5stack.ko.xz	file		rootfs-kernel
+lib/modules/6.18.64-v8/updates/tca8418_keypad_m5stack.ko.xz	file		rootfs-kernel
+lib64	link	lib	buildroot:skeleton-init-common
+linuxrc	link	bin/busybox	rootfs-applets
+sbin/arp	link	../bin/busybox	rootfs-applets
+sbin/badblocks	file		buildroot:e2fsprogs
+sbin/blkdiscard	file		buildroot:util-linux
+sbin/blkid	file		buildroot:util-linux
+sbin/blkpr	file		buildroot:util-linux
+sbin/blkzone	file		buildroot:util-linux
+sbin/blockdev	file		buildroot:util-linux
+sbin/chcpu	file		buildroot:util-linux
+sbin/ctrlaltdel	file		buildroot:util-linux
+sbin/devmem	link	../bin/busybox	rootfs-applets
+sbin/dhcpcd	file		buildroot:dhcpcd
+sbin/dumpe2fs	file		buildroot:e2fsprogs
+sbin/e2freefrag	file		buildroot:e2fsprogs
+sbin/e2fsck	file		buildroot:e2fsprogs
+sbin/e2label	link	tune2fs	buildroot:e2fsprogs
+sbin/e2mmpstatus	link	dumpe2fs	buildroot:e2fsprogs
+sbin/e2undo	file		buildroot:e2fsprogs
+sbin/e4crypt	file		buildroot:e2fsprogs
+sbin/fdisk	file		buildroot:util-linux
+sbin/filefrag	file		buildroot:e2fsprogs
+sbin/findfs	file		buildroot:util-linux
+sbin/freeramdisk	link	../bin/busybox	rootfs-applets
+sbin/fsck	file		buildroot:e2fsprogs
+sbin/fsck.ext2	link	e2fsck	buildroot:e2fsprogs
+sbin/fsck.ext3	link	e2fsck	buildroot:e2fsprogs
+sbin/fsck.ext4	link	e2fsck	buildroot:e2fsprogs
+sbin/fsfreeze	file		buildroot:util-linux
+sbin/fstrim	file		buildroot:util-linux
+sbin/getty	link	../bin/busybox	rootfs-applets
+sbin/halt	link	../bin/busybox	rootfs-applets
+sbin/hdparm	link	../bin/busybox	rootfs-applets
+sbin/hwclock	link	../bin/busybox	rootfs-applets
+sbin/ifconfig	link	../bin/busybox	rootfs-applets
+sbin/ifdown	link	../bin/busybox	rootfs-applets
+sbin/ifup	link	../bin/busybox	rootfs-applets
+sbin/init	link	../bin/busybox	rootfs-applets
+sbin/insmod	link	../bin/busybox	rootfs-applets
+sbin/ip	link	../bin/busybox	rootfs-applets
+sbin/ipaddr	link	../bin/busybox	rootfs-applets
+sbin/iplink	link	../bin/busybox	rootfs-applets
+sbin/ipneigh	link	../bin/busybox	rootfs-applets
+sbin/iproute	link	../bin/busybox	rootfs-applets
+sbin/iprule	link	../bin/busybox	rootfs-applets
+sbin/iptunnel	link	../bin/busybox	rootfs-applets
+sbin/klogd	link	../bin/busybox	rootfs-applets
+sbin/loadkmap	link	../bin/busybox	rootfs-applets
+sbin/logsave	file		buildroot:e2fsprogs
+sbin/losetup	link	../bin/busybox	rootfs-applets
+sbin/lsmod	link	../bin/busybox	rootfs-applets
+sbin/makedevs	link	../bin/busybox	rootfs-applets
+sbin/mdev	link	../bin/busybox	rootfs-applets
+sbin/mkdosfs	link	../bin/busybox	rootfs-applets
+sbin/mke2fs	file		buildroot:e2fsprogs
+sbin/mkfs	file		buildroot:util-linux
+sbin/mkfs.ext2	link	mke2fs	buildroot:e2fsprogs
+sbin/mkfs.ext3	link	mke2fs	buildroot:e2fsprogs
+sbin/mkfs.ext4	link	mke2fs	buildroot:e2fsprogs
+sbin/mklost+found	file		buildroot:e2fsprogs
+sbin/mkswap	file		buildroot:util-linux
+sbin/modprobe	link	../bin/busybox	rootfs-applets
+sbin/nameif	link	../bin/busybox	rootfs-applets
+sbin/pivot_root	link	../bin/busybox	rootfs-applets
+sbin/poweroff	link	../bin/busybox	rootfs-applets
+sbin/reboot	link	../bin/busybox	rootfs-applets
+sbin/resize2fs	file		buildroot:e2fsprogs
+sbin/rmmod	link	../bin/busybox	rootfs-applets
+sbin/route	link	../bin/busybox	rootfs-applets
+sbin/run-init	link	../bin/busybox	rootfs-applets
+sbin/runlevel	link	../bin/busybox	rootfs-applets
+sbin/setconsole	link	../bin/busybox	rootfs-applets
+sbin/sfdisk	file		buildroot:util-linux
+sbin/start-stop-daemon	link	../bin/busybox	rootfs-applets
+sbin/sulogin	link	../bin/busybox	rootfs-applets
+sbin/swaplabel	file		buildroot:util-linux
+sbin/swapoff	file		buildroot:util-linux
+sbin/swapon	file		buildroot:util-linux
+sbin/switch_root	link	../bin/busybox	rootfs-applets
+sbin/sysctl	link	../bin/busybox	rootfs-applets
+sbin/syslogd	link	../bin/busybox	rootfs-applets
+sbin/tune2fs	file		buildroot:e2fsprogs
+sbin/udhcpc	link	../bin/busybox	rootfs-applets
+sbin/uevent	link	../bin/busybox	rootfs-applets
+sbin/vconfig	link	../bin/busybox	rootfs-applets
+sbin/watchdog	link	../bin/busybox	rootfs-applets
+usr/bin/[	link	../../bin/busybox	rootfs-applets
+usr/bin/[[	link	../../bin/busybox	rootfs-applets
+usr/bin/ar	link	../../bin/busybox	rootfs-applets
+usr/bin/argon2	file		buildroot:libargon2
+usr/bin/ascii	link	../../bin/busybox	rootfs-applets
+usr/bin/awk	link	../../bin/busybox	rootfs-applets
+usr/bin/basename	link	../../bin/busybox	rootfs-applets
+usr/bin/bc	link	../../bin/busybox	rootfs-applets
+usr/bin/bits	file		buildroot:util-linux
+usr/bin/btrfs	file		buildroot:btrfs-progs
+usr/bin/btrfs-convert	file		buildroot:btrfs-progs
+usr/bin/btrfs-find-root	file		buildroot:btrfs-progs
+usr/bin/btrfs-image	file		buildroot:btrfs-progs
+usr/bin/btrfs-map-logical	file		buildroot:btrfs-progs
+usr/bin/btrfs-select-super	file		buildroot:btrfs-progs
+usr/bin/btrfsck	link	btrfs	buildroot:btrfs-progs
+usr/bin/btrfstune	file		buildroot:btrfs-progs
+usr/bin/bunzip2	link	../../bin/busybox	rootfs-applets
+usr/bin/bzcat	link	../../bin/busybox	rootfs-applets
+usr/bin/choom	file		buildroot:util-linux
+usr/bin/chrt	link	../../bin/busybox	rootfs-applets
+usr/bin/cksum	link	../../bin/busybox	rootfs-applets
+usr/bin/clear	link	../../bin/busybox	rootfs-applets
+usr/bin/cmp	link	../../bin/busybox	rootfs-applets
+usr/bin/col	file		buildroot:util-linux
+usr/bin/colcrt	file		buildroot:util-linux
+usr/bin/colrm	file		buildroot:util-linux
+usr/bin/column	file		buildroot:util-linux
+usr/bin/crc32	link	../../bin/busybox	rootfs-applets
+usr/bin/crontab	link	../../bin/busybox	rootfs-applets
+usr/bin/cut	link	../../bin/busybox	rootfs-applets
+usr/bin/cvtsudoers	file		buildroot:sudo
+usr/bin/dc	link	../../bin/busybox	rootfs-applets
+usr/bin/diff	link	../../bin/busybox	rootfs-applets
+usr/bin/dirname	link	../../bin/busybox	rootfs-applets
+usr/bin/dos2unix	link	../../bin/busybox	rootfs-applets
+usr/bin/du	link	../../bin/busybox	rootfs-applets
+usr/bin/eject	link	../../bin/busybox	rootfs-applets
+usr/bin/enosys	file		buildroot:util-linux
+usr/bin/env	link	../../bin/busybox	rootfs-applets
+usr/bin/exch	file		buildroot:util-linux
+usr/bin/expr	link	../../bin/busybox	rootfs-applets
+usr/bin/factor	link	../../bin/busybox	rootfs-applets
+usr/bin/fadvise	file		buildroot:util-linux
+usr/bin/fallocate	link	../../bin/busybox	rootfs-applets
+usr/bin/fincore	file		buildroot:util-linux
+usr/bin/find	link	../../bin/busybox	rootfs-applets
+usr/bin/flock	file		buildroot:util-linux
+usr/bin/fold	link	../../bin/busybox	rootfs-applets
+usr/bin/free	link	../../bin/busybox	rootfs-applets
+usr/bin/fsck.btrfs	file		buildroot:btrfs-progs
+usr/bin/fuser	link	../../bin/busybox	rootfs-applets
+usr/bin/gapplication	file		buildroot:libglib2
+usr/bin/gdbus	file		buildroot:libglib2
+usr/bin/getfattr	link	../../bin/busybox	rootfs-applets
+usr/bin/getopt	file		buildroot:util-linux
+usr/bin/gi-compile-repository	file		buildroot:libglib2
+usr/bin/gi-decompile-typelib	file		buildroot:libglib2
+usr/bin/gi-inspect-typelib	file		buildroot:libglib2
+usr/bin/gio	file		buildroot:libglib2
+usr/bin/gio-querymodules	file		buildroot:libglib2
+usr/bin/gresource	file		buildroot:libglib2
+usr/bin/gsettings	file		buildroot:libglib2
+usr/bin/head	link	../../bin/busybox	rootfs-applets
+usr/bin/hexdump	file		buildroot:util-linux
+usr/bin/hexedit	link	../../bin/busybox	rootfs-applets
+usr/bin/hostid	link	../../bin/busybox	rootfs-applets
+usr/bin/id	link	../../bin/busybox	rootfs-applets
+usr/bin/install	link	../../bin/busybox	rootfs-applets
+usr/bin/ipcrm	link	../../bin/busybox	rootfs-applets
+usr/bin/ipcs	link	../../bin/busybox	rootfs-applets
+usr/bin/ir-ctl	file		buildroot:libv4l
+usr/bin/ir-keytable	file		buildroot:libv4l
+usr/bin/isosize	file		buildroot:util-linux
+usr/bin/json-glib-format	file		buildroot:json-glib
+usr/bin/json-glib-validate	file		buildroot:json-glib
+usr/bin/killall	link	../../bin/busybox	rootfs-applets
+usr/bin/last	link	../../bin/busybox	rootfs-applets
+usr/bin/ldd	file		buildroot:toolchain-external-bootlin
+usr/bin/less	link	../../bin/busybox	rootfs-applets
+usr/bin/linux32	link	setarch	buildroot:util-linux
+usr/bin/linux64	link	setarch	buildroot:util-linux
+usr/bin/loadkeys	file		buildroot:kbd
+usr/bin/logger	link	../../bin/busybox	rootfs-applets
+usr/bin/logname	link	../../bin/busybox	rootfs-applets
+usr/bin/look	file		buildroot:util-linux
+usr/bin/lsblk	link	../../bin/busybox	rootfs-applets
+usr/bin/lsclocks	file		buildroot:util-linux
+usr/bin/lscpu	file		buildroot:util-linux
+usr/bin/lsipc	file		buildroot:util-linux
+usr/bin/lsirq	file		buildroot:util-linux
+usr/bin/lslocks	file		buildroot:util-linux
+usr/bin/lsns	file		buildroot:util-linux
+usr/bin/lsof	link	../../bin/busybox	rootfs-applets
+usr/bin/lspci	link	../../bin/busybox	rootfs-applets
+usr/bin/lsscsi	link	../../bin/busybox	rootfs-applets
+usr/bin/lsusb	link	../../bin/busybox	rootfs-applets
+usr/bin/lzcat	link	../../bin/busybox	rootfs-applets
+usr/bin/lzma	link	../../bin/busybox	rootfs-applets
+usr/bin/lzopcat	link	../../bin/busybox	rootfs-applets
+usr/bin/mcookie	file		buildroot:util-linux
+usr/bin/md5sum	link	../../bin/busybox	rootfs-applets
+usr/bin/media-ctl	file		buildroot:libv4l
+usr/bin/mesg	link	../../bin/busybox	rootfs-applets
+usr/bin/microcom	link	../../bin/busybox	rootfs-applets
+usr/bin/mkfifo	link	../../bin/busybox	rootfs-applets
+usr/bin/mkfs.btrfs	file		buildroot:btrfs-progs
+usr/bin/mkpasswd	link	../../bin/busybox	rootfs-applets
+usr/bin/mksquashfs	file		buildroot:squashfs
+usr/bin/msd-console	file		buildroot:msd-console
+usr/bin/namei	file		buildroot:util-linux
+usr/bin/nl	link	../../bin/busybox	rootfs-applets
+usr/bin/nohup	link	../../bin/busybox	rootfs-applets
+usr/bin/nproc	link	../../bin/busybox	rootfs-applets
+usr/bin/nslookup	link	../../bin/busybox	rootfs-applets
+usr/bin/od	link	../../bin/busybox	rootfs-applets
+usr/bin/openssl	file		buildroot:libopenssl
+usr/bin/passwd	file		buildroot:msd-data-unlock
+usr/bin/paste	link	../../bin/busybox	rootfs-applets
+usr/bin/patch	link	../../bin/busybox	rootfs-applets
+usr/bin/pcre2grep	file		buildroot:pcre2
+usr/bin/pcre2test	file		buildroot:pcre2
+usr/bin/printf	link	../../bin/busybox	rootfs-applets
+usr/bin/prlimit	file		buildroot:util-linux
+usr/bin/rauc	file		buildroot:rauc
+usr/bin/readlink	link	../../bin/busybox	rootfs-applets
+usr/bin/realpath	link	../../bin/busybox	rootfs-applets
+usr/bin/renice	file		buildroot:util-linux
+usr/bin/reset	link	../../bin/busybox	rootfs-applets
+usr/bin/resize	link	../../bin/busybox	rootfs-applets
+usr/bin/rev	file		buildroot:util-linux
+usr/bin/scmp_sys_resolver	file		buildroot:libseccomp
+usr/bin/script	file		buildroot:util-linux
+usr/bin/scriptlive	file		buildroot:util-linux
+usr/bin/scriptreplay	file		buildroot:util-linux
+usr/bin/seq	link	../../bin/busybox	rootfs-applets
+usr/bin/setarch	file		buildroot:util-linux
+usr/bin/setfattr	link	../../bin/busybox	rootfs-applets
+usr/bin/setpgid	file		buildroot:util-linux
+usr/bin/setsid	file		buildroot:util-linux
+usr/bin/sha1sum	link	../../bin/busybox	rootfs-applets
+usr/bin/sha256sum	link	../../bin/busybox	rootfs-applets
+usr/bin/sha384sum	link	../../bin/busybox	rootfs-applets
+usr/bin/sha3sum	link	../../bin/busybox	rootfs-applets
+usr/bin/sha512sum	link	../../bin/busybox	rootfs-applets
+usr/bin/shred	link	../../bin/busybox	rootfs-applets
+usr/bin/sort	link	../../bin/busybox	rootfs-applets
+usr/bin/sqfscat	link	unsquashfs	buildroot:squashfs
+usr/bin/sqfstar	link	mksquashfs	buildroot:squashfs
+usr/bin/ssl_server	link	../../bin/busybox	rootfs-applets
+usr/bin/strings	link	../../bin/busybox	rootfs-applets
+usr/bin/sudo	file		buildroot:sudo
+usr/bin/sudoedit	link	sudo	buildroot:sudo
+usr/bin/sudoreplay	file		buildroot:sudo
+usr/bin/svc	link	../../bin/busybox	rootfs-applets
+usr/bin/svok	link	../../bin/busybox	rootfs-applets
+usr/bin/tail	link	../../bin/busybox	rootfs-applets
+usr/bin/tee	link	../../bin/busybox	rootfs-applets
+usr/bin/telnet	link	../../bin/busybox	rootfs-applets
+usr/bin/test	link	../../bin/busybox	rootfs-applets
+usr/bin/tftp	link	../../bin/busybox	rootfs-applets
+usr/bin/time	link	../../bin/busybox	rootfs-applets
+usr/bin/timeout	link	../../bin/busybox	rootfs-applets
+usr/bin/top	link	../../bin/busybox	rootfs-applets
+usr/bin/tr	link	../../bin/busybox	rootfs-applets
+usr/bin/traceroute	link	../../bin/busybox	rootfs-applets
+usr/bin/tree	link	../../bin/busybox	rootfs-applets
+usr/bin/truncate	link	../../bin/busybox	rootfs-applets
+usr/bin/ts	link	../../bin/busybox	rootfs-applets
+usr/bin/tsort	link	../../bin/busybox	rootfs-applets
+usr/bin/tty	link	../../bin/busybox	rootfs-applets
+usr/bin/uname26	link	setarch	buildroot:util-linux
+usr/bin/uniq	link	../../bin/busybox	rootfs-applets
+usr/bin/unix2dos	link	../../bin/busybox	rootfs-applets
+usr/bin/unlink	link	../../bin/busybox	rootfs-applets
+usr/bin/unlzma	link	../../bin/busybox	rootfs-applets
+usr/bin/unlzop	link	../../bin/busybox	rootfs-applets
+usr/bin/unsquashfs	file		buildroot:squashfs
+usr/bin/unxz	link	../../bin/busybox	rootfs-applets
+usr/bin/unzip	link	../../bin/busybox	rootfs-applets
+usr/bin/unzstd	link	zstd	buildroot:zstd
+usr/bin/uptime	link	../../bin/busybox	rootfs-applets
+usr/bin/uudecode	link	../../bin/busybox	rootfs-applets
+usr/bin/uuencode	link	../../bin/busybox	rootfs-applets
+usr/bin/uuidgen	file		buildroot:util-linux
+usr/bin/uuidparse	file		buildroot:util-linux
+usr/bin/v4l2-ctl	file		buildroot:libv4l
+usr/bin/vlock	link	../../bin/busybox	rootfs-applets
+usr/bin/w	link	../../bin/busybox	rootfs-applets
+usr/bin/wc	link	../../bin/busybox	rootfs-applets
+usr/bin/wcurl	file		buildroot:libcurl
+usr/bin/wget	link	../../bin/busybox	rootfs-applets
+usr/bin/whereis	file		buildroot:util-linux
+usr/bin/which	link	../../bin/busybox	rootfs-applets
+usr/bin/who	link	../../bin/busybox	rootfs-applets
+usr/bin/whoami	link	../../bin/busybox	rootfs-applets
+usr/bin/xargs	link	../../bin/busybox	rootfs-applets
+usr/bin/xxd	link	../../bin/busybox	rootfs-applets
+usr/bin/xz	link	../../bin/busybox	rootfs-applets
+usr/bin/xzcat	link	../../bin/busybox	rootfs-applets
+usr/bin/yes	link	../../bin/busybox	rootfs-applets
+usr/bin/zstd	file		buildroot:zstd
+usr/bin/zstdcat	link	zstd	buildroot:zstd
+usr/bin/zstdgrep	file		buildroot:zstd
+usr/bin/zstdless	file		buildroot:zstd
+usr/bin/zstdmt	link	zstd	buildroot:zstd
+usr/lib/device-mapper/libdevmapper-event-lvm2mirror.so	file		buildroot:lvm2
+usr/lib/device-mapper/libdevmapper-event-lvm2raid.so	file		buildroot:lvm2
+usr/lib/device-mapper/libdevmapper-event-lvm2snapshot.so	file		buildroot:lvm2
+usr/lib/device-mapper/libdevmapper-event-lvm2thin.so	file		buildroot:lvm2
+usr/lib/device-mapper/libdevmapper-event-lvm2vdo.so	file		buildroot:lvm2
+usr/lib/engines-3/capi.so	file		buildroot:libopenssl
+usr/lib/engines-3/loader_attic.so	file		buildroot:libopenssl
+usr/lib/engines-3/padlock.so	file		buildroot:libopenssl
+usr/lib/gconv/ARIB-STD-B24.so	file		buildroot:libv4l
+usr/lib/gconv/EN300-468-TAB00.so	file		buildroot:libv4l
+usr/lib/gconv/gconv-modules	file		buildroot:libv4l
+usr/lib/libaio.so	link	libaio.so.1.0.2	buildroot:libaio
+usr/lib/libaio.so.1	link	libaio.so.1.0.2	buildroot:libaio
+usr/lib/libaio.so.1.0.2	file		buildroot:libaio
+usr/lib/libargon2.so	link	libargon2.so.1	buildroot:libargon2
+usr/lib/libargon2.so.1	file		buildroot:libargon2
+usr/lib/libblkid.so	link	../../lib/libblkid.so.1.1.0	buildroot:util-linux
+usr/lib/libbtrfs.so	link	libbtrfs.so.0.1.3	buildroot:btrfs-progs
+usr/lib/libbtrfs.so.0	link	libbtrfs.so.0.1.3	buildroot:btrfs-progs
+usr/lib/libbtrfs.so.0.1	link	libbtrfs.so.0.1.3	buildroot:btrfs-progs
+usr/lib/libbtrfs.so.0.1.3	file		buildroot:btrfs-progs
+usr/lib/libbtrfsutil.so	link	libbtrfsutil.so.1.3.2	buildroot:btrfs-progs
+usr/lib/libbtrfsutil.so.1	link	libbtrfsutil.so.1.3.2	buildroot:btrfs-progs
+usr/lib/libbtrfsutil.so.1.3	link	libbtrfsutil.so.1.3.2	buildroot:btrfs-progs
+usr/lib/libbtrfsutil.so.1.3.2	file		buildroot:btrfs-progs
+usr/lib/libcap.so	link	libcap.so.2	buildroot:libcap
+usr/lib/libcap.so.2	link	libcap.so.2.78	buildroot:libcap
+usr/lib/libcap.so.2.78	file		buildroot:libcap
+usr/lib/libcom_err.so	link	libcom_err.so.2	buildroot:e2fsprogs
+usr/lib/libcom_err.so.2	link	libcom_err.so.2.1	buildroot:e2fsprogs
+usr/lib/libcom_err.so.2.1	file		buildroot:e2fsprogs
+usr/lib/libcrypt.so	link	libcrypt.so.2.0.0	buildroot:libxcrypt
+usr/lib/libcrypt.so.2	link	libcrypt.so.2.0.0	buildroot:libxcrypt
+usr/lib/libcrypt.so.2.0.0	file		buildroot:libxcrypt
+usr/lib/libcrypto.so	link	libcrypto.so.3	buildroot:libopenssl
+usr/lib/libcrypto.so.3	file		buildroot:libopenssl
+usr/lib/libcryptsetup.so	link	libcryptsetup.so.12.12.0	buildroot:cryptsetup
+usr/lib/libcryptsetup.so.12	link	libcryptsetup.so.12.12.0	buildroot:cryptsetup
+usr/lib/libcryptsetup.so.12.12.0	file		buildroot:cryptsetup
+usr/lib/libcurl.so	link	libcurl.so.4.8.0	buildroot:libcurl
+usr/lib/libcurl.so.4	link	libcurl.so.4.8.0	buildroot:libcurl
+usr/lib/libcurl.so.4.8.0	file		buildroot:libcurl
+usr/lib/libdevmapper-event-lvm2.so	link	libdevmapper-event-lvm2.so.2.03	buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2.so.2.03	file		buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2mirror.so	link	device-mapper/libdevmapper-event-lvm2mirror.so	buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2raid.so	link	device-mapper/libdevmapper-event-lvm2raid.so	buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2snapshot.so	link	device-mapper/libdevmapper-event-lvm2snapshot.so	buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2thin.so	link	device-mapper/libdevmapper-event-lvm2thin.so	buildroot:lvm2
+usr/lib/libdevmapper-event-lvm2vdo.so	link	device-mapper/libdevmapper-event-lvm2vdo.so	buildroot:lvm2
+usr/lib/libdevmapper-event.so	link	libdevmapper-event.so.1.02	buildroot:lvm2
+usr/lib/libdevmapper-event.so.1.02	file		buildroot:lvm2
+usr/lib/libdevmapper.so	link	libdevmapper.so.1.02	buildroot:lvm2
+usr/lib/libdevmapper.so.1.02	file		buildroot:lvm2
+usr/lib/libe2p.so	link	libe2p.so.2	buildroot:e2fsprogs
+usr/lib/libe2p.so.2	link	libe2p.so.2.3	buildroot:e2fsprogs
+usr/lib/libe2p.so.2.3	file		buildroot:e2fsprogs
+usr/lib/libevent-2.1.so.7	link	libevent-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent-2.1.so.7.0.2	file		buildroot:libevent
+usr/lib/libevent.so	link	libevent-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_core-2.1.so.7	link	libevent_core-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_core-2.1.so.7.0.2	file		buildroot:libevent
+usr/lib/libevent_core.so	link	libevent_core-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_extra-2.1.so.7	link	libevent_extra-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_extra-2.1.so.7.0.2	file		buildroot:libevent
+usr/lib/libevent_extra.so	link	libevent_extra-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_openssl-2.1.so.7	link	libevent_openssl-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_openssl-2.1.so.7.0.2	file		buildroot:libevent
+usr/lib/libevent_openssl.so	link	libevent_openssl-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_pthreads-2.1.so.7	link	libevent_pthreads-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libevent_pthreads-2.1.so.7.0.2	file		buildroot:libevent
+usr/lib/libevent_pthreads.so	link	libevent_pthreads-2.1.so.7.0.2	buildroot:libevent
+usr/lib/libexpat.so	link	libexpat.so.1.14.0	buildroot:expat
+usr/lib/libexpat.so.1	link	libexpat.so.1.14.0	buildroot:expat
+usr/lib/libexpat.so.1.14.0	file		buildroot:expat
+usr/lib/libext2fs.so	link	libext2fs.so.2	buildroot:e2fsprogs
+usr/lib/libext2fs.so.2	link	libext2fs.so.2.4	buildroot:e2fsprogs
+usr/lib/libext2fs.so.2.4	file		buildroot:e2fsprogs
+usr/lib/libfdisk.so	link	../../lib/libfdisk.so.1.1.0	buildroot:util-linux
+usr/lib/libffi.so	link	libffi.so.8.5.0	buildroot:libffi
+usr/lib/libffi.so.8	link	libffi.so.8.5.0	buildroot:libffi
+usr/lib/libffi.so.8.5.0	file		buildroot:libffi
+usr/lib/libgio-2.0.so	link	libgio-2.0.so.0	buildroot:libglib2
+usr/lib/libgio-2.0.so.0	link	libgio-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libgio-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libgirepository-2.0.so	link	libgirepository-2.0.so.0	buildroot:libglib2
+usr/lib/libgirepository-2.0.so.0	link	libgirepository-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libgirepository-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libglib-2.0.so	link	libglib-2.0.so.0	buildroot:libglib2
+usr/lib/libglib-2.0.so.0	link	libglib-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libglib-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libgmodule-2.0.so	link	libgmodule-2.0.so.0	buildroot:libglib2
+usr/lib/libgmodule-2.0.so.0	link	libgmodule-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libgmodule-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libgobject-2.0.so	link	libgobject-2.0.so.0	buildroot:libglib2
+usr/lib/libgobject-2.0.so.0	link	libgobject-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libgobject-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libgthread-2.0.so	link	libgthread-2.0.so.0	buildroot:libglib2
+usr/lib/libgthread-2.0.so.0	link	libgthread-2.0.so.0.9000.1	buildroot:libglib2
+usr/lib/libgthread-2.0.so.0.9000.1	file		buildroot:libglib2
+usr/lib/libjson-c.so	link	libjson-c.so.5	buildroot:json-c
+usr/lib/libjson-c.so.5	link	libjson-c.so.5.5.0	buildroot:json-c
+usr/lib/libjson-c.so.5.5.0	file		buildroot:json-c
+usr/lib/libjson-glib-1.0.so	link	libjson-glib-1.0.so.0	buildroot:json-glib
+usr/lib/libjson-glib-1.0.so.0	link	libjson-glib-1.0.so.0.1000.8	buildroot:json-glib
+usr/lib/libjson-glib-1.0.so.0.1000.8	file		buildroot:json-glib
+usr/lib/libkmod.so	link	libkmod.so.2	buildroot:kmod
+usr/lib/libkmod.so.2	link	libkmod.so.2.5.1	buildroot:kmod
+usr/lib/libkmod.so.2.5.1	file		buildroot:kmod
+usr/lib/liblvm2cmd.so	link	liblvm2cmd.so.2.03	buildroot:lvm2
+usr/lib/liblvm2cmd.so.2.03	file		buildroot:lvm2
+usr/lib/liblzo2.so	link	liblzo2.so.2	buildroot:lzo
+usr/lib/liblzo2.so.2	link	liblzo2.so.2.0.0	buildroot:lzo
+usr/lib/liblzo2.so.2.0.0	file		buildroot:lzo
+usr/lib/libmnl.so	link	libmnl.so.0.2.0	buildroot:libmnl
+usr/lib/libmnl.so.0	link	libmnl.so.0.2.0	buildroot:libmnl
+usr/lib/libmnl.so.0.2.0	file		buildroot:libmnl
+usr/lib/libmount.so	link	../../lib/libmount.so.1.1.0	buildroot:util-linux
+usr/lib/libnftables.so	link	libnftables.so.1.1.0	buildroot:nftables
+usr/lib/libnftables.so.1	link	libnftables.so.1.1.0	buildroot:nftables
+usr/lib/libnftables.so.1.1.0	file		buildroot:nftables
+usr/lib/libnftnl.so	link	libnftnl.so.11.8.0	buildroot:libnftnl
+usr/lib/libnftnl.so.11	link	libnftnl.so.11.8.0	buildroot:libnftnl
+usr/lib/libnftnl.so.11.8.0	file		buildroot:libnftnl
+usr/lib/libnl-3.so	link	libnl-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-3.so.200	link	libnl-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libnl-genl-3.so	link	libnl-genl-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-genl-3.so.200	link	libnl-genl-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-genl-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libnl-idiag-3.so	link	libnl-idiag-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-idiag-3.so.200	link	libnl-idiag-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-idiag-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libnl-nf-3.so	link	libnl-nf-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-nf-3.so.200	link	libnl-nf-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-nf-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libnl-route-3.so	link	libnl-route-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-route-3.so.200	link	libnl-route-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-route-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libnl-xfrm-3.so	link	libnl-xfrm-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-xfrm-3.so.200	link	libnl-xfrm-3.so.200.26.0	buildroot:libnl
+usr/lib/libnl-xfrm-3.so.200.26.0	file		buildroot:libnl
+usr/lib/libpcre2-8.so	link	libpcre2-8.so.0.16.1	buildroot:pcre2
+usr/lib/libpcre2-8.so.0	link	libpcre2-8.so.0.16.1	buildroot:pcre2
+usr/lib/libpcre2-8.so.0.16.1	file		buildroot:pcre2
+usr/lib/libpcre2-posix.so	link	libpcre2-posix.so.3.0.9	buildroot:pcre2
+usr/lib/libpcre2-posix.so.3	link	libpcre2-posix.so.3.0.9	buildroot:pcre2
+usr/lib/libpcre2-posix.so.3.0.9	file		buildroot:pcre2
+usr/lib/libpopt.so	link	libpopt.so.0.0.2	buildroot:popt
+usr/lib/libpopt.so.0	link	libpopt.so.0.0.2	buildroot:popt
+usr/lib/libpopt.so.0.0.2	file		buildroot:popt
+usr/lib/libpsx.so	link	libpsx.so.2	buildroot:libcap
+usr/lib/libpsx.so.2	link	libpsx.so.2.78	buildroot:libcap
+usr/lib/libpsx.so.2.78	file		buildroot:libcap
+usr/lib/libseccomp.so	link	libseccomp.so.2.6.1	buildroot:libseccomp
+usr/lib/libseccomp.so.2	link	libseccomp.so.2.6.1	buildroot:libseccomp
+usr/lib/libseccomp.so.2.6.1	file		buildroot:libseccomp
+usr/lib/libsmartcols.so	link	../../lib/libsmartcols.so.1.1.0	buildroot:util-linux
+usr/lib/libss.so	link	libss.so.2	buildroot:e2fsprogs
+usr/lib/libss.so.2	link	libss.so.2.0	buildroot:e2fsprogs
+usr/lib/libss.so.2.0	file		buildroot:e2fsprogs
+usr/lib/libssl.so	link	libssl.so.3	buildroot:libopenssl
+usr/lib/libssl.so.3	file		buildroot:libopenssl
+usr/lib/libstdc++.so.6	link	libstdc++.so.6.0.34	buildroot:toolchain-external-bootlin
+usr/lib/libstdc++.so.6.0.34	file		buildroot:toolchain-external-bootlin
+usr/lib/libstdc++.so.6.0.34-gdb.py	file		buildroot:toolchain-external-bootlin
+usr/lib/libunbound.so	link	libunbound.so.8.1.41	buildroot:unbound
+usr/lib/libunbound.so.8	link	libunbound.so.8.1.41	buildroot:unbound
+usr/lib/libunbound.so.8.1.41	file		buildroot:unbound
+usr/lib/libuuid.so	link	../../lib/libuuid.so.1.3.0	buildroot:util-linux
+usr/lib/libv4l/ov511-decomp	file		buildroot:libv4l
+usr/lib/libv4l/ov518-decomp	file		buildroot:libv4l
+usr/lib/libv4l/plugins/libv4l-mplane.so	file		buildroot:libv4l
+usr/lib/libv4l/v4l1compat.so	file		buildroot:libv4l
+usr/lib/libv4l/v4l2convert.so	file		buildroot:libv4l
+usr/lib/libv4l1.so	link	libv4l1.so.0	buildroot:libv4l
+usr/lib/libv4l1.so.0	link	libv4l1.so.0.0.0	buildroot:libv4l
+usr/lib/libv4l1.so.0.0.0	file		buildroot:libv4l
+usr/lib/libv4l2.so	link	libv4l2.so.0	buildroot:libv4l
+usr/lib/libv4l2.so.0	link	libv4l2.so.0.0.0	buildroot:libv4l
+usr/lib/libv4l2.so.0.0.0	file		buildroot:libv4l
+usr/lib/libv4l2rds.so	link	libv4l2rds.so.0	buildroot:libv4l
+usr/lib/libv4l2rds.so.0	link	libv4l2rds.so.0.0.0	buildroot:libv4l
+usr/lib/libv4l2rds.so.0.0.0	file		buildroot:libv4l
+usr/lib/libv4lconvert.so	link	libv4lconvert.so.0	buildroot:libv4l
+usr/lib/libv4lconvert.so.0	link	libv4lconvert.so.0.0.0	buildroot:libv4l
+usr/lib/libv4lconvert.so.0.0.0	file		buildroot:libv4l
+usr/lib/libz.so	link	libz.so.1.4	buildroot:libzlib
+usr/lib/libz.so.1	link	libz.so.1.4	buildroot:libzlib
+usr/lib/libz.so.1.4	file		buildroot:libzlib
+usr/lib/libzstd.so	link	libzstd.so.1.6.0	buildroot:zstd
+usr/lib/libzstd.so.1	link	libzstd.so.1.6.0	buildroot:zstd
+usr/lib/libzstd.so.1.6.0	file		buildroot:zstd
+usr/lib/msd/version	file		rootfs-update-version
+usr/lib/os-release	file		rootfs-os-identification
+usr/lib/ossl-modules/legacy.so	file		buildroot:libopenssl
+usr/lib/rauc/ca.pem	file		rootfs-rauc-trust
+usr/lib/rauc/key-origin	file		rootfs-rauc-trust
+usr/lib/rauc/system.conf	file		overlay-update
+usr/lib64	link	lib	buildroot:skeleton-init-common
+usr/libexec/gio-launch-desktop	file		buildroot:libglib2
+usr/libexec/lvresize_fs_helper	file		buildroot:lvm2
+usr/libexec/lzo/examples/lzopack	file		buildroot:lzo
+usr/libexec/lzo/examples/lzotest	file		buildroot:lzo
+usr/libexec/lzo/examples/simple	file		buildroot:lzo
+usr/libexec/lzo/examples/testmini	file		buildroot:lzo
+usr/libexec/msd/ash-history.sh	file		overlay-auth
+usr/libexec/msd/cardputer-keyboard	file		overlay-boot
+usr/libexec/msd/early-io	file		overlay-boot
+usr/libexec/msd/msd-boot-info	file		overlay-update
+usr/libexec/msd/msd-dns-anchor	file		buildroot:msd-dns
+usr/libexec/msd/msd-dns-launch	file		buildroot:msd-dns
+usr/libexec/msd/msd-firewall	file		buildroot:msd-network
+usr/libexec/msd/msd-firewall-monitor	file		buildroot:msd-network
+usr/libexec/msd/msd-network-launch	file		buildroot:msd-network
+usr/libexec/msd/msd-network-resolv	file		buildroot:msd-network
+usr/libexec/msd/msd-time-launch	file		buildroot:msd-time
+usr/libexec/msd/msd-time-state	file		buildroot:msd-time
+usr/libexec/msd/powerfail-notify	file		overlay-update
+usr/libexec/msd/rauc-bootloader	file		overlay-update
+usr/libexec/msd/rauc-common.sh	file		overlay-update
+usr/libexec/msd/rauc-image-info.awk	file		overlay-update
+usr/libexec/msd/rauc-network-timeout	file		overlay-update
+usr/libexec/msd/rauc-progress.awk	file		overlay-update
+usr/libexec/msd/rauc-readback	file		overlay-update
+usr/libexec/msd/rauc-resource-cleanup	file		overlay-update
+usr/libexec/msd/rauc-stage-progress	file		overlay-update
+usr/libexec/msd/rauc-version	file		overlay-update
+usr/libexec/sudo/audit_json.so	file		buildroot:sudo
+usr/libexec/sudo/group_file.so	file		buildroot:sudo
+usr/libexec/sudo/libsudo_util.so	link	libsudo_util.so.0.0.0	buildroot:sudo
+usr/libexec/sudo/libsudo_util.so.0	link	libsudo_util.so.0.0.0	buildroot:sudo
+usr/libexec/sudo/libsudo_util.so.0.0.0	file		buildroot:sudo
+usr/libexec/sudo/sudo_intercept.so	file		buildroot:sudo
+usr/libexec/sudo/sudo_noexec.so	file		buildroot:sudo
+usr/libexec/sudo/sudoers.so	file		buildroot:sudo
+usr/libexec/sudo/system_group.so	file		buildroot:sudo
+usr/sbin/addgroup	link	../../bin/busybox	rootfs-applets
+usr/sbin/addpart	file		buildroot:util-linux
+usr/sbin/adduser	link	../../bin/busybox	rootfs-applets
+usr/sbin/arping	link	../../bin/busybox	rootfs-applets
+usr/sbin/blkdeactivate	file		buildroot:lvm2
+usr/sbin/chroot	link	../../bin/busybox	rootfs-applets
+usr/sbin/crond	link	../../bin/busybox	rootfs-applets
+usr/sbin/cryptsetup	file		buildroot:cryptsetup
+usr/sbin/delgroup	link	../../bin/busybox	rootfs-applets
+usr/sbin/delpart	file		buildroot:util-linux
+usr/sbin/deluser	link	../../bin/busybox	rootfs-applets
+usr/sbin/dmeventd	file		buildroot:lvm2
+usr/sbin/dmsetup	file		buildroot:lvm2
+usr/sbin/dmstats	link	dmsetup	buildroot:lvm2
+usr/sbin/dnsd	link	../../bin/busybox	rootfs-applets
+usr/sbin/ether-wake	link	../../bin/busybox	rootfs-applets
+usr/sbin/fbset	link	../../bin/busybox	rootfs-applets
+usr/sbin/fdformat	link	../../bin/busybox	rootfs-applets
+usr/sbin/fsadm	file		buildroot:lvm2
+usr/sbin/fsfreeze	link	../../bin/busybox	rootfs-applets
+usr/sbin/i2cdetect	link	../../bin/busybox	rootfs-applets
+usr/sbin/i2cdump	link	../../bin/busybox	rootfs-applets
+usr/sbin/i2cget	link	../../bin/busybox	rootfs-applets
+usr/sbin/i2cset	link	../../bin/busybox	rootfs-applets
+usr/sbin/i2ctransfer	link	../../bin/busybox	rootfs-applets
+usr/sbin/inetd	link	../../bin/busybox	rootfs-applets
+usr/sbin/integritysetup	file		buildroot:cryptsetup
+usr/sbin/killall5	link	../../bin/busybox	rootfs-applets
+usr/sbin/ldattach	file		buildroot:util-linux
+usr/sbin/loadfont	link	../../bin/busybox	rootfs-applets
+usr/sbin/lvchange	link	lvm	buildroot:lvm2
+usr/sbin/lvconvert	link	lvm	buildroot:lvm2
+usr/sbin/lvcreate	link	lvm	buildroot:lvm2
+usr/sbin/lvdisplay	link	lvm	buildroot:lvm2
+usr/sbin/lvextend	link	lvm	buildroot:lvm2
+usr/sbin/lvm	file		buildroot:lvm2
+usr/sbin/lvm_import_vdo	file		buildroot:lvm2
+usr/sbin/lvmconfig	link	lvm	buildroot:lvm2
+usr/sbin/lvmdevices	link	lvm	buildroot:lvm2
+usr/sbin/lvmdiskscan	link	lvm	buildroot:lvm2
+usr/sbin/lvmdump	file		buildroot:lvm2
+usr/sbin/lvmsadc	link	lvm	buildroot:lvm2
+usr/sbin/lvmsar	link	lvm	buildroot:lvm2
+usr/sbin/lvreduce	link	lvm	buildroot:lvm2
+usr/sbin/lvremove	link	lvm	buildroot:lvm2
+usr/sbin/lvrename	link	lvm	buildroot:lvm2
+usr/sbin/lvresize	link	lvm	buildroot:lvm2
+usr/sbin/lvs	link	lvm	buildroot:lvm2
+usr/sbin/lvscan	link	lvm	buildroot:lvm2
+usr/sbin/mim	link	../../bin/busybox	rootfs-applets
+usr/sbin/msd-auth	file		buildroot:msd-data-unlock
+usr/sbin/msd-data-boot	file		buildroot:msd-data-unlock
+usr/sbin/msd-data-partition-grow	file		overlay-boot
+usr/sbin/msd-data-unlock	file		buildroot:msd-data-unlock
+usr/sbin/msd-hwinfo	file		overlay-boot
+usr/sbin/msd-rauc-update	file		overlay-update
+usr/sbin/msd-syncfs	file		buildroot:msd-syncfs
+usr/sbin/msd-wifi	file		buildroot:msd-network
+usr/sbin/nft	file		buildroot:nftables
+usr/sbin/nologin	link	../../bin/busybox	rootfs-applets
+usr/sbin/ntpd	file		buildroot:msd-ntpsec
+usr/sbin/partprobe	link	../../bin/busybox	rootfs-applets
+usr/sbin/partx	file		buildroot:util-linux
+usr/sbin/pvchange	link	lvm	buildroot:lvm2
+usr/sbin/pvck	link	lvm	buildroot:lvm2
+usr/sbin/pvcreate	link	lvm	buildroot:lvm2
+usr/sbin/pvdisplay	link	lvm	buildroot:lvm2
+usr/sbin/pvmove	link	lvm	buildroot:lvm2
+usr/sbin/pvremove	link	lvm	buildroot:lvm2
+usr/sbin/pvresize	link	lvm	buildroot:lvm2
+usr/sbin/pvs	link	lvm	buildroot:lvm2
+usr/sbin/pvscan	link	lvm	buildroot:lvm2
+usr/sbin/rdate	link	../../bin/busybox	rootfs-applets
+usr/sbin/readprofile	file		buildroot:util-linux
+usr/sbin/resizepart	file		buildroot:util-linux
+usr/sbin/rtcwake	file		buildroot:util-linux
+usr/sbin/seedrng	link	../../bin/busybox	rootfs-applets
+usr/sbin/setlogcons	link	../../bin/busybox	rootfs-applets
+usr/sbin/ubirename	link	../../bin/busybox	rootfs-applets
+usr/sbin/unbound	file		buildroot:unbound
+usr/sbin/unbound-checkconf	file		buildroot:unbound
+usr/sbin/veritysetup	file		buildroot:cryptsetup
+usr/sbin/vgcfgbackup	link	lvm	buildroot:lvm2
+usr/sbin/vgcfgrestore	link	lvm	buildroot:lvm2
+usr/sbin/vgchange	link	lvm	buildroot:lvm2
+usr/sbin/vgck	link	lvm	buildroot:lvm2
+usr/sbin/vgconvert	link	lvm	buildroot:lvm2
+usr/sbin/vgcreate	link	lvm	buildroot:lvm2
+usr/sbin/vgdisplay	link	lvm	buildroot:lvm2
+usr/sbin/vgexport	link	lvm	buildroot:lvm2
+usr/sbin/vgextend	link	lvm	buildroot:lvm2
+usr/sbin/vgimport	link	lvm	buildroot:lvm2
+usr/sbin/vgimportclone	link	lvm	buildroot:lvm2
+usr/sbin/vgimportdevices	link	lvm	buildroot:lvm2
+usr/sbin/vgmerge	link	lvm	buildroot:lvm2
+usr/sbin/vgmknodes	link	lvm	buildroot:lvm2
+usr/sbin/vgreduce	link	lvm	buildroot:lvm2
+usr/sbin/vgremove	link	lvm	buildroot:lvm2
+usr/sbin/vgrename	link	lvm	buildroot:lvm2
+usr/sbin/vgs	link	lvm	buildroot:lvm2
+usr/sbin/vgscan	link	lvm	buildroot:lvm2
+usr/sbin/vgsplit	link	lvm	buildroot:lvm2
+usr/sbin/visudo	file		buildroot:sudo
+usr/sbin/wpa_supplicant	file		buildroot:wpa_supplicant
+usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/AC_RAIZ_FNMT-RCM_SERVIDORES_SEGUROS.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/ANF_Secure_Server_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Actalis_Authentication_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Amazon_Root_CA_1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Amazon_Root_CA_2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Amazon_Root_CA_3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Amazon_Root_CA_4.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_ECC_TLS_2021.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Atos_TrustedRoot_Root_CA_RSA_TLS_2021.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Autoridad_de_Certificacion_Firmaprofesional_CIF_A62634068.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/BJCA_Global_Root_CA2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Buypass_Class_2_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Buypass_Class_3_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/CA_Disig_Root_R2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/CFCA_EV_ROOT.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/COMODO_ECC_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/COMODO_RSA_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certainly_Root_E1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certainly_Root_R1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certigna_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certum_EC-384_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certum_Trusted_Network_CA_2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Certum_Trusted_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_1_2020.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_BR_Root_CA_2_2023.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_1_2020.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_EV_Root_CA_2_2023.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_2009.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/D-TRUST_Root_Class_3_CA_2_EV_2009.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_Assured_ID_Root_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_Global_Root_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_TLS_ECC_P384_Root_G5.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_TLS_RSA4096_Root_G5.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/DigiCert_Trusted_Root_G4.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GDCA_TrustAUTH_R5_ROOT.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GTS_Root_R1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GTS_Root_R3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GTS_Root_R4.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R4.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_ECC_Root_CA_-_R5.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_Root_CA_-_R6.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_Root_E46.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/GlobalSign_Root_R46.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Go_Daddy_Root_Certificate_Authority_-_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/HARICA_TLS_ECC_Root_CA_2021.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/HARICA_TLS_RSA_Root_CA_2021.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_ECC_RootCA_2015.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Hellenic_Academic_and_Research_Institutions_RootCA_2015.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/HiPKI_Root_CA_-_G1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Hongkong_Post_Root_CA_3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/ISRG_Root_X2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/IdenTrust_Commercial_Root_CA_1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/IdenTrust_Public_Sector_Root_CA_1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Izenpe.com.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Microsec_e-Szigno_Root_CA_2009.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Microsoft_ECC_Root_Certificate_Authority_2017.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Microsoft_RSA_Root_Certificate_Authority_2017.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/NAVER_Global_Root_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/NetLock_Arany_=Class_Gold=_Főtanúsítvány.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/OISTE_Server_Root_ECC_G1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/OISTE_Server_Root_RSA_G1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GB_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/OISTE_WISeKey_Global_Root_GC_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_1_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_2_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/QuoVadis_Root_CA_3_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SECOM_TLS_ECC_Root_CA_2024.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SECOM_TLS_RSA_Root_CA_2024.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_ECC.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_EV_Root_Certification_Authority_RSA_R2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_ECC.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_Root_Certification_Authority_RSA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_TLS_ECC_Root_CA_2022.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SSL.com_TLS_RSA_Root_CA_2022.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SZAFIR_ROOT_CA2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_E46.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Sectigo_Public_Server_Authentication_Root_R46.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SecureSign_Root_CA14.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SecureSign_Root_CA15.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Security_Communication_ECC_RootCA1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Security_Communication_RootCA2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Starfield_Root_Certificate_Authority_-_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Starfield_Services_Root_Certificate_Authority_-_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/SwissSign_RSA_TLS_Root_CA_2022_-_1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/T-TeleSec_GlobalRoot_Class_3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TUBITAK_Kamu_SM_SSL_Kok_Sertifikasi_-_Surum_1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TWCA_CYBER_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TWCA_Global_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TWCA_Root_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Telekom_Security_TLS_ECC_Root_2020.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Telekom_Security_TLS_RSA_Root_2023.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Telia_EC_TLS_Root_CA_v3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Telia_RSA_TLS_Root_CA_v3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/Telia_Root_CA_v2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TrustAsia_Global_Root_CA_G4.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TrustAsia_TLS_ECC_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TrustAsia_TLS_RSA_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/TunTrust_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/UCA_Extended_Validation_Root.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/UCA_Global_G2_Root.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/USERTrust_ECC_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/USERTrust_RSA_Certification_Authority.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/certSIGN_Root_CA_G2.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/e-Szigno_Root_CA_2017.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/e-Szigno_TLS_Root_CA_2023.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/emSign_ECC_Root_CA_-_C3.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/emSign_Root_CA_-_C1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/emSign_Root_CA_-_G1.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/vTrus_ECC_Root_CA.crt	file		rootfs-ca
+usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt	file		rootfs-ca
+usr/share/dbus-1/interfaces/de.pengutronix.rauc.Installer.xml	file		buildroot:rauc
+usr/share/dhcpcd/hooks/10-wpa_supplicant	file		buildroot:dhcpcd
+usr/share/dhcpcd/hooks/15-timezone	file		buildroot:dhcpcd
+usr/share/dhcpcd/hooks/29-lookup-hostname	file		buildroot:dhcpcd
+usr/share/dhcpcd/hooks/50-yp.conf	file		buildroot:dhcpcd
+usr/share/et/et_c.awk	file		buildroot:e2fsprogs
+usr/share/et/et_h.awk	file		buildroot:e2fsprogs
+usr/share/gettext/its/gschema.its	file		buildroot:libglib2
+usr/share/gettext/its/gschema.loc	file		buildroot:libglib2
+usr/share/glib-2.0/dtds/gresource.dtd	file		buildroot:libglib2
+usr/share/glib-2.0/valgrind/glib.supp	file		buildroot:libglib2
+usr/share/keymaps/tca8418_keypad_m5stack_keymap.map	file		buildroot:m5stack-cardputerzero
+usr/share/nftables/all-in-one.nft	file		buildroot:nftables
+usr/share/nftables/arp-filter.nft	file		buildroot:nftables
+usr/share/nftables/bridge-filter.nft	file		buildroot:nftables
+usr/share/nftables/inet-filter.nft	file		buildroot:nftables
+usr/share/nftables/inet-nat.nft	file		buildroot:nftables
+usr/share/nftables/ipv4-filter.nft	file		buildroot:nftables
+usr/share/nftables/ipv4-mangle.nft	file		buildroot:nftables
+usr/share/nftables/ipv4-nat.nft	file		buildroot:nftables
+usr/share/nftables/ipv4-raw.nft	file		buildroot:nftables
+usr/share/nftables/ipv6-filter.nft	file		buildroot:nftables
+usr/share/nftables/ipv6-mangle.nft	file		buildroot:nftables
+usr/share/nftables/ipv6-nat.nft	file		buildroot:nftables
+usr/share/nftables/ipv6-raw.nft	file		buildroot:nftables
+usr/share/nftables/netdev-ingress.nft	file		buildroot:nftables
+usr/share/ss/ct_c.awk	file		buildroot:e2fsprogs
+usr/share/ss/ct_c.sed	file		buildroot:e2fsprogs
+usr/share/udhcpc/default.script	file		buildroot:busybox
+usr/share/zoneinfo/Asia	link	posix/Asia	rootfs-timezone
+usr/share/zoneinfo/Indian	link	posix/Indian	rootfs-timezone
+usr/share/zoneinfo/iso3166.tab	file		rootfs-timezone
+usr/share/zoneinfo/leap-seconds.list	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Almaty	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Amman	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Aqtau	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Aqtobe	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Ashgabat	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Atyrau	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Baghdad	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Baku	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Bangkok	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Beirut	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Bishkek	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Colombo	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Damascus	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Dhaka	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Dili	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Dubai	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Dushanbe	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Famagusta	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Gaza	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Hebron	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Ho_Chi_Minh	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Hong_Kong	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Hovd	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Jakarta	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Jayapura	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Jerusalem	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Kabul	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Karachi	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Kathmandu	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Kolkata	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Kuching	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Macau	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Makassar	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Manila	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Nicosia	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Oral	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Pontianak	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Pyongyang	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Qatar	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Qostanay	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Qyzylorda	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Riyadh	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Samarkand	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Seoul	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Shanghai	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Singapore	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Taipei	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Tashkent	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Tbilisi	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Tehran	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Thimphu	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Tokyo	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Ulaanbaatar	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Urumqi	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Yangon	file		rootfs-timezone
+usr/share/zoneinfo/posix/Asia/Yerevan	file		rootfs-timezone
+usr/share/zoneinfo/posix/Indian/Chagos	file		rootfs-timezone
+usr/share/zoneinfo/posix/Indian/Maldives	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Almaty	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Amman	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Aqtau	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Aqtobe	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Ashgabat	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Atyrau	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Baghdad	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Baku	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Bangkok	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Beirut	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Bishkek	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Colombo	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Damascus	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Dhaka	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Dili	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Dubai	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Dushanbe	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Famagusta	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Gaza	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Hebron	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Ho_Chi_Minh	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Hong_Kong	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Hovd	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Jakarta	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Jayapura	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Jerusalem	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Kabul	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Karachi	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Kathmandu	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Kolkata	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Kuching	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Macau	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Makassar	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Manila	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Nicosia	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Oral	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Pontianak	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Pyongyang	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Qatar	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Qostanay	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Qyzylorda	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Riyadh	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Samarkand	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Seoul	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Shanghai	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Singapore	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Taipei	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Tashkent	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Tbilisi	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Tehran	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Thimphu	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Tokyo	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Ulaanbaatar	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Urumqi	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Yangon	file		rootfs-timezone
+usr/share/zoneinfo/right/Asia/Yerevan	file		rootfs-timezone
+usr/share/zoneinfo/right/Indian/Chagos	file		rootfs-timezone
+usr/share/zoneinfo/right/Indian/Maldives	file		rootfs-timezone
+usr/share/zoneinfo/zone.tab	file		rootfs-timezone
+usr/share/zoneinfo/zone1970.tab	file		rootfs-timezone
+usr/share/zoneinfo/zonenow.tab	file		rootfs-timezone
+var/cache	link	../tmp	buildroot:skeleton-init-sysv
+var/lib/misc	link	../../tmp	buildroot:skeleton-init-sysv
+var/lock	link	../run/lock	buildroot:skeleton-init-sysv
+var/log	link	../tmp	buildroot:skeleton-init-sysv
+var/run	link	../run	buildroot:skeleton-init-sysv
+var/spool	link	../tmp	buildroot:skeleton-init-sysv
+var/tmp	link	../tmp	buildroot:skeleton-init-sysv
