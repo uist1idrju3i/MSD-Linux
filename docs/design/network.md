@@ -264,8 +264,14 @@ directory・fileのroot所有、型、group/other書込み禁止を開始時と�
 statusもroot所有のRAM fileとしてatomic公開する。
 Cloudflare選択時は`DNS filtering provider: Cloudflare / DNSのfiltering提供者: Cloudflare`をconsoleと上限付きlogへ出す。
 全profileが失敗したらUnboundを止め、unavailableを表示する。平文へは戻らない。
-この停止状態では30秒以上の間隔で全profileを調べ、最上位の正常なprofileで新規起動する。
+この停止状態では検査完了から10秒後に全profileを調べ、最上位の正常なprofileで新規起動する。
+停止中にlink、IPv4/IPv6 address又はrouteが変われば、周期を待たず検査する。
+NETLINK_ROUTEのkernel通知をまとめて1件の保留とし、検査完了後は最低2秒空ける。
+検査中の通知は次回へまとめる。通知socketが使えなければ10秒周期だけを続ける。
+通知は既存の権限で購読し、状態はRAM内だけに持つ。gatewayの定期疎通監視は加えない。
+稼働中の上位profile検査は30秒以上・連続3回のままとし、通知によって前倒ししない。
 これは利用中の下位providerからの復帰とは区別し、待避先がない状態からの再開とする。
+[task 72の比較と受入れ](../experiments/2026-12-16-t72-dns-off-recheck.md)に条件と未確認範囲を残す。
 
 機能検査・失敗した試行・fixtureとの差は[段2の実験](../experiments/2026-12-09-dns-stage2.md)に記録する。
 

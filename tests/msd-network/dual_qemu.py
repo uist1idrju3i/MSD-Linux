@@ -175,12 +175,14 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--mode", choices=("control", "candidate", "product"), default="product")
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
-    parser.add_argument("--scenario", choices=("full", "timing", "services", "dns", "dns-product"), default="full")
+    parser.add_argument("--scenario", choices=("full", "timing", "services", "dns", "dns-product", "dns-gateway"), default="full")
     parser.add_argument("--dns-phase", choices=("both", "cold", "wifi"), default="both")
     parser.add_argument("--dns-variants", nargs="+",
                         choices=("baseline", "retry", "discard", "combined", "endpoints"),
                         default=("baseline", "retry", "discard", "combined", "endpoints"))
     args = parser.parse_args()
+    if args.scenario == "dns-gateway" and args.mode != "product":
+        parser.error("dns-gateway requires product mode")
     build, fixture, out = args.build.resolve(), args.fixture.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
     if not json.loads((args.seed.resolve().parent / "result.json").read_text())["reusable_account"]:
@@ -207,6 +209,14 @@ def main():
     script = (HERE / "dual-guest.sh").read_text()
     commands = {"dual-setup": ("/bin/sh", "-c", prefix + script, "dual", "setup", args.auth)}
     services = (HERE / "dual-services.sh").read_text()
+    if args.scenario == "dns-gateway":
+        gateway = (HERE / "dns-gateway-guest.sh").read_text()
+        for action in ("watch", "ready", "collect"):
+            commands["gateway-" + action] = ("/bin/sh", "-c", gateway, "gateway", action)
+        for phase in ("both", "restored", "wifi", "recovered"):
+            commands["gateway-" + phase] = ("/bin/sh", "-c", gateway, "gateway", "query", phase)
+        for phase in ("gateway_restored", "usb_off_begin", "usb_off_end"):
+            commands["gateway-event-" + phase] = ("/bin/sh", "-c", gateway, "gateway", "event", phase)
     diagnostic = (HERE / "dual-diagnostic.sh").read_text()
     if args.scenario in ("dns", "dns-product"):
         dns = (HERE / "r47-guest.sh").read_text()
@@ -265,6 +275,26 @@ def main():
                     step(name)
                 return
             step("dual-ipv6-default")
+            if args.scenario == "dns-gateway":
+                step("services-setup")
+                step("gateway-watch")
+                step("gateway-ready")
+                step("gateway-both")
+                qmp(path, "object-add", {"qom-type": "filter-buffer", "id": "gateway-drop", "netdev": "wired",
+                                         "queue": "all", "interval": 1000000000})
+                step("dual-gateway-off")
+                qmp(path, "object-del", {"id": "gateway-drop"})
+                step("gateway-event-gateway_restored")
+                step("gateway-restored")
+                step("dual-gateway-on")
+                step("gateway-event-usb_off_begin")
+                step("usb-off")
+                step("gateway-event-usb_off_end")
+                step("dual-probe")
+                step("gateway-wifi")
+                step("gateway-ready")
+                step("gateway-recovered")
+                return
             if args.scenario == "dns-product":
                 step("services-setup")
                 step("r47-product-both")
@@ -328,6 +358,8 @@ def main():
                     qmp(path, "object-del", {"id": "gateway-drop"})
                 step(name)
         finally:
+            if args.scenario == "dns-gateway":
+                step("gateway-collect")
             step("dual-diagnostics")
 
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0", ROOT_DEVICE="/dev/mmcblk0p5",
@@ -346,6 +378,8 @@ def main():
                           [args.seed.resolve(), build / "images/Image", build / "images/rootfs.squashfs",
                            HERE / "dual_qemu.py", HERE / "dual-guest.sh", HERE / "dual-fixture.c", HERE / "dual-ps.c",
                            HERE / "dual-services.sh", HERE / "r47-guest.sh", image]}
+    if args.scenario == "dns-gateway":
+        metadata["sha256"]["tests/msd-network/dns-gateway-guest.sh"] = hwsim.digest(HERE / "dns-gateway-guest.sh")
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     try:
         status, seconds = boot.supervise(out / "serial.log", out / "qmp.log",

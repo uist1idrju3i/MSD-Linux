@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 72のDNS_OFF再検査](2026-12-16-t72-dns-off-recheck.md)：停止中だけ10秒周期とlink/address/route通知を使い、2秒の最小間隔・通知失敗時の継続・前後の復帰を確認。
+- [task 72のgateway回復とDNS](2026-12-16-t72-dns-gateway-recovery.md)：全provider停止後の周期再検査を1 bootで再現し、Wi-Fiだけでの自動復帰と設計上の選択肢を記録。
 - [R47のUnbound timeout比較](2026-12-16-r47-unbound-ipv6-timeout.md)：不通IPv6、再試行、UDP応答破棄、転送先集合を分ける。
 - [有線とWi-Fiの製品併用方式](2026-12-15-dual-network-product.md)：製品buildによる同時接続・切替・故障・保存復元・通常writeの受入れ。
 - [DNS・NTSの追加切り分け](2026-12-15-dual-network-services.md)：Wi-Fi側DoT、cold restart、試験CAとlocal NTS serverによる切断後の観測。

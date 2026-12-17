@@ -6,6 +6,17 @@
 enum probe_result { UNREACHABLE, HEALTHY, CERTIFICATE, REFUSED, OTHER };
 enum { PROFILE_COUNT = 3, DNS_OFF = 3 };
 
+static uint64_t dns_recheck_interval(unsigned active)
+{
+	return active == DNS_OFF ? 10000 : 30000;
+}
+
+static uint64_t dns_recheck_deadline(unsigned active, uint64_t periodic, uint64_t last, int pending)
+{
+	uint64_t event = last + 2000;
+	return active == DNS_OFF && pending && event < periodic ? event : periodic;
+}
+
 struct dns_policy {
 	unsigned active;
 	unsigned refused;

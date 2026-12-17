@@ -1,0 +1,19 @@
+run,phase,variant,iteration,metric,value,unit,status,raw
+wpa2,both,product,1,query,990,ms,pass,R47_QUERY variant=product phase=both iteration=1 elapsed_ms=990 status=0
+wpa2,wifi,product,1,query,2440,ms,pass,R47_QUERY variant=product phase=wifi iteration=1 elapsed_ms=2440 status=0
+wpa2,wired,product,1,query,220,ms,pass,R47_QUERY variant=product phase=wired iteration=1 elapsed_ms=220 status=0
+wpa2,both,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=both sectors=0
+wpa2,wifi,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wifi sectors=0
+wpa2,wired,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wired sectors=0
+wpa2,both,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1174"", ""READY"": ""1174""}"
+wpa2,wifi,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1174"", ""READY"": ""1174""}"
+wpa2,wired,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1174"", ""READY"": ""1174""}"
+sae,both,product,1,query,1320,ms,pass,R47_QUERY variant=product phase=both iteration=1 elapsed_ms=1320 status=0
+sae,wifi,product,1,query,1450,ms,pass,R47_QUERY variant=product phase=wifi iteration=1 elapsed_ms=1450 status=0
+sae,wired,product,1,query,1020,ms,pass,R47_QUERY variant=product phase=wired iteration=1 elapsed_ms=1020 status=0
+sae,both,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=both sectors=0
+sae,wifi,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wifi sectors=0
+sae,wired,product,,writes,0,sectors,pass,R47_WRITE variant=product phase=wired sectors=0
+sae,both,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"
+sae,wifi,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"
+sae,wired,product,1,daemon_restarts,0,count,pass,"{""FINISHED"": ""1175"", ""READY"": ""1175""}"

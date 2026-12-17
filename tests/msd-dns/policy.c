@@ -5,12 +5,22 @@
 int main(void)
 {
 	struct dns_policy p = {0};
+	assert(dns_recheck_interval(DNS_OFF) == 10000);
+	for (unsigned active = 0; active < DNS_OFF; active++) {
+		assert(dns_recheck_interval(active) == 30000);
+		assert(dns_recheck_deadline(active, 30000, 1000, 1) == 30000);
+	}
+	assert(dns_recheck_deadline(DNS_OFF, 11000, 1000, 0) == 11000);
+	assert(dns_recheck_deadline(DNS_OFF, 11000, 1000, 1) == 3000);
+	assert(dns_recheck_deadline(DNS_OFF, 11000, 1000, 100) == 3000);
+	assert(dns_recheck_deadline(DNS_OFF, 13000, 3000, 1) == 5000);
+	assert(dns_recheck_deadline(DNS_OFF, 4000, 3000, 1) == 4000);
 	for (unsigned active = 0; active < DNS_OFF; active++)
 		assert(dns_probe_deadline(active, 1000, 34000) == 6000);
-	uint64_t recovery_at = 34000;
+	uint64_t recovery_at = 1000 + dns_recheck_interval(DNS_OFF);
 	uint64_t wake = dns_probe_deadline(DNS_OFF, 1000, recovery_at);
 	assert(wake == recovery_at);
-	recovery_at = wake + 9000 + 30000;
+	recovery_at = wake + 9000 + dns_recheck_interval(DNS_OFF);
 	assert(dns_probe_deadline(DNS_OFF, wake, recovery_at) == recovery_at);
 	assert(dns_probe_deadline(DNS_OFF, recovery_at, recovery_at) == recovery_at);
 	assert(dns_combine(UNREACHABLE, UNREACHABLE) == UNREACHABLE);
