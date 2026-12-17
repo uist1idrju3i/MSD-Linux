@@ -29,3 +29,6 @@ rootfs-applets,rootfs-family,,単体commandまたはToybox,Buildrootと製品Bus
 rootfs-library,rootfs-family,,静的linkまたは別library,製品Buildrootの選択とrecipeに従う,動的loader・SONAME・pluginの検索path,選択済みの製品アプリが使うABIとデータを提供する,stage1-buildroot.csv
 rootfs-program,rootfs-family,,単体実装・BusyBox代替・削除,製品Buildrootの選択またはMSD packageによって配置,運用・起動・更新・救援のCLI,現行機能と救援経路を維持。単独削除は利用元を調べてから判断する,stage1-buildroot.csv;package
 rootfs-system,rootfs-family,,自前skeletonまたは実行時の生成,Buildroot skeleton・package install・post-buildで構成,起動時の設定・リンク・補助dataを参照,rootfsの配置契約と実行時の初期条件を維持する,stage1-buildroot.csv;board/cardputerzero/post-build.sh
+rootfs-os-identification,rootfs-family,,固定のOS名だけを表示,post-buildで版とcommitからissueとos-releaseを生成,ログイン前の表示とOS識別に使う,配布イメージの版と構築元を識別できるようにする,board/cardputerzero/tools/write-version-info.sh
+rootfs-update-version,rootfs-family,,表示用の版を更新番号に兼用,post-buildでcommit時刻または指定値から正の整数を生成,RAUC更新と起動後の確定処理が版の下限を扱う際に読む,表示用の版と更新順序を分けて旧版への更新を防ぐ,board/cardputerzero/post-build.sh;docs/design/rauc-update-contract.md
+rootfs-rauc-trust,rootfs-family,,OSの汎用CA束を使う,RAUC専用の公開CAと開発用・本番用の区分を配置,更新時は公開CAで署名を検証し区分はbundleの構築時に照合する,更新の信頼範囲を専用CAに限定し開発用と本番用を混同しない,board/cardputerzero/tools/rauc-pki.py;board/cardputerzero/rootfs-overlay/usr/lib/rauc/system.conf

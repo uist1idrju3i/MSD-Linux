@@ -172,7 +172,17 @@ def action_inventory(root, inputs):
     return rows
 
 
-def snapshot_errors(rows, snapshot, rules):
+ROOTFS_METADATA_RULES = {
+    "etc/issue": "rootfs-os-identification",
+    "etc/os-release": "rootfs-os-identification",
+    "usr/lib/os-release": "rootfs-os-identification",
+    "usr/lib/msd/version": "rootfs-update-version",
+    "usr/lib/rauc/ca.pem": "rootfs-rauc-trust",
+    "usr/lib/rauc/key-origin": "rootfs-rauc-trust",
+}
+
+
+def snapshot_errors(rows, snapshot, rules, path_rules=None):
     expected = {}
     duplicates = set()
     with snapshot.open(encoding="utf-8", newline="") as stream:
@@ -180,8 +190,14 @@ def snapshot_errors(rows, snapshot, rules):
             if name in expected:
                 duplicates.add(name)
             expected[name] = (kind, version, rule)
-    invalid = sorted(name for name in rows.keys() & expected.keys()
-                     if rows[name] != expected[name][:2] or expected[name][2] not in rules)
+    path_rules = path_rules or {}
+    reserved_rules = set(path_rules.values())
+    invalid = []
+    for name in sorted(rows.keys() & expected.keys()):
+        kind, version, rule = expected[name]
+        if (rows[name] != (kind, version) or rule not in rules
+                or ((name in path_rules or rule in reserved_rules) and path_rules.get(name) != rule)):
+            invalid.append(name)
     return {
         "missing": sorted(rows.keys() - expected.keys()),
         "extra": sorted(expected.keys() - rows.keys()),
@@ -238,7 +254,9 @@ def main():
         for name, (kind, version) in selected.items():
             add(rules, prefix + name, kind, version)
     for label, rows in inventories(args.inputs):
-        failed |= check(label, rows, snapshot_errors(rows, tables / "stage1-surfaces" / f"{label}.tsv", rules))
+        path_rules = ROOTFS_METADATA_RULES if label == "rootfs-product" else None
+        errors = snapshot_errors(rows, tables / "stage1-surfaces" / f"{label}.tsv", rules, path_rules)
+        failed |= check(label, rows, errors)
     return int(failed)
 
 

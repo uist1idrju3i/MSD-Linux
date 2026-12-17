@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from stage1_surfaces import (
-    action_inventory, dpkg_status, file_inventory, go_inventory, runner_inventory,
+    ROOTFS_METADATA_RULES, action_inventory, dpkg_status, file_inventory, go_inventory, runner_inventory,
     snapshot_errors, squashfs_inventory,
 )
 
@@ -92,3 +92,27 @@ class Stage1SurfaceTest(unittest.TestCase):
             self.assertEqual(snapshot_errors(rows, path, {"keep"}), {
                 "missing": ["new"], "extra": ["old"], "duplicate": ["dup"], "invalid": ["bad", "type"],
             })
+
+    def test_rootfs_metadata_rejects_existing_but_wrong_adoption_rules(self):
+        categories = {
+            "etc/issue": "rootfs-os-identification",
+            "etc/os-release": "rootfs-os-identification",
+            "usr/lib/os-release": "rootfs-os-identification",
+            "usr/lib/msd/version": "rootfs-update-version",
+            "usr/lib/rauc/ca.pem": "rootfs-rauc-trust",
+            "usr/lib/rauc/key-origin": "rootfs-rauc-trust",
+            "usr/lib/libexample.so": "rootfs-library",
+        }
+        rows = dict.fromkeys(categories, ("file", ""))
+        rules = set(categories.values())
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "rootfs-product.tsv"
+            path.write_text("".join(f"{name}\tfile\t\t{rule}\n" for name, rule in categories.items()))
+            self.assertEqual(snapshot_errors(rows, path, rules, ROOTFS_METADATA_RULES)["invalid"], [])
+            path.write_text(path.read_text()
+                            .replace("usr/lib/rauc/ca.pem\tfile\t\trootfs-rauc-trust",
+                                     "usr/lib/rauc/ca.pem\tfile\t\trootfs-library")
+                            .replace("usr/lib/libexample.so\tfile\t\trootfs-library",
+                                     "usr/lib/libexample.so\tfile\t\trootfs-rauc-trust"))
+            self.assertEqual(snapshot_errors(rows, path, rules, ROOTFS_METADATA_RULES)["invalid"],
+                             ["usr/lib/libexample.so", "usr/lib/rauc/ca.pem"])

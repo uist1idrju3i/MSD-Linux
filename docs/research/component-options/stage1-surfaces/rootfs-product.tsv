@@ -115,7 +115,7 @@ etc/init.d/S99msd-zram	file		overlay-boot
 etc/init.d/rcK	file		buildroot:initscripts
 etc/init.d/rcS	file		buildroot:initscripts
 etc/inittab	file		buildroot:busybox
-etc/issue	file		rootfs-system
+etc/issue	file		rootfs-os-identification
 etc/libnl/classid	file		buildroot:libnl
 etc/libnl/pktloc	file		buildroot:libnl
 etc/localtime	link	../usr/share/zoneinfo/Asia/Tokyo	rootfs-timezone
@@ -141,7 +141,7 @@ etc/network/nfs_check	file		buildroot:ifupdown-scripts
 etc/nftables.conf	file		overlay-network
 etc/nftables/osf/pf.os	file		buildroot:nftables
 etc/nsswitch.conf	file		rootfs-system
-etc/os-release	link	../usr/lib/os-release	rootfs-system
+etc/os-release	link	../usr/lib/os-release	rootfs-os-identification
 etc/passwd	file		buildroot:skeleton-init-common
 etc/profile	file		buildroot:skeleton-init-common
 etc/profile.d/msd-ash-history.sh	file		overlay-auth
@@ -1982,11 +1982,11 @@ usr/lib/libz.so.1.4	file		buildroot:libzlib
 usr/lib/libzstd.so	link	libzstd.so.1.6.0	buildroot:zstd
 usr/lib/libzstd.so.1	link	libzstd.so.1.6.0	buildroot:zstd
 usr/lib/libzstd.so.1.6.0	file		buildroot:zstd
-usr/lib/msd/version	file		rootfs-library
-usr/lib/os-release	file		rootfs-library
+usr/lib/msd/version	file		rootfs-update-version
+usr/lib/os-release	file		rootfs-os-identification
 usr/lib/ossl-modules/legacy.so	file		buildroot:libopenssl
-usr/lib/rauc/ca.pem	file		rootfs-library
-usr/lib/rauc/key-origin	file		rootfs-library
+usr/lib/rauc/ca.pem	file		rootfs-rauc-trust
+usr/lib/rauc/key-origin	file		rootfs-rauc-trust
 usr/lib/rauc/system.conf	file		overlay-update
 usr/lib64	link	lib	buildroot:skeleton-init-common
 usr/libexec/gio-launch-desktop	file		buildroot:libglib2
