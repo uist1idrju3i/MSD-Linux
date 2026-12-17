@@ -386,24 +386,18 @@ class Session:
     def verify_busybox_auth(self, timeout=30):
         if self.login_mode != "user":
             raise ValueError("product user login required")
-        probes = ((b"su muromi -c '/usr/bin/id -u'", b"Password:", b"0"),
-                  (b"su root -c '/usr/bin/id -u'", b"Password:", b"1"),
-                  (b"passwd", b"Old password:", b"1"))
-        for command, prompt, expected in probes:
-            start = len(self.text)
-            marker = b"MSD_APPLET_" + secrets.token_hex(12).encode()
-            self._send(b"/bin/busybox " + command + b"; printf '\\n" + marker + b":%s\\n' \"$?\"")
-            self.receive(prompt, timeout)
-            self._send(self.capture.credentials.password)
-            if command == b"passwd":
-                self.receive(b"New password:", timeout)
-                self._send(b"\x04")
-            self.receive(marker + b":", timeout)
-            self.receive(b"\n", timeout)
-            text = self.text[start:]
-            statuses = re.findall(rb"(?:^|\n)" + marker + rb":(\d+)\r?\n", text)
-            if statuses != [expected] or (expected == b"0" and not re.search(rb"(?:^|\n)1000\r?\n", text)):
-                raise ValueError("BusyBox password verification or root lock failed")
+        start = len(self.text)
+        marker = b"MSD_APPLET_" + secrets.token_hex(12).encode()
+        self._send(b'mode=$(/bin/busybox stat -c %a /bin/busybox); su_rc=; passwd_rc=; '
+                   b'if [ "$mode" = 755 ]; then /bin/busybox su root -c /usr/bin/id </dev/null; su_rc=$?; '
+                   b'/bin/busybox passwd </dev/null; passwd_rc=$?; fi; '
+                   b"printf '\\n" + marker + b":%s:%s:%s\\n' \"$mode\" \"$su_rc\" \"$passwd_rc\"")
+        self.receive(marker + b":", timeout)
+        self.receive(b"\n", timeout)
+        text = self.text[start:]
+        results = re.findall(rb"(?:^|\n)" + marker + rb":([^\r\n]*)\r?\n", text)
+        if results != [b"755:1:1"] or text.count(b"must be suid to work properly") != 2:
+            raise ValueError("BusyBox permissions or unprivileged applet rejection failed")
 
     def pump(self, timeout=0.05):
         if self.connection is None and self.address.exists():

@@ -180,17 +180,11 @@ if serial is not None and login_mode == "user":
     marker = re.search(rb"MSD_LOGIN_[a-f0-9]+", identity)[0]
     uid = b"0" if mode == "wrong-user" else b"1000"
     emit((b"\n" + marker + b":" + uid + b":" + uid + b":product\n$ ").decode())
-    for expected in (b"su muromi", b"su root", b"passwd"):
-        command = line()
-        assert command.startswith(b"/bin/busybox " + expected)
-        emit("Old password: " if expected == b"passwd" else "Password: ")
-        assert line() == supplied
-        if expected == b"passwd":
-            emit("New password: ")
-            assert line() == b"\x04"
-        marker = re.search(rb"MSD_APPLET_[a-f0-9]+", command)[0]
-        status = b"0" if expected == b"su muromi" else b"1"
-        emit((b"\n1000\n" + marker + b":" + status + b"\n$ ").decode())
+    command = line()
+    assert command.startswith(b"mode=$(/bin/busybox stat -c %a /bin/busybox)")
+    marker = re.search(rb"MSD_APPLET_[a-f0-9]+", command)[0]
+    emit((b"\nsu: must be suid to work properly\npasswd: must be suid to work properly\n"
+          + marker + b":755:1:1\n$ ").decode())
     command = line()
     assert command.startswith(b"sudo -k -n -- /usr/bin/id -u")
     marker = re.search(rb"MSD_NOPASS_[a-f0-9]+", command)[0]

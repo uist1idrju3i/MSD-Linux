@@ -12,3 +12,5 @@ CONFIG_SETSID=y
 # CONFIG_DNSD is not set
 # CONFIG_TFTP is not set
 # CONFIG_TELNET is not set
+# CONFIG_CROND is not set
+# CONFIG_CRONTAB is not set
