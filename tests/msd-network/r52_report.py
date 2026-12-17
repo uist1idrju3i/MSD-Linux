@@ -11,7 +11,8 @@ FIELDS = ("run", "regime", "kind", "id", "pid", "backend", "round", "stage",
           "status", "censored", "start_us", "elapsed_us", "cpu_us", "file", "line")
 
 
-def observation(text, run, regime, path, result):
+def observation(text, run, regime, path, result,
+                backends=("original", "staged", "candidate"), require_dump=True):
     rows = [dict(run=run, regime=regime, kind="result", status=result)]
     times = {}
     for number, line in enumerate(text.split("\n"), 1):
@@ -25,7 +26,7 @@ def observation(text, run, regime, path, result):
         row = dict(run=run, regime=regime, file=str(path), line=number)
         if line.startswith("R52_CHECK "):
             backend = values["backend"]
-            if backend not in ("original", "staged", "candidate"):
+            if backend not in backends:
                 raise ValueError("unknown backend")
             for key in ("round", "status", "censored", "elapsed_us", "cpu_us"):
                 row[key] = int(values[key])
@@ -56,12 +57,12 @@ def observation(text, run, regime, path, result):
     if len(identities) != len(set(identities)):
         raise ValueError("duplicate check")
     if result == 0:
-        expected = {f"{i}-{backend}" for i in range(6) for backend in ("original", "staged", "candidate")}
+        expected = {f"{i}-{backend}" for i in range(6) for backend in backends}
         if set(identities) != expected or any(row["status"] or row["censored"] for row in checks):
             raise ValueError("success without complete checks")
         if {row["id"] for row in rows if row["kind"] == "gate" and row["status"] == "closed"} != {"policy", "flush", "kill"}:
             raise ValueError("success without negative controls")
-        if "R52_DUMP_EQUAL" not in text:
+        if require_dump and "R52_DUMP_EQUAL" not in text:
             raise ValueError("missing dump equality")
     return rows
 

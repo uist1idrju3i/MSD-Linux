@@ -63,9 +63,65 @@ configureだけでなく、実際のlinkと生成物を実験記録で確認す�
 
 `nft -f /etc/nftables.conf`はflushと再定義を1 transactionで反映する。
 事前の`nft -c`はhostの構文検査用で、稼働確認には使わない。
-load後とnetwork開始前は`nft -s list ruleset`を使う。`-s`で状態値を除き、表・3つのbase chainのhook・priority・policyを確認する。
+R52以後のloadと検査は同じlibnftablesを使うC入口から行う。
+loadは`nft_run_cmd_from_filename()`、検査は毎回`nft_run_cmd_from_buffer()`で
+`list ruleset`を取得し、STATELESSで状態値を除く。
+表・3つのbase chainのhook・priority・policyを旧AWKと同じ条件で確認する。
 `-j`、`-i`、include path・defineの注入、debug/echo/monitorは製品の自動起動では使わない。
-`LC_ALL=C`でboot中の診断を英語に揃える。rulesetやmarkerの場所を変える環境変数や製品向け試験hookは追加しない。
+C入口はlocaleを変更せず初期値のCを使い、boot中の既存の英語表示を維持する。
+rulesetやmarkerの場所を変える環境変数や製品向け試験hookは追加しない。
+
+### R52のlibrary API採用
+
+固定版は引き続き1.1.7。[上流一覧](https://netfilter.org/projects/nftables/downloads.html)を
+2026-12-17に再確認し、掲載最新版も1.1.7だった。版の更新やbuild optionの追加はない。
+既存のnft packageはlibraryをtargetとstagingへinstallする。
+msd-networkにnftablesの明示的な依存と`-lnftables`を追加する。
+library headerはGPL-2.0、msd-networkはGPL-2.0-onlyであり、外部実装の転記はない。
+既存のBuildroot submodule・CPE監視を継続する。
+
+| 候補 | 採否と理由 |
+|---|---|
+| shellとnft/AWK | 不採用。旧構造条件のままでも6並行で原本最大4.333秒 |
+| 毎回取得するlibnftablesとC判定 | 採用。既存libraryだけで、取得・parser・kernel差への対応を上流と共有できる |
+| libnftnlによる直接netlink | 見送り。transaction・dump整形・版差の保守範囲が増え、今回の2秒維持には不要 |
+| generation IDでcacheを再利用 | 見送り。通知欠損・再試行・整合性を追加設計するより、毎回取得を維持する |
+
+以下は固定headerの全flagと全APIである。
+検査時のbuffer・contextは呼出しごとに作成・破棄し、古いrulesetを信用しない。
+JSON・debug・monitor、追加include path・変数は使わない。
+全tokenの機械照合は受入れ記録に保存する。
+
+| flag | C入口の採否・理由 |
+|---|---|
+| `NFT_CTX_DEFAULT` | 採用。新しいcontextを毎回作る |
+| `NFT_CTX_OUTPUT_STATELESS` | 採用。旧CLIの-sと同じ |
+| `NFT_CTX_INPUT_NO_DNS`, `NFT_CTX_INPUT_JSON` | 指定しない。旧loadの入力条件を維持しJSONは追加しない |
+| `NFT_CTX_OUTPUT_REVERSEDNS`, `NFT_CTX_OUTPUT_SERVICE`, `NFT_CTX_OUTPUT_GUID` | 指定しない。名前・service・userの逆引きを追加しない |
+| `NFT_CTX_OUTPUT_HANDLE`, `NFT_CTX_OUTPUT_JSON`, `NFT_CTX_OUTPUT_ECHO`, `NFT_CTX_OUTPUT_TERSE` | 指定しない。旧検査の整形と取得範囲を維持 |
+| `NFT_CTX_OUTPUT_NUMERIC_PROTO`, `NFT_CTX_OUTPUT_NUMERIC_PRIO`, `NFT_CTX_OUTPUT_NUMERIC_SYMBOL`, `NFT_CTX_OUTPUT_NUMERIC_TIME`, `NFT_CTX_OUTPUT_NUMERIC_ALL` | 指定しない。0/filterの両表記は述語側で扱う |
+| `NFT_DEBUG_SCANNER`, `NFT_DEBUG_PARSER`, `NFT_DEBUG_EVALUATION`, `NFT_DEBUG_NETLINK`, `NFT_DEBUG_MNL`, `NFT_DEBUG_PROTO_CTX`, `NFT_DEBUG_SEGTREE` | 指定しない。debug出力や負荷を増やさない |
+| `NFT_OPTIMIZE_ENABLED` | 指定しない。規則を再編成しない |
+
+| API | 採否・既定との関係 |
+|---|---|
+| `nft_ctx_new`, `nft_ctx_free` | 毎回作成し、正常・失敗とも破棄。watchdogは初期化から破棄までを囲む |
+| `nft_ctx_output_set_flags`, `nft_ctx_output_get_flags` | setでSTATELESSだけを指定。getは不要 |
+| `nft_ctx_buffer_output`, `nft_ctx_get_output_buffer`, `nft_ctx_unbuffer_output` | bufferとgetで検査し、context破棄で解放。unbufferは不要 |
+| `nft_ctx_buffer_error`, `nft_ctx_get_error_buffer`, `nft_ctx_unbuffer_error` | error buffer設定失敗も拒否。errorの公開・再利用はしない。get/unbufferは不要 |
+| `nft_run_cmd_from_filename`, `nft_run_cmd_from_buffer` | 固定fileのloadと固定文字列の毎回取得。引数から任意commandを受け取らない |
+| `nft_ctx_set_output`, `nft_ctx_set_error` | FILEの差替えは不要。永続出力先は作らない |
+| `nft_ctx_get_dry_run`, `nft_ctx_set_dry_run` | 使用しない。実際の反映と検査を構文検査で代用しない |
+| `nft_ctx_get_optimize`, `nft_ctx_set_optimize` | 使用しない。既定の最適化なし |
+| `nft_ctx_input_get_flags`, `nft_ctx_input_set_flags` | 使用しない。既定のtext入力 |
+| `nft_ctx_output_get_debug`, `nft_ctx_output_set_debug` | 使用しない。既定のdebugなし |
+| `nft_ctx_add_include_path`, `nft_ctx_clear_include_paths`, `nft_ctx_add_var`, `nft_ctx_clear_vars` | 使用しない。既定のinclude条件は変えず、可変の入口を追加しない |
+
+C入口のCLIは`load`と`check`だけである。未知・不足・余分な引数は拒否する。
+marker、設定、10秒のwatchdogは固定で、環境変数による製品用の上書きはない。
+試験時だけのcompile定数の差替えはhost stubに限り、製品の10秒そのものもhostで測定する。
+CAP_NET_ADMIN等の追加付与、setuid、常駐processは追加しない。
+[製品化記録](../../experiments/2026-12-17-r52-product-firewall.md)に測定と未確認を分ける。
 
 `src/main.c`の全long optionも次のように分ける。版の異なるhost helpを製品の網羅表の代わりにしない。
 

@@ -1,8 +1,11 @@
 config BR2_PACKAGE_MSD_NETWORK
 	bool "msd-network"
 	depends on BR2_aarch64
+	depends on BR2_USE_WCHAR
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_12
 	depends on BR2_PACKAGE_WPA_SUPPLICANT
 	depends on BR2_PACKAGE_DHCPCD_ENABLE_PRIVSEP
 	select BR2_PACKAGE_OPENSSL
+	select BR2_PACKAGE_NFTABLES
 	help
 	  Firewall-gated startup and RAM-only Wi-Fi management.

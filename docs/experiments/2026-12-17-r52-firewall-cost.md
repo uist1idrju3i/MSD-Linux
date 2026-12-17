@@ -1,5 +1,10 @@
 # R52: firewall検査の処理時間
 
+これはfixture試作時の記録で、製品化の結果は
+[C版の受入れ記録](2026-12-17-r52-product-firewall.md)へ分ける。
+以下のoverlay pathとhashは当時のsourceを示す。生データは変更しない。
+現在のAWKとshell参照は`tests/msd-firewall/`に保存する。
+
 ## 計画
 
 基準はtask 75のdfcc31f。同じbranchで製品を変えず、fixtureの写しだけを測る。

@@ -8,6 +8,7 @@ import time
 import dual_nts_qemu as nts
 import t75_diagnostics as t75
 import r52_fixture as r52
+import r52_product_fixture as product
 
 dual = nts.dual
 HERE, ROOT = dual.HERE, dual.ROOT
@@ -66,6 +67,8 @@ def inside(args):
         t75.prepare(build, out, image)
     if args.holdover_firewall_benchmark:
         r52.prepare(build, out, image)
+    if args.holdover_product_checks:
+        product.prepare(build, out, image)
     query = (ROOT / "tests/msd-time/query.c").read_text().replace(
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad",
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad,nts_client_recv_good,nts_client_recv_bad")
@@ -81,7 +84,9 @@ def inside(args):
                                       '#include "firewall-ipc.h"\n#include "r48-monitor-diag.h"')
         diagnostic = dual.replace_once(diagnostic, "    return 1;\n}\nint main",
             '    r48_log("startup-no-connect", __LINE__, 1, errno, 0);\n    return 1;\n}\nint main')
-        if args.holdover_control_diagnostics:
+        if args.holdover_product_checks:
+            diagnostic = product.monitor(diagnostic)
+        if args.holdover_control_diagnostics or args.holdover_product_checks:
             diagnostic = dual.replace_once(diagnostic, '    result = request.operation == CHECK_START',
                 '    r48_log("request-operation", __LINE__, request.operation, 0, 0);\n'
                 '    result = request.operation == CHECK_START')
@@ -106,7 +111,9 @@ def inside(args):
         "cp /run/hwsim-input/clock-sample /run/hwsim-input/r48-unplug /run/hwsim/\n"
         "chmod 755 /run/hwsim/nts-detail /run/hwsim/clock-sample\numount /run/hwsim-input")
     script = diagnostic_setup((HERE / "dual-guest.sh").read_text())
-    if args.holdover_firewall_benchmark:
+    if args.holdover_product_checks:
+        script = product.guest_script(script)
+    elif args.holdover_firewall_benchmark:
         script = r52.guest_script(script)
     elif args.holdover_control_diagnostics:
         script = t75.guest_script(script)
@@ -127,6 +134,8 @@ def inside(args):
 
     if args.holdover_firewall_benchmark:
         commands["r52-faults"] = ("/bin/sh", "-c", r52.faults())
+    if args.holdover_product_checks:
+        commands["r52-faults"] = ("/bin/sh", "-c", product.faults())
 
     def inspect(session, path):
         def step(name):
@@ -138,7 +147,7 @@ def inside(args):
                     f.write(session.text[offset:])
         try:
             step("setup")
-            if args.holdover_firewall_benchmark:
+            if args.holdover_firewall_benchmark or args.holdover_product_checks:
                 step("r52-faults")
             if args.holdover_startup_only:
                 return
@@ -177,6 +186,12 @@ def inside(args):
         paths += [HERE / name for name in ("r52_fixture.py", "r52-check.c", "r52-policy.h", "r52-bench.c")]
         paths += [r52.FIREWALL, r52.FIREWALL.with_name("firewall-policy.awk")]
         paths += [out / name for name in ("r52-original", "r52-staged", "r52-candidate", "r52-bench")]
+    if args.holdover_product_checks:
+        paths += [HERE / "r52_product_fixture.py", HERE / "r52-bench.c",
+                  out / "r52-product-bench.c", out / "r52-product-bench",
+                  ROOT / "package/msd-network/firewall.c", ROOT / "package/msd-network/firewall-policy.h",
+                  build / "target/usr/libexec/msd/msd-firewall",
+                  build / "target/usr/lib/libnftables.so.1"]
     (out / "metadata.json").write_text(json.dumps(dict(
         config=args.holdover_config, startup_only=args.holdover_startup_only,
         auth=args.auth, subnet=str(network),

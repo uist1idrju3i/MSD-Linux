@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import r52_fixture as fixture
 import r48_nts_qemu as r48
@@ -14,6 +15,19 @@ CONFIG = fixture.dual.ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.co
 
 
 class FirewallCost(unittest.TestCase):
+    def test_legacy_fixture_carries_awk_without_product_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            with patch.object(fixture.dual.hwsim, "run") as run:
+                fixture.prepare(Path("build"), out, Path("fixture.img"))
+            self.assertEqual((out / "r52-policy.awk").read_bytes(), POLICY.read_bytes())
+            for name in ("original", "staged"):
+                text = (out / ("r52-" + name)).read_text()
+                self.assertIn("awk -f /run/hwsim/r52-policy.awk", text)
+                self.assertNotIn("/usr/libexec/msd/firewall-policy.awk", text)
+            self.assertTrue(any(str(call.args[0][-1]) == "::/r52-policy.awk"
+                                for call in run.call_args_list))
+
     def test_report_retains_failure_and_requires_complete_success(self):
         self.assertEqual(report.observation("", "r", "parallel", Path("guest.log"), 1)[0]["status"], 1)
         text = ""

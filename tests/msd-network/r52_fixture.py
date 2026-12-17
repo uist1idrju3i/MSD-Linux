@@ -4,7 +4,7 @@ from pathlib import Path
 import dual_qemu as dual
 
 HERE = Path(__file__).resolve().parent
-FIREWALL = dual.ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/msd-firewall"
+FIREWALL = dual.ROOT / "tests/msd-firewall/firewall-shell-reference"
 
 
 def staged(source):
@@ -28,14 +28,17 @@ verify() (
 
 
 def prepare(build, out, image):
-    (out / "r52-original").write_text(FIREWALL.read_text())
-    (out / "r52-staged").write_text(staged(FIREWALL.read_text()))
+    source = FIREWALL.read_text()
+    for name, text in (("original", source), ("staged", staged(source))):
+        (out / ("r52-" + name)).write_text(dual.replace_once(text,
+            "/usr/libexec/msd/firewall-policy.awk", "/run/hwsim/r52-policy.awk"))
+    (out / "r52-policy.awk").write_bytes(FIREWALL.with_name("firewall-policy.awk").read_bytes())
     cc = build / "host/bin/aarch64-linux-gcc"
     for source, name, libs in (("r52-check.c", "r52-candidate", ["-lnftables"]),
                                ("r52-bench.c", "r52-bench", [])):
         dual.hwsim.run([cc, "-Wall", "-Wextra", "-Werror", "-O2", HERE / source,
                         *libs, "-o", out / name])
-    for name in ("r52-original", "r52-staged", "r52-candidate", "r52-bench"):
+    for name in ("r52-original", "r52-staged", "r52-candidate", "r52-bench", "r52-policy.awk"):
         dual.hwsim.run(["mcopy", "-i", image, out / name, "::/" + name])
 
 

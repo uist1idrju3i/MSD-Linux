@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
 RULES = OVERLAY / "etc/nftables.conf"
-POLICY = OVERLAY / "usr/libexec/msd/firewall-policy.awk"
+POLICY = Path(__file__).resolve().parent / "firewall-policy.awk"
 
 
 class Firewall(unittest.TestCase):
@@ -22,22 +22,11 @@ class Firewall(unittest.TestCase):
         self.current.write_text(RULES.read_text())
         self.log = self.root / "calls"
         self.log.touch()
-        self.nft = self.script("nft", '''#!/bin/sh
-printf '%s\n' "$*" >> "$CALLS"
-case "$*" in
-    "-f "*) [ "${MODE:-ok}" != load-fail ] ;;
-    "-s list ruleset")
-        [ "${MODE:-ok}" != list-fail ] || exit 1
-        cat "$CURRENT_RULES"
-        ;;
-    *) exit 1 ;;
-esac
-''')
-        source = (OVERLAY / "usr/libexec/msd/msd-firewall").read_text()
-        source = source.replace("/run/msd-firewall", str(self.run))
-        source = source.replace("/usr/sbin/nft", str(self.nft))
-        source = source.replace("/usr/libexec/msd/firewall-policy.awk", str(POLICY))
-        self.helper = self.script("helper", source)
+        self.helper = self.root / "helper"
+        subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-O2",
+                        '-DFIREWALL_RUN="' + str(self.run) + '"', "-DFIREWALL_TIMEOUT=1",
+                        "-I" + str(POLICY.parent), str(ROOT / "package/msd-network/firewall.c"),
+                        str(POLICY.parent / "nft-stub.c"), "-o", str(self.helper)], check=True)
         self.env = dict(os.environ, CALLS=str(self.log), CURRENT_RULES=str(self.current))
 
     def script(self, name, source):

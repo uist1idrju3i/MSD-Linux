@@ -131,7 +131,10 @@ drift・cookie・PID・log・統計directoryは/runに限定し、統計を無�
 
 S35のhelperはroot専用RAM directory `/run/msd-firewall`のreadyを消し、blockedを作ります。
 boot中のprogressと失敗表示は案Cに従い英語とし、永続log・cacheを追加しません。stopでrulesetをflushしません。
-load後に`nft -s list ruleset`からtableが1個、input/forward/outputのfilter hook・priority 0とdrop/drop/acceptが一致することを確認します。
+load後はlibnftablesで毎回`list ruleset`を取得し、STATELESS出力からtableが1個、
+input/forward/outputのfilter hook・priority 0とdrop/drop/acceptが一致することを
+旧AWKと同じC述語で確認します。priorityのfilter表記も従来どおり受け付けます。
+rule本文の完全比較は行いません。cacheやmarkerだけの検査には置き換えません。
 成功時だけreadyを発行してblockedを消します。list失敗、空ruleset、別table、policy不一致も拒否します。
 markerだけで実効rule全体の同一性を証明する契約ではありません。正本のRO保護とatomic loadを前提にします。
 
@@ -139,7 +142,7 @@ markerだけで実効rule全体の同一性を証明する契約ではありま�
 - **現行のsupplicant・DHCP・DNS・NTSのroot起動wrapperは、同じcheckを実行してからdaemonのfork・UID drop・link操作を始めます。** 再起動・hotplug・再接続でも省略しません。blockedの有無だけを見る実装は不可です。
 - checkはRAM markerに加えて実効table/policyも再確認します。markerが残っていてもrulesetを失えば開始を拒否します。通常userはmarkerを変更できません。
 - loadはboot用です。停止時にrulesetをflushせず、network未準備時にも制限を残します。将来reloadを追加する場合は、既存daemonの停止・再開まで含めた別の契約が必要です。常時監視の追加は前述のP1の契約に従います。
-- 失敗は英語で表示し、networkだけを開始せず、local boot・login・readyは継続します。各nft操作は10秒で打ち切り、snapshotとmarkerはRAMだけに置きます。
+- 失敗は英語で表示し、networkだけを開始せず、local boot・login・readyは継続します。C入口の各library操作は内部watchdogで10秒に制限します。snapshot一時fileは廃止し、markerはRAMだけに置きます。monitor側の稼働中2秒と起動時5秒を最大2回の期限は独立に維持します。
 - S99のtrial確定は同じcheckを必須にします。firewall故障はRO imageの完全性の問題としてmark-goodを拒否します。この失敗だけは自動rebootせずloginまでbootを続け、trialを未確定のまま残します。次回起動時のfallbackは既存A/B契約に従います。DNS・外部server・Internet到達性は条件にせず、正常なoffline imageは確定できます。
 
 ## 今後の通信試験
