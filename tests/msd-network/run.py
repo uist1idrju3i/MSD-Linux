@@ -16,6 +16,8 @@ from wifi_tests import WiFi
 from monitor_tests import Monitor
 from store_tests import Store
 from persist_accept_tests import PersistAcceptance
+from firewall_tests import FirewallCheck, ProductFixture
+from r52_test import FirewallCost
 
 
 ROOT = Path(__file__).resolve().parents[2]

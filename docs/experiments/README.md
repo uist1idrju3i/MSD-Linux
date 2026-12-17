@@ -7,6 +7,11 @@
 - [task 59の初回設定後の遅延commit](2026-12-17-t59-first-setup-commit.md)：336 sectorsを初回account保存へ切り分ける。login遅延・init待機・Btrfs観測と、progress内同期の未実装案。
 
 - [task 59のHOME書込み監査](2026-12-17-t59-home-write-audit.md)：ashはcommand substitutionの子とlogoutで履歴を保存する。対話計測とRAM対照を分け、製品未変更・永続履歴は利用者判断待ち。
+- [R52のC版firewall製品化](2026-12-17-r52-product-firewall.md)：毎回取得と10秒watchdogをC入口へ移す。full製品build、逐次dual、6並行の接続と通常bootを確認する。
+
+- [R52のfirewall検査時間](2026-12-17-r52-firewall-cost.md)：原本の段階内訳と、毎回取得するC/libnftables候補を比較した履歴。6並行の候補最大1.328秒、当時は製品未変更。
+
+- [task 75の負荷下の制御失敗](2026-12-17-t75-load-control-failure.md)：接続時のfirewall再検査の2秒期限と、失敗後のfixture確認を分ける。R52で継続追跡。
 
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
 
