@@ -84,7 +84,7 @@ libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用。独立
 libmnl,target,1.0.5,生のAF_NETLINKまたはlibnl,autoreconf、examples無効、shared選択,nftables/libnftnlがnetlink APIを呼ぶ,nftablesで必要なABIのみ維持。標本CLIは配布しない,vendor/buildroot/package/libmnl;nftables.md
 libnftnl,target,1.3.2,直接netlink message生成,Autotools、libmnl依存,nftables経由でnf_tables messageを構築,upstreamのobject表現を維持。自前のkernel版差対応は見送り,vendor/buildroot/package/libnftnl;nftables.md
 libnl,target,3.12.0,libmnl,CLIとunit testsは無効の分岐,wpa_supplicantのnl80211、RAUCの依存,既存consumerのnetlink APIを維持。代替はAPI互換でない,vendor/buildroot/package/libnl;network-stage1.md
-libopenssl,target,3.5.10,GnuTLS・Mbed TLS,3.5 LTS。target Configureとoverrideを参照,openssl.cnf・provider・呼出し側TLS group,RAUC・Wi-Fi・DNSほかのTLS/CMS APIを維持。別backendは下流再検証が必要,vendor/buildroot/package/libopenssl;openssl-minimal-runtime.md
+libopenssl,target,3.5.10,GnuTLS・Mbed TLS,3.5 LTS。no-legacyと旧算法の無効化。MD4とDESのAPIは下流のビルド用に維持,openssl.cnf・default provider・呼出し側TLS group,RAUC・Wi-Fi・DNSほかのTLS/CMS APIを維持し旧providerは配布しない,vendor/buildroot/package/libopenssl;openssl-minimal-runtime.md
 libseccomp,target,2.6.1,手書きBPF,Autotoolsとhost-gperf、対象arch確認,NTPsecのsyscall filter生成,既存のarch対応APIを維持。自前filterの保守は見送り,vendor/buildroot/package/libseccomp;nts-time.md
 libv4l,target,1.32.0,V4L2 ioctl直接操作,v4l-utilsあり。post-buildで4 toolを残す,cameraとIRの機器nodeを指定,機器診断を残し、GUI等の不要toolは追加しない,vendor/buildroot/package/libv4l;../alternatives/peripheral-userspace.md
 libxcrypt,target,4.5.2,glibc libcrypt、別password hash,固定Buildroot recipeと認証option表,sudo・login等のcrypt APIとyescrypt,既存password hashを保つ。互換性を確かめず別方式へ移さない,vendor/buildroot/package/libxcrypt;sudo-auth.md
