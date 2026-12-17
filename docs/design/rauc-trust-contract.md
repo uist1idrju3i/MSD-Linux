@@ -106,6 +106,10 @@ version=<10進の正整数>
 
 書込みは同じdirectoryの一時file、`fsync`、`rename`、directoryの`fsync`で行う。
 directoryを新設した場合は親も同期する。版下限helperでは`init`・`raise`・`reconcile`だけが`/data/rauc`を作れる。
+この3経路の`save_floor`はdirectory fsync後に`msd-syncfs /data`の完了も待つ。
+同期失敗はhelperの失敗として返す。rename済みの下限を古い値へ戻す処理は行わない。
+呼出し元の既存progress内で待ち、同値時・読取り・回復不要の通常起動では同期しない。
+[R50の測定](../experiments/2026-12-16-r50-floor-syncfs.md)を参照する。
 通常起動での同値再書込みはしない。複数の書込み要求はRAMの`/run/msd-rauc/update.lock`で直列化し、helperの同時起動を許さない。
 試し起動前に下限を上げず、旧slotへの回復を妨げない。
 mark-goodと下限保存の間で中断した場合は、次の更新を許す前に必要性を調べ、表示付きのreconcileを完了させる。

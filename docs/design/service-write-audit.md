@@ -13,6 +13,15 @@ readbackは署名済みの長さ・SHA-256から両imageを全長照合する。
 入口は同意後にRAMへbundleをコピーし、署名・版下限の検査、install、両imageの全長readback、trying保存、tryboot要求を同じRAM lock内で行う。
 各段に英日併記の開始・完了・経過秒と中断可否を表示する。画像別のbyte率は未対応。⑥aで中断をinstall/readback終了まで保留し、trying保存開始後は受付を止める処理を接続した。
 通常起動のS99は必要性の読取りだけを行い、必要な回復時だけlock・progressの下で保存する。
+
+[task 73の測定](../experiments/2026-12-16-t73-boot-write-272.md)では
+旧seedの版下限回復中に272 sectors、その後のBtrfs commitで336〜400 sectorsを観測した。
+回復済みdiskの通常再起動2回は0だった。
+R50は[同期の追加と再測定](../experiments/2026-12-16-r50-floor-syncfs.md)で対応済み。
+`save_floor`はdirectory fsync後に`msd-syncfs /data`を待ち、失敗をcallerへ返す。
+初回init・mark-good後のraise・必要なreconcileは全て既存のprogress内で待つ。
+回復不要の通常起動には同期を加えない。実SD・FTL・電断は未確認である。
+
 単体helperの呼出しを製品の更新入口として案内しない。fake argv・実host RAUC・hostの保存失敗と無書込みを検査し、QEMUの受入は[⑤bの記録](../experiments/2026-11-29-rauc-writer-switch.md)に分ける。実SDの電断は未確認である。
 RAUCの自動mark-goodは利用者が始めた更新をhealth成功後に完結するためのwriteとして登録する。
 

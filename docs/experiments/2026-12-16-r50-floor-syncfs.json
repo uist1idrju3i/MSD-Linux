@@ -1,0 +1,166 @@
+{
+  "baseline": "66bca74be952d3aec716aa1c035e2f5dae712741",
+  "row_count": 337,
+  "csv_sha256": "b83f9ec7fa15a5e61fe6286d2b692a306c4299bb0b493a92126492f36ddd1357",
+  "files": {
+    "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-version": "aff10f0a1b0c986ba6425aab6f5c76419422b4e48673f13c0b23bd18a27f378c",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6-fresh.log": "eb15f3c3b761461c580fc0b9389792afe42a96f92985f595a91b08dd498041ff",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6-fresh.log.diagnostic.json": "089d3d05565506567333112d8d948f922435f286dda886d66c144f9d56b07484",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6-fresh.process.json": "2b06747532b414e98cb2da13a2536b7d5f373a8d0d4505679ef5ca1e7299adb3",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6.log": "86823d0c3cd05ced380862a74ac0437713736625bad312b4299aad8ec8b74b8b",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6.log.diagnostic.json": "b663079553a7b695fd4e7426331526d50fc5d4bad440a297aae882e13e76bb64",
+    "output/r50-ab-image-01/logs/serial-mmcblk0p6.process.json": "2b4597a6a4e2ce7da544e6668f82388177b50a6efe2393bed6b0ecfd51e5b900",
+    "output/r50-boot-write-01/collector.py": "e38a798428a9b44f46a25d545de6c549dbc4793a37f4c452281712559754c5ff",
+    "output/r50-boot-write-01/metadata.json": "e3108b4fe9701f96fdf39cc0defca344ddc8671ea343e6153c692901582c6d52",
+    "output/r50-boot-write-01/root/etc/init.d/S00t73-counter": "a63fb8150bb2faa1bd1c022b4062e1395832704c90acc8f73f8817f6d3d32d07",
+    "output/r50-boot-write-01/root/etc/init.d/S03t73-counter": "793596487ea43aacd481f3df2e2327708ce7dad821b480abfa4615bce5fd0e54",
+    "output/r50-boot-write-01/root/etc/init.d/S98t73-counter": "e4d376d418a8b04d83d29d8c2d73b87926ffdfc35dea7829007d9806217a7449",
+    "output/r50-boot-write-01/root/etc/init.d/S99zz-t73-counter": "5064eac5ca4d25eb75b94d07ff9cf10f8323ed4406d71bcac26430d1338a5742",
+    "output/r50-boot-write-01/root/usr/libexec/msd/rauc-version": "4ec7a5b1eed73c84cfec6ffd323870705ddc0ed26c8be750e9f1b449644e4445",
+    "output/r50-boot-write-01/root/usr/libexec/msd/t73-snapshot": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25",
+    "output/r50-boot-write-01/same-disk-restart/guest.log": "41c358cfe5e44ce559ebb2624f76bd3f01e3c57474ffb04e79abdd42a40b57ac",
+    "output/r50-boot-write-01/same-disk-restart/serial.log": "9cd53664f11cc260de5003145c6f15aa39547fe4e77ad2e24fc3dd9d89024ea3",
+    "output/r50-boot-write-01/same-disk-restart/serial.log.diagnostic.json": "8e5f2d15671da6c302e87b54574cfb03cb5a6d32f08e58ff892df193a2f73b6e",
+    "output/r50-boot-write-01/same-disk-restart/serial.process.json": "691333b5a9a3ecc04f1e649c3a338a0ab846229fc64d08e035e4cabab6b45499",
+    "output/r50-boot-write-01/stale-seed/guest.log": "3c1436c0c82b8908459f5fb634959019452c461b0268de09565e1ab10ff17da9",
+    "output/r50-boot-write-01/stale-seed/serial.log": "3d0bb511898a50773b439c20773dbd97957ec195af13c72082a628094edd3b43",
+    "output/r50-boot-write-01/stale-seed/serial.log.diagnostic.json": "6660eeb89f5d90a3b59581e9bebfb8ae53471d2fcd36fb81d814a3a1324eb498",
+    "output/r50-boot-write-01/stale-seed/serial.process.json": "3d25786421b11fb5a3ac51fb1eb1ff310127d0ae7ca666c296c4cd67ade22db7",
+    "output/r50-boot-write-01.log": "5c9487fb7a64658afd85c9bb711a8974c1241df53d0fed6cc62bf88d0eb1c28b",
+    "output/r50-boot-write-trial-01/B-normal/guest.log": "4d44ea08de480076dcc63f11a4a4988e58760add6420a6105eba886951b4f6a3",
+    "output/r50-boot-write-trial-01/B-normal/serial.log": "a08031e794172adfda894a6ee8009585217308c2774c98a79d27e9181abc4106",
+    "output/r50-boot-write-trial-01/B-normal/serial.log.diagnostic.json": "47e5d5f947faa4a5220636c58c36c21687381c3026b75fb7a1643ca19b1700fc",
+    "output/r50-boot-write-trial-01/B-normal/serial.process.json": "962bb354b4ae3f4329f474c8ceaa6b6db39b4a928a9bc61f617271990c838494",
+    "output/r50-boot-write-trial-01/B-tryboot/guest.log": "b8ef68f734acb740b9f5e1fa675469c3270e4811dfa0fb659e5c9b1ca294065a",
+    "output/r50-boot-write-trial-01/B-tryboot/serial.log": "d80da33daa89d24f1043853bf711f02da23487c257cb67fc52852b31ca5e1d2b",
+    "output/r50-boot-write-trial-01/B-tryboot/serial.log.diagnostic.json": "16c4b1a170a886fd04523bb1e938391894b157c3fdf2a7563a6e636e17907a2f",
+    "output/r50-boot-write-trial-01/B-tryboot/serial.process.json": "e2916aea88af6a13d7158382eac809c1c86254f1b7f7f955702a8d774ccb84d0",
+    "output/r50-boot-write-trial-01/B-tryboot/trial.dtb": "b85d6830705dd78ef8929cdd8c7305c1b9cd9400daf521eb906c311dee14f4dc",
+    "output/r50-boot-write-trial-01/metadata.json": "a39ee83f662c540f5160a66b1bc5dab3aa0a17e7ed7d365743779c5fd6bdc4c1",
+    "output/r50-boot-write-trial-01/root/etc/init.d/S00t73-counter": "a63fb8150bb2faa1bd1c022b4062e1395832704c90acc8f73f8817f6d3d32d07",
+    "output/r50-boot-write-trial-01/root/etc/init.d/S03t73-counter": "793596487ea43aacd481f3df2e2327708ce7dad821b480abfa4615bce5fd0e54",
+    "output/r50-boot-write-trial-01/root/etc/init.d/S98t73-counter": "e4d376d418a8b04d83d29d8c2d73b87926ffdfc35dea7829007d9806217a7449",
+    "output/r50-boot-write-trial-01/root/etc/init.d/S99zz-t73-counter": "5064eac5ca4d25eb75b94d07ff9cf10f8323ed4406d71bcac26430d1338a5742",
+    "output/r50-boot-write-trial-01/root/usr/libexec/msd/rauc-version": "4ec7a5b1eed73c84cfec6ffd323870705ddc0ed26c8be750e9f1b449644e4445",
+    "output/r50-boot-write-trial-01/root/usr/libexec/msd/t73-snapshot": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25",
+    "output/r50-boot-write-trial-01/same-disk-restart/guest.log": "c3791fb278551c6ebc12aeddeae98ee69a4755e8e5d3640fd8ccc7f4cbdbdc2c",
+    "output/r50-boot-write-trial-01/same-disk-restart/serial.log": "d2b6f6bf618a9e8ebc8cbe2239c5841c5087faf40f30a4ab81ea34a6aab06753",
+    "output/r50-boot-write-trial-01/same-disk-restart/serial.log.diagnostic.json": "cf1a4b41515901b05e4dcb8ecc3cf1d90d8d9f378dbe8f6a1b453346fdbb7299",
+    "output/r50-boot-write-trial-01/same-disk-restart/serial.process.json": "691333b5a9a3ecc04f1e649c3a338a0ab846229fc64d08e035e4cabab6b45499",
+    "output/r50-boot-write-trial-01/stale-seed/guest.log": "acaec965b1cbeb4542c58d91a67b134e47a9965cbe131ee18e1afa366126f367",
+    "output/r50-boot-write-trial-01/stale-seed/serial.log": "598614fbebe2dd8216dd0b7ce672dae665953562d10bcd27b3b0c83acbcab591",
+    "output/r50-boot-write-trial-01/stale-seed/serial.log.diagnostic.json": "d0553af9c47317131e2caaeec24f0ab1c0e566fd1c6e988431cbcfe4b9984adb",
+    "output/r50-boot-write-trial-01/stale-seed/serial.process.json": "3d25786421b11fb5a3ac51fb1eb1ff310127d0ae7ca666c296c4cd67ade22db7",
+    "output/r50-boot-write-trial-01.log": "7bd3a36b6d3ffb2335b14e635f4a73076089171b8aa0cb39a1e0d0ce0aa2e107",
+    "output/r50-collect.py": "5e278e13d8c540b261b83bb80b62c58a1eacbcbe2b51acffefc536a466a5704f",
+    "output/r50-host-boot-write-01.log": "ce155d9697089f241dcde88726f33980547fde850204098b7080f77732dcf5f8",
+    "output/r50-host-boot-write-02.log": "eb70817cc439ba39a893c76765fa02f746b9b7f9445230e2dd090f210b092df8",
+    "output/r50-host-rauc-backend-01.log": "4079b9a3277570e6962ebc5da47e52ee7f3a91bc9a00af13c9819daaeff1e5ec",
+    "output/r50-host-rauc-update-01.log": "8f164e5c045cf51e69e40bd09519eb7b43bc3240550464e3f1f91bd9687635a0",
+    "output/r50-test-ab-01.log": "af8c4a05f58016cedc223a425a09344c96123b5bab0d371f0f1c8357dc1ccf2a",
+    "output/t73-boot-write-04/stale-seed/guest.log": "3da5a271ccf215c737f8016f4bbe4a309cd7b14e294866c9247d49817203e85d",
+    "tests/msd-network/boot_write_qemu.py": "9783a8f835a4dd814a6f75480075a46be1f1d65fe963e5ee5baed1ce2b695de3",
+    "tests/msd-network/boot_write_test.py": "609e580a96f5d67f6c82c3c6de52f89406f83df86160078842376a8e27beb865",
+    "tests/rauc-backend/run.py": "cd0e4e79445d8d4413b6b5f9488237c7f46c3a33d3491a7590f09b05b08b1e86"
+  },
+  "archive": {
+    "path": "output/r50-floor-syncfs-evidence-01.tar.gz",
+    "sha256": "bcb9fe8c0304226381b52480a07ccadaca27f0e483df373b8ab929ed2d560e9d",
+    "files": 59
+  },
+  "runs": {
+    "r50-boot-write-01": {
+      "head": "66bca74be952d3aec716aa1c035e2f5dae712741",
+      "reference": "output/r47-dual-product-02",
+      "runs": [
+        {
+          "phase": "stale-seed",
+          "status": 0,
+          "seconds": 153
+        },
+        {
+          "phase": "same-disk-restart",
+          "status": 0,
+          "seconds": 150
+        }
+      ],
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output/r50-boot-write-01/original.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+        "output/r50-boot-write-01/instrumented.squashfs": "093e9fbbc7adb39ed190179308aabc26e7b421753d642deddd43bcd0e3fef5f9",
+        "tests/msd-network/boot_write_qemu.py": "e38a798428a9b44f46a25d545de6c549dbc4793a37f4c452281712559754c5ff",
+        "tests/msd-network/boot-write-snapshot.sh": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25"
+      },
+      "changes": [
+        "S00/S03/S98/S99zz RAM snapshots",
+        "rauc-version xtrace and save_floor snapshots"
+      ],
+      "stop": "QMP quit after syncfs and idle; no guest shutdown",
+      "version_helper": {
+        "path": "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-version",
+        "sha256": "aff10f0a1b0c986ba6425aab6f5c76419422b4e48673f13c0b23bd18a27f378c"
+      }
+    },
+    "r50-boot-write-trial-01": {
+      "head": "66bca74be952d3aec716aa1c035e2f5dae712741",
+      "reference": "output/r47-dual-product-02",
+      "runs": [
+        {
+          "phase": "stale-seed",
+          "status": 0,
+          "seconds": 142
+        },
+        {
+          "phase": "same-disk-restart",
+          "status": 0,
+          "seconds": 133
+        },
+        {
+          "phase": "B-tryboot",
+          "status": 0,
+          "seconds": 145
+        },
+        {
+          "phase": "B-normal",
+          "status": 0,
+          "seconds": 130
+        }
+      ],
+      "sha256": {
+        "output/wpa-2.12.2-hwsim/disk.img": "a625cf474f71e6814ac37039fcd51d82c30c52600099d8d88cd67f595b24e67b",
+        "output-kernel-hardening-product/images/Image": "be2d8fd7114324de416afa30391b75321fff5dcc0ed2722e6d67875c23797e19",
+        "output/r50-boot-write-trial-01/original.squashfs": "e216d95ec505eafeea0710bfd21648c754cad6e73a36d8fbad47ad73fbed4562",
+        "output/r50-boot-write-trial-01/instrumented.squashfs": "28cbf2dc463786af5cf034f0ff8d4ca5732187252bc07328c0cc776646898b69",
+        "tests/msd-network/boot_write_qemu.py": "9783a8f835a4dd814a6f75480075a46be1f1d65fe963e5ee5baed1ce2b695de3",
+        "tests/msd-network/boot-write-snapshot.sh": "1301c2c8759654127e1ab6b3da056bb510e9d7d75a0dc99d1b0aadfa11fadf25"
+      },
+      "changes": [
+        "S00/S03/S98/S99zz RAM snapshots",
+        "rauc-version xtrace and save_floor snapshots"
+      ],
+      "stop": "QMP quit after syncfs and idle; no guest shutdown",
+      "version_helper": {
+        "path": "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-version",
+        "sha256": "aff10f0a1b0c986ba6425aab6f5c76419422b4e48673f13c0b23bd18a27f378c"
+      }
+    }
+  },
+  "ab": {
+    "source": "output-kernel-hardening-product/images/sdcard.img",
+    "source_sha256": "d73caf4693e3e93e0aed03ff81c8f46a9110e2f0894f15d90c36c138406b98bf",
+    "rootfs": "output/r50-boot-write-01/instrumented.squashfs",
+    "rootfs_sha256": "093e9fbbc7adb39ed190179308aabc26e7b421753d642deddd43bcd0e3fef5f9",
+    "phases": [
+      "fresh",
+      "ready restart"
+    ],
+    "status": 0
+  },
+  "limits": [
+    "guest counters, not SD/FTL",
+    "trial setup writes after the normal measurement are outside that measurement",
+    "QEMU trial sets pending B and floor=1; no signed bundle install",
+    "test-only RAM snapshots and xtrace; no instrumentation in product source"
+  ]
+}

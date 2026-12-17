@@ -85,6 +85,7 @@ save_floor() {
 	mv -f "$TEMP_FILE" "$STATE_DIR/min-version" || die "cannot replace floor"
 	TEMP_FILE=
 	fsync "$STATE_DIR" || die "cannot sync state directory"
+	msd-syncfs /data || die "cannot sync data filesystem"
 }
 
 read_primary() {

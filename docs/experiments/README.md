@@ -1,5 +1,7 @@
 # 実験記録
 
+- [R50の版下限同期](2026-12-16-r50-floor-syncfs.md)：全save_floor callerの同期をprogress内で待ち、回復後の遅延writeと通常再起動を対照測定する。
+- [task 73のboot書込み](2026-12-16-t73-boot-write-272.md)：旧seedの版下限回復272 sectorsと遅延commit、同じdiskの通常再起動0を分ける。
 - [task 72のDNS_OFF再検査](2026-12-16-t72-dns-off-recheck.md)：停止中だけ10秒周期とlink/address/route通知を使い、2秒の最小間隔・通知失敗時の継続・前後の復帰を確認。
 - [task 72のgateway回復とDNS](2026-12-16-t72-dns-gateway-recovery.md)：全provider停止後の周期再検査を1 bootで再現し、Wi-Fiだけでの自動復帰と設計上の選択肢を記録。
 - [R47のUnbound timeout比較](2026-12-16-r47-unbound-ipv6-timeout.md)：不通IPv6、再試行、UDP応答破棄、転送先集合を分ける。
