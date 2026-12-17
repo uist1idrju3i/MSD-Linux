@@ -1,5 +1,7 @@
 # 実験記録
 
+- [R52のfirewall検査時間](2026-12-17-r52-firewall-cost.md)：原本の段階内訳と、毎回取得するC/libnftables候補を比較。6並行の候補最大1.328秒、製品は未変更。
+
 - [task 75の負荷下の制御失敗](2026-12-17-t75-load-control-failure.md)：接続時のfirewall再検査の2秒期限と、失敗後のfixture確認を分ける。R52で継続追跡。
 
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。

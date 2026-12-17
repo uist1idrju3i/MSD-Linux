@@ -7,6 +7,7 @@ import time
 
 import dual_nts_qemu as nts
 import t75_diagnostics as t75
+import r52_fixture as r52
 
 dual = nts.dual
 HERE, ROOT = dual.HERE, dual.ROOT
@@ -63,6 +64,8 @@ def inside(args):
                          socket.gethostbyname(socket.gethostname()))
     if args.holdover_control_diagnostics:
         t75.prepare(build, out, image)
+    if args.holdover_firewall_benchmark:
+        r52.prepare(build, out, image)
     query = (ROOT / "tests/msd-time/query.c").read_text().replace(
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad",
         "leap,stratum,peer,nts_ke_probes_good,nts_ke_probes_bad,nts_client_recv_good,nts_client_recv_bad")
@@ -98,16 +101,19 @@ def inside(args):
         "umount /run/hwsim-input",
         "if test -f /run/hwsim-input/r48-monitor; then cp /run/hwsim-input/r48-monitor /run/hwsim/; chmod 755 /run/hwsim/r48-monitor; fi\n"
         "if test -f /run/hwsim-input/t75-wifi; then cp /run/hwsim-input/t75-wifi /run/hwsim/; fi\n"
+        "for file in /run/hwsim-input/r52-*; do if test -f \"$file\"; then cp \"$file\" /run/hwsim/; fi; done\n"
         "cp /run/hwsim-input/ca.pem /run/hwsim-input/nts-detail /run/hwsim/\n"
         "cp /run/hwsim-input/clock-sample /run/hwsim-input/r48-unplug /run/hwsim/\n"
         "chmod 755 /run/hwsim/nts-detail /run/hwsim/clock-sample\numount /run/hwsim-input")
     script = diagnostic_setup((HERE / "dual-guest.sh").read_text())
-    if args.holdover_control_diagnostics:
+    if args.holdover_firewall_benchmark:
+        script = r52.guest_script(script)
+    elif args.holdover_control_diagnostics:
         script = t75.guest_script(script)
     elif args.holdover_startup_only:
         script = startup_gate_script(script)
     script = dual.replace_once(script, "/run/hwsim/ap.log; do",
-                               "/run/hwsim/ap.log /run/hwsim/r48-monitor.log /run/hwsim/t75-wifi.log; do")
+                               "/run/hwsim/ap.log /run/hwsim/r48-monitor.log /run/hwsim/t75-wifi.log /run/hwsim/r52-stage.log; do")
     reference = str(network[11])
     guest = (HERE / "r48-nts-guest.sh").read_text()
     commands = {
@@ -119,6 +125,9 @@ def inside(args):
         "cut": ("/bin/sh", "-c", guest, "r48", "cut", reference),
         "diagnostics": ("/bin/sh", "-c", script, "dual", "diagnostics", args.auth)}
 
+    if args.holdover_firewall_benchmark:
+        commands["r52-faults"] = ("/bin/sh", "-c", r52.faults())
+
     def inspect(session, path):
         def step(name):
             offset = len(session.text)
@@ -129,6 +138,8 @@ def inside(args):
                     f.write(session.text[offset:])
         try:
             step("setup")
+            if args.holdover_firewall_benchmark:
+                step("r52-faults")
             if args.holdover_startup_only:
                 return
             dual.qmp(path, "device_add", dict(driver="usb-net", id="wired-nic", netdev="wired", mac="02:00:00:00:07:01"))
@@ -162,6 +173,10 @@ def inside(args):
     if args.holdover_monitor_diagnostics:
         paths += [ROOT / "package/msd-network/monitor.c", HERE / "r48-monitor-diag.h",
                   out / "monitor-diag.c", out / "r48-monitor"]
+    if args.holdover_firewall_benchmark:
+        paths += [HERE / name for name in ("r52_fixture.py", "r52-check.c", "r52-policy.h", "r52-bench.c")]
+        paths += [r52.FIREWALL, r52.FIREWALL.with_name("firewall-policy.awk")]
+        paths += [out / name for name in ("r52-original", "r52-staged", "r52-candidate", "r52-bench")]
     (out / "metadata.json").write_text(json.dumps(dict(
         config=args.holdover_config, startup_only=args.holdover_startup_only,
         auth=args.auth, subnet=str(network),

@@ -89,6 +89,8 @@ def orchestrate(args):
             command += ["--holdover-monitor-diagnostics"]
         if args.holdover_control_diagnostics:
             command += ["--holdover-control-diagnostics"]
+        if args.holdover_firewall_benchmark:
+            command += ["--holdover-firewall-benchmark"]
         for key in ("build", "fixture", "seed", "out", "ntpd"):
             command += ["--" + key, str(getattr(args, key).resolve().relative_to(ROOT))]
         run(*command)
@@ -248,6 +250,7 @@ def main():
     parser.add_argument("--holdover-startup-only", action="store_true")
     parser.add_argument("--holdover-monitor-diagnostics", action="store_true")
     parser.add_argument("--holdover-control-diagnostics", action="store_true")
+    parser.add_argument("--holdover-firewall-benchmark", action="store_true")
     args = parser.parse_args()
     if args.holdover_startup_only and not args.holdover_config:
         parser.error("--holdover-startup-only requires --holdover-config")
@@ -255,6 +258,9 @@ def main():
         parser.error("--holdover-monitor-diagnostics requires --holdover-startup-only")
     if args.holdover_control_diagnostics and not args.holdover_monitor_diagnostics:
         parser.error("--holdover-control-diagnostics requires --holdover-monitor-diagnostics")
+    if args.holdover_firewall_benchmark and (
+            not args.holdover_monitor_diagnostics or args.holdover_control_diagnostics):
+        parser.error("--holdover-firewall-benchmark requires monitor diagnostics without control diagnostics")
     (inside if args.inside else orchestrate)(args)
 
 
