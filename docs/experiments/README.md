@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 77の空領域検査中の停止](2026-12-17-t77-fresh-read-check.md)：progressのTTY writeがEAGAINとなる停止を5並行で1/5件再現。観測用出力なしは0/5件。製品未修正。
+
 - [R51の初回firewall検査](2026-12-17-r51-monitor-initial-check.md)：初回の期限と再試行、client待機を整合させ、6並行起動と故障停止を検証する。
 
 - [R48のNTS切替とholdover](2026-12-16-r48-nts-holdover.md)：既定pollを維持し分単位の復帰待ちを受容する利用者判断で完了。比較値と通常書込み0の記録。
