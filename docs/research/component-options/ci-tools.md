@@ -2,6 +2,8 @@
 
 [調査の入口](README.md)へ戻る。
 
+現行のAPT 245件とCIの直接参照は[段階1の部品照合](stage1.md)を参照する。以下の231件は旧版の採取記録。
+
 ## 231 APT packageと直接導入するtool
 
 [APTの設定面の台帳](apt-surfaces.csv)は、固定した開発用OCIの231 packageについて、版、機能概要、upstream、実在する実行file・`/etc` file・manual pathを記録する。83 packageに実行file、35 packageに設定fileがあり、slim imageの中にはmanual fileは残っていなかった。packageにCLIがないことと、調整項目がないことは異なる。
