@@ -7,10 +7,15 @@ from unittest.mock import patch
 from stage2_inventory import (
     compare, extract_rootfs, linked_elfs, map_elf, no_duplicate_keys, package_trace, summarize, trace_inventory,
 )
-from stage2_trace import trace_execs
+from stage2_trace import command_kind, trace_execs
 
 
 class TraceTests(unittest.TestCase):
+    def test_waf_configure_direct_and_python_but_not_build(self):
+        self.assertEqual(command_kind("./waf", ["./waf", "configure"]), "configure")
+        self.assertEqual(command_kind("/out/host/bin/python3", ["python3", "./waf", "configure"]), "configure")
+        self.assertIsNone(command_kind("/out/host/bin/python3", ["python3", "./waf", "build"]))
+
     def test_unfinished_fork_uses_parent_directory_at_fork(self):
         lines = [
             '10  1.000000 chdir("/output/build/openssl") = 0\n',

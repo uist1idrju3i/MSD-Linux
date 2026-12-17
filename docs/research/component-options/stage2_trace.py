@@ -94,6 +94,10 @@ def command_kind(path, args):
         return "configure"
     if name == "perl" and len(args) > 1 and PurePosixPath(args[1]).name in {"configure", "Configure"}:
         return "configure"
+    if (name == "waf" and args[1:2] == ["configure"]) or (
+            re.fullmatch(r"python(?:\d+(?:\.\d+)?)?", name) and len(args) >= 3
+            and PurePosixPath(args[1]).name == "waf" and args[2] == "configure"):
+        return "configure"
     if name == "meson" and len(args) > 1 and args[1] == "setup":
         return "meson"
     if name == "cmake" and args[1:] and not args[1].startswith(("--", "-E", "-P")):
