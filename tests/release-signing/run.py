@@ -146,8 +146,25 @@ class ReleaseSigning(unittest.TestCase):
         self.fixture()
         put(self.base / ".config", "BR2_MSD_DEVELOPMENT_IMAGE=y\n")
         put(self.target / "etc/shadow", "root::0:0:99999:7:::\n")
+        put(self.target / "usr/bin/openssl", "#!/bin/sh\nexit 0\n", True)
+        put(self.target / "usr/bin/zstd", "#!/bin/sh\nexit 0\n", True)
         self.post_build()
         self.assertTrue((self.target / "etc/shadow").read_text().startswith("root::"))
+        self.assertTrue((self.target / "usr/bin/openssl").exists())
+        self.assertTrue((self.target / "usr/bin/zstd").exists())
+
+    def test_product_removes_zstd_cli_but_keeps_library_and_camera_ir_tools(self):
+        self.fixture()
+        removed = ("zstd", "unzstd", "zstdcat", "zstdgrep", "zstdless", "zstdmt")
+        for name in removed:
+            put(self.target / "usr/bin" / name, "#!/bin/sh\nexit 0\n", True)
+        put(self.target / "usr/lib/libzstd.so.1", "library fixture")
+        self.post_build()
+        for name in removed:
+            self.assertFalse((self.target / "usr/bin" / name).exists(), name)
+        for name in ("media-ctl", "v4l2-ctl", "ir-ctl", "ir-keytable"):
+            self.assertTrue((self.target / "usr/bin" / name).exists(), name)
+        self.assertEqual((self.target / "usr/lib/libzstd.so.1").read_text(), "library fixture")
 
     def test_post_build_requires_stat_and_format(self):
         self.fixture()

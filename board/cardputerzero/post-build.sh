@@ -37,7 +37,6 @@ msd-rauc-update
 mktemp
 mv
 od
-openssl
 partx
 readlink
 reboot
@@ -99,6 +98,11 @@ if ! grep -qx 'BR2_MSD_DEVELOPMENT_IMAGE=y' "${BR2_CONFIG:?BR2_CONFIG must be se
 	grep -q '^root:\*:' "$target_dir/etc/shadow"
 	rm -f "$target_dir/usr/bin/passwd"
 	install -m 0755 "$target_dir/usr/sbin/msd-auth" "$target_dir/usr/bin/passwd"
+	for zstd_cli in zstd unzstd zstdcat zstdgrep zstdless zstdmt; do
+		rm -f "$target_dir/usr/bin/$zstd_cli"
+	done
+else
+	test -x "$target_dir/usr/bin/openssl"
 fi
 
 test -x "$target_dir/etc/init.d/S98msd-ready"
