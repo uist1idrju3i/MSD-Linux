@@ -9,4 +9,6 @@
 # CONFIG_XZCAT is not set
 # CONFIG_XZ is not set
 # CONFIG_GZIP is not set
+# CONFIG_UNLZOP is not set
+# CONFIG_LZOPCAT is not set
 # CONFIG_UNZIP is not set
