@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import tempfile
 import struct
+import subprocess
+import sys
 from unittest.mock import patch
 
 import dual_qemu as dual
@@ -11,9 +13,45 @@ import dual_report as report
 import dual_restore_qemu as restore
 import dual_nts_qemu as nts
 import dual_transport as transport
+import dns_gateway_report as gateway
 
 
 class ServiceFixtureTests(unittest.TestCase):
+    def test_gateway_observations_keep_failure_and_listener_state(self):
+        rows = gateway.observations('T72_STATE uptime=1.25 pid=0 profile=unavailable available=0 udp53=0 sectors=10\n'
+                                    'T72_QUERY phase=wifi elapsed_ms=260 status=1\n')
+        self.assertEqual((rows[0]['uptime_s'], rows[0]['pid'], rows[0]['udp53']), ('1.25', '0', '0'))
+        self.assertEqual((rows[1]['phase'], rows[1]['status']), ('wifi', '1'))
+        self.assertEqual(gateway.observations(''), [])
+        row, = gateway.observations('noise\r\r\nT72_STATE uptime=1.25 pid=0 profile=unavailable available=0 udp53=0 sectors=10\r\r\n')
+        self.assertEqual(row['line'], 2)
+        for text in ('T72_STATE uptime=nan', 'T72_QUERY phase=wifi elapsed_ms= status=0'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                gateway.observations(text)
+
+    def test_gateway_guest_rejects_missing_or_invalid_arguments(self):
+        script = dual.HERE / 'dns-gateway-guest.sh'
+        self.assertEqual(subprocess.run(['sh', '-n', str(script)], capture_output=True).returncode, 0)
+        for args in ([], ['invalid'], ['query'], ['event'], ['event', 'invalid']):
+            result = subprocess.run(['sh', str(script), *args], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_gateway_event_timestamps(self):
+        rows = gateway.observations('T72_EVENT phase=restored\n'
+                                    'T72_EVENT phase=gateway_restored uptime=308.46\n')
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['kind'], rows[0]['phase'], rows[0]['uptime_s']),
+                         ('event', 'gateway_restored', '308.46'))
+        with self.assertRaises(ValueError):
+            gateway.observations('T72_EVENT phase=usb_off_end uptime=nan')
+
+    def test_gateway_scenario_requires_unmodified_product_mode(self):
+        command = [sys.executable, str(dual.HERE / 'dual_qemu.py'), '--build', '.', '--fixture', '.',
+                   '--seed', '.', '--out', '.', '--auth', 'wpa2', '--mode', 'candidate', '--scenario', 'dns-gateway']
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('dns-gateway requires product mode', result.stderr)
+
     def test_private_network_and_docker_identity(self):
         self.assertEqual(str(nts.private_network("172.30.77.0/24")[11]), "172.30.77.11")
         with patch.dict(nts.os.environ, {"MSD_DEV_ROOTLESS": "1"}):
