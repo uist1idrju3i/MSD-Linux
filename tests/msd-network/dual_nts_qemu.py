@@ -81,6 +81,12 @@ def orchestrate(args):
         command = ["docker", "run", "--rm", *common, "--ip", str(network[15]),
                    "-v", str(ROOT) + ":/work", "-w", "/work", "--entrypoint", "python3", "msd-dev:local",
                    "tests/msd-network/dual_nts_qemu.py", "--inside", "--subnet", str(network), "--auth", args.auth]
+        if args.holdover_config:
+            command += ["--holdover-config", args.holdover_config]
+        if args.holdover_startup_only:
+            command += ["--holdover-startup-only"]
+        if args.holdover_monitor_diagnostics:
+            command += ["--holdover-monitor-diagnostics"]
         for key in ("build", "fixture", "seed", "out", "ntpd"):
             command += ["--" + key, str(getattr(args, key).resolve().relative_to(ROOT))]
         run(*command)
@@ -143,6 +149,9 @@ esac
 
 
 def inside(args):
+    if args.holdover_config:
+        import r48_nts_qemu
+        return r48_nts_qemu.inside(args)
     network = private_network(args.subnet)
     out = args.out.resolve() / "qemu"
     out.mkdir()
@@ -233,7 +242,14 @@ def main():
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
     parser.add_argument("--subnet", default="172.30.77.0/24")
     parser.add_argument("--inside", action="store_true")
+    parser.add_argument("--holdover-config", choices=("baseline", "poll4"))
+    parser.add_argument("--holdover-startup-only", action="store_true")
+    parser.add_argument("--holdover-monitor-diagnostics", action="store_true")
     args = parser.parse_args()
+    if args.holdover_startup_only and not args.holdover_config:
+        parser.error("--holdover-startup-only requires --holdover-config")
+    if args.holdover_monitor_diagnostics and not args.holdover_startup_only:
+        parser.error("--holdover-monitor-diagnostics requires --holdover-startup-only")
     (inside if args.inside else orchestrate)(args)
 
 

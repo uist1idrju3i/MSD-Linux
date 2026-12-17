@@ -198,6 +198,16 @@ RTC読取り又は利用者の概略時刻設定を示すroot所有のRAM `time-
 親directoryのtmpfs・所有者・mode、file型・所有者・書込みmodeを検査する。
 NTS同期は待たない。DNSを先に使えるようにし、NTS serverの名前解決との循環を避ける。
 
+### NTSのnetwork切替後の待機
+
+有線からWi-Fiへ切り替えた後のpeer再選択はNTPsecの既定pollに任せる。
+R48の利用者判断によりminpoll/maxpollは変更せず、分単位の復帰待ちを受け入れる。
+待機中もkernel clockは進み続けるが、同期状態や時刻精度を保証するものではない。
+130秒を復帰の固定時間や上限とはしない。
+NTS認証、4 serverとminsane 3、既存の同期gate、RAM状態と通常書込み0は変えない。
+[比較と採否の記録](../experiments/2026-12-16-r48-nts-holdover.md)を参照。
+S45初回firewall checkの負荷依存の失敗は別件のR51で追跡し、ここでは修正しない。
+
 ## TLSと権限
 
 不変の`/etc/unbound/openssl.cnf`を専用OPENSSL_CONFとして使う。
