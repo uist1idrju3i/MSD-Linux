@@ -364,8 +364,30 @@ def collect_page_entries(payload):
     return [row["cve"] for row in payload["vulnerabilities"]]
 
 
+def has_complete_configurations(cve):
+    def valid_node(node):
+        if not isinstance(node, dict):
+            return False
+        matches = node.get("cpeMatch", [])
+        children = node.get("children", [])
+        return (("cpeMatch" in node or "children" in node)
+                and isinstance(matches, list)
+                and all(isinstance(match, dict) and cpe_product(match.get("criteria"))
+                        for match in matches)
+                and isinstance(children, list) and all(valid_node(child) for child in children))
+
+    configurations = cve.get("configurations")
+    return isinstance(configurations, list) and all(
+        isinstance(config, dict) and isinstance(config.get("nodes"), list)
+        and all(valid_node(node) for node in config["nodes"])
+        for config in configurations
+    )
+
+
 def update_mirror_entry(writer, entries, cve, products, vulnerability_ids):
     cve_id = cve["id"]
+    if cve_id in entries and entries[cve_id]["products"] and not has_complete_configurations(cve):
+        return 0
     if matches_coverage(cve, products, vulnerability_ids):
         writer.write(cve)
         entries[cve_id] = entry_metadata(cve)

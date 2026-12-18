@@ -133,6 +133,35 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(fetch.entry_path(self.output, "CVE-1999-0001").exists())
         self.assertTrue(fetch.entry_path(self.output, "CVE-2003-0002").exists())
 
+    def test_incremental_sync_preserves_cached_data_when_configurations_are_unknown(self):
+        cve_id = "CVE-1999-0001"
+
+        def refresh(now):
+            return fetch.refresh(self.output, now=now, client=self.client(),
+                                 coverage_products={"busybox"})
+
+        original = refresh(NOW)
+        entry = fetch.entry_path(self.output, cve_id)
+        previous = entry.read_bytes()
+        omitted = cve(cve_id, modified="2027-01-03T00:00:00Z")
+        omitted["vulnStatus"] = "Awaiting Analysis"
+        for response in (
+            omitted,
+            dict(omitted, configurations=None),
+            dict(omitted, configurations={}),
+            dict(omitted, configurations=[{"nodes": [{"cpeMatch": [None]}]}]),
+        ):
+            with self.subTest(response=response):
+                self.delta_rows = [response]
+                result = refresh(NOW + 3600)
+                self.assertEqual(result["snapshot_id"], original["snapshot_id"])
+                self.assertEqual(entry.read_bytes(), previous)
+                self.assertEqual(result["updated_count"], 0)
+
+        self.delta_rows = [dict(omitted, configurations=[])]
+        self.assertEqual(refresh(NOW + 7200)["count"], 0)
+        self.assertFalse(entry.exists())
+
     def test_paginated_bootstrap_reads_all_pages(self):
         self.boot_rows = [cve("CVE-2003-0001"), cve("CVE-2003-0002"), cve("CVE-2003-0003")]
 
