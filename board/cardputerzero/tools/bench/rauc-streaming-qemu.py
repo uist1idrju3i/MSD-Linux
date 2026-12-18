@@ -158,7 +158,7 @@ def record(path, value):
 
 
 def extract_rootfs(build, tree):
-    command(build / "host/bin/unsquashfs", "-no-progress", "-d", tree,
+    command(build / "host/bin/fakeroot", "--", build / "host/bin/unsquashfs", "-no-progress", "-d", tree,
             build / "images/rootfs.squashfs")
     if (tree / "etc/shadow").stat().st_mode & 0o7777 != 0o600:
         raise ValueError("streaming fixture must preserve the 0600 mode of /etc/shadow")

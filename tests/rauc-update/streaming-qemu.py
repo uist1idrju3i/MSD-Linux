@@ -194,7 +194,8 @@ class MeterTests(unittest.TestCase):
                     else:
                         with self.assertRaisesRegex(ValueError, "0600 mode of /etc/shadow"):
                             M.extract_rootfs(build, tree)
-                command.assert_called_once_with(build / "host/bin/unsquashfs", "-no-progress",
+                command.assert_called_once_with(build / "host/bin/fakeroot", "--",
+                                                build / "host/bin/unsquashfs", "-no-progress",
                                                 "-d", tree, build / "images/rootfs.squashfs")
 
     def test_complete_worker_messages_include_empty_and_large_bundle_payloads(self):
