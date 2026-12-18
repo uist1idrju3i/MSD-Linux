@@ -89,8 +89,9 @@ passwordは改めて開いたcontrolling ttyだけから読む。stateはFDとop
 
 製品のtest-boot・test-ab・test-powerfailはuser既定とし、legacy-rootを拒否する。
 root-devは開発imageだけに限定する。試験の固定操作で、sudo -nの拒否、root lock、
-NOPASSWD等の不在、sudo -i、healthを確認する。BusyBox suの本人照合とroot拒否も試す。
-BusyBox passwdは現在passwordを照合し、新passwordの入力前にEOFで中断するため保存しない。
+NOPASSWD等の不在、sudo -i、healthを確認する。BusyBox本体が0755であり、
+一般利用者からのBusyBox su・passwdがsetuidなしとして拒否されることも確認する。
+専用passwdによる変更は `test-boot.sh --password-change` で別に試す。
 `test-boot.sh --password-cut`はhash生成開始でQEMUをSIGKILLし、同じdiskで再設定と再起動を試す。
 GPIO6のroot書込み拒否は再認証後に確認し、製品APIへraw block診断は足さない。
 PR1表の補助benchはこの製品受入には使わない。

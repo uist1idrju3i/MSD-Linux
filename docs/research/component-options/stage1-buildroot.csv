@@ -1,11 +1,10 @@
 component,kind,selected_version,alternatives,build_options,runtime_settings,decision_reason,evidence
 brcmfmac_sdio-firmware-rpi,target,6596d332eaadd63e2413e3937715a084f61c39e2,汎用linux-firmware一式,BTとWi-Fiの両方を選択しpost-buildで整理,brcmfmacの基板別firmwareとNVRAM,カードの無線機器に必要な組合せを維持,vendor/buildroot/package/brcmfmac_sdio-firmware-rpi;kernel-firmware.md
-btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceなし・ext2 convertとzstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を扱えるため維持。convertの要否は別途確認,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
-busybox,target,1.38.0,Toyboxと個別GNU tool,Buildroot基底Kconfigとboard fragment,init・ash・mdevとappletの呼出し,小さなrootfsで起動と復旧に必要なcommandを提供。個別置換は引数互換未確認,vendor/buildroot/package/busybox;userspace.md
+btrfs-progs,target,6.10,ext4用e2fsprogs,Python/backtraceとext2 convertなし・zstdあり,/dataの作成・救援。通常のmountはkernel,現行Btrfs形式を維持し旧ext媒体の変換は配布しない,vendor/buildroot/package/btrfs-progs;../storage/filesystem-options-btrfs-progs.md
+busybox,target,1.38.0,Toyboxと個別GNU tool,未使用の通信とcronを無効化。製品では圧縮CLIも無効化,init・ash・mdevを維持。0755で配布し権限はsudoと専用passwdで管理,起動と復旧に必要なcommandを維持し多機能SUID入口と不要なappletを除く,vendor/buildroot/package/busybox;userspace.md
 ca-certificates,target,20260816+nmu1,独自CA一式,Debian証明書からbundleを生成,HTTPS検証のCA path。DoT固定CAは別,公開HTTPSの検証に必要。検証なしの運用は見送り,vendor/buildroot/package/ca-certificates;../alternatives/update-delivery.md
-cryptsetup,target,2.8.9,dmsetup直接操作,OpenSSL・blkid・libargon2あり、SSH tokenなし,LUKS2のformat・unlock・救援,既存LUKS2 metadataを維持。直接操作は鍵slot管理を代替しない,vendor/buildroot/package/cryptsetup;cryptsetup-2.8.9.md
+cryptsetup,target,2.8.9,dmsetup直接操作,OpenSSL・blkid・libargon2あり。外部/SSH tokenとLUKS2再暗号化なし,LUKS2のformat・unlock・救援,製品で使う固定鍵slotを保ち別の鍵取得・再暗号化経路は配布しない,vendor/buildroot/package/cryptsetup;cryptsetup-2.8.9.md
 dhcpcd,target,10.5.2,BusyBox udhcpc,privsep・seccompあり、stateは/run,msd-networkの引数とDHCP/RA設定,権限分離とIPv4/IPv6管理を維持,vendor/buildroot/package/dhcpcd;network-stage1.md
-e2fsprogs,target,1.47.4,BusyBox appletとFS形式変更,fsck・resize2fsあり、debugfsとfuse2fsなし,ext系の検査・拡張、Btrfs convert依存は別,既存FSの操作を維持。不要utilityの追加は見送り,vendor/buildroot/package/e2fsprogs;../storage/filesystem-options-ext4-tools.md
 expat,target,2.11.0,libxml2,Autotools recipe。上流全既定値未照合,UnboundがXML parser APIを使う,既存の依存APIを維持。別parserは呼出し側変更が必要,vendor/buildroot/package/expat;unbound.md
 host-acl,host,2.4.0,属性を捨てる,Autotools・attr依存,fakerootのACL API,image作成時の属性処理のABIを維持,vendor/buildroot/package/acl;host-image.md
 host-attr,host,2.6.0,libc xattr直結,Autotools,ACL側のxattr API,host-aclの依存を維持,vendor/buildroot/package/attr;host-image.md
@@ -74,24 +73,23 @@ json-c,target,0.19,Jansson,BUILD_APPS=OFF、DISABLE_EXTRA_LIBS=ON,cryptsetupのJ
 json-glib,target,1.10.8,json-c,Meson、GLib依存。実効option未採取,RAUCのJSON出力,既存のGObject APIを維持。別parserとはABIが異なる,vendor/buildroot/package/json-glib;rauc.md
 kbd,target,2.10.0,BusyBox loadkmap,kbdを選択しpost-buildでtool/keymapを限定,S04msd-keymapからloadkeys,内蔵鍵盤のkeymapを維持。font等の未使用物は配置しない,vendor/buildroot/package/kbd;kbd.md
 kmod,target,34.3,BusyBox modprobe,Meson、OpenSSL・zlib・zstd依存,modprobeとmodule探索、署名policyはkernel側,module運用を維持。BusyBox置換の形式・error互換は未確認,vendor/buildroot/package/kmod;userspace.md
-libaio,target,0.3.113,io_uring,Makeでcross compile,LVM2のLinux AIO API,LVM2の既存APIを維持。io_uringは同じAPIではない,vendor/buildroot/package/libaio;../storage/filesystem-options-luks.md
 libargon2,target,20190702,PBKDF2,Makeでtarget libraryを生成,cryptsetupがLUKS2のKDF設定を渡す,Argon2形式のunlockを維持。既存volumeのKDFを変更しない,vendor/buildroot/package/libargon2;../storage/filesystem-options-luks.md
 libcap,target,2.78,libcap-ng,shared・pthreadあり、toolsなし,NTPsecのcapability処理,既存APIだけ維持し不要なcapability CLIを追加しない,vendor/buildroot/package/libcap;nts-time.md
-libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSL・proxy・cookie・追加protocolあり、curl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,range通信とTLS検証を維持。不要機能はconsumer確認後に削減候補,vendor/buildroot/package/libcurl;rauc-tls-groups.md
+libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSL・proxy・cookie・追加protocolあり、curl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,HTTPS Range更新の完了を確認できなかったため削減を見送り,vendor/buildroot/package/libcurl;rauc-tls-groups.md
 libevent,target,2.1.13,libuvまたは組込みevent loop,OpenSSLあり・sample/regressなし,UnboundのイベントとTLSのAPI,既存のresolver設定を維持。別event loopは同じABIでない,vendor/buildroot/package/libevent;unbound.md
 libffi,target,3.8.0,静的wrapper,multi-os-directory無効。残るtrampoline条件はrecipe参照,GLib経由のFFI呼出し,GLibの既存ABIを維持。干渉しない置換は未確認,vendor/buildroot/package/libffi;../alternatives/host-interfaces.md
-libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用,RAUC/GIOのI/Oとmodule設定,RAUCの既存GLib APIを維持。個別実装へ置き換えない,vendor/buildroot/package/libglib2;rauc.md
+libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用。独立した診断CLIは配布しない,RAUC/GIOのI/O・module設定とgio-querymodulesを維持,RAUCの既存GLib APIは保ち製品から呼ばれないCLIを除く,vendor/buildroot/package/libglib2;rauc.md
 libmnl,target,1.0.5,生のAF_NETLINKまたはlibnl,autoreconf、examples無効、shared選択,nftables/libnftnlがnetlink APIを呼ぶ,nftablesで必要なABIのみ維持。標本CLIは配布しない,vendor/buildroot/package/libmnl;nftables.md
 libnftnl,target,1.3.2,直接netlink message生成,Autotools、libmnl依存,nftables経由でnf_tables messageを構築,upstreamのobject表現を維持。自前のkernel版差対応は見送り,vendor/buildroot/package/libnftnl;nftables.md
 libnl,target,3.12.0,libmnl,CLIとunit testsは無効の分岐,wpa_supplicantのnl80211、RAUCの依存,既存consumerのnetlink APIを維持。代替はAPI互換でない,vendor/buildroot/package/libnl;network-stage1.md
-libopenssl,target,3.5.10,GnuTLS・Mbed TLS,3.5 LTS。target Configureとoverrideを参照,openssl.cnf・provider・呼出し側TLS group,RAUC・Wi-Fi・DNSほかのTLS/CMS APIを維持。別backendは下流再検証が必要,vendor/buildroot/package/libopenssl;openssl-minimal-runtime.md
+libopenssl,target,3.5.10,GnuTLS・Mbed TLS,3.5 LTS。no-legacyと旧算法の無効化。MD4とDESのAPIは維持しCLIは開発構成に限定,openssl.cnf・default provider・呼出し側TLS group,RAUC・Wi-Fi・DNSほかのTLS/CMS APIを維持し旧providerは配布しない,vendor/buildroot/package/libopenssl;openssl-minimal-runtime.md
 libseccomp,target,2.6.1,手書きBPF,Autotoolsとhost-gperf、対象arch確認,NTPsecのsyscall filter生成,既存のarch対応APIを維持。自前filterの保守は見送り,vendor/buildroot/package/libseccomp;nts-time.md
-libv4l,target,1.32.0,V4L2 ioctl直接操作,v4l-utilsあり。post-buildで4 toolを残す,cameraとIRの機器nodeを指定,機器診断を残し、GUI等の不要toolは追加しない,vendor/buildroot/package/libv4l;../alternatives/peripheral-userspace.md
+libv4l,target,1.32.0,V4L2 ioctl直接操作,v4l-utilsあり。製品では互換プラグインとwrapperを無効化,cameraとIRの機器nodeを指定。post-buildで4コマンドを残す,機器診断を残し不要な互換部品を開発用に分ける,vendor/buildroot/package/libv4l;../alternatives/peripheral-userspace.md
 libxcrypt,target,4.5.2,glibc libcrypt、別password hash,固定Buildroot recipeと認証option表,sudo・login等のcrypt APIとyescrypt,既存password hashを保つ。互換性を確かめず別方式へ移さない,vendor/buildroot/package/libxcrypt;sudo-auth.md
 libzlib,target,1.4,zlib-ng,共有 libraryとPIC、staging上の静的版は削除,consumerのdeflate API,既存zlib ABIとformatを維持。別providerは読み書き互換確認後,vendor/buildroot/package/libzlib;userspace.md
 linux,target,custom,upstream Linux・別OS,RPi固定tarball、bcm2711とlinux.fragment,cmdline・sysctl・module・DTB,CM0 boot、周辺機器、verityとRTを同じ基盤で維持,vendor/buildroot/linux;kernel-firmware.md
-lvm2,target,2.03.31,dmsetupのみ、device-mapper専用install,STANDARD_INSTALL=y、libaio,cryptsetupがdevmapper APIを利用。CLI使用の有無は別途確認,dmの既存APIを維持。CLI削減は救援確認後,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
-lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし,Btrfs toolのLZO互換,既存形式を扱うライブラリを維持。別codecではLZOを読めない,vendor/buildroot/package/lzo;../alternatives/filesystems.md
+lvm2,target,2.03.31,LVM標準導入,STANDARD_INSTALL=n、device-mapper専用導入,cryptsetupのdevmapper APIとRAUCのdmsetupによる回収を維持,VG/LV管理の利用経路がないため製品に配布しない,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
+lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし。例題CLIは配布しない,Btrfs toolのLZO互換,既存形式を扱うライブラリは維持し利用しない例題を除く,vendor/buildroot/package/lzo;../alternatives/filesystems.md
 m5stack-cardputerzero,target,a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持,package/m5stack-cardputerzero;kernel-firmware.md
 msd-console,target,1,shell redirection,TARGET_CC/CFLAGS/LDFLAGS,early-ioから文字列とconsole/tty pathを指定,初期表示を複数consoleへ出す小さい入口を保持,package/msd-console;../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io
 msd-data-unlock,target,1,cryptsetup CLIとshell,libcryptsetup・libxcrypt・pthread,復号処理と進捗を起動側から呼ぶ,秘密の受渡しと進捗の製品仕様を維持,package/msd-data-unlock;../../design/data-unlock-helper.md
@@ -123,4 +121,4 @@ urandom-scripts,target,,永続seedを標準のまま保存,BuildrootはS01seedrn
 util-linux,target,2.41.5,BusyBoxの同名toolだけで構成,blkid/fdisk/mount/smartcols/uuid・basic binaries・partx,block/partition操作。mountはfstabと引数,更新・LUKSの既存library ABIとblock操作を維持,vendor/buildroot/package/util-linux;userspace.md
 wpa_supplicant,target,2.12.2,iwd,nl80211・WPA3・ctrl_ifaceあり、TKIPとDPP等なし,msd-networkが専用設定で起動,WPA2/3の接続と権限分離を維持,vendor/buildroot/package/wpa_supplicant;network-stage1.md
 zlib,target-virtual,,zlib-ng,target仮想。libzlibを選択,実装のdeflate API,既存zlib ABIのproviderを維持,vendor/buildroot/package/zlib;userspace.md
-zstd,target,1.6.0,gzip・LZ4,zstd選択、pzstdなし,CLIとlibraryのlevel/threads。rootfs生成引数とは別,既存形式とconsumerを保持しpzstdは追加しない,vendor/buildroot/package/zstd;host-image.md
+zstd,target,1.6.0,gzip・LZ4,zstd選択。製品ではpost-buildでCLIを除外,libraryのlevelとthreads。rootfs生成引数とは別,既存形式と依存ライブラリーを維持しCLIは開発用に分ける,vendor/buildroot/package/zstd;host-image.md

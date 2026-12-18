@@ -157,6 +157,13 @@ def record(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
+def extract_rootfs(build, tree):
+    command(build / "host/bin/fakeroot", "--", build / "host/bin/unsquashfs", "-no-progress", "-d", tree,
+            build / "images/rootfs.squashfs")
+    if (tree / "etc/shadow").stat().st_mode & 0o7777 != 0o600:
+        raise ValueError("streaming fixture must preserve the 0600 mode of /etc/shadow")
+
+
 def prepare(build, output):
     output.mkdir(parents=True, exist_ok=False)
     openssl = build / "host/bin/openssl"
@@ -177,7 +184,7 @@ def prepare(build, output):
             "-CAkey", tls / "ca.key", "-CAcreateserial", "-days", "2",
             "-extfile", tls / "server.ext", "-out", tls / "server.pem", capture_output=True)
     tree = output / "root"
-    shutil.copytree(build / "target", tree, symlinks=True)
+    extract_rootfs(build, tree)
     ca = tree / "etc/ssl/certs/ca-certificates.crt"
     if ca.is_symlink() or not ca.is_file():
         raise ValueError("expected a regular product TLS CA bundle")
