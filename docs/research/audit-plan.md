@@ -27,7 +27,7 @@ P0-1は[PR #343](https://github.com/uist1idrju3i/MSD-Linux/pull/343)で台帳と
 | P1-4 | R45。Ruby系対話tool、かなの範囲、font/console、Wi-Fi・設定・検査UI | P0-2と各機能のAPI。runtime最終選定前に比較し、bootのC helperと分離。秘密をlog/stateへ出さない | 大・設計/実装可、実LCD・復旧操作は別 |
 | P1-5 | R22/R23/R24/R26/R27。SBOM/実ELF/依存/source/notice、OCI全stage/arm64、Actions dist bundle/runner | 収集→対応付け→未照合/取得失敗→権利確認。P2-1前に現在値を保存。attestation範囲の判断を分離 | 大・主にhost可、法的/live条件は管理者 |
 | P2-1 | R24。OpenSSL 3.5.10、Buildroot 2026.11.x→2027.02 LTSを別PRで更新 | 現行固定版の証拠保存後。間の全changelog、新option/既定値の採否、kernel/driver互換を照合 | 中〜大・build/host可。本Dは更新しない |
-| P2-2 | R17/R18/R21。compile/不要機能をpackage別に整理・変更 | C4の4段階（棚卸し→実効引数→削減→最適化）。LTO/-O2を一括採用しない | 中〜大・静的/host可、速度採用は同条件測定後 |
+| P2-2 | R17/R18/R21。compile/不要機能をpackage別に整理・変更 | C4の4段階（棚卸し→[実効引数](component-options/stage2.md)→削減→最適化）。LTO/-O2を一括採用しない | 中〜大・静的/host可、速度採用は同条件測定後 |
 | P2-3 | R19〜21/R25/R28〜35/R38〜40/R42/R43。共通計測器、必要な代替比較、CI総費用、文書/公開導線、約束監査と振り返り | R30の観測contract→必要な比較→索引→R33最終監査→R34/R35。未採用init/Yocto/SSHを必須に戻さない | 中〜大・主にhost可、外部設定/実機の証拠は別 |
 
 R12〜R16等の実機/QEMU受入をこの実装計画で代用しない。R44は上の機能、鍵/配布運用、完全性監査と実機gateを別々に確認し、hostだけでrelease可とはしない。CSVの`depends_on`はR間の関係、同一PR内の協調や段階依存はこの表と`next_step`に記す。R02/R03の同時設計を循環依存へ変換しない。

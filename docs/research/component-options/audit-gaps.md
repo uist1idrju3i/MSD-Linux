@@ -47,7 +47,7 @@
 ## R17/R18・P2-2の4段階
 
 1. **記録だけのPR**: 最新固定版の全selected symbol、仮想package→実装、依存/recipe/上流option/既定値を旧inventoryと差分化。対象外理由と未取得を明記し、設定変更なしで採否の空欄を作る。
-2. **証拠を結ぶPR**: 許可された別O=でeffective configure/cache/config.status/Meson/CMake、wrapper、実compile/link/.cmd、ELFとbinary/image hashを対応付ける。host/target、冷温cacheと反復、失敗を保存。今回の監査では未実施。
+2. **証拠を結ぶPR**: [段階2の記録](stage2.md)に、製品ビルドのhost/target別実効引数、カーネルの記録、ELFと配布物の対応を示す。性能の比較は行わない。
 3. **不要機能削減の小PR**: consumerと復旧を確認したpackageから変更。e2fsprogs/Btrfs convert、protocol/JIT/CLI/旧算法等を個別採否し、正常・空・拒否・故障時を回帰する。外部入力の攻撃面と容量を確認する。
 4. **hardening/速度最適化の小PR**: SSP/FORTIFY/PIE/RELROの実効不足を先に埋め、stack-clash/CFI、package別-O2/O3/LTO等は同条件測定で判断。速度優先、512 MiB上限、build費用、互換と復旧を示し、trade-offは利用者へ提示する。
 
