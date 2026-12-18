@@ -8,3 +8,4 @@ base,base,1,squashfs_size,30072832,byte,yes,sha256=8a39dbb0fbc0cdf5e8b28c6c1f959
 5,5,1,squashfs_size,27811840,byte,yes,sha256=81594833697a935390ce79a3f60d364721a08085751fd3d65390ae902fa8af3f
 6-verified,6,1,squashfs_size,27725824,byte,yes,sha256=2645ade7da98e49d6c132dd66afd33c2e237d90794403d07887838ff75f1f0af
 7-verified,7,1,squashfs_size,27721728,byte,yes,sha256=61f754b4e11f100ded24070cca3ed0a7e661d5010449bf66b8a519cc87657c1e
+final-no-curl-product,final,1,squashfs_size,26845184,byte,yes,sha256=4ae6b3307234c14bf586188bfcacad50fa4ba1cda67765e7ff8291853d68e57d

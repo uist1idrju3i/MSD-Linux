@@ -4,11 +4,10 @@ bin/base32	link	busybox	rootfs-applets
 bin/base64	link	busybox	rootfs-applets
 bin/busybox	file		rootfs-applets
 bin/cat	link	busybox	rootfs-applets
-bin/chattr	file		buildroot:e2fsprogs
+bin/chattr	link	busybox	rootfs-applets
 bin/chgrp	link	busybox	rootfs-applets
 bin/chmod	link	busybox	rootfs-applets
 bin/chown	link	busybox	rootfs-applets
-bin/compile_et	file		buildroot:e2fsprogs
 bin/cp	link	busybox	rootfs-applets
 bin/cpio	link	busybox	rootfs-applets
 bin/date	link	busybox	rootfs-applets
@@ -26,8 +25,6 @@ bin/findmnt	file		buildroot:util-linux
 bin/fsync	link	busybox	rootfs-applets
 bin/getopt	link	busybox	rootfs-applets
 bin/grep	link	busybox	rootfs-applets
-bin/gunzip	link	busybox	rootfs-applets
-bin/gzip	link	busybox	rootfs-applets
 bin/hostname	link	busybox	rootfs-applets
 bin/kill	link	busybox	rootfs-applets
 bin/link	link	busybox	rootfs-applets
@@ -36,9 +33,8 @@ bin/linux64	link	busybox	rootfs-applets
 bin/ln	link	busybox	rootfs-applets
 bin/login	link	busybox	rootfs-applets
 bin/ls	link	busybox	rootfs-applets
-bin/lsattr	file		buildroot:e2fsprogs
+bin/lsattr	link	busybox	rootfs-applets
 bin/lsblk	file		buildroot:util-linux
-bin/mk_cmds	file		buildroot:e2fsprogs
 bin/mkdir	link	busybox	rootfs-applets
 bin/mknod	link	busybox	rootfs-applets
 bin/mktemp	link	busybox	rootfs-applets
@@ -80,7 +76,6 @@ bin/usleep	link	busybox	rootfs-applets
 bin/vi	link	busybox	rootfs-applets
 bin/vmstat	link	busybox	rootfs-applets
 bin/watch	link	busybox	rootfs-applets
-bin/zcat	link	busybox	rootfs-applets
 dev/fd	link	../proc/self/fd	buildroot:skeleton-init-common
 dev/log	link	../tmp/log	buildroot:skeleton-init-sysv
 dev/stderr	link	../proc/self/fd/2	buildroot:skeleton-init-common
@@ -107,7 +102,6 @@ etc/init.d/S40network	file		overlay-network
 etc/init.d/S45msd-network	file		overlay-network
 etc/init.d/S47msd-time	file		overlay-network
 etc/init.d/S48msd-dns	file		overlay-network
-etc/init.d/S50crond	file		buildroot:busybox
 etc/init.d/S97msd-hwinfo	file		overlay-boot
 etc/init.d/S98msd-ready	file		overlay-boot
 etc/init.d/S99msd-health	file		overlay-update
@@ -120,7 +114,6 @@ etc/libnl/classid	file		buildroot:libnl
 etc/libnl/pktloc	file		buildroot:libnl
 etc/localtime	link	../usr/share/zoneinfo/Asia/Tokyo	rootfs-timezone
 etc/mdev.conf	file		buildroot:busybox
-etc/mke2fs.conf	file		buildroot:e2fsprogs
 etc/msd-network/dhcpcd.conf	file		overlay-network
 etc/msd-network/wpa_supplicant.conf	file		overlay-network
 etc/msd-time.conf	file		overlay-network
@@ -384,7 +377,6 @@ etc/ssl/certs/vTrus_ECC_Root_CA.pem	link	../../../usr/share/ca-certificates/mozi
 etc/ssl/certs/vTrus_Root_CA.pem	link	../../../usr/share/ca-certificates/mozilla/vTrus_Root_CA.crt	rootfs-ca
 etc/ssl/ct_log_list.cnf	file		buildroot:libopenssl
 etc/ssl/ct_log_list.cnf.dist	file		buildroot:libopenssl
-etc/ssl/misc/tsget.pl	file		buildroot:libopenssl
 etc/ssl/openssl.cnf	file		buildroot:libopenssl
 etc/ssl/openssl.cnf.dist	file		buildroot:libopenssl
 etc/sudo.conf	file		buildroot:sudo
@@ -1491,7 +1483,6 @@ lib/modules/6.18.64-v8/updates/tca8418_keypad_m5stack.ko.xz	file		rootfs-kernel
 lib64	link	lib	buildroot:skeleton-init-common
 linuxrc	link	bin/busybox	rootfs-applets
 sbin/arp	link	../bin/busybox	rootfs-applets
-sbin/badblocks	file		buildroot:e2fsprogs
 sbin/blkdiscard	file		buildroot:util-linux
 sbin/blkid	file		buildroot:util-linux
 sbin/blkpr	file		buildroot:util-linux
@@ -1501,21 +1492,10 @@ sbin/chcpu	file		buildroot:util-linux
 sbin/ctrlaltdel	file		buildroot:util-linux
 sbin/devmem	link	../bin/busybox	rootfs-applets
 sbin/dhcpcd	file		buildroot:dhcpcd
-sbin/dumpe2fs	file		buildroot:e2fsprogs
-sbin/e2freefrag	file		buildroot:e2fsprogs
-sbin/e2fsck	file		buildroot:e2fsprogs
-sbin/e2label	link	tune2fs	buildroot:e2fsprogs
-sbin/e2mmpstatus	link	dumpe2fs	buildroot:e2fsprogs
-sbin/e2undo	file		buildroot:e2fsprogs
-sbin/e4crypt	file		buildroot:e2fsprogs
 sbin/fdisk	file		buildroot:util-linux
-sbin/filefrag	file		buildroot:e2fsprogs
 sbin/findfs	file		buildroot:util-linux
 sbin/freeramdisk	link	../bin/busybox	rootfs-applets
-sbin/fsck	file		buildroot:e2fsprogs
-sbin/fsck.ext2	link	e2fsck	buildroot:e2fsprogs
-sbin/fsck.ext3	link	e2fsck	buildroot:e2fsprogs
-sbin/fsck.ext4	link	e2fsck	buildroot:e2fsprogs
+sbin/fsck	link	../bin/busybox	rootfs-applets
 sbin/fsfreeze	file		buildroot:util-linux
 sbin/fstrim	file		buildroot:util-linux
 sbin/getty	link	../bin/busybox	rootfs-applets
@@ -1536,25 +1516,18 @@ sbin/iprule	link	../bin/busybox	rootfs-applets
 sbin/iptunnel	link	../bin/busybox	rootfs-applets
 sbin/klogd	link	../bin/busybox	rootfs-applets
 sbin/loadkmap	link	../bin/busybox	rootfs-applets
-sbin/logsave	file		buildroot:e2fsprogs
 sbin/losetup	link	../bin/busybox	rootfs-applets
 sbin/lsmod	link	../bin/busybox	rootfs-applets
 sbin/makedevs	link	../bin/busybox	rootfs-applets
 sbin/mdev	link	../bin/busybox	rootfs-applets
 sbin/mkdosfs	link	../bin/busybox	rootfs-applets
-sbin/mke2fs	file		buildroot:e2fsprogs
 sbin/mkfs	file		buildroot:util-linux
-sbin/mkfs.ext2	link	mke2fs	buildroot:e2fsprogs
-sbin/mkfs.ext3	link	mke2fs	buildroot:e2fsprogs
-sbin/mkfs.ext4	link	mke2fs	buildroot:e2fsprogs
-sbin/mklost+found	file		buildroot:e2fsprogs
 sbin/mkswap	file		buildroot:util-linux
 sbin/modprobe	link	../bin/busybox	rootfs-applets
 sbin/nameif	link	../bin/busybox	rootfs-applets
 sbin/pivot_root	link	../bin/busybox	rootfs-applets
 sbin/poweroff	link	../bin/busybox	rootfs-applets
 sbin/reboot	link	../bin/busybox	rootfs-applets
-sbin/resize2fs	file		buildroot:e2fsprogs
 sbin/rmmod	link	../bin/busybox	rootfs-applets
 sbin/route	link	../bin/busybox	rootfs-applets
 sbin/run-init	link	../bin/busybox	rootfs-applets
@@ -1569,7 +1542,6 @@ sbin/swapon	file		buildroot:util-linux
 sbin/switch_root	link	../bin/busybox	rootfs-applets
 sbin/sysctl	link	../bin/busybox	rootfs-applets
 sbin/syslogd	link	../bin/busybox	rootfs-applets
-sbin/tune2fs	file		buildroot:e2fsprogs
 sbin/udhcpc	link	../bin/busybox	rootfs-applets
 sbin/uevent	link	../bin/busybox	rootfs-applets
 sbin/vconfig	link	../bin/busybox	rootfs-applets
@@ -1590,8 +1562,6 @@ usr/bin/btrfs-map-logical	file		buildroot:btrfs-progs
 usr/bin/btrfs-select-super	file		buildroot:btrfs-progs
 usr/bin/btrfsck	link	btrfs	buildroot:btrfs-progs
 usr/bin/btrfstune	file		buildroot:btrfs-progs
-usr/bin/bunzip2	link	../../bin/busybox	rootfs-applets
-usr/bin/bzcat	link	../../bin/busybox	rootfs-applets
 usr/bin/choom	file		buildroot:util-linux
 usr/bin/chrt	link	../../bin/busybox	rootfs-applets
 usr/bin/cksum	link	../../bin/busybox	rootfs-applets
@@ -1602,7 +1572,6 @@ usr/bin/colcrt	file		buildroot:util-linux
 usr/bin/colrm	file		buildroot:util-linux
 usr/bin/column	file		buildroot:util-linux
 usr/bin/crc32	link	../../bin/busybox	rootfs-applets
-usr/bin/crontab	link	../../bin/busybox	rootfs-applets
 usr/bin/cut	link	../../bin/busybox	rootfs-applets
 usr/bin/cvtsudoers	file		buildroot:sudo
 usr/bin/dc	link	../../bin/busybox	rootfs-applets
@@ -1662,9 +1631,6 @@ usr/bin/lsof	link	../../bin/busybox	rootfs-applets
 usr/bin/lspci	link	../../bin/busybox	rootfs-applets
 usr/bin/lsscsi	link	../../bin/busybox	rootfs-applets
 usr/bin/lsusb	link	../../bin/busybox	rootfs-applets
-usr/bin/lzcat	link	../../bin/busybox	rootfs-applets
-usr/bin/lzma	link	../../bin/busybox	rootfs-applets
-usr/bin/lzopcat	link	../../bin/busybox	rootfs-applets
 usr/bin/mcookie	file		buildroot:util-linux
 usr/bin/md5sum	link	../../bin/busybox	rootfs-applets
 usr/bin/media-ctl	file		buildroot:libv4l
@@ -1681,7 +1647,6 @@ usr/bin/nohup	link	../../bin/busybox	rootfs-applets
 usr/bin/nproc	link	../../bin/busybox	rootfs-applets
 usr/bin/nslookup	link	../../bin/busybox	rootfs-applets
 usr/bin/od	link	../../bin/busybox	rootfs-applets
-usr/bin/openssl	file		buildroot:libopenssl
 usr/bin/passwd	file		buildroot:msd-data-unlock
 usr/bin/paste	link	../../bin/busybox	rootfs-applets
 usr/bin/patch	link	../../bin/busybox	rootfs-applets
@@ -1738,12 +1703,7 @@ usr/bin/uname26	link	setarch	buildroot:util-linux
 usr/bin/uniq	link	../../bin/busybox	rootfs-applets
 usr/bin/unix2dos	link	../../bin/busybox	rootfs-applets
 usr/bin/unlink	link	../../bin/busybox	rootfs-applets
-usr/bin/unlzma	link	../../bin/busybox	rootfs-applets
-usr/bin/unlzop	link	../../bin/busybox	rootfs-applets
 usr/bin/unsquashfs	file		buildroot:squashfs
-usr/bin/unxz	link	../../bin/busybox	rootfs-applets
-usr/bin/unzip	link	../../bin/busybox	rootfs-applets
-usr/bin/unzstd	link	zstd	buildroot:zstd
 usr/bin/uptime	link	../../bin/busybox	rootfs-applets
 usr/bin/uudecode	link	../../bin/busybox	rootfs-applets
 usr/bin/uuencode	link	../../bin/busybox	rootfs-applets
@@ -1761,14 +1721,7 @@ usr/bin/who	link	../../bin/busybox	rootfs-applets
 usr/bin/whoami	link	../../bin/busybox	rootfs-applets
 usr/bin/xargs	link	../../bin/busybox	rootfs-applets
 usr/bin/xxd	link	../../bin/busybox	rootfs-applets
-usr/bin/xz	link	../../bin/busybox	rootfs-applets
-usr/bin/xzcat	link	../../bin/busybox	rootfs-applets
 usr/bin/yes	link	../../bin/busybox	rootfs-applets
-usr/bin/zstd	file		buildroot:zstd
-usr/bin/zstdcat	link	zstd	buildroot:zstd
-usr/bin/zstdgrep	file		buildroot:zstd
-usr/bin/zstdless	file		buildroot:zstd
-usr/bin/zstdmt	link	zstd	buildroot:zstd
 usr/lib/engines-3/capi.so	file		buildroot:libopenssl
 usr/lib/engines-3/loader_attic.so	file		buildroot:libopenssl
 usr/lib/engines-3/padlock.so	file		buildroot:libopenssl
@@ -1789,9 +1742,6 @@ usr/lib/libbtrfsutil.so.1.3.2	file		buildroot:btrfs-progs
 usr/lib/libcap.so	link	libcap.so.2	buildroot:libcap
 usr/lib/libcap.so.2	link	libcap.so.2.78	buildroot:libcap
 usr/lib/libcap.so.2.78	file		buildroot:libcap
-usr/lib/libcom_err.so	link	libcom_err.so.2	buildroot:e2fsprogs
-usr/lib/libcom_err.so.2	link	libcom_err.so.2.1	buildroot:e2fsprogs
-usr/lib/libcom_err.so.2.1	file		buildroot:e2fsprogs
 usr/lib/libcrypt.so	link	libcrypt.so.2.0.0	buildroot:libxcrypt
 usr/lib/libcrypt.so.2	link	libcrypt.so.2.0.0	buildroot:libxcrypt
 usr/lib/libcrypt.so.2.0.0	file		buildroot:libxcrypt
@@ -1807,9 +1757,6 @@ usr/lib/libdevmapper-event.so	link	libdevmapper-event.so.1.02	buildroot:lvm2
 usr/lib/libdevmapper-event.so.1.02	file		buildroot:lvm2
 usr/lib/libdevmapper.so	link	libdevmapper.so.1.02	buildroot:lvm2
 usr/lib/libdevmapper.so.1.02	file		buildroot:lvm2
-usr/lib/libe2p.so	link	libe2p.so.2	buildroot:e2fsprogs
-usr/lib/libe2p.so.2	link	libe2p.so.2.3	buildroot:e2fsprogs
-usr/lib/libe2p.so.2.3	file		buildroot:e2fsprogs
 usr/lib/libevent-2.1.so.7	link	libevent-2.1.so.7.0.2	buildroot:libevent
 usr/lib/libevent-2.1.so.7.0.2	file		buildroot:libevent
 usr/lib/libevent.so	link	libevent-2.1.so.7.0.2	buildroot:libevent
@@ -1828,9 +1775,6 @@ usr/lib/libevent_pthreads.so	link	libevent_pthreads-2.1.so.7.0.2	buildroot:libev
 usr/lib/libexpat.so	link	libexpat.so.1.14.0	buildroot:expat
 usr/lib/libexpat.so.1	link	libexpat.so.1.14.0	buildroot:expat
 usr/lib/libexpat.so.1.14.0	file		buildroot:expat
-usr/lib/libext2fs.so	link	libext2fs.so.2	buildroot:e2fsprogs
-usr/lib/libext2fs.so.2	link	libext2fs.so.2.4	buildroot:e2fsprogs
-usr/lib/libext2fs.so.2.4	file		buildroot:e2fsprogs
 usr/lib/libfdisk.so	link	../../lib/libfdisk.so.1.1.0	buildroot:util-linux
 usr/lib/libffi.so	link	libffi.so.8.5.0	buildroot:libffi
 usr/lib/libffi.so.8	link	libffi.so.8.5.0	buildroot:libffi
@@ -1909,9 +1853,6 @@ usr/lib/libseccomp.so	link	libseccomp.so.2.6.1	buildroot:libseccomp
 usr/lib/libseccomp.so.2	link	libseccomp.so.2.6.1	buildroot:libseccomp
 usr/lib/libseccomp.so.2.6.1	file		buildroot:libseccomp
 usr/lib/libsmartcols.so	link	../../lib/libsmartcols.so.1.1.0	buildroot:util-linux
-usr/lib/libss.so	link	libss.so.2	buildroot:e2fsprogs
-usr/lib/libss.so.2	link	libss.so.2.0	buildroot:e2fsprogs
-usr/lib/libss.so.2.0	file		buildroot:e2fsprogs
 usr/lib/libssl.so	link	libssl.so.3	buildroot:libopenssl
 usr/lib/libssl.so.3	file		buildroot:libopenssl
 usr/lib/libstdc++.so.6	link	libstdc++.so.6.0.34	buildroot:toolchain-external-bootlin
@@ -1923,9 +1864,6 @@ usr/lib/libunbound.so.8.1.41	file		buildroot:unbound
 usr/lib/libuuid.so	link	../../lib/libuuid.so.1.3.0	buildroot:util-linux
 usr/lib/libv4l/ov511-decomp	file		buildroot:libv4l
 usr/lib/libv4l/ov518-decomp	file		buildroot:libv4l
-usr/lib/libv4l/plugins/libv4l-mplane.so	file		buildroot:libv4l
-usr/lib/libv4l/v4l1compat.so	file		buildroot:libv4l
-usr/lib/libv4l/v4l2convert.so	file		buildroot:libv4l
 usr/lib/libv4l1.so	link	libv4l1.so.0	buildroot:libv4l
 usr/lib/libv4l1.so.0	link	libv4l1.so.0.0.0	buildroot:libv4l
 usr/lib/libv4l1.so.0.0.0	file		buildroot:libv4l
@@ -1988,7 +1926,6 @@ usr/sbin/adduser	link	../../bin/busybox	rootfs-applets
 usr/sbin/arping	link	../../bin/busybox	rootfs-applets
 usr/sbin/blkdeactivate	file		buildroot:lvm2
 usr/sbin/chroot	link	../../bin/busybox	rootfs-applets
-usr/sbin/crond	link	../../bin/busybox	rootfs-applets
 usr/sbin/cryptsetup	file		buildroot:cryptsetup
 usr/sbin/delgroup	link	../../bin/busybox	rootfs-applets
 usr/sbin/delpart	file		buildroot:util-linux
@@ -2160,8 +2097,6 @@ usr/share/dhcpcd/hooks/10-wpa_supplicant	file		buildroot:dhcpcd
 usr/share/dhcpcd/hooks/15-timezone	file		buildroot:dhcpcd
 usr/share/dhcpcd/hooks/29-lookup-hostname	file		buildroot:dhcpcd
 usr/share/dhcpcd/hooks/50-yp.conf	file		buildroot:dhcpcd
-usr/share/et/et_c.awk	file		buildroot:e2fsprogs
-usr/share/et/et_h.awk	file		buildroot:e2fsprogs
 usr/share/gettext/its/gschema.its	file		buildroot:libglib2
 usr/share/gettext/its/gschema.loc	file		buildroot:libglib2
 usr/share/glib-2.0/dtds/gresource.dtd	file		buildroot:libglib2
@@ -2181,8 +2116,6 @@ usr/share/nftables/ipv6-mangle.nft	file		buildroot:nftables
 usr/share/nftables/ipv6-nat.nft	file		buildroot:nftables
 usr/share/nftables/ipv6-raw.nft	file		buildroot:nftables
 usr/share/nftables/netdev-ingress.nft	file		buildroot:nftables
-usr/share/ss/ct_c.awk	file		buildroot:e2fsprogs
-usr/share/ss/ct_c.sed	file		buildroot:e2fsprogs
 usr/share/udhcpc/default.script	file		buildroot:busybox
 usr/share/zoneinfo/Asia	link	posix/Asia	rootfs-timezone
 usr/share/zoneinfo/Indian	link	posix/Indian	rootfs-timezone

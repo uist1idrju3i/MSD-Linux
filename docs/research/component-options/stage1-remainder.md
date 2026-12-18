@@ -50,8 +50,8 @@
   この構築で生成したSquashFSのSHA-256は
   `ddc6c9d2473aafa7abe3a568eb0cbf0dc5c5c4945ac0801d2c853ce41e1f18fe`。
   overlayの46ファイルはすべて生成後の一覧にもあった。
-  現在の製品rootfs表は[段階3の試行6](../../experiments/2026-12-18-t57-stage3-reduction.md)
-  のSquashFSに対応する。製品rootfsを再照合する場合は、その試行の
+  現在の製品rootfs表は[段階3の最終構成](../../experiments/2026-12-18-t57-stage3-reduction.md)
+  のSquashFSに対応する。製品rootfsを再照合する場合は、その構成の
   SquashFSを採取先に置く。他の採取結果は初回から変更していない。
 
 採取先を引数に渡す。Python標準ライブラリーと `unsquashfs` を使う。
