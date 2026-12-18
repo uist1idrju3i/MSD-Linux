@@ -74,7 +74,8 @@ class ApiTests(unittest.TestCase):
         if self.mutate_response is not None:
             return self.mutate_response(params)
         if "lastModStartDate" in params:
-            return self.envelope(self.delta_rows, int(params.get("startIndex", "0")))
+            return self.envelope(self.delta_rows, int(params.get("startIndex", "0")),
+                                 results_per_page=len(self.delta_rows))
         return self.envelope(self.boot_rows, int(params.get("startIndex", "0")))
 
     def open_api(self, request, timeout):
@@ -140,7 +141,7 @@ class ApiTests(unittest.TestCase):
                 return self.envelope([], int(params.get("startIndex", "0")))
             start = int(params.get("startIndex", "0"))
             rows = self.boot_rows[start:start + 2]
-            return self.envelope(rows, start, results_per_page=2, total=3)
+            return self.envelope(rows, start, results_per_page=len(rows), total=3)
 
         self.mutate_response = paginated
         original_page_size = fetch.API_RESULTS_PER_PAGE

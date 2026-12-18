@@ -295,8 +295,13 @@ class ApiClient:
             raise ValueError("NVD API response has no vulnerabilities list")
         if payload["resultsPerPage"] <= 0 and payload["totalResults"] > 0:
             raise ValueError("NVD API returned a non-positive page size")
-        if requested_size is not None and payload["resultsPerPage"] != int(requested_size):
-            raise ValueError("NVD API returned an unexpected page size")
+        if requested_size is not None:
+            limit = int(requested_size)
+            expected = min(limit, payload["totalResults"] - requested_start)
+            if payload["resultsPerPage"] not in (limit, expected):
+                raise ValueError("NVD API returned an unexpected page size")
+            if len(vulnerabilities) < expected:
+                raise ValueError("NVD API returned a truncated page")
         if len(vulnerabilities) > min(payload["resultsPerPage"], payload["totalResults"] - requested_start):
             raise ValueError("NVD API returned more rows than resultsPerPage")
         if (len(vulnerabilities) < payload["resultsPerPage"]
