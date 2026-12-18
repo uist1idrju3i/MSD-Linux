@@ -222,6 +222,7 @@ def build(destination, output, diagnostic=False):
         path = shims / name
         path.write_text(contents)
         path.chmod(0o755)
+    (shims / "msd-firewall").symlink_to("../msd/msd-firewall")
     squashfs = destination / "rootfs.squashfs"
     subprocess.run([str(output / "host/bin/mksquashfs"), str(tree), str(squashfs),
                     "-noappend", "-all-root", "-comp", "zstd", "-no-progress",

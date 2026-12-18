@@ -1,7 +1,7 @@
 # task 57: 削減候補の動作確認
 
 - 日付: 2026-12-18
-- 状態: 検証中
+- 状態: 最終構成の確認完了
 - 関連: [構築と生成物の比較](2026-12-18-t57-stage3-reduction.md)
 
 ## 起動と書き込みの確認
@@ -86,6 +86,25 @@ docker/msd-dev "$o/host/bin/fakeroot" -- python3 "$bench/build.py" \
 OUTPUT_DIR="$PWD/$o" docker/msd-dev python3 "$bench/run.py" \
   --fixture "$o/fixture/sdcard.img" --destination "$o/health" --case health-busy --jobs 1
 ~~~
+
+### 最終構成の起動故障試験
+
+最終削減構成の開発用ビルドにe2fsprogsを加え、試験専用fixtureを作った。
+初回は、試験フックに版下限初期化の対応がなく、初回起動が停止した。
+準備完了を待った試験は1,800.476秒で `TimeoutError`（終了1）。
+フック修正後は初期設定と再起動を通過したが、試験用のlibexecに
+ファイアウォール検査がなく、試行スロットの確定が延期された。
+試験は462.201秒で `guest command failed`（終了1）。
+
+試験用libexecから実際のファイアウォール検査を呼ぶようにし、
+同じ開発用ビルドからfixtureを作り直した。QEMU 11.1.3で
+`health-busy` は473.805秒（初回402.266秒、再起動71.492秒）で終了0。
+ファイアウォール検査、試行スロットの確定と版下限の引き上げを通過し、
+別のBtrfsとext4を `/data` にマウントすると健全性検査が拒否した。
+製品イメージと製品のファイアウォール検査は変更していない。
+
+- fixtureのSHA-256: `c8ae245ce7ea3deedf150eec1f04f28662851e9654abff06a0698d7735ef4112`
+- 結果CSVのSHA-256: `d241b67dfa8bb115317afc5acead3cc74ec71c0f3a69233ef5033a627dfbcb98`
 
 ### 最終構成の書き込み
 
