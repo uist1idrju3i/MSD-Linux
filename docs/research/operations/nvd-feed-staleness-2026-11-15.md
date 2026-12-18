@@ -80,8 +80,11 @@ tag対象commitには同じSHAでのscan成功が必要です。main HEADのsche
 
 ## 2026-11-17追記：公式feedへの移行
 
-上記は11/15の観測記録です。後続調査ではNVD本体の更新と公式JSON 2.0 feedを確認し、利用者承認によりfkie非依存の取得器を実装しました。[取得元比較](nvd-source-options.md)に候補と採否、[CI手順](../../CI.md#nvd公式feedとsnapshot)に現在の運用を記します。
+上記は11/15の観測記録です。後続調査ではNVD本体の更新と公式JSON 2.0 feedを確認し、利用者承認によりfkie非依存の取得器を実装しました。[取得元比較](nvd-source-options.md)に候補と採否、[CI手順](../../CI.md#nvd-api-snapshotと製品別filter)に当時の運用を記しました。
 
 年別bootstrap＋modified upsertで公式metaのサイズ・SHA-256を照合し、検査完了後にsnapshotをatomicに切り替えます。Git SHA/commit時刻ではなく、内容hashのsnapshot IDと検証済み同期・modified metaの両方の鮮度を使います。24時間の失敗閾値と、監視不能時に前回成功本文を保持する方針は維持します。API key・API fallback・別sourceへの自動切替はありません。
 
 [local bootstrapとconsumerの確認](../../experiments/2026-11-17-nvd-official-feed.md)は成功しました。GitHub上の新workflow実行・cache・Release運用・rulesetは未確認で、この変更で保護設定を変えてはいません。
+## 2026-12-18追記：NVD APIへの移行
+
+11/17の公式feed方式も、その後のfeed停滞で監視不能になりました。現行はNVD API 2.0を取得元として同期し、製品SBOMのcoverageで絞ったcacheとfilterを使います。最新の運用は[CI手順](../../CI.md#nvd-api-snapshotと製品別filter)を参照してください。

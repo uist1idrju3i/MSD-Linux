@@ -109,6 +109,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check out Buildroot for CVE equivalence tests
+        run: git submodule update --init --depth 1 vendor/buildroot
+
       - name: Log in to GHCR
         env:
           GHCR_ACTOR: ${{ github.actor }}
@@ -136,6 +139,8 @@ jobs:
           docker/msd-dev python3 tests/check-dev-image-scope/run.py
           docker/msd-dev python3 tests/check-cve-monitor/run.py
           docker/msd-dev python3 tests/fetch-nvd/run.py
+          docker/msd-dev python3 tests/cve-filter-equivalence/run.py
+          docker/msd-dev python3 tests/vulnerability-intel/run.py
           docker/msd-dev python3 tests/release-signing-key/run.py --output-dir "/tmp/msd-release-signing-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
       - name: Save parallel host test results

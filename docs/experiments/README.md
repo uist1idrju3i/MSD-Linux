@@ -1,5 +1,7 @@
 # 実験記録
 
+- [NVD API同期と製品別filter](2026-12-18-nvd-api-filter.md)：fixtureではfull/filteredの判定一致と走査時間17.89%、実API bootstrap・差分同期・VEX/state生成を確認。
+
 - [開発用イメージのTrivy対策](2026-12-18-dev-image-refresh.md)：DebianとGoを更新し、amd64の公開ゲート対象を51件から0件に削減。
 
 - [task 59のash履歴RAM化](2026-12-17-t59-ash-history-ram.md)：通常loginと継承shellはUID別RAMへ保存する。空HISTFILE・再起動・環境を消す残存経路を区別する。
