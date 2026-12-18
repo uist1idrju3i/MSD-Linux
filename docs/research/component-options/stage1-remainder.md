@@ -26,6 +26,7 @@
   `docker export` を `final-<arch>.tar` に保存する。
   `docker cp` で `/var/lib/dpkg/status` を `final-arm64.dpkg` に、
   `/usr/local/bin/actionlint` を手元に取り出して `go version -m` の結果を `final-<arch>.go` に保存する。
+  amd64のactionlint内のGo版は、[12月18日の更新](../../experiments/2026-12-18-dev-image-refresh.md)で再採取した値に更新した。その他の追加照合表は上記の採取時点の値。
   中間段は `docker buildx build --target <stage> --load -f docker/msd-dev.Dockerfile .`
   で取得し、同様にstatusを `<stage>-<arch>.dpkg` に保存する。actionlint arm64の
   APT一覧はDockerfileと同じdigestのGo baseを `docker create --platform linux/arm64` して得る。
