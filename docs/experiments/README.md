@@ -1,5 +1,7 @@
 # 実験記録
 
+- [NVD API同期と製品別filter](2026-12-18-nvd-api-filter.md)：fixtureではfull/filteredの判定一致と走査時間17.89%、実API bootstrap・差分同期・VEX/state生成を確認。
+
 - [task 59のash履歴RAM化](2026-12-17-t59-ash-history-ram.md)：通常loginと継承shellはUID別RAMへ保存する。空HISTFILE・再起動・環境を消す残存経路を区別する。
 
 - [task 77の端末出力retry](2026-12-17-t77-terminal-retry.md)：1秒期限の再試行とRAM専用observerを実装。旧TTY条件のEAGAIN注入5件と新fixture5件でboot完了、保存progress後の増分0。実機未確認。

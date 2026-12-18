@@ -13,7 +13,7 @@
 | `agent-docs.yml` | PR、`main` への push | エージェント指示ファイルとスキルのシンボリックリンク、および追跡テキストの文字範囲と検査テストを確認するゲートです。 |
 | `pins-check.yml` | 毎週月曜、手動実行 | 固定したカーネル tarball SHA・系列、Buildroot、Bootlin ツールチェーン、Buildroot のポイントリリース、CI ツール、Trivy、runner を確認し、Dependabot が扱えない更新や確認不能を「固定版の更新確認」Issue に集約します。更新ありは通知のみ、upstream の通信失敗・未照合はjobを失敗させます。 |
 | `lint.yml` | PR、`main` への push | actionlint、ShellCheck、zizmor を開発用イメージ内で実行し、hadolint と `docker build --check` で開発用 Dockerfile を検査するゲートです。開発用イメージの lint pin は Dockerfile の固定値を使い、zizmor はオフラインで動かします。hadolint は digest 固定イメージを `docker run` で実行します。 |
-| `security.yml` | 全 PR、`main` への push、2時間ごと、手動実行 | OCIでSBOM/VEX/stateを生成し成果物を30日保存。全PRで同一NVD feedのbase/headを比較し、新規修正可能CRITICAL（CVSS v3.x/v4.0が9.0以上）のみ失敗。CVSSv2のみ・修正可否不明は失敗せず、feed鮮度・入力・例外・NVD entryの整合性エラーは失敗。追跡 Issue を更新するのは `main` の定期・手動実行だけです。「製品SBOMの脆弱性監視」Issue に差分をコメントします（自動 close なし）。 |
+| `security.yml` | 全 PR、`main` への push、2時間ごと、手動実行 | OCIでSBOM/VEX/stateを生成し成果物を30日保存。全PRで同一NVD API snapshotのbase/headを比較し、新規修正可能CRITICAL（CVSS v3.x/v4.0が9.0以上）のみ失敗。CVSSv2のみ・修正可否不明は失敗せず、feed鮮度・入力・例外・NVD entryの整合性エラーは失敗。追跡 Issue を更新するのは `main` の定期・手動実行だけです。「製品SBOMの脆弱性監視」Issue に差分をコメントします（自動 close なし）。 |
 
 3系統の通知は共通scriptで処理します。ページ送り、同時実行、失敗時の本文保持、未評価stateの扱いと回帰の範囲は[監視Issueの運用](ci-monitoring.md)を参照してください。
 
@@ -101,43 +101,17 @@ quote	<exact-path>	<characters>	<reason>
 
 公開前の`publish-dev-image.yml`も元のTrivy JSONをartifactへアップロードせず、選別した全件、レポート、image IDと検査器の版、SPDX SBOMを保存します。SBOMそのものの機密情報の有無を確認したという意味ではありません。[GitHub Actionsの監査](research/operations/github-actions-audit.md)に権限・実行条件・監視漏れを記録しています。
 
-`build.yml` の成果物には CycloneDX SBOM とビルド時間ログを含めます。`security.yml` の `product-cve-state` 成果物にはstate、SBOM、VEX JSON、show-infoを保存します。VEX の `analysis.state` は `exploitable`、`resolved`、`resolved_with_pedigree` などの判定です。ジョブサマリーにはコンポーネント別の exploitable 件数、CVSS 上位の CVE、解決済み件数を表示します。CPEがないcomponentは照合対象外になり得るため、検出0件を安全の証明とは扱いません。
+`build.yml` の成果物には CycloneDX SBOM とビルド時間ログを含めます。`security.yml` の `product-cve-state` 成果物にはstate、SBOM、VEX JSON、show-info、NVD manifest、filter manifest、KEV/EPSSの取得状態を保存します。VEX の `analysis.state` は `exploitable`、`resolved`、`resolved_with_pedigree` などの判定です。ジョブサマリーにはコンポーネント別の exploitable 件数、CVSS 上位の CVE、解決済み件数を表示します。CPEがないcomponentは照合対象外になり得るため、検出0件を安全の証明とは扱いません。
 
 `build.yml` のカーネル強化検査は固定した kernel-hardening-checker でビルド後の `.config` と起動コマンドラインを調べます。結果は OK/FAIL 件数と FAIL 項目をジョブサマリーに出し、JSON も成果物として保存します。この検査は報告のみで、結果によってビルドを失敗させません。
 
 `lint.yml` の actionlint と ShellCheck は開発用イメージの Dockerfile ARG で版を固定します。zizmor は `.github/zizmor-requirements.txt` でハッシュ固定し、イメージ内で `--offline` によりワークフローを検査します。ネットワーク監査は実行しません。例外を認める場合は `.github/zizmor.yml` に対象と理由を記録します。
 
-## NVD公式feedとsnapshot
+## NVD API snapshotと製品別filter
 
-`security.yml`はfkie mirrorではなく[NVD公式JSON 2.0 feed](https://nvd.nist.gov/vuln/data-feeds)を使います。API key、API fallback、OSVやcvelistへの自動切替はありません。取得器は標準ライブラリだけで動く`.github/scripts/fetch-nvd.py`です。
+`security.yml`は[NVD API 2.0](https://nvd.nist.gov/developers/vulnerabilities)を取得元にし、SBOMのCPE productと入力vulnerability IDでcoverageを決めます。API応答・pagination・日時・entry hashを検査し、失敗を0件成功に変換しません。PRではbase/headの和集合を先に決め、両側を同じsnapshotで比較します。KEV/EPSSは補助表示だけでgateに使いません。
 
-- cacheがなければ2002年から現在年までの年別feedを全取得し、最後に`modified`を重ねます。2002年feedには1999〜2002年のIDがあるため、出力先の年はfeed名ではなくCVE IDから決めます。
-- 通常は`modified`の全entryをupsertします。最後の検証済み同期から7日以上なら再bootstrapします。公式の差分窓8日より短い限度です。cacheの内容hashが合わなければ失敗し、改変を隠して成功とは扱いません。
-- 各`.meta`の`gzSize`、展開後の`size`、展開後JSONのSHA-256を検査し、件数・形式・CVE IDも確認します。年別metaの古さだけでは失敗させませんが、`modified` metaは24時間以内でなければ使いません。
-- 同期は別directoryで完了させ、最後に`current` symlinkをatomicに置き換えます。途中取得・gzip破損・hash不一致で公開先は変わりません。停電後の永続化を保証する方式ではありません。
-
-格納先は`dl/buildroot-nvd/current/git/CVE-YYYY/CVE-YYYY-NNxx/CVE-….json`です。`current/manifest.json`にsource URL、meta原文と解析値、取得開始時刻、同期完了時刻、feedごとの件数、全体件数を残します。snapshot IDは、相対path順に並べた各JSONのpathとSHA-256から求める内容hashです。JSONはkeyを整列して保存し、manifestや時刻を内容hashに含めません。空の差分で内容が同じならIDも同じです。
-
-Actions cacheは`nvd-official-v1-<snapshot ID>-<同期時刻>`という不変keyで保存します。同期時刻も加えることで、内容不変でも新しい検証結果を別cacheに残します。restoreは同prefixの最新cacheを候補にし、取得器が内容を再検証します。saveはdefault branchのPR以外の実行だけで、CVE判定の前に行います。PRはsaveせず、base/headの両方が一度取得した同じ`current`を読みます。state schema 3にsnapshot IDを記録し、異なるsnapshotでの比較を拒否します。
-
-24時間の閾値はGit commitの年齢ではなく、**最後の完全な検証済み同期と、その`modified` metaの両方の鮮度**に適用します。時刻不正・鮮度不足・取得失敗は「監視不能」で非ゼロ終了し、0件成功に変換しません。`tracking-issue.py`による前回成功本文の保持と失敗コメントは変えません。
-
-`product-cve-state` artifactには通常のstate/SBOM/VEX/show-infoに加えてmanifestを30日保存します。全CVE JSONはcacheだけにあり、cacheは削除・追い出しを受けます。同じsnapshotでの完全な再実行には、そのdirectory全体の保存が必要です。manifestだけから過去の変更可能な上流feedを復元することはできません。
-
-再現用の例です。初回は数百MBを取得し、多数のfileを生成します。保存済みsnapshotで分析だけを再現するときは、取得器を再実行せず`--no-nvd-update`を付けます。
-
-```sh
-python3 .github/scripts/fetch-nvd.py --nvd-path output/nvd/current
-docker/msd-dev python3 .github/scripts/cve-monitor.py cve-check \
-  --nvd-path /work/output/nvd/current --no-nvd-update --include-resolved \
-  --in-file /work/output/images/sbom.cdx.json --out-file /work/output/images/vex.cdx.json
-python3 .github/scripts/cve-monitor.py state \
-  --sbom output/images/sbom.cdx.json --vex output/images/vex.cdx.json \
-  --exceptions .github/cve-exceptions.tsv --feed-manifest output/nvd/current/manifest.json \
-  --now "$(date -u +%s)" --output output/images/state.json
-```
-
-採否の根拠は[取得元比較](research/operations/nvd-source-options.md)、実取得の量・時刻・件数は[local試験](experiments/2026-11-17-nvd-official-feed.md)を参照してください。
+同期窓、atomic公開、cache key、filter整合性、鮮度24時間の限界、再現手順は[NVD API同期とfilter](research/operations/nvd-api-sync.md)にまとめます。採否の根拠は[取得元比較](research/operations/nvd-source-options.md)、従来feedの実測は[local試験](experiments/2026-11-17-nvd-official-feed.md)を参照してください。
 
 ## 固定版の整合性と更新確認
 

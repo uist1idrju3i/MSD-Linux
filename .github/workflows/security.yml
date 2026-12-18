@@ -17,6 +17,7 @@ permissions: {}
 jobs:
   scan:
     name: product CVE scan
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
@@ -70,54 +71,6 @@ jobs:
             --show-info output/images/buildroot-show-info.json \
             --project-version "$GITHUB_SHA"
 
-      - name: Restore verified NVD snapshot
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dl/buildroot-nvd
-          key: nvd-official-v1-restore-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: nvd-official-v1-
-
-      - name: Refresh official NVD feeds
-        id: nvd
-        run: |
-          docker/msd-dev python3 .github/scripts/fetch-nvd.py \
-            --nvd-path dl/buildroot-nvd/current \
-            --github-output output/images/nvd-output.txt
-          docker/msd-dev cp dl/buildroot-nvd/current/manifest.json output/images/nvd-manifest.json
-          cat output/images/nvd-output.txt >> "$GITHUB_OUTPUT"
-
-      - name: Save verified NVD snapshot
-        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dl/buildroot-nvd
-          key: nvd-official-v1-${{ steps.nvd.outputs.snapshot }}-${{ steps.nvd.outputs.synced-at }}
-
-      - name: Run Buildroot CVE analysis
-        run: |
-          docker/msd-dev python3 .github/scripts/cve-monitor.py cve-check \
-            --nvd-path /work/dl/buildroot-nvd/current \
-            --no-nvd-update --include-resolved \
-            --in-file /work/output/images/sbom.cdx.json \
-            --out-file /work/output/images/vex.cdx.json
-
-      - name: Generate monitor state
-        run: |
-          docker/msd-dev python3 .github/scripts/cve-monitor.py state \
-            --sbom output/images/sbom.cdx.json \
-            --vex output/images/vex.cdx.json \
-            --exceptions .github/cve-exceptions.tsv \
-            --feed-manifest dl/buildroot-nvd/current/manifest.json \
-            --now "$(docker/msd-dev date -u +%s)" \
-            --output output/images/state.json
-
-      - name: Summarize CVE analysis
-        env:
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          docker/msd-dev python3 .github/scripts/cve-monitor.py issue-body \
-            --state output/images/state.json --run-url "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
         with:
@@ -153,14 +106,102 @@ jobs:
               --show-info output/images/buildroot-show-info.json \
               --project-version \"\$(git rev-parse HEAD)\""
 
+      - name: Select daily NVD cache key
+        id: nvd-cache-key
+        run: |
+          coverage_args=(--coverage-sbom output/images/sbom.cdx.json)
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            coverage_args+=(--coverage-sbom base/output/images/sbom.cdx.json)
+          fi
+          coverage="$(docker/msd-dev python3 .github/scripts/fetch-nvd.py \
+            --print-coverage-key "${coverage_args[@]}")"
+          printf 'date=%s\ncoverage=%s\n' "$(date -u +%Y%m%d)" "$coverage" >> "$GITHUB_OUTPUT"
+
+      - name: Restore verified NVD snapshot
+        id: nvd-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dl/buildroot-nvd
+          key: nvd-api-v2-${{ steps.nvd-cache-key.outputs.coverage }}-${{ steps.nvd-cache-key.outputs.date }}
+          restore-keys: |
+            nvd-api-v2-${{ steps.nvd-cache-key.outputs.coverage }}-
+            nvd-api-v2-
+
+      - name: Refresh official NVD API snapshot
+        id: nvd
+        env:
+          NVD_API_KEY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && secrets.NVD_API_KEY || '' }}
+        run: |
+          coverage_args=(--coverage-sbom output/images/sbom.cdx.json)
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            coverage_args+=(--coverage-sbom base/output/images/sbom.cdx.json)
+          fi
+          docker/msd-dev python3 .github/scripts/fetch-nvd.py \
+            --nvd-path dl/buildroot-nvd/current \
+            --github-output output/images/nvd-output.txt \
+            --sbom output/images/sbom.cdx.json \
+            --filter-output output/images/nvd-filtered \
+            "${coverage_args[@]}"
+          docker/msd-dev cp dl/buildroot-nvd/current/manifest.json output/images/nvd-manifest.json
+          cat output/images/nvd-output.txt >> "$GITHUB_OUTPUT"
+
+      - name: Save verified NVD snapshot
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.nvd-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: dl/buildroot-nvd
+          key: nvd-api-v2-${{ steps.nvd-cache-key.outputs.coverage }}-${{ steps.nvd-cache-key.outputs.date }}
+
+      - name: Run Buildroot CVE analysis
+        run: |
+          docker/msd-dev python3 .github/scripts/cve-monitor.py cve-check \
+            --nvd-path /work/output/images/nvd-filtered \
+            --no-nvd-update --include-resolved \
+            --in-file /work/output/images/sbom.cdx.json \
+            --out-file /work/output/images/vex.cdx.json
+
+      - name: Filter NVD entries for base SBOM
+        if: github.event_name == 'pull_request'
+        run: |
+          docker/msd-dev python3 .github/scripts/fetch-nvd.py \
+            --filter-only \
+            --nvd-path dl/buildroot-nvd/current \
+            --sbom base/output/images/sbom.cdx.json \
+            --filter-output base/output/images/nvd-filtered
+
       - name: Run base Buildroot CVE analysis
         if: github.event_name == 'pull_request'
         run: |
           docker/msd-dev python3 .github/scripts/cve-monitor.py cve-check \
-            --nvd-path /work/dl/buildroot-nvd/current \
+            --nvd-path /work/base/output/images/nvd-filtered \
             --no-nvd-update --include-resolved \
             --in-file /work/base/output/images/sbom.cdx.json \
             --out-file /work/base/output/images/vex.cdx.json
+
+      - name: Fetch exploitability context
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          docker/msd-dev python3 .github/scripts/vulnerability-intel.py \
+            --vex output/images/vex.cdx.json \
+            --output output/images/vulnerability-intel.json
+
+      - name: Generate monitor state
+        run: |
+          intel_args=()
+          if [[ -s output/images/vulnerability-intel.json ]]; then
+            intel_args+=(--intel output/images/vulnerability-intel.json)
+          fi
+          docker/msd-dev python3 .github/scripts/cve-monitor.py state \
+            --sbom output/images/sbom.cdx.json \
+            --vex output/images/vex.cdx.json \
+            --exceptions .github/cve-exceptions.tsv \
+            --feed-manifest dl/buildroot-nvd/current/manifest.json \
+            "${intel_args[@]}" \
+            --nvd-path output/images/nvd-filtered \
+            --now "$(docker/msd-dev date -u +%s)" \
+            --output output/images/state.json
 
       - name: Generate base monitor state
         if: github.event_name == 'pull_request'
@@ -171,8 +212,16 @@ jobs:
             --exceptions .github/cve-exceptions.tsv \
             --allow-unused-exceptions \
             --feed-manifest dl/buildroot-nvd/current/manifest.json \
+            --nvd-path base/output/images/nvd-filtered \
             --now "$(docker/msd-dev date -u +%s)" \
             --output base/output/images/state.json
+
+      - name: Summarize CVE analysis
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          docker/msd-dev python3 .github/scripts/cve-monitor.py issue-body \
+            --state output/images/state.json --run-url "$RUN_URL" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check PR CVE gate
         if: github.event_name == 'pull_request'
@@ -193,6 +242,9 @@ jobs:
             base/output/images/state.json
             base/output/images/sbom.cdx.json
             base/output/images/vex.cdx.json
+            output/images/vulnerability-intel.json
+            output/images/nvd-filtered/filter-manifest.json
+            base/output/images/nvd-filtered/filter-manifest.json
             output/images/pr-gate-summary.md
           retention-days: 30
           if-no-files-found: ignore
@@ -205,8 +257,10 @@ jobs:
             output/images/state.json
             output/images/sbom.cdx.json
             output/images/vex.cdx.json
+            output/images/vulnerability-intel.json
             output/images/buildroot-show-info.json
             output/images/nvd-manifest.json
+            output/images/nvd-filtered/filter-manifest.json
           retention-days: 30
           if-no-files-found: error
 
@@ -218,6 +272,7 @@ jobs:
             output/images/state.json
             output/images/sbom.cdx.json
             output/images/vex.cdx.json
+            output/images/vulnerability-intel.json
             output/images/buildroot-show-info.json
           retention-days: 30
           if-no-files-found: ignore
