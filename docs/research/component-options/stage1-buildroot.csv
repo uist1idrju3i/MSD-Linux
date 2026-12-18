@@ -75,7 +75,7 @@ kbd,target,2.10.0,BusyBox loadkmap,kbdを選択しpost-buildでtool/keymapを限
 kmod,target,34.3,BusyBox modprobe,Meson、OpenSSL・zlib・zstd依存,modprobeとmodule探索、署名policyはkernel側,module運用を維持。BusyBox置換の形式・error互換は未確認,vendor/buildroot/package/kmod;userspace.md
 libargon2,target,20190702,PBKDF2,Makeでtarget libraryを生成,cryptsetupがLUKS2のKDF設定を渡す,Argon2形式のunlockを維持。既存volumeのKDFを変更しない,vendor/buildroot/package/libargon2;../storage/filesystem-options-luks.md
 libcap,target,2.78,libcap-ng,shared・pthreadあり、toolsなし,NTPsecのcapability処理,既存APIだけ維持し不要なcapability CLIを追加しない,vendor/buildroot/package/libcap;nts-time.md
-libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSLあり。proxy・cookie・追加protocol群とcurl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,更新入口で使用しない追加機能を除きrange通信とTLS検証を維持,vendor/buildroot/package/libcurl;rauc-tls-groups.md
+libcurl,target,8.23.0,wgetや専用HTTPS client,OpenSSL・proxy・cookie・追加protocolあり、curl CLIなし,RAUC streamingのCA/peer・TLS・HTTP range,HTTPS Range更新の完了を確認できなかったため削減を見送り,vendor/buildroot/package/libcurl;rauc-tls-groups.md
 libevent,target,2.1.13,libuvまたは組込みevent loop,OpenSSLあり・sample/regressなし,UnboundのイベントとTLSのAPI,既存のresolver設定を維持。別event loopは同じABIでない,vendor/buildroot/package/libevent;unbound.md
 libffi,target,3.8.0,静的wrapper,multi-os-directory無効。残るtrampoline条件はrecipe参照,GLib経由のFFI呼出し,GLibの既存ABIを維持。干渉しない置換は未確認,vendor/buildroot/package/libffi;../alternatives/host-interfaces.md
 libglib2,target,2.90.1,個別POSIX API,Meson、PCRE2/libffi等を使用。独立した診断CLIは配布しない,RAUC/GIOのI/O・module設定とgio-querymodulesを維持,RAUCの既存GLib APIは保ち製品から呼ばれないCLIを除く,vendor/buildroot/package/libglib2;rauc.md

@@ -20,9 +20,15 @@ A/B起動はCIと同じ開発OCI内のQEMU 11.1.3で行う。`run-qemu.sh` が
 | 4 | 517・85 | 520・62 |
 | 5 | 840・117 | 807・164 |
 | 6 | 537・86 | 531・68 |
+| 7 | 895・131 | 796・198 |
 
 表に秒数があるスロットは終了コード0。秒数は並行ビルド時の
 観測値であり、起動性能の比較には使わない。
+試行7は両スロットで初期ユーザー設定、通常ログイン、専用passwdでの
+パスワード変更、再起動後の旧パスワードの拒否と新パスワードでのログインを
+確認した。認証なしのsudoは拒否され、認証付きsudoは成功した。
+BusyBoxは0755で、一般ユーザーによるBusyBoxのsuとpasswdはともに
+終了コード1だった。
 
 ~~~sh
 o="$PWD/output/component-audit-stage3/6-verified"
@@ -98,6 +104,79 @@ OUTPUT_DIR="$PWD/$o" docker/msd-dev python3 "$bench/run.py" \
   となり、HTTPS通信の試験には進まなかった。開発構成でも
   seedの起動で同じ制限に達し、終了コード124だった。署名検証は
   試験用入力の準備段階の記録であり、HTTPSの成功とは数えない。
+- 開発構成の初回seedログでは `msd-auth: operation failed.` の直後に
+  `Boot stopped. Failed to protect /etc. Safe to power off.` が出た。
+  基準と試行2の元のfixtureを調べると、どちらも `/etc/shadow` が0644だった。
+  測定器が権限確定前のBuildroot `target` を写していたためで、
+  製品・開発用の生成済みSquashFSでは0600だった。
+  `msd-auth compose` は0600を要求するため、元の試行は
+  libcurlによる通信に進んでいない。
+- 基準と試行2の再試行では、生成済みSquashFSを展開するように
+  測定器だけを変更した。試験用SquashFS内の `/etc/shadow` が
+  両方とも0600であることを確認した。構築済みの開発用出力を使い、
+  同じ開発OCIで下記の手順を両方に適用した。TLS証明書と
+  RAUC開発用署名鍵は各fixtureのものを使用した。
+  修正後のseedは基準・試行2ともに終了コード0で、QMPで終了した。
+  seedの成功はHTTPS Rangeの成功とは別に扱う。
+  fixtureの生成では、製品構築にも使うSquashFSの並べ替え表に対し、
+  両方で `Cannot stat sortlist entry` が出た。例えばseedrngの設定と
+  起動scriptは両方の展開先に存在せず、並べ替えの指定が無視された。
+  fakerootの内部警告も両方で出た。生成とseedは停止しなかったが、
+  これらの試行を警告なしの構築とは扱わない。
+
+~~~sh
+s=board/cardputerzero/tools/bench/rauc-streaming-qemu.py
+for variant in base-dev 2-dev; do
+  b="output/component-audit-stage3/$variant"
+  f="$b/https-image-fixture"
+  docker run --rm --user 0:0 --env HOME=/tmp/home \
+    --security-opt no-new-privileges --cap-drop ALL \
+    -v "$PWD:/work" -w /work --entrypoint /bin/bash msd-dev:local -eu -c '
+      mkdir -p "$HOME"
+      s="$1"; b="$2"; f="$3"
+      "$b/host/bin/fakeroot" -- python3 "$s" prepare \
+        --build "$b" --fixtures "$f" --output-dir "$b/https-image-prepare"
+      test "$(stat -c %a "$f/root/etc/shadow")" = 600
+      python3 "$s" seed --build "$b" --fixtures "$f" \
+        --output-dir "$b/https-image-seed" --timeout 3600
+      python3 "$s" run --build "$b" --fixtures "$f" \
+        --output-dir "$b/https-image-run" --seed "$b/https-image-seed/disk.img" \
+        --variant full --timeout 3600
+    ' range-image "$s" "$b" "$f"
+done
+~~~
+
+実測は生成済みSquashFSの展開に切り替えた作業用の写しを両方で使い、
+上の `stat` を展開後に実行した。追跡中の測定器は同じ展開処理を使い、
+展開直後にも権限を検査する。
+
+この条件で基準・試行2ともに `full` はホスト側終了コード1だった。
+ゲストの更新入口は `NTS time synchronization required before HTTPS install`
+を表示して終了コード75を返し、HTTPSサーバーの要求件数は両方とも0だった。
+時刻を設定しただけではNTS同期にならないため、どちらもlibcurlの通信に
+進んでいない。試行2固有の回帰やHTTPS Rangeの成功とは数えない。
+両方のseedは変更されていなかった。
+
+次に、同じseedとバンドルを使い、ネットワークを隔離した開発OCI内で
+ローカルNTPsec 1.2.6を動かした。QEMUゲストのNTS接続先とCAを
+試験用に変更したが、製品の同期判定とHTTPS検証は残した。
+基準では `10.0.2.2:4460` への接続後に `SSL_connect failed` と
+`unexpected eof while reading` が出て、同期確認を通過しなかった。
+HTTPS要求は0件で、seedは変更されていなかった。この失敗から
+libcurlの必要な機能は特定できない。
+同じ条件で基準を再試行したが、同じNTS接続エラーが出た。
+基準の2回とも終了コードは1、HTTPS要求は0件だった。
+
+試行2ではNTSの同期判定を通過し、Range付きの要求231件に
+すべて206が返った。署名検証と版下限の確認は完了したが、適用中に
+`HTTPS stage time limit reached; not activated` が出た。ゲストと
+ホストはともに終了コード1で、起動先はAのまま、seedも不変だった。
+Rangeの応答は確認できたが、更新の完了ではない。基準はHTTPSに
+進まなかったため、制限時間に達した原因をlibcurlの設定差と
+判断できない。試行2は採用せず、削減前の3項目を維持する。
+
+## ホスト試験と書き込み試験の経過
+
 - 最初のホスト試験はソースのアーカイブで実行したため、Git情報を必要とする
   rauc-update、release-signing、rauc-pkiが失敗した。
   同一コミットをチェックアウトしたソースで失敗suiteを再試行した。
@@ -164,6 +243,13 @@ OUTPUT_DIR="$PWD/$o" docker/msd-dev python3 "$bench/run.py" \
   `ea733a27bd7683d0ab39529c5145a7ee39673601818e9491e92101946ab48f63`、
   `metadata.json` は
   `cf80de01ba15be7644a76b03dfc247195b04d8ce54decf0cedefddef641594a0`。
+- 試行3の認証付き乱数対照は終了コード0。アイドル5区間とRAM対照の
+  増分は全対象で0、ディスク対照はmmcblk0とmmcblk0p7で各4,232
+  セクター、他は0だった。採取先は `write-inventory-3-random/`。
+  `raw.csv` のSHA-256は
+  `139f6089f5f7c02e1142db8d25517585339a7cd8a6bdd748d911c0d0c1dfe3e4`、
+  `metadata.json` は
+  `09105666e8f16c1704c432082bfb5aff5c27ff19bef339ea051a8a55156b08a1`。
 - 試行6の認証付き乱数対照は終了コード0。アイドル5区間とRAM対照の
   増分は全対象で0、ディスク対照はmmcblk0とmmcblk0p7で各4,232
   セクター、他は0だった。採取先は `write-inventory-final-random/`。
