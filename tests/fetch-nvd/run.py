@@ -289,6 +289,23 @@ class ApiTests(unittest.TestCase):
         self.assertFalse(fetch.entry_path(self.output, "CVE-2003-0001").exists())
         self.assertEqual(result["coverage_products"], ["busybox"])
 
+    def test_incremental_sync_evicts_an_entry_that_loses_product_coverage(self):
+        def refresh(now):
+            return fetch.refresh(self.output, now=now, client=self.client(),
+                                 coverage_products={"busybox"},
+                                 coverage_vulnerability_ids={"CVE-2003-0001"})
+
+        refresh(NOW)
+        self.delta_rows = [cve("CVE-1999-0001", "openssl"), cve("CVE-2003-0001", "openssl")]
+        result = refresh(NOW + 3600)
+        self.assertEqual(result["count"], 1)
+        self.assertEqual(result["updated_count"], 2)
+        self.assertFalse(fetch.entry_path(self.output, "CVE-1999-0001").exists())
+        self.assertTrue(fetch.entry_path(self.output, "CVE-2003-0001").exists())
+        sbom = self.output.parent / "sbom.json"
+        sbom.write_text(json.dumps({"components": [{"cpe": cpe("busybox"), "version": "1"}]}))
+        self.assertEqual(fetch.filter_mirror(self.output, sbom, self.output.parent / "filtered"), 0)
+
     def test_new_sbom_product_rebootstraps_scoped_cache(self):
         self.boot_rows = [cve("CVE-1999-0001", "busybox"), cve("CVE-2003-0001", "openssl")]
         fetch.refresh(

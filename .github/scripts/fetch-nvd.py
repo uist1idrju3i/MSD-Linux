@@ -332,6 +332,9 @@ class MirrorWriter:
         write_json_atomic(path, cve)
         self.written += 1
 
+    def remove(self, cve_id):
+        entry_path(self.root, cve_id).unlink()
+
 
 def linktree(source, destination):
     for directory, dirnames, filenames in os.walk(source):
@@ -361,6 +364,19 @@ def collect_page_entries(payload):
     return [row["cve"] for row in payload["vulnerabilities"]]
 
 
+def update_mirror_entry(writer, entries, cve, products, vulnerability_ids):
+    cve_id = cve["id"]
+    if matches_coverage(cve, products, vulnerability_ids):
+        writer.write(cve)
+        entries[cve_id] = entry_metadata(cve)
+    elif cve_id in entries:
+        writer.remove(cve_id)
+        del entries[cve_id]
+    else:
+        return 0
+    return 1
+
+
 def sync_window(client, writer, entries, start, end,
                   coverage_products=None, coverage_vulnerability_ids=frozenset()):
     updated = 0
@@ -383,10 +399,8 @@ def sync_window(client, writer, entries, start, end,
             if pages % 25 == 0:
                 print(f"incremental progress: pages={pages} entries={updated}", flush=True)
             for cve in rows:
-                if matches_coverage(cve, coverage_products, coverage_vulnerability_ids):
-                    writer.write(cve)
-                    entries[cve["id"]] = entry_metadata(cve)
-                    updated += 1
+                updated += update_mirror_entry(writer, entries, cve, coverage_products,
+                                               coverage_vulnerability_ids)
             if len(rows) < payload["resultsPerPage"] or start_index + len(rows) >= payload["totalResults"]:
                 break
             start_index += payload["resultsPerPage"]
@@ -417,10 +431,8 @@ def bootstrap(client, writer, entries, started, finish,
             if cve["id"] in seen:
                 raise ValueError("NVD API bootstrap repeated a CVE across pages")
             seen.add(cve["id"])
-            if matches_coverage(cve, coverage_products, coverage_vulnerability_ids):
-                writer.write(cve)
-                entries[cve["id"]] = entry_metadata(cve)
-                updated += 1
+            updated += update_mirror_entry(writer, entries, cve, coverage_products,
+                                           coverage_vulnerability_ids)
         if pages % 25 == 0:
             print(f"bootstrap progress: pages={pages} entries={updated}", flush=True)
         if len(rows) < payload["resultsPerPage"] or start_index + len(rows) >= payload["totalResults"]:
