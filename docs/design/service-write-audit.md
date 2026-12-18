@@ -85,7 +85,7 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 |---|---|---|
 | firewall | markerは/run | [S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)。SD writeなし |
 | syslogd / klogd | S01syslogdとS02klogdが起動。default引数は空で、klogd→syslogd→`/var/log/messages`、rotation先も同じdirectory | QEMUのprocess一覧で両daemonを確認。RAM配置を維持し、設定変更後の外部log先は再確認します |
-| crond | S50crondが起動。既定は`/etc/cron/crontabs`、logはsyslog | jobなし。S03はRO etcとRAM upperを使い、data lowerは撤去済み。追加jobの保存先は別途審査します |
+| crond | 製品はcrondとcrontabを無効化し、S50crondを生成しません | cronによる書き込み経路はありません |
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |
 | DHCP / resolver | cache・log・profile・status・resolv.confとRFC 5011の追跡はRAM。更新の同意後のprogress窓だけroot helperが/data/msd-dns/root.key（最大64 KiB）をatomic保存 | 段3はこのbranchで実装済み。鍵集合・state・count・lastchange差だけ保存。不正checkpointを保持し、RAM不在・基準DS不一致も英日で通知して保存をskip。write・fsync・rename失敗は更新を中止。[DNS契約](network.md)と[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)。fresh A/B各3回・再起動採用を確認。初回QEMU失敗は原因不明。実機は未確認 |
 | Wi-Fi管理・保存 | 通常の資格情報と状態はRAM。root directory/socketは/run/msd-network/adminの0700/0600。socketはbind時から0600。supplicantの設定・socketも/runだけでSAVE_CONFIGは使わない。段階3のsaveだけが確認後に/data/etc/msd-network/profileを保存する。forget --savedだけが確認後に保存を削除する。directory 0700・file 0600のroot所有、限定schema、atomic置換とsyncfsを使う | 接続・retryは非保存。利用者の判断（#379）でdisconnectもRAM profileとsecretを破棄する。保存・削除のworkerを待つ間は段階・経過秒・中断保留を英日でTTYとconsoleへ表示。取消や削除失敗でもRAMは消す。読込みと一度限りのmarkerはRAMだけ。[追加受入れ](../experiments/2026-12-15-p1-wifi-persist-acceptance.md)で保存・削除後40秒、loader・自動接続・非保存操作のwrite増分0を確認。LCDと実SDは未確認 |

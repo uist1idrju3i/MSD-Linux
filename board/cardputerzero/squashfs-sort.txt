@@ -74,7 +74,6 @@ etc/init.d/S05seedrng 870
 etc/init.d/S10mdev 880
 etc/init.d/S11modules 890
 etc/init.d/S40network 900
-etc/init.d/S50crond 910
 etc/init.d/S97msd-hwinfo 920
 etc/init.d/S98msd-ready 930
 etc/init.d/S99msd-health 940

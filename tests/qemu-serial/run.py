@@ -243,13 +243,14 @@ class CaptureTest(unittest.TestCase):
 
 
 class LoginGuest:
-    def __init__(self, mode, variant="dev", uid=None, status=b"0", password_prompt=True, nopass_status=b"1", applet_failure=None):
+    def __init__(self, mode, variant="dev", uid=None, status=b"0", password_prompt=True, nopass_status=b"1",
+                 applet_result=b"755:1:1", applet_denials=2):
         uid = uid or (b"0" if mode == "root-dev" else b"1000")
         self.mode, self.variant, self.uid, self.status = mode, variant, uid, status
         self.password_prompt = password_prompt
         self.nopass_status = nopass_status
-        self.applet_failure = applet_failure
-        self.applet = None
+        self.applet_result = applet_result
+        self.applet_denials = applet_denials
         self.sent = []
         self.pending = [b"login:"]
         self.session = object.__new__(M.Session)
@@ -270,16 +271,7 @@ class LoginGuest:
         if value == b"muromi":
             self.pending.append(b"Password:")
         elif value == self.session.capture.credentials.password:
-            if self.applet:
-                if self.applet == "passwd" and self.applet_failure != "passwd":
-                    self.pending.append(b"New password:")
-                else:
-                    status = b"0" if self.applet == "su-self" else b"1"
-                    if self.applet == self.applet_failure:
-                        status = b"1" if status == b"0" else b"0"
-                    self.pending.append(b"\n1000\n" + self.applet_marker + b":" + status + b"\n")
-                    self.applet = None
-            elif self.sent[-2].startswith(b"sudo "):
+            if self.sent[-2].startswith(b"sudo "):
                 marker = re.search(rb"MSD_SUDO_[a-f0-9]+", self.sent[-2])[0]
                 self.pending.append(b"\n" + marker + b":" + self.status + b"\n")
             else:
@@ -289,13 +281,10 @@ class LoginGuest:
         elif b"MSD_NOPASS_" in value:
             marker = re.search(rb"MSD_NOPASS_[a-f0-9]+", value)[0]
             self.pending.append(b"\n" + marker + b":" + self.nopass_status + b"\n")
-        elif value.startswith(b"/bin/busybox "):
-            self.applet = "su-self" if b"su muromi" in value else ("su-root" if b"su root" in value else "passwd")
-            self.applet_marker = re.search(rb"MSD_APPLET_[a-f0-9]+", value)[0]
-            self.pending.append(b"Old password:" if self.applet == "passwd" else b"Password:")
-        elif value == b"\x04":
-            self.pending.append(b"\n" + self.applet_marker + b":1\n")
-            self.applet = None
+        elif b"MSD_APPLET_" in value:
+            marker = re.search(rb"MSD_APPLET_[a-f0-9]+", value)[0]
+            denials = b"must be suid to work properly\n" * self.applet_denials
+            self.pending.append(b"\n" + denials + marker + b":" + self.applet_result + b"\n")
         elif value.startswith(b"sudo "):
             if self.password_prompt:
                 self.pending.append(M.SUDO_PROMPT)
@@ -412,16 +401,18 @@ class LoginTest(unittest.TestCase):
         guest.session.login("user")
         guest.session.admin("no-nopasswd")
 
-    def test_busybox_same_hash_verification_and_root_refusal(self):
-        for failure in (None, "su-self", "su-root", "passwd"):
-            guest = LoginGuest("user", applet_failure=failure)
+    def test_busybox_mode_and_unprivileged_applet_refusal(self):
+        for result, denials in ((b"755:1:1", 2), (b"4755::", 0), (b"755:0:1", 1),
+                                (b"755:1:0", 1), (b"755:1:1", 1)):
+            guest = LoginGuest("user", applet_result=result, applet_denials=denials)
             guest.session.login("user")
-            if failure:
-                with self.assertRaises(TimeoutError if failure == "passwd" else ValueError):
+            if (result, denials) != (b"755:1:1", 2):
+                with self.assertRaises(ValueError):
                     guest.session.verify_busybox_auth()
             else:
+                sent = len(guest.sent)
                 guest.session.verify_busybox_auth()
-                self.assertIn(b"\x04", guest.sent)
+                self.assertEqual(len(guest.sent), sent + 1)
                 self.assertNotIn(guest.session.capture.credentials.password, guest.session.capture.render())
 
     def test_readonly_policy_probe_rejects_failure_or_empty_status(self):

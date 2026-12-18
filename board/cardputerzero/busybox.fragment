@@ -8,3 +8,11 @@ CONFIG_STAT=y
 CONFIG_FEATURE_STAT_FORMAT=y
 CONFIG_SETSID=y
 # CONFIG_USE_BB_CRYPT is not set
+# CONFIG_INETD is not set
+# CONFIG_DNSD is not set
+# CONFIG_TFTP is not set
+# CONFIG_TELNET is not set
+# CONFIG_CROND is not set
+# CONFIG_CRONTAB is not set
+# CONFIG_MKE2FS is not set
+# CONFIG_MKFS_EXT2 is not set

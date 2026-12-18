@@ -146,8 +146,25 @@ class ReleaseSigning(unittest.TestCase):
         self.fixture()
         put(self.base / ".config", "BR2_MSD_DEVELOPMENT_IMAGE=y\n")
         put(self.target / "etc/shadow", "root::0:0:99999:7:::\n")
+        put(self.target / "usr/bin/openssl", "#!/bin/sh\nexit 0\n", True)
+        put(self.target / "usr/bin/zstd", "#!/bin/sh\nexit 0\n", True)
         self.post_build()
         self.assertTrue((self.target / "etc/shadow").read_text().startswith("root::"))
+        self.assertTrue((self.target / "usr/bin/openssl").exists())
+        self.assertTrue((self.target / "usr/bin/zstd").exists())
+
+    def test_product_removes_zstd_cli_but_keeps_library_and_camera_ir_tools(self):
+        self.fixture()
+        removed = ("zstd", "unzstd", "zstdcat", "zstdgrep", "zstdless", "zstdmt")
+        for name in removed:
+            put(self.target / "usr/bin" / name, "#!/bin/sh\nexit 0\n", True)
+        put(self.target / "usr/lib/libzstd.so.1", "library fixture")
+        self.post_build()
+        for name in removed:
+            self.assertFalse((self.target / "usr/bin" / name).exists(), name)
+        for name in ("media-ctl", "v4l2-ctl", "ir-ctl", "ir-keytable"):
+            self.assertTrue((self.target / "usr/bin" / name).exists(), name)
+        self.assertEqual((self.target / "usr/lib/libzstd.so.1").read_text(), "library fixture")
 
     def test_post_build_requires_stat_and_format(self):
         self.fixture()
@@ -189,6 +206,21 @@ class ReleaseSigning(unittest.TestCase):
         self.assertFalse(list(library.parent.glob("libgomp.so*")))
         self.assertEqual((library.parent / "libstdc++.so.6").read_text(), "preserve")
         self.post_build()
+
+    def test_unused_lzo_and_glib_commands_are_not_shipped(self):
+        self.fixture()
+        removed = ("usr/libexec/lzo/examples/simple", "usr/bin/gio", "usr/bin/gdbus",
+                   "usr/bin/gi-inspect-typelib")
+        retained = ("usr/lib/liblzo2.so.2", "usr/lib/libgio-2.0.so.0",
+                    "usr/bin/gio-querymodules", "usr/share/glib-2.0/schemas/gschemas.compiled")
+        for path in removed + retained:
+            put(self.target / path, path)
+        self.post_build()
+        self.assertFalse((self.target / "usr/libexec/lzo/examples").exists())
+        for path in removed:
+            self.assertFalse((self.target / path).exists(), path)
+        for path in retained:
+            self.assertEqual((self.target / path).read_text(), path)
 
     def test_kbd_tools_pruned_loadkeys_and_busybox_retained(self):
         self.fixture()

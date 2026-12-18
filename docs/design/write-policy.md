@@ -170,3 +170,5 @@ T5は18 variant中17で差を反復し、P136の増加は再現しませんで�
 | [GPIO6 powerfail](../experiments/2026-10-20-qemu-powerfail-gpio6.md)。QEMUでの通知経路と実機eventは別 | 通知からsync完了まで、write中のcut時点、progress表示、復旧時のfsckと整合性を比較します。実機の電源保持時間・SD・FTLは別に測ります |
 
 各実験は実行前に反復数・採否基準・対照を定め、raw値と失敗試行を保存します。既存の[起動直後の書き込み](../experiments/2026-11-12-write-inventory.md)の原因は未分離のままです。
+
+[task 57の最終構成](../experiments/2026-12-18-t57-stage3-verification.md#最終構成の書き込み)では、通常ログイン後のQEMUで、120秒のアイドル区間5回とRAM対照の増分が全対象で0セクターでした。乱数SD対照はディスク全体とデータ区画で各4,232セクターでした。この結果は、起動直後の書き込み、別の運用条件、実SD内部の書き込みを検証したものではありません。

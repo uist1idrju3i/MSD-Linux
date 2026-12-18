@@ -130,6 +130,7 @@ const char *msd_accept_command(const char *phase)
 	if (!strcmp(phase, "Creating Btrfs filesystem")) return "mkfs";
 	if (!strcmp(phase, "Mounting data filesystem")) return "mount";
 	if (!strcmp(phase, "Creating data directories")) return "directory";
+	if (!strcmp(phase, "Initializing version floor")) return "version-floor";
 	if (!strcmp(phase, "Synchronizing data filesystem")) return "sync";
 	_exit(123);
 }
