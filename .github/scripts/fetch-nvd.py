@@ -385,6 +385,8 @@ def sync_window(client, writer, entries, start, end,
     while cursor < end:
         chunk_end = min(end, cursor + MAX_RANGE_SECONDS - 1)
         start_index = 0
+        total = None
+        seen = set()
         while True:
             if pages >= MAX_SYNC_PAGES:
                 raise ValueError("NVD API incremental sync exceeded the page safety limit")
@@ -396,9 +398,15 @@ def sync_window(client, writer, entries, start, end,
             })
             rows = collect_page_entries(payload)
             pages += 1
+            if total is not None and payload["totalResults"] != total:
+                raise ValueError("NVD API incremental total changed during pagination; retry the sync")
+            total = payload["totalResults"]
             if pages % 25 == 0:
                 print(f"incremental progress: pages={pages} entries={updated}", flush=True)
             for cve in rows:
+                if cve["id"] in seen:
+                    raise ValueError("NVD API incremental sync repeated a CVE across pages")
+                seen.add(cve["id"])
                 updated += update_mirror_entry(writer, entries, cve, coverage_products,
                                                coverage_vulnerability_ids)
             if len(rows) < payload["resultsPerPage"] or start_index + len(rows) >= payload["totalResults"]:

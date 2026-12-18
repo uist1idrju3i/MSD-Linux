@@ -161,6 +161,27 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(starts), 2)
         self.assertNotEqual(starts[0], starts[1])
 
+    def test_incremental_page_shift_never_promotes_partial_window(self):
+        self.refresh()
+        before = self.output.resolve()
+        first = cve("CVE-2003-0002")
+        last = cve("CVE-2003-0004")
+
+        for later, total, error in (
+            (last, 2, "total changed"),
+            (first, 3, "repeated a CVE across pages"),
+        ):
+            def shifted(params):
+                start = int(params["startIndex"])
+                return self.envelope([later] if start else [first], start, 1, total if start else 3)
+
+            self.mutate_response = shifted
+            with self.subTest(error=error), patch.object(fetch, "API_RESULTS_PER_PAGE", 1):
+                with self.assertRaisesRegex(ValueError, error):
+                    self.refresh(now=NOW + 3600)
+                self.assertEqual(self.output.resolve(), before)
+                self.assertFalse(fetch.entry_path(self.output, first["id"]).exists())
+
     def test_cache_archive_preserves_relative_snapshot_link(self):
         original = self.refresh()
         archive = Path(self.temp.name) / "cache.tar"
