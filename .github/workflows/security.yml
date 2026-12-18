@@ -17,7 +17,6 @@ permissions: {}
 jobs:
   scan:
     name: product CVE scan
-    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
