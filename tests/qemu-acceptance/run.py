@@ -182,6 +182,17 @@ class Acceptance(unittest.TestCase):
         self.assertIn("clearenv()", (B.SOURCE / "terminal.c").read_text())
         self.assertNotIn("getenv(", (HERE / "hook.c").read_text())
 
+    def test_fixture_handles_version_floor_initialization(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "accept-command"
+            subprocess.run(["cc", "-I", str(HERE), "-o", str(executable),
+                            str(HERE / "hook.c"), "-x", "c", "-"],
+                           input='#include "hook.h"\n'
+                                 'int main(void) { puts(msd_accept_command("Initializing version floor")); }\n',
+                           text=True, check=True)
+            self.assertEqual(subprocess.check_output([str(executable)], text=True),
+                             "version-floor\n")
+
     def test_old_credentials_are_detected_across_reads_and_channels(self):
         old, new = R.SERIAL.Credentials(), R.SERIAL.Credentials()
         old.recovery = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
