@@ -2,6 +2,8 @@
 
 - [NVD API同期と製品別filter](2026-12-18-nvd-api-filter.md)：fixtureではfull/filteredの判定一致と走査時間17.89%、実API bootstrap・差分同期・VEX/state生成を確認。
 
+- [開発用イメージのTrivy対策](2026-12-18-dev-image-refresh.md)：DebianとGoを更新し、amd64の公開ゲート対象を51件から0件に削減。
+
 - [task 59のash履歴RAM化](2026-12-17-t59-ash-history-ram.md)：通常loginと継承shellはUID別RAMへ保存する。空HISTFILE・再起動・環境を消す残存経路を区別する。
 
 - [task 77の端末出力retry](2026-12-17-t77-terminal-retry.md)：1秒期限の再試行とRAM専用observerを実装。旧TTY条件のEAGAIN注入5件と新fixture5件でboot完了、保存progress後の増分0。実機未確認。
@@ -53,4 +55,6 @@
 
 
 - [2026-12の実験記録](2026-12-index.md)
+- [task 57の製品機能削減](2026-12-18-t57-stage3-reduction.md)：基準と削減候補の構成・生成物を比較する。
+- [task 57の削減候補の動作確認](2026-12-18-t57-stage3-verification.md)：QEMUの起動・更新・書き込みとホスト試験の記録。
 - [2026-11の実験記録](2026-11-index.md)

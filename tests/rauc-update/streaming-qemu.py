@@ -176,6 +176,28 @@ def retry_events(variant="429", interval=3.1, baseline=0, body_seconds=0):
 
 
 class MeterTests(unittest.TestCase):
+    def test_fixture_extracts_built_rootfs_and_checks_shadow_mode(self):
+        for mode in (0o600, 0o644):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+                build = Path(temporary) / "build"
+                tree = Path(temporary) / "root"
+                shadow = tree / "etc/shadow"
+
+                def extract(*_):
+                    shadow.parent.mkdir(parents=True)
+                    shadow.touch(mode=mode)
+                    shadow.chmod(mode)
+
+                with patch.object(M, "command", side_effect=extract) as command:
+                    if mode == 0o600:
+                        M.extract_rootfs(build, tree)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "0600 mode of /etc/shadow"):
+                            M.extract_rootfs(build, tree)
+                command.assert_called_once_with(build / "host/bin/fakeroot", "--",
+                                                build / "host/bin/unsquashfs", "-no-progress",
+                                                "-d", tree, build / "images/rootfs.squashfs")
+
     def test_complete_worker_messages_include_empty_and_large_bundle_payloads(self):
         for size in (0, 1024 * 1024):
             with self.subTest(size=size):

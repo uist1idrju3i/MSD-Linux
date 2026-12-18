@@ -40,6 +40,22 @@ class AuthPolicy(unittest.TestCase):
             self.assertNotIn(forbidden, policy)
         self.assertIn("Defaults env_reset\n", policy)
 
+    def test_ext_tools_are_selected_only_for_filesystem_benchmarks(self):
+        product = (ROOT / "configs/msd_cardputerzero_defconfig").read_text().splitlines()
+        self.assertIn("BR2_PACKAGE_HOST_E2FSPROGS=y", product)
+        ext_tools = {"BR2_PACKAGE_E2FSPROGS=y", "BR2_PACKAGE_E2FSPROGS_FSCK=y",
+                     "BR2_PACKAGE_E2FSPROGS_RESIZE2FS=y"}
+        self.assertTrue(ext_tools.isdisjoint(product))
+        busybox = (BOARD / "busybox.fragment").read_text().splitlines()
+        for applet in ("MKE2FS", "MKFS_EXT2"):
+            self.assertIn(f"# CONFIG_{applet} is not set", busybox)
+        for relative in ("fs-compare.buildroot.fragment", "fs-compare-v2/fs-compare.buildroot.fragment"):
+            fragment = BOARD / "tools/bench" / relative
+            with self.subTest(fragment=relative), tempfile.TemporaryDirectory() as temporary:
+                DEV.compose(temporary, (fragment,), configure=False)
+                composed = (Path(temporary) / "development_defconfig").read_text().splitlines()
+                self.assertTrue(ext_tools.issubset(composed))
+
     def test_libc_crypt_and_ram_state(self):
         fragment = (BOARD / "busybox.fragment").read_text()
         self.assertIn("# CONFIG_USE_BB_CRYPT is not set\n", fragment)

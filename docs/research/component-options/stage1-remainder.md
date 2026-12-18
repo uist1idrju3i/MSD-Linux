@@ -26,6 +26,7 @@
   `docker export` を `final-<arch>.tar` に保存する。
   `docker cp` で `/var/lib/dpkg/status` を `final-arm64.dpkg` に、
   `/usr/local/bin/actionlint` を手元に取り出して `go version -m` の結果を `final-<arch>.go` に保存する。
+  amd64のactionlint内のGo版は、[12月18日の更新](../../experiments/2026-12-18-dev-image-refresh.md)で再採取した値に更新した。その他の追加照合表は上記の採取時点の値。
   中間段は `docker buildx build --target <stage> --load -f docker/msd-dev.Dockerfile .`
   で取得し、同様にstatusを `<stage>-<arch>.dpkg` に保存する。actionlint arm64の
   APT一覧はDockerfileと同じdigestのGo baseを `docker create --platform linux/arm64` して得る。
@@ -50,6 +51,9 @@
   この構築で生成したSquashFSのSHA-256は
   `ddc6c9d2473aafa7abe3a568eb0cbf0dc5c5c4945ac0801d2c853ce41e1f18fe`。
   overlayの46ファイルはすべて生成後の一覧にもあった。
+  現在の製品rootfs表は[段階3の最終構成](../../experiments/2026-12-18-t57-stage3-reduction.md)
+  のSquashFSに対応する。製品rootfsを再照合する場合は、その構成の
+  SquashFSを採取先に置く。他の採取結果は初回から変更していない。
 
 採取先を引数に渡す。Python標準ライブラリーと `unsquashfs` を使う。
 
@@ -72,4 +76,4 @@ ShellCheckの静的依存、QEMUの組み込みコードのlink単位といっ�
 公開された実行ファイルだけでは列挙できない内部依存も照合の外である。
 中間段では非配布のbuild cache、展開したsource、object一式は照合しない。
 rootfsのdirectoryは構造なので件数に含めない。内容の同一性や実行時動作は証明しない。
-個別部品の全上流option・既定値の採否、段階2の実効引数の採取、段階3・4の設定変更は今回行わない。
+個別部品の全上流option・既定値の採否、段階2の実効引数の採取、段階3・4の設定変更は、この照合の対象外。

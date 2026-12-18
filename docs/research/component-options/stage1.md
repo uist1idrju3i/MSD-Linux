@@ -10,7 +10,7 @@ Buildroot `fdd5941e9753447802dc5fdcd67da3fc31f86659`、
 | 対象 | 採用表 | 照合した範囲 |
 |---|---|---|
 | 製品と開発のBuildroot | [選択、代替と設定](stage1-buildroot.csv) | 各125件。target 56・host 58・仮想8・rootfs 3。両profileのshow-infoが一致したため表は共通。root loginなどprofile固有の設定まで同じではない |
-| 開発OCIの最終amd64 stage | [APTと採用理由](stage1-apt.csv) | 245件。既存の[版とsource](../dependencies/development-apt-20261207.csv)と採取結果が一致。旧記録から14件追加、25件の版に差。代替・設定は既存比較のsource分類に対応 |
+| 開発OCIの最終amd64 stage | [APTと採用理由](stage1-apt.csv) | 245件。[12月7日の棚卸し](../dependencies/development-apt-20261207.csv)を基準に、[12月18日のセキュリティ更新](../../experiments/2026-12-18-dev-image-refresh.md)で変わった7件の版を反映。採否と設定は維持 |
 | CIで参照するAction・runner・固定tool | [CIの選択](stage1-ci.csv) | workflowとローカルActionにある直接参照7件、runner 2件、固定tool 7件 |
 
 Buildrootの旧[package表](packages.csv)に対し追加47件、版差24件、同版35件、
@@ -20,6 +20,16 @@ Buildrootの旧[package表](packages.csv)に対し追加47件、版差24件、�
 glibc等は[SDKの採否](../dependencies/buildroot-202611-sdk.md)を参照する。
 選択情報から生成したCycloneDXの114件は、show-infoの非仮想host/targetと一致した。
 これは最終配布物のSBOMではない。
+
+上の件数は削減前の採取結果。段階3の候補6の製品・開発構成では、
+LVMの標準導入を無効にしたことでtargetのlibaioが選ばれず、
+各124件（target 55件）になった。
+候補9ではtargetのe2fsprogsも選ばれず、製品・開発の構成から
+それぞれ採取したshow-infoを123件（target 54件）、欠落0件で照合した。
+この照合は生成したrootfsとは別に行った。
+hostのe2fsprogsと、新旧のファイルシステム比較構成のextツールは残す。
+[段階3の記録](../../experiments/2026-12-18-t57-stage3-reduction.md)に
+生成物と動作の確認を分けて記す。
 
 ## 再照合
 

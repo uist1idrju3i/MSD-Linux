@@ -1,4 +1,4 @@
-Go	go-toolchain	go1.27.4	oci-go-toolchain
+Go	go-toolchain	go1.27.5	oci-go-toolchain
 github.com/bmatcuk/doublestar/v4	go-module	v4.10.0	oci-actionlint-module
 github.com/clipperhouse/uax29/v2	go-module	v2.7.0	oci-actionlint-module
 github.com/fatih/color	go-module	v1.19.0	oci-actionlint-module

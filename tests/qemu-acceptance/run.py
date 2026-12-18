@@ -75,6 +75,16 @@ class Acceptance(unittest.TestCase):
                 executor.assert_not_called()
             self.assertFalse(destination.exists())
 
+    def test_ext4_health_fixture_selects_target_mke2fs(self):
+        configure = load("accept_configure_ext4", ROOT / "board/cardputerzero/tools/configure-dev.py")
+        fragment = HERE / "data-boot-acceptance.buildroot.fragment"
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            configure.compose(output, (fragment,), configure=False)
+            config = (output / "development_defconfig").read_text().splitlines()
+            self.assertIn("BR2_PACKAGE_E2FSPROGS=y", config)
+            self.assertIn("BR2_MSD_DEVELOPMENT_IMAGE=y", config)
+
     def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
         for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD",
                      b"Finalizing trial slot: 100%."):
@@ -171,6 +181,17 @@ class Acceptance(unittest.TestCase):
             B.replace_once("x x", "x", "y")
         self.assertIn("clearenv()", (B.SOURCE / "terminal.c").read_text())
         self.assertNotIn("getenv(", (HERE / "hook.c").read_text())
+
+    def test_fixture_handles_version_floor_initialization(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "accept-command"
+            subprocess.run(["cc", "-I", str(HERE), "-o", str(executable),
+                            str(HERE / "hook.c"), "-x", "c", "-"],
+                           input='#include "hook.h"\n'
+                                 'int main(void) { puts(msd_accept_command("Initializing version floor")); }\n',
+                           text=True, check=True)
+            self.assertEqual(subprocess.check_output([str(executable)], text=True),
+                             "version-floor\n")
 
     def test_old_credentials_are_detected_across_reads_and_channels(self):
         old, new = R.SERIAL.Credentials(), R.SERIAL.Credentials()
