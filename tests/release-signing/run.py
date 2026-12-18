@@ -207,6 +207,21 @@ class ReleaseSigning(unittest.TestCase):
         self.assertEqual((library.parent / "libstdc++.so.6").read_text(), "preserve")
         self.post_build()
 
+    def test_unused_lzo_and_glib_commands_are_not_shipped(self):
+        self.fixture()
+        removed = ("usr/libexec/lzo/examples/simple", "usr/bin/gio", "usr/bin/gdbus",
+                   "usr/bin/gi-inspect-typelib")
+        retained = ("usr/lib/liblzo2.so.2", "usr/lib/libgio-2.0.so.0",
+                    "usr/bin/gio-querymodules", "usr/share/glib-2.0/schemas/gschemas.compiled")
+        for path in removed + retained:
+            put(self.target / path, path)
+        self.post_build()
+        self.assertFalse((self.target / "usr/libexec/lzo/examples").exists())
+        for path in removed:
+            self.assertFalse((self.target / path).exists(), path)
+        for path in retained:
+            self.assertEqual((self.target / path).read_text(), path)
+
     def test_kbd_tools_pruned_loadkeys_and_busybox_retained(self):
         self.fixture()
         tool = BOARD / "tools/prune-kbd.py"

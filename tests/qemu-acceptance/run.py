@@ -75,6 +75,16 @@ class Acceptance(unittest.TestCase):
                 executor.assert_not_called()
             self.assertFalse(destination.exists())
 
+    def test_ext4_health_fixture_selects_target_mke2fs(self):
+        configure = load("accept_configure_ext4", ROOT / "board/cardputerzero/tools/configure-dev.py")
+        fragment = HERE / "data-boot-acceptance.buildroot.fragment"
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            configure.compose(output, (fragment,), configure=False)
+            config = (output / "development_defconfig").read_text().splitlines()
+            self.assertIn("BR2_PACKAGE_E2FSPROGS=y", config)
+            self.assertIn("BR2_MSD_DEVELOPMENT_IMAGE=y", config)
+
     def test_empty_or_legacy_commit_marker_cannot_satisfy_health(self):
         for text in (b"", b"MSD_ACCEPT_COMMIT", b"MSD_ACCEPT_MARK_GOOD",
                      b"Finalizing trial slot: 100%."):

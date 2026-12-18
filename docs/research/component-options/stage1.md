@@ -21,6 +21,16 @@ glibc等は[SDKの採否](../dependencies/buildroot-202611-sdk.md)を参照す�
 選択情報から生成したCycloneDXの114件は、show-infoの非仮想host/targetと一致した。
 これは最終配布物のSBOMではない。
 
+上の件数は削減前の採取結果。段階3の候補6の製品・開発構成では、
+LVMの標準導入を無効にしたことでtargetのlibaioが選ばれず、
+各124件（target 55件）になった。
+候補9ではtargetのe2fsprogsも選ばれず、製品・開発の構成から
+それぞれ採取したshow-infoを123件（target 54件）、欠落0件で照合した。
+この照合は生成したrootfsとは別に行った。
+hostのe2fsprogsと、新旧のファイルシステム比較構成のextツールは残す。
+[段階3の記録](../../experiments/2026-12-18-t57-stage3-reduction.md)に
+生成物と動作の確認を分けて記す。
+
 ## 再照合
 
 リポジトリ直下で、以下を開発OCI内で実行する。新しい出力先を使う。

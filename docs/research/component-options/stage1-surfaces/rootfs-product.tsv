@@ -119,16 +119,6 @@ etc/issue	file		rootfs-os-identification
 etc/libnl/classid	file		buildroot:libnl
 etc/libnl/pktloc	file		buildroot:libnl
 etc/localtime	link	../usr/share/zoneinfo/Asia/Tokyo	rootfs-timezone
-etc/lvm/lvm.conf	file		buildroot:lvm2
-etc/lvm/lvmlocal.conf	file		buildroot:lvm2
-etc/lvm/profile/cache-mq.profile	file		buildroot:lvm2
-etc/lvm/profile/cache-smq.profile	file		buildroot:lvm2
-etc/lvm/profile/command_profile_template.profile	file		buildroot:lvm2
-etc/lvm/profile/lvmdbusd.profile	file		buildroot:lvm2
-etc/lvm/profile/metadata_profile_template.profile	file		buildroot:lvm2
-etc/lvm/profile/thin-generic.profile	file		buildroot:lvm2
-etc/lvm/profile/thin-performance.profile	file		buildroot:lvm2
-etc/lvm/profile/vdo-small.profile	file		buildroot:lvm2
 etc/mdev.conf	file		buildroot:busybox
 etc/mke2fs.conf	file		buildroot:e2fsprogs
 etc/msd-network/dhcpcd.conf	file		overlay-network
@@ -1594,7 +1584,6 @@ usr/bin/basename	link	../../bin/busybox	rootfs-applets
 usr/bin/bc	link	../../bin/busybox	rootfs-applets
 usr/bin/bits	file		buildroot:util-linux
 usr/bin/btrfs	file		buildroot:btrfs-progs
-usr/bin/btrfs-convert	file		buildroot:btrfs-progs
 usr/bin/btrfs-find-root	file		buildroot:btrfs-progs
 usr/bin/btrfs-image	file		buildroot:btrfs-progs
 usr/bin/btrfs-map-logical	file		buildroot:btrfs-progs
@@ -1636,17 +1625,9 @@ usr/bin/fold	link	../../bin/busybox	rootfs-applets
 usr/bin/free	link	../../bin/busybox	rootfs-applets
 usr/bin/fsck.btrfs	file		buildroot:btrfs-progs
 usr/bin/fuser	link	../../bin/busybox	rootfs-applets
-usr/bin/gapplication	file		buildroot:libglib2
-usr/bin/gdbus	file		buildroot:libglib2
 usr/bin/getfattr	link	../../bin/busybox	rootfs-applets
 usr/bin/getopt	file		buildroot:util-linux
-usr/bin/gi-compile-repository	file		buildroot:libglib2
-usr/bin/gi-decompile-typelib	file		buildroot:libglib2
-usr/bin/gi-inspect-typelib	file		buildroot:libglib2
-usr/bin/gio	file		buildroot:libglib2
 usr/bin/gio-querymodules	file		buildroot:libglib2
-usr/bin/gresource	file		buildroot:libglib2
-usr/bin/gsettings	file		buildroot:libglib2
 usr/bin/head	link	../../bin/busybox	rootfs-applets
 usr/bin/hexdump	file		buildroot:util-linux
 usr/bin/hexedit	link	../../bin/busybox	rootfs-applets
@@ -1742,9 +1723,7 @@ usr/bin/svc	link	../../bin/busybox	rootfs-applets
 usr/bin/svok	link	../../bin/busybox	rootfs-applets
 usr/bin/tail	link	../../bin/busybox	rootfs-applets
 usr/bin/tee	link	../../bin/busybox	rootfs-applets
-usr/bin/telnet	link	../../bin/busybox	rootfs-applets
 usr/bin/test	link	../../bin/busybox	rootfs-applets
-usr/bin/tftp	link	../../bin/busybox	rootfs-applets
 usr/bin/time	link	../../bin/busybox	rootfs-applets
 usr/bin/timeout	link	../../bin/busybox	rootfs-applets
 usr/bin/top	link	../../bin/busybox	rootfs-applets
@@ -1790,20 +1769,12 @@ usr/bin/zstdcat	link	zstd	buildroot:zstd
 usr/bin/zstdgrep	file		buildroot:zstd
 usr/bin/zstdless	file		buildroot:zstd
 usr/bin/zstdmt	link	zstd	buildroot:zstd
-usr/lib/device-mapper/libdevmapper-event-lvm2mirror.so	file		buildroot:lvm2
-usr/lib/device-mapper/libdevmapper-event-lvm2raid.so	file		buildroot:lvm2
-usr/lib/device-mapper/libdevmapper-event-lvm2snapshot.so	file		buildroot:lvm2
-usr/lib/device-mapper/libdevmapper-event-lvm2thin.so	file		buildroot:lvm2
-usr/lib/device-mapper/libdevmapper-event-lvm2vdo.so	file		buildroot:lvm2
 usr/lib/engines-3/capi.so	file		buildroot:libopenssl
 usr/lib/engines-3/loader_attic.so	file		buildroot:libopenssl
 usr/lib/engines-3/padlock.so	file		buildroot:libopenssl
 usr/lib/gconv/ARIB-STD-B24.so	file		buildroot:libv4l
 usr/lib/gconv/EN300-468-TAB00.so	file		buildroot:libv4l
 usr/lib/gconv/gconv-modules	file		buildroot:libv4l
-usr/lib/libaio.so	link	libaio.so.1.0.2	buildroot:libaio
-usr/lib/libaio.so.1	link	libaio.so.1.0.2	buildroot:libaio
-usr/lib/libaio.so.1.0.2	file		buildroot:libaio
 usr/lib/libargon2.so	link	libargon2.so.1	buildroot:libargon2
 usr/lib/libargon2.so.1	file		buildroot:libargon2
 usr/lib/libblkid.so	link	../../lib/libblkid.so.1.1.0	buildroot:util-linux
@@ -1832,13 +1803,6 @@ usr/lib/libcryptsetup.so.12.12.0	file		buildroot:cryptsetup
 usr/lib/libcurl.so	link	libcurl.so.4.8.0	buildroot:libcurl
 usr/lib/libcurl.so.4	link	libcurl.so.4.8.0	buildroot:libcurl
 usr/lib/libcurl.so.4.8.0	file		buildroot:libcurl
-usr/lib/libdevmapper-event-lvm2.so	link	libdevmapper-event-lvm2.so.2.03	buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2.so.2.03	file		buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2mirror.so	link	device-mapper/libdevmapper-event-lvm2mirror.so	buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2raid.so	link	device-mapper/libdevmapper-event-lvm2raid.so	buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2snapshot.so	link	device-mapper/libdevmapper-event-lvm2snapshot.so	buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2thin.so	link	device-mapper/libdevmapper-event-lvm2thin.so	buildroot:lvm2
-usr/lib/libdevmapper-event-lvm2vdo.so	link	device-mapper/libdevmapper-event-lvm2vdo.so	buildroot:lvm2
 usr/lib/libdevmapper-event.so	link	libdevmapper-event.so.1.02	buildroot:lvm2
 usr/lib/libdevmapper-event.so.1.02	file		buildroot:lvm2
 usr/lib/libdevmapper.so	link	libdevmapper.so.1.02	buildroot:lvm2
@@ -1898,8 +1862,6 @@ usr/lib/libjson-glib-1.0.so.0.1000.8	file		buildroot:json-glib
 usr/lib/libkmod.so	link	libkmod.so.2	buildroot:kmod
 usr/lib/libkmod.so.2	link	libkmod.so.2.5.1	buildroot:kmod
 usr/lib/libkmod.so.2.5.1	file		buildroot:kmod
-usr/lib/liblvm2cmd.so	link	liblvm2cmd.so.2.03	buildroot:lvm2
-usr/lib/liblvm2cmd.so.2.03	file		buildroot:lvm2
 usr/lib/liblzo2.so	link	liblzo2.so.2	buildroot:lzo
 usr/lib/liblzo2.so.2	link	liblzo2.so.2.0.0	buildroot:lzo
 usr/lib/liblzo2.so.2.0.0	file		buildroot:lzo
@@ -1984,17 +1946,11 @@ usr/lib/libzstd.so.1	link	libzstd.so.1.6.0	buildroot:zstd
 usr/lib/libzstd.so.1.6.0	file		buildroot:zstd
 usr/lib/msd/version	file		rootfs-update-version
 usr/lib/os-release	file		rootfs-os-identification
-usr/lib/ossl-modules/legacy.so	file		buildroot:libopenssl
 usr/lib/rauc/ca.pem	file		rootfs-rauc-trust
 usr/lib/rauc/key-origin	file		rootfs-rauc-trust
 usr/lib/rauc/system.conf	file		overlay-update
 usr/lib64	link	lib	buildroot:skeleton-init-common
 usr/libexec/gio-launch-desktop	file		buildroot:libglib2
-usr/libexec/lvresize_fs_helper	file		buildroot:lvm2
-usr/libexec/lzo/examples/lzopack	file		buildroot:lzo
-usr/libexec/lzo/examples/lzotest	file		buildroot:lzo
-usr/libexec/lzo/examples/simple	file		buildroot:lzo
-usr/libexec/lzo/examples/testmini	file		buildroot:lzo
 usr/libexec/msd/ash-history.sh	file		overlay-auth
 usr/libexec/msd/cardputer-keyboard	file		overlay-boot
 usr/libexec/msd/early-io	file		overlay-boot
@@ -2040,41 +1996,19 @@ usr/sbin/deluser	link	../../bin/busybox	rootfs-applets
 usr/sbin/dmeventd	file		buildroot:lvm2
 usr/sbin/dmsetup	file		buildroot:lvm2
 usr/sbin/dmstats	link	dmsetup	buildroot:lvm2
-usr/sbin/dnsd	link	../../bin/busybox	rootfs-applets
 usr/sbin/ether-wake	link	../../bin/busybox	rootfs-applets
 usr/sbin/fbset	link	../../bin/busybox	rootfs-applets
 usr/sbin/fdformat	link	../../bin/busybox	rootfs-applets
-usr/sbin/fsadm	file		buildroot:lvm2
 usr/sbin/fsfreeze	link	../../bin/busybox	rootfs-applets
 usr/sbin/i2cdetect	link	../../bin/busybox	rootfs-applets
 usr/sbin/i2cdump	link	../../bin/busybox	rootfs-applets
 usr/sbin/i2cget	link	../../bin/busybox	rootfs-applets
 usr/sbin/i2cset	link	../../bin/busybox	rootfs-applets
 usr/sbin/i2ctransfer	link	../../bin/busybox	rootfs-applets
-usr/sbin/inetd	link	../../bin/busybox	rootfs-applets
 usr/sbin/integritysetup	file		buildroot:cryptsetup
 usr/sbin/killall5	link	../../bin/busybox	rootfs-applets
 usr/sbin/ldattach	file		buildroot:util-linux
 usr/sbin/loadfont	link	../../bin/busybox	rootfs-applets
-usr/sbin/lvchange	link	lvm	buildroot:lvm2
-usr/sbin/lvconvert	link	lvm	buildroot:lvm2
-usr/sbin/lvcreate	link	lvm	buildroot:lvm2
-usr/sbin/lvdisplay	link	lvm	buildroot:lvm2
-usr/sbin/lvextend	link	lvm	buildroot:lvm2
-usr/sbin/lvm	file		buildroot:lvm2
-usr/sbin/lvm_import_vdo	file		buildroot:lvm2
-usr/sbin/lvmconfig	link	lvm	buildroot:lvm2
-usr/sbin/lvmdevices	link	lvm	buildroot:lvm2
-usr/sbin/lvmdiskscan	link	lvm	buildroot:lvm2
-usr/sbin/lvmdump	file		buildroot:lvm2
-usr/sbin/lvmsadc	link	lvm	buildroot:lvm2
-usr/sbin/lvmsar	link	lvm	buildroot:lvm2
-usr/sbin/lvreduce	link	lvm	buildroot:lvm2
-usr/sbin/lvremove	link	lvm	buildroot:lvm2
-usr/sbin/lvrename	link	lvm	buildroot:lvm2
-usr/sbin/lvresize	link	lvm	buildroot:lvm2
-usr/sbin/lvs	link	lvm	buildroot:lvm2
-usr/sbin/lvscan	link	lvm	buildroot:lvm2
 usr/sbin/mim	link	../../bin/busybox	rootfs-applets
 usr/sbin/msd-auth	file		buildroot:msd-data-unlock
 usr/sbin/msd-data-boot	file		buildroot:msd-data-unlock
@@ -2089,15 +2023,6 @@ usr/sbin/nologin	link	../../bin/busybox	rootfs-applets
 usr/sbin/ntpd	file		buildroot:msd-ntpsec
 usr/sbin/partprobe	link	../../bin/busybox	rootfs-applets
 usr/sbin/partx	file		buildroot:util-linux
-usr/sbin/pvchange	link	lvm	buildroot:lvm2
-usr/sbin/pvck	link	lvm	buildroot:lvm2
-usr/sbin/pvcreate	link	lvm	buildroot:lvm2
-usr/sbin/pvdisplay	link	lvm	buildroot:lvm2
-usr/sbin/pvmove	link	lvm	buildroot:lvm2
-usr/sbin/pvremove	link	lvm	buildroot:lvm2
-usr/sbin/pvresize	link	lvm	buildroot:lvm2
-usr/sbin/pvs	link	lvm	buildroot:lvm2
-usr/sbin/pvscan	link	lvm	buildroot:lvm2
 usr/sbin/rdate	link	../../bin/busybox	rootfs-applets
 usr/sbin/readprofile	file		buildroot:util-linux
 usr/sbin/resizepart	file		buildroot:util-linux
@@ -2108,26 +2033,6 @@ usr/sbin/ubirename	link	../../bin/busybox	rootfs-applets
 usr/sbin/unbound	file		buildroot:unbound
 usr/sbin/unbound-checkconf	file		buildroot:unbound
 usr/sbin/veritysetup	file		buildroot:cryptsetup
-usr/sbin/vgcfgbackup	link	lvm	buildroot:lvm2
-usr/sbin/vgcfgrestore	link	lvm	buildroot:lvm2
-usr/sbin/vgchange	link	lvm	buildroot:lvm2
-usr/sbin/vgck	link	lvm	buildroot:lvm2
-usr/sbin/vgconvert	link	lvm	buildroot:lvm2
-usr/sbin/vgcreate	link	lvm	buildroot:lvm2
-usr/sbin/vgdisplay	link	lvm	buildroot:lvm2
-usr/sbin/vgexport	link	lvm	buildroot:lvm2
-usr/sbin/vgextend	link	lvm	buildroot:lvm2
-usr/sbin/vgimport	link	lvm	buildroot:lvm2
-usr/sbin/vgimportclone	link	lvm	buildroot:lvm2
-usr/sbin/vgimportdevices	link	lvm	buildroot:lvm2
-usr/sbin/vgmerge	link	lvm	buildroot:lvm2
-usr/sbin/vgmknodes	link	lvm	buildroot:lvm2
-usr/sbin/vgreduce	link	lvm	buildroot:lvm2
-usr/sbin/vgremove	link	lvm	buildroot:lvm2
-usr/sbin/vgrename	link	lvm	buildroot:lvm2
-usr/sbin/vgs	link	lvm	buildroot:lvm2
-usr/sbin/vgscan	link	lvm	buildroot:lvm2
-usr/sbin/vgsplit	link	lvm	buildroot:lvm2
 usr/sbin/visudo	file		buildroot:sudo
 usr/sbin/wpa_supplicant	file		buildroot:wpa_supplicant
 usr/share/ca-certificates/mozilla/ACCVRAIZ1.crt	file		rootfs-ca

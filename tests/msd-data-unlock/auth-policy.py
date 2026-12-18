@@ -46,6 +46,9 @@ class AuthPolicy(unittest.TestCase):
         ext_tools = {"BR2_PACKAGE_E2FSPROGS=y", "BR2_PACKAGE_E2FSPROGS_FSCK=y",
                      "BR2_PACKAGE_E2FSPROGS_RESIZE2FS=y"}
         self.assertTrue(ext_tools.isdisjoint(product))
+        busybox = (BOARD / "busybox.fragment").read_text().splitlines()
+        for applet in ("MKE2FS", "MKFS_EXT2"):
+            self.assertIn(f"# CONFIG_{applet} is not set", busybox)
         for relative in ("fs-compare.buildroot.fragment", "fs-compare-v2/fs-compare.buildroot.fragment"):
             fragment = BOARD / "tools/bench" / relative
             with self.subTest(fragment=relative), tempfile.TemporaryDirectory() as temporary:

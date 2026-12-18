@@ -14,3 +14,5 @@ CONFIG_SETSID=y
 # CONFIG_TELNET is not set
 # CONFIG_CROND is not set
 # CONFIG_CRONTAB is not set
+# CONFIG_MKE2FS is not set
+# CONFIG_MKFS_EXT2 is not set

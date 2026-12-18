@@ -159,6 +159,10 @@ def build(destination, output, diagnostic=False):
                 raise ValueError("product A/B rootfs differs from the checked squashfs")
     tree = destination / "root"
     subprocess.run(["unsquashfs", "-no-progress", "-d", str(tree), str(original)], check=True)
+    mke2fs = tree / "sbin/mke2fs"
+    if mke2fs.is_symlink() or not mke2fs.is_file():
+        raise ValueError("development image lacks e2fsprogs mke2fs; add "
+                         "data-boot-acceptance.buildroot.fragment to configure-dev.py")
     for name in ("msd-data-unlock", "msd-data-boot"):
         data = (tree / "usr/sbin" / name).read_bytes()
         if b"MSD_ACCEPT_" in data:
