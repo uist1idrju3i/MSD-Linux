@@ -109,6 +109,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check out Buildroot for CVE equivalence tests
+        run: git submodule update --init --depth 1 vendor/buildroot
+
       - name: Log in to GHCR
         env:
           GHCR_ACTOR: ${{ github.actor }}

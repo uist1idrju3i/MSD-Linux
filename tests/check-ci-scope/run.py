@@ -153,6 +153,8 @@ class BuildScope(unittest.TestCase):
         self.assertIn("if: needs.changes.outputs.build == 'true'", WORKFLOW)
         self.assertNotIn("paths-ignore:", WORKFLOW)
         self.assertIn("tests/check-ci-scope/run.py", job)
+        self.assertLess(job.index("git submodule update --init --depth 1 vendor/buildroot"),
+                        job.index("tests/cve-filter-equivalence/run.py"))
         # A broadened exemption must wrongly exclude product inputs.
         mutated = WORKFLOW.replace("tests/check-*/*", "tests/*")
         self.assertNotEqual(mutated, WORKFLOW)
