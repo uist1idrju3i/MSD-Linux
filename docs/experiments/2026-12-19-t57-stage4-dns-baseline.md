@@ -25,6 +25,7 @@ python3 tests/msd-dns/anchor_qemu.py --build output/stage4-main-clean \
 |---|---|---|---|
 | A | 0、900秒 | `rcode=0 ad=1 answers=3` | 終了値0、91秒 |
 | B | 1、664秒 | `rcode=2 ad=0 answers=0` | 初回で停止したため未実施 |
+| B（DoH計測付き再試行） | 0、897秒 | `rcode=0 ad=1 answers=3` | 終了値0、76秒 |
 
 Bでは試験用CA、問い合わせプログラム、起動ヘルパーの転送と照合が成功した。
 ローカルDoT設定の有効化、Unbound起動、設定検査、実効権限の検査も通過した。
@@ -46,11 +47,21 @@ Bのfixtureログには `TimeoutError` 1件、`SSLEOFError` 1件、
 fixtureからDoHへの接続・応答待ちと、DoT側の読み取り待ちを区別できない。
 また、BではNTS接続の成立を示すログがあったが、これはDNSSEC検証の成功を示さない。
 したがって、DoH待ち、DoT切断、ゲスト側でのDNSSECの拒否のいずれかに原因を
-確定できていない。次に要求名・種類・時刻とDoHの結果を採り、同じ要求の
-Unboundの検証ログと照合する。
+確定できていない。
+
+同じBイメージを別の出力先で再試行した。テストホスト側で
+`urllib.request.urlopen` と応答の読み取りを包み、要求名・種類・ID・UTC時刻・
+応答コードを記録した。試験の成否条件は変えていない。
+この回は最初のDNS応答もcheckpoint採用も成功した。
+`cloudflare.com` のA、DS、DNSKEYのDoH応答は `rcode=0` で、
+DoHの接続・読み取りの例外は記録されなかった。
+成功時の対照は得られたが、失敗時に欠けた情報は補えない。
+原因を判定するには、同じ計測を加えた失敗回でUnboundのDNSSEC検証ログも採り、
+対象の要求と時刻を照合する必要がある。
 
 | Bの証拠 | SHA-256 |
 |---|---|
 | `fresh.log` | `09b26442d19e1b5ec18de12a5f7707a2d026126ed5e016260624259ce4252ce8` |
 | `fresh.pcap` | `8fc98efa3a7b4b12991ffb69d8fcb27c8d0d06b484fa96218102d4e189333705` |
 | `dot-events.json` | `6f0f5a58020d077327d65901f4cb0f645f129224d07d87ae415e8240d2edcf2d` |
+| DoH計測付き再試行のホストログ | `9392529e5d61508500fbead36d768dace1c9c18cff94247d433aaa22689be0f5` |
