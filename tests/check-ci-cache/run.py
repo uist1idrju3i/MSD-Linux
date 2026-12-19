@@ -93,7 +93,7 @@ def guards(action: str, build: str) -> None:
     assert "restore-keys: buildroot-ccache-" not in build
     assert "steps.ccache-restore.outputs.cache-primary-key" in build
     assert "steps.dl-restore.outputs.cache-primary-key" in build
-    assert "steps.buildroot-build.outcome == 'success'" in build
+    assert "steps.buildroot-legal.outcome == 'success'" in build
     assert "CCACHE_MAXSIZE: 3G" in build
 
 
@@ -393,8 +393,9 @@ class CacheTests(unittest.TestCase):
             self.assertNotIn("ignore[unpinned-uses]", workflow)
         self.assertIn("docker/msd-dev python3 tests/check-ci-cache/run.py", build)
         self.assertIn("docker/msd-dev python3 .github/scripts/run-host-tests.py", build)
-        self.assertIn("docker/msd-dev bash -c", script(build, "buildroot-build"))
-        self.assertIn("make -C output", script(build, "buildroot-build"))
+        self.assertIn("docker/msd-dev bash -c", script(build, "buildroot-image"))
+        self.assertIn('make -C output -j"$(nproc)"', script(build, "buildroot-image"))
+        self.assertIn("make -C output legal-info", script(build, "buildroot-legal"))
         self.assertIn("docker/msd-dev board/cardputerzero/qemu/test-boot.sh", build)
         self.assertIn("docker/msd-dev zizmor --offline", lint)
         publish = (ROOT / ".github/workflows/publish-dev-image.yml").read_text()
