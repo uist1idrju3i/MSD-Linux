@@ -12,6 +12,7 @@ import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,71 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_rt_benchmark_skips_expired_deadlines(self):
+        probe = QEMU.parent / "tools/bench/stage4-rt-wakeup.c"
+        source = f"""
+#define main fixture_main
+#include "{probe}"
+#undef main
+#include <assert.h>
+int main(void)
+{{
+    struct timespec target;
+    struct timespec now = {{4, 999500000}};
+    assert(next_deadline(&target, &now, 500000) == 0);
+    assert(target.tv_sec == 5 && target.tv_nsec == 0);
+    now = (struct timespec){{5, 3500000}};
+    assert(next_deadline(&target, &now, 3500000) == 3);
+    assert(target.tv_sec == 5 && target.tv_nsec == 4000000);
+    now = target;
+    now.tv_nsec += PERIOD_NS;
+    assert(next_deadline(&target, &now, PERIOD_NS) == 1);
+    assert(target.tv_sec == 5 && target.tv_nsec == 6000000);
+}}
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "wakeup-test"
+            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-x", "c", "-",
+                            "-o", str(executable)], input=source, text=True, check=True)
+            subprocess.run([str(executable)], check=True)
+
+    def test_rt_benchmark_overrides_inherited_drive(self):
+        spec = importlib.util.spec_from_file_location(
+            "rt_qemu", QEMU.parent / "tools/bench/stage4-rt-qemu.py")
+        rt_qemu = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rt_qemu)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            images = directory / "images"
+            images.mkdir()
+            original = images / "sdcard.img"
+            original.write_bytes(b"raw")
+            out = directory / "new"
+            boot = SimpleNamespace(supervise=Mock(return_value=(0, 0)))
+            loader = SimpleNamespace(exec_module=Mock())
+            argv = ["rt-qemu", "--build", temporary, "--out", str(out), "--slot", "B"]
+            run = subprocess.run
+
+            def compile_or_copy(command, **kwargs):
+                if command[0].endswith("aarch64-linux-gcc"):
+                    return subprocess.CompletedProcess(command, 0)
+                return run(command, **kwargs)
+
+            with (patch.object(sys, "argv", argv),
+                  patch.dict(os.environ, QEMU_DRIVE_FILE=str(original), QEMU_DRIVE_FORMAT="qcow2"),
+                  patch.object(rt_qemu.importlib.util, "spec_from_file_location",
+                               return_value=SimpleNamespace(loader=loader)),
+                  patch.object(rt_qemu.importlib.util, "module_from_spec", return_value=boot),
+                  patch.object(rt_qemu.subprocess, "run", side_effect=compile_or_copy)):
+                self.assertEqual(rt_qemu.main(), 0)
+            _, _, command, _, _, env = boot.supervise.call_args.args
+            self.assertEqual(command[-1], str(out / "disk.img"))
+            self.assertEqual(env["QEMU_DRIVE_FILE"], command[-1])
+            self.assertEqual(env["QEMU_DRIVE_FORMAT"], "raw")
+            self.assertEqual(env["QEMU_COPY_IMAGE"], "0")
+            self.assertEqual((out / "disk.img").read_bytes(), b"raw\0")
+            self.assertEqual(original.read_bytes(), b"raw")
+
     def test_existing_log_or_exit_record_refused_before_launch(self):
         spec = importlib.util.spec_from_file_location("boot", QEMU / "boot-test.py")
         boot = importlib.util.module_from_spec(spec)
