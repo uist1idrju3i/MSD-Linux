@@ -30,6 +30,7 @@ def main():
     with disk.open("r+b") as stream:
         stream.truncate(1 << (disk.stat().st_size - 1).bit_length())
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
+               QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
                ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"))
     command = ("set -eu; uname -a; dmesg | grep 'mem auto-init:'; "
                "for run in 1 2 3 4 5; do /run/stage4-wakeup; done")
