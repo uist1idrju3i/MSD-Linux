@@ -1,0 +1,35 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+stack-clash,baseline,1,msd-auth,34672,byte,yes,
+stack-clash,baseline,1,msd-data-boot,30824,byte,yes,
+stack-clash,baseline,1,msd-data-unlock,26480,byte,yes,
+stack-clash,baseline,1,rootfs.squashfs,26845184,byte,yes,
+auto-var-init,candidate,1,msd-auth,34672,byte,yes,
+auto-var-init,candidate,1,msd-data-boot,30824,byte,yes,
+auto-var-init,candidate,1,msd-data-unlock,26480,byte,yes,
+auto-var-init,candidate,1,rootfs.squashfs,26845184,byte,yes,
+auto-var-init,candidate,1,build-exit,0,exit,yes,
+auto-var-init,candidate,1,msd-data-unlock-host-exit,0,exit,yes,
+auto-var-init,candidate,1,rauc-update-host-exit,1,exit,no,read-only mount
+auto-var-init,candidate,1,fs-compare-v2-host-exit,1,exit,no,read-only mount
+auto-var-init,candidate,2,rauc-update-host-exit,1,exit,yes,process state assertion
+auto-var-init,candidate,2,fs-compare-v2-host-exit,0,exit,yes,
+auto-var-init,candidate,1,rauc-update-host-isolated-assertion-exit,0,exit,yes,
+auto-var-init-A-password,candidate,1,qemu-exit,0,exit,yes,
+auto-var-init-A-password,candidate,1,fresh-ready,445,second,yes,
+auto-var-init-A-password,candidate,1,restart-ready,53,second,yes,
+auto-var-init-A-recovery,candidate,1,qemu-exit,0,exit,yes,
+auto-var-init-A-recovery,candidate,1,fresh-ready,429,second,yes,
+auto-var-init-A-recovery,candidate,1,recovery-ready,81,second,yes,
+auto-var-init-A-recovery,candidate,1,restart-ready,54,second,yes,
+auto-var-init-B-password,candidate,1,qemu-exit,0,exit,yes,
+auto-var-init-B-password,candidate,1,fresh-ready,418,second,yes,
+auto-var-init-B-password,candidate,1,restart-ready,58,second,yes,
+auto-var-init-B-recovery,candidate,1,qemu-exit,0,exit,yes,
+auto-var-init-B-recovery,candidate,1,fresh-ready,430,second,yes,
+auto-var-init-B-recovery,candidate,1,recovery-ready,80,second,yes,
+auto-var-init-B-recovery,candidate,1,restart-ready,55,second,yes,
+shipped-cxx,baseline,1,compile-rules,64,count,yes,excludes configure probes
+shipped-cxx,baseline,1,assertions-defined,64,count,yes,
+shipped-cxx,baseline,1,v4l2-ctl-objects,19,count,yes,
+auto-var-init,candidate,1,sd-measurement-exit,1,exit,yes,PrivacyError; no write samples
+auto-var-init,candidate,1,input-hash-exit,0,exit,yes,7 inputs matched
