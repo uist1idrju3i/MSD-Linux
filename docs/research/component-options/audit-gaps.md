@@ -55,4 +55,6 @@
 4. **hardening/速度最適化の小PR**: SSP/FORTIFY/PIE/RELROの実効不足を先に埋め、stack-clash/CFI、package別-O2/O3/LTO等は同条件測定で判断。速度優先、512 MiB上限、build費用、互換と復旧を示し、trade-offは利用者へ提示する。
 
 [段階1の追加照合](stage1-remainder.md)には、OCIの両arch・CIの間接参照・製品rootfsの母集団と照合限界を記録した。
+[段階4の最適化候補の予備比較](../../experiments/2026-12-19-t57-stage4-optimization-screen.md)では、
+`-O2`、部分LTO、SquashFSの候補を構築したが、製品の動作と速度の比較は未完了のため採用していない。
 R17/R18の静的棚卸しはR30全体の完成を待たず進められる。性能比較はR30の観測contractと入力/負対照を先に揃える。新しいbuildの許可、QEMU/実機の受入、固定版更新はこの文書だけでは実行しない。

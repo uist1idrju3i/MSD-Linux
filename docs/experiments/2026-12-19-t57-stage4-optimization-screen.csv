@@ -1,0 +1,24 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+compiler-os,os,1,msd-auth.compile,1.23526508800569,s,yes,
+compiler-os,os,1,msd-auth.size,34672,byte,yes,sha256=4f78cf80465bcce843abfa236ba011a127906506a7c50a28a3712510d14cb08d
+compiler-o2,o2,1,msd-auth.compile,1.2509029550128616,s,yes,
+compiler-o2,o2,1,msd-auth.size,34672,byte,yes,sha256=9a55c1e1ee7b4c9969f27d79e7d0e319133cf2eac2f79a8da782582d5860329d
+compiler-lto,partial-lto,1,msd-auth.compile,1.2746022620121948,s,yes,
+compiler-lto,partial-lto,1,msd-auth.size,26400,byte,yes,sha256=7a85c1d4b69945b8542a1bc864a5359231176a9cfcbb0b14515f6d055ad178c2
+compiler-os,os,1,msd-data-unlock.compile,0.968682714010356,s,yes,
+compiler-os,os,1,msd-data-unlock.size,26480,byte,yes,sha256=fa4ad99f09335e00dc24ad8467c5ffa40f593be6bbe8813ec14bf8bf204547cf
+compiler-o2,o2,1,msd-data-unlock.compile,1.0151505290123168,s,yes,
+compiler-o2,o2,1,msd-data-unlock.size,30576,byte,yes,sha256=695dbb2ba6cad3eb4cc619913fe4cd56b369786e326222db0dd794f793d65d28
+compiler-lto,partial-lto,1,msd-data-unlock.compile,1.1654443579900544,s,yes,
+compiler-lto,partial-lto,1,msd-data-unlock.size,26480,byte,yes,sha256=d1fd613f8e3bc05daba8e0b7b9c674493bded7d9d701bfffa783e944de3e58d3
+compiler-strip-first,os,1,msd-auth.size,34792,byte,no,strip --strip-unneeded did not match shipped ELF
+squash-time-first,zstd-128K-22,1,compress,,s,no,/usr/bin/time unavailable
+squash-128K-22,zstd-128K-22,1,compress,11.967,s,yes,
+squash-128K-22,zstd-128K-22,1,size,26845184,byte,yes,sha256=0def9ca050f064548bf2545d796fa16bcc5fb997fb69f0a66ce8b6d360246fe2
+squash-128K-19,zstd-128K-19,1,compress,10.941,s,yes,
+squash-128K-19,zstd-128K-19,1,size,26845184,byte,yes,sha256=d157527e7358be969ef88bbc182e65df593e9c7ef3b2a48aac95fd3ee8860c8d
+squash-512K-22,zstd-512K-22,1,compress,9.001,s,yes,
+squash-512K-22,zstd-512K-22,1,size,26140672,byte,yes,sha256=8716f053b0f434ec526057df17be894102244ec15784e5f0572f5e579a82a5a3
+squash-input,shipped,1,rootfs.sha256,f372473aede9d005da2d074a51af27ba1ed3c4d30f97cdf04132ec822bdb267a,hex,yes,
+squash-input,shipped,1,mksquashfs.sha256,50cbdb852a4585a97f3cae7386e3d357202561879ad7ff418fbec9423b079eaf,hex,yes,
+squash-input,shipped,1,sort-list.sha256,097293e852c8f12a086d55e76e478a1caf7131451bb1974aa6132566629e4442,hex,yes,
