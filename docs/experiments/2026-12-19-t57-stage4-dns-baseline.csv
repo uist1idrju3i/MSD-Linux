@@ -1,0 +1,17 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+main-clean-A,baseline,1,dns-fresh-exit,0,exit,yes,
+main-clean-A,baseline,1,dns-fresh,900,second,yes,
+main-clean-A,baseline,1,dns-checkpoint-reboot,91,second,yes,exit=0
+main-clean-A,baseline,1,cloudflare-rcode,0,rcode,yes,ad=1;answers=3
+main-clean-A,baseline,1,fixture-ConnectionError,258,count,yes,
+main-clean-B,baseline,1,dns-fresh-exit,1,exit,yes,acceptance
+main-clean-B,baseline,1,dns-fresh,664,second,no,acceptance
+main-clean-B,baseline,1,cloudflare-rcode,2,rcode,yes,ad=0;answers=0
+main-clean-B,baseline,1,fixture-ConnectionError,61,count,yes,
+main-clean-B,baseline,1,fixture-SSLEOFError,1,count,yes,
+main-clean-B,baseline,1,fixture-TimeoutError,1,count,yes,
+main-clean-B-doh-trace,baseline,2,dns-fresh-exit,0,exit,yes,DoH trace
+main-clean-B-doh-trace,baseline,2,dns-fresh,897,second,yes,DoH trace
+main-clean-B-doh-trace,baseline,2,dns-checkpoint-reboot,76,second,yes,exit=0
+main-clean-B-doh-trace,baseline,2,cloudflare-rcode,0,rcode,yes,ad=1;answers=3
+main-clean-B-doh-trace,baseline,2,doh-open-or-read-error,0,count,yes,

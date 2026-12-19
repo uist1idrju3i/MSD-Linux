@@ -57,6 +57,8 @@
 - [2026-12の実験記録](2026-12-index.md)
 - [task 57の段階4基準](2026-12-19-t57-stage4-baseline.md)：mainの実効引数、配布ELF、QEMUの認証と書き込みを記録。
 - [task 57のスタック探査](2026-12-19-t57-stage4-stack-clash.md)：QEMUでの検証を経て、製品ヘルパー2本に4 KiB探査を採用。
+- [task 57の基準DNS再試験](2026-12-19-t57-stage4-dns-baseline.md)：基準のBで初回のSERVFAILを再現。原因は未特定。
+- [task 57の自動変数ゼロ初期化](2026-12-19-t57-stage4-auto-var-init.md)：SD書き込みを判定できず採用せず。出荷C++の既存設定を確認。
 - [task 57の製品機能削減](2026-12-18-t57-stage3-reduction.md)：基準と削減候補の構成・生成物を比較する。
 - [task 57の削減候補の動作確認](2026-12-18-t57-stage3-verification.md)：QEMUの起動・更新・書き込みとホスト試験の記録。
 - [2026-11の実験記録](2026-11-index.md)
