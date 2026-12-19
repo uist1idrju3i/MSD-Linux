@@ -215,6 +215,29 @@ class DNS(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     checkpoint_hash(text)
 
+    def test_qemu_query_diagnostics_preserve_failure_stage_and_status(self):
+        command = (qemu.STARTUP_DIAGNOSTICS + qemu.QUERY_CHECKS.replace(
+            '/run/dns-query', 'fixture') +
+            '\nset -eu\nfixture() { printf "%s\\n" "$ANSWER"; return "$QUERY_STATUS"; }\n'
+            'dns_query query-ipv4 127.0.0.1 cloudflare.com "$1" "rcode=0 ad=1 answers="\n')
+        with tempfile.TemporaryDirectory() as directory:
+            for answer, status, expected in (
+                    ('rcode=0 ad=1 answers=3', 0, 0),
+                    ('rcode=2 ad=0 answers=0', 0, 1),
+                    ('DNS_TIMEOUT_OR_INVALID=1', 7, 7)):
+                with self.subTest(answer=answer, status=status):
+                    result = subprocess.run(
+                        ['/bin/sh', '-c', command, '_', str(Path(directory) / 'answer')],
+                        env=dict(os.environ, ANSWER=answer, QUERY_STATUS=str(status)),
+                        capture_output=True, text=True)
+                    self.assertEqual(result.returncode, expected)
+                    self.assertIn(answer, result.stdout)
+                    if expected:
+                        self.assertIn(f'DNS_FAILURE phase=query-ipv4 status={expected}',
+                                      result.stdout)
+                    else:
+                        self.assertNotIn('DNS_FAILURE phase=', result.stdout)
+
     def test_privacy_trace_redacts_context_without_disabling_guard(self):
         serial = qemu.module('trace_test_serial', ROOT / 'board/cardputerzero/qemu/serial-session.py')
         with tempfile.TemporaryDirectory() as directory:
