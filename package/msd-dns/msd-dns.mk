@@ -7,7 +7,8 @@ MSD_DNS_DEPENDENCIES = unbound msd-time
 
 define MSD_DNS_BUILD_CMDS
 	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-dns-launch $(@D)/launch.c -lssl -lcrypto
-	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-dns-anchor $(@D)/anchor.c -lcrypto
+	$(TARGET_CC) $(TARGET_CFLAGS) -fstack-clash-protection --param=stack-clash-protection-guard-size=12 \
+		-Wall -Wextra -Werror $(TARGET_LDFLAGS) -o $(@D)/msd-dns-anchor $(@D)/anchor.c -lcrypto
 endef
 
 define MSD_DNS_INSTALL_TARGET_CMDS

@@ -7,6 +7,7 @@
 現行選択と旧台帳の差は[段階1の部品照合](stage1.md)を参照する。部品行の照合と全optionの照合は区別する。
 
 [段階4の基準](../../experiments/2026-12-19-t57-stage4-baseline.md)では、現行mainの実効引数と配布ELFを採取した。動的参照の有無と、個々の関数への保護の適用は区別する。
+[スタック探査の実験](../../experiments/2026-12-19-t57-stage4-stack-clash.md)では、既定の64 KiB間隔と明示した4 KiB間隔を比較した。配布コードとQEMUでの動作を確認し、製品ヘルパー2本に4 KiB探査を採用した。
 
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
