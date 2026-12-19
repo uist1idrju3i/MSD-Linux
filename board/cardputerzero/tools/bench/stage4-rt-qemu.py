@@ -38,7 +38,9 @@ def main():
     def inspect(session, _qmp):
         session.upload_fixture("/run/stage4-wakeup", probe.read_bytes())
         text = session.admin("measure-rt", 400)
-        if len(re.findall(rb"^STAGE4_RT samples=10000 ", text, flags=re.M)) != 5:
+        marker = (rb"^STAGE4_RT samples=10000 min_ns=\d+ median_ns=\d+ "
+                  rb"p99_ns=\d+ max_ns=\d+ overruns=\d+\r?$")
+        if len(re.findall(marker, text, flags=re.M)) != 5:
             raise ValueError("expected five complete RT runs")
 
     with tempfile.TemporaryDirectory(prefix="stage4-rt-") as sockets:

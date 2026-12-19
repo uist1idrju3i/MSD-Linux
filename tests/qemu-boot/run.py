@@ -21,6 +21,34 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_rt_benchmark_skips_expired_deadlines(self):
+        probe = QEMU.parent / "tools/bench/stage4-rt-wakeup.c"
+        source = f"""
+#define main fixture_main
+#include "{probe}"
+#undef main
+#include <assert.h>
+int main(void)
+{{
+    struct timespec target;
+    struct timespec now = {{4, 999500000}};
+    assert(next_deadline(&target, &now, 500000) == 0);
+    assert(target.tv_sec == 5 && target.tv_nsec == 0);
+    now = (struct timespec){{5, 3500000}};
+    assert(next_deadline(&target, &now, 3500000) == 3);
+    assert(target.tv_sec == 5 && target.tv_nsec == 4000000);
+    now = target;
+    now.tv_nsec += PERIOD_NS;
+    assert(next_deadline(&target, &now, PERIOD_NS) == 1);
+    assert(target.tv_sec == 5 && target.tv_nsec == 6000000);
+}}
+"""
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "wakeup-test"
+            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", "-x", "c", "-",
+                            "-o", str(executable)], input=source, text=True, check=True)
+            subprocess.run([str(executable)], check=True)
+
     def test_rt_benchmark_overrides_inherited_drive(self):
         spec = importlib.util.spec_from_file_location(
             "rt_qemu", QEMU.parent / "tools/bench/stage4-rt-qemu.py")

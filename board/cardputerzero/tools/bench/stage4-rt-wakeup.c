@@ -9,7 +9,8 @@
 #include <time.h>
 #include <unistd.h>
 
-enum { SAMPLES = 10000, PERIOD_NS = 1000000, PRESSURE_BYTES = 64 * 1024 * 1024 };
+enum { SAMPLES = 10000, PERIOD_NS = 1000000, SECOND_NS = 1000000000,
+       PRESSURE_BYTES = 64 * 1024 * 1024 };
 static int64_t observations[SAMPLES];
 
 static void check(int result, const char *operation)
@@ -24,6 +25,23 @@ static int order(const void *a, const void *b)
 {
     int64_t x = *(const int64_t *)a, y = *(const int64_t *)b;
     return (x > y) - (x < y);
+}
+
+static void advance(struct timespec *time, long nanoseconds)
+{
+    time->tv_nsec += nanoseconds;
+    if (time->tv_nsec >= SECOND_NS) {
+        time->tv_nsec -= SECOND_NS;
+        ++time->tv_sec;
+    }
+}
+
+static int64_t next_deadline(struct timespec *target, const struct timespec *now,
+                             int64_t latency)
+{
+    *target = *now;
+    advance(target, PERIOD_NS - latency % PERIOD_NS);
+    return latency / PERIOD_NS;
 }
 
 int main(void)
@@ -70,12 +88,9 @@ int main(void)
     struct timespec target, now;
     if (clock_gettime(CLOCK_MONOTONIC, &target) < 0)
         goto fail;
+    int64_t overruns = 0;
+    advance(&target, PERIOD_NS);
     for (size_t i = 0; i < SAMPLES; ++i) {
-        target.tv_nsec += PERIOD_NS;
-        if (target.tv_nsec >= 1000000000) {
-            target.tv_nsec -= 1000000000;
-            ++target.tv_sec;
-        }
         int error;
         do {
             error = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &target, NULL);
@@ -83,17 +98,18 @@ int main(void)
         if (error || clock_gettime(CLOCK_MONOTONIC, &now) < 0 ||
             waitpid(load, &status, WNOHANG) != 0)
             goto fail;
-        observations[i] = (now.tv_sec - target.tv_sec) * INT64_C(1000000000)
+        observations[i] = (int64_t)(now.tv_sec - target.tv_sec) * SECOND_NS
                         + now.tv_nsec - target.tv_nsec;
+        overruns += next_deadline(&target, &now, observations[i]);
     }
     if (kill(load, SIGTERM) || waitpid(load, &status, 0) != load ||
         !WIFSIGNALED(status) || WTERMSIG(status) != SIGTERM)
         return 1;
     qsort(observations, SAMPLES, sizeof(observations[0]), order);
-    printf("STAGE4_RT samples=%d min_ns=%lld median_ns=%lld p99_ns=%lld max_ns=%lld\n",
+    printf("STAGE4_RT samples=%d min_ns=%lld median_ns=%lld p99_ns=%lld max_ns=%lld overruns=%lld\n",
            SAMPLES, (long long)observations[0], (long long)observations[SAMPLES / 2],
            (long long)observations[SAMPLES * 99 / 100 - 1],
-           (long long)observations[SAMPLES - 1]);
+           (long long)observations[SAMPLES - 1], (long long)overruns);
     return 0;
 
 fail:
