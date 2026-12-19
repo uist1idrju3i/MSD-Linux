@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import base64
-import gzip
 import hashlib
 import importlib.util
 import json
@@ -75,10 +73,6 @@ def main():
     binary = args.out / 'hardening-probe'
     subprocess.run([str(build / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
                     '-O2', '-s', str(Path(__file__).with_name('probe.c')), '-o', str(binary)], check=True)
-    upload = "set -eu\nbase64 -d <<'PROBE_EOF' | gzip -dc > /run/hardening-probe\n"
-    upload += base64.encodebytes(gzip.compress(binary.read_bytes(), mtime=0)).decode()
-    upload += 'PROBE_EOF\nprintf "' + hashlib.sha256(binary.read_bytes()).hexdigest()
-    upload += '  /run/hardening-probe\\n" | sha256sum -c -\nchmod 700 /run/hardening-probe\n'
     image = args.out / 'disk.img'
     shutil.copyfile(build / 'images/sdcard.img', image)
     with image.open('r+b') as stream:
@@ -94,6 +88,7 @@ def main():
                ROOT_DEVICE='/dev/mmcblk0p' + ('5' if args.slot == 'A' else '6'), QEMU_EXTRA_APPEND='loglevel=5')
 
     def inspect(session, _qmp):
+        session.upload_fixture('/run/hardening-probe', binary.read_bytes())
         text = session.admin('kernel-hardening', timeout=120)
         if b'KERNEL_HARDENING_OK=1\r\n' not in text:
             raise ValueError('kernel hardening evidence missing')
@@ -102,7 +97,7 @@ def main():
         args.out / 'fresh.log', args.out / 'fresh.qmp',
         [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
         1200, 10, env, fresh=True, inspector=inspect, gpio=True, login_mode='user',
-        admin_commands={'kernel-hardening': ('/bin/sh', '-c', upload + PROBE)}, preserve_evidence=True)
+        admin_commands={'kernel-hardening': ('/bin/sh', '-c', PROBE)}, preserve_evidence=True)
     remounted = b'sysrq: Emergency Remount R/O' in (args.out / 'fresh.log').read_bytes()
     if not remounted:
         status = 1

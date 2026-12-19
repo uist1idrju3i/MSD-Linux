@@ -8,7 +8,7 @@ script (S99zz-msd-tunables-dump) that runs guest-dump.sh on /dev/console, and
 boots that copy. The original image is not modified. The dump is read-only in
 the guest: it never writes to /proc/sys or /sys.
 """
-import argparse, csv, os, shutil, subprocess, sys, tempfile, time
+import argparse, base64, csv, gzip, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -90,10 +90,19 @@ def main() -> int:
         return 1
     body = text.split(BEGIN, 1)[1].split(END, 1)[0]
     rows = []
+    config = []
     for raw in body.splitlines():
+        if raw.startswith("KCONFIG64|"):
+            config.append(raw.removeprefix("KCONFIG64|"))
+            continue
         parts = raw.rstrip("\r").split("|", 3)
         if len(parts) == 4 and parts[0] in KINDS:
             rows.append(parts)
+    if config:
+        for line in gzip.decompress(base64.b64decode("".join(config), validate=True)).decode().splitlines():
+            if line.startswith("CONFIG_"):
+                key, value = line.split("=", 1)
+                rows.append(["KCONFIG", key, "", value])
     with open(a.csv, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["kind", "path", "mode", "value"])

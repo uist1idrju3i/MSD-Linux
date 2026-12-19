@@ -13,6 +13,8 @@ import textwrap
 import unittest
 from unittest.mock import patch
 
+from test_kernel_hardening import KernelHardeningGate
+
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = (ROOT / ".github/workflows/build.yml").read_text()
@@ -65,6 +67,17 @@ def classify(paths: list[str], event: str = "pull_request", *, workflow: str = W
 
 
 class BuildScope(unittest.TestCase):
+    def test_kernel_hardening_gate_runs_after_legal_info_failure(self):
+        build = WORKFLOW.split("\n  build:", 1)[1]
+        condition = "if: ${{ !cancelled() && steps.buildroot-image.outcome == 'success' }}"
+        for name in ("Run kernel hardening checker", "Check kernel hardening regressions"):
+            step = build.split(f"- name: {name}\n", 1)[1].split("\n      - ", 1)[0]
+            self.assertIn(condition, step)
+            self.assertNotIn("continue-on-error", step)
+        self.assertLess(build.index("id: buildroot-image"), build.index("name: Generate legal information"))
+        for path in (".github/scripts/check-kernel-hardening.py", ".github/kernel-hardening-baseline.json"):
+            self.assertTrue(classify([path])[0])
+
     def test_document_and_gate_only_paths(self) -> None:
         for path in ("README.md", "RESEARCH.md", str(Path("docs") / "new note\nsecond line.md"),
                      str(Path("docs") / "experiments/raw.csv"), "docs/logo/tools/generate.py", "public_html/index.html",

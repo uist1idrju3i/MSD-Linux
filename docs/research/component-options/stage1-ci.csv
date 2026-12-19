@@ -14,4 +14,4 @@ ShellCheck,tool,0.11.0,sh -nのみ,arch別配布物とSHA-256を固定,追跡scr
 zizmor,tool,1.33.1,目視で権限検査,venvとhash固定requirements,offline・GitHub形式・対象workflow/actions,権限や入力の信頼境界を継続検査,ci-tools.md
 hadolint,tool,2.15.1,Docker build --checkのみ,OCI digestを固定,.hadolint.yamlと標準入力,DockerfileとRUNの静的検査を補う。build検査と併用,ci-tools.md
 Trivy,tool,0.77.0,Grypeと別SBOM生成器,OCI digestを固定,SBOM・vulnerability・secret等のworkflow別設定,現行のgateと報告形式を維持。結果を検査失敗と区別,ci-tools.md
-kernel-hardening-checker,tool,afc376f2a935994793343cfeb05953583cc30191,手動のconfig照合,tag取得後commitを検証,kernel .configとA側cmdlineをJSONで評価,提案を収集するため採用。checkerの成功を製品の安全性とはしない,ci-tools.md
+kernel-hardening-checker,tool,afc376f2a935994793343cfeb05953583cc30191,手動のconfig照合,tag取得後commitを検証,kernel .configとA/B両側のcmdlineをJSONで評価,既知の85件は許容し項目単位の回帰を拒否する。checkerの成功を製品の安全性とはしない,ci-tools.md

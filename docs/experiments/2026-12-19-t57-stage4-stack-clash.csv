@@ -1,0 +1,73 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+main-clean,baseline,1,sdcard.img,1241513984,byte,yes,
+main-clean,baseline,1,rootfs.squashfs,26845184,byte,yes,
+main-clean,baseline,1,Image,19257856,byte,yes,
+main-clean,baseline,1,kernel8.img,8091346,byte,yes,
+main-clean,baseline,1,msd-update.raucb,36233938,byte,yes,
+stack-clash,candidate,1,sdcard.img,1241513984,byte,yes,
+stack-clash,candidate,1,rootfs.squashfs,26845184,byte,yes,
+stack-clash,candidate,1,Image,19257856,byte,yes,
+stack-clash,candidate,1,kernel8.img,8091378,byte,yes,
+stack-clash,candidate,1,msd-update.raucb,36233938,byte,yes,
+stack-clash,candidate,1,ordinary_elf_hash_differences,59,count,yes,
+stack-clash,candidate,1,ordinary_elf_protection_differences,0,count,yes,
+stack-clash,candidate,1,parse_probe_interval,4096,byte,yes,
+stack-clash,candidate,1,msd_boot_classify_probe_interval,4096,byte,yes,
+qemu-boot-password-change,candidate,1,fresh_ready,463,second,yes,slot=A
+qemu-boot-password-change,candidate,1,restart_ready,74,second,yes,slot=A
+qemu-boot-recovery-reset,candidate,1,fresh_ready,440,second,yes,slot=A
+qemu-boot-recovery-reset,candidate,1,recovery_ready,88,second,yes,slot=A
+qemu-boot-recovery-reset,candidate,1,restart_ready,73,second,yes,slot=A
+qemu-ab-password-change,candidate,1,fresh_ready,455,second,yes,slot=B
+qemu-ab-password-change,candidate,1,restart_ready,64,second,yes,slot=B
+qemu-ab-recovery-reset,candidate,1,fresh_ready,447,second,yes,slot=B
+qemu-ab-recovery-reset,candidate,1,recovery_ready,86,second,yes,slot=B
+qemu-ab-recovery-reset,candidate,1,restart_ready,62,second,yes,slot=B
+dns-A,candidate,1,elapsed,579,second,no,fixture upload failed: gzip not found
+dns-A,candidate,1,exit,1,status,no,checkpoint not reached
+dns-main-clean-A,baseline,1,elapsed,543,second,no,fixture upload failed: gzip not found
+dns-main-clean-A,baseline,1,exit,1,status,no,checkpoint not reached
+hardening-A,candidate,1,elapsed,451,second,no,probe upload failed: gzip not found
+hardening-A,candidate,1,exit,1,status,no,runtime checks not reached
+writer-external,candidate,1,elapsed,2608.817,second,yes,local install and interrupted install recovery
+writer-external,candidate,1,exit,0,status,yes,EXTERNAL_ACCEPTANCE=passed
+dns-B,candidate,1,elapsed,636,second,no,fixture upload failed: gzip not found
+dns-B,candidate,1,exit,1,status,no,checkpoint not reached
+hardening-B,candidate,1,elapsed,784,second,yes,repaired transfer first run
+hardening-B,candidate,1,exit,0,status,yes,KERNEL_HARDENING_OK and powerfail remount
+hardening-main-clean-A,baseline,2,elapsed,828,second,yes,repaired transfer matrix
+hardening-main-clean-A,baseline,2,exit,0,status,yes,KERNEL_HARDENING_OK and powerfail remount
+hardening-main-clean-B,baseline,2,elapsed,804,second,yes,repaired transfer matrix
+hardening-main-clean-B,baseline,2,exit,0,status,yes,KERNEL_HARDENING_OK and powerfail remount
+hardening-A,candidate,2,elapsed,841,second,yes,repaired transfer matrix
+hardening-A,candidate,2,exit,0,status,yes,KERNEL_HARDENING_OK and powerfail remount
+hardening-B,candidate,2,elapsed,818,second,yes,repaired transfer matrix
+hardening-B,candidate,2,exit,0,status,yes,KERNEL_HARDENING_OK and powerfail remount
+dns-main-clean-A,baseline,2,elapsed,1159,second,no,SERVFAIL after verified upload
+dns-main-clean-A,baseline,2,exit,1,status,no,checkpoint not reached
+dns-main-clean-B,baseline,2,elapsed,1137,second,no,SERVFAIL after verified upload
+dns-main-clean-B,baseline,2,exit,1,status,no,checkpoint not reached
+dns-A,candidate,2,elapsed,1523,second,yes,repaired transfer matrix
+dns-A,candidate,2,exit,0,status,yes,checkpoint and reboot passed
+dns-A,candidate,2,reboot,77,second,yes,checkpoint adopted
+dns-B,candidate,2,elapsed,1518,second,yes,repaired transfer matrix
+dns-B,candidate,2,exit,0,status,yes,checkpoint and reboot passed
+dns-B,candidate,2,reboot,80,second,yes,checkpoint adopted
+writes-idle,candidate,1,all_devices_write_delta,0,sector512,yes,120 seconds
+writes-idle,candidate,2,all_devices_write_delta,0,sector512,yes,120 seconds
+writes-idle,candidate,3,all_devices_write_delta,0,sector512,yes,120 seconds
+writes-idle,candidate,4,all_devices_write_delta,0,sector512,yes,120 seconds
+writes-idle,candidate,5,all_devices_write_delta,0,sector512,yes,120 seconds
+writes-ram,candidate,1,all_devices_write_delta,0,sector512,yes,RAM control
+writes-disk,candidate,1,mmcblk0_write_delta,4232,sector512,yes,1 MiB random SD control
+writes-disk,candidate,1,mmcblk0p7_write_delta,4232,sector512,yes,1 MiB random SD control
+writes-disk,candidate,1,other_partitions_write_delta,0,sector512,yes,all other partitions
+writes,candidate,1,exit,0,status,yes,input image SHA-256 unchanged
+dns-main-clean-A,baseline,3,elapsed,877,second,yes,fresh output retry
+dns-main-clean-A,baseline,3,exit,0,status,yes,checkpoint and reboot passed
+dns-main-clean-A,baseline,3,reboot,79,second,yes,checkpoint adopted
+dns-main-clean-B,baseline,3,elapsed,867,second,yes,fresh output retry
+dns-main-clean-B,baseline,3,exit,0,status,yes,checkpoint and reboot passed
+dns-main-clean-B,baseline,3,reboot,76,second,yes,checkpoint adopted
+input-hashes,baseline,1,mismatches,0,count,yes,seven inputs checked
+input-hashes,candidate,1,mismatches,0,count,yes,seven inputs and RAUC bundle checked

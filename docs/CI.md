@@ -103,7 +103,9 @@ quote	<exact-path>	<characters>	<reason>
 
 `build.yml` の成果物には CycloneDX SBOM とビルド時間ログを含めます。`security.yml` の `product-cve-state` 成果物にはstate、SBOM、VEX JSON、show-info、NVD manifest、filter manifest、KEV/EPSSの取得状態を保存します。VEX の `analysis.state` は `exploitable`、`resolved`、`resolved_with_pedigree` などの判定です。ジョブサマリーにはコンポーネント別の exploitable 件数、CVSS 上位の CVE、解決済み件数を表示します。CPEがないcomponentは照合対象外になり得るため、検出0件を安全の証明とは扱いません。
 
-`build.yml` のカーネル強化検査は固定した kernel-hardening-checker でビルド後の `.config` と起動コマンドラインを調べます。結果は OK/FAIL 件数と FAIL 項目をジョブサマリーに出し、JSON も成果物として保存します。この検査は報告のみで、結果によってビルドを失敗させません。
+`build.yml` は固定した kernel-hardening-checker で最終 `.config` と A/B 両スロットの起動コマンドラインを調べます。イメージを生成できた場合は、ライセンス情報の取得に失敗しても検査します。ジョブサマリーに OK/FAIL と差分を表示し、両スロットの JSON を成果物として保存します。
+
+基準は `.github/kernel-hardening-baseline.json` です。既知の FAIL は許容しますが、項目の欠落・追加、無効な報告、OK から FAIL への変化は検査を失敗させます。別項目の改善で回帰を相殺することはできません。checker の更新や既知の FAIL の解消に伴って基準を更新する場合は、A/B の報告を照合し、変更理由を記録してください。
 
 `lint.yml` の actionlint と ShellCheck は開発用イメージの Dockerfile ARG で版を固定します。zizmor は `.github/zizmor-requirements.txt` でハッシュ固定し、イメージ内で `--offline` によりワークフローを検査します。ネットワーク監査は実行しません。例外を認める場合は `.github/zizmor.yml` に対象と理由を記録します。
 

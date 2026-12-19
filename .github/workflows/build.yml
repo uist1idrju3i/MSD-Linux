@@ -65,7 +65,7 @@ jobs:
           build=false
           while IFS= read -r -d '' path; do
             case "$path" in
-              .github/workflows/*|.github/actions/*|.github/scripts/dev-image-cache.py|board/*|configs/*|package/*|patches/*|docker/*)
+              .github/workflows/*|.github/actions/*|.github/scripts/dev-image-cache.py|.github/scripts/check-kernel-hardening.py|.github/kernel-hardening-baseline.json|board/*|configs/*|package/*|patches/*|docker/*)
                 build=true
                 break
                 ;;
@@ -251,8 +251,8 @@ jobs:
               msd_cardputerzero_defconfig
           '
 
-      - id: buildroot-build
-        name: Build image and legal information
+      - id: buildroot-image
+        name: Build image
         env:
           BR2_DL_DIR: ${{ github.workspace }}/dl
           BR2_CCACHE_DIR: ${{ github.workspace }}/.ccache
@@ -260,11 +260,20 @@ jobs:
         run: |
           # shellcheck disable=SC2016
           docker/msd-dev bash -c '
+            set -e
             make -C output host-ccache
             ccache_bin=output/host/bin/ccache
             [ -x "$ccache_bin" ] || ccache_bin=output/per-package/host-ccache/host/bin/ccache
             CCACHE_DIR="${BR2_CCACHE_DIR}" "$ccache_bin" -z
             make -C output -j"$(nproc)"
+          '
+
+      - id: buildroot-legal
+        name: Generate legal information
+        env:
+          BR2_DL_DIR: ${{ github.workspace }}/dl
+        run: |
+          docker/msd-dev bash -ec '
             make -C output legal-info
             python3 .github/scripts/legal-info-supplement.py --output output
           '
@@ -304,53 +313,6 @@ jobs:
               --show-info output/images/buildroot-show-info.json \
               --project-version "$GITHUB_SHA"
           '
-
-      - name: Run kernel hardening checker
-        continue-on-error: true
-        env:
-          KHC_TAG: v0.6.17.1
-          KHC_COMMIT: afc376f2a935994793343cfeb05953583cc30191
-        run: |
-          set -euo pipefail
-          # shellcheck disable=SC2016
-          docker/msd-dev bash -c '
-            set -euo pipefail
-            checker_dir=/tmp/kernel-hardening-checker
-            git clone --depth 1 --branch "$KHC_TAG" \
-              https://github.com/a13xp0p0v/kernel-hardening-checker "$checker_dir"
-            test "$(git -C "$checker_dir" rev-parse HEAD)" = "$KHC_COMMIT"
-            "$checker_dir/bin/kernel-hardening-checker" \
-              -c output/build/linux-custom/.config \
-              -l board/cardputerzero/cmdline_rootfs_a.txt \
-              -m json \
-              > output/images/kernel-hardening.json
-          '
-
-      - name: Summarize kernel hardening results
-        if: always()
-        continue-on-error: true
-        run: |
-          python3 - output/images/kernel-hardening.json >> "$GITHUB_STEP_SUMMARY" <<'PY'
-          import json
-          import pathlib
-          import sys
-
-          report = pathlib.Path(sys.argv[1])
-          if not report.is_file():
-              print("## Kernel hardening checker\n\nNo JSON report was produced.")
-              raise SystemExit(0)
-
-          checks = json.loads(report.read_text())
-          passed = [item for item in checks if item.get("check_result_bool")]
-          failed = [item for item in checks if not item.get("check_result_bool")]
-          print("## Kernel hardening checker")
-          print(f"\n- OK: {len(passed)}")
-          print(f"- FAIL: {len(failed)}")
-          if failed:
-              print("\n### FAIL")
-              for item in failed:
-                  print(f"- `{item['option_name']}`: {item['check_result']}")
-          PY
 
       - name: Show ccache statistics
         shell: bash
@@ -396,7 +358,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Package artifacts
-        if: ${{ !cancelled() && steps.buildroot-build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.buildroot-legal.outcome == 'success' }}
         run: |
           docker/msd-dev bash -c '
             xz -T0 -k output/images/sdcard.img
@@ -404,7 +366,7 @@ jobs:
           '
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() && steps.buildroot-build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.buildroot-legal.outcome == 'success' }}
         with:
           name: msd-cardputerzero-build
           # output/build/linux-*/.config is a dotfile; upload-artifact skips those by default.
@@ -421,13 +383,13 @@ jobs:
             output/legal-info.tar.gz
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: always() && steps.dl-restore.outputs.cache-hit != 'true' && steps.buildroot-build.outcome == 'success'
+        if: always() && steps.dl-restore.outputs.cache-hit != 'true' && steps.buildroot-legal.outcome == 'success'
         with:
           path: dl
           key: ${{ steps.dl-restore.outputs.cache-primary-key }}
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: always() && steps.buildroot-build.outcome == 'success'
+        if: always() && steps.buildroot-legal.outcome == 'success'
         with:
           path: .ccache
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
@@ -478,9 +440,40 @@ jobs:
           path: output/build/build-time.log
           if-no-files-found: ignore
 
+      - name: Run kernel hardening checker
+        if: ${{ !cancelled() && steps.buildroot-image.outcome == 'success' }}
+        env:
+          KHC_TAG: v0.6.17.1
+          KHC_COMMIT: afc376f2a935994793343cfeb05953583cc30191
+        run: |
+          # shellcheck disable=SC2016
+          docker/msd-dev bash -c '
+            set -euo pipefail
+            checker_dir=/tmp/kernel-hardening-checker
+            git clone --depth 1 --branch "$KHC_TAG" \
+              https://github.com/a13xp0p0v/kernel-hardening-checker "$checker_dir"
+            test "$(git -C "$checker_dir" rev-parse HEAD)" = "$KHC_COMMIT"
+            for slot in a b; do
+              "$checker_dir/bin/kernel-hardening-checker" \
+                -c output/build/linux-custom/.config \
+                -l "board/cardputerzero/cmdline_rootfs_${slot}.txt" \
+                -m json > "output/images/kernel-hardening-${slot}.json"
+            done
+          '
+
+      - name: Check kernel hardening regressions
+        if: ${{ !cancelled() && steps.buildroot-image.outcome == 'success' }}
+        run: |
+          python3 .github/scripts/check-kernel-hardening.py \
+            .github/kernel-hardening-baseline.json \
+            output/images/kernel-hardening-a.json output/images/kernel-hardening-b.json \
+            >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: kernel-hardening-report
-          path: output/images/kernel-hardening.json
+          path: |
+            output/images/kernel-hardening-a.json
+            output/images/kernel-hardening-b.json
           if-no-files-found: ignore

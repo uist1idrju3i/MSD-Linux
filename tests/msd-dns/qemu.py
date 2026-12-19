@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 import argparse
-import base64
 from datetime import datetime, timezone
-import gzip
 import hashlib
 import importlib.util
 import json
@@ -26,13 +24,6 @@ def module(name, path):
     result = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(result)
     return result
-
-
-def upload(path, content, mode='700'):
-    encoded = base64.encodebytes(gzip.compress(content, mtime=0)).decode()
-    return (f"base64 -d <<'DNS_UPLOAD_EOF' | gzip -dc > {path}\n" + encoded +
-            'DNS_UPLOAD_EOF\n' + f'printf "{hashlib.sha256(content).hexdigest()}  {path}\\n" | sha256sum -c -\n'
-            f'chmod {mode} {path}\n')
 
 
 STARTUP_DIAGNOSTICS = r'''
@@ -255,7 +246,8 @@ def main():
         parser.error('--public-only and --fixture are incompatible')
     if args.ipv6_fixture and not args.fixture:
         parser.error('--ipv6-fixture requires --fixture')
-    command = upload('/run/dns-query', query.read_bytes())
+    uploads = [('/run/dns-query', query.read_bytes(), '700')]
+    command = ''
     servers = []
     fixture_setup = ''
     if not args.public_only:
@@ -269,7 +261,7 @@ def main():
             server = dot_fixture.create(certificate, key, maximum)
             threading.Thread(target=server.serve_forever, daemon=True).start()
             servers.append(server)
-        command += upload('/run/dns-fixture-ca.pem', certificate.read_bytes(), '644')
+        uploads.append(('/run/dns-fixture-ca.pem', certificate.read_bytes(), '644'))
         command += 'cp /etc/unbound/unbound.conf /run/dns-original.conf\n'
         if args.fixture:
             positive = servers[0]
@@ -288,7 +280,7 @@ def main():
                             '-DDNS_CA_BUNDLE="/run/dns-fixture-ca.pem"',
                             str(ROOT / 'package/msd-dns/launch.c'), '-o', str(launcher),
                             '-lssl', '-lcrypto'], check=True)
-            command += upload('/run/dns-fixture-launch', launcher.read_bytes())
+            uploads.append(('/run/dns-fixture-launch', launcher.read_bytes(), '700'))
             fixture_setup = r'''
 /etc/init.d/S48msd-dns stop
 mount --bind /run/dns-fixture-launch /usr/libexec/msd/msd-dns-launch
@@ -343,6 +335,8 @@ done
 
     def inspect(session, _qmp):
         nonlocal saved_hash
+        for upload in uploads:
+            session.upload_fixture(*upload)
         session.admin_commands['dns-evidence'] = ('/bin/sh', '-c', command.replace(
             '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
         text = session.admin('dns-evidence', timeout=1500)

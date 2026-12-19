@@ -25,6 +25,32 @@ NEGATIVES = (b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
 
 
 class DevelopmentImageTest(unittest.TestCase):
+    def test_fixture_upload_needs_only_base64_and_verifies_payload(self):
+        session = object.__new__(M.Session)
+        session.admin_commands = {}
+        content = bytes(range(256)) * 100
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "fixture with spaces"
+
+            def admin(operation, timeout):
+                command = session.admin_commands[operation]
+                self.assertEqual(timeout, 120)
+                self.assertNotIn("gzip", command[2])
+                subprocess.run(command, check=True, capture_output=True)
+                self.assertEqual(path.read_bytes(), content)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+                path.chmod(0o600)
+                corrupted = command[2].replace("AAECAw", "BAECAw", 1)
+                result = subprocess.run((*command[:2], corrupted), capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+                result.check_returncode()
+
+            session.admin = admin
+            with self.assertRaises(subprocess.CalledProcessError):
+                session.upload_fixture(str(path), content, "644")
+        self.assertEqual(session.admin_commands, {})
+
     def test_supervisor_precreated_log_can_be_saved_but_auth_save_is_exclusive(self):
         session = object.__new__(M.Session)
         session.capture = M.Capture(M.Credentials(), False)

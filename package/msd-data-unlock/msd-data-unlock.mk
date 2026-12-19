@@ -13,7 +13,8 @@ define MSD_DATA_UNLOCK_BUILD_CMDS
 		-o $(@D)/msd-data-unlock $(@D)/main.c $(@D)/unlock.c \
 		$(@D)/terminal.c $(@D)/crypt-backend.c -lcryptsetup
 	. "$(BR2_EXTERNAL_MSD_PATH)/board/cardputerzero/data-layout.conf" && \
-	$(TARGET_CC) $(TARGET_CFLAGS) -Wall -Wextra -Werror -pthread $(TARGET_LDFLAGS) \
+	$(TARGET_CC) $(TARGET_CFLAGS) -fstack-clash-protection --param=stack-clash-protection-guard-size=12 \
+		-Wall -Wextra -Werror -pthread $(TARGET_LDFLAGS) \
 		-DMSD_DATA_INITIAL_BYTES=$${MSD_DATA_INITIAL_BYTES}ULL \
 		-o $(@D)/msd-data-boot $(@D)/boot-main.c $(@D)/boot.c \
 		$(@D)/terminal.c $(@D)/unlock.c -lcryptsetup

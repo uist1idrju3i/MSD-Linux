@@ -34,5 +34,5 @@ emit PROC /proc/interrupts
 printf 'ULIMIT|ulimit -a||%s\n' "$(ulimit -a 2>&1 | tr '\n' ';')"
 printf 'MODULES|lsmod||%s\n' "$(lsmod 2>&1 | tr '\n' ';')"
 if [ -r /proc/config.gz ]; then
-	zcat /proc/config.gz | grep -E '^CONFIG_' | while read -r c; do printf 'KCONFIG|%s||%s\n' "${c%%=*}" "${c#*=}"; done
+	base64 /proc/config.gz | sed 's/^/KCONFIG64|/'
 fi
