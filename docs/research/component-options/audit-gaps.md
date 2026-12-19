@@ -8,6 +8,8 @@
 
 [段階4の基準](../../experiments/2026-12-19-t57-stage4-baseline.md)では、現行mainの実効引数と配布ELFを採取した。動的参照の有無と、個々の関数への保護の適用は区別する。
 [スタック探査の実験](../../experiments/2026-12-19-t57-stage4-stack-clash.md)では、既定の64 KiB間隔と明示した4 KiB間隔を比較した。配布コードとQEMUでの動作を確認し、製品ヘルパー2本に4 KiB探査を採用した。
+[カーネル割付時ゼロ化の実験](../../experiments/2026-12-19-t57-stage4-kernel-alloc.md)では、QEMUで回復と書き込みの条件を満たした。RT再計測では起動ごとにばらつきがあり、許容差も未設定のため、製品では無効のままとする。
+[旧RT値の訂正](../../experiments/2026-12-19-t57-stage4-kernel-alloc.md#旧rt値比較から除外)では、一度の起床遅延が複数点に現れたため、旧値を比較から除外した。
 
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
@@ -55,4 +57,6 @@
 4. **hardening/速度最適化の小PR**: SSP/FORTIFY/PIE/RELROの実効不足を先に埋め、stack-clash/CFI、package別-O2/O3/LTO等は同条件測定で判断。速度優先、512 MiB上限、build費用、互換と復旧を示し、trade-offは利用者へ提示する。
 
 [段階1の追加照合](stage1-remainder.md)には、OCIの両arch・CIの間接参照・製品rootfsの母集団と照合限界を記録した。
+[段階4の最適化候補の予備比較](../../experiments/2026-12-19-t57-stage4-optimization-screen.md)では、
+`-O2`、部分LTO、SquashFSの候補を構築したが、製品の動作と速度の比較は未完了のため採用していない。
 R17/R18の静的棚卸しはR30全体の完成を待たず進められる。性能比較はR30の観測contractと入力/負対照を先に揃える。新しいbuildの許可、QEMU/実機の受入、固定版更新はこの文書だけでは実行しない。
