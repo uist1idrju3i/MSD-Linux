@@ -30,17 +30,20 @@ class SupervisorLoading(unittest.TestCase):
 #include <assert.h>
 int main(void)
 {{
-    struct timespec target;
+    struct timespec target = {{5, 0}};
     struct timespec now = {{4, 999500000}};
-    assert(next_deadline(&target, &now, 500000) == 0);
+    assert(skip_expired(&target, &now) == 0);
     assert(target.tv_sec == 5 && target.tv_nsec == 0);
     now = (struct timespec){{5, 3500000}};
-    assert(next_deadline(&target, &now, 3500000) == 3);
+    assert(skip_expired(&target, &now) == 4);
     assert(target.tv_sec == 5 && target.tv_nsec == 4000000);
     now = target;
-    now.tv_nsec += PERIOD_NS;
-    assert(next_deadline(&target, &now, PERIOD_NS) == 1);
-    assert(target.tv_sec == 5 && target.tv_nsec == 6000000);
+    assert(skip_expired(&target, &now) == 1);
+    assert(target.tv_sec == 5 && target.tv_nsec == 5000000);
+    target = (struct timespec){{4, 999000000}};
+    now = (struct timespec){{4, 999500000}};
+    assert(skip_expired(&target, &now) == 1);
+    assert(target.tv_sec == 5 && target.tv_nsec == 0);
 }}
 """
         with tempfile.TemporaryDirectory() as temporary:
