@@ -89,7 +89,8 @@ QEMUプロセスの結果JSONのSHA-256:
 追加適用の対象は見つからなかった。前回の実効引数の記録で、出荷用コードの
 `cc1plus` 呼び出しと、構成検査の一時ソースを区別した。
 製品にある通常ELFを `readelf -Wd` で照合すると、
-`libstdc++.so.6` を要求するのは `v4l2-ctl` と既成の `libstdc++.so.6.0.34` だった。
+`libstdc++.so.6` を `NEEDED` に持つのは `v4l2-ctl` だけだった。
+既成の `libstdc++.so.6.0.34` は、同名の `SONAME` を持つ提供側だった。
 同じ製品を生成したlibv4lの `buildroot-build/build.ninja` では
 C++のコンパイル規則64件がすべて `-D_GLIBCXX_ASSERTIONS=1` を含み、
 うち19件が `v4l2-ctl` 自身のオブジェクトに対応した。
