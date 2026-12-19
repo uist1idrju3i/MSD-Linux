@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 import argparse
-import base64
 from datetime import datetime, timezone
 import hashlib
-import gzip
 import http.server
 import importlib.util
 import json
@@ -203,21 +201,19 @@ def main():
     subprocess.run([str(args.build.resolve() / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
                     '-O2', '-s',
                     str(ROOT / 'tests/msd-time/query.c'), '-o', str(query)], check=True)
-    upload = 'set -eu\nbase64 -d <<\'NTS_QUERY_EOF\' | gzip -dc > /run/nts-query\n'
-    upload += base64.encodebytes(gzip.compress(query.read_bytes(), mtime=0)).decode()
-    upload += 'NTS_QUERY_EOF\nprintf "' + hashlib.sha256(query.read_bytes()).hexdigest()
-    upload += '  /run/nts-query\\n" | sha256sum -c -\nchmod 700 /run/nts-query\n'
     results = []
     for phase, fresh in (('fresh', True), ('restart', False)):
         if args.fresh_only and not fresh:
             break
-        command = BLOCKED if args.broken else upload + PROBE
+        command = BLOCKED if args.broken else PROBE
         if args.trace and not args.broken:
             seconds = args.fresh_trace_seconds if fresh else args.trace_seconds
-            command = upload + trace_probe(PROBE, seconds, port, binary_digest)
+            command = trace_probe(PROBE, seconds, port, binary_digest)
         observations = {}
 
         def inspect(session, _qmp):
+            if not args.broken:
+                session.upload_fixture('/run/nts-query', query.read_bytes())
             session.admin_commands['time-evidence'] = ('/bin/sh', '-c', command.replace(
                 '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
             timeout = max(1000, args.trace_seconds + 180) if args.trace else 1000

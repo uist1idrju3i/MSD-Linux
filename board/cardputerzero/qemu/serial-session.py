@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """RAM-only credentials and fail-closed serial capture for QEMU tests."""
 
+import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -369,6 +371,21 @@ class Session:
         if statuses != ([b"1"] if operation in ("powerfail-write", "no-nopasswd") else [b"0"]):
             raise ValueError("sudo administration failed")
         return self.text[start:]
+
+    def upload_fixture(self, path, content, mode="700", timeout=120):
+        destination = shlex.quote(path)
+        checksum = shlex.quote(f"{hashlib.sha256(content).hexdigest()}  {path}")
+        payload = base64.encodebytes(content).decode("ascii")
+        script = (f"set -eu\nbase64 -d > {destination} <<'MSD_FIXTURE_EOF'\n"
+                  f"{payload}MSD_FIXTURE_EOF\n"
+                  f"printf '%s\\n' {checksum} | sha256sum -c -\n"
+                  f"chmod {shlex.quote(mode)} {destination}")
+        operation = "upload-fixture"
+        self.admin_commands[operation] = ("/bin/sh", "-c", script)
+        try:
+            self.admin(operation, timeout)
+        finally:
+            del self.admin_commands[operation]
 
     def require_sudo_password(self, timeout=30):
         if self.login_mode != "user":

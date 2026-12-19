@@ -9,7 +9,7 @@ import subprocess
 
 from failover_fixture import Fixtures
 from pcap import counts
-from qemu import ROOT, instrument, module, upload
+from qemu import ROOT, instrument, module
 
 
 PROBE = r'''
@@ -166,11 +166,7 @@ def main():
                     str(ROOT / 'tests/msd-dns/query.c'), '-o', str(query)], check=True)
     subprocess.run([compiler, '-Wall', '-Wextra', '-Werror', '-O2', '-s',
                     str(ROOT / 'tests/msd-dns/unit.c'), '-o', str(unit), '-lssl', '-lcrypto'], check=True)
-    command = upload('/run/failover-ca.pem', (args.out / 'fixture.pem').read_bytes(), '644')
-    command += upload('/run/failover-launch', launcher.read_bytes())
-    command += upload('/run/dns-query', query.read_bytes())
-    command += upload('/run/dns-unit', unit.read_bytes())
-    command += PROBE.replace('@CONTROL@', str(control.server_address[1]))
+    command = PROBE.replace('@CONTROL@', str(control.server_address[1]))
     command = command.replace('@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', str(build / 'images/sdcard.img'), str(image)], check=True)
@@ -187,6 +183,10 @@ def main():
                    f'-object filter-dump,id=trace,netdev=dns,queue=all,file={args.out.resolve() / "fresh.pcap"}'))
 
     def inspect(session, _qmp):
+        session.upload_fixture('/run/failover-ca.pem', (args.out / 'fixture.pem').read_bytes(), '644')
+        session.upload_fixture('/run/failover-launch', launcher.read_bytes())
+        session.upload_fixture('/run/dns-query', query.read_bytes())
+        session.upload_fixture('/run/dns-unit', unit.read_bytes())
         session.admin_commands['failover'] = ('/bin/sh', '-c', command)
         text = session.admin('failover', timeout=1800)
         if b'DNS_FAILOVER_DONE=1\r\n' not in text:
