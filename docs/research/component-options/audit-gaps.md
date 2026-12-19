@@ -6,6 +6,8 @@
 
 現行選択と旧台帳の差は[段階1の部品照合](stage1.md)を参照する。部品行の照合と全optionの照合は区別する。
 
+[段階4の基準](../../experiments/2026-12-19-t57-stage4-baseline.md)では、現行mainの実効引数と配布ELFを採取した。動的参照の有無と、個々の関数への保護の適用は区別する。
+
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
 現行sourceは`ee661c7d27392af886367ebb688fdbf40ca63bee`、参考生成物はBUILD_ID `922816928c5637fbdc07020dd445f109b7a90ff4-dirty`の旧測定用build。参考configのSHA-256はBuildroot `ffd3ae70f7b2fb7f08325192afc72ba562cc8ca6163ce6ae7e053a7de87a5365`、Linux `bf785f82835a3d139349735ab36a8b6c2901bc820bcacab88f5045cd2aabbdb2`、BusyBox `4f0f6ccc63f18b626f43a6270a3eddf23e6deca76fae5bad45ebfcfc41769e34`。本Dでは新規config正規化・buildをせず、古い生成物を最新mainの実効値とは呼ばない。
