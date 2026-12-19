@@ -1,0 +1,13 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+dns-A,dns,1,exit_status,1,code,no,phase=acceptance
+dns-A,dns,1,elapsed,804,s,no,phase=acceptance
+dns-A,dns,1,unbound_rss,11116,KiB,yes,失敗後
+dns-B,dns,1,exit_status,1,code,no,phase=acceptance
+dns-B,dns,1,elapsed,594,s,no,phase=acceptance
+dns-B,dns,1,unbound_rss,10876,KiB,yes,失敗後
+time-A-fresh,nts,1,exit_status,0,code,yes,
+time-A-fresh,nts,1,elapsed,1236,s,yes,
+time-A-restart,nts,1,exit_status,0,code,yes,
+time-A-restart,nts,1,elapsed,805,s,yes,
+time-B-fresh,nts,1,exit_status,124,code,no,phase=measurement
+time-B-fresh,nts,1,elapsed,2000,s,no,phase=measurement

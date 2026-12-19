@@ -54,7 +54,22 @@ trap dns_exit EXIT
 '''
 
 
-PROBE = STARTUP_DIAGNOSTICS + r'''
+QUERY_CHECKS = r'''
+dns_query() {
+    dns_phase=$1
+    if /run/dns-query "$2" "$3" > "$4"; then
+        cat "$4"
+    else
+        dns_query_status=$?
+        cat "$4"
+        return "$dns_query_status"
+    fi
+    grep -q "$5" "$4"
+}
+'''
+
+
+PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + r'''
 set -eu
 uname -a
 sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch /usr/sbin/ntpd
@@ -91,10 +106,13 @@ done
 sleep 3
 dns_phase=checkconf
 /usr/sbin/unbound-checkconf
-dns_phase=acceptance
+dns_phase=unbound-version
 /usr/sbin/unbound -V
+dns_phase=readonly-policy
 awk '$5=="/etc/unbound" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/self/mountinfo
+dns_phase=unbound-identity
 id msd-dns
+dns_phase=unbound-process
 seen_dns=0
 for file in /proc/[0-9]*/status; do
     test -r "$file" || continue
@@ -117,6 +135,7 @@ for file in /proc/[0-9]*/status; do
     fi
 done
 test "$seen_dns" = 1
+dns_phase=launcher-process
 seen_monitor=0
 for file in /proc/[0-9]*/status; do
     test -r "$file" || continue
@@ -130,16 +149,16 @@ for file in /proc/[0-9]*/status; do
     fi
 done
 test "$seen_monitor" = 1
+dns_phase=network-state
 cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6
 cat /run/msd-dns/launcher.log
-/run/dns-query 127.0.0.1 cloudflare.com | tee /run/dns-valid
-grep -q 'rcode=0 ad=1 answers=' /run/dns-valid
-/run/dns-query ::1 cloudflare.com | tee /run/dns-v6
-grep -q 'rcode=0 ad=1 answers=' /run/dns-v6
-/run/dns-query 127.0.0.1 dnssec-failed.org | tee /run/dns-bogus
-grep -q 'rcode=2 ad=0 answers=0' /run/dns-bogus
+dns_query query-ipv4 127.0.0.1 cloudflare.com /run/dns-valid 'rcode=0 ad=1 answers='
+dns_query query-ipv6 ::1 cloudflare.com /run/dns-v6 'rcode=0 ad=1 answers='
+dns_query query-bogus 127.0.0.1 dnssec-failed.org /run/dns-bogus 'rcode=2 ad=0 answers=0'
 printf 'DNS_DOT_DNSSEC=1\n'
+dns_phase=ipv6-repeat
 @IPV6_REPEAT@
+dns_phase=nts-sync
 i=0
 while ! /usr/libexec/msd/msd-time-state; do
     test "$i" -lt 180
@@ -147,9 +166,11 @@ while ! /usr/libexec/msd/msd-time-state; do
     i=$((i+1))
 done
 printf 'DNS_NTS_SYS_SYNC=1\n'
+dns_phase=runtime-budget
 pid=$(pidof unbound)
 awk '/^VmRSS:/ {if($2>32768) exit 1; print "DNS_RSS_AFTER_NTS_KIB=" $2}
      /^VmHWM:/ {print "DNS_PEAK_RSS_KIB=" $2}' /proc/$pid/status
+dns_phase=sd-writes
 for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
     printf '%s ' "$part"
     awk '{print $5, $7}' /sys/class/block/$part/stat
