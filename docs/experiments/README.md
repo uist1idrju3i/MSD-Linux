@@ -62,6 +62,8 @@
 - [task 57の自動変数ゼロ初期化](2026-12-19-t57-stage4-auto-var-init.md)：SD書き込みを判定できず採用せず。出荷C++の既存設定を確認。
 - [task 57のカーネル割付時ゼロ化](2026-12-19-t57-stage4-kernel-alloc.md)：QEMUのA/B回復、RT、SD書き込みを計測。採用は保留。
 - [task 57のDNS・時刻サービスの実行時権限](2026-12-20-t57-stage4-daemons.md)：QEMUで権限を採取。DNSの失敗箇所とsysctlの実効値は未確認。
+- [task 57のページテーブル検査](2026-12-20-t57-stage4-page-table.md)：QEMUの回復、SD書き込み、独立起動のRTを計測。採用は保留。
+- [task 57のDNS失敗段階とsysctl](2026-12-20-t57-stage4-dns-sysctl.md)：QEMU A/Bで失敗段階を特定し、sysctlの実効値を記録。
 - [task 57の製品機能削減](2026-12-18-t57-stage3-reduction.md)：基準と削減候補の構成・生成物を比較する。
 - [task 57の削減候補の動作確認](2026-12-18-t57-stage3-verification.md)：QEMUの起動・更新・書き込みとホスト試験の記録。
 - [2026-11の実験記録](2026-11-index.md)

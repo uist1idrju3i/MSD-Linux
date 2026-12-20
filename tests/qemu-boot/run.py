@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the actual boot shell entry points with a fake QEMU executable."""
 
+import csv
 import importlib.util
 import json
 import os
@@ -21,6 +22,29 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_squashfs_read_map_includes_compressor_options(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            source = directory / "source"
+            source.mkdir()
+            (source / "file").write_text("rootfs file\n")
+            mapper = QEMU.parent / "tools/bench/read-order/squashfs-map.py"
+            for level in (9, 1):
+                with self.subTest(level=level):
+                    image = directory / f"rootfs-{level}.squashfs"
+                    mapping = image.with_suffix(".csv")
+                    subprocess.run(["mksquashfs", str(source), str(image), "-noappend",
+                                    "-comp", "gzip", "-Xcompression-level", str(level),
+                                    "-processors", "1"], check=True, capture_output=True)
+                    subprocess.run([sys.executable, str(mapper), str(image), "--csv", str(mapping)],
+                                   check=True, capture_output=True)
+                    with mapping.open(newline="") as stream:
+                        options = [row for row in csv.DictReader(stream)
+                                   if row["kind"] == "compressor-options"]
+                    self.assertEqual(len(options), int(level != 9))
+                    if options:
+                        self.assertEqual(options[0]["start"], "96")
+
     def test_rt_benchmark_skips_expired_deadlines(self):
         probe = QEMU.parent / "tools/bench/stage4-rt-wakeup.c"
         source = f"""

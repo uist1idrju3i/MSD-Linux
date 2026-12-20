@@ -10,7 +10,8 @@
 [スタック探査の実験](../../experiments/2026-12-19-t57-stage4-stack-clash.md)では、既定の64 KiB間隔と明示した4 KiB間隔を比較した。配布コードとQEMUでの動作を確認し、製品ヘルパー2本に4 KiB探査を採用した。
 [カーネル割付時ゼロ化の実験](../../experiments/2026-12-19-t57-stage4-kernel-alloc.md)では、QEMUで回復と書き込みの条件を満たした。RT再計測では起動ごとにばらつきがあり、許容差も未設定のため、製品では無効のままとする。
 [旧RT値の訂正](../../experiments/2026-12-19-t57-stage4-kernel-alloc.md#旧rt値比較から除外)では、一度の起床遅延が複数点に現れたため、旧値を比較から除外した。
-[DNS・時刻サービスの実験](../../experiments/2026-12-20-t57-stage4-daemons.md)では、QEMUで実行時の権限を採取した。DNSの停止箇所とsysctlの実効値は確認できていないため、製品の設定変更は保留する。
+[ページテーブル検査の実験](../../experiments/2026-12-20-t57-stage4-page-table.md)では、QEMUで回復とSD書き込みの条件を満たした。RTのA/A対照には起動間のばらつきがあり、候補のAで基準を超える最大遅延を記録したため、採用は保留する。
+[DNS・時刻サービスの実験](../../experiments/2026-12-20-t57-stage4-daemons.md)でQEMUの実行時権限を採取した。[追試](../../experiments/2026-12-20-t57-stage4-dns-sysctl.md)は両スロットとも問い合わせ前のUnboundプロセス確認で停止した。sysctlは実効値を採取したが、設定変更は保留する。
 
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
