@@ -58,6 +58,7 @@
 - [task 57の段階4基準](2026-12-19-t57-stage4-baseline.md)：mainの実効引数、配布ELF、QEMUの認証と書き込みを記録。
 - [task 57の最適化候補の予備比較](2026-12-19-t57-stage4-optimization-screen.md)：`-O2`、部分LTO、SquashFSを個別に比較。製品は未変更。
 - [task 57の最適化比較の製品基準](2026-12-20-t57-stage4-optimizer-baseline.md)：現行構成の実効引数、A/B起動・回復、読み出し、書き込みを記録。
+- [task 57の部分LTO製品比較](2026-12-20-t57-stage4-optimizer-partial-lto.md)：データ解錠パッケージ3本の実効引数、生成物、A/B起動・回復を記録。
 - [task 57のコンパイラーの保護とCPU指定](2026-12-20-t57-stage4-compiler-options.md)：`-fhardened` の競合、配布ELFのCPU指定、PGOの保留理由を記録。
 - [task 57のスタック探査](2026-12-19-t57-stage4-stack-clash.md)：QEMUでの検証を経て、製品ヘルパー2本に4 KiB探査を採用。
 - [task 57の基準DNS再試験](2026-12-19-t57-stage4-dns-baseline.md)：基準のBで初回のSERVFAILを再現。原因は未特定。
