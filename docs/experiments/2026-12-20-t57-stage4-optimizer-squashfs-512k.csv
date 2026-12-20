@@ -1,0 +1,598 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build,squashfs-512k,0,exit,0,status,yes,
+build,squashfs-512k,0,log.sha256,4546b82fe964d942830b692d222f0d65c33500c7eea5aef75c15f80cd1492daf,sha256,yes,stage4-optimizer-squashfs-512k/build.log
+effective-commands,squashfs-512k,0,exit,0,status,yes,
+effective-commands,squashfs-512k,0,log.sha256,9f657ffefa8b84ab492d4490843af49ac7e6a6b01bba3668eae9af5d8683f43e,sha256,yes,stage4-optimizer-squashfs-512k/effective-commands.log
+boot-A-1-map-1,squashfs-512k,1,exit,0,status,yes,
+boot-A-1-map-1,squashfs-512k,1,log.sha256,d84f0ba14415332bfd003ae28e7206f4cc6f693b509491a3a8484b8b0eeb3ac1,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-1-map-1.log
+boot-A-1-map-2,squashfs-512k,1,exit,0,status,yes,
+boot-A-1-map-2,squashfs-512k,1,log.sha256,4214be8bae7bca5558df0e3c2390e920861e3d15cc21f32914295aa27c3ec165,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-1-map-2.log
+boot-A-1,squashfs-512k,1,exit,0,status,yes,
+boot-A-1,squashfs-512k,1,log.sha256,5362e72449dfa6b2afb00586fd01929984254242f7ccde0081dd9903570dc3fa,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-1.log
+boot-A-2-map-1,squashfs-512k,2,exit,0,status,yes,
+boot-A-2-map-1,squashfs-512k,2,log.sha256,4795f80111d8d88231e2d1834bf7303e59c367f85ea8811e1d38b372d93d3ce7,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-2-map-1.log
+boot-A-2-map-2,squashfs-512k,2,exit,0,status,yes,
+boot-A-2-map-2,squashfs-512k,2,log.sha256,60d134d03edc7c9ed9e5ced5471f36c60587b20b27e96523968ab86eb0d010cc,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-2-map-2.log
+boot-A-2,squashfs-512k,2,exit,0,status,yes,
+boot-A-2,squashfs-512k,2,log.sha256,f2fc8332144dcb9b94a82a3ffb1cd65bb4e08ae241549970df64c0c57b66bd5d,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-2.log
+boot-A-3-map-1,squashfs-512k,3,exit,0,status,yes,
+boot-A-3-map-1,squashfs-512k,3,log.sha256,38c0581741a44fe0088375088fa231978d66158a9692b4fe7d869c1b9a8a80c9,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-3-map-1.log
+boot-A-3-map-2,squashfs-512k,3,exit,0,status,yes,
+boot-A-3-map-2,squashfs-512k,3,log.sha256,0eea76adde854d77143ea06b1170ef93fae27785cc1f19f1b6b36717171de115,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-3-map-2.log
+boot-A-3,squashfs-512k,3,exit,0,status,yes,
+boot-A-3,squashfs-512k,3,log.sha256,c61f5d3470541f8c7a57a22fb0a0171dee34627f45d84541446526816c52e532,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-3.log
+boot-A-4-map-1,squashfs-512k,4,exit,0,status,yes,
+boot-A-4-map-1,squashfs-512k,4,log.sha256,ac1eb5ed779fd3af0ea555073d015d1ef8289282b6aa5b950bfc56e635b8c083,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-4-map-1.log
+boot-A-4-map-2,squashfs-512k,4,exit,0,status,yes,
+boot-A-4-map-2,squashfs-512k,4,log.sha256,83ea474b4bfc54f1a780080e742ef1a1e797a5f1e8644de5b1f04aaf3e7abf37,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-4-map-2.log
+boot-A-4,squashfs-512k,4,exit,0,status,yes,
+boot-A-4,squashfs-512k,4,log.sha256,fb034ed07f68f14ef5cedbe85f08c962d776aa97b6a3260aec5ecc25ef80f18e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-4.log
+boot-A-5-map-1,squashfs-512k,5,exit,0,status,yes,
+boot-A-5-map-1,squashfs-512k,5,log.sha256,e42e2ca9d38fe299f3e4b6a42b637ea571349fc57beabaf97b6fdeb62a0dcc75,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-5-map-1.log
+boot-A-5-map-2,squashfs-512k,5,exit,0,status,yes,
+boot-A-5-map-2,squashfs-512k,5,log.sha256,0eea76adde854d77143ea06b1170ef93fae27785cc1f19f1b6b36717171de115,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-5-map-2.log
+boot-A-5,squashfs-512k,5,exit,0,status,yes,
+boot-A-5,squashfs-512k,5,log.sha256,4a484c0e9aebda610b23fa27ebc59aadad6bab6621597dfba36d746d8dac4969,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-5.log
+boot-B-1-map-1,squashfs-512k,1,exit,0,status,yes,
+boot-B-1-map-1,squashfs-512k,1,log.sha256,35403955c99aa51f8066ddc40ce86374e44498f7fa5698c52edddd10ca477103,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-1-map-1.log
+boot-B-1-map-2,squashfs-512k,1,exit,0,status,yes,
+boot-B-1-map-2,squashfs-512k,1,log.sha256,776c8ea3210e9d3c662e06b80efa8586124ef1faa4de025d9d13c642e432888a,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-1-map-2.log
+boot-B-1,squashfs-512k,1,exit,0,status,yes,
+boot-B-1,squashfs-512k,1,log.sha256,e669d715efc6650aa6228b6f0adab329330753bcd48ebfc93ef1f0abaf1b384e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-1.log
+boot-B-2-map-1,squashfs-512k,2,exit,0,status,yes,
+boot-B-2-map-1,squashfs-512k,2,log.sha256,641ff1fd41683d5e51a3f3dc0b05130c36723fa3cf4866c666ad4d9b725287c1,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-2-map-1.log
+boot-B-2-map-2,squashfs-512k,2,exit,0,status,yes,
+boot-B-2-map-2,squashfs-512k,2,log.sha256,0dc89a0829b93b04b60cd2425d9763327b3e3fb190b27123d9756601d8202134,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-2-map-2.log
+boot-B-2,squashfs-512k,2,exit,0,status,yes,
+boot-B-2,squashfs-512k,2,log.sha256,8421b307f886a21423f459a1ed5e6a97c4966db04ee4353153b6ca65a2f82e6e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-2.log
+boot-B-3-map-1,squashfs-512k,3,exit,0,status,yes,
+boot-B-3-map-1,squashfs-512k,3,log.sha256,b3a998579d7ecb7d1629cefea551e53a1024f3d0f49fbbb56aa8266f5f2e68b8,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-3-map-1.log
+boot-B-3-map-2,squashfs-512k,3,exit,0,status,yes,
+boot-B-3-map-2,squashfs-512k,3,log.sha256,0dc89a0829b93b04b60cd2425d9763327b3e3fb190b27123d9756601d8202134,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-3-map-2.log
+boot-B-3,squashfs-512k,3,exit,0,status,yes,
+boot-B-3,squashfs-512k,3,log.sha256,e5bd2857e1d9355eb73a7ee14abf99b394e904ecf965b08031c6aebdff5ac497,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-3.log
+boot-B-4-map-1,squashfs-512k,4,exit,0,status,yes,
+boot-B-4-map-1,squashfs-512k,4,log.sha256,4bd4d17453b8c6e0e30724a6013f57f56f31fc0606959b4f94c9edbdd8e58110,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-4-map-1.log
+boot-B-4-map-2,squashfs-512k,4,exit,0,status,yes,
+boot-B-4-map-2,squashfs-512k,4,log.sha256,b6ab636869756d13c4000dfaa23f0584c0a5fc4c7d4bdabcab4b36d1c23da603,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-4-map-2.log
+boot-B-4,squashfs-512k,4,exit,0,status,yes,
+boot-B-4,squashfs-512k,4,log.sha256,fbe16cd351b0acf648c43fad4bf7ab63fcba375aa1e3d02e3ac6fa1943b3734d,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-4.log
+boot-B-5-map-1,squashfs-512k,5,exit,0,status,yes,
+boot-B-5-map-1,squashfs-512k,5,log.sha256,3a8ee4e46ca28f664370b8bef63612c1aa05ad76f744052e0fbaf5b8aa57de63,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-5-map-1.log
+boot-B-5-map-2,squashfs-512k,5,exit,0,status,yes,
+boot-B-5-map-2,squashfs-512k,5,log.sha256,4f898e014e9c0fcbcfd616da225b1193f4001154dc31837da26d6ec57483b175,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-5-map-2.log
+boot-B-5,squashfs-512k,5,exit,0,status,yes,
+boot-B-5,squashfs-512k,5,log.sha256,6d782a5cebaa6c9414ba8d36b8d310a413e1e3bf33d9daa2a72e110fb1ba5ced,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-5.log
+final-hashes,squashfs-512k,0,exit,0,status,yes,
+final-hashes,squashfs-512k,0,log.sha256,46a70771020925ca83f8c241879d35539f4636708dc1308da0f5443c8f0b02dd,sha256,yes,stage4-optimizer-squashfs-512k-runtime/final-hashes.log
+host-msd-data-unlock,squashfs-512k,0,exit,0,status,yes,
+host-msd-data-unlock,squashfs-512k,0,log.sha256,f1f95b7f1ef81df487d9be7a1c421f31a3dadcabcf652ceafb489ee241f1df0e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/host-msd-data-unlock.log
+host-rauc-backend,squashfs-512k,0,exit,0,status,yes,
+host-rauc-backend,squashfs-512k,0,log.sha256,e1bdd3164c68b2a6585ba6fb01a0ce9e980dfd1194858af18a6f03a442851f9d,sha256,yes,stage4-optimizer-squashfs-512k-runtime/host-rauc-backend.log
+host-rauc-buildroot,squashfs-512k,0,exit,0,status,yes,
+host-rauc-buildroot,squashfs-512k,0,log.sha256,27ca6feec64872ae56626e11cc156169f9c4b7da077dc6ce6df6849f552d9ee3,sha256,yes,stage4-optimizer-squashfs-512k-runtime/host-rauc-buildroot.log
+host-rauc-pki,squashfs-512k,0,exit,0,status,yes,
+host-rauc-pki,squashfs-512k,0,log.sha256,2dd3eb42b35910296aa3b358d5a6ed9c423cab201428a6e7a674f28589509fe7,sha256,yes,stage4-optimizer-squashfs-512k-runtime/host-rauc-pki.log
+host-rauc-update,squashfs-512k,0,exit,1,status,no,read-only source mount prevented test fixture creation
+host-rauc-update,squashfs-512k,0,log.sha256,6a1cef3974593aa002af0b4d7b89ab6ecbffbd3edd004fa059af70c4cad97f13,sha256,yes,stage4-optimizer-squashfs-512k-runtime/host-rauc-update.log
+qemu-version,squashfs-512k,0,exit,0,status,yes,
+qemu-version,squashfs-512k,0,log.sha256,ee30c7513dcaeb23f6d0cb809f2d95767faf20e45dd0f99123536c74c02adcaf,sha256,yes,stage4-optimizer-squashfs-512k-runtime/qemu-version.log
+reads-A-1,squashfs-512k,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-1,squashfs-512k,0,log.sha256,2c373e767a4d73216f82ea6aa4c3e684034ff9da55f4fab5c36d6d3f142aa2c5,sha256,yes,stage4-optimizer-squashfs-512k-runtime/reads-A-1.log
+reads-A-2,squashfs-512k,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-2,squashfs-512k,0,log.sha256,2b196bdd8b1d8ca25322f2263d216f84f41f6c74d23b9c3d07293329fadbd90e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/reads-A-2.log
+reads-B-1,squashfs-512k,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-1,squashfs-512k,0,log.sha256,4521bcc161f446dd0a58f4cf17384f9d03f976456e76ca0442bfc6e4a3bf1d0d,sha256,yes,stage4-optimizer-squashfs-512k-runtime/reads-B-1.log
+reads-B-2,squashfs-512k,0,exit,0,status,yes,
+reads-B-2,squashfs-512k,0,log.sha256,20ff0c18f492f4d0ac707178867498d6b45cb0d0e8ed1e23574e2bd685720cfd,sha256,yes,stage4-optimizer-squashfs-512k-runtime/reads-B-2.log
+recovery-A,squashfs-512k,0,exit,0,status,yes,
+recovery-A,squashfs-512k,0,log.sha256,a29eff1e3210c347708c60d7bd14d42b0506b4693fa75bbe9ba2fc61cc6aeac5,sha256,yes,stage4-optimizer-squashfs-512k-runtime/recovery-A.log
+recovery-B,squashfs-512k,0,exit,0,status,yes,
+recovery-B,squashfs-512k,0,log.sha256,dccf5878742585753e16d18a69ba7983b56eed56d76abc590a04849729982d4a,sha256,yes,stage4-optimizer-squashfs-512k-runtime/recovery-B.log
+rootfs-map,squashfs-512k,0,exit,0,status,yes,
+rootfs-map,squashfs-512k,0,log.sha256,5ea62472ef15206ef091e9345c5c9e8cf1b2452d1a78307d8ee4ab2c948b6348,sha256,yes,stage4-optimizer-squashfs-512k-runtime/rootfs-map.log
+sd-writes,squashfs-512k,0,exit,0,status,yes,
+sd-writes,squashfs-512k,0,log.sha256,c798f101cbdd49bfb5a8bbc429726674f7e173816dd7a4348c95491a612b8329,sha256,yes,stage4-optimizer-squashfs-512k-runtime/sd-writes.log
+inputs.sha256,squashfs-512k,0,sdcard.img,996a28d971f12a053d1626b7d1806352c43fd90a1735b82991c1462fd97785bb,sha256,yes,
+inputs.sha256,squashfs-512k,0,rootfs.squashfs,170d98693de16d9137a921b69ea0739fcf164dec9d9ad6de23c3df8b773cd6be,sha256,yes,
+inputs.sha256,squashfs-512k,0,Image,82991e2dd6fd932cd59057fad0a9b31b59616b2defb43d68018400d941f8df68,sha256,yes,
+inputs.sha256,squashfs-512k,0,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
+inputs.sha256,squashfs-512k,0,msd-update.raucb,77022811b246c96341a976d517998b50dbf9d2c636a814f24507c38a0bcf75fb,sha256,yes,
+inputs.sha256,squashfs-512k,0,.config,766affc0653b970312bc92f69dffb54441e7405765548eaffa87c279ea6dc188,sha256,yes,
+inputs.sha256,squashfs-512k,0,source.commit,065ae4d412db470ee76567f41eb13c2da1d06e53104203c78d225f22d499f202,sha256,yes,
+inputs.sha256,squashfs-512k,0,experiment_defconfig,1c9540bc36b80b70abcbc82a856b6e61499d4ad41a9de29baf6ee642afc4c22e,sha256,yes,
+inputs.sha256,squashfs-512k,0,external.mk,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,sha256,yes,
+elf.sha256,squashfs-512k,0,rauc,1f3451d00cfe9e2c3c875c38063509d63cef31c4427d30961ef59902634b13fb,sha256,yes,
+elf.sha256,squashfs-512k,0,libcrypto.so.3,0cb440ec44e0c97a3106deaa38e81195c26a0d832df3323e64279bd1084cf864,sha256,yes,
+elf.sha256,squashfs-512k,0,libssl.so.3,8af2ba00a2bc3bde8b0ea93a77b6aff4e5b93b0ddb13fef78cc96de5485686d3,sha256,yes,
+elf.sha256,squashfs-512k,0,msd-auth,4f78cf80465bcce843abfa236ba011a127906506a7c50a28a3712510d14cb08d,sha256,yes,
+elf.sha256,squashfs-512k,0,msd-data-unlock,fa4ad99f09335e00dc24ad8467c5ffa40f593be6bbe8813ec14bf8bf204547cf,sha256,yes,
+elf.sha256,squashfs-512k,0,msd-data-boot,000850ec811b6b4ba446ac53e9e79e48a72b676d1cbb6b51c328d1a3792a1ed2,sha256,yes,
+build-archive.sha256,squashfs-512k,0,build-evidence.tar.gz,7d641a4f9c06298d0b7839d89b1fa67e263d7f80114ef1bbad3af3a0c8fd679d,sha256,yes,
+build,squashfs-512k,0,log.sha256,06b2b877d6000363ade288e3ad25468a3f9807f41cfc0b4a1b404fd0236a74a9,sha256,yes,stage4-optimizer-squashfs-512k/build-evidence.sha256
+probes.sha256,squashfs-512k,0,write-inventory-product.py,1839db231b85dc35ce3eaf509cd6e43dbafd56d9cf804a5e995d8ad3f4578532,sha256,yes,
+probes.sha256,squashfs-512k,0,guest-random-control.sh,b68d6d7234ec3c6df881a573a0876a5b25c2551d271814f7e1388d0939f052b0,sha256,yes,
+probes.sha256,squashfs-512k,0,optimizer-trace.sh,85a05e76b83fe200ceb6b1f9bbd9adee53581d71586292b1f743ccc7f20b2b75,sha256,yes,
+probes.sha256,squashfs-512k,0,squashfs-map.py,ef68a641bf548f97e1d809d834c457f38c6362daf2d8c960d99a2e427e7c46c3,sha256,yes,
+build,squashfs-512k,0,log.sha256,668e3f1e2eac1df97a44f868feede7a0fda2a48ca9e8bc316c85691dd42d3879,sha256,yes,stage4-optimizer-squashfs-512k/elf.readelf
+build,squashfs-512k,0,log.sha256,48a4a12eb288741f0dabaffde501adeb3b038b34773feeaf12bf29b564f53f11,sha256,yes,stage4-optimizer-squashfs-512k/build-tools.log
+elf,squashfs-512k,0,rauc,357384,B,yes,
+elf,squashfs-512k,0,libcrypto.so.3,5077616,B,yes,
+elf,squashfs-512k,0,libssl.so.3,929336,B,yes,
+elf,squashfs-512k,0,msd-auth,34672,B,yes,
+elf,squashfs-512k,0,msd-data-unlock,26480,B,yes,
+elf,squashfs-512k,0,msd-data-boot,30824,B,yes,
+elf,squashfs-512k,0,total,6456312,B,yes,
+image,squashfs-512k,0,sdcard.img,1241513984,B,yes,
+image,squashfs-512k,0,rootfs.squashfs,26140672,B,yes,
+image,squashfs-512k,0,Image,19257856,B,yes,
+image,squashfs-512k,0,msd-update.raucb,35521236,B,yes,
+effective-commands,squashfs-512k,0,helper.msd-auth,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-512k,0,helper.msd-data-boot,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-512k,0,helper.msd-data-unlock,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-512k,0,openssl.compile,1788,commands,yes,"{('-Os', ()): 1788}"
+effective-commands,squashfs-512k,0,openssl.link.libcrypto.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-512k,0,openssl.link.libssl.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-512k,0,rauc.compile,36,commands,yes,"{('-Os', ()): 36}"
+effective-commands,squashfs-512k,0,rauc.link,1,commands,yes,"{('-', ()): 1}"
+qemu-version,squashfs-512k,0,qemu-system-aarch64,23cbc528607cf91c6344408b0b51611f6e6494697667fa371256cc82c875647f,sha256,yes,
+write-inventory-product,squashfs-512k,0,mmcblk0.write_sectors,79128,sector512,yes,phase=boot;uptime=420.58;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=boot;uptime=420.58;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=boot;uptime=420.58;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=421.16;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=421.16;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=421.16;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=541.81;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=541.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=541.81;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=542.56;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=542.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=542.56;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=663.24;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=663.24;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=663.24;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=663.91;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=663.91;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=663.91;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=784.59;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=784.59;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=784.59;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=785.31;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=785.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=785.31;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=905.99;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=905.99;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=905.99;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=906.73;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=906.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=906.73;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=1027.49;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=1027.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=1027.49;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-before;uptime=1028.21;stat=    4725        0  1096862   280761      242     1214    79128    48961        0   295284   329722        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=     462        0    43640    18913        0        0        0        0        0    17520    18913        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-before;uptime=1028.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-before;uptime=1028.21;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-after;uptime=1028.88;stat=    4727        0  1096866   280767      242     1214    79128    48961        0   295292   329729        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=     464        0    43644    18920        0        0        0        0        0    17528    18920        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-after;uptime=1028.88;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-after;uptime=1028.88;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0.write_sectors,79128,sector512,yes,phase=disk-before;uptime=1029.41;stat=    4727        0  1096866   280767      242     1214    79128    48961        0   295292   329729        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=     464        0    43644    18920        0        0        0        0        0    17528    18920        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-before;uptime=1029.41;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=disk-before;uptime=1029.41;stat=    4214        0  1051862   261019      240     1214    79112    48925        0   282144   309945        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0.write_sectors,83360,sector512,yes,phase=disk-after;uptime=1031.49;stat=    4727        0  1096866   280767      251     1226    83360    52040        0   296368   332808        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=     464        0    43644    18920        0        0        0        0        0    17528    18920        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-after;uptime=1031.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-512k,0,mmcblk0p7.write_sectors,83344,sector512,yes,phase=disk-after;uptime=1031.49;stat=    4214        0  1051862   261019      249     1226    83344    52004        0   283412   313024        0        0        0        0        0        0
+boot-A-1,squashfs-512k,1,ready,440,s,yes,fresh
+boot-A-1-map-1,squashfs-512k,1,rootfs_partition_read_bytes,23482368,B,yes,fresh
+boot-A-1-map-1,squashfs-512k,1,log.sha256,81eea7aa90ce073206b347a7b288afb8238c1b47721f9c49f10bb4a3f67c40f1,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-1/sd-trace-1.log
+boot-A-2,squashfs-512k,2,ready,435,s,yes,fresh
+boot-A-2-map-1,squashfs-512k,2,rootfs_partition_read_bytes,23221248,B,yes,fresh
+boot-A-2-map-1,squashfs-512k,2,log.sha256,beb896fe3ff7a92a83349e42be0dce6031933205d104806daeac556b5e7f245e,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-2/sd-trace-1.log
+boot-A-3,squashfs-512k,3,ready,436,s,yes,fresh
+boot-A-3-map-1,squashfs-512k,3,rootfs_partition_read_bytes,23673856,B,yes,fresh
+boot-A-3-map-1,squashfs-512k,3,log.sha256,8ae9473723e6b8797f891cde2b5feb7103e413cfa3dce10060b1d496d7d20d29,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-3/sd-trace-1.log
+boot-A-4,squashfs-512k,4,ready,440,s,yes,fresh
+boot-A-4-map-1,squashfs-512k,4,rootfs_partition_read_bytes,23964672,B,yes,fresh
+boot-A-4-map-1,squashfs-512k,4,log.sha256,d5346180d3dbc02275530ee2dbaa17ca3a6b5b7709fdc1116151227583eda6da,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-4/sd-trace-1.log
+boot-A-5,squashfs-512k,5,ready,435,s,yes,fresh
+boot-A-5-map-1,squashfs-512k,5,rootfs_partition_read_bytes,22772736,B,yes,fresh
+boot-A-5-map-1,squashfs-512k,5,log.sha256,1d29c7c054a3dc6b4deb2d4cbc5e26855579ad28ccbfbd7b376e6aff8dc6a7c0,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-5/sd-trace-1.log
+boot-A-1,squashfs-512k,1,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-A-1,squashfs-512k,1,rootfs_unique_percent,47.23,%,yes,fresh
+boot-A-1,squashfs-512k,1,files_with_blocks_read,12,count,yes,fresh
+boot-A-1,squashfs-512k,1,first_read_names,1161,count,yes,fresh
+boot-A-1,squashfs-512k,1,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_directory-table,27472,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_export-table,408,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_file,4830712,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_fragment,7461478,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_fragment-table,466,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_id-table,22,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_inode-table,22942,B,yes,fresh
+boot-A-1,squashfs-512k,1,unique_bytes_superblock,96,B,yes,fresh
+boot-A-2,squashfs-512k,2,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-A-2,squashfs-512k,2,rootfs_unique_percent,47.23,%,yes,fresh
+boot-A-2,squashfs-512k,2,files_with_blocks_read,12,count,yes,fresh
+boot-A-2,squashfs-512k,2,first_read_names,1161,count,yes,fresh
+boot-A-2,squashfs-512k,2,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_directory-table,27472,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_export-table,408,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_file,4830712,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_fragment,7461478,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_fragment-table,466,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_id-table,22,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_inode-table,22942,B,yes,fresh
+boot-A-2,squashfs-512k,2,unique_bytes_superblock,96,B,yes,fresh
+boot-A-3,squashfs-512k,3,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-A-3,squashfs-512k,3,rootfs_unique_percent,47.23,%,yes,fresh
+boot-A-3,squashfs-512k,3,files_with_blocks_read,12,count,yes,fresh
+boot-A-3,squashfs-512k,3,first_read_names,1161,count,yes,fresh
+boot-A-3,squashfs-512k,3,first_read_order_sha256,c0769c8bbb0baf046ad1e62fe46b51eff82feded02793eec348d780954eb9c71,sha256,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_directory-table,27472,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_export-table,408,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_file,4830712,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_fragment,7461478,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_fragment-table,466,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_id-table,22,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_inode-table,22942,B,yes,fresh
+boot-A-3,squashfs-512k,3,unique_bytes_superblock,96,B,yes,fresh
+boot-A-4,squashfs-512k,4,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-A-4,squashfs-512k,4,rootfs_unique_percent,47.23,%,yes,fresh
+boot-A-4,squashfs-512k,4,files_with_blocks_read,12,count,yes,fresh
+boot-A-4,squashfs-512k,4,first_read_names,1161,count,yes,fresh
+boot-A-4,squashfs-512k,4,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_directory-table,27472,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_export-table,408,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_file,4830712,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_fragment,7461478,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_fragment-table,466,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_id-table,22,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_inode-table,22942,B,yes,fresh
+boot-A-4,squashfs-512k,4,unique_bytes_superblock,96,B,yes,fresh
+boot-A-5,squashfs-512k,5,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-A-5,squashfs-512k,5,rootfs_unique_percent,47.23,%,yes,fresh
+boot-A-5,squashfs-512k,5,files_with_blocks_read,12,count,yes,fresh
+boot-A-5,squashfs-512k,5,first_read_names,1161,count,yes,fresh
+boot-A-5,squashfs-512k,5,first_read_order_sha256,c0769c8bbb0baf046ad1e62fe46b51eff82feded02793eec348d780954eb9c71,sha256,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_directory-table,27472,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_export-table,408,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_file,4830712,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_fragment,7461478,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_fragment-table,466,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_id-table,22,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_inode-table,22942,B,yes,fresh
+boot-A-5,squashfs-512k,5,unique_bytes_superblock,96,B,yes,fresh
+boot-A-1,squashfs-512k,1,ready,77,s,yes,ready restart
+boot-A-1-map-2,squashfs-512k,1,rootfs_partition_read_bytes,18562048,B,yes,ready restart
+boot-A-1-map-2,squashfs-512k,1,log.sha256,2792891ff1f7d644100085dc6b60a261b9464435f8304a9740ac71a4023b627f,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-1/sd-trace-2.log
+boot-A-2,squashfs-512k,2,ready,77,s,yes,ready restart
+boot-A-2-map-2,squashfs-512k,2,rootfs_partition_read_bytes,18696192,B,yes,ready restart
+boot-A-2-map-2,squashfs-512k,2,log.sha256,0eaf78dd4fff1cfd51309cd2b37f845ba571639e337e41b500f0f13363b22ebd,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-2/sd-trace-2.log
+boot-A-3,squashfs-512k,3,ready,77,s,yes,ready restart
+boot-A-3-map-2,squashfs-512k,3,rootfs_partition_read_bytes,18557952,B,yes,ready restart
+boot-A-3-map-2,squashfs-512k,3,log.sha256,fa98dd055f25f33d0112bceb0a441218d7fb8cce89fe75df5b039077e45c69b7,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-3/sd-trace-2.log
+boot-A-4,squashfs-512k,4,ready,80,s,yes,ready restart
+boot-A-4-map-2,squashfs-512k,4,rootfs_partition_read_bytes,18703360,B,yes,ready restart
+boot-A-4-map-2,squashfs-512k,4,log.sha256,ff93c16152a4fe321da8d4f32dd6752a1cd8e737db267e103df8aec50d4b8699,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-4/sd-trace-2.log
+boot-A-5,squashfs-512k,5,ready,77,s,yes,ready restart
+boot-A-5-map-2,squashfs-512k,5,rootfs_partition_read_bytes,18557952,B,yes,ready restart
+boot-A-5-map-2,squashfs-512k,5,log.sha256,8939d2933eb44d523f9d82d8efeb9762b9582da2a0edbc0d1a1c43d7ffdd1572,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-A-5/sd-trace-2.log
+boot-A-1,squashfs-512k,1,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-A-1,squashfs-512k,1,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-A-1,squashfs-512k,1,files_with_blocks_read,12,count,yes,ready restart
+boot-A-1,squashfs-512k,1,first_read_names,1157,count,yes,ready restart
+boot-A-1,squashfs-512k,1,first_read_order_sha256,3c2024498bbf9645147a90ceb9ab246b1b69e6e0e080b792c4d5e36a1eab14f9,sha256,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_export-table,408,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_file,4560689,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-A-1,squashfs-512k,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-2,squashfs-512k,2,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-A-2,squashfs-512k,2,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-A-2,squashfs-512k,2,files_with_blocks_read,12,count,yes,ready restart
+boot-A-2,squashfs-512k,2,first_read_names,1157,count,yes,ready restart
+boot-A-2,squashfs-512k,2,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_export-table,408,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_file,4560689,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-A-2,squashfs-512k,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-3,squashfs-512k,3,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-A-3,squashfs-512k,3,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-A-3,squashfs-512k,3,files_with_blocks_read,12,count,yes,ready restart
+boot-A-3,squashfs-512k,3,first_read_names,1157,count,yes,ready restart
+boot-A-3,squashfs-512k,3,first_read_order_sha256,3c2024498bbf9645147a90ceb9ab246b1b69e6e0e080b792c4d5e36a1eab14f9,sha256,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_export-table,408,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_file,4560689,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-A-3,squashfs-512k,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-4,squashfs-512k,4,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-A-4,squashfs-512k,4,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-A-4,squashfs-512k,4,files_with_blocks_read,12,count,yes,ready restart
+boot-A-4,squashfs-512k,4,first_read_names,1157,count,yes,ready restart
+boot-A-4,squashfs-512k,4,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_export-table,408,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_file,4560689,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-A-4,squashfs-512k,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-5,squashfs-512k,5,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-A-5,squashfs-512k,5,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-A-5,squashfs-512k,5,files_with_blocks_read,12,count,yes,ready restart
+boot-A-5,squashfs-512k,5,first_read_names,1157,count,yes,ready restart
+boot-A-5,squashfs-512k,5,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_export-table,408,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_file,4560689,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-A-5,squashfs-512k,5,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-1,squashfs-512k,1,ready,441,s,yes,fresh
+boot-B-1-map-1,squashfs-512k,1,rootfs_partition_read_bytes,22949888,B,yes,fresh
+boot-B-1-map-1,squashfs-512k,1,log.sha256,cf78344c1650572120def1ed6022b06408bf82f8021717930890c3f7eec6c2ac,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-1/sd-trace-1.log
+boot-B-2,squashfs-512k,2,ready,434,s,yes,fresh
+boot-B-2-map-1,squashfs-512k,2,rootfs_partition_read_bytes,23292928,B,yes,fresh
+boot-B-2-map-1,squashfs-512k,2,log.sha256,4fe18356ae29e7eb55d2c07b2295dfb8b9dff397a332822681d9fe58f2a65830,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-2/sd-trace-1.log
+boot-B-3,squashfs-512k,3,ready,440,s,yes,fresh
+boot-B-3-map-1,squashfs-512k,3,rootfs_partition_read_bytes,23392256,B,yes,fresh
+boot-B-3-map-1,squashfs-512k,3,log.sha256,22cb80f06e88078b4a8d6237417114fea590d1c31d31eeec0b6c7c0753d5e681,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-3/sd-trace-1.log
+boot-B-4,squashfs-512k,4,ready,440,s,yes,fresh
+boot-B-4-map-1,squashfs-512k,4,rootfs_partition_read_bytes,22958080,B,yes,fresh
+boot-B-4-map-1,squashfs-512k,4,log.sha256,23cf86566a032dcc753445dcf04c3d02d2a28e018ea74be58a68c1dd80b6720a,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-4/sd-trace-1.log
+boot-B-5,squashfs-512k,5,ready,464,s,yes,fresh
+boot-B-5-map-1,squashfs-512k,5,rootfs_partition_read_bytes,23107584,B,yes,fresh
+boot-B-5-map-1,squashfs-512k,5,log.sha256,fecfe517a149a8672275e02b758d63191cd30666cc39739f84ab9f6b41aef294,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-5/sd-trace-1.log
+boot-B-1,squashfs-512k,1,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-B-1,squashfs-512k,1,rootfs_unique_percent,47.23,%,yes,fresh
+boot-B-1,squashfs-512k,1,files_with_blocks_read,12,count,yes,fresh
+boot-B-1,squashfs-512k,1,first_read_names,1161,count,yes,fresh
+boot-B-1,squashfs-512k,1,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_directory-table,27472,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_export-table,408,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_file,4830712,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_fragment,7461478,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_fragment-table,466,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_id-table,22,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_inode-table,22942,B,yes,fresh
+boot-B-1,squashfs-512k,1,unique_bytes_superblock,96,B,yes,fresh
+boot-B-2,squashfs-512k,2,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-B-2,squashfs-512k,2,rootfs_unique_percent,47.23,%,yes,fresh
+boot-B-2,squashfs-512k,2,files_with_blocks_read,12,count,yes,fresh
+boot-B-2,squashfs-512k,2,first_read_names,1161,count,yes,fresh
+boot-B-2,squashfs-512k,2,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_directory-table,27472,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_export-table,408,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_file,4830712,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_fragment,7461478,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_fragment-table,466,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_id-table,22,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_inode-table,22942,B,yes,fresh
+boot-B-2,squashfs-512k,2,unique_bytes_superblock,96,B,yes,fresh
+boot-B-3,squashfs-512k,3,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-B-3,squashfs-512k,3,rootfs_unique_percent,47.23,%,yes,fresh
+boot-B-3,squashfs-512k,3,files_with_blocks_read,12,count,yes,fresh
+boot-B-3,squashfs-512k,3,first_read_names,1161,count,yes,fresh
+boot-B-3,squashfs-512k,3,first_read_order_sha256,c0769c8bbb0baf046ad1e62fe46b51eff82feded02793eec348d780954eb9c71,sha256,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_directory-table,27472,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_export-table,408,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_file,4830712,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_fragment,7461478,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_fragment-table,466,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_id-table,22,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_inode-table,22942,B,yes,fresh
+boot-B-3,squashfs-512k,3,unique_bytes_superblock,96,B,yes,fresh
+boot-B-4,squashfs-512k,4,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-B-4,squashfs-512k,4,rootfs_unique_percent,47.23,%,yes,fresh
+boot-B-4,squashfs-512k,4,files_with_blocks_read,12,count,yes,fresh
+boot-B-4,squashfs-512k,4,first_read_names,1161,count,yes,fresh
+boot-B-4,squashfs-512k,4,first_read_order_sha256,3740b377f1451adf24e55c64bef922bb59ecea227543032bc435105332da4acb,sha256,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_directory-table,27472,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_export-table,408,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_file,4830712,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_fragment,7461478,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_fragment-table,466,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_id-table,22,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_inode-table,22942,B,yes,fresh
+boot-B-4,squashfs-512k,4,unique_bytes_superblock,96,B,yes,fresh
+boot-B-5,squashfs-512k,5,rootfs_unique_bytes,12344320,B,yes,fresh
+boot-B-5,squashfs-512k,5,rootfs_unique_percent,47.23,%,yes,fresh
+boot-B-5,squashfs-512k,5,files_with_blocks_read,12,count,yes,fresh
+boot-B-5,squashfs-512k,5,first_read_names,1161,count,yes,fresh
+boot-B-5,squashfs-512k,5,first_read_order_sha256,c0769c8bbb0baf046ad1e62fe46b51eff82feded02793eec348d780954eb9c71,sha256,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_directory-table,27472,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_export-table,408,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_file,4830712,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_fragment,7461478,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_fragment-table,466,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_id-table,22,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_inode-table,22942,B,yes,fresh
+boot-B-5,squashfs-512k,5,unique_bytes_superblock,96,B,yes,fresh
+boot-B-1,squashfs-512k,1,ready,76,s,yes,ready restart
+boot-B-1-map-2,squashfs-512k,1,rootfs_partition_read_bytes,18562048,B,yes,ready restart
+boot-B-1-map-2,squashfs-512k,1,log.sha256,47b2c7e7dc11b751d3354c4e1d87623bac33e492f581051ab0a9111148a45e33,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-1/sd-trace-2.log
+boot-B-2,squashfs-512k,2,ready,76,s,yes,ready restart
+boot-B-2-map-2,squashfs-512k,2,rootfs_partition_read_bytes,18568192,B,yes,ready restart
+boot-B-2-map-2,squashfs-512k,2,log.sha256,a2581383207fe1a85853cb35aba072c928728b4cb0972dbf4c08d9dc4ebc8d9a,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-2/sd-trace-2.log
+boot-B-3,squashfs-512k,3,ready,77,s,yes,ready restart
+boot-B-3-map-2,squashfs-512k,3,rootfs_partition_read_bytes,18568192,B,yes,ready restart
+boot-B-3-map-2,squashfs-512k,3,log.sha256,8b26b28e338c986710be7f5c316ce29dbb9bb7a59a5d18c0d2ae00dd34ea741c,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-3/sd-trace-2.log
+boot-B-4,squashfs-512k,4,ready,78,s,yes,ready restart
+boot-B-4-map-2,squashfs-512k,4,rootfs_partition_read_bytes,18725888,B,yes,ready restart
+boot-B-4-map-2,squashfs-512k,4,log.sha256,7b272dc457d577b1651aa00cffce66771af886ea4fe5a5d5186176c66cf1c530,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-4/sd-trace-2.log
+boot-B-5,squashfs-512k,5,ready,76,s,yes,ready restart
+boot-B-5-map-2,squashfs-512k,5,rootfs_partition_read_bytes,18557952,B,yes,ready restart
+boot-B-5-map-2,squashfs-512k,5,log.sha256,da879be45bc6cded047a8d5db82d713f433335390b032d696f542a6ab4293d86,sha256,yes,stage4-optimizer-squashfs-512k-runtime/boot-B-5/sd-trace-2.log
+boot-B-1,squashfs-512k,1,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-B-1,squashfs-512k,1,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-B-1,squashfs-512k,1,files_with_blocks_read,12,count,yes,ready restart
+boot-B-1,squashfs-512k,1,first_read_names,1157,count,yes,ready restart
+boot-B-1,squashfs-512k,1,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_export-table,408,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_file,4560689,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-B-1,squashfs-512k,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-2,squashfs-512k,2,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-B-2,squashfs-512k,2,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-B-2,squashfs-512k,2,files_with_blocks_read,12,count,yes,ready restart
+boot-B-2,squashfs-512k,2,first_read_names,1157,count,yes,ready restart
+boot-B-2,squashfs-512k,2,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_export-table,408,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_file,4560689,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-B-2,squashfs-512k,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-3,squashfs-512k,3,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-B-3,squashfs-512k,3,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-B-3,squashfs-512k,3,files_with_blocks_read,12,count,yes,ready restart
+boot-B-3,squashfs-512k,3,first_read_names,1157,count,yes,ready restart
+boot-B-3,squashfs-512k,3,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_export-table,408,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_file,4560689,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-B-3,squashfs-512k,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-4,squashfs-512k,4,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-B-4,squashfs-512k,4,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-B-4,squashfs-512k,4,files_with_blocks_read,12,count,yes,ready restart
+boot-B-4,squashfs-512k,4,first_read_names,1157,count,yes,ready restart
+boot-B-4,squashfs-512k,4,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_export-table,408,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_file,4560689,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-B-4,squashfs-512k,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-5,squashfs-512k,5,rootfs_unique_bytes,11795456,B,yes,ready restart
+boot-B-5,squashfs-512k,5,rootfs_unique_percent,45.13,%,yes,ready restart
+boot-B-5,squashfs-512k,5,files_with_blocks_read,12,count,yes,ready restart
+boot-B-5,squashfs-512k,5,first_read_names,1157,count,yes,ready restart
+boot-B-5,squashfs-512k,5,first_read_order_sha256,7b42fe4013beb42d9eb66a4d10fc58179664859f2464a3cfcd4ffbc83a4681e3,sha256,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_directory-table,27472,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_export-table,408,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_file,4560689,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_fragment,7182637,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_fragment-table,466,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_inode-table,22942,B,yes,ready restart
+boot-B-5,squashfs-512k,5,unique_bytes_superblock,96,B,yes,ready restart
