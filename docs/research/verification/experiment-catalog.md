@@ -32,6 +32,9 @@ S17の手法と取得済み出典は[読み取り専用領域とFS](../storage/f
 
 S12・S13の候補を比較するため、[段階4の製品基準](../../experiments/2026-12-20-t57-stage4-optimizer-baseline.md)で
 現行の `-Os` とZstd level 22・128 KiBのA/B起動、回復、読み書きを測定した。
+[OpenSSL・RAUCの `-O2` 比較](../../experiments/2026-12-20-t57-stage4-optimizer-o2.md)では、同じ製品試験を実施し、採用を保留した。
+[部分LTOの製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-partial-lto.md)では、データ解錠パッケージ3本に限定したLTOの実効引数とA/B各5組を記録した。実機性能は未計測。
+[Zstd level 19の製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-squashfs-level19.md)では128 KiBのまま圧縮levelを変えて、A/B各5組と回復を確認した。実機の展開速度は未計測。
 [コンパイラーの追加確認](../../experiments/2026-12-20-t57-stage4-compiler-options.md)では、`-fhardened` の単体試験と配布ヘルパーのCPU指定を記録した。PGOは未測定。
 
 - S1/S14の本番記録はPASS 61、QEMU_FAILED 12、TARGET_MISMATCH 5、KEEP_CHANGED 1で、合計79です。題名の80候補とは一致しません。全12件を誤検出と再分類できる証拠は本文から確認できず、成功へ振り替えません。S6のvermagicに関する記述だけで、S1全件の失敗原因を確定しません。
@@ -52,6 +55,10 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 `output4`だけFTRACE=yで、厳密な同一構成ではありません。元の「ノイズ範囲内」「安定性リスクが小さい」という評価を、n=1から確認済みの統計的結論へ引き継ぎません。`-Os + LTO`の同時適用は別の比較が必要です。
 
 ## 検証ツールと実行境界
+
+S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
+[解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、
+独立起動のRT遅延を確認しました。実機で許容できる遅延は判断できず、どちらも製品への採用は保留です。
 
 製品buildはbaselineの最終Buildroot/kernel設定・生成物hashを保存してから一つずつ比較します。
 [起動script](../../../board/cardputerzero/qemu/run-qemu.sh)の既定機種は`raspi3ap`で、`raspi3b`も選択できます。

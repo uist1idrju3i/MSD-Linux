@@ -1,0 +1,598 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build,o2,0,exit,0,status,yes,
+build,o2,0,log.sha256,e529d4a9413807458142f8f27357c51542eabbf01eba7db44daf1392f48b9e4f,sha256,yes,stage4-optimizer-o2/build.log
+effective-commands,o2,0,exit,0,status,yes,
+effective-commands,o2,0,log.sha256,51323a73aeccdd5ed5110d18da5337df3fd79d7b1b30ad4537361e41449f5ad0,sha256,yes,stage4-optimizer-o2/effective-commands.log
+boot-A-1-map-1,o2,1,exit,0,status,yes,
+boot-A-1-map-1,o2,1,log.sha256,b8dfdc5b3bb4fbc369324ae62e230fb2c0ccbc629c7f449011cfd5fbdbb52bf8,sha256,yes,stage4-optimizer-o2-runtime/boot-A-1-map-1.log
+boot-A-1-map-2,o2,1,exit,0,status,yes,
+boot-A-1-map-2,o2,1,log.sha256,720ae4971866f33acc51da756ce3612598bd4912af3181376179537b2ba64e46,sha256,yes,stage4-optimizer-o2-runtime/boot-A-1-map-2.log
+boot-A-1,o2,1,exit,0,status,yes,
+boot-A-1,o2,1,log.sha256,b5fed452a6ef38b27cc6ef7c7dcbdd8577dd5df0d28cb387019ccdbbe384b24d,sha256,yes,stage4-optimizer-o2-runtime/boot-A-1.log
+boot-A-2-map-1,o2,2,exit,0,status,yes,
+boot-A-2-map-1,o2,2,log.sha256,ad98ba58d2b2069fbe9313d153bafa71d8e50cbaf595c23e3242ec63c11a44f9,sha256,yes,stage4-optimizer-o2-runtime/boot-A-2-map-1.log
+boot-A-2-map-2,o2,2,exit,0,status,yes,
+boot-A-2-map-2,o2,2,log.sha256,dc2c8345f1b6771ca83dff6e0731befb22ad4ef8225bd8fbb2675dbb5f5c3f19,sha256,yes,stage4-optimizer-o2-runtime/boot-A-2-map-2.log
+boot-A-2,o2,2,exit,0,status,yes,
+boot-A-2,o2,2,log.sha256,7a46f875d271245e6f86a50ec64daadb80fb6050868579835df276b5dcaaa112,sha256,yes,stage4-optimizer-o2-runtime/boot-A-2.log
+boot-A-3-map-1,o2,3,exit,0,status,yes,
+boot-A-3-map-1,o2,3,log.sha256,6a0fb09925e07bc387e0608807250bfc9ddc36305fc0bc8b6f5778d4f1e2cd82,sha256,yes,stage4-optimizer-o2-runtime/boot-A-3-map-1.log
+boot-A-3-map-2,o2,3,exit,0,status,yes,
+boot-A-3-map-2,o2,3,log.sha256,e5177e475ea5285e3ef24007f2f56598629882abfaf3f05341110b95643b0f77,sha256,yes,stage4-optimizer-o2-runtime/boot-A-3-map-2.log
+boot-A-3,o2,3,exit,0,status,yes,
+boot-A-3,o2,3,log.sha256,909136490e42bc35fd04367e60ed40c786f2f45132cd2563817912c40bac83cf,sha256,yes,stage4-optimizer-o2-runtime/boot-A-3.log
+boot-A-4-map-1,o2,4,exit,0,status,yes,
+boot-A-4-map-1,o2,4,log.sha256,51a4a1f31ff7952525bd7c59e3c8779c9908466432c7978546154bfdf00c9d45,sha256,yes,stage4-optimizer-o2-runtime/boot-A-4-map-1.log
+boot-A-4-map-2,o2,4,exit,0,status,yes,
+boot-A-4-map-2,o2,4,log.sha256,b1f7153d3881fa96c0228684272a52f54f9375bc5fb2e8029aee2f9f523b8c16,sha256,yes,stage4-optimizer-o2-runtime/boot-A-4-map-2.log
+boot-A-4,o2,4,exit,0,status,yes,
+boot-A-4,o2,4,log.sha256,89beed9967df9ee920391022772c04c330d3b75dc0abdacdee5cfb97ded8c91f,sha256,yes,stage4-optimizer-o2-runtime/boot-A-4.log
+boot-A-5-map-1,o2,5,exit,0,status,yes,
+boot-A-5-map-1,o2,5,log.sha256,dbeed55dcfffc001291da39c3eca7dca36ff110e9ad9c34e663cb6b57e25f402,sha256,yes,stage4-optimizer-o2-runtime/boot-A-5-map-1.log
+boot-A-5-map-2,o2,5,exit,0,status,yes,
+boot-A-5-map-2,o2,5,log.sha256,47573bcc93e665f852737db7fb175d16ac02e842de236d0a5d54adbd5620f3ee,sha256,yes,stage4-optimizer-o2-runtime/boot-A-5-map-2.log
+boot-A-5,o2,5,exit,0,status,yes,
+boot-A-5,o2,5,log.sha256,a939088652d0288328b5d87830713d0d7193a5b829e6ddd364dc9b6aff5d3398,sha256,yes,stage4-optimizer-o2-runtime/boot-A-5.log
+boot-B-1-map-1,o2,1,exit,0,status,yes,
+boot-B-1-map-1,o2,1,log.sha256,a892d4db65bcbada8d24a2f0e09b8f4444953c48ca79863b786c219278878e8b,sha256,yes,stage4-optimizer-o2-runtime/boot-B-1-map-1.log
+boot-B-1-map-2,o2,1,exit,0,status,yes,
+boot-B-1-map-2,o2,1,log.sha256,696b3b6fc7f3ed158f0fb438e6563191ddc2d8213c0c7a9669572308727753b0,sha256,yes,stage4-optimizer-o2-runtime/boot-B-1-map-2.log
+boot-B-1,o2,1,exit,0,status,yes,
+boot-B-1,o2,1,log.sha256,f88fda2e6a8cdb52d8b8d572aeb6898ca7be0a6f672818ae88a6ce54eeded04b,sha256,yes,stage4-optimizer-o2-runtime/boot-B-1.log
+boot-B-2-map-1,o2,2,exit,0,status,yes,
+boot-B-2-map-1,o2,2,log.sha256,d2e5762ecd55e724a351bdbce511a1227b1af1d088ac18e46e61b8a591790614,sha256,yes,stage4-optimizer-o2-runtime/boot-B-2-map-1.log
+boot-B-2-map-2,o2,2,exit,0,status,yes,
+boot-B-2-map-2,o2,2,log.sha256,11b84cd5f36cd48409526c28ec5af5a0f0e01e0f636be606342ef6d371b5db29,sha256,yes,stage4-optimizer-o2-runtime/boot-B-2-map-2.log
+boot-B-2,o2,2,exit,0,status,yes,
+boot-B-2,o2,2,log.sha256,a67c57e8c9c911c7ded97ee93c44e238a23fad43f45ddd3d4a70e803eea0ea53,sha256,yes,stage4-optimizer-o2-runtime/boot-B-2.log
+boot-B-3-map-1,o2,3,exit,0,status,yes,
+boot-B-3-map-1,o2,3,log.sha256,cb41a4a34533c7fae6a44512687b45903504b90397bac90e3513c1aa4c044522,sha256,yes,stage4-optimizer-o2-runtime/boot-B-3-map-1.log
+boot-B-3-map-2,o2,3,exit,0,status,yes,
+boot-B-3-map-2,o2,3,log.sha256,069c2500d29d126ef480c2940a2c0f98c8d0937a2d8e43eeb5217480538d49f9,sha256,yes,stage4-optimizer-o2-runtime/boot-B-3-map-2.log
+boot-B-3,o2,3,exit,0,status,yes,
+boot-B-3,o2,3,log.sha256,c3fb01b5e33036d148ab2dcc93fc2e722af927fc57537803e014d2253c482c3f,sha256,yes,stage4-optimizer-o2-runtime/boot-B-3.log
+boot-B-4-map-1,o2,4,exit,0,status,yes,
+boot-B-4-map-1,o2,4,log.sha256,3e8f1f4efd8975cd4886203102f414c26d23e996a5e9e153e7bf7eaefc5f4794,sha256,yes,stage4-optimizer-o2-runtime/boot-B-4-map-1.log
+boot-B-4-map-2,o2,4,exit,0,status,yes,
+boot-B-4-map-2,o2,4,log.sha256,cafcf9ebccbb4e434215fcd8a0ed57079f161a602552a68472db14051305fee9,sha256,yes,stage4-optimizer-o2-runtime/boot-B-4-map-2.log
+boot-B-4,o2,4,exit,0,status,yes,
+boot-B-4,o2,4,log.sha256,0f2e49b69c7f085ee2e1cad50bcb08f1f086e6fda7b78500078e914d8fd1ad78,sha256,yes,stage4-optimizer-o2-runtime/boot-B-4.log
+boot-B-5-map-1,o2,5,exit,0,status,yes,
+boot-B-5-map-1,o2,5,log.sha256,456be70c00e7c6139a8b1bf8b6ec30ac68467180d410e24c7abd8586f126ce5a,sha256,yes,stage4-optimizer-o2-runtime/boot-B-5-map-1.log
+boot-B-5-map-2,o2,5,exit,0,status,yes,
+boot-B-5-map-2,o2,5,log.sha256,9e52e0b571829a29cab7fbece1ad7fb3c847423d0bc1021dff695c407aa729b2,sha256,yes,stage4-optimizer-o2-runtime/boot-B-5-map-2.log
+boot-B-5,o2,5,exit,0,status,yes,
+boot-B-5,o2,5,log.sha256,a8cb5583b2cbca32676316b60ee11d89365a20ccc8de6a9acbd77480dbb843a7,sha256,yes,stage4-optimizer-o2-runtime/boot-B-5.log
+final-hashes,o2,0,exit,0,status,yes,
+final-hashes,o2,0,log.sha256,e37eede08607f8010482a6df909db808aae47b1c0771169e5c35404094adb5a1,sha256,yes,stage4-optimizer-o2-runtime/final-hashes.log
+host-msd-data-unlock,o2,0,exit,0,status,yes,
+host-msd-data-unlock,o2,0,log.sha256,211f404942f4a7956c342f65f6f947d614630d36abcfec7295ef0fed54819c32,sha256,yes,stage4-optimizer-o2-runtime/host-msd-data-unlock.log
+host-rauc-backend,o2,0,exit,0,status,yes,
+host-rauc-backend,o2,0,log.sha256,e276e49d923ce4bcf90844f5d11fb25e96ca22b3a1eb4aa3a8012ff14f347e6c,sha256,yes,stage4-optimizer-o2-runtime/host-rauc-backend.log
+host-rauc-buildroot,o2,0,exit,0,status,yes,
+host-rauc-buildroot,o2,0,log.sha256,27ca6feec64872ae56626e11cc156169f9c4b7da077dc6ce6df6849f552d9ee3,sha256,yes,stage4-optimizer-o2-runtime/host-rauc-buildroot.log
+host-rauc-pki,o2,0,exit,0,status,yes,
+host-rauc-pki,o2,0,log.sha256,42182a62c8a6163770929f7d7f99e46529471606d22853962efb861812826998,sha256,yes,stage4-optimizer-o2-runtime/host-rauc-pki.log
+host-rauc-update,o2,0,exit,1,status,no,read-only source mount prevented test fixture creation
+host-rauc-update,o2,0,log.sha256,946f7b035583f365d0ed2903a182fd80e888d2ba14a26e5af5374cc6c42365bb,sha256,yes,stage4-optimizer-o2-runtime/host-rauc-update.log
+qemu-version,o2,0,exit,0,status,yes,
+qemu-version,o2,0,log.sha256,ee30c7513dcaeb23f6d0cb809f2d95767faf20e45dd0f99123536c74c02adcaf,sha256,yes,stage4-optimizer-o2-runtime/qemu-version.log
+reads-A-1,o2,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-1,o2,0,log.sha256,4b749e449f5748bd5293c1b8d165155f869343fe467823759521edb2a69b519b,sha256,yes,stage4-optimizer-o2-runtime/reads-A-1.log
+reads-A-2,o2,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-2,o2,0,log.sha256,e84e1cb8a8c430c337d7be2a1d3cf21c9a841c963f1aa6f43b150f862c5da3d5,sha256,yes,stage4-optimizer-o2-runtime/reads-A-2.log
+reads-B-1,o2,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-1,o2,0,log.sha256,bb02979c7d9f3f1e3dc2e4bbd9a58e4c385d7ff05c66d55ecb33ac71a3362333,sha256,yes,stage4-optimizer-o2-runtime/reads-B-1.log
+reads-B-2,o2,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-2,o2,0,log.sha256,b5a124a6920b08d2d5585a48113f73b7b482aad93d57da9a4b99cdae6ca41299,sha256,yes,stage4-optimizer-o2-runtime/reads-B-2.log
+recovery-A,o2,0,exit,0,status,yes,
+recovery-A,o2,0,log.sha256,73ea3385f58cc72b84a417bdf4100b26b282aa4eb26f0d6470589d01a3deee8b,sha256,yes,stage4-optimizer-o2-runtime/recovery-A.log
+recovery-B,o2,0,exit,0,status,yes,
+recovery-B,o2,0,log.sha256,7d17378ebe36c5354a51d1a64c4fc71b34f6ea7dbdf0475c7088d8e4e07f245b,sha256,yes,stage4-optimizer-o2-runtime/recovery-B.log
+rootfs-map,o2,0,exit,0,status,yes,
+rootfs-map,o2,0,log.sha256,c6d843e60d192338b518f81a9cec5b782f8a9201fea60ae96f55cf9be7b0f0b3,sha256,yes,stage4-optimizer-o2-runtime/rootfs-map.log
+sd-writes,o2,0,exit,0,status,yes,
+sd-writes,o2,0,log.sha256,c798f101cbdd49bfb5a8bbc429726674f7e173816dd7a4348c95491a612b8329,sha256,yes,stage4-optimizer-o2-runtime/sd-writes.log
+inputs.sha256,o2,0,sdcard.img,ed53c7fe044a55365f00ce2c1ebc80df5217bba82242cc378e4bb07a8f84341f,sha256,yes,
+inputs.sha256,o2,0,rootfs.squashfs,fa0b23e4c98e9eeb9e28b16eeb1922eb46c0d041c24f10dd9a5be1eb5b72925a,sha256,yes,
+inputs.sha256,o2,0,Image,4fb57bec0ef55a3a9f20cbd02adb41095877820d80a9c293a55fa01e6485193f,sha256,yes,
+inputs.sha256,o2,0,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
+inputs.sha256,o2,0,msd-update.raucb,5961e98e3db0c2ef9aa75a2929e8c60147b03977ad3a5148ee5d4485123704a5,sha256,yes,
+inputs.sha256,o2,0,.config,3503d37febdd79d73ee79294e538671b17217c7d8c8d4e988c4da3b328840635,sha256,yes,
+inputs.sha256,o2,0,source.commit,065ae4d412db470ee76567f41eb13c2da1d06e53104203c78d225f22d499f202,sha256,yes,
+inputs.sha256,o2,0,experiment_defconfig,2f8564e8312751f285756e86eea23b65eb2e0d20fb30f0df7f646a3de3a8c3e9,sha256,yes,
+inputs.sha256,o2,0,external.mk,2632521b088fbd71b5a5f0d24aec3fd1d00d06a1d28aff7763779bed445400a8,sha256,yes,
+elf.sha256,o2,0,rauc,2c510ffed330ac5e219faf20f68533ffec84f9f8a54ac0df41d56c0bf3421bc9,sha256,yes,
+elf.sha256,o2,0,libcrypto.so.3,0c5290de150372e4b6ce5ced9b38f0ea7eb3293711a82f417830c01e53db9a47,sha256,yes,
+elf.sha256,o2,0,libssl.so.3,ce04f19521504bd7408f90833d8b7614b6f354f57f84617bb90026ad328c797d,sha256,yes,
+elf.sha256,o2,0,msd-auth,4f78cf80465bcce843abfa236ba011a127906506a7c50a28a3712510d14cb08d,sha256,yes,
+elf.sha256,o2,0,msd-data-unlock,fa4ad99f09335e00dc24ad8467c5ffa40f593be6bbe8813ec14bf8bf204547cf,sha256,yes,
+elf.sha256,o2,0,msd-data-boot,000850ec811b6b4ba446ac53e9e79e48a72b676d1cbb6b51c328d1a3792a1ed2,sha256,yes,
+build-archive.sha256,o2,0,build-evidence.tar.gz,6e4861492e09708c0857bd6613e7e0a2fd02997829d3275bc76da8d64f4dd7ee,sha256,yes,
+build,o2,0,log.sha256,39659753ac587cb67a769ed1df456c5b34d307ee7639c6683367234afa85e292,sha256,yes,stage4-optimizer-o2/build-evidence.sha256
+probes.sha256,o2,0,write-inventory-product.py,1839db231b85dc35ce3eaf509cd6e43dbafd56d9cf804a5e995d8ad3f4578532,sha256,yes,
+probes.sha256,o2,0,guest-random-control.sh,b68d6d7234ec3c6df881a573a0876a5b25c2551d271814f7e1388d0939f052b0,sha256,yes,
+probes.sha256,o2,0,optimizer-trace.sh,85a05e76b83fe200ceb6b1f9bbd9adee53581d71586292b1f743ccc7f20b2b75,sha256,yes,
+probes.sha256,o2,0,squashfs-map.py,ef68a641bf548f97e1d809d834c457f38c6362daf2d8c960d99a2e427e7c46c3,sha256,yes,
+build,o2,0,log.sha256,5508dd158cc356f794ef8665cc13affe39696b96dc3b5f2a2d659ec01bbf7d0c,sha256,yes,stage4-optimizer-o2/elf.readelf
+build,o2,0,log.sha256,ee1e065c1a021f6273869eba0b06ca7983a69a413e4fd7ebd03e27105c4b815a,sha256,yes,stage4-optimizer-o2/build-tools.log
+elf,o2,0,rauc,394272,B,yes,
+elf,o2,0,libcrypto.so.3,5503600,B,yes,
+elf,o2,0,libssl.so.3,1035832,B,yes,
+elf,o2,0,msd-auth,34672,B,yes,
+elf,o2,0,msd-data-unlock,26480,B,yes,
+elf,o2,0,msd-data-boot,30824,B,yes,
+elf,o2,0,total,7025680,B,yes,
+image,o2,0,sdcard.img,1241513984,B,yes,
+image,o2,0,rootfs.squashfs,27074560,B,yes,
+image,o2,0,Image,19257856,B,yes,
+image,o2,0,msd-update.raucb,36467410,B,yes,
+effective-commands,o2,0,helper.msd-auth,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,o2,0,helper.msd-data-boot,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,o2,0,helper.msd-data-unlock,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,o2,0,openssl.compile,1788,commands,yes,"{('-O2', ()): 1788}"
+effective-commands,o2,0,openssl.link.libcrypto.so.3,1,commands,yes,"{('-O2', ()): 1}"
+effective-commands,o2,0,openssl.link.libssl.so.3,1,commands,yes,"{('-O2', ()): 1}"
+effective-commands,o2,0,rauc.compile,36,commands,yes,"{('-O2', ()): 36}"
+effective-commands,o2,0,rauc.link,1,commands,yes,"{('-', ()): 1}"
+qemu-version,o2,0,qemu-system-aarch64,23cbc528607cf91c6344408b0b51611f6e6494697667fa371256cc82c875647f,sha256,yes,
+write-inventory-product,o2,0,mmcblk0.write_sectors,79128,sector512,yes,phase=boot;uptime=409.3;stat=    4831        0  1073146   272696      245     1211    79128    48178        0   289612   320875        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=     558        0    19924    12279        0        0        0        0        0    12048    12279        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=boot;uptime=409.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=boot;uptime=409.3;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=409.85;stat=    4831        0  1073146   272696      245     1211    79128    48178        0   289612   320875        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=     558        0    19924    12279        0        0        0        0        0    12048    12279        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=409.85;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=409.85;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=530.63;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=530.63;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=530.63;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=531.2;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=531.2;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=531.2;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=651.81;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=651.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=651.81;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=652.45;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=652.45;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=652.45;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=773.13;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=773.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=773.13;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=773.81;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=773.81;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=773.81;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=894.55;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=894.55;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=894.55;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=895.21;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=895.21;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=895.21;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=1015.95;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=1015.95;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=1015.95;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-before;uptime=1016.62;stat=    4833        0  1073158   272714      245     1211    79128    48178        0   289628   320893        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=     560        0    19936    12297        0        0        0        0        0    12064    12297        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-before;uptime=1016.62;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-before;uptime=1016.62;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-after;uptime=1017.61;stat=    4841        0  1073192   272770      245     1211    79128    48178        0   289684   320948        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=     568        0    19970    12352        0        0        0        0        0    12120    12352        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-after;uptime=1017.61;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-after;uptime=1017.61;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0.write_sectors,79128,sector512,yes,phase=disk-before;uptime=1018.3;stat=    4841        0  1073192   272770      245     1211    79128    48178        0   289684   320948        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=     568        0    19970    12352        0        0        0        0        0    12120    12352        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-before;uptime=1018.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=disk-before;uptime=1018.3;stat=    4224        0  1051862   259659      243     1211    79112    48144        0   281020   307804        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0.write_sectors,83360,sector512,yes,phase=disk-after;uptime=1020.6;stat=    4841        0  1073192   272770      256     1221    83360    51759        0   290932   324529        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=     568        0    19970    12352        0        0        0        0        0    12120    12352        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-after;uptime=1020.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,o2,0,mmcblk0p7.write_sectors,83344,sector512,yes,phase=disk-after;uptime=1020.6;stat=    4224        0  1051862   259659      254     1221    83344    51725        0   282448   311384        0        0        0        0        0        0
+boot-A-1,o2,1,ready,431,s,yes,fresh
+boot-A-1-map-1,o2,1,rootfs_partition_read_bytes,10518528,B,yes,fresh
+boot-A-1-map-1,o2,1,log.sha256,52efa2c3e6fbadd7aa3d56a9e805d59034e69f2ff85b3e78bfc6aa01f1e6838f,sha256,yes,stage4-optimizer-o2-runtime/boot-A-1/sd-trace-1.log
+boot-A-2,o2,2,ready,468,s,yes,fresh
+boot-A-2-map-1,o2,2,rootfs_partition_read_bytes,10493952,B,yes,fresh
+boot-A-2-map-1,o2,2,log.sha256,eabe98f79a53c49421b2984412cec3c8b88b704b87855afa01e223371240d2d9,sha256,yes,stage4-optimizer-o2-runtime/boot-A-2/sd-trace-1.log
+boot-A-3,o2,3,ready,427,s,yes,fresh
+boot-A-3-map-1,o2,3,rootfs_partition_read_bytes,10541056,B,yes,fresh
+boot-A-3-map-1,o2,3,log.sha256,b1c4d7b4922d714d356f79ff4987a324d26fc65188eac52b565f17b8ac84c6c6,sha256,yes,stage4-optimizer-o2-runtime/boot-A-3/sd-trace-1.log
+boot-A-4,o2,4,ready,460,s,yes,fresh
+boot-A-4-map-1,o2,4,rootfs_partition_read_bytes,10506240,B,yes,fresh
+boot-A-4-map-1,o2,4,log.sha256,25d013d51bc1d719727aff34f771f64b05c499dc2eca54f590592da00387804b,sha256,yes,stage4-optimizer-o2-runtime/boot-A-4/sd-trace-1.log
+boot-A-5,o2,5,ready,455,s,yes,fresh
+boot-A-5-map-1,o2,5,rootfs_partition_read_bytes,10493952,B,yes,fresh
+boot-A-5-map-1,o2,5,log.sha256,9a14281b583e1c8f66e292da7d5da3f55ae5371ad097bec3cff55de94a44c993,sha256,yes,stage4-optimizer-o2-runtime/boot-A-5/sd-trace-1.log
+boot-A-1,o2,1,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-A-1,o2,1,rootfs_unique_percent,29.65,%,yes,fresh
+boot-A-1,o2,1,files_with_blocks_read,37,count,yes,fresh
+boot-A-1,o2,1,first_read_names,869,count,yes,fresh
+boot-A-1,o2,1,first_read_order_sha256,efb48d5ab51e3b1f32cedfc5281f46a593b6325a9fb9d091a69e321136ff8582,sha256,yes,fresh
+boot-A-1,o2,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_directory-table,27590,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_export-table,533,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_file,6069328,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_fragment,1903752,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_fragment-table,860,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_id-table,22,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_inode-table,23452,B,yes,fresh
+boot-A-1,o2,1,unique_bytes_superblock,96,B,yes,fresh
+boot-A-2,o2,2,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-A-2,o2,2,rootfs_unique_percent,29.65,%,yes,fresh
+boot-A-2,o2,2,files_with_blocks_read,37,count,yes,fresh
+boot-A-2,o2,2,first_read_names,869,count,yes,fresh
+boot-A-2,o2,2,first_read_order_sha256,f1f5cbb5f15093357334f8c22fb731ca08cdd2bc53e97bc5119d265c97449866,sha256,yes,fresh
+boot-A-2,o2,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_directory-table,27590,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_export-table,533,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_file,6069328,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_fragment,1903752,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_fragment-table,860,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_id-table,22,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_inode-table,23452,B,yes,fresh
+boot-A-2,o2,2,unique_bytes_superblock,96,B,yes,fresh
+boot-A-3,o2,3,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-A-3,o2,3,rootfs_unique_percent,29.65,%,yes,fresh
+boot-A-3,o2,3,files_with_blocks_read,37,count,yes,fresh
+boot-A-3,o2,3,first_read_names,869,count,yes,fresh
+boot-A-3,o2,3,first_read_order_sha256,75665ec3573c95c976c4d6caa3c5648bab92054cea99a6c9f59a223b2456642b,sha256,yes,fresh
+boot-A-3,o2,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_directory-table,27590,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_export-table,533,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_file,6069328,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_fragment,1903752,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_fragment-table,860,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_id-table,22,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_inode-table,23452,B,yes,fresh
+boot-A-3,o2,3,unique_bytes_superblock,96,B,yes,fresh
+boot-A-4,o2,4,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-A-4,o2,4,rootfs_unique_percent,29.65,%,yes,fresh
+boot-A-4,o2,4,files_with_blocks_read,37,count,yes,fresh
+boot-A-4,o2,4,first_read_names,869,count,yes,fresh
+boot-A-4,o2,4,first_read_order_sha256,04a567a6652df03a4a97bea8c2c60e221575af0c56d9ccff8ad8a9c4925843af,sha256,yes,fresh
+boot-A-4,o2,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_directory-table,27590,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_export-table,533,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_file,6069328,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_fragment,1903752,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_fragment-table,860,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_id-table,22,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_inode-table,23452,B,yes,fresh
+boot-A-4,o2,4,unique_bytes_superblock,96,B,yes,fresh
+boot-A-5,o2,5,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-A-5,o2,5,rootfs_unique_percent,29.65,%,yes,fresh
+boot-A-5,o2,5,files_with_blocks_read,37,count,yes,fresh
+boot-A-5,o2,5,first_read_names,869,count,yes,fresh
+boot-A-5,o2,5,first_read_order_sha256,25ac95a3db694a7e90e18dd557f64119d8bc4208e63b39afc78ccee6bad6b876,sha256,yes,fresh
+boot-A-5,o2,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_directory-table,27590,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_export-table,533,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_file,6069328,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_fragment,1903752,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_fragment-table,860,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_id-table,22,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_inode-table,23452,B,yes,fresh
+boot-A-5,o2,5,unique_bytes_superblock,96,B,yes,fresh
+boot-A-1,o2,1,ready,72,s,yes,ready restart
+boot-A-1-map-2,o2,1,rootfs_partition_read_bytes,9311232,B,yes,ready restart
+boot-A-1-map-2,o2,1,log.sha256,4f93c937e3911f9a03c8ef3ec0ca26a071724aff877901eaf032f9de815e31c9,sha256,yes,stage4-optimizer-o2-runtime/boot-A-1/sd-trace-2.log
+boot-A-2,o2,2,ready,70,s,yes,ready restart
+boot-A-2-map-2,o2,2,rootfs_partition_read_bytes,9294848,B,yes,ready restart
+boot-A-2-map-2,o2,2,log.sha256,86f6b436af95f594fb8fe1a02773d4ba1805424f63ad2e27565d1204623e0dc1,sha256,yes,stage4-optimizer-o2-runtime/boot-A-2/sd-trace-2.log
+boot-A-3,o2,3,ready,72,s,yes,ready restart
+boot-A-3-map-2,o2,3,rootfs_partition_read_bytes,9283584,B,yes,ready restart
+boot-A-3-map-2,o2,3,log.sha256,f20c8bc61ca71ff210fbf6dde90f79782722b4adff00291626482e255a5a8975,sha256,yes,stage4-optimizer-o2-runtime/boot-A-3/sd-trace-2.log
+boot-A-4,o2,4,ready,73,s,yes,ready restart
+boot-A-4-map-2,o2,4,rootfs_partition_read_bytes,9302016,B,yes,ready restart
+boot-A-4-map-2,o2,4,log.sha256,8025ec5c696e765e1960e346ea0d5c6d05adb877ba8ad82108cc9c457ce09df1,sha256,yes,stage4-optimizer-o2-runtime/boot-A-4/sd-trace-2.log
+boot-A-5,o2,5,ready,52,s,yes,ready restart
+boot-A-5-map-2,o2,5,rootfs_partition_read_bytes,9282560,B,yes,ready restart
+boot-A-5-map-2,o2,5,log.sha256,52bf654a091df72a2721d8c9be67faed1295d8bd007a24575872f466b0502b16,sha256,yes,stage4-optimizer-o2-runtime/boot-A-5/sd-trace-2.log
+boot-A-1,o2,1,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-A-1,o2,1,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-A-1,o2,1,files_with_blocks_read,35,count,yes,ready restart
+boot-A-1,o2,1,first_read_names,866,count,yes,ready restart
+boot-A-1,o2,1,first_read_order_sha256,a41250e19b0d641d516068c0ab430a19a909aff04ae5880eed8d770380a81602,sha256,yes,ready restart
+boot-A-1,o2,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_export-table,533,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_file,5561527,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-A-1,o2,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-2,o2,2,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-A-2,o2,2,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-A-2,o2,2,files_with_blocks_read,35,count,yes,ready restart
+boot-A-2,o2,2,first_read_names,866,count,yes,ready restart
+boot-A-2,o2,2,first_read_order_sha256,92bacbf2c4687dfcb98594ccece8ff767b3bf88cc44b842d22cefc3753c8683c,sha256,yes,ready restart
+boot-A-2,o2,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_export-table,533,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_file,5561527,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-A-2,o2,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-3,o2,3,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-A-3,o2,3,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-A-3,o2,3,files_with_blocks_read,35,count,yes,ready restart
+boot-A-3,o2,3,first_read_names,866,count,yes,ready restart
+boot-A-3,o2,3,first_read_order_sha256,0399f2b61f59332716c79e8d1916148d5062ae61868198f1dc5c7b6541da48ec,sha256,yes,ready restart
+boot-A-3,o2,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_export-table,533,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_file,5561527,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-A-3,o2,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-4,o2,4,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-A-4,o2,4,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-A-4,o2,4,files_with_blocks_read,35,count,yes,ready restart
+boot-A-4,o2,4,first_read_names,866,count,yes,ready restart
+boot-A-4,o2,4,first_read_order_sha256,a41250e19b0d641d516068c0ab430a19a909aff04ae5880eed8d770380a81602,sha256,yes,ready restart
+boot-A-4,o2,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_export-table,533,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_file,5561527,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-A-4,o2,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-5,o2,5,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-A-5,o2,5,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-A-5,o2,5,files_with_blocks_read,35,count,yes,ready restart
+boot-A-5,o2,5,first_read_names,866,count,yes,ready restart
+boot-A-5,o2,5,first_read_order_sha256,736990504a47d3976d88bcac9e2677092c69714c054369352da93d4716b66583,sha256,yes,ready restart
+boot-A-5,o2,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_export-table,533,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_file,5561527,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-A-5,o2,5,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-1,o2,1,ready,433,s,yes,fresh
+boot-B-1-map-1,o2,1,rootfs_partition_read_bytes,10506240,B,yes,fresh
+boot-B-1-map-1,o2,1,log.sha256,2297d4bcc08aff3eb900265c8f33d6536b6f18e4e25b66babb43b38c5de3c8dc,sha256,yes,stage4-optimizer-o2-runtime/boot-B-1/sd-trace-1.log
+boot-B-2,o2,2,ready,467,s,yes,fresh
+boot-B-2-map-1,o2,2,rootfs_partition_read_bytes,10259456,B,yes,fresh
+boot-B-2-map-1,o2,2,log.sha256,b4c30c49adc59885f275747a5c7f59d0f37ea0d44e76552efdb338afec6c73e1,sha256,yes,stage4-optimizer-o2-runtime/boot-B-2/sd-trace-1.log
+boot-B-3,o2,3,ready,436,s,yes,fresh
+boot-B-3-map-1,o2,3,rootfs_partition_read_bytes,10600448,B,yes,fresh
+boot-B-3-map-1,o2,3,log.sha256,b8821f24904127f28e49ae78424db67b803bf44ae0acb25c278bf363717d7dbb,sha256,yes,stage4-optimizer-o2-runtime/boot-B-3/sd-trace-1.log
+boot-B-4,o2,4,ready,427,s,yes,fresh
+boot-B-4-map-1,o2,4,rootfs_partition_read_bytes,10592256,B,yes,fresh
+boot-B-4-map-1,o2,4,log.sha256,da347f384e897325d53cab538fcc294c642cb29a3edee70a2e1209089dbd9c22,sha256,yes,stage4-optimizer-o2-runtime/boot-B-4/sd-trace-1.log
+boot-B-5,o2,5,ready,462,s,yes,fresh
+boot-B-5-map-1,o2,5,rootfs_partition_read_bytes,10720256,B,yes,fresh
+boot-B-5-map-1,o2,5,log.sha256,e2c37083da6a6a86b57c657fbc96ec3c343c29b70f09d2bae5781bb0bb65c8c4,sha256,yes,stage4-optimizer-o2-runtime/boot-B-5/sd-trace-1.log
+boot-B-1,o2,1,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-B-1,o2,1,rootfs_unique_percent,29.65,%,yes,fresh
+boot-B-1,o2,1,files_with_blocks_read,37,count,yes,fresh
+boot-B-1,o2,1,first_read_names,869,count,yes,fresh
+boot-B-1,o2,1,first_read_order_sha256,f1f5cbb5f15093357334f8c22fb731ca08cdd2bc53e97bc5119d265c97449866,sha256,yes,fresh
+boot-B-1,o2,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_directory-table,27590,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_export-table,533,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_file,6069328,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_fragment,1903752,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_fragment-table,860,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_id-table,22,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_inode-table,23452,B,yes,fresh
+boot-B-1,o2,1,unique_bytes_superblock,96,B,yes,fresh
+boot-B-2,o2,2,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-B-2,o2,2,rootfs_unique_percent,29.65,%,yes,fresh
+boot-B-2,o2,2,files_with_blocks_read,37,count,yes,fresh
+boot-B-2,o2,2,first_read_names,869,count,yes,fresh
+boot-B-2,o2,2,first_read_order_sha256,75665ec3573c95c976c4d6caa3c5648bab92054cea99a6c9f59a223b2456642b,sha256,yes,fresh
+boot-B-2,o2,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_directory-table,27590,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_export-table,533,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_file,6069328,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_fragment,1903752,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_fragment-table,860,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_id-table,22,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_inode-table,23452,B,yes,fresh
+boot-B-2,o2,2,unique_bytes_superblock,96,B,yes,fresh
+boot-B-3,o2,3,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-B-3,o2,3,rootfs_unique_percent,29.65,%,yes,fresh
+boot-B-3,o2,3,files_with_blocks_read,37,count,yes,fresh
+boot-B-3,o2,3,first_read_names,869,count,yes,fresh
+boot-B-3,o2,3,first_read_order_sha256,25ac95a3db694a7e90e18dd557f64119d8bc4208e63b39afc78ccee6bad6b876,sha256,yes,fresh
+boot-B-3,o2,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_directory-table,27590,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_export-table,533,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_file,6069328,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_fragment,1903752,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_fragment-table,860,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_id-table,22,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_inode-table,23452,B,yes,fresh
+boot-B-3,o2,3,unique_bytes_superblock,96,B,yes,fresh
+boot-B-4,o2,4,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-B-4,o2,4,rootfs_unique_percent,29.65,%,yes,fresh
+boot-B-4,o2,4,files_with_blocks_read,37,count,yes,fresh
+boot-B-4,o2,4,first_read_names,869,count,yes,fresh
+boot-B-4,o2,4,first_read_order_sha256,8f074b688f0b918d1c23c9640523856aee4bed3f9e84c69e4f013edbd2af5cee,sha256,yes,fresh
+boot-B-4,o2,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_directory-table,27590,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_export-table,533,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_file,6069328,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_fragment,1903752,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_fragment-table,860,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_id-table,22,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_inode-table,23452,B,yes,fresh
+boot-B-4,o2,4,unique_bytes_superblock,96,B,yes,fresh
+boot-B-5,o2,5,rootfs_unique_bytes,8026112,B,yes,fresh
+boot-B-5,o2,5,rootfs_unique_percent,29.65,%,yes,fresh
+boot-B-5,o2,5,files_with_blocks_read,37,count,yes,fresh
+boot-B-5,o2,5,first_read_names,869,count,yes,fresh
+boot-B-5,o2,5,first_read_order_sha256,e9072f70b13103163e5d559861dac5cdf52016e017ec8d4a8a791f035b28901e,sha256,yes,fresh
+boot-B-5,o2,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_directory-table,27590,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_export-table,533,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_file,6069328,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_fragment,1903752,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_fragment-table,860,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_id-table,22,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_inode-table,23452,B,yes,fresh
+boot-B-5,o2,5,unique_bytes_superblock,96,B,yes,fresh
+boot-B-1,o2,1,ready,72,s,yes,ready restart
+boot-B-1-map-2,o2,1,rootfs_partition_read_bytes,9299968,B,yes,ready restart
+boot-B-1-map-2,o2,1,log.sha256,204f582c696a5a35f735f8846b1e6db6a170f734b13a9ec6fefbbda94d2f26c6,sha256,yes,stage4-optimizer-o2-runtime/boot-B-1/sd-trace-2.log
+boot-B-2,o2,2,ready,72,s,yes,ready restart
+boot-B-2-map-2,o2,2,rootfs_partition_read_bytes,9283584,B,yes,ready restart
+boot-B-2-map-2,o2,2,log.sha256,ce27c84c09d00bf1a37916a7150b67029d95300a0d18d377aa3a4781f11ebe9a,sha256,yes,stage4-optimizer-o2-runtime/boot-B-2/sd-trace-2.log
+boot-B-3,o2,3,ready,71,s,yes,ready restart
+boot-B-3-map-2,o2,3,rootfs_partition_read_bytes,9302016,B,yes,ready restart
+boot-B-3-map-2,o2,3,log.sha256,8652f747c6c2b0b84f241d3290c0e195b3905035122a2a9c129c1b9c51650a75,sha256,yes,stage4-optimizer-o2-runtime/boot-B-3/sd-trace-2.log
+boot-B-4,o2,4,ready,69,s,yes,ready restart
+boot-B-4-map-2,o2,4,rootfs_partition_read_bytes,9298944,B,yes,ready restart
+boot-B-4-map-2,o2,4,log.sha256,86d70f870c7835bc56bb6f48557d9ae0e69aaef9d7a94935775c8b160f333157,sha256,yes,stage4-optimizer-o2-runtime/boot-B-4/sd-trace-2.log
+boot-B-5,o2,5,ready,57,s,yes,ready restart
+boot-B-5-map-2,o2,5,rootfs_partition_read_bytes,9289728,B,yes,ready restart
+boot-B-5-map-2,o2,5,log.sha256,acdbf30764fffef2da38247d542b582523524961fe2f242158d6e1294192a7d8,sha256,yes,stage4-optimizer-o2-runtime/boot-B-5/sd-trace-2.log
+boot-B-1,o2,1,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-B-1,o2,1,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-B-1,o2,1,files_with_blocks_read,35,count,yes,ready restart
+boot-B-1,o2,1,first_read_names,866,count,yes,ready restart
+boot-B-1,o2,1,first_read_order_sha256,9cd09bfaaa534fca975c6dbf0a923113fc687a0b307807e256bba0fd61fae83b,sha256,yes,ready restart
+boot-B-1,o2,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_export-table,533,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_file,5561527,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-B-1,o2,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-2,o2,2,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-B-2,o2,2,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-B-2,o2,2,files_with_blocks_read,35,count,yes,ready restart
+boot-B-2,o2,2,first_read_names,866,count,yes,ready restart
+boot-B-2,o2,2,first_read_order_sha256,425ebf7a6df025a5eed01e4ade91917a6adf1a1d09845d2c96459a13da96ccc0,sha256,yes,ready restart
+boot-B-2,o2,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_export-table,533,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_file,5561527,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-B-2,o2,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-3,o2,3,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-B-3,o2,3,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-B-3,o2,3,files_with_blocks_read,35,count,yes,ready restart
+boot-B-3,o2,3,first_read_names,866,count,yes,ready restart
+boot-B-3,o2,3,first_read_order_sha256,a8a80ef757cdeddd292b2937f417f23b9f8bd220aa38f35a50032b1c90fc4d06,sha256,yes,ready restart
+boot-B-3,o2,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_export-table,533,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_file,5561527,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-B-3,o2,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-4,o2,4,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-B-4,o2,4,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-B-4,o2,4,files_with_blocks_read,35,count,yes,ready restart
+boot-B-4,o2,4,first_read_names,866,count,yes,ready restart
+boot-B-4,o2,4,first_read_order_sha256,736990504a47d3976d88bcac9e2677092c69714c054369352da93d4716b66583,sha256,yes,ready restart
+boot-B-4,o2,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_export-table,533,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_file,5561527,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-B-4,o2,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-5,o2,5,rootfs_unique_bytes,7470080,B,yes,ready restart
+boot-B-5,o2,5,rootfs_unique_percent,27.59,%,yes,ready restart
+boot-B-5,o2,5,files_with_blocks_read,35,count,yes,ready restart
+boot-B-5,o2,5,first_read_names,866,count,yes,ready restart
+boot-B-5,o2,5,first_read_order_sha256,31c42a426b20d570a72a02770a6312a76e6f7f8c1f996c005929a256a0104e1b,sha256,yes,ready restart
+boot-B-5,o2,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_directory-table,27590,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_export-table,533,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_file,5561527,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_fragment,1855521,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_fragment-table,860,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_inode-table,23452,B,yes,ready restart
+boot-B-5,o2,5,unique_bytes_superblock,96,B,yes,ready restart
