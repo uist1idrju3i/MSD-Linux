@@ -49,6 +49,10 @@ S17の手法と取得済み出典は[読み取り専用領域とFS](../storage/f
 
 ## 検証ツールと実行境界
 
+S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
+[解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、
+独立起動のRT遅延を確認しました。実機で許容できる遅延は判断できず、どちらも製品への採用は保留です。
+
 製品buildはbaselineの最終Buildroot/kernel設定・生成物hashを保存してから一つずつ比較します。
 [起動script](../../../board/cardputerzero/qemu/run-qemu.sh)の既定機種は`raspi3ap`で、`raspi3b`も選択できます。
 QEMUでrootfs・init・更新・watchdogを試しても、GPU firmware、実tryboot、CM0周辺回路・電断・SD性能は確認できません。
