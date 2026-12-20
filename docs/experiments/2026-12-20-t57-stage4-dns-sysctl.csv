@@ -69,3 +69,27 @@ inputs,both,0,rootfs.squashfs,f372473aede9d005da2d074a51af27ba1ed3c4d30f97cdf041
 inputs,both,0,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
 inputs,both,0,qemu.py,263093c6c116490987f94dfa313142d2b9078a5514bb8470894aad8ad0149f71,sha256,yes,
 inputs,both,0,stage4-dns-sysctl.py,f07cad5b0725d1ac14d945ed8d6683dfee97daed5ef0066e79963082caacec74,sha256,yes,
+dns-pid-scan-A,A,1,exit,1,status,no,probe assembly
+dns-pid-scan-B,B,1,exit,1,status,no,probe assembly
+dns-pid-scan-A,A,1,log.sha256,7d3a4f71009b19db2cc608a270b474e304cb2ab873e0d6c6d1a054540c5f08f7,sha256,yes,driver
+dns-pid-scan-B,B,1,log.sha256,7d3a4f71009b19db2cc608a270b474e304cb2ab873e0d6c6d1a054540c5f08f7,sha256,yes,driver
+dns-pid-scan-A,A,2,exit,1,status,no,unbound-process
+dns-pid-scan-B,B,2,exit,1,status,no,unbound-process
+dns-pid-scan-A,A,2,seconds,571,s,yes,
+dns-pid-scan-B,B,2,seconds,582,s,yes,
+dns-pid-scan-A,A,2,scan.begin,542.72,s,yes,
+dns-pid-scan-B,B,2,scan.begin,553.14,s,yes,
+dns-pid-scan-A,A,2,old.last_observed,543.091729056,s,yes,pid=653
+dns-pid-scan-B,B,2,old.last_observed,554.098972768,s,yes,pid=655
+dns-pid-scan-A,A,2,new.first_observed,543.485616720,s,yes,pid=682
+dns-pid-scan-B,B,2,new.first_observed,554.387719328,s,yes,pid=688
+dns-pid-scan-A,A,2,old.unreadable,551.76,s,yes,pid=653
+dns-pid-scan-B,B,2,old.unreadable,561.71,s,yes,pid=655
+dns-pid-scan-A,A,2,scan.end,554.48,s,yes,seen=0
+dns-pid-scan-B,B,2,scan.end,564.46,s,yes,seen=0
+dns-pid-scan-A,A,2,log.sha256,85efd876be7cf742d107aa49a448c27d1cad6698ba070381e50457e6782786a3,sha256,yes,serial
+dns-pid-scan-B,B,2,log.sha256,6921d26449cec5aea1bf6d7dfaff07d563197c61a8adeff8426ca15b66763d8a,sha256,yes,serial
+dns-pid-scan-A,A,2,log.sha256,5dbce39cec0efbe20be390c59ebc6ffc1ab55730a88482128ff8c9d90f976473,sha256,yes,driver
+dns-pid-scan-B,B,2,log.sha256,a3cd8878a3c15323921a1ec0c34b69a6992981f59e1d457a825f560e216c55b2,sha256,yes,driver
+dns-pid-scan,both,2,probes.sha256,a86a76d35ae030057d27846f84185a44105c81a9a31def34d00b5791513acd6a,sha256,yes,
+dns-pid-scan,both,2,hashes.verified,9,count,yes,
