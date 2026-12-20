@@ -13,6 +13,7 @@
 [ページテーブル検査の実験](../../experiments/2026-12-20-t57-stage4-page-table.md)では、QEMUで回復とSD書き込みの条件を満たした。RTのA/A対照には起動間のばらつきがあり、候補のAで基準を超える最大遅延を記録したため、採用は保留する。
 [解放時ゼロ化の実験](../../experiments/2026-12-20-t57-stage4-free-zero.md)では、QEMUで回復とSD書き込みの条件を満たした。測定した負荷では両スロットで解放時間が延び、RTの許容差も未設定のため、採用は保留する。
 [DNS・時刻サービスの実験](../../experiments/2026-12-20-t57-stage4-daemons.md)でQEMUの実行時権限を採取した。[追試](../../experiments/2026-12-20-t57-stage4-dns-sysctl.md)は両スロットとも問い合わせ前のUnboundプロセス確認で停止した。sysctlは実効値を採取したが、設定変更は保留する。
+[sysctl強化候補の製品試験](../../experiments/2026-12-20-t57-stage4-sysctl-candidate.md)では13項目を読み戻し、回復、DNS fixture、時刻同期を確認した。公開DNS試験は両スロットともプロセス確認で停止したため、設定の採用は保留する。
 
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
@@ -64,7 +65,9 @@
 `-O2`、部分LTO、SquashFSの候補を構築したが、製品の動作と速度の比較は未完了のため採用していない。
 [最適化比較の製品基準](../../experiments/2026-12-20-t57-stage4-optimizer-baseline.md)では、現行構成のA/B起動と回復、読み出し、書き込みを測定した。
 [OpenSSL・RAUCの `-O2` 比較](../../experiments/2026-12-20-t57-stage4-optimizer-o2.md)では、製品サイズの増加を確認し、採用を保留した。
+[同じ範囲の `-Oz` 比較](../../experiments/2026-12-20-t57-stage4-optimizer-oz.md)では生成物の縮小を確認した。実機の性能は未計測で、採用を保留した。
 [部分LTOの製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-partial-lto.md)では、対象3本のELFの合計が縮小したが、rootfsと更新bundleのサイズは変わらなかった。採用は保留。
 [SquashFS level 19の製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-squashfs-level19.md)ではrootfsと更新bundleが縮小せず、採用を保留した。
+[SquashFS 512 KiBの製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-squashfs-512k.md)では生成物が縮小した一方、起動時の読み出しが増えたため、採用を保留した。
 [コンパイラーの保護とCPU指定](../../experiments/2026-12-20-t57-stage4-compiler-options.md)では、`-fhardened` を予備試験で見送り、配布ヘルパー3本のCPU指定を追跡した。PGOは実機データ待ち。
 R17/R18の静的棚卸しはR30全体の完成を待たず進められる。性能比較はR30の観測contractと入力/負対照を先に揃える。新しいbuildの許可、QEMU/実機の受入、固定版更新はこの文書だけでは実行しない。

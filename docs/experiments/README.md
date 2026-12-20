@@ -59,8 +59,10 @@
 - [task 57の最適化候補の予備比較](2026-12-19-t57-stage4-optimization-screen.md)：`-O2`、部分LTO、SquashFSを個別に比較。製品は未変更。
 - [task 57の最適化比較の製品基準](2026-12-20-t57-stage4-optimizer-baseline.md)：現行構成の実効引数、A/B起動・回復、読み出し、書き込みを記録。
 - [task 57のOpenSSL・RAUCの最適化比較](2026-12-20-t57-stage4-optimizer-o2.md)：`-O2` の製品サイズ、A/B、SD書き込みを比較。採用保留。
+- [task 57のOpenSSL・RAUCの `-Oz` 製品比較](2026-12-20-t57-stage4-optimizer-oz.md)：`-Os`・`-O2` と生成物を比較。採用保留。
 - [task 57の部分LTO製品比較](2026-12-20-t57-stage4-optimizer-partial-lto.md)：データ解錠パッケージ3本の実効引数、生成物、A/B起動・回復を記録。
 - [task 57のSquashFS level 19製品比較](2026-12-20-t57-stage4-optimizer-squashfs-level19.md)：128 KiBのまま圧縮levelを変え、生成物とA/B起動・回復を比較。
+- [task 57のSquashFS 512 KiB製品比較](2026-12-20-t57-stage4-optimizer-squashfs-512k.md)：生成物は縮小し、起動時の読み出しは増加。採用は保留。
 - [task 57のコンパイラーの保護とCPU指定](2026-12-20-t57-stage4-compiler-options.md)：`-fhardened` の競合、配布ELFのCPU指定、PGOの保留理由を記録。
 - [task 57のスタック探査](2026-12-19-t57-stage4-stack-clash.md)：QEMUでの検証を経て、製品ヘルパー2本に4 KiB探査を採用。
 - [task 57の基準DNS再試験](2026-12-19-t57-stage4-dns-baseline.md)：基準のBで初回のSERVFAILを再現。原因は未特定。
@@ -70,6 +72,7 @@
 - [task 57のページテーブル検査](2026-12-20-t57-stage4-page-table.md)：QEMUの回復、SD書き込み、独立起動のRTを計測。採用は保留。
 - [task 57のカーネル解放時ゼロ化](2026-12-20-t57-stage4-free-zero.md)：QEMUで回復、SD書き込み、解放時間、独立起動のRTを計測。採用は保留。
 - [task 57のDNS失敗段階とsysctl](2026-12-20-t57-stage4-dns-sysctl.md)：QEMU A/Bで失敗段階を特定し、sysctlの実効値を記録。
+- [task 57のsysctl強化候補](2026-12-20-t57-stage4-sysctl-candidate.md)：実効値、回復、DNS・時刻同期をQEMU A/Bで確認。
 - [task 57の製品機能削減](2026-12-18-t57-stage3-reduction.md)：基準と削減候補の構成・生成物を比較する。
 - [task 57の削減候補の動作確認](2026-12-18-t57-stage3-verification.md)：QEMUの起動・更新・書き込みとホスト試験の記録。
 - [2026-11の実験記録](2026-11-index.md)

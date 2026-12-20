@@ -1,0 +1,106 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build,sysctl-candidate,1,exit,0,status,yes,
+build,sysctl-candidate,1,log.sha256,6e17443b820296a749baccce469a4a12305a8473d8230000ebb02d0d3d4bbae1,sha256,yes,stage4-sysctl-candidate/build.log
+host-dns,sysctl-candidate,1,exit,0,status,yes,
+host-dns,sysctl-candidate,1,log.sha256,73f0fc88f2b7bf07ee98216c1d37df0c72f55676b412df57f1f8cf68cc8a6800,sha256,yes,stage4-sysctl-candidate/host-dns.log
+host-time,sysctl-candidate,1,exit,0,status,yes,
+host-time,sysctl-candidate,1,log.sha256,ad28fbbc6476ca8b57647f11e8519251d1f26c14b627385e9841f097309f38f1,sha256,yes,stage4-sysctl-candidate/host-time.log
+recovery-A,sysctl-candidate,1,exit,1,status,no,
+recovery-A,sysctl-candidate,1,log.sha256,85b001cade7a0f5ae7157a661f7e61de1e5854f318ec8a6ca9ef9de4de9ad3c2,sha256,yes,stage4-sysctl-candidate/recovery-A.log
+recovery-B,sysctl-candidate,1,exit,0,status,yes,
+recovery-B,sysctl-candidate,1,log.sha256,a7f7f77573aa129043961f0347e1be3b9b42eeef38167fea238b35315cdfbd66,sha256,yes,stage4-sysctl-candidate/recovery-B.log
+final-hashes,sysctl-candidate,1,exit,0,status,yes,
+final-hashes,sysctl-candidate,1,log.sha256,54458d7132c9d151714f01ce4ecf889fb36657ac2c17b3ffaef5cd943a11f4ce,sha256,yes,stage4-sysctl-candidate/final-hashes.log
+recovery-A,sysctl-candidate,2,exit,0,status,yes,
+recovery-A,sysctl-candidate,2,log.sha256,5f8bd5844939cee8744851b9d33025d9094b44411b0d3398e755541e59ba6530,sha256,yes,stage4-sysctl-candidate/recovery-retry/recovery-A.log
+recovery-A,sysctl-candidate,2,log.sha256,54458d7132c9d151714f01ce4ecf889fb36657ac2c17b3ffaef5cd943a11f4ce,sha256,yes,stage4-sysctl-candidate/recovery-retry/final-hashes.log
+public-final-hashes,sysctl-candidate,1,log.sha256,54458d7132c9d151714f01ce4ecf889fb36657ac2c17b3ffaef5cd943a11f4ce,sha256,yes,stage4-sysctl-public/final-hashes.log
+build,sysctl-candidate,1,sdcard.img,a041ddfeda129c0123f986321c66798f64f86bb9a0edd3374bab7a176153690f,sha256,yes,
+build,sysctl-candidate,1,Image,d8fbfe73ade945aa52fe093210ea2db78ad50ae1f5a043cea6c5b3dffd378923,sha256,yes,
+build,sysctl-candidate,1,rootfs.squashfs,df324a5fd47b753a97d4401cb855cbb8b5c5c4074ef818b3435cb41d0845d1b5,sha256,yes,
+build,sysctl-candidate,1,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
+build,sysctl-candidate,1,msd-update.raucb,36aaef38f58d4d756a26d2dd6a13e8084fe2859227f35b27b2dd76919c37e47e,sha256,yes,
+build,sysctl-candidate,1,.config,3d437b39c26956bc8d4e0253eb2acb9dcfe0c616bd9f36509ca2108e1381df56,sha256,yes,
+build,sysctl-candidate,1,source.commit,065ae4d412db470ee76567f41eb13c2da1d06e53104203c78d225f22d499f202,sha256,yes,
+build,sysctl-candidate,1,candidate_defconfig,2497e889d73f154b05467eb38dbf3191a1eadc29d54d68ec01f34535a6034355,sha256,yes,
+build,sysctl-candidate,1,90-msd-stage4.conf,7e7f0e4efb436feae205c5949dc5be14933d1ee771a40dac47522a7facd2d604,sha256,yes,
+build,sysctl-candidate,1,stage4-sysctl-candidate-run.py,2aa07e2e467638421ea7f89adf13bcb5537e0bb0c8a0e52d0cc7f87bf785736a,sha256,yes,
+build,sysctl-candidate,1,kernel-evidence.tar.gz,77bacb97e2a3dfaf7b4fb778a230dabcaa3796a98d130f5ed4543c7f15849a15,sha256,yes,
+dns-fixture-A,sysctl-candidate,1,exit,0,status,yes,
+dns-fixture-A,sysctl-candidate,1,log.sha256,c6f070d46a21ed5388638a04102ab1bc77a2c2d61e32e6e997f9431870fe8354,sha256,yes,stage4-sysctl-candidate/dns-A.log
+dns-fixture-A,sysctl-candidate,1,log.sha256,86e52be4474bb40377de06e8708af211951cec5251f45d52ab8bba4f3c8a1611,sha256,yes,stage4-sysctl-candidate/dns-A/fresh.log
+dns-fixture-A,sysctl-candidate,1,kernel.kptr_restrict,2,value,yes,expected=2 exit=0
+dns-fixture-A,sysctl-candidate,1,fs.protected_hardlinks,1,value,yes,expected=1 exit=0
+dns-fixture-A,sysctl-candidate,1,fs.protected_symlinks,1,value,yes,expected=1 exit=0
+dns-fixture-A,sysctl-candidate,1,fs.protected_fifos,2,value,yes,expected=2 exit=0
+dns-fixture-A,sysctl-candidate,1,fs.protected_regular,2,value,yes,expected=2 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv4.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv4.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv4.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv6.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv6.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv6.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv4.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-A,sysctl-candidate,1,net.ipv6.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,exit,1,status,no,
+dns-public-A,sysctl-candidate,1,log.sha256,d1c6392709d4824dd9a01974181617cb742f3c487d46b35c49b1c48c73b7910c,sha256,yes,stage4-sysctl-public/dns-A.log
+dns-public-A,sysctl-candidate,1,log.sha256,b6c4da093faa83dea3433b851a199b9be7f60abe27a5ff6c8ab6cbf82952c4af,sha256,yes,stage4-sysctl-public/dns-A/fresh.log
+dns-public-A,sysctl-candidate,1,kernel.kptr_restrict,2,value,yes,expected=2 exit=0
+dns-public-A,sysctl-candidate,1,fs.protected_hardlinks,1,value,yes,expected=1 exit=0
+dns-public-A,sysctl-candidate,1,fs.protected_symlinks,1,value,yes,expected=1 exit=0
+dns-public-A,sysctl-candidate,1,fs.protected_fifos,2,value,yes,expected=2 exit=0
+dns-public-A,sysctl-candidate,1,fs.protected_regular,2,value,yes,expected=2 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv4.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv4.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv4.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv6.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv6.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv6.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv4.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,net.ipv6.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-A,sysctl-candidate,1,failure.phase,unbound-process,phase,yes,guest_exit=1
+time-A,sysctl-candidate,1,exit,0,status,yes,
+time-A,sysctl-candidate,1,log.sha256,802d8babf1e5065144550dbd80d99ce0a359dc3e84da276411771a070ef64c43,sha256,yes,stage4-sysctl-candidate/time-A.log
+time-A,sysctl-candidate,1,fresh.exit,0,status,yes,
+time-A,sysctl-candidate,1,fresh.seconds,1183,s,yes,
+time-A,sysctl-candidate,1,restart.exit,0,status,yes,
+time-A,sysctl-candidate,1,restart.seconds,747,s,yes,
+dns-fixture-B,sysctl-candidate,1,exit,0,status,yes,
+dns-fixture-B,sysctl-candidate,1,log.sha256,164662f6f8950c447aa14dd8a5c4bf41e14220e14c190c6112145e07ac63a5da,sha256,yes,stage4-sysctl-candidate/dns-B.log
+dns-fixture-B,sysctl-candidate,1,log.sha256,1b3b1f406143bbe864711e34442cc14fb28a74169b0fb5cb66894d685bb78e9c,sha256,yes,stage4-sysctl-candidate/dns-B/fresh.log
+dns-fixture-B,sysctl-candidate,1,kernel.kptr_restrict,2,value,yes,expected=2 exit=0
+dns-fixture-B,sysctl-candidate,1,fs.protected_hardlinks,1,value,yes,expected=1 exit=0
+dns-fixture-B,sysctl-candidate,1,fs.protected_symlinks,1,value,yes,expected=1 exit=0
+dns-fixture-B,sysctl-candidate,1,fs.protected_fifos,2,value,yes,expected=2 exit=0
+dns-fixture-B,sysctl-candidate,1,fs.protected_regular,2,value,yes,expected=2 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv4.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv4.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv4.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv6.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv6.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv6.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv4.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-fixture-B,sysctl-candidate,1,net.ipv6.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,exit,1,status,no,
+dns-public-B,sysctl-candidate,1,log.sha256,65df73d23e8df5a81de086ebe009a23f94db17d7fc7f6b2975d6e18281171658,sha256,yes,stage4-sysctl-public/dns-B.log
+dns-public-B,sysctl-candidate,1,log.sha256,1ff6170aff0d5dfb9d236c2431ecbb1ecab93ca7cb900e2c7e3299bfe59dcbbd,sha256,yes,stage4-sysctl-public/dns-B/fresh.log
+dns-public-B,sysctl-candidate,1,kernel.kptr_restrict,2,value,yes,expected=2 exit=0
+dns-public-B,sysctl-candidate,1,fs.protected_hardlinks,1,value,yes,expected=1 exit=0
+dns-public-B,sysctl-candidate,1,fs.protected_symlinks,1,value,yes,expected=1 exit=0
+dns-public-B,sysctl-candidate,1,fs.protected_fifos,2,value,yes,expected=2 exit=0
+dns-public-B,sysctl-candidate,1,fs.protected_regular,2,value,yes,expected=2 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv4.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv4.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv4.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv6.conf.all.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv6.conf.default.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv6.conf.lo.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv4.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,net.ipv6.conf.usb0.accept_redirects,0,value,yes,expected=0 exit=0
+dns-public-B,sysctl-candidate,1,failure.phase,unbound-process,phase,yes,guest_exit=1
+time-B,sysctl-candidate,1,exit,0,status,yes,
+time-B,sysctl-candidate,1,log.sha256,b9e421319da7a667772b512e45e6171c6b58b53c29e3b692d3d4ebe75d5bce1d,sha256,yes,stage4-sysctl-candidate/time-B.log
+time-B,sysctl-candidate,1,fresh.exit,0,status,yes,
+time-B,sysctl-candidate,1,fresh.seconds,1159,s,yes,
+time-B,sysctl-candidate,1,restart.exit,0,status,yes,
+time-B,sysctl-candidate,1,restart.seconds,703,s,yes,
