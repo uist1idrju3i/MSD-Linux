@@ -61,4 +61,6 @@
 [段階1の追加照合](stage1-remainder.md)には、OCIの両arch・CIの間接参照・製品rootfsの母集団と照合限界を記録した。
 [段階4の最適化候補の予備比較](../../experiments/2026-12-19-t57-stage4-optimization-screen.md)では、
 `-O2`、部分LTO、SquashFSの候補を構築したが、製品の動作と速度の比較は未完了のため採用していない。
+[最適化比較の製品基準](../../experiments/2026-12-20-t57-stage4-optimizer-baseline.md)では、現行構成のA/B起動と回復、読み出し、書き込みを測定した。
+[コンパイラーの保護とCPU指定](../../experiments/2026-12-20-t57-stage4-compiler-options.md)では、`-fhardened` を予備試験で見送り、配布ヘルパー3本のCPU指定を追跡した。PGOは実機データ待ち。
 R17/R18の静的棚卸しはR30全体の完成を待たず進められる。性能比較はR30の観測contractと入力/負対照を先に揃える。新しいbuildの許可、QEMU/実機の受入、固定版更新はこの文書だけでは実行しない。
