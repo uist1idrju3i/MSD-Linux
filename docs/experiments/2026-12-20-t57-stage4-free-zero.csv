@@ -1,0 +1,941 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+stage4-remaining-free-zero-build,free-zero,0,exit,0,count,yes,
+stage4-remaining-free-zero-build,free-zero,0,sha256,d3997eefa1a8a61c11433d9ac1a80893352b0e33a859b073695beb456de69a52,sha256,yes,stage4-remaining-free-zero-build.log
+gate,free-zero,0,exit,0,count,yes,
+gate,free-zero,0,sha256,8ee6cd565307c7c73c366e62709841c17c6a89d4a5f704162f186e2f32c25a9e,sha256,yes,gate.log
+gate,free-zero-A,0,checker.ok,188,count,yes,
+gate,free-zero-A,0,checker.fail,83,count,yes,
+gate,free-zero-A,0,sha256,b62b63dd64fe33304c1a382c035218ec033dcd406a9256caab2bae37dfe15909,sha256,yes,checker.json
+gate,free-zero-B,0,checker.ok,188,count,yes,
+gate,free-zero-B,0,checker.fail,83,count,yes,
+gate,free-zero-B,0,sha256,b62b63dd64fe33304c1a382c035218ec033dcd406a9256caab2bae37dfe15909,sha256,yes,checker.json
+host,free-zero,0,exit,0,count,yes,
+host,free-zero,0,sha256,e51fd004f727b72ed2ad74edc7fb688a70d3fad11e20fba5e96072fb43a05fee,sha256,yes,host.log
+qemu-version,free-zero,0,exit,0,count,yes,
+qemu-version,free-zero,0,sha256,ee30c7513dcaeb23f6d0cb809f2d95767faf20e45dd0f99123536c74c02adcaf,sha256,yes,qemu-version.log
+final-hashes,free-zero,0,exit,0,count,yes,
+final-hashes,free-zero,0,sha256,eae2fd410d32606f10f6d91b64384364fc5df5f3e4e06ac4361d953bfde7d1fc,sha256,yes,final-hashes.log
+recovery-A,free-zero-A,0,exit,0,count,yes,
+recovery-A,free-zero-A,0,sha256,8fe53a7f364e1c2f0c5c1a73d64394ed159a8ebfac0949cbf8e8c7395280d531,sha256,yes,recovery-A.log
+recovery-A,free-zero-A,0,sha256,bf389277a8ee5f87d4e81a594f87be69c761a949f32c561966e7428c8a402f6c,sha256,yes,serial-mmcblk0p5-recovery-reset-fresh.log
+recovery-A,free-zero-A,0,sha256,88a8e96e1771ad0106428cb12d6539a0f8ae4c37c7be3a8a91f1d3b2ed583d35,sha256,yes,serial-mmcblk0p5-recovery-reset-recovery.log
+recovery-A,free-zero-A,0,sha256,e93c7ba6dbd1974f1c65a2af655bd4421c6aa9d7903d1cc293f80b2a42f7eee7,sha256,yes,serial-mmcblk0p5-recovery-reset.log
+recovery-A,free-zero-A,0,qemu.ready,462,s,yes,fresh
+recovery-A,free-zero-A,0,qemu.ready,96,s,yes,recovery reset
+recovery-A,free-zero-A,0,qemu.ready,78,s,yes,reset restart
+hardening-A,free-zero-A,0,exit,0,count,yes,
+hardening-A,free-zero-A,0,sha256,5345c9911613be64f11e9688a9ecf1d4de223ee903b490a773363a54e7d9878a,sha256,yes,hardening-A.log
+hardening-A,free-zero-A,0,sha256,0d7015b770895b3c5637cb08ad0bd4e078ed4822086fd1d3ac14dff8d84c5322,sha256,yes,fresh.log
+hardening-A,free-zero-A,0,qemu.elapsed,481,s,yes,
+hardening-A,free-zero-A,0,powerfail_remount,1,count,yes,
+hardening-A,free-zero-A,0,sha256,05189c74a1b6074a7345805c7d31a230c846c8801b6a47ace8df3061c732ddb0,sha256,yes,result.json
+recovery-B,free-zero-B,0,exit,0,count,yes,
+recovery-B,free-zero-B,0,sha256,fcba3ef08dc76235da2086684d081b80482e7af8dbae179f0d8d0a328a291511,sha256,yes,recovery-B.log
+recovery-B,free-zero-B,0,sha256,40e0defad9a3851511378ca30ae39bf99e46a005df1a1482ebbc21325718db23,sha256,yes,serial-mmcblk0p6-recovery-reset-fresh.log
+recovery-B,free-zero-B,0,sha256,b70606ae1b4eac026891b28eb85728c09ce732108f3f6a2d1672574095504e68,sha256,yes,serial-mmcblk0p6-recovery-reset-recovery.log
+recovery-B,free-zero-B,0,sha256,0044442338c96ce1f5a279b0cce242bb8599c2975e70f1edffae61b60d639947,sha256,yes,serial-mmcblk0p6-recovery-reset.log
+recovery-B,free-zero-B,0,qemu.ready,417,s,yes,fresh
+recovery-B,free-zero-B,0,qemu.ready,95,s,yes,recovery reset
+recovery-B,free-zero-B,0,qemu.ready,72,s,yes,reset restart
+hardening-B,free-zero-B,0,exit,0,count,yes,
+hardening-B,free-zero-B,0,sha256,b4bae683e0f39d7b995cfb1782911882d3adfdfb2c01303eb4765d4d75038846,sha256,yes,hardening-B.log
+hardening-B,free-zero-B,0,sha256,a2c556d6e6493a1cb0959b61e1cda00a72a6f11e90b89c81c0364c5dc5e02449,sha256,yes,fresh.log
+hardening-B,free-zero-B,0,qemu.elapsed,491,s,yes,
+hardening-B,free-zero-B,0,powerfail_remount,1,count,yes,
+hardening-B,free-zero-B,0,sha256,aa81cdcc0a7812f73b7ecba561ee541c3306f4ece344e23fb91b4a4d8e3734cd,sha256,yes,result.json
+writes,free-zero,0,exit,0,count,yes,
+writes,free-zero,0,sha256,2367932f14e0a40d4d064beaf82380524c7db1b3d98196d7ddbe4374efd69233,sha256,yes,writes.log
+write-inventory-product,free-zero,0,mmcblk0.write_sectors,79128,sector512,yes,phase=boot;uptime=454.25;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=boot;uptime=454.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=boot;uptime=454.25;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=454.83;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=454.83;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=454.83;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=575.56;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=575.56;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=575.56;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=576.25;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=576.25;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=576.25;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=697.06;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=697.06;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=697.06;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=697.77;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=697.77;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=697.77;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=818.54;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=818.54;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=818.54;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=819.31;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=819.31;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=819.31;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=940.13;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=940.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=940.13;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=940.74;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=940.74;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=940.74;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=1061.27;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=1061.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=1061.27;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-before;uptime=1061.92;stat=    4813        0  1072814   313660      246     1210    79128    48907        0   330276   362568        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=     546        0    19592    11851        0        0        0        0        0    11812    11851        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-before;uptime=1061.92;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-before;uptime=1061.92;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-after;uptime=1062.6;stat=    4821        0  1072848   313704      246     1210    79128    48907        0   330320   362612        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=     554        0    19626    11895        0        0        0        0        0    11856    11895        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-after;uptime=1062.6;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-after;uptime=1062.6;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0.write_sectors,79128,sector512,yes,phase=disk-before;uptime=1063.27;stat=    4821        0  1072848   313704      246     1210    79128    48907        0   330320   362612        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=     554        0    19626    11895        0        0        0        0        0    11856    11895        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-before;uptime=1063.27;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=disk-before;uptime=1063.27;stat=    4218        0  1051862   300981      244     1210    79112    48873        0   323272   349855        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0.write_sectors,83360,sector512,yes,phase=disk-after;uptime=1065.33;stat=    4821        0  1072848   313704      256     1221    83360    52288        0   331504   365993        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=     554        0    19626    11895        0        0        0        0        0    11856    11895        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-after;uptime=1065.33;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,free-zero,0,mmcblk0p7.write_sectors,83344,sector512,yes,phase=disk-after;uptime=1065.33;stat=    4218        0  1051862   300981      254     1221    83344    52254        0   324636   353236        0        0        0        0        0        0
+writes,free-zero,0,sha256,973af6038ff0e1ba55c865a9a2be4af9ff3f7347a2c96dc76d745866500b0c4d,sha256,yes,raw.csv
+writes,free-zero,0,sha256,dbc570d02018d51c555ffe5793b21bde789930888cc1ac302e74fa2bc0211f27,sha256,yes,serial.log
+inputs,free-zero,1,sha256,22fce68841908255f5a6e30291a41399861a8d33f3413083cc12cfe5e0d517af,sha256,yes,output/stage4-remaining-free-zero/build/linux-custom/.config
+inputs,free-zero,2,sha256,9dee6265a54f71b08eb8be032b44c273ef3d03ec5685ed285624c39ac32da29f,sha256,yes,output/stage4-remaining-free-zero/.config
+inputs,free-zero,3,sha256,b3ddb5be8df519b7fc2899c8adc38e89bc408f4e16768cc92c5ac5c8e875cf2f,sha256,yes,output/stage4-remaining-free-zero/images/sdcard.img
+inputs,free-zero,4,sha256,be6f9ee3cf42990ed9e061697f45704b0de12f10e4e18bf253a5f8d8cb82ed1b,sha256,yes,output/stage4-remaining-free-zero/images/rootfs.squashfs
+inputs,free-zero,5,sha256,1ded395cde0ab57c803b1a3c342fe728205501d5daf90eac1666202183e87e80,sha256,yes,output/stage4-remaining-free-zero/images/Image
+inputs,free-zero,6,sha256,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,output/stage4-remaining-free-zero/images/bcm2710-rpi-cm0.dtb
+inputs,free-zero,7,sha256,857f1c6569dddb2322aa58fe933c56901b3f65eb3a3ba3c8c6801d6cbfcd8022,sha256,yes,output/stage4-stack-clash/images/sdcard.img
+inputs,free-zero,8,sha256,f372473aede9d005da2d074a51af27ba1ed3c4d30f97cdf04132ec822bdb267a,sha256,yes,output/stage4-stack-clash/images/rootfs.squashfs
+inputs,free-zero,9,sha256,aa38088c4fb39d15aeaed68fa63d78f462d71df668da73d4590a61d4b613add6,sha256,yes,output/stage4-stack-clash/images/Image
+inputs,free-zero,10,sha256,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,output/stage4-stack-clash/images/bcm2710-rpi-cm0.dtb
+inputs,free-zero,11,sha256,e3716499919125f43847ae80ab47f1162eec66c400bfc336d0f428f1a216c186,sha256,yes,board/cardputerzero/tools/bench/stage4-rt-qemu.py
+inputs,free-zero,12,sha256,857142eb85f7904805dd66a77d8256b7b3eaf8a4b6e38d7967d34720c4d072c8,sha256,yes,board/cardputerzero/tools/bench/stage4-rt-wakeup.c
+inputs,free-zero,13,sha256,988df5b59cc72f71abf0df82c9c2b140bcbf0efa1b166868db5bbd8f802b6cac,sha256,yes,stage4-free-cost.c
+inputs,free-zero,14,sha256,acbfc7d68662a9e8aa2217b725e592b1f09468a20ddee736d1e1f208e5e32d0b,sha256,yes,stage4-free-cost-qemu.py
+inputs,free-zero,15,sha256,1839db231b85dc35ce3eaf509cd6e43dbafd56d9cf804a5e995d8ad3f4578532,sha256,yes,output/stage4-remaining-free-zero/write-inventory-product.py
+inputs,free-zero,16,sha256,b68d6d7234ec3c6df881a573a0876a5b25c2551d271814f7e1388d0939f052b0,sha256,yes,output/stage4-remaining-free-zero/guest-random-control.sh
+cost-baseline-A,baseline-A,0,exit,0,count,yes,
+cost-baseline-A,baseline-A,0,sha256,ccbab6346da23c4d9efff99ba147ad0c370f97764ea8d56a52806ff2d1198ccc,sha256,yes,cost-baseline-A.log
+cost-baseline-A,baseline-A,0,sha256,3003bf4da9e8ea2fa59eb9daf663aa4409606b4c902581217697889196c8b776,sha256,yes,serial.log
+cost-baseline-A,baseline-A,0,qemu.elapsed,470,s,yes,
+cost-baseline-A,baseline-A,1,cost.repeat,1,count,yes,
+cost-baseline-A,baseline-A,1,cost.map_touch,1539756160,ns,yes,
+cost-baseline-A,baseline-A,1,cost.unmap,135603712,ns,yes,
+cost-baseline-A,baseline-A,2,cost.repeat,2,count,yes,
+cost-baseline-A,baseline-A,2,cost.map_touch,932415376,ns,yes,
+cost-baseline-A,baseline-A,2,cost.unmap,141209072,ns,yes,
+cost-baseline-A,baseline-A,3,cost.repeat,3,count,yes,
+cost-baseline-A,baseline-A,3,cost.map_touch,896572896,ns,yes,
+cost-baseline-A,baseline-A,3,cost.unmap,136435728,ns,yes,
+cost-baseline-A,baseline-A,4,cost.repeat,4,count,yes,
+cost-baseline-A,baseline-A,4,cost.map_touch,906161472,ns,yes,
+cost-baseline-A,baseline-A,4,cost.unmap,136761216,ns,yes,
+cost-baseline-A,baseline-A,5,cost.repeat,5,count,yes,
+cost-baseline-A,baseline-A,5,cost.map_touch,892704240,ns,yes,
+cost-baseline-A,baseline-A,5,cost.unmap,136158704,ns,yes,
+rt-baseline-A-boot1,baseline-A,0,exit,0,count,yes,
+rt-baseline-A-boot1,baseline-A,0,sha256,02e386f20754ff8e00d29dc39c2163c00bac6ee4fe267cf2f8546c6832eacbf6,sha256,yes,rt-baseline-A-boot1.log
+rt-baseline-A-boot1,baseline-A,0,sha256,e1bf78e0c3fc1379cad920f5333afb37a5d681cab5e164cadf6905e87284a638,sha256,yes,serial.log
+rt-baseline-A-boot1,baseline-A,0,qemu.elapsed,509,s,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.samples,10000,count,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.min,150640,ns,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.median,360688,ns,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.p99,589648,ns,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.max,1457920,ns,yes,
+rt-baseline-A-boot1,baseline-A,1,rt.overruns,1,count,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.samples,10000,count,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.min,145200,ns,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.median,361856,ns,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.p99,644784,ns,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.max,2475888,ns,yes,
+rt-baseline-A-boot1,baseline-A,2,rt.overruns,2,count,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.samples,10000,count,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.min,151072,ns,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.median,307856,ns,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.p99,437104,ns,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.max,798896,ns,yes,
+rt-baseline-A-boot1,baseline-A,3,rt.overruns,0,count,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.samples,10000,count,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.min,111200,ns,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.median,301520,ns,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.p99,420832,ns,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.max,1468000,ns,yes,
+rt-baseline-A-boot1,baseline-A,4,rt.overruns,1,count,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.samples,10000,count,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.min,87328,ns,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.median,312208,ns,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.p99,423808,ns,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.max,913040,ns,yes,
+rt-baseline-A-boot1,baseline-A,5,rt.overruns,0,count,yes,
+rt-baseline-A-boot2,baseline-A,0,exit,0,count,yes,
+rt-baseline-A-boot2,baseline-A,0,sha256,fd35c0c172838fe51f85e2ed47bbbd183f6391a4374e7b06e1cac85c647a6f1e,sha256,yes,rt-baseline-A-boot2.log
+rt-baseline-A-boot2,baseline-A,0,sha256,aef3cbf95f22e9cd08a85a0314ca170865887fc4201cd5c4e5cc38a6b4a0803b,sha256,yes,serial.log
+rt-baseline-A-boot2,baseline-A,0,qemu.elapsed,518,s,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.samples,10000,count,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.min,149696,ns,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.median,344832,ns,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.p99,637344,ns,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.max,2512240,ns,yes,
+rt-baseline-A-boot2,baseline-A,1,rt.overruns,3,count,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.samples,10000,count,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.min,89504,ns,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.median,315888,ns,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.p99,465856,ns,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.max,3040048,ns,yes,
+rt-baseline-A-boot2,baseline-A,2,rt.overruns,10,count,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.samples,10000,count,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.min,168512,ns,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.median,324304,ns,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.p99,477552,ns,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.max,3161232,ns,yes,
+rt-baseline-A-boot2,baseline-A,3,rt.overruns,10,count,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.samples,10000,count,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.min,147776,ns,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.median,331696,ns,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.p99,578960,ns,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.max,1381936,ns,yes,
+rt-baseline-A-boot2,baseline-A,4,rt.overruns,1,count,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.samples,10000,count,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.min,128112,ns,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.median,317776,ns,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.p99,438512,ns,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.max,2165760,ns,yes,
+rt-baseline-A-boot2,baseline-A,5,rt.overruns,3,count,yes,
+rt-baseline-A-boot3,baseline-A,0,exit,0,count,yes,
+rt-baseline-A-boot3,baseline-A,0,sha256,992367fd03b277dcd97a197651097fe2a83d4a40329ff4a7d76ca7995cb03216,sha256,yes,rt-baseline-A-boot3.log
+rt-baseline-A-boot3,baseline-A,0,sha256,0e26f96465801d756387016a194f8a0715f9f253b26a0099d03dcb5c7f71ce60,sha256,yes,serial.log
+rt-baseline-A-boot3,baseline-A,0,qemu.elapsed,514,s,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.samples,10000,count,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.min,149232,ns,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.median,312512,ns,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.p99,433696,ns,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.max,2288480,ns,yes,
+rt-baseline-A-boot3,baseline-A,1,rt.overruns,11,count,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.samples,10000,count,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.min,142464,ns,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.median,359536,ns,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.p99,639568,ns,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.max,1449552,ns,yes,
+rt-baseline-A-boot3,baseline-A,2,rt.overruns,2,count,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.samples,10000,count,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.min,130064,ns,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.median,359760,ns,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.p99,688368,ns,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.max,1359408,ns,yes,
+rt-baseline-A-boot3,baseline-A,3,rt.overruns,4,count,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.samples,10000,count,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.min,162128,ns,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.median,360016,ns,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.p99,619616,ns,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.max,968096,ns,yes,
+rt-baseline-A-boot3,baseline-A,4,rt.overruns,1,count,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.samples,10000,count,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.min,146112,ns,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.median,359040,ns,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.p99,687776,ns,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.max,2685360,ns,yes,
+rt-baseline-A-boot3,baseline-A,5,rt.overruns,6,count,yes,
+rt-baseline-A-boot4,baseline-A,0,exit,0,count,yes,
+rt-baseline-A-boot4,baseline-A,0,sha256,b05cad6c1ef616fcebebba809600c2b7edfdb8eff4606a8bd466d4f99309d494,sha256,yes,rt-baseline-A-boot4.log
+rt-baseline-A-boot4,baseline-A,0,sha256,b1a6427c62bf98f9d540c2d47cecd7c8ed42db3e80d71c1a58334191c0d4fb88,sha256,yes,serial.log
+rt-baseline-A-boot4,baseline-A,0,qemu.elapsed,478,s,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.samples,10000,count,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.min,141024,ns,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.median,339952,ns,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.p99,612096,ns,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.max,1078624,ns,yes,
+rt-baseline-A-boot4,baseline-A,1,rt.overruns,2,count,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.samples,10000,count,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.min,152224,ns,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.median,303120,ns,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.p99,425056,ns,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.max,711296,ns,yes,
+rt-baseline-A-boot4,baseline-A,2,rt.overruns,0,count,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.samples,10000,count,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.min,154848,ns,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.median,340528,ns,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.p99,677312,ns,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.max,1065520,ns,yes,
+rt-baseline-A-boot4,baseline-A,3,rt.overruns,1,count,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.samples,10000,count,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.min,154880,ns,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.median,306880,ns,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.p99,424784,ns,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.max,1012112,ns,yes,
+rt-baseline-A-boot4,baseline-A,4,rt.overruns,1,count,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.samples,10000,count,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.min,147312,ns,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.median,339280,ns,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.p99,607040,ns,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.max,899344,ns,yes,
+rt-baseline-A-boot4,baseline-A,5,rt.overruns,0,count,yes,
+rt-baseline-A-boot5,baseline-A,0,exit,0,count,yes,
+rt-baseline-A-boot5,baseline-A,0,sha256,e31f06a9e3a5fbec7c28381ef9eb3b0e278de5be6a72740b7b1d1a263485d36c,sha256,yes,rt-baseline-A-boot5.log
+rt-baseline-A-boot5,baseline-A,0,sha256,dcf1c31c1e0c4b90c8cde3bac6c672fb8804485664db98b11514f87c228e919a,sha256,yes,serial.log
+rt-baseline-A-boot5,baseline-A,0,qemu.elapsed,474,s,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.samples,10000,count,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.min,137168,ns,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.median,355344,ns,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.p99,595104,ns,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.max,1318848,ns,yes,
+rt-baseline-A-boot5,baseline-A,1,rt.overruns,1,count,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.samples,10000,count,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.min,140400,ns,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.median,361232,ns,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.p99,532992,ns,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.max,853088,ns,yes,
+rt-baseline-A-boot5,baseline-A,2,rt.overruns,0,count,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.samples,10000,count,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.min,162832,ns,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.median,364336,ns,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.p99,592704,ns,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.max,1344288,ns,yes,
+rt-baseline-A-boot5,baseline-A,3,rt.overruns,2,count,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.samples,10000,count,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.min,137360,ns,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.median,360592,ns,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.p99,613744,ns,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.max,1331856,ns,yes,
+rt-baseline-A-boot5,baseline-A,4,rt.overruns,1,count,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.samples,10000,count,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.min,133088,ns,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.median,306624,ns,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.p99,426640,ns,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.max,1100496,ns,yes,
+rt-baseline-A-boot5,baseline-A,5,rt.overruns,1,count,yes,
+cost-baseline-B,baseline-B,0,exit,0,count,yes,
+cost-baseline-B,baseline-B,0,sha256,d68d98aefdd49b147bd75a21117b78c73dde73c29d92c1759b0ad8d6ce34a3dd,sha256,yes,cost-baseline-B.log
+cost-baseline-B,baseline-B,0,sha256,d4088f10b3d9c6c6c2069ac565a270a496dfc6601a4b1b9b388b64a8b505e9e3,sha256,yes,serial.log
+cost-baseline-B,baseline-B,0,qemu.elapsed,434,s,yes,
+cost-baseline-B,baseline-B,1,cost.repeat,1,count,yes,
+cost-baseline-B,baseline-B,1,cost.map_touch,1424876128,ns,yes,
+cost-baseline-B,baseline-B,1,cost.unmap,174907952,ns,yes,
+cost-baseline-B,baseline-B,2,cost.repeat,2,count,yes,
+cost-baseline-B,baseline-B,2,cost.map_touch,876072336,ns,yes,
+cost-baseline-B,baseline-B,2,cost.unmap,131479312,ns,yes,
+cost-baseline-B,baseline-B,3,cost.repeat,3,count,yes,
+cost-baseline-B,baseline-B,3,cost.map_touch,885074624,ns,yes,
+cost-baseline-B,baseline-B,3,cost.unmap,137451904,ns,yes,
+cost-baseline-B,baseline-B,4,cost.repeat,4,count,yes,
+cost-baseline-B,baseline-B,4,cost.map_touch,872664816,ns,yes,
+cost-baseline-B,baseline-B,4,cost.unmap,135020736,ns,yes,
+cost-baseline-B,baseline-B,5,cost.repeat,5,count,yes,
+cost-baseline-B,baseline-B,5,cost.map_touch,874840864,ns,yes,
+cost-baseline-B,baseline-B,5,cost.unmap,139273824,ns,yes,
+rt-baseline-B-boot1,baseline-B,0,exit,0,count,yes,
+rt-baseline-B-boot1,baseline-B,0,sha256,d9c4e560f5845986d0811a09ddf5022183cfbd0a8b211b9fc53ca5b5fcb65baa,sha256,yes,rt-baseline-B-boot1.log
+rt-baseline-B-boot1,baseline-B,0,sha256,2785db80b1191c6a1f0210827ca4cd808bce0a2c35827045e58d3ee20594883e,sha256,yes,serial.log
+rt-baseline-B-boot1,baseline-B,0,qemu.elapsed,478,s,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.samples,10000,count,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.min,119712,ns,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.median,319024,ns,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.p99,433600,ns,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.max,1222176,ns,yes,
+rt-baseline-B-boot1,baseline-B,1,rt.overruns,1,count,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.samples,10000,count,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.min,140368,ns,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.median,339504,ns,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.p99,640704,ns,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.max,1696528,ns,yes,
+rt-baseline-B-boot1,baseline-B,2,rt.overruns,3,count,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.samples,10000,count,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.min,147392,ns,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.median,314848,ns,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.p99,451696,ns,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.max,2846480,ns,yes,
+rt-baseline-B-boot1,baseline-B,3,rt.overruns,6,count,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.samples,10000,count,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.min,148608,ns,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.median,313936,ns,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.p99,449392,ns,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.max,1640736,ns,yes,
+rt-baseline-B-boot1,baseline-B,4,rt.overruns,3,count,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.samples,10000,count,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.min,160000,ns,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.median,375936,ns,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.p99,635088,ns,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.max,3719424,ns,yes,
+rt-baseline-B-boot1,baseline-B,5,rt.overruns,8,count,yes,
+rt-baseline-B-boot2,baseline-B,0,exit,0,count,yes,
+rt-baseline-B-boot2,baseline-B,0,sha256,11d366ef71b592f6be888d0840c1e1c5a84af70455df943cb5d7fbfade9e62c3,sha256,yes,rt-baseline-B-boot2.log
+rt-baseline-B-boot2,baseline-B,0,sha256,3c2a58ae5eccd138ebe5750917f1690162853477f652254865fea90dc9e2b441,sha256,yes,serial.log
+rt-baseline-B-boot2,baseline-B,0,qemu.elapsed,502,s,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.samples,10000,count,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.min,115568,ns,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.median,351392,ns,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.p99,504400,ns,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.max,2714432,ns,yes,
+rt-baseline-B-boot2,baseline-B,1,rt.overruns,6,count,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.samples,10000,count,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.min,134832,ns,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.median,326176,ns,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.p99,677632,ns,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.max,1839648,ns,yes,
+rt-baseline-B-boot2,baseline-B,2,rt.overruns,3,count,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.samples,10000,count,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.min,176448,ns,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.median,328336,ns,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.p99,504928,ns,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.max,842016,ns,yes,
+rt-baseline-B-boot2,baseline-B,3,rt.overruns,0,count,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.samples,10000,count,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.min,125456,ns,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.median,330544,ns,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.p99,469872,ns,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.max,2197424,ns,yes,
+rt-baseline-B-boot2,baseline-B,4,rt.overruns,7,count,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.samples,10000,count,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.min,136848,ns,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.median,324432,ns,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.p99,687392,ns,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.max,2496256,ns,yes,
+rt-baseline-B-boot2,baseline-B,5,rt.overruns,9,count,yes,
+rt-baseline-B-boot3,baseline-B,0,exit,0,count,yes,
+rt-baseline-B-boot3,baseline-B,0,sha256,c8fad8dda89f6b4187da2fed3a547bc1c7e00d595dc7cd07e5e48eddeef705c8,sha256,yes,rt-baseline-B-boot3.log
+rt-baseline-B-boot3,baseline-B,0,sha256,a7b8b955ee6feef5d538c6a0fe5613752ddb708edbd69ac5932574918110164b,sha256,yes,serial.log
+rt-baseline-B-boot3,baseline-B,0,qemu.elapsed,479,s,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.samples,10000,count,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.min,128688,ns,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.median,318416,ns,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.p99,438480,ns,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.max,2262320,ns,yes,
+rt-baseline-B-boot3,baseline-B,1,rt.overruns,8,count,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.samples,10000,count,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.min,118400,ns,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.median,319568,ns,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.p99,441856,ns,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.max,3051904,ns,yes,
+rt-baseline-B-boot3,baseline-B,2,rt.overruns,9,count,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.samples,10000,count,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.min,156608,ns,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.median,364752,ns,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.p99,612144,ns,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.max,2907360,ns,yes,
+rt-baseline-B-boot3,baseline-B,3,rt.overruns,12,count,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.samples,10000,count,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.min,135840,ns,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.median,317936,ns,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.p99,439104,ns,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.max,3286544,ns,yes,
+rt-baseline-B-boot3,baseline-B,4,rt.overruns,6,count,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.samples,10000,count,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.min,121920,ns,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.median,331472,ns,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.p99,459840,ns,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.max,2186816,ns,yes,
+rt-baseline-B-boot3,baseline-B,5,rt.overruns,11,count,yes,
+rt-baseline-B-boot4,baseline-B,0,exit,0,count,yes,
+rt-baseline-B-boot4,baseline-B,0,sha256,d9c4e560f5845986d0811a09ddf5022183cfbd0a8b211b9fc53ca5b5fcb65baa,sha256,yes,rt-baseline-B-boot4.log
+rt-baseline-B-boot4,baseline-B,0,sha256,5591ff8c5a37d41ed5203488cb72384014a550dbfc38db854537bc796f42b9e1,sha256,yes,serial.log
+rt-baseline-B-boot4,baseline-B,0,qemu.elapsed,478,s,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.samples,10000,count,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.min,128288,ns,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.median,312880,ns,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.p99,435216,ns,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.max,2486048,ns,yes,
+rt-baseline-B-boot4,baseline-B,1,rt.overruns,6,count,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.samples,10000,count,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.min,149952,ns,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.median,308000,ns,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.p99,430496,ns,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.max,2026400,ns,yes,
+rt-baseline-B-boot4,baseline-B,2,rt.overruns,3,count,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.samples,10000,count,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.min,157024,ns,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.median,318288,ns,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.p99,428544,ns,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.max,1507200,ns,yes,
+rt-baseline-B-boot4,baseline-B,3,rt.overruns,1,count,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.samples,10000,count,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.min,157792,ns,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.median,311184,ns,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.p99,441344,ns,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.max,1176544,ns,yes,
+rt-baseline-B-boot4,baseline-B,4,rt.overruns,1,count,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.samples,10000,count,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.min,145680,ns,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.median,315968,ns,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.p99,433648,ns,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.max,879888,ns,yes,
+rt-baseline-B-boot4,baseline-B,5,rt.overruns,0,count,yes,
+rt-baseline-B-boot5,baseline-B,0,exit,0,count,yes,
+rt-baseline-B-boot5,baseline-B,0,sha256,3eee7cbf282a18dc60135423b470955ad917678616f9e0cef734df49fdd7d2f1,sha256,yes,rt-baseline-B-boot5.log
+rt-baseline-B-boot5,baseline-B,0,sha256,1fa6f5a6cfcde7bda24808a9e7b9127b4a67bf842f27eb4d852382aca9134b85,sha256,yes,serial.log
+rt-baseline-B-boot5,baseline-B,0,qemu.elapsed,514,s,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.samples,10000,count,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.min,122384,ns,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.median,325072,ns,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.p99,674640,ns,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.max,873680,ns,yes,
+rt-baseline-B-boot5,baseline-B,1,rt.overruns,0,count,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.samples,10000,count,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.min,135808,ns,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.median,335856,ns,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.p99,598176,ns,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.max,1054368,ns,yes,
+rt-baseline-B-boot5,baseline-B,2,rt.overruns,1,count,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.samples,10000,count,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.min,137632,ns,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.median,338240,ns,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.p99,598832,ns,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.max,933648,ns,yes,
+rt-baseline-B-boot5,baseline-B,3,rt.overruns,0,count,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.samples,10000,count,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.min,157648,ns,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.median,346464,ns,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.p99,490576,ns,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.max,826912,ns,yes,
+rt-baseline-B-boot5,baseline-B,4,rt.overruns,0,count,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.samples,10000,count,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.min,118144,ns,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.median,320208,ns,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.p99,463936,ns,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.max,856560,ns,yes,
+rt-baseline-B-boot5,baseline-B,5,rt.overruns,0,count,yes,
+cost-free-zero-A,free-zero-A,0,exit,0,count,yes,
+cost-free-zero-A,free-zero-A,0,sha256,9f4690a6d7021d51f0fc19fc3fab39abf04040316edb247bd05ff978cf4250e2,sha256,yes,cost-free-zero-A.log
+cost-free-zero-A,free-zero-A,0,sha256,5eee2dbf758b389d52fad89f8b247d140aa6432b805986caf65e1243c77a8769,sha256,yes,serial.log
+cost-free-zero-A,free-zero-A,0,qemu.elapsed,464,s,yes,
+cost-free-zero-A,free-zero-A,1,cost.repeat,1,count,yes,
+cost-free-zero-A,free-zero-A,1,cost.map_touch,1424583616,ns,yes,
+cost-free-zero-A,free-zero-A,1,cost.unmap,294197776,ns,yes,
+cost-free-zero-A,free-zero-A,2,cost.repeat,2,count,yes,
+cost-free-zero-A,free-zero-A,2,cost.map_touch,770938720,ns,yes,
+cost-free-zero-A,free-zero-A,2,cost.unmap,301564976,ns,yes,
+cost-free-zero-A,free-zero-A,3,cost.repeat,3,count,yes,
+cost-free-zero-A,free-zero-A,3,cost.map_touch,770629056,ns,yes,
+cost-free-zero-A,free-zero-A,3,cost.unmap,283571408,ns,yes,
+cost-free-zero-A,free-zero-A,4,cost.repeat,4,count,yes,
+cost-free-zero-A,free-zero-A,4,cost.map_touch,773655968,ns,yes,
+cost-free-zero-A,free-zero-A,4,cost.unmap,380933232,ns,yes,
+cost-free-zero-A,free-zero-A,5,cost.repeat,5,count,yes,
+cost-free-zero-A,free-zero-A,5,cost.map_touch,992557872,ns,yes,
+cost-free-zero-A,free-zero-A,5,cost.unmap,293382656,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,0,exit,0,count,yes,
+rt-free-zero-A-boot1,free-zero-A,0,sha256,ecdd391f7845c34cd37537c10e5862f541aa91c8213234436c9d4cc0705f7b07,sha256,yes,rt-free-zero-A-boot1.log
+rt-free-zero-A-boot1,free-zero-A,0,sha256,e06c01f639174d1939e6a26fe21e6cba3f55299eaab8f017e706357f7efde127,sha256,yes,serial.log
+rt-free-zero-A-boot1,free-zero-A,0,qemu.elapsed,482,s,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.samples,10000,count,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.min,129136,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.median,319424,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.p99,432112,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.max,1024096,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,1,rt.overruns,1,count,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.samples,10000,count,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.min,97808,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.median,311376,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.p99,429744,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.max,798928,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,2,rt.overruns,0,count,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.samples,10000,count,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.min,159376,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.median,369440,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.p99,610880,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.max,1343728,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,3,rt.overruns,1,count,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.samples,10000,count,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.min,158240,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.median,362624,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.p99,634944,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.max,1353776,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,4,rt.overruns,1,count,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.samples,10000,count,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.min,139504,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.median,308880,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.p99,427600,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.max,1035616,ns,yes,
+rt-free-zero-A-boot1,free-zero-A,5,rt.overruns,1,count,yes,
+rt-free-zero-A-boot2,free-zero-A,0,exit,0,count,yes,
+rt-free-zero-A-boot2,free-zero-A,0,sha256,141feb0b3c0d5c742a04a18dbd09011efb564d0be3ae68e2b6eafc98ed74c46b,sha256,yes,rt-free-zero-A-boot2.log
+rt-free-zero-A-boot2,free-zero-A,0,sha256,0ec1d4f40a63f97212e8ccd09674ffcc4581b246fedd56b1b1e462cc1be0d29e,sha256,yes,serial.log
+rt-free-zero-A-boot2,free-zero-A,0,qemu.elapsed,526,s,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.samples,10000,count,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.min,93344,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.median,324272,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.p99,473664,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.max,1104816,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,1,rt.overruns,1,count,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.samples,10000,count,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.min,146000,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.median,324768,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.p99,475840,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.max,1803504,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,2,rt.overruns,4,count,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.samples,10000,count,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.min,151840,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.median,325024,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.p99,486880,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.max,2245232,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,3,rt.overruns,8,count,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.samples,10000,count,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.min,137824,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.median,362224,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.p99,720128,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.max,2731088,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,4,rt.overruns,8,count,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.samples,10000,count,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.min,154256,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.median,370352,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.p99,608608,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.max,1123040,ns,yes,
+rt-free-zero-A-boot2,free-zero-A,5,rt.overruns,2,count,yes,
+rt-free-zero-A-boot3,free-zero-A,0,exit,0,count,yes,
+rt-free-zero-A-boot3,free-zero-A,0,sha256,527ee5bd64dc722de215a466da10668573c741bbd32829a2c00f1e1d3f299c06,sha256,yes,rt-free-zero-A-boot3.log
+rt-free-zero-A-boot3,free-zero-A,0,sha256,117532ffa419db7a3dc6d4c487937fdea41f3352030c61310644736b263015a9,sha256,yes,serial.log
+rt-free-zero-A-boot3,free-zero-A,0,qemu.elapsed,521,s,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.samples,10000,count,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.min,138096,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.median,361200,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.p99,703984,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.max,1362528,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,1,rt.overruns,1,count,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.samples,10000,count,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.min,164032,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.median,308784,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.p99,444704,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.max,1208080,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,2,rt.overruns,1,count,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.samples,10000,count,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.min,124752,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.median,356576,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.p99,692768,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.max,840960,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,3,rt.overruns,0,count,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.samples,10000,count,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.min,119904,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.median,312768,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.p99,428768,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.max,574096,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,4,rt.overruns,0,count,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.samples,10000,count,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.min,136016,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.median,332112,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.p99,639424,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.max,839312,ns,yes,
+rt-free-zero-A-boot3,free-zero-A,5,rt.overruns,1,count,yes,
+rt-free-zero-A-boot4,free-zero-A,0,exit,0,count,yes,
+rt-free-zero-A-boot4,free-zero-A,0,sha256,fd35c0c172838fe51f85e2ed47bbbd183f6391a4374e7b06e1cac85c647a6f1e,sha256,yes,rt-free-zero-A-boot4.log
+rt-free-zero-A-boot4,free-zero-A,0,sha256,cd4e5baf0fd882684491aefe8fe35466d85473653564fb717a12accbbadb5179,sha256,yes,serial.log
+rt-free-zero-A-boot4,free-zero-A,0,qemu.elapsed,518,s,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.samples,10000,count,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.min,157744,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.median,357824,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.p99,608992,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.max,3686176,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,1,rt.overruns,5,count,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.samples,10000,count,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.min,169040,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.median,364800,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.p99,555936,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.max,1514848,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,2,rt.overruns,1,count,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.samples,10000,count,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.min,145920,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.median,313872,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.p99,431984,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.max,1460352,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,3,rt.overruns,2,count,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.samples,10000,count,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.min,111280,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.median,308464,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.p99,436080,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.max,1215984,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,4,rt.overruns,2,count,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.samples,10000,count,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.min,142192,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.median,312528,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.p99,424896,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.max,1169536,ns,yes,
+rt-free-zero-A-boot4,free-zero-A,5,rt.overruns,3,count,yes,
+rt-free-zero-A-boot5,free-zero-A,0,exit,0,count,yes,
+rt-free-zero-A-boot5,free-zero-A,0,sha256,68b5ae224055e44281565ba4adfae4d350767a8ace7135d25f4498010d5a0ac9,sha256,yes,rt-free-zero-A-boot5.log
+rt-free-zero-A-boot5,free-zero-A,0,sha256,56681d332524f5bd65ddfa5b38ed6869d5b1f76c4d7d46a182eeb8688d890f03,sha256,yes,serial.log
+rt-free-zero-A-boot5,free-zero-A,0,qemu.elapsed,484,s,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.samples,10000,count,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.min,103680,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.median,303840,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.p99,417024,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.max,618288,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,1,rt.overruns,0,count,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.samples,10000,count,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.min,143728,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.median,298416,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.p99,411648,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.max,3219168,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,2,rt.overruns,5,count,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.samples,10000,count,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.min,143040,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.median,296880,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.p99,413104,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.max,789984,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,3,rt.overruns,0,count,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.samples,10000,count,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.min,129584,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.median,351440,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.p99,610480,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.max,808064,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,4,rt.overruns,0,count,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.samples,10000,count,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.min,137216,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.median,358496,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.p99,607968,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.max,1646816,ns,yes,
+rt-free-zero-A-boot5,free-zero-A,5,rt.overruns,1,count,yes,
+cost-free-zero-B,free-zero-B,0,exit,0,count,yes,
+cost-free-zero-B,free-zero-B,0,sha256,e5552d948537aa27b8006f251cb9bc20239fd2be37284c97af9900d149bf1247,sha256,yes,cost-free-zero-B.log
+cost-free-zero-B,free-zero-B,0,sha256,893708cd6ac7d2a629ff218dacba8d7978435ae97b15631e3d0f68bd785905f2,sha256,yes,serial.log
+cost-free-zero-B,free-zero-B,0,qemu.elapsed,436,s,yes,
+cost-free-zero-B,free-zero-B,1,cost.repeat,1,count,yes,
+cost-free-zero-B,free-zero-B,1,cost.map_touch,1251776112,ns,yes,
+cost-free-zero-B,free-zero-B,1,cost.unmap,286466944,ns,yes,
+cost-free-zero-B,free-zero-B,2,cost.repeat,2,count,yes,
+cost-free-zero-B,free-zero-B,2,cost.map_touch,731790656,ns,yes,
+cost-free-zero-B,free-zero-B,2,cost.unmap,256106720,ns,yes,
+cost-free-zero-B,free-zero-B,3,cost.repeat,3,count,yes,
+cost-free-zero-B,free-zero-B,3,cost.map_touch,727211840,ns,yes,
+cost-free-zero-B,free-zero-B,3,cost.unmap,256169120,ns,yes,
+cost-free-zero-B,free-zero-B,4,cost.repeat,4,count,yes,
+cost-free-zero-B,free-zero-B,4,cost.map_touch,719257584,ns,yes,
+cost-free-zero-B,free-zero-B,4,cost.unmap,253754816,ns,yes,
+cost-free-zero-B,free-zero-B,5,cost.repeat,5,count,yes,
+cost-free-zero-B,free-zero-B,5,cost.map_touch,721700560,ns,yes,
+cost-free-zero-B,free-zero-B,5,cost.unmap,254403360,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,0,exit,0,count,yes,
+rt-free-zero-B-boot1,free-zero-B,0,sha256,f6a47e7ff86fd02d390547f27f04044a654de837a279f42a6233fda9b3a80fe6,sha256,yes,rt-free-zero-B-boot1.log
+rt-free-zero-B-boot1,free-zero-B,0,sha256,75bdd85baad53db49cc52956719ffceb112283904a4e2e6927510e4cd90917b2,sha256,yes,serial.log
+rt-free-zero-B-boot1,free-zero-B,0,qemu.elapsed,520,s,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.samples,10000,count,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.min,147408,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.median,316272,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.p99,485200,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.max,1810240,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,1,rt.overruns,6,count,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.samples,10000,count,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.min,119424,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.median,306304,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.p99,426048,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.max,1675936,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,2,rt.overruns,3,count,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.samples,10000,count,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.min,129072,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.median,308576,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.p99,427664,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.max,1065376,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,3,rt.overruns,1,count,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.samples,10000,count,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.min,143296,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.median,350864,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.p99,697072,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.max,1037888,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,4,rt.overruns,1,count,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.samples,10000,count,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.min,119312,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.median,343728,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.p99,702016,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.max,1539088,ns,yes,
+rt-free-zero-B-boot1,free-zero-B,5,rt.overruns,2,count,yes,
+rt-free-zero-B-boot2,free-zero-B,0,exit,0,count,yes,
+rt-free-zero-B-boot2,free-zero-B,0,sha256,59e8e6dddd1fe5af36a4eb9a49190455d33010b3655a3d084b69e1a20dcfe1cb,sha256,yes,rt-free-zero-B-boot2.log
+rt-free-zero-B-boot2,free-zero-B,0,sha256,1c3c57ea52b2ca9b5c0d3436a471e98cc49545ddaa89c050adb75f2d7a60ebf3,sha256,yes,serial.log
+rt-free-zero-B-boot2,free-zero-B,0,qemu.elapsed,501,s,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.samples,10000,count,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.min,139584,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.median,331680,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.p99,465040,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.max,1331872,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,1,rt.overruns,1,count,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.samples,10000,count,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.min,152816,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.median,317136,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.p99,462672,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.max,1385248,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,2,rt.overruns,1,count,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.samples,10000,count,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.min,139552,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.median,324160,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.p99,610368,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.max,2619088,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,3,rt.overruns,2,count,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.samples,10000,count,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.min,147120,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.median,348208,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.p99,707056,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.max,1294896,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,4,rt.overruns,1,count,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.samples,10000,count,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.min,155856,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.median,369216,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.p99,720912,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.max,1413248,ns,yes,
+rt-free-zero-B-boot2,free-zero-B,5,rt.overruns,1,count,yes,
+rt-free-zero-B-boot3,free-zero-B,0,exit,0,count,yes,
+rt-free-zero-B-boot3,free-zero-B,0,sha256,dd9aa9052fe745dcf4d01d9517c317dfe0ffd1a733af924685583c6cbb6a2ce3,sha256,yes,rt-free-zero-B-boot3.log
+rt-free-zero-B-boot3,free-zero-B,0,sha256,f3e6c7deeccd70163859ebd084b8dc499451002b7e00bc69a5b9f4733e965af3,sha256,yes,serial.log
+rt-free-zero-B-boot3,free-zero-B,0,qemu.elapsed,494,s,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.samples,10000,count,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.min,147216,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.median,338480,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.p99,683536,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.max,868752,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,1,rt.overruns,0,count,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.samples,10000,count,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.min,170224,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.median,337632,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.p99,480224,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.max,614992,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,2,rt.overruns,0,count,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.samples,10000,count,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.min,142848,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.median,333952,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.p99,684464,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.max,947920,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,3,rt.overruns,2,count,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.samples,10000,count,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.min,125936,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.median,335456,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.p99,683600,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.max,1079536,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,4,rt.overruns,1,count,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.samples,10000,count,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.min,137056,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.median,337744,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.p99,630304,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.max,3049072,ns,yes,
+rt-free-zero-B-boot3,free-zero-B,5,rt.overruns,8,count,yes,
+rt-free-zero-B-boot4,free-zero-B,0,exit,0,count,yes,
+rt-free-zero-B-boot4,free-zero-B,0,sha256,b987203aeb088955479de16b1548c930aa8b518a672a38b236ca9b7f7f3a81fe,sha256,yes,rt-free-zero-B-boot4.log
+rt-free-zero-B-boot4,free-zero-B,0,sha256,e686fbf3b049f1c9516e69667c256b614212d2e1267812d157b48caeb3db470c,sha256,yes,serial.log
+rt-free-zero-B-boot4,free-zero-B,0,qemu.elapsed,521,s,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.samples,10000,count,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.min,159776,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.median,341696,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.p99,623280,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.max,1076912,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,1,rt.overruns,2,count,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.samples,10000,count,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.min,152432,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.median,323904,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.p99,658288,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.max,1268080,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,2,rt.overruns,2,count,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.samples,10000,count,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.min,124784,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.median,335616,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.p99,703088,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.max,1057408,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,3,rt.overruns,1,count,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.samples,10000,count,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.min,124560,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.median,335920,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.p99,474432,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.max,905920,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,4,rt.overruns,2,count,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.samples,10000,count,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.min,153536,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.median,338912,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.p99,604736,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.max,789344,ns,yes,
+rt-free-zero-B-boot4,free-zero-B,5,rt.overruns,0,count,yes,
+rt-free-zero-B-boot5,free-zero-B,0,exit,0,count,yes,
+rt-free-zero-B-boot5,free-zero-B,0,sha256,3247b25b12665392a166035b8354e4841f0744ca4532541c614b573130622302,sha256,yes,rt-free-zero-B-boot5.log
+rt-free-zero-B-boot5,free-zero-B,0,sha256,cad0f8eda4227aa590ec910836a662a186f914339fad38908bb80a8a6e239804,sha256,yes,serial.log
+rt-free-zero-B-boot5,free-zero-B,0,qemu.elapsed,500,s,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.samples,10000,count,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.min,141792,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.median,308000,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.p99,427168,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.max,1910752,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,1,rt.overruns,3,count,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.samples,10000,count,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.min,126832,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.median,312288,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.p99,447616,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.max,734512,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,2,rt.overruns,0,count,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.samples,10000,count,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.min,142736,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.median,324336,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.p99,570992,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.max,1138304,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,3,rt.overruns,2,count,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.samples,10000,count,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.min,136896,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.median,364560,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.p99,703408,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.max,893088,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,4,rt.overruns,1,count,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.samples,10000,count,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.min,146288,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.median,329456,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.p99,460800,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.max,1325152,ns,yes,
+rt-free-zero-B-boot5,free-zero-B,5,rt.overruns,1,count,yes,
