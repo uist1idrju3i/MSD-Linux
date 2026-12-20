@@ -32,6 +32,7 @@ S17の手法と取得済み出典は[読み取り専用領域とFS](../storage/f
 
 S12・S13の候補を比較するため、[段階4の製品基準](../../experiments/2026-12-20-t57-stage4-optimizer-baseline.md)で
 現行の `-Os` とZstd level 22・128 KiBのA/B起動、回復、読み書きを測定した。
+[Zstd level 19の製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-squashfs-level19.md)では128 KiBのまま圧縮levelを変えて、A/B各5組と回復を確認した。実機の展開速度は未計測。
 [コンパイラーの追加確認](../../experiments/2026-12-20-t57-stage4-compiler-options.md)では、`-fhardened` の単体試験と配布ヘルパーのCPU指定を記録した。PGOは未測定。
 
 - S1/S14の本番記録はPASS 61、QEMU_FAILED 12、TARGET_MISMATCH 5、KEEP_CHANGED 1で、合計79です。題名の80候補とは一致しません。全12件を誤検出と再分類できる証拠は本文から確認できず、成功へ振り替えません。S6のvermagicに関する記述だけで、S1全件の失敗原因を確定しません。
