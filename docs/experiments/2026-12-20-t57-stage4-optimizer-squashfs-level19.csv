@@ -1,0 +1,598 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build,squashfs-level19,0,exit,0,status,yes,
+build,squashfs-level19,0,log.sha256,d1d60ec818a20dc32d9a30274b73bba03bd8dc8802b1a83904e3ffc2801c3a41,sha256,yes,stage4-optimizer-squashfs-level19/build.log
+effective-commands,squashfs-level19,0,exit,0,status,yes,
+effective-commands,squashfs-level19,0,log.sha256,37a515081e2919f5178b25fe176d8dfcbf7624c9fa5ebe0456273c892d5f3d41,sha256,yes,stage4-optimizer-squashfs-level19/effective-commands.log
+boot-A-1-map-1,squashfs-level19,1,exit,0,status,yes,
+boot-A-1-map-1,squashfs-level19,1,log.sha256,4dde54ca8f555fefd487137bfa4a6e6d4c9c24d278e15e2d5d01b8215d569d3e,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-1-map-1.log
+boot-A-1-map-2,squashfs-level19,1,exit,0,status,yes,
+boot-A-1-map-2,squashfs-level19,1,log.sha256,e79a5f7dc0d397589ff9cf2420791749db95584a0a647e248cb326f802168d87,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-1-map-2.log
+boot-A-1,squashfs-level19,1,exit,0,status,yes,
+boot-A-1,squashfs-level19,1,log.sha256,272b3d391ad98d1ec0f5b525e71aee83a89cbcf6eb1da960a644083794d714fb,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-1.log
+boot-A-2-map-1,squashfs-level19,2,exit,0,status,yes,
+boot-A-2-map-1,squashfs-level19,2,log.sha256,91a05db3fdcb9844af56d31ef2e2e8c21945440f93b62afbf0a3c1508bfd42fc,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-2-map-1.log
+boot-A-2-map-2,squashfs-level19,2,exit,0,status,yes,
+boot-A-2-map-2,squashfs-level19,2,log.sha256,f01d766fb7801c0772d908de88bf7b4f554349847ac099193f8a5749a0dc5624,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-2-map-2.log
+boot-A-2,squashfs-level19,2,exit,0,status,yes,
+boot-A-2,squashfs-level19,2,log.sha256,3adb359ca68cd1ece97efc65c783a872defc2d416d723513645019809b256472,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-2.log
+boot-A-3-map-1,squashfs-level19,3,exit,0,status,yes,
+boot-A-3-map-1,squashfs-level19,3,log.sha256,4c476a19378b6d1e5489b33eebf75428d307f78244c9be1b61e87556c5ac2479,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-3-map-1.log
+boot-A-3-map-2,squashfs-level19,3,exit,0,status,yes,
+boot-A-3-map-2,squashfs-level19,3,log.sha256,c030897c4e8c67ec2ad26fb4e531b6aef6dab82b0231dabb6f8270aea5e8e834,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-3-map-2.log
+boot-A-3,squashfs-level19,3,exit,0,status,yes,
+boot-A-3,squashfs-level19,3,log.sha256,ac8b367a771358c2d4ab51dc03935b07a4c3ab50472775d373f243ece82ea965,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-3.log
+boot-A-4-map-1,squashfs-level19,4,exit,0,status,yes,
+boot-A-4-map-1,squashfs-level19,4,log.sha256,13823af3a0db33e06b1e26b4e5172a9189c95ffe3ac203a6fa7d360a70232b75,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-4-map-1.log
+boot-A-4-map-2,squashfs-level19,4,exit,0,status,yes,
+boot-A-4-map-2,squashfs-level19,4,log.sha256,3d4728abc549dd2f94dadfca782b7c758df6f0ebf855289436573ca7060d5e94,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-4-map-2.log
+boot-A-4,squashfs-level19,4,exit,0,status,yes,
+boot-A-4,squashfs-level19,4,log.sha256,f0ddeedbb9ebdce1e8957cd66542d4771209860511c4b9f27074b6253aebd8b4,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-4.log
+boot-A-5-map-1,squashfs-level19,5,exit,0,status,yes,
+boot-A-5-map-1,squashfs-level19,5,log.sha256,f7a7808216fa25e45e890a6ed0fefc43751fa20fe77d168ef264834bdf91a63f,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-5-map-1.log
+boot-A-5-map-2,squashfs-level19,5,exit,0,status,yes,
+boot-A-5-map-2,squashfs-level19,5,log.sha256,e79a5f7dc0d397589ff9cf2420791749db95584a0a647e248cb326f802168d87,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-5-map-2.log
+boot-A-5,squashfs-level19,5,exit,0,status,yes,
+boot-A-5,squashfs-level19,5,log.sha256,a9b3a58452fc484393352dd6d2499e2635ec19e556799dc73be1b23b4fe90a68,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-5.log
+boot-B-1-map-1,squashfs-level19,1,exit,0,status,yes,
+boot-B-1-map-1,squashfs-level19,1,log.sha256,fa9e94b026870e686482fc574f7a55e553beb4a4dfa43ce7b6059d76d366353c,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-1-map-1.log
+boot-B-1-map-2,squashfs-level19,1,exit,0,status,yes,
+boot-B-1-map-2,squashfs-level19,1,log.sha256,0c43e4542485e60e449156620813a1afda1eeda2c3de9b79800cd160668c13e5,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-1-map-2.log
+boot-B-1,squashfs-level19,1,exit,0,status,yes,
+boot-B-1,squashfs-level19,1,log.sha256,95a0ab4c412b7d401ba0843621a48bc1abfccdbf8725d670b46015d4b5e6413c,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-1.log
+boot-B-2-map-1,squashfs-level19,2,exit,0,status,yes,
+boot-B-2-map-1,squashfs-level19,2,log.sha256,944fed563edf10c5ff29d32108079dd50effa21c9b8826f19f7e0ef1a90a969b,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-2-map-1.log
+boot-B-2-map-2,squashfs-level19,2,exit,0,status,yes,
+boot-B-2-map-2,squashfs-level19,2,log.sha256,3f3688117ccdc465d3c942f3047c38be681d780386b90969ee03f5069f972bbd,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-2-map-2.log
+boot-B-2,squashfs-level19,2,exit,0,status,yes,
+boot-B-2,squashfs-level19,2,log.sha256,6bdd587fa57b98f87b90cb1b673bc9c4b3810881aab4fdff5ab9aa5e2d89f779,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-2.log
+boot-B-3-map-1,squashfs-level19,3,exit,0,status,yes,
+boot-B-3-map-1,squashfs-level19,3,log.sha256,dacb308a1e872f3917f16dd01174106ff6206e658d01e17eddd09848869dd5f0,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-3-map-1.log
+boot-B-3-map-2,squashfs-level19,3,exit,0,status,yes,
+boot-B-3-map-2,squashfs-level19,3,log.sha256,eb67532975ca2c827d7db3e58eb8091f6ba9f729ce10e1d8820337a1a5fd46e5,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-3-map-2.log
+boot-B-3,squashfs-level19,3,exit,0,status,yes,
+boot-B-3,squashfs-level19,3,log.sha256,aad39c1fc229816bf10bd336be900f01df11c66195cea3d59574eea9a759ad1f,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-3.log
+boot-B-4-map-1,squashfs-level19,4,exit,0,status,yes,
+boot-B-4-map-1,squashfs-level19,4,log.sha256,fe47c781dcf66a8878614e92d0f1f2c9f7a8ef2136fc79a28b30bcab5ba63b37,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-4-map-1.log
+boot-B-4-map-2,squashfs-level19,4,exit,0,status,yes,
+boot-B-4-map-2,squashfs-level19,4,log.sha256,468c9be2bcada7210a74e754a1569e17608190219157208921f53e25039ca2c4,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-4-map-2.log
+boot-B-4,squashfs-level19,4,exit,0,status,yes,
+boot-B-4,squashfs-level19,4,log.sha256,341b3f195c9f50c7eb24da7b698d9dd0bef7df74a46ba9d8d4a02f501bd2f254,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-4.log
+boot-B-5-map-1,squashfs-level19,5,exit,0,status,yes,
+boot-B-5-map-1,squashfs-level19,5,log.sha256,11ec72439f3b0192321831c01c9317db7ce7693eb57e08f22a5d63201b014a08,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-5-map-1.log
+boot-B-5-map-2,squashfs-level19,5,exit,0,status,yes,
+boot-B-5-map-2,squashfs-level19,5,log.sha256,eb67532975ca2c827d7db3e58eb8091f6ba9f729ce10e1d8820337a1a5fd46e5,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-5-map-2.log
+boot-B-5,squashfs-level19,5,exit,0,status,yes,
+boot-B-5,squashfs-level19,5,log.sha256,39f68ac1608dd59a11ce9f1550db1a08f741c98a808dbac0e7b61c60b36dbcce,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-5.log
+final-hashes,squashfs-level19,0,exit,0,status,yes,
+final-hashes,squashfs-level19,0,log.sha256,a7f8faf66216f7f88148838f1572cadcc5042049e1a5f8d82e4828cd61eb36ea,sha256,yes,stage4-optimizer-squashfs-level19-runtime/final-hashes.log
+host-msd-data-unlock,squashfs-level19,0,exit,0,status,yes,
+host-msd-data-unlock,squashfs-level19,0,log.sha256,3e311c8570c8eb5f231eb8cd149ca67616dff8d8600417562aaa1d82b7d4432b,sha256,yes,stage4-optimizer-squashfs-level19-runtime/host-msd-data-unlock.log
+host-rauc-backend,squashfs-level19,0,exit,0,status,yes,
+host-rauc-backend,squashfs-level19,0,log.sha256,e4dd60976852c8b5f931bf2abea899b129ff401b8485a444aa24fd250143c169,sha256,yes,stage4-optimizer-squashfs-level19-runtime/host-rauc-backend.log
+host-rauc-buildroot,squashfs-level19,0,exit,0,status,yes,
+host-rauc-buildroot,squashfs-level19,0,log.sha256,614e1722e95e6aeb793b660a4adde2db0ab56bfabef50a9afd43f1d23fd68bd2,sha256,yes,stage4-optimizer-squashfs-level19-runtime/host-rauc-buildroot.log
+host-rauc-pki,squashfs-level19,0,exit,0,status,yes,
+host-rauc-pki,squashfs-level19,0,log.sha256,6aad2df9a98c75c23596c91df6b1d80b6c24c8973523e285782979c769c4c333,sha256,yes,stage4-optimizer-squashfs-level19-runtime/host-rauc-pki.log
+host-rauc-update,squashfs-level19,0,exit,1,status,no,read-only source mount prevented test fixture creation
+host-rauc-update,squashfs-level19,0,log.sha256,02d3f0c50d2c81dc2b93c23315c1247c87a2734de94ce8bbbd8c83f1e1c3e254,sha256,yes,stage4-optimizer-squashfs-level19-runtime/host-rauc-update.log
+qemu-version,squashfs-level19,0,exit,0,status,yes,
+qemu-version,squashfs-level19,0,log.sha256,ee30c7513dcaeb23f6d0cb809f2d95767faf20e45dd0f99123536c74c02adcaf,sha256,yes,stage4-optimizer-squashfs-level19-runtime/qemu-version.log
+reads-A-1,squashfs-level19,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-1,squashfs-level19,0,log.sha256,ef8cf5a98ce9dbd38c9ebc6d5d171839eb79ff179c3841eed0c3b4ed0c863067,sha256,yes,stage4-optimizer-squashfs-level19-runtime/reads-A-1.log
+reads-A-2,squashfs-level19,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-2,squashfs-level19,0,log.sha256,e53dd6c71ddfa7000f6645230dc64bf6abeffafa24520591e069722a2d012a29,sha256,yes,stage4-optimizer-squashfs-level19-runtime/reads-A-2.log
+reads-B-1,squashfs-level19,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-1,squashfs-level19,0,log.sha256,dd7482f8ab870903b2f71cf62aa81f780db9aeb3253715a2002a5f50120ca692,sha256,yes,stage4-optimizer-squashfs-level19-runtime/reads-B-1.log
+reads-B-2,squashfs-level19,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-2,squashfs-level19,0,log.sha256,37526fdc3fc8f7ffb97f477d3fa89adbc2ad4778e97d075eae00010d7bc092e2,sha256,yes,stage4-optimizer-squashfs-level19-runtime/reads-B-2.log
+recovery-A,squashfs-level19,0,exit,0,status,yes,
+recovery-A,squashfs-level19,0,log.sha256,09e8f3bc5fa5cfb2fbe2e3225067df4d616918daf64a89746eb9f54abe122f83,sha256,yes,stage4-optimizer-squashfs-level19-runtime/recovery-A.log
+recovery-B,squashfs-level19,0,exit,0,status,yes,
+recovery-B,squashfs-level19,0,log.sha256,c5497dc81fe7a22fb7289676ba1be70b21c65cc049ea58724c90092034e4daa0,sha256,yes,stage4-optimizer-squashfs-level19-runtime/recovery-B.log
+rootfs-map,squashfs-level19,0,exit,0,status,yes,
+rootfs-map,squashfs-level19,0,log.sha256,3bb32fb3c993850a964db6382cf1e5ad2b9254e77df968498d58672eff6ba0c7,sha256,yes,stage4-optimizer-squashfs-level19-runtime/rootfs-map.log
+sd-writes,squashfs-level19,0,exit,0,status,yes,
+sd-writes,squashfs-level19,0,log.sha256,c798f101cbdd49bfb5a8bbc429726674f7e173816dd7a4348c95491a612b8329,sha256,yes,stage4-optimizer-squashfs-level19-runtime/sd-writes.log
+inputs.sha256,squashfs-level19,0,sdcard.img,9f37a7a533b25ddc70942777e6b7e68e8c32c0b8889153a746a10fa6f2b7c9c6,sha256,yes,
+inputs.sha256,squashfs-level19,0,rootfs.squashfs,df6608b0376554a95afd5a535da59daa1cbef5c0b0edc8b1a49a0de9b8584005,sha256,yes,
+inputs.sha256,squashfs-level19,0,Image,e090388e733155c7851526095beef3627a177848a4dd103027790586cdb7f1cf,sha256,yes,
+inputs.sha256,squashfs-level19,0,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
+inputs.sha256,squashfs-level19,0,msd-update.raucb,9af0f0a02514c73f40220e2fc58cf14f4911483789321b0bcb2388ce72ddcfc1,sha256,yes,
+inputs.sha256,squashfs-level19,0,.config,dcec7b11d9ecec2c2f106ed0ac9662dee74c1584d8621df64b6f8e84ed585534,sha256,yes,
+inputs.sha256,squashfs-level19,0,source.commit,065ae4d412db470ee76567f41eb13c2da1d06e53104203c78d225f22d499f202,sha256,yes,
+inputs.sha256,squashfs-level19,0,experiment_defconfig,2f8564e8312751f285756e86eea23b65eb2e0d20fb30f0df7f646a3de3a8c3e9,sha256,yes,
+inputs.sha256,squashfs-level19,0,external.mk,c8dd94637fbfb8b7688cc158239f6e4170bd933d5d520fbf050cc474ead75f23,sha256,yes,
+elf.sha256,squashfs-level19,0,rauc,1f3451d00cfe9e2c3c875c38063509d63cef31c4427d30961ef59902634b13fb,sha256,yes,
+elf.sha256,squashfs-level19,0,libcrypto.so.3,f49d2b7b28419fc520cc682a2de474605b0d77b6ee67d8110a020c331a17dadf,sha256,yes,
+elf.sha256,squashfs-level19,0,libssl.so.3,8af2ba00a2bc3bde8b0ea93a77b6aff4e5b93b0ddb13fef78cc96de5485686d3,sha256,yes,
+elf.sha256,squashfs-level19,0,msd-auth,4f78cf80465bcce843abfa236ba011a127906506a7c50a28a3712510d14cb08d,sha256,yes,
+elf.sha256,squashfs-level19,0,msd-data-unlock,fa4ad99f09335e00dc24ad8467c5ffa40f593be6bbe8813ec14bf8bf204547cf,sha256,yes,
+elf.sha256,squashfs-level19,0,msd-data-boot,000850ec811b6b4ba446ac53e9e79e48a72b676d1cbb6b51c328d1a3792a1ed2,sha256,yes,
+build-archive.sha256,squashfs-level19,0,build-evidence.tar.gz,1cde7e704b500e9578e8879af170bcc7ef4553fcc34101f5c3eea9ad248c2199,sha256,yes,
+build,squashfs-level19,0,log.sha256,4dcde8579cbd57f42b8cd3f01f31c4523c8753290dd45aa0711fbdad6b573923,sha256,yes,stage4-optimizer-squashfs-level19/build-evidence.sha256
+probes.sha256,squashfs-level19,0,write-inventory-product.py,1839db231b85dc35ce3eaf509cd6e43dbafd56d9cf804a5e995d8ad3f4578532,sha256,yes,
+probes.sha256,squashfs-level19,0,guest-random-control.sh,b68d6d7234ec3c6df881a573a0876a5b25c2551d271814f7e1388d0939f052b0,sha256,yes,
+probes.sha256,squashfs-level19,0,optimizer-trace.sh,85a05e76b83fe200ceb6b1f9bbd9adee53581d71586292b1f743ccc7f20b2b75,sha256,yes,
+probes.sha256,squashfs-level19,0,squashfs-map.py,ef68a641bf548f97e1d809d834c457f38c6362daf2d8c960d99a2e427e7c46c3,sha256,yes,
+build,squashfs-level19,0,log.sha256,668e3f1e2eac1df97a44f868feede7a0fda2a48ca9e8bc316c85691dd42d3879,sha256,yes,stage4-optimizer-squashfs-level19/elf.readelf
+build,squashfs-level19,0,log.sha256,bebef4561de2872a2a3f27a26d809dd62ff7b8be88b2b39dbdfc01660764c819,sha256,yes,stage4-optimizer-squashfs-level19/build-tools.log
+elf,squashfs-level19,0,rauc,357384,B,yes,
+elf,squashfs-level19,0,libcrypto.so.3,5077616,B,yes,
+elf,squashfs-level19,0,libssl.so.3,929336,B,yes,
+elf,squashfs-level19,0,msd-auth,34672,B,yes,
+elf,squashfs-level19,0,msd-data-unlock,26480,B,yes,
+elf,squashfs-level19,0,msd-data-boot,30824,B,yes,
+elf,squashfs-level19,0,total,6456312,B,yes,
+image,squashfs-level19,0,sdcard.img,1241513984,B,yes,
+image,squashfs-level19,0,rootfs.squashfs,26849280,B,yes,
+image,squashfs-level19,0,Image,19257856,B,yes,
+image,squashfs-level19,0,msd-update.raucb,36238036,B,yes,
+effective-commands,squashfs-level19,0,helper.msd-auth,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-level19,0,helper.msd-data-boot,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-level19,0,helper.msd-data-unlock,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-level19,0,openssl.compile,1788,commands,yes,"{('-Os', ()): 1788}"
+effective-commands,squashfs-level19,0,openssl.link.libcrypto.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-level19,0,openssl.link.libssl.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,squashfs-level19,0,rauc.compile,36,commands,yes,"{('-Os', ()): 36}"
+effective-commands,squashfs-level19,0,rauc.link,1,commands,yes,"{('-', ()): 1}"
+qemu-version,squashfs-level19,0,qemu-system-aarch64,23cbc528607cf91c6344408b0b51611f6e6494697667fa371256cc82c875647f,sha256,yes,
+write-inventory-product,squashfs-level19,0,mmcblk0.write_sectors,79128,sector512,yes,phase=boot;uptime=412.43;stat=    4821        0  1073114   273369      238     1218    79128    41975        0   287580   315344        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=     561        0    19892    12057        0        0        0        0        0    11968    12057        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=boot;uptime=412.43;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=boot;uptime=412.43;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=412.98;stat=    4821        0  1073114   273369      238     1218    79128    41975        0   287580   315344        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=     561        0    19892    12057        0        0        0        0        0    11968    12057        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=412.98;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=412.98;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=533.75;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=533.75;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=533.75;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=534.5;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=534.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=534.5;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=655.3;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=655.3;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=655.3;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=656.03;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=656.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=656.03;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=776.76;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=776.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=776.76;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=777.5;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=777.5;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=777.5;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=898.35;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=898.35;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=898.35;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=899.01;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=899.01;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=899.01;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=1019.66;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=1019.66;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=1019.66;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-before;uptime=1020.28;stat=    4823        0  1073126   273391      238     1218    79128    41975        0   287604   315366        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=     563        0    19904    12079        0        0        0        0        0    11992    12079        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-before;uptime=1020.28;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-before;uptime=1020.28;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-after;uptime=1021.18;stat=    4831        0  1073160   273433      238     1218    79128    41975        0   287648   315409        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=     571        0    19938    12121        0        0        0        0        0    12036    12121        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-after;uptime=1021.18;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-after;uptime=1021.18;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0.write_sectors,79128,sector512,yes,phase=disk-before;uptime=1021.79;stat=    4831        0  1073160   273433      238     1218    79128    41975        0   287648   315409        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=     571        0    19938    12121        0        0        0        0        0    12036    12121        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-before;uptime=1021.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=disk-before;uptime=1021.79;stat=    4211        0  1051862   260415      236     1218    79112    41941        0   280440   302357        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0.write_sectors,83360,sector512,yes,phase=disk-after;uptime=1024.17;stat=    4831        0  1073160   273433      249     1228    83360    45253        0   288732   318687        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=     571        0    19938    12121        0        0        0        0        0    12036    12121        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-after;uptime=1024.17;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,squashfs-level19,0,mmcblk0p7.write_sectors,83344,sector512,yes,phase=disk-after;uptime=1024.17;stat=    4211        0  1051862   260415      247     1228    83344    45219        0   281928   305635        0        0        0        0        0        0
+boot-A-1,squashfs-level19,1,ready,431,s,yes,fresh
+boot-A-1-map-1,squashfs-level19,1,rootfs_partition_read_bytes,10662912,B,yes,fresh
+boot-A-1-map-1,squashfs-level19,1,log.sha256,31443cc010ae9aa4d2964d2494d49d96d6b57464db8370cc11d425e1c473e5cd,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-1/sd-trace-1.log
+boot-A-2,squashfs-level19,2,ready,429,s,yes,fresh
+boot-A-2-map-1,squashfs-level19,2,rootfs_partition_read_bytes,10436608,B,yes,fresh
+boot-A-2-map-1,squashfs-level19,2,log.sha256,02ff72c21bd9c6d16b4f5b39a70e0a7336b56681baf2059625d7704ba0417172,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-2/sd-trace-1.log
+boot-A-3,squashfs-level19,3,ready,429,s,yes,fresh
+boot-A-3-map-1,squashfs-level19,3,rootfs_partition_read_bytes,10672128,B,yes,fresh
+boot-A-3-map-1,squashfs-level19,3,log.sha256,f7ad72fbceaf72ce3fc7b7dc11f9f910aa3cba3c578dad43f42364626e4cc411,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-3/sd-trace-1.log
+boot-A-4,squashfs-level19,4,ready,432,s,yes,fresh
+boot-A-4-map-1,squashfs-level19,4,rootfs_partition_read_bytes,10473472,B,yes,fresh
+boot-A-4-map-1,squashfs-level19,4,log.sha256,e7a0cd1f4407c93a300144419259a5eb4511d70c25490c982f29c1baefe0adb8,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-4/sd-trace-1.log
+boot-A-5,squashfs-level19,5,ready,432,s,yes,fresh
+boot-A-5-map-1,squashfs-level19,5,rootfs_partition_read_bytes,10898432,B,yes,fresh
+boot-A-5-map-1,squashfs-level19,5,log.sha256,0d42b5dd7ab924a859cc422f989c85bb0a252115fa85b55840c7d8681f9458b3,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-5/sd-trace-1.log
+boot-A-1,squashfs-level19,1,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-A-1,squashfs-level19,1,rootfs_unique_percent,29.64,%,yes,fresh
+boot-A-1,squashfs-level19,1,files_with_blocks_read,37,count,yes,fresh
+boot-A-1,squashfs-level19,1,first_read_names,869,count,yes,fresh
+boot-A-1,squashfs-level19,1,first_read_order_sha256,f1241fbca60f70814cd70bcbb8c94ebb7cf7b039a1c6ff04a8253992820fd675,sha256,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_directory-table,27587,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_export-table,1555,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_file,6001031,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_fragment,1902494,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_fragment-table,865,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_id-table,22,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_inode-table,23442,B,yes,fresh
+boot-A-1,squashfs-level19,1,unique_bytes_superblock,96,B,yes,fresh
+boot-A-2,squashfs-level19,2,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-A-2,squashfs-level19,2,rootfs_unique_percent,29.64,%,yes,fresh
+boot-A-2,squashfs-level19,2,files_with_blocks_read,37,count,yes,fresh
+boot-A-2,squashfs-level19,2,first_read_names,869,count,yes,fresh
+boot-A-2,squashfs-level19,2,first_read_order_sha256,3213faeaadd148180a5ff8aecb3727f622783f93bb6bb8dc1dbf46f7ba064449,sha256,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_directory-table,27587,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_export-table,1555,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_file,6001031,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_fragment,1902494,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_fragment-table,865,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_id-table,22,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_inode-table,23442,B,yes,fresh
+boot-A-2,squashfs-level19,2,unique_bytes_superblock,96,B,yes,fresh
+boot-A-3,squashfs-level19,3,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-A-3,squashfs-level19,3,rootfs_unique_percent,29.64,%,yes,fresh
+boot-A-3,squashfs-level19,3,files_with_blocks_read,37,count,yes,fresh
+boot-A-3,squashfs-level19,3,first_read_names,869,count,yes,fresh
+boot-A-3,squashfs-level19,3,first_read_order_sha256,c1511aa90d5f37caa39181906274a0095893d29a328418891d6e693b8592e673,sha256,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_directory-table,27587,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_export-table,1555,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_file,6001031,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_fragment,1902494,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_fragment-table,865,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_id-table,22,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_inode-table,23442,B,yes,fresh
+boot-A-3,squashfs-level19,3,unique_bytes_superblock,96,B,yes,fresh
+boot-A-4,squashfs-level19,4,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-A-4,squashfs-level19,4,rootfs_unique_percent,29.64,%,yes,fresh
+boot-A-4,squashfs-level19,4,files_with_blocks_read,37,count,yes,fresh
+boot-A-4,squashfs-level19,4,first_read_names,869,count,yes,fresh
+boot-A-4,squashfs-level19,4,first_read_order_sha256,ffb8d155671810ec93ac8972d987671828240b3d7c3b2c94f75172efc7a6197f,sha256,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_directory-table,27587,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_export-table,1555,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_file,6001031,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_fragment,1902494,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_fragment-table,865,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_id-table,22,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_inode-table,23442,B,yes,fresh
+boot-A-4,squashfs-level19,4,unique_bytes_superblock,96,B,yes,fresh
+boot-A-5,squashfs-level19,5,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-A-5,squashfs-level19,5,rootfs_unique_percent,29.64,%,yes,fresh
+boot-A-5,squashfs-level19,5,files_with_blocks_read,37,count,yes,fresh
+boot-A-5,squashfs-level19,5,first_read_names,869,count,yes,fresh
+boot-A-5,squashfs-level19,5,first_read_order_sha256,ffb8d155671810ec93ac8972d987671828240b3d7c3b2c94f75172efc7a6197f,sha256,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_directory-table,27587,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_export-table,1555,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_file,6001031,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_fragment,1902494,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_fragment-table,865,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_id-table,22,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_inode-table,23442,B,yes,fresh
+boot-A-5,squashfs-level19,5,unique_bytes_superblock,96,B,yes,fresh
+boot-A-1,squashfs-level19,1,ready,73,s,yes,ready restart
+boot-A-1-map-2,squashfs-level19,1,rootfs_partition_read_bytes,9246720,B,yes,ready restart
+boot-A-1-map-2,squashfs-level19,1,log.sha256,ab672ca8d091110bfc4d5fff69fc3200aa1324cdece9bbcbe274ffea69c1b84c,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-1/sd-trace-2.log
+boot-A-2,squashfs-level19,2,ready,71,s,yes,ready restart
+boot-A-2-map-2,squashfs-level19,2,rootfs_partition_read_bytes,9227264,B,yes,ready restart
+boot-A-2-map-2,squashfs-level19,2,log.sha256,7b96d9f0e8b049fd05a0e74ee2d10296340c2e1d8911325a2cd5b87ffaa1b53b,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-2/sd-trace-2.log
+boot-A-3,squashfs-level19,3,ready,73,s,yes,ready restart
+boot-A-3-map-2,squashfs-level19,3,rootfs_partition_read_bytes,9204736,B,yes,ready restart
+boot-A-3-map-2,squashfs-level19,3,log.sha256,fce3addffa82db17157d7ab80a222f376c6e20b7152f988ea3898f492a3fe71a,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-3/sd-trace-2.log
+boot-A-4,squashfs-level19,4,ready,72,s,yes,ready restart
+boot-A-4-map-2,squashfs-level19,4,rootfs_partition_read_bytes,9224192,B,yes,ready restart
+boot-A-4-map-2,squashfs-level19,4,log.sha256,4a2c96c2a1ecdd6907fda3ec45baaebdce7fc4f0146af16edebf6219e77a4388,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-4/sd-trace-2.log
+boot-A-5,squashfs-level19,5,ready,76,s,yes,ready restart
+boot-A-5-map-2,squashfs-level19,5,rootfs_partition_read_bytes,9246720,B,yes,ready restart
+boot-A-5-map-2,squashfs-level19,5,log.sha256,f653723efec56cd5e83eade014262ae68aa9e56ccda195c207a7362b1d918c3f,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-A-5/sd-trace-2.log
+boot-A-1,squashfs-level19,1,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-A-1,squashfs-level19,1,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-A-1,squashfs-level19,1,files_with_blocks_read,35,count,yes,ready restart
+boot-A-1,squashfs-level19,1,first_read_names,866,count,yes,ready restart
+boot-A-1,squashfs-level19,1,first_read_order_sha256,1e1b722bdad076fdb47c6e0d1c2d4bba6022375545c321267052ffbf4b161c3f,sha256,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_export-table,1555,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_file,5493371,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-A-1,squashfs-level19,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-2,squashfs-level19,2,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-A-2,squashfs-level19,2,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-A-2,squashfs-level19,2,files_with_blocks_read,35,count,yes,ready restart
+boot-A-2,squashfs-level19,2,first_read_names,866,count,yes,ready restart
+boot-A-2,squashfs-level19,2,first_read_order_sha256,febf833fc375a5d25b387a1b58f40eff2dc4b9051eff2713f2aeb72dc74742b1,sha256,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_export-table,1555,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_file,5493371,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-A-2,squashfs-level19,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-3,squashfs-level19,3,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-A-3,squashfs-level19,3,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-A-3,squashfs-level19,3,files_with_blocks_read,35,count,yes,ready restart
+boot-A-3,squashfs-level19,3,first_read_names,866,count,yes,ready restart
+boot-A-3,squashfs-level19,3,first_read_order_sha256,59f6dc7f8ec2eb41c225cf6e19f7f8f8dd1c9a819c4fd7400d78de8c6aafbf19,sha256,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_export-table,1555,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_file,5493371,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-A-3,squashfs-level19,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-4,squashfs-level19,4,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-A-4,squashfs-level19,4,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-A-4,squashfs-level19,4,files_with_blocks_read,35,count,yes,ready restart
+boot-A-4,squashfs-level19,4,first_read_names,866,count,yes,ready restart
+boot-A-4,squashfs-level19,4,first_read_order_sha256,1ca65341c30b4ead88511e6c0c820595a917c42a3cb2889dfcae2f2ea0f058c0,sha256,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_export-table,1555,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_file,5493371,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-A-4,squashfs-level19,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-5,squashfs-level19,5,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-A-5,squashfs-level19,5,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-A-5,squashfs-level19,5,files_with_blocks_read,35,count,yes,ready restart
+boot-A-5,squashfs-level19,5,first_read_names,866,count,yes,ready restart
+boot-A-5,squashfs-level19,5,first_read_order_sha256,daf7dd5f4cc7ebcc97660f2be0a9593db329aa39c01ff5fe35ddc49b5f3cf4bb,sha256,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_export-table,1555,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_file,5493371,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-A-5,squashfs-level19,5,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-1,squashfs-level19,1,ready,435,s,yes,fresh
+boot-B-1-map-1,squashfs-level19,1,rootfs_partition_read_bytes,10588160,B,yes,fresh
+boot-B-1-map-1,squashfs-level19,1,log.sha256,f5da9d2309de8089872f95ff7e9415145628e77212d7215882704276ca9dbfe6,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-1/sd-trace-1.log
+boot-B-2,squashfs-level19,2,ready,438,s,yes,fresh
+boot-B-2-map-1,squashfs-level19,2,rootfs_partition_read_bytes,10421248,B,yes,fresh
+boot-B-2-map-1,squashfs-level19,2,log.sha256,aa5b74db3218b542f4a005d2211062960fd60f7234c20c492a4c43a3fc8531ba,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-2/sd-trace-1.log
+boot-B-3,squashfs-level19,3,ready,431,s,yes,fresh
+boot-B-3-map-1,squashfs-level19,3,rootfs_partition_read_bytes,10434560,B,yes,fresh
+boot-B-3-map-1,squashfs-level19,3,log.sha256,45aa2802f691736d1b56567b6bf454baac0aabc9a7c68c06674e630735412ed7,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-3/sd-trace-1.log
+boot-B-4,squashfs-level19,4,ready,428,s,yes,fresh
+boot-B-4-map-1,squashfs-level19,4,rootfs_partition_read_bytes,10530816,B,yes,fresh
+boot-B-4-map-1,squashfs-level19,4,log.sha256,3193c00b1b716a587cb3105533c6c08a20cd9cb2cedc898e4b9cd4910e033457,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-4/sd-trace-1.log
+boot-B-5,squashfs-level19,5,ready,428,s,yes,fresh
+boot-B-5-map-1,squashfs-level19,5,rootfs_partition_read_bytes,10455040,B,yes,fresh
+boot-B-5-map-1,squashfs-level19,5,log.sha256,9014537f7929a56c371c29693a2957677eef33515c9390eb17f361b43bc3bfd8,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-5/sd-trace-1.log
+boot-B-1,squashfs-level19,1,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-B-1,squashfs-level19,1,rootfs_unique_percent,29.64,%,yes,fresh
+boot-B-1,squashfs-level19,1,files_with_blocks_read,37,count,yes,fresh
+boot-B-1,squashfs-level19,1,first_read_names,869,count,yes,fresh
+boot-B-1,squashfs-level19,1,first_read_order_sha256,1687ca14b4aa81c662dd4ac932645c0f74a4a587235412d32687024608bc1bc8,sha256,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_directory-table,27587,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_export-table,1555,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_file,6001031,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_fragment,1902494,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_fragment-table,865,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_id-table,22,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_inode-table,23442,B,yes,fresh
+boot-B-1,squashfs-level19,1,unique_bytes_superblock,96,B,yes,fresh
+boot-B-2,squashfs-level19,2,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-B-2,squashfs-level19,2,rootfs_unique_percent,29.64,%,yes,fresh
+boot-B-2,squashfs-level19,2,files_with_blocks_read,37,count,yes,fresh
+boot-B-2,squashfs-level19,2,first_read_names,869,count,yes,fresh
+boot-B-2,squashfs-level19,2,first_read_order_sha256,f1241fbca60f70814cd70bcbb8c94ebb7cf7b039a1c6ff04a8253992820fd675,sha256,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_directory-table,27587,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_export-table,1555,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_file,6001031,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_fragment,1902494,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_fragment-table,865,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_id-table,22,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_inode-table,23442,B,yes,fresh
+boot-B-2,squashfs-level19,2,unique_bytes_superblock,96,B,yes,fresh
+boot-B-3,squashfs-level19,3,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-B-3,squashfs-level19,3,rootfs_unique_percent,29.64,%,yes,fresh
+boot-B-3,squashfs-level19,3,files_with_blocks_read,37,count,yes,fresh
+boot-B-3,squashfs-level19,3,first_read_names,869,count,yes,fresh
+boot-B-3,squashfs-level19,3,first_read_order_sha256,3213faeaadd148180a5ff8aecb3727f622783f93bb6bb8dc1dbf46f7ba064449,sha256,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_directory-table,27587,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_export-table,1555,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_file,6001031,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_fragment,1902494,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_fragment-table,865,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_id-table,22,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_inode-table,23442,B,yes,fresh
+boot-B-3,squashfs-level19,3,unique_bytes_superblock,96,B,yes,fresh
+boot-B-4,squashfs-level19,4,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-B-4,squashfs-level19,4,rootfs_unique_percent,29.64,%,yes,fresh
+boot-B-4,squashfs-level19,4,files_with_blocks_read,37,count,yes,fresh
+boot-B-4,squashfs-level19,4,first_read_names,869,count,yes,fresh
+boot-B-4,squashfs-level19,4,first_read_order_sha256,ffb8d155671810ec93ac8972d987671828240b3d7c3b2c94f75172efc7a6197f,sha256,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_directory-table,27587,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_export-table,1555,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_file,6001031,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_fragment,1902494,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_fragment-table,865,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_id-table,22,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_inode-table,23442,B,yes,fresh
+boot-B-4,squashfs-level19,4,unique_bytes_superblock,96,B,yes,fresh
+boot-B-5,squashfs-level19,5,rootfs_unique_bytes,7957504,B,yes,fresh
+boot-B-5,squashfs-level19,5,rootfs_unique_percent,29.64,%,yes,fresh
+boot-B-5,squashfs-level19,5,files_with_blocks_read,37,count,yes,fresh
+boot-B-5,squashfs-level19,5,first_read_names,869,count,yes,fresh
+boot-B-5,squashfs-level19,5,first_read_order_sha256,3799290b9bcc734629348f256d218091d81a31f18d37604ed931334ae597f79d,sha256,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_directory-table,27587,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_export-table,1555,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_file,6001031,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_fragment,1902494,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_fragment-table,865,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_id-table,22,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_inode-table,23442,B,yes,fresh
+boot-B-5,squashfs-level19,5,unique_bytes_superblock,96,B,yes,fresh
+boot-B-1,squashfs-level19,1,ready,71,s,yes,ready restart
+boot-B-1-map-2,squashfs-level19,1,rootfs_partition_read_bytes,9192448,B,yes,ready restart
+boot-B-1-map-2,squashfs-level19,1,log.sha256,d63271cea7ad7e8a3d65cc820d3313059353c7ae02d5a9393952930e8c6cb4e5,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-1/sd-trace-2.log
+boot-B-2,squashfs-level19,2,ready,72,s,yes,ready restart
+boot-B-2-map-2,squashfs-level19,2,rootfs_partition_read_bytes,9204736,B,yes,ready restart
+boot-B-2-map-2,squashfs-level19,2,log.sha256,10e95135d6b3ecd7f0bd7ce61f86b58ea0dcaba984e3978ddfac0b5c8d0e6d3a,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-2/sd-trace-2.log
+boot-B-3,squashfs-level19,3,ready,73,s,yes,ready restart
+boot-B-3-map-2,squashfs-level19,3,rootfs_partition_read_bytes,9227264,B,yes,ready restart
+boot-B-3-map-2,squashfs-level19,3,log.sha256,6484bc348c73a055d071e518848ff15736546e936df630d13a63931155b38733,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-3/sd-trace-2.log
+boot-B-4,squashfs-level19,4,ready,71,s,yes,ready restart
+boot-B-4-map-2,squashfs-level19,4,rootfs_partition_read_bytes,9234432,B,yes,ready restart
+boot-B-4-map-2,squashfs-level19,4,log.sha256,d130f7635e9d541cb9b1f99c6f73cf7da21dd7e4a6b4b162840d875dc9afcbc4,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-4/sd-trace-2.log
+boot-B-5,squashfs-level19,5,ready,71,s,yes,ready restart
+boot-B-5-map-2,squashfs-level19,5,rootfs_partition_read_bytes,9227264,B,yes,ready restart
+boot-B-5-map-2,squashfs-level19,5,log.sha256,d9a4369e9484ef406db6d2ae056f6593d041ba56c7912f2413c36741c09c8e58,sha256,yes,stage4-optimizer-squashfs-level19-runtime/boot-B-5/sd-trace-2.log
+boot-B-1,squashfs-level19,1,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-B-1,squashfs-level19,1,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-B-1,squashfs-level19,1,files_with_blocks_read,35,count,yes,ready restart
+boot-B-1,squashfs-level19,1,first_read_names,866,count,yes,ready restart
+boot-B-1,squashfs-level19,1,first_read_order_sha256,06d4a0cc3ed29b0528bfc3f4d2a3799360bff28f689c97e2796512895917201c,sha256,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_export-table,1555,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_file,5493371,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-B-1,squashfs-level19,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-2,squashfs-level19,2,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-B-2,squashfs-level19,2,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-B-2,squashfs-level19,2,files_with_blocks_read,35,count,yes,ready restart
+boot-B-2,squashfs-level19,2,first_read_names,866,count,yes,ready restart
+boot-B-2,squashfs-level19,2,first_read_order_sha256,f758dcca5a25a6a371e6f4b1c01a5afb811d2d2131df3a4c41dc0135b4d2e2f4,sha256,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_export-table,1555,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_file,5493371,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-B-2,squashfs-level19,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-3,squashfs-level19,3,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-B-3,squashfs-level19,3,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-B-3,squashfs-level19,3,files_with_blocks_read,35,count,yes,ready restart
+boot-B-3,squashfs-level19,3,first_read_names,866,count,yes,ready restart
+boot-B-3,squashfs-level19,3,first_read_order_sha256,1ca65341c30b4ead88511e6c0c820595a917c42a3cb2889dfcae2f2ea0f058c0,sha256,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_export-table,1555,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_file,5493371,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-B-3,squashfs-level19,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-4,squashfs-level19,4,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-B-4,squashfs-level19,4,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-B-4,squashfs-level19,4,files_with_blocks_read,35,count,yes,ready restart
+boot-B-4,squashfs-level19,4,first_read_names,866,count,yes,ready restart
+boot-B-4,squashfs-level19,4,first_read_order_sha256,55ef53f35e81fd6b832d332ff95d68283a32bdc45ba72718912ebec57591db4e,sha256,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_export-table,1555,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_file,5493371,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-B-4,squashfs-level19,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-5,squashfs-level19,5,rootfs_unique_bytes,7402496,B,yes,ready restart
+boot-B-5,squashfs-level19,5,rootfs_unique_percent,27.57,%,yes,ready restart
+boot-B-5,squashfs-level19,5,files_with_blocks_read,35,count,yes,ready restart
+boot-B-5,squashfs-level19,5,first_read_names,866,count,yes,ready restart
+boot-B-5,squashfs-level19,5,first_read_order_sha256,febf833fc375a5d25b387a1b58f40eff2dc4b9051eff2713f2aeb72dc74742b1,sha256,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_directory-table,27587,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_export-table,1555,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_file,5493371,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_fragment,1855146,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_fragment-table,865,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_inode-table,23442,B,yes,ready restart
+boot-B-5,squashfs-level19,5,unique_bytes_superblock,96,B,yes,ready restart

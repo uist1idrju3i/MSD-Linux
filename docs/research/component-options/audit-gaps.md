@@ -65,5 +65,6 @@
 [最適化比較の製品基準](../../experiments/2026-12-20-t57-stage4-optimizer-baseline.md)では、現行構成のA/B起動と回復、読み出し、書き込みを測定した。
 [OpenSSL・RAUCの `-O2` 比較](../../experiments/2026-12-20-t57-stage4-optimizer-o2.md)では、製品サイズの増加を確認し、採用を保留した。
 [部分LTOの製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-partial-lto.md)では、対象3本のELFの合計が縮小したが、rootfsと更新bundleのサイズは変わらなかった。採用は保留。
+[SquashFS level 19の製品比較](../../experiments/2026-12-20-t57-stage4-optimizer-squashfs-level19.md)ではrootfsと更新bundleが縮小せず、採用を保留した。
 [コンパイラーの保護とCPU指定](../../experiments/2026-12-20-t57-stage4-compiler-options.md)では、`-fhardened` を予備試験で見送り、配布ヘルパー3本のCPU指定を追跡した。PGOは実機データ待ち。
 R17/R18の静的棚卸しはR30全体の完成を待たず進められる。性能比較はR30の観測contractと入力/負対照を先に揃える。新しいbuildの許可、QEMU/実機の受入、固定版更新はこの文書だけでは実行しない。

@@ -60,6 +60,7 @@
 - [task 57の最適化比較の製品基準](2026-12-20-t57-stage4-optimizer-baseline.md)：現行構成の実効引数、A/B起動・回復、読み出し、書き込みを記録。
 - [task 57のOpenSSL・RAUCの最適化比較](2026-12-20-t57-stage4-optimizer-o2.md)：`-O2` の製品サイズ、A/B、SD書き込みを比較。採用保留。
 - [task 57の部分LTO製品比較](2026-12-20-t57-stage4-optimizer-partial-lto.md)：データ解錠パッケージ3本の実効引数、生成物、A/B起動・回復を記録。
+- [task 57のSquashFS level 19製品比較](2026-12-20-t57-stage4-optimizer-squashfs-level19.md)：128 KiBのまま圧縮levelを変え、生成物とA/B起動・回復を比較。
 - [task 57のコンパイラーの保護とCPU指定](2026-12-20-t57-stage4-compiler-options.md)：`-fhardened` の競合、配布ELFのCPU指定、PGOの保留理由を記録。
 - [task 57のスタック探査](2026-12-19-t57-stage4-stack-clash.md)：QEMUでの検証を経て、製品ヘルパー2本に4 KiB探査を採用。
 - [task 57の基準DNS再試験](2026-12-19-t57-stage4-dns-baseline.md)：基準のBで初回のSERVFAILを再現。原因は未特定。
