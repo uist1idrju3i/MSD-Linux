@@ -1,0 +1,598 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build,partial-lto,0,exit,0,status,yes,
+build,partial-lto,0,log.sha256,d1462f8df4a1e76f038e4b5c6b859d4fc67a0b438514855b48f19ebade2ed8e5,sha256,yes,stage4-optimizer-partial-lto/build.log
+effective-commands,partial-lto,0,exit,0,status,yes,
+effective-commands,partial-lto,0,log.sha256,e1b74c7a2dca3ad40663322af264fe99bb152ea97a8bbfe9b9d420297108706a,sha256,yes,stage4-optimizer-partial-lto/effective-commands.log
+boot-A-1-map-1,partial-lto,1,exit,0,status,yes,
+boot-A-1-map-1,partial-lto,1,log.sha256,50d5a2b4ca5d9ddfda5b233bb11433196d61b31baeae3f5667891e3e5d4fddc4,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-1-map-1.log
+boot-A-1-map-2,partial-lto,1,exit,0,status,yes,
+boot-A-1-map-2,partial-lto,1,log.sha256,f4a02e1301ca7fb1d37ecce9d0c3c4110154ed7ebb42670b35cdbaf4d8cee0ee,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-1-map-2.log
+boot-A-1,partial-lto,1,exit,0,status,yes,
+boot-A-1,partial-lto,1,log.sha256,33feca3635b583b7ffabcaea9422c8fcf78d0b4384df0a2ec989a14b8e7822da,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-1.log
+boot-A-2-map-1,partial-lto,2,exit,0,status,yes,
+boot-A-2-map-1,partial-lto,2,log.sha256,a4859d3d04d704792a2142ca1755818426bd54672f8ff1fa42ab99ab3534cfff,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-2-map-1.log
+boot-A-2-map-2,partial-lto,2,exit,0,status,yes,
+boot-A-2-map-2,partial-lto,2,log.sha256,53190ca4b3bebc7e953fec047dbd693d08557cfd1732759f0a7402c65d6cc9a9,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-2-map-2.log
+boot-A-2,partial-lto,2,exit,0,status,yes,
+boot-A-2,partial-lto,2,log.sha256,f42c8634e90f1315d5f670664210e795cac79d606cbe810a5767028778103f59,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-2.log
+boot-A-3-map-1,partial-lto,3,exit,0,status,yes,
+boot-A-3-map-1,partial-lto,3,log.sha256,746aa0834f3b6e4510feb4c2cc54754941cc911220e24bca0a5f5d0fbf230322,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-3-map-1.log
+boot-A-3-map-2,partial-lto,3,exit,0,status,yes,
+boot-A-3-map-2,partial-lto,3,log.sha256,39f3a37629a55a4d737d4c2db66d24982b3f2c8d8508f26cad28c05bb0eaf324,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-3-map-2.log
+boot-A-3,partial-lto,3,exit,0,status,yes,
+boot-A-3,partial-lto,3,log.sha256,5eb7ce0eefc889944a014ac976f5f8d8edf42f921b831ff776ad5bb00019128a,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-3.log
+boot-A-4-map-1,partial-lto,4,exit,0,status,yes,
+boot-A-4-map-1,partial-lto,4,log.sha256,ad7f53a4a0fd303ade33f4ea34ed4854abd2084a056cccce6c07002c59ee01cd,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-4-map-1.log
+boot-A-4-map-2,partial-lto,4,exit,0,status,yes,
+boot-A-4-map-2,partial-lto,4,log.sha256,ab33a24d5da5b9c258e8ae552e1a9b02b75506e38132efe566ee9663840ca741,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-4-map-2.log
+boot-A-4,partial-lto,4,exit,0,status,yes,
+boot-A-4,partial-lto,4,log.sha256,10c406b8099f203c2ddfd37b749f4d02790cda778121a2fa3bc2bddf0fee424b,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-4.log
+boot-A-5-map-1,partial-lto,5,exit,0,status,yes,
+boot-A-5-map-1,partial-lto,5,log.sha256,998b891e6e8db4abf86ec2017765f54f4b1359ef986b1d5b854988ad61acba19,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-5-map-1.log
+boot-A-5-map-2,partial-lto,5,exit,0,status,yes,
+boot-A-5-map-2,partial-lto,5,log.sha256,832383668aa045f840c81324160ca40a4ab18aa661840e2f13d47210e71693a1,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-5-map-2.log
+boot-A-5,partial-lto,5,exit,0,status,yes,
+boot-A-5,partial-lto,5,log.sha256,6036cc044a9137c79c456cd2f4d2ffc3f6e0b954914d2467e0aab4647850afd8,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-5.log
+boot-B-1-map-1,partial-lto,1,exit,0,status,yes,
+boot-B-1-map-1,partial-lto,1,log.sha256,df9a39765002301e1f7a505c90f71241190667acfb802d69dc158eedf9f04e0e,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-1-map-1.log
+boot-B-1-map-2,partial-lto,1,exit,0,status,yes,
+boot-B-1-map-2,partial-lto,1,log.sha256,b3a410d5242005cb2ce9e5c1c26c761c974a3fd7cde8f70fa74312d6f775f791,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-1-map-2.log
+boot-B-1,partial-lto,1,exit,0,status,yes,
+boot-B-1,partial-lto,1,log.sha256,8139710dbefdd80415a36c33086d5d84c3b51e3bfb416a5a9145d33c0e556bab,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-1.log
+boot-B-2-map-1,partial-lto,2,exit,0,status,yes,
+boot-B-2-map-1,partial-lto,2,log.sha256,10eb704102def40209a136f21cd9e00d21ea281a957062aaaf7feae42e086960,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-2-map-1.log
+boot-B-2-map-2,partial-lto,2,exit,0,status,yes,
+boot-B-2-map-2,partial-lto,2,log.sha256,ac6f72a5a0dfe1ec87d6830d3efd41367632835f01ce3f0742a8068214b4e12d,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-2-map-2.log
+boot-B-2,partial-lto,2,exit,0,status,yes,
+boot-B-2,partial-lto,2,log.sha256,21e3e4724776d12331c4cbfa53c104e85d604f568e057da1384d97c97882986c,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-2.log
+boot-B-3-map-1,partial-lto,3,exit,0,status,yes,
+boot-B-3-map-1,partial-lto,3,log.sha256,812bf773727a3c7c8076bd5c59ca64c0291ddfd0d7bee5b7e76a932227d286ab,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-3-map-1.log
+boot-B-3-map-2,partial-lto,3,exit,0,status,yes,
+boot-B-3-map-2,partial-lto,3,log.sha256,99c9b107acbf9ba11c901bd24400d40422d2153306f161cc405b527492cbac1e,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-3-map-2.log
+boot-B-3,partial-lto,3,exit,0,status,yes,
+boot-B-3,partial-lto,3,log.sha256,9c4963f2e6dd7d732581b057b520558ad18e4b4e3cc5e8734d2536f6d7938917,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-3.log
+boot-B-4-map-1,partial-lto,4,exit,0,status,yes,
+boot-B-4-map-1,partial-lto,4,log.sha256,ffdd74815b2ab3784e282edde559fefd2bc0bddb1ff4b9ff967b0424e422f252,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-4-map-1.log
+boot-B-4-map-2,partial-lto,4,exit,0,status,yes,
+boot-B-4-map-2,partial-lto,4,log.sha256,8708d1f04bff1e226ccbfc16b034050cebc4e225058fa67d2cad11adab47bc29,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-4-map-2.log
+boot-B-4,partial-lto,4,exit,0,status,yes,
+boot-B-4,partial-lto,4,log.sha256,d28a200e97b67e724721a4073583db91ff048148fa68413924840e1006d0fc06,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-4.log
+boot-B-5-map-1,partial-lto,5,exit,0,status,yes,
+boot-B-5-map-1,partial-lto,5,log.sha256,4b44f8c011bd39764906bac1a7fdbfd21faf584159d593cb87aec4c82e260f58,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-5-map-1.log
+boot-B-5-map-2,partial-lto,5,exit,0,status,yes,
+boot-B-5-map-2,partial-lto,5,log.sha256,b3a410d5242005cb2ce9e5c1c26c761c974a3fd7cde8f70fa74312d6f775f791,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-5-map-2.log
+boot-B-5,partial-lto,5,exit,0,status,yes,
+boot-B-5,partial-lto,5,log.sha256,023fc56c7b4e4097903a8e730f2e038a09c39e38847ee6c89d98b1ebf50d5c8c,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-5.log
+final-hashes,partial-lto,0,exit,0,status,yes,
+final-hashes,partial-lto,0,log.sha256,8acc3717f42fd845aaefe484268fdd0def48917ec5c124ef7718eb637a9aa25a,sha256,yes,stage4-optimizer-partial-lto-runtime/final-hashes.log
+host-msd-data-unlock,partial-lto,0,exit,0,status,yes,
+host-msd-data-unlock,partial-lto,0,log.sha256,c2472a81b5afa87d4655e977bee516e3715c59e0e7f26d18b208fb0b15dac671,sha256,yes,stage4-optimizer-partial-lto-runtime/host-msd-data-unlock.log
+host-rauc-backend,partial-lto,0,exit,0,status,yes,
+host-rauc-backend,partial-lto,0,log.sha256,36c4f777d55b5ebe97b7cb1741d672da3611c345b03710fc0487b756b0fb532c,sha256,yes,stage4-optimizer-partial-lto-runtime/host-rauc-backend.log
+host-rauc-buildroot,partial-lto,0,exit,0,status,yes,
+host-rauc-buildroot,partial-lto,0,log.sha256,a98bab573166a21c73da59be3a34b9523f5307584f92735d7178401b65462f9b,sha256,yes,stage4-optimizer-partial-lto-runtime/host-rauc-buildroot.log
+host-rauc-pki,partial-lto,0,exit,0,status,yes,
+host-rauc-pki,partial-lto,0,log.sha256,1caf6e1c358388cadda28b9f4b7e1433e627523dab9d5828e635fe2207e78b70,sha256,yes,stage4-optimizer-partial-lto-runtime/host-rauc-pki.log
+host-rauc-update,partial-lto,0,exit,1,status,no,read-only source mount prevented test fixture creation
+host-rauc-update,partial-lto,0,log.sha256,100a072c38891044a0729313c14f2d821a6e489b319c5d0dc0a6929e33c06b70,sha256,yes,stage4-optimizer-partial-lto-runtime/host-rauc-update.log
+qemu-version,partial-lto,0,exit,0,status,yes,
+qemu-version,partial-lto,0,log.sha256,ee30c7513dcaeb23f6d0cb809f2d95767faf20e45dd0f99123536c74c02adcaf,sha256,yes,stage4-optimizer-partial-lto-runtime/qemu-version.log
+reads-A-1,partial-lto,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-1,partial-lto,0,log.sha256,1655f501db429373536bc1bbf8a48ae1fcc67c8685a94be0f60119a47c2c07f4,sha256,yes,stage4-optimizer-partial-lto-runtime/reads-A-1.log
+reads-A-2,partial-lto,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-A-2,partial-lto,0,log.sha256,0b71e76d3e45ac2f4501deca886c42a54b1b772c7935295c7421c3e29fff35d2,sha256,yes,stage4-optimizer-partial-lto-runtime/reads-A-2.log
+reads-B-1,partial-lto,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-1,partial-lto,0,log.sha256,cdb538d81518c5f824399e2a0c2990dda8aa9e5eff9df4a0ac81f125fbdc3eb5,sha256,yes,stage4-optimizer-partial-lto-runtime/reads-B-1.log
+reads-B-2,partial-lto,0,exit,1,status,no,first-read order varied; per-boot read metrics remain usable
+reads-B-2,partial-lto,0,log.sha256,2e190b01f82e02c9e770823c0980ca4b4e5ee5a3c9c91ea95c85a7ac611332db,sha256,yes,stage4-optimizer-partial-lto-runtime/reads-B-2.log
+recovery-A,partial-lto,0,exit,0,status,yes,
+recovery-A,partial-lto,0,log.sha256,038039db35b3d8d036a9afa5eecd7093cb1af4fd5c2a82fd2a697b29cda9bacf,sha256,yes,stage4-optimizer-partial-lto-runtime/recovery-A.log
+recovery-B,partial-lto,0,exit,0,status,yes,
+recovery-B,partial-lto,0,log.sha256,1a6063b459e46bdec105f0c2c86a2c172930aa93b6d2922cd6191d3f7eab1de6,sha256,yes,stage4-optimizer-partial-lto-runtime/recovery-B.log
+rootfs-map,partial-lto,0,exit,0,status,yes,
+rootfs-map,partial-lto,0,log.sha256,29415eeb264557b160179338a897ebae40237cc37e21e25e0ed18972d3a470bd,sha256,yes,stage4-optimizer-partial-lto-runtime/rootfs-map.log
+sd-writes,partial-lto,0,exit,0,status,yes,
+sd-writes,partial-lto,0,log.sha256,c798f101cbdd49bfb5a8bbc429726674f7e173816dd7a4348c95491a612b8329,sha256,yes,stage4-optimizer-partial-lto-runtime/sd-writes.log
+inputs.sha256,partial-lto,0,sdcard.img,4c663b3a46d5ca3e2f4e35d7751535d04c51fb61c6f102b5c151c8884c37f385,sha256,yes,
+inputs.sha256,partial-lto,0,rootfs.squashfs,4f4164650e9e41d285a84893a657891e7d78086b22fa893e4bb2dd191bde6f41,sha256,yes,
+inputs.sha256,partial-lto,0,Image,48353b914fc94ea465ba4c14ac28c1334eabf91c2246ddb8139d88c1344031f4,sha256,yes,
+inputs.sha256,partial-lto,0,bcm2710-rpi-cm0.dtb,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,yes,
+inputs.sha256,partial-lto,0,msd-update.raucb,1d5509a70dccb194b41a0715f154a9d55c583c20eebc741eee434f00b2c5c5c9,sha256,yes,
+inputs.sha256,partial-lto,0,.config,45a41fce90edd654fd881d7b5f13cc18c6bcfe2fc5e467575646f72dc1858dec,sha256,yes,
+inputs.sha256,partial-lto,0,source.commit,065ae4d412db470ee76567f41eb13c2da1d06e53104203c78d225f22d499f202,sha256,yes,
+inputs.sha256,partial-lto,0,experiment_defconfig,2f8564e8312751f285756e86eea23b65eb2e0d20fb30f0df7f646a3de3a8c3e9,sha256,yes,
+inputs.sha256,partial-lto,0,external.mk,b1cd32583d21f3ed486ceeb0fb9eadf10bf78567556b31d2de879b5e3341de3c,sha256,yes,
+elf.sha256,partial-lto,0,rauc,1f3451d00cfe9e2c3c875c38063509d63cef31c4427d30961ef59902634b13fb,sha256,yes,
+elf.sha256,partial-lto,0,libcrypto.so.3,361fe80e5de6af8ad9f66422a4f36d998c41e739cc13e7669b9a5e8b77c1dfdf,sha256,yes,
+elf.sha256,partial-lto,0,libssl.so.3,8af2ba00a2bc3bde8b0ea93a77b6aff4e5b93b0ddb13fef78cc96de5485686d3,sha256,yes,
+elf.sha256,partial-lto,0,msd-auth,7a85c1d4b69945b8542a1bc864a5359231176a9cfcbb0b14515f6d055ad178c2,sha256,yes,
+elf.sha256,partial-lto,0,msd-data-unlock,d1fd613f8e3bc05daba8e0b7b9c674493bded7d9d701bfffa783e944de3e58d3,sha256,yes,
+elf.sha256,partial-lto,0,msd-data-boot,2bcbf50cfc290b8e7fe44f8e85f26190f053d7a8034b88d89e7f1e6f111368c5,sha256,yes,
+build-archive.sha256,partial-lto,0,build-evidence.tar.gz,ca411fb926f1e7cab40cf889de1589211c7e88964faf75a1080169cd6166cd39,sha256,yes,
+build,partial-lto,0,log.sha256,1f14b7443ccdc9ca59994e4c8081d0341d3e6d2be259c2faa62061c609e64aa7,sha256,yes,stage4-optimizer-partial-lto/build-evidence.sha256
+probes.sha256,partial-lto,0,write-inventory-product.py,1839db231b85dc35ce3eaf509cd6e43dbafd56d9cf804a5e995d8ad3f4578532,sha256,yes,
+probes.sha256,partial-lto,0,guest-random-control.sh,b68d6d7234ec3c6df881a573a0876a5b25c2551d271814f7e1388d0939f052b0,sha256,yes,
+probes.sha256,partial-lto,0,optimizer-trace.sh,85a05e76b83fe200ceb6b1f9bbd9adee53581d71586292b1f743ccc7f20b2b75,sha256,yes,
+probes.sha256,partial-lto,0,squashfs-map.py,ef68a641bf548f97e1d809d834c457f38c6362daf2d8c960d99a2e427e7c46c3,sha256,yes,
+build,partial-lto,0,log.sha256,fa1b046e83ed96fc0752d6d037fe0ba091c03875fc9a111e0d8b018d0ce0f681,sha256,yes,stage4-optimizer-partial-lto/elf.readelf
+build,partial-lto,0,log.sha256,d7b0bbfe5c833910b2bc0bf1a783657f36b30b796ecf9164991e8fea9465a469,sha256,yes,stage4-optimizer-partial-lto/build-tools.log
+elf,partial-lto,0,rauc,357384,B,yes,
+elf,partial-lto,0,libcrypto.so.3,5077616,B,yes,
+elf,partial-lto,0,libssl.so.3,929336,B,yes,
+elf,partial-lto,0,msd-auth,26400,B,yes,
+elf,partial-lto,0,msd-data-unlock,26480,B,yes,
+elf,partial-lto,0,msd-data-boot,26648,B,yes,
+elf,partial-lto,0,total,6443864,B,yes,
+image,partial-lto,0,sdcard.img,1241513984,B,yes,
+image,partial-lto,0,rootfs.squashfs,26845184,B,yes,
+image,partial-lto,0,Image,19257856,B,yes,
+image,partial-lto,0,msd-update.raucb,36233940,B,yes,
+effective-commands,partial-lto,0,helper.msd-auth,1,commands,yes,"{('-Os', ('-flto=1',)): 1}"
+effective-commands,partial-lto,0,helper.msd-data-boot,1,commands,yes,"{('-Os', ('-flto=1',)): 1}"
+effective-commands,partial-lto,0,helper.msd-data-unlock,1,commands,yes,"{('-Os', ('-flto=1',)): 1}"
+effective-commands,partial-lto,0,openssl.compile,1788,commands,yes,"{('-Os', ()): 1788}"
+effective-commands,partial-lto,0,openssl.link.libcrypto.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,partial-lto,0,openssl.link.libssl.so.3,1,commands,yes,"{('-Os', ()): 1}"
+effective-commands,partial-lto,0,rauc.compile,36,commands,yes,"{('-Os', ()): 36}"
+effective-commands,partial-lto,0,rauc.link,1,commands,yes,"{('-', ()): 1}"
+qemu-version,partial-lto,0,qemu-system-aarch64,23cbc528607cf91c6344408b0b51611f6e6494697667fa371256cc82c875647f,sha256,yes,
+write-inventory-product,partial-lto,0,mmcblk0.write_sectors,79128,sector512,yes,phase=boot;uptime=428.13;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=boot;uptime=428.13;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=boot;uptime=428.13;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=428.73;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=428.73;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=428.73;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=549.4;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=549.4;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,1,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=549.4;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=550.08;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=550.08;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=550.08;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=670.65;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=670.65;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,2,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=670.65;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=671.36;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=671.36;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=671.36;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=792.0;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=792.0;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,3,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=792.0;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=792.76;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=792.76;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=792.76;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=913.47;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=913.47;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,4,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=913.47;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-before;uptime=914.04;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-before;uptime=914.04;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-before;uptime=914.04;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0.write_sectors,79128,sector512,yes,phase=idle-after;uptime=1034.79;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p1.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p2.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p3.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p4.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p5.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p6.write_sectors,0,sector512,yes,phase=idle-after;uptime=1034.79;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,5,mmcblk0p7.write_sectors,79112,sector512,yes,phase=idle-after;uptime=1034.79;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-before;uptime=1035.49;stat=    4809        0  1072846   316004      254     1202    79128    53524        0   302368   369529        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=     547        0    19624    13489        0        0        0        0        0    13088    13489        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-before;uptime=1035.49;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-before;uptime=1035.49;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0.write_sectors,79128,sector512,yes,phase=ram-after;uptime=1036.37;stat=    4817        0  1072878   316065      254     1202    79128    53524        0   302436   369589        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=     555        0    19656    13550        0        0        0        0        0    13156    13550        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=ram-after;uptime=1036.37;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=ram-after;uptime=1036.37;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0.write_sectors,79128,sector512,yes,phase=disk-before;uptime=1037.03;stat=    4817        0  1072878   316065      254     1202    79128    53524        0   302436   369589        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=     555        0    19656    13550        0        0        0        0        0    13156    13550        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-before;uptime=1037.03;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p7.write_sectors,79112,sector512,yes,phase=disk-before;uptime=1037.03;stat=    4213        0  1051862   301607      252     1202    79112    53487        0   317256   355095        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0.write_sectors,83360,sector512,yes,phase=disk-after;uptime=1039.38;stat=    4817        0  1072878   316065      264     1213    83360    56312        0   303568   372377        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p1.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p2.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p3.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p4.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p5.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=     555        0    19656    13550        0        0        0        0        0    13156    13550        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p6.write_sectors,0,sector512,yes,phase=disk-after;uptime=1039.38;stat=       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+write-inventory-product,partial-lto,0,mmcblk0p7.write_sectors,83344,sector512,yes,phase=disk-after;uptime=1039.38;stat=    4213        0  1051862   301607      262     1213    83344    56275        0   318624   357882        0        0        0        0        0        0
+boot-A-1,partial-lto,1,ready,414,s,yes,fresh
+boot-A-1-map-1,partial-lto,1,rootfs_partition_read_bytes,10528768,B,yes,fresh
+boot-A-1-map-1,partial-lto,1,log.sha256,0b23e20ba7530e02633fad8163f7d7b44c50e549566e16b9b27eeb82b531d3c4,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-1/sd-trace-1.log
+boot-A-2,partial-lto,2,ready,430,s,yes,fresh
+boot-A-2-map-1,partial-lto,2,rootfs_partition_read_bytes,10400768,B,yes,fresh
+boot-A-2-map-1,partial-lto,2,log.sha256,8cdddf307a3a5b6648aa3bddf0829cda9e5401887a6850ddda14e8ad65293eb4,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-2/sd-trace-1.log
+boot-A-3,partial-lto,3,ready,442,s,yes,fresh
+boot-A-3-map-1,partial-lto,3,rootfs_partition_read_bytes,10517504,B,yes,fresh
+boot-A-3-map-1,partial-lto,3,log.sha256,f949cf32539672ebd8f986506543c54db0ac1bddb7ff5210875440d17c950f0f,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-3/sd-trace-1.log
+boot-A-4,partial-lto,4,ready,412,s,yes,fresh
+boot-A-4-map-1,partial-lto,4,rootfs_partition_read_bytes,10359808,B,yes,fresh
+boot-A-4-map-1,partial-lto,4,log.sha256,3902a75ac947dd87d4bdeb06755d935cdd59049c8b70c41c65801d400b890ea8,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-4/sd-trace-1.log
+boot-A-5,partial-lto,5,ready,415,s,yes,fresh
+boot-A-5-map-1,partial-lto,5,rootfs_partition_read_bytes,10429440,B,yes,fresh
+boot-A-5-map-1,partial-lto,5,log.sha256,4ae83a4def908428db1bee098d7c0d178d51b48f049fbfdaa2ec75a09d1a10f8,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-5/sd-trace-1.log
+boot-A-1,partial-lto,1,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-A-1,partial-lto,1,rootfs_unique_percent,29.62,%,yes,fresh
+boot-A-1,partial-lto,1,files_with_blocks_read,37,count,yes,fresh
+boot-A-1,partial-lto,1,first_read_names,869,count,yes,fresh
+boot-A-1,partial-lto,1,first_read_order_sha256,3213faeaadd148180a5ff8aecb3727f622783f93bb6bb8dc1dbf46f7ba064449,sha256,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_directory-table,27596,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_export-table,527,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_file,5998586,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_fragment,1899621,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_fragment-table,862,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_id-table,22,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_inode-table,23407,B,yes,fresh
+boot-A-1,partial-lto,1,unique_bytes_superblock,96,B,yes,fresh
+boot-A-2,partial-lto,2,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-A-2,partial-lto,2,rootfs_unique_percent,29.62,%,yes,fresh
+boot-A-2,partial-lto,2,files_with_blocks_read,37,count,yes,fresh
+boot-A-2,partial-lto,2,first_read_names,869,count,yes,fresh
+boot-A-2,partial-lto,2,first_read_order_sha256,94872ae2c1c7c2246ea62e79c0e3405fbd391eabe09d31bb733c5eb26903da34,sha256,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_directory-table,27596,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_export-table,527,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_file,5998586,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_fragment,1899621,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_fragment-table,862,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_id-table,22,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_inode-table,23407,B,yes,fresh
+boot-A-2,partial-lto,2,unique_bytes_superblock,96,B,yes,fresh
+boot-A-3,partial-lto,3,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-A-3,partial-lto,3,rootfs_unique_percent,29.62,%,yes,fresh
+boot-A-3,partial-lto,3,files_with_blocks_read,37,count,yes,fresh
+boot-A-3,partial-lto,3,first_read_names,869,count,yes,fresh
+boot-A-3,partial-lto,3,first_read_order_sha256,897b0bd02b482a796ae7eeaa3578ad03743f9767d42c5a561a2f8e688732d556,sha256,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_directory-table,27596,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_export-table,527,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_file,5998586,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_fragment,1899621,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_fragment-table,862,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_id-table,22,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_inode-table,23407,B,yes,fresh
+boot-A-3,partial-lto,3,unique_bytes_superblock,96,B,yes,fresh
+boot-A-4,partial-lto,4,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-A-4,partial-lto,4,rootfs_unique_percent,29.62,%,yes,fresh
+boot-A-4,partial-lto,4,files_with_blocks_read,37,count,yes,fresh
+boot-A-4,partial-lto,4,first_read_names,869,count,yes,fresh
+boot-A-4,partial-lto,4,first_read_order_sha256,3799290b9bcc734629348f256d218091d81a31f18d37604ed931334ae597f79d,sha256,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_directory-table,27596,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_export-table,527,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_file,5998586,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_fragment,1899621,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_fragment-table,862,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_id-table,22,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_inode-table,23407,B,yes,fresh
+boot-A-4,partial-lto,4,unique_bytes_superblock,96,B,yes,fresh
+boot-A-5,partial-lto,5,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-A-5,partial-lto,5,rootfs_unique_percent,29.62,%,yes,fresh
+boot-A-5,partial-lto,5,files_with_blocks_read,37,count,yes,fresh
+boot-A-5,partial-lto,5,first_read_names,869,count,yes,fresh
+boot-A-5,partial-lto,5,first_read_order_sha256,0f0c9e7dcc162bd418dba381724440cd94d8c7f7ae08c86a3460098ff3cbd5d1,sha256,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_directory-table,27596,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_export-table,527,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_file,5998586,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_fragment,1899621,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_fragment-table,862,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_id-table,22,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_inode-table,23407,B,yes,fresh
+boot-A-5,partial-lto,5,unique_bytes_superblock,96,B,yes,fresh
+boot-A-1,partial-lto,1,ready,71,s,yes,ready restart
+boot-A-1-map-2,partial-lto,1,rootfs_partition_read_bytes,9210880,B,yes,ready restart
+boot-A-1-map-2,partial-lto,1,log.sha256,3f758730043d8c75314bed5cacfb23db28acd5da2d5a5135538124672e241b58,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-1/sd-trace-2.log
+boot-A-2,partial-lto,2,ready,73,s,yes,ready restart
+boot-A-2-map-2,partial-lto,2,rootfs_partition_read_bytes,9184256,B,yes,ready restart
+boot-A-2-map-2,partial-lto,2,log.sha256,6f4c35a6bfa30f746157141b26117812ad755229ae30a90e3f9fd91e0740fb0c,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-2/sd-trace-2.log
+boot-A-3,partial-lto,3,ready,73,s,yes,ready restart
+boot-A-3-map-2,partial-lto,3,rootfs_partition_read_bytes,9171968,B,yes,ready restart
+boot-A-3-map-2,partial-lto,3,log.sha256,6d2d382209f39c9deef5325d69aeb1ebfc51a1ce9877bac841a31d6f20cf100c,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-3/sd-trace-2.log
+boot-A-4,partial-lto,4,ready,72,s,yes,ready restart
+boot-A-4-map-2,partial-lto,4,rootfs_partition_read_bytes,9183232,B,yes,ready restart
+boot-A-4-map-2,partial-lto,4,log.sha256,b538bd69c1810b5a6d1501796d7dd57d6a67f6e6443cb53faa2eae1efd55ed95,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-4/sd-trace-2.log
+boot-A-5,partial-lto,5,ready,72,s,yes,ready restart
+boot-A-5-map-2,partial-lto,5,rootfs_partition_read_bytes,9224192,B,yes,ready restart
+boot-A-5-map-2,partial-lto,5,log.sha256,d6c7284bc401082d97f2a2c51548f76e197858720191e2c6154598d3cbebd300,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-A-5/sd-trace-2.log
+boot-A-1,partial-lto,1,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-A-1,partial-lto,1,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-A-1,partial-lto,1,files_with_blocks_read,35,count,yes,ready restart
+boot-A-1,partial-lto,1,first_read_names,866,count,yes,ready restart
+boot-A-1,partial-lto,1,first_read_order_sha256,e0608ecbd6b2f6b2438d22b6142c76dc044b0d68d18192cf67518d7ef238cc51,sha256,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_export-table,527,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_file,5490890,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-A-1,partial-lto,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-2,partial-lto,2,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-A-2,partial-lto,2,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-A-2,partial-lto,2,files_with_blocks_read,35,count,yes,ready restart
+boot-A-2,partial-lto,2,first_read_names,866,count,yes,ready restart
+boot-A-2,partial-lto,2,first_read_order_sha256,59f6dc7f8ec2eb41c225cf6e19f7f8f8dd1c9a819c4fd7400d78de8c6aafbf19,sha256,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_export-table,527,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_file,5490890,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-A-2,partial-lto,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-3,partial-lto,3,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-A-3,partial-lto,3,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-A-3,partial-lto,3,files_with_blocks_read,35,count,yes,ready restart
+boot-A-3,partial-lto,3,first_read_names,866,count,yes,ready restart
+boot-A-3,partial-lto,3,first_read_order_sha256,febf833fc375a5d25b387a1b58f40eff2dc4b9051eff2713f2aeb72dc74742b1,sha256,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_export-table,527,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_file,5490890,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-A-3,partial-lto,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-4,partial-lto,4,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-A-4,partial-lto,4,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-A-4,partial-lto,4,files_with_blocks_read,35,count,yes,ready restart
+boot-A-4,partial-lto,4,first_read_names,866,count,yes,ready restart
+boot-A-4,partial-lto,4,first_read_order_sha256,6e097f14efa8ba7c88b959932687bd203c020ad2746b91a06da218d2ede7ae2d,sha256,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_export-table,527,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_file,5490890,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-A-4,partial-lto,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-A-5,partial-lto,5,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-A-5,partial-lto,5,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-A-5,partial-lto,5,files_with_blocks_read,35,count,yes,ready restart
+boot-A-5,partial-lto,5,first_read_names,866,count,yes,ready restart
+boot-A-5,partial-lto,5,first_read_order_sha256,82d4a88387d39de146d452269f8858e302f6f3a4ad19f8e4e2d2cf45abd1d6e6,sha256,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_export-table,527,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_file,5490890,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-A-5,partial-lto,5,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-1,partial-lto,1,ready,417,s,yes,fresh
+boot-B-1-map-1,partial-lto,1,rootfs_partition_read_bytes,10384384,B,yes,fresh
+boot-B-1-map-1,partial-lto,1,log.sha256,5366882db7317a8b55301c0f788821a02d4b698cf5d21d395ef8ac6dbc1f87ea,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-1/sd-trace-1.log
+boot-B-2,partial-lto,2,ready,419,s,yes,fresh
+boot-B-2-map-1,partial-lto,2,rootfs_partition_read_bytes,10580992,B,yes,fresh
+boot-B-2-map-1,partial-lto,2,log.sha256,23340031cb9697f53d5531d395961d0d1a4210df7fc00cd7b6dabdd2271b22ec,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-2/sd-trace-1.log
+boot-B-3,partial-lto,3,ready,414,s,yes,fresh
+boot-B-3-map-1,partial-lto,3,rootfs_partition_read_bytes,10482688,B,yes,fresh
+boot-B-3-map-1,partial-lto,3,log.sha256,aa6512007ddd4bc4388bddba250dccf5027f22aa8ffe54a3dae19301cb1fba8d,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-3/sd-trace-1.log
+boot-B-4,partial-lto,4,ready,419,s,yes,fresh
+boot-B-4-map-1,partial-lto,4,rootfs_partition_read_bytes,10467328,B,yes,fresh
+boot-B-4-map-1,partial-lto,4,log.sha256,5f4ef0fe94ba66553afcd1f665a1ef394a7e6591ca664dee06ad3830ed4b92cc,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-4/sd-trace-1.log
+boot-B-5,partial-lto,5,ready,418,s,yes,fresh
+boot-B-5-map-1,partial-lto,5,rootfs_partition_read_bytes,10377216,B,yes,fresh
+boot-B-5-map-1,partial-lto,5,log.sha256,e34417139590389004c1e6f10bb13d9a2b9721f44719306a760823cf0d108697,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-5/sd-trace-1.log
+boot-B-1,partial-lto,1,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-B-1,partial-lto,1,rootfs_unique_percent,29.62,%,yes,fresh
+boot-B-1,partial-lto,1,files_with_blocks_read,37,count,yes,fresh
+boot-B-1,partial-lto,1,first_read_names,869,count,yes,fresh
+boot-B-1,partial-lto,1,first_read_order_sha256,3213faeaadd148180a5ff8aecb3727f622783f93bb6bb8dc1dbf46f7ba064449,sha256,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_directory-table,27596,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_export-table,527,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_file,5998586,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_fragment,1899621,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_fragment-table,862,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_id-table,22,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_inode-table,23407,B,yes,fresh
+boot-B-1,partial-lto,1,unique_bytes_superblock,96,B,yes,fresh
+boot-B-2,partial-lto,2,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-B-2,partial-lto,2,rootfs_unique_percent,29.62,%,yes,fresh
+boot-B-2,partial-lto,2,files_with_blocks_read,37,count,yes,fresh
+boot-B-2,partial-lto,2,first_read_names,869,count,yes,fresh
+boot-B-2,partial-lto,2,first_read_order_sha256,fb458cb05c845afda3ef426a58c0bbdecc95ddca0c20acaba09cf4e1bec52a09,sha256,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_directory-table,27596,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_export-table,527,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_file,5998586,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_fragment,1899621,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_fragment-table,862,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_id-table,22,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_inode-table,23407,B,yes,fresh
+boot-B-2,partial-lto,2,unique_bytes_superblock,96,B,yes,fresh
+boot-B-3,partial-lto,3,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-B-3,partial-lto,3,rootfs_unique_percent,29.62,%,yes,fresh
+boot-B-3,partial-lto,3,files_with_blocks_read,37,count,yes,fresh
+boot-B-3,partial-lto,3,first_read_names,869,count,yes,fresh
+boot-B-3,partial-lto,3,first_read_order_sha256,ffb8d155671810ec93ac8972d987671828240b3d7c3b2c94f75172efc7a6197f,sha256,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_directory-table,27596,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_export-table,527,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_file,5998586,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_fragment,1899621,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_fragment-table,862,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_id-table,22,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_inode-table,23407,B,yes,fresh
+boot-B-3,partial-lto,3,unique_bytes_superblock,96,B,yes,fresh
+boot-B-4,partial-lto,4,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-B-4,partial-lto,4,rootfs_unique_percent,29.62,%,yes,fresh
+boot-B-4,partial-lto,4,files_with_blocks_read,37,count,yes,fresh
+boot-B-4,partial-lto,4,first_read_names,869,count,yes,fresh
+boot-B-4,partial-lto,4,first_read_order_sha256,f1241fbca60f70814cd70bcbb8c94ebb7cf7b039a1c6ff04a8253992820fd675,sha256,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_directory-table,27596,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_export-table,527,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_file,5998586,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_fragment,1899621,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_fragment-table,862,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_id-table,22,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_inode-table,23407,B,yes,fresh
+boot-B-4,partial-lto,4,unique_bytes_superblock,96,B,yes,fresh
+boot-B-5,partial-lto,5,rootfs_unique_bytes,7951360,B,yes,fresh
+boot-B-5,partial-lto,5,rootfs_unique_percent,29.62,%,yes,fresh
+boot-B-5,partial-lto,5,files_with_blocks_read,37,count,yes,fresh
+boot-B-5,partial-lto,5,first_read_names,869,count,yes,fresh
+boot-B-5,partial-lto,5,first_read_order_sha256,897b0bd02b482a796ae7eeaa3578ad03743f9767d42c5a561a2f8e688732d556,sha256,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_compressor-options,6,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_directory-table,27596,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_export-table,527,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_file,5998586,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_fragment,1899621,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_fragment-table,862,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_id-table,22,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_inode-table,23407,B,yes,fresh
+boot-B-5,partial-lto,5,unique_bytes_superblock,96,B,yes,fresh
+boot-B-1,partial-lto,1,ready,73,s,yes,ready restart
+boot-B-1-map-2,partial-lto,1,rootfs_partition_read_bytes,9235456,B,yes,ready restart
+boot-B-1-map-2,partial-lto,1,log.sha256,dea51659cdde50c87a8ad21ae8e338d9708e5fdd99838d28da73ed45977bdb59,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-1/sd-trace-2.log
+boot-B-2,partial-lto,2,ready,71,s,yes,ready restart
+boot-B-2-map-2,partial-lto,2,rootfs_partition_read_bytes,9201664,B,yes,ready restart
+boot-B-2-map-2,partial-lto,2,log.sha256,a2e61b130785a63fcb3805bb66e1058cc9cc8a53b85b7bd60e19b70a2e5f79f8,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-2/sd-trace-2.log
+boot-B-3,partial-lto,3,ready,70,s,yes,ready restart
+boot-B-3-map-2,partial-lto,3,rootfs_partition_read_bytes,9206784,B,yes,ready restart
+boot-B-3-map-2,partial-lto,3,log.sha256,53b728490c1ef67084a96ee31c2fbe22a3cba0e120bdde81a8a87d6677877c49,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-3/sd-trace-2.log
+boot-B-4,partial-lto,4,ready,72,s,yes,ready restart
+boot-B-4-map-2,partial-lto,4,rootfs_partition_read_bytes,9225216,B,yes,ready restart
+boot-B-4-map-2,partial-lto,4,log.sha256,3fc8febee076512417c46e75da899970f6c43b18611204a715daf607ffa2a3d9,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-4/sd-trace-2.log
+boot-B-5,partial-lto,5,ready,73,s,yes,ready restart
+boot-B-5-map-2,partial-lto,5,rootfs_partition_read_bytes,9235456,B,yes,ready restart
+boot-B-5-map-2,partial-lto,5,log.sha256,fc94cb97bed8e9a675f1ff897bc128dcbce5bd632a27fe137f47ec94b7914075,sha256,yes,stage4-optimizer-partial-lto-runtime/boot-B-5/sd-trace-2.log
+boot-B-1,partial-lto,1,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-B-1,partial-lto,1,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-B-1,partial-lto,1,files_with_blocks_read,35,count,yes,ready restart
+boot-B-1,partial-lto,1,first_read_names,866,count,yes,ready restart
+boot-B-1,partial-lto,1,first_read_order_sha256,28bcdf65f3d3a6c943ef083285ad78d6fe9d7bd8d8f1584e59c2e88e6c91f041,sha256,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_export-table,527,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_file,5490890,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-B-1,partial-lto,1,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-2,partial-lto,2,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-B-2,partial-lto,2,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-B-2,partial-lto,2,files_with_blocks_read,35,count,yes,ready restart
+boot-B-2,partial-lto,2,first_read_names,866,count,yes,ready restart
+boot-B-2,partial-lto,2,first_read_order_sha256,918f55ef4ea69b415dd1844823b631e39a4656df487a73e098f13076a52f6abb,sha256,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_export-table,527,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_file,5490890,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-B-2,partial-lto,2,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-3,partial-lto,3,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-B-3,partial-lto,3,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-B-3,partial-lto,3,files_with_blocks_read,35,count,yes,ready restart
+boot-B-3,partial-lto,3,first_read_names,866,count,yes,ready restart
+boot-B-3,partial-lto,3,first_read_order_sha256,605ef1e6037be433ddb1844f9f7f8017e56737372117bd29308a5c28a5022ef6,sha256,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_export-table,527,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_file,5490890,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-B-3,partial-lto,3,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-4,partial-lto,4,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-B-4,partial-lto,4,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-B-4,partial-lto,4,files_with_blocks_read,35,count,yes,ready restart
+boot-B-4,partial-lto,4,first_read_names,866,count,yes,ready restart
+boot-B-4,partial-lto,4,first_read_order_sha256,d7884a947a6e8ffab7c3ea2318931b751a2af9a2366d3019624697a3093251fc,sha256,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_export-table,527,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_file,5490890,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-B-4,partial-lto,4,unique_bytes_superblock,96,B,yes,ready restart
+boot-B-5,partial-lto,5,rootfs_unique_bytes,7396352,B,yes,ready restart
+boot-B-5,partial-lto,5,rootfs_unique_percent,27.55,%,yes,ready restart
+boot-B-5,partial-lto,5,files_with_blocks_read,35,count,yes,ready restart
+boot-B-5,partial-lto,5,first_read_names,866,count,yes,ready restart
+boot-B-5,partial-lto,5,first_read_order_sha256,16bd7481383998df54c726798bdcb5a2954c7516eead92d73d5efc09b995a6d8,sha256,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_compressor-options,6,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_directory-table,27596,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_export-table,527,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_file,5490890,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_fragment,1852309,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_fragment-table,862,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_id-table,22,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_inode-table,23407,B,yes,ready restart
+boot-B-5,partial-lto,5,unique_bytes_superblock,96,B,yes,ready restart
