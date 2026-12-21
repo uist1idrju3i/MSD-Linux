@@ -98,7 +98,7 @@ exec /bin/busybox reboot "$@"
 
 
 def prepare_disk(source, output, squashfs):
-    shutil.copyfile(source, output)
+    subprocess.run(["cp", "--reflink=auto", "--sparse=always", "--", source, output], check=True)
     with output.open("r+b") as stream:
         stream.truncate(1 << (source.stat().st_size - 1).bit_length())
     table = json.loads(subprocess.check_output(["sfdisk", "--json", str(output)]))["partitiontable"]

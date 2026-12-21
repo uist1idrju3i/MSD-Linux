@@ -1,5 +1,7 @@
 # 実験記録
 
+- [Task 53 / R08のHTTPS取得子の隔離](2026-12-21-r08-fetch-boundary.md)：実子の権限とHTTPS到達を測り、完全更新と区別する。
+
 - [Task 53 / R08の実行時権限](2026-12-21-r08-privilege-baseline.md)：隔離変更前のプロセス、FD、名前空間を調べる。
 
 - [NVD API同期と製品別filter](2026-12-18-nvd-api-filter.md)：fixtureではfull/filteredの判定一致と走査時間17.89%、実API bootstrap・差分同期・VEX/state生成を確認。

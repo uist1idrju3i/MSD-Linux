@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the dedicated fetch account and DAC in an authenticated product guest."""
+"""Check the fetch account, DAC and HTTPS isolation in a product guest."""
 
 import argparse
 from contextlib import contextmanager
@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import shlex
-import shutil
 import ssl
 import subprocess
 import tempfile
@@ -19,6 +18,8 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[2]
+SANDBOX_ERROR = ("Cannot isolate HTTPS fetch; use a local .raucb update / "
+                 "HTTPS取得を隔離できません。ローカルの.raucbで更新してください")
 PROBE = r'''
 set -eu
 id msd-fetch
@@ -63,6 +64,10 @@ case "$child" in ''|*[!0-9]*) exit 1 ;; esac
 cat /proc/"$parent"/status
 printf 'MSD_FETCH_REAL_CHILD_BEGIN\n'
 cat /proc/"$child"/status
+if [ "$1" = confined ]; then
+    grep -Eq '^CapBnd:[[:space:]]+0000000000000000$' /proc/"$child"/status
+    grep -F 'HTTPS fetch Landlock applied (ABI ' /run/fetch-rauc.log
+fi
 awk '
 /^Uid:/ {if ($2!=201 || $3!=201 || $4!=201 || $5!=201) bad=1; found++}
 /^Gid:/ {if ($2!=201 || $3!=201 || $4!=201 || $5!=201) bad=1; found++}
@@ -74,6 +79,18 @@ END {exit !(found==5 && !bad)}
 ls -l /proc/"$child"/fd
 for path in /proc/"$child"/fd/*; do test ! -b "$path"; done
 readlink /proc/"$child"/fd/3 | grep '^socket:'
+test "$(readlink /proc/"$child"/fd/0)" = /dev/null
+for fd in 1 2; do
+    test "$(readlink /proc/"$child"/fd/"$fd")" = /run/fetch-rauc.log
+done
+if [ "$1" = confined ]; then
+    for path in /proc/"$child"/fd/*; do
+        case "$(readlink "$path")" in
+            /dev/null|/run/fetch-rauc.log|socket:*|anon_inode:\[eventfd\]) ;;
+            *) exit 1 ;;
+        esac
+    done
+fi
 kill "$parent"
 printf 'MSD_FETCH_REAL_CHILD_OK\n'
 '''
@@ -124,17 +141,26 @@ def https_fixture():
             thread.join()
 
 
+def require_sandbox_unavailable(text, requested):
+    if (b"MSD_FETCH_SANDBOX_UNAVAILABLE\r\n" not in text
+            or SANDBOX_ERROR.encode() not in text or requested):
+        raise ValueError("HTTPS fetch did not fail closed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--slot", choices=("A", "B"), required=True)
+    parser.add_argument("--boundary", choices=("baseline", "confined", "no-landlock"),
+                        default="baseline")
     args = parser.parse_args()
     args.build = args.build.resolve()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=False)
     image = args.out / "disk.img"
-    shutil.copyfile(args.build / "images/sdcard.img", image)
+    subprocess.run(["cp", "--reflink=auto", "--sparse=always", "--",
+                    str(args.build / "images/sdcard.img"), str(image)], check=True)
     with image.open("r+b") as stream:
         stream.truncate(1 << (image.stat().st_size - 1).bit_length())
     spec = importlib.util.spec_from_file_location("fetch_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
@@ -145,6 +171,8 @@ def main():
                        ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"),
                        ROOT_FSTYPE="squashfs")
     credentials = boot.serial_helpers().Credentials()
+    if args.boundary == "no-landlock":
+        environment["QEMU_EXTRA_APPEND"] += " lsm=capability,yama,apparmor"
     results = []
 
     for phase, fresh in (("fresh", True), ("restart", False)):
@@ -155,21 +183,33 @@ def main():
                 f"-netdev user,id=fixture,restrict=on,guestfwd=tcp:10.0.2.100:443-cmd:{relay}"))
             conf = ("[system]\ncompatible=fetch-probe\nbootloader=noop\n"
                     "[keyring]\npath=/usr/lib/rauc/ca.pem\n"
-                    "[streaming]\ntls-ca=/run/fetch-ca.pem\n")
+                    "[streaming]\ntls-ca=/etc/ssl/certs/ca-certificates.crt\n")
             start = (PROBE + "\ndate -u -s '@" + str(int(time.time())) + "'\n"
                      "test -d /sys/class/net/usb0\n"
                      "readlink /sys/class/net/usb0/device/driver || true\n"
                      "ip link set usb0 up\nip addr replace 10.0.2.15/24 dev usb0\n"
                      "printf '%s' " + shlex.quote(cert) + " > /run/fetch-ca.pem\n"
+                     "mount --bind /run/fetch-ca.pem /etc/ssl/certs/ca-certificates.crt\n"
+                     "mount -o remount,bind,ro /etc/ssl/certs/ca-certificates.crt\n"
                      "printf '%s' " + shlex.quote(conf) + " > /run/fetch-system.conf\n"
                      "setsid rauc --conf=/run/fetch-system.conf info https://10.0.2.100/fixture.raucb "
                      "</dev/null >/run/fetch-rauc.log 2>&1 &\n"
                      "echo $! > /run/fetch-parent\n")
+            if args.boundary == "no-landlock":
+                start += ("status=0; wait \"$(cat /run/fetch-parent)\" || status=$?\n"
+                          "cat /run/fetch-rauc.log\n"
+                          "test \"$status\" -eq 1\n"
+                          f"grep -F {shlex.quote(SANDBOX_ERROR)} /run/fetch-rauc.log\n"
+                          "if grep -F 'HTTPS fetch Landlock applied' /run/fetch-rauc.log; then exit 1; fi\n"
+                          "printf 'MSD_FETCH_SANDBOX_UNAVAILABLE\\n'\n")
 
             def inspect(session, _qmp):
                 text = session.admin("fetch-start", 90)
                 if b"MSD_FETCH_ACCOUNT_AND_DAC_OK\r\n" not in text:
                     raise ValueError("fetch policy marker missing")
+                if args.boundary == "no-landlock":
+                    require_sandbox_unavailable(text, received.is_set())
+                    return
                 if not received.wait(60):
                     session.admin("fetch-log", 30)
                     raise ValueError("target RAUC did not reach HTTPS server")
@@ -184,7 +224,7 @@ def main():
                 900, 10, environment, credentials=credentials, fresh=fresh, inspector=inspect,
                 login_mode="user", admin_commands={
                     "fetch-start": ("/bin/sh", "-c", start),
-                    "fetch-child": ("/bin/sh", "-c", CHILD),
+                    "fetch-child": ("/bin/sh", "-c", CHILD, "fetch-child", args.boundary),
                     "fetch-log": ("/bin/cat", "/run/fetch-rauc.log")},
                 preserve_evidence=True)
             (args.out / (phase + "-https.json")).write_text(json.dumps(dict(
