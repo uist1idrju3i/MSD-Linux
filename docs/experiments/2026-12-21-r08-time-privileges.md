@@ -121,3 +121,93 @@ A/Bとも一致した。各スロットとも `OK: 186`、`FAIL: 85` で、追�
 生ログとpcapを含む149ファイルの `SHA256SUMS` のSHA-256は
 `110c44ca4117f413323a45d4501f91de7e303386440c7e240990f7998eeceec4`。
 実機のRTC、実機での通信・同期、物理SD内部の書き込みは対象外。
+
+## B初回起動の追試
+
+候補Bの初回起動だけ `STA_UNSYNC=0` を観測できなかったため、製品バイナリを
+差し替えず、候補A・候補B・基準Bで各3回を試した。各回とも未起動のSDイメージを
+複製し、3条件を同時に起動する組を3組繰り返す。スロットを指定する引数と
+候補だけに使う `--expect-reduced-bounding` 以外の条件はそろえた。
+
+```sh
+for n in 1 2 3; do
+    python3 tests/msd-time/qemu.py --build "$build" --slot A --expect-reduced-bounding \
+        --fresh-only --trace --fresh-trace-seconds 1200 --out "candidate-A-$n" &
+    python3 tests/msd-time/qemu.py --build "$build" --slot B --expect-reduced-bounding \
+        --fresh-only --trace --fresh-trace-seconds 1200 --out "candidate-B-$n" &
+    python3 tests/msd-time/qemu.py --build "$baseline" --slot B \
+        --fresh-only --trace --fresh-trace-seconds 1200 --out "main-B-$n" &
+    wait
+done
+```
+
+30秒ごとに、ntpdの選択peer、reach、オフセット、jitterと、`adjtimex` の状態・
+補正値を採取する。600秒と1200秒を判定点とし、一度でも同期したかと、
+最終の採取時の状態を分ける。採取点の間の遷移は数えない。
+`elapsed` は観測開始からのsleepの合計で、起動後の秒数ではない。
+採取間の実経過は `NTP_MONOTONIC` で照合した。
+
+QEMUバイナリのSHA-256は全条件で
+`d3c80bbf1cb03d672d111d0926f476423dd2c7a5c7962b3287249d7848310d36`。
+カーネルの設定は一致したが `Image` のSHA-256は候補が
+`3aebd7b97eb836e5890e86d495ea638d6b1b8053da3397d5fe69452167d88ca8`、
+基準が `9bf72d7f42c42889aa122e65c8abbfc66524fd8a1d963cc63a29443108eb9efd`。
+
+製品のntpdログとカーネルログを照合した。通常のLandlock設定ではexec後の拒否を
+監査ログだけで追えないため、監査用の別試行では候補BのランチャーをRAM上で
+差し替え、`landlock_restrict_self` の第2引数を
+`LANDLOCK_RESTRICT_SELF_LOG_NEW_EXEC_ON` に変えた。カーネルに `audit=1` を
+指定した初回はリングバッファに観測開始時の記録が残らず、2回目では
+`log_buf_len=2M` を追加した。この2回は同期率に含めない。
+
+### 追試の結果
+
+製品バイナリの9回は全て終了値0で、各回41点を採取した。全てDNS準備後に
+時刻サービスを再起動し、4上流とのNTS鍵交換、ntpdの選択peer、時計のstepを
+確認した。次の表は同期を初めて観測した時点を示す。単位は秒。
+
+| 条件 | 回 | ntpd | カーネル | カーネル（monotonic差分） |
+|---|---:|---:|---:|---:|
+| 候補A | 1 | 390 | 1050 | 1072 |
+| 候補A | 2 | 390 | 450 | 459 |
+| 候補A | 3 | 330 | 390 | 394 |
+| 候補B | 1 | 390 | 540 | 551 |
+| 候補B | 2 | 330 | 810 | 827 |
+| 候補B | 3 | 330 | 390 | 394 |
+| 基準B | 1 | 390 | 570 | 581 |
+| 基準B | 2 | 330 | 450 | 459 |
+| 基準B | 3 | 330 | 330 | 334 |
+
+600秒までのカーネル同期は候補A 2/3、候補B 2/3、基準B 3/3だった。
+1200秒までと1200秒時点はどの条件も3/3だった。最終状態は全て
+`adjtimex.status=0x2001` で、最初の同期から最終点までの採取点に
+非同期への復帰はなかった。ntpd同期後もカーネルが非同期だった採取点の
+ntpdループのオフセットは候補で−6.048～+2.802 ms、基準で−2.313～+4.754 ms。
+
+候補と基準のntpdは実効集合に `CAP_SYS_TIME` を持ち、いずれも起動時に
+`TIME_ERROR: 0x41: Clock Unsynchronized` を記録した。候補の遅い回でも
+最終的にカーネルPLLが同期し、ntpdログに `ntp_adjtime` の失敗や
+drift書き込みの失敗はなかった。driftは全回で未生成で、ntpsecの最初の
+毎時書き込み処理はこの観測窓の外にある。製品設定にleapfileの指定はない。
+ファイル書き込みの成功をこの観測で確認したわけではない。
+
+監査用2回は510秒と450秒でカーネル同期を観測した。2回目では時刻ランチャーの
+ドメインで `/etc/protocols` の読み取り拒否3件を採取したが、これらは
+観測対象のntpd起動前で、その後のntpd起動と同期は成功した。
+対象ntpdの拒否は採取できなかった。ただし監査キューのあふれで
+`audit_lost` は3341まで増えたため、拒否がなかったとは判断しない。
+
+先行する[NTPsecの追試](2026-12-08-nts-kernel-sync.md)では、初期周波数校正と
+PLL更新待ちの間に、選択peerがあってもカーネルが非同期のままになることを
+内部状態で確認した。今回もntpdの同期が先行しており、起動ごとの同期時刻の
+ばらつきと整合する。ただし今回は製品ntpdの内部カウンターを採取しておらず、
+短い窓では候補の同期率が低い。各条件3回では同期時刻への影響を除外できず、
+最初の候補Bの原因も断定しない。同期に影響する権限不足や拒否は特定できなかった
+ため、製品のcapabilityとLandlock規則は変更しない。
+
+生ログ、pcap、条件ごとの採取値をまとめた `timelines.json` など104ファイルを
+照合した。追試の `SHA256SUMS` のSHA-256は
+`1683ea8d7fa9cd23ba0c8a1b21be21b90584daeae67e26648ee73c71850585c2`。
+
+全追跡ファイルの厳格JIS走査は `errors=0 warnings=9 files=1917`（終了値1）。
+警告は基準と差分のないJISスキルの説明2件とフォント調査の例示7件だった。

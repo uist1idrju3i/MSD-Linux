@@ -195,6 +195,8 @@ while :; do
 done
 printf 'NTS_QEMU_SYNCHRONIZED=%s\n' "$synced"
 cat /run/msd-time/ntp/ntpd.log
+printf 'NTS_TRACE_KERNEL_LOG\n'
+dmesg | grep -Ei 'landlock|audit.*(ntpd|msd-time)|seccomp.*(ntpd|msd-time)' || :
 '''
     return probe[:start] + observation.replace('@SECONDS@', str(seconds)) + probe[end:]
 
@@ -282,9 +284,10 @@ def main():
         command = BLOCKED if args.broken else NO_LANDLOCK if args.no_landlock else PROBE
         if args.sandbox_control and fresh:
             command = command.replace('\nset -eu\n', '\nset -eu\n' + SANDBOX_CONTROL, 1)
+        trace_seconds = 0
         if args.trace and not (args.broken or args.no_landlock):
-            seconds = args.fresh_trace_seconds if fresh else args.trace_seconds
-            command = trace_probe(command, seconds, port, binary_digest)
+            trace_seconds = args.fresh_trace_seconds if fresh else args.trace_seconds
+            command = trace_probe(command, trace_seconds, port, binary_digest)
         observations = {}
 
         def inspect(session, _qmp):
@@ -295,7 +298,7 @@ def main():
             session.admin_commands['time-evidence'] = ('/bin/sh', '-c', command.replace(
                 '@CAP_BND@', bound).replace(
                 '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
-            timeout = max(1000, args.trace_seconds + 180) if args.trace else 1000
+            timeout = max(1000, trace_seconds + 360)
             text = session.admin('time-evidence', timeout=timeout)
             if expected + b'\r\n' not in text:
                 raise ValueError('NTS evidence missing')
@@ -309,7 +312,8 @@ def main():
         result, seconds = boot.supervise(
             args.out / (phase + '.log'), args.out / (phase + '.qmp'),
             [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
-            2000, 10, env, credentials=credentials, fresh=fresh, inspector=inspect,
+            2000 + trace_seconds, 10, env,
+            credentials=credentials, fresh=fresh, inspector=inspect,
             login_mode='user', admin_commands={'time-evidence': ('/bin/sh', '-c', command)},
             preserve_evidence=True)
         results.append(dict(phase=phase, status=result, seconds=seconds, **observations))

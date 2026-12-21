@@ -15,6 +15,8 @@ class TraceTests(unittest.TestCase):
         self.assertIn('sleep 30', probe)
         self.assertIn('/run/nts-query --trace', probe)
         self.assertIn('NTP_DRIFT_PRESENT=0', probe)
+        self.assertIn('NTS_TRACE_KERNEL_LOG', probe)
+        self.assertIn('dmesg | grep -Ei', probe)
         self.assertNotIn('mount --bind', probe)
         self.assertNotIn('break; fi', probe)
 
