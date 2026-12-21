@@ -1,0 +1,11 @@
+run_id,variant,repeat,metric,value,unit,valid,note,evidence_sha256
+syslog-A-01-runner,A,1,result,1,exit,false,syslog-A-01.runner.log: output permission denied,cbd110f6c1b98cbe181d870944fac8efe72ba6c3a90fad1a3e92b74704d627d9
+syslog-A-02-fresh,A,1,result,1,exit,false,syslog-A-02/fresh.log: stat -f unavailable,565307b2cd0de3a9e098ba5c911cd7ad9222491d05855c43f1c9334239c74fd2
+syslog-A-03-fresh,A,1,syscalls,close;fstat;getpid;gettid;newfstatat;openat;read;renameat;rt_sigaction;rt_sigprocmask;rt_sigreturn;tgkill;unlinkat;write,set,true,syslog-A-03/fresh.guest.log: after login,eeab56343ac63b6ad7a6fe9ee67adc229295e87fa3b4dacdf1b1e9627145d68c
+syslog-A-03-recovery,A,1,syscalls,close;fstat;getpid;gettid;newfstatat;openat;read;renameat;rt_sigaction;rt_sigprocmask;rt_sigreturn;tgkill;unlinkat;write,set,true,syslog-A-03/recovery.guest.log: after recovery and login,ab4066bff85a1177e3960d716711e4923c7a1ed70df26cd0f9a300d68d10f2ad
+syslog-A-03-restart,A,1,result,0,exit,true,syslog-A-03/restart.log: old password rejected; new login and sudo,1a8879c2d6129002899d50f2a882506176df20e031c82ba3781b5d0905c50906
+syslog-B-01-runner,B,1,result,1,exit,false,syslog-B-01.runner.log: output permission denied,d5f5f13d2da6a5a2f939dc8d0f6e5caf6e1c6466c5d829015a15259cb116e822
+syslog-B-02-fresh,B,1,result,1,exit,false,syslog-B-02/fresh.log: stat -f unavailable,bd545220c67eb9938745279ba322a00cc2f27865d0af37edcf7f898ef964451b
+syslog-B-03-fresh,B,1,syscalls,close;fstat;getpid;gettid;newfstatat;openat;read;renameat;rt_sigaction;rt_sigprocmask;rt_sigreturn;tgkill;unlinkat;write,set,true,syslog-B-03/fresh.guest.log: after login,26a44c49d23ac680cd535acf448dfd1c9713dac185c265e732357372ba9c7408
+syslog-B-03-recovery,B,1,syscalls,close;fstat;getpid;gettid;newfstatat;openat;read;renameat;rt_sigaction;rt_sigprocmask;rt_sigreturn;tgkill;unlinkat;write,set,true,syslog-B-03/recovery.guest.log: after recovery and login,22daaebb51d1e0d12af9fceba24059c426b277e074dde8804f85e74e214167a7
+syslog-B-03-restart,B,1,result,0,exit,true,syslog-B-03/restart.log: old password rejected; new login and sudo,eb4ac97a7335e49b1255c279f05c7076a91ed1ee9b43c3b5e2084097f5404c1b
