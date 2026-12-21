@@ -60,6 +60,8 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 [R08の実行時権限](../../experiments/2026-12-21-r08-privilege-baseline.md)は、サービス隔離の変更前にプロセスの権限と使用中のFDを調べる。起動後の採取と、短命のヘルパーを追う試験を区別する。
 
+[R08のHTTPS取得子の隔離](../../experiments/2026-12-21-r08-fetch-boundary.md)は、実子の権限、FD、Landlock適用と、署名済みbundleの完全更新の検証を分けて記録する。
+
 S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
 [解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、
 独立起動のRT遅延を確認しました。実機で許容できる遅延は判断できず、どちらも製品への採用は保留です。

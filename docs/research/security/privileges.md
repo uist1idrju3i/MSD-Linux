@@ -63,21 +63,21 @@ childは既存のPR_SET_NO_NEW_PRIVSを設定します。transportのTLS検証�
 非rootの`rauc info`では上流が呼出し元の資格情報を維持するため、必ずUID 201へ再分離する機能ではありません。
 製品のsudo経由の更新はroot親からこの分離を使います。
 
-今回の受入れは利用者が選んだ方針Bです。標準の製品data treeで次を拒否します。
+R04で利用者が選んだ方針Bは、標準の製品data treeで次を拒否するものでした。
 
 - `/data`配下への書込み、`/data/home/muromi`・`/data/etc/msd-auth`・RAUC stateの読取り。
 - root専用の鍵・LUKS material、root process memoryへのアクセス。
 - `/dev/mmcblk*`・NBD等のblock deviceのopen、RAUC keyring/configの書込み。
 
-**`/data`の一覧取得と、その下のworld-readable fileの読取りは可能なままです。**
-今回の境界は専用UIDと既存DACです。将来rootがworld-writableな場所を作れば書込み拒否も崩れるため、任意のdata treeに対するpath隔離とは呼びません。
+専用UIDとDACだけの対照では、`/data`の一覧取得と公開ファイルの読取りが可能です。
+この対照ではrootが公開の書込み先を作れば、DACだけでは書込みを拒否できません。
 `/data` rootのmode・ownerは変更せず、boot時の永続chmodも追加しません。
 R04はwriter・認可IPC等を含むためpartially-implementedのままです。
 
-完全なpath隔離はR08で扱います。kernelのLandlockは有効ですが、childへrulesetを適用する処理は未実装です。
-候補はRAUC streaming child内へ小さいpatchでLandlock rulesetを適用する方式、又はmount namespaceです。
-許可するCA/config・DNS・socket・FDを整理し、既存FD経由のアクセスも試験します。
-userを分けただけでLandlock、seccomp、network制限を実施済みとは扱いません。
+R08の製品パッチは、HTTPS取得子のcapability bounding setを空にし、不要なFDを閉じてからLandlockを適用します。
+親子ソケットと標準入出力は残し、CA・NSS・resolverの指定ファイルは読取りだけを許可します。`/data`の一覧・読取り・書込みは許可しません。
+必須の制限を適用できなければHTTPS取得を開始せず、ローカルの`.raucb`を案内します。共有DAC、ローカル更新、回復の実装は変更しません。
+この規則はパスの存在を隠すものではなく、seccompや接続先の制限も追加しません。実測と未確認範囲は[隔離の実験記録](../../experiments/2026-12-21-r08-fetch-boundary.md)を参照してください。
 測定条件・拒否操作・未確認範囲は[専用実験記録](../../experiments/2026-12-08-r04-fetch-user.md)へ分けます。
 
 | 処理とソース | 現行の責務・入力 | 提案する最小境界と注意 |
