@@ -7,11 +7,12 @@ Upstream-Status: Inappropriate [product policy]
 ---
 --- a/src/nbd.c
 +++ b/src/nbd.c
-@@ -7,6 +7,11 @@
+@@ -7,6 +7,12 @@
  #include <errno.h>
  #include <string.h>
  #include <pwd.h>
 +#ifdef MSD_FETCH_SANDBOX
++#include <linux/capability.h>
 +#include <stdint.h>
 +#include <sys/stat.h>
 +#include <sys/syscall.h>
@@ -19,7 +20,7 @@ Upstream-Status: Inappropriate [product policy]
  #include <sys/ioctl.h>
  #include <sys/prctl.h>
  #include <sys/sysmacros.h>
-@@ -890,7 +895,120 @@
+@@ -890,7 +896,133 @@
  	return res;
  }
  
@@ -41,19 +42,32 @@ Upstream-Status: Inappropriate [product policy]
 +#define FETCH_SANDBOX_ERROR "Cannot isolate HTTPS fetch; use a local .raucb update / " \
 +	"HTTPS取得を隔離できません。ローカルの.raucbで更新してください"
 +
-+static gboolean fetch_cap_bounding_set(gboolean drop)
++static gboolean fetch_drop_cap_bounding_set(void)
 +{
 +	for (unsigned int cap = 0; ; cap++) {
 +		int present = prctl(PR_CAPBSET_READ, cap, 0, 0, 0);
 +
 +		if (present < 0)
 +			return errno == EINVAL && cap != 0;
-+		if (present && (!drop || prctl(PR_CAPBSET_DROP, cap, 0, 0, 0) < 0)) {
-+			if (!drop)
-+				errno = EPERM;
++		if (present && prctl(PR_CAPBSET_DROP, cap, 0, 0, 0) < 0)
 +			return FALSE;
-+		}
 +	}
++}
++
++static gboolean fetch_unprivileged(void)
++{
++	struct __user_cap_header_struct header = { _LINUX_CAPABILITY_VERSION_3, 0 };
++	struct __user_cap_data_struct caps[_LINUX_CAPABILITY_U32S_3];
++
++	if (syscall(SYS_capget, &header, caps) < 0)
++		return FALSE;
++	/* The ambient set is a subset of the permitted set. */
++	if (!getuid() || !geteuid() || caps[0].permitted || caps[1].permitted ||
++			caps[0].effective || caps[1].effective) {
++		errno = EPERM;
++		return FALSE;
++	}
++	return TRUE;
 +}
 +
 +static gboolean fetch_sandbox(gint sock, GError **error)
@@ -75,7 +89,7 @@ Upstream-Status: Inappropriate [product policy]
 +		errno = EINVAL;
 +		goto fail;
 +	}
-+	if (!fetch_cap_bounding_set(FALSE))
++	if (!fetch_unprivileged())
 +		goto fail;
 +	if (syscall(SYS_close_range, (unsigned int)sock + 1, ~0U, 0) < 0)
 +		goto fail;
@@ -140,7 +154,7 @@ Upstream-Status: Inappropriate [product policy]
  {
  	GError *ierror = NULL;
  	gboolean res = FALSE;
-@@ -906,9 +1024,23 @@
+@@ -906,9 +1038,23 @@
  				G_FILE_ERROR, g_file_error_from_errno(errno),
 +#ifdef MSD_FETCH_SANDBOX
 +				FETCH_SANDBOX_ERROR ": %s", strerror(errno));
@@ -164,14 +178,14 @@ Upstream-Status: Inappropriate [product policy]
 +#endif
  
  	g_message("nbd server running as UID %d, GID %d", getuid(), getgid());
-@@ -1222,10 +1354,17 @@
+@@ -1222,10 +1368,17 @@
  static void nbd_server_child_setup(gpointer user_data)
  {
  	/* see signal-safety(7) for functions which can be used here */
  	child_setup_args *args = user_data;
  
 +#ifdef MSD_FETCH_SANDBOX
-+	if (args->uid && !fetch_cap_bounding_set(TRUE)) {
++	if (args->groups && !fetch_drop_cap_bounding_set()) {
 +		static const char msg[] = FETCH_SANDBOX_ERROR "\n";
 +		write(STDERR_FILENO, msg, sizeof(msg) - 1);
 +		_exit(1);
@@ -182,7 +196,7 @@ Upstream-Status: Inappropriate [product policy]
  			const char *msg = "setgroups failed\n";
  			write(STDOUT_FILENO, msg, strlen(msg));
  			exit(1);
-@@ -1375,6 +1514,16 @@
+@@ -1375,6 +1528,16 @@
  			res = FALSE;
  			goto out;
  		}

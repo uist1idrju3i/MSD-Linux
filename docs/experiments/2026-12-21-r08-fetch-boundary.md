@@ -181,3 +181,26 @@ python3 signed.py A abi-missing
 | 削除済みディレクトリの台帳 | `4d6b681461c8f6f6a9dcdcd2fdf470b49ff250d3b446da1ec85675a5c4f5e963` |
 
 QEMUの結果は実機の回復、電断、SD内部の書込み、実機ネットワークの検証ではない。
+
+## 非rootのHTTPS情報取得（PR #416の指摘）
+
+修正前の比較元は `ba1853c1a54d00786c73da65dfd136d982810f67`。上流のRAUCは非rootの `rauc info` で呼出し元の資格情報を維持する。修正前はスロットAの非root試行で要求が0件となり、取得子は `Operation not permitted` とローカル更新の案内を出した。
+
+修正後もroot起動ではUID降格前にbounding setを空にする。非root起動ではbounding setを維持し、どちらの場合も `NoNewPrivs=1` を設定し、permitted・effective・ambient capabilityを持たない子だけを許可する。不要なFDの閉鎖とLandlockはどちらも必須とする。
+
+比較では既存のA用SDイメージの写しを使い、修正後のRAUCだけをクロスビルドしてrootfsの写しへ入れた。QA用の署名済みverity bundle（上表の `full.raucb`）を使い、取得試験器の設定にも製品と同じ署名用途と署名時刻の検証を指定した。開発イメージ・QEMU・カーネルは先の試験と同じ。各回は機能確認で、製品全体の再ビルドや完全更新の再試験ではない。
+
+```sh
+python3 tests/rauc-buildroot/fetch-user-qemu.py --build "$REVIEW_BUILD" \
+  --out "$CASE_OUT" --slot A --boundary confined --caller non-root --bundle "$SIGNED_BUNDLE"
+```
+
+rootの対照は `--caller root`、Landlock無効の対照は `--boundary no-landlock` を指定する。修正後のRAUC実行ファイルのSHA-256は `8429bf030717cef768f0dc83450d5c430b2e0797383142101a92266b0625d47b`、組み込んだSDイメージは `115d5b3412b1965992f4c613ad2e72395e297c0faab4801f296dbba12bedab5c`。
+
+最初の修正後試行はroot・非rootともTLS 1.3で3件の範囲要求を送り、Landlock ABI 7とFD 3のソケットを採取したが、試験器に `check-purpose=codesign` がなく、署名検証で `unsuitable certificate purpose` を返した。この失敗は取得成功と区別する。
+
+試験器の設定を修正すると、root・非rootとも初回起動と再起動で `rauc info` は終了値0。各回でTLS 1.3の範囲要求3件、Landlock ABI 7、FD 3のソケット、`CapPrm/CapEff/CapAmb=0`、`NoNewPrivs=1` を確認した。root起動の子はUID/GID 201、`CapBnd=0`。非root起動の子はUID/GID 1000と `CapBnd=000001ffffffffff` を維持した。Landlock無効の非root対照は初回・再起動ともRAUC終了値1、案内あり、HTTPS要求0件だった。
+
+別のQEMU試行では、修正後の隔離関数を使う対照をUID/GID 1000、空でないbounding setで実行した。制限ありでは `/data` の一覧・既知ファイルの読取り・書込みなどにerrno 13、継承FD 20にerrno 9を得た。同じUIDの制限なし対照では全操作に成功し、`getdents64` は160バイトを返した。CA読取りとFD 3は両方で成功した。これは実子の中で別の操作を実行した結果ではない。対照の初回は未使用関数のコンパイル警告で止まり、隔離関数を変えずに抽出範囲だけを修正して再試行した。
+
+ログ・要求記録・試験器を含む71ファイルのSHA-256台帳を照合した。台帳自体のSHA-256は `bdc54ddcbabbceaedd178c908051155bc0fad0e9d9e31a9341a65a527134e84c`。

@@ -74,7 +74,9 @@ R04で利用者が選んだ方針Bは、標準の製品data treeで次を拒否�
 `/data` rootのmode・ownerは変更せず、boot時の永続chmodも追加しません。
 R04はwriter・認可IPC等を含むためpartially-implementedのままです。
 
-R08の製品パッチは、HTTPS取得子のcapability bounding setを空にし、不要なFDを閉じてからLandlockを適用します。
+R08の製品パッチは、root起動時にHTTPS取得子のcapability bounding setをUID降格前に空にします。
+非rootの呼出しではbounding setを維持します。子はどちらの場合も `NoNewPrivs=1` を設定し、permitted・effective・ambient capabilityがないことを条件とします。
+不要なFDを閉じてからLandlockを適用します。
 親子ソケットと標準入出力は残し、CA・NSS・resolverの指定ファイルは読取りだけを許可します。`/data`の一覧・読取り・書込みは許可しません。
 必須の制限を適用できなければHTTPS取得を開始せず、ローカルの`.raucb`を案内します。共有DAC、ローカル更新、回復の実装は変更しません。
 この規則はパスの存在を隠すものではなく、seccompや接続先の制限も追加しません。実測と未確認範囲は[隔離の実験記録](../../experiments/2026-12-21-r08-fetch-boundary.md)を参照してください。

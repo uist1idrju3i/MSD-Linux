@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import ssl
 import subprocess
@@ -64,17 +65,28 @@ case "$child" in ''|*[!0-9]*) exit 1 ;; esac
 cat /proc/"$parent"/status
 printf 'MSD_FETCH_REAL_CHILD_BEGIN\n'
 cat /proc/"$child"/status
+uid=201
+if [ "$2" = non-root ]; then
+    uid=1000
+    awk '/^Uid:/ {exit !($2==1000 && $3==1000)}' /proc/"$parent"/status
+    grep -Eq '^CapBnd:[[:space:]]+0*[1-9a-f][0-9a-f]*$' /proc/"$child"/status
+else
+    if [ "$1" = confined ]; then
+        grep -Eq '^CapBnd:[[:space:]]+0000000000000000$' /proc/"$child"/status
+    fi
+fi
 if [ "$1" = confined ]; then
-    grep -Eq '^CapBnd:[[:space:]]+0000000000000000$' /proc/"$child"/status
     grep -F 'HTTPS fetch Landlock applied (ABI ' /run/fetch-rauc.log
 fi
-awk '
-/^Uid:/ {if ($2!=201 || $3!=201 || $4!=201 || $5!=201) bad=1; found++}
-/^Gid:/ {if ($2!=201 || $3!=201 || $4!=201 || $5!=201) bad=1; found++}
-/^Groups:/ {if (NF!=2 || $2!=201) bad=1; found++}
+awk -v uid="$uid" '
+/^(Uid|Gid):/ {if ($2!=uid || $3!=uid || $4!=uid || $5!=uid) bad=1; found++}
+/^Groups:/ {
+    if (uid==201 && (NF!=2 || $2!=201)) bad=1
+    found++
+}
 /^NoNewPrivs:/ {if ($2!=1) bad=1; found++}
-/^CapEff:/ {if ($2!="0000000000000000") bad=1; found++}
-END {exit !(found==5 && !bad)}
+/^Cap(Prm|Eff|Amb):/ {if ($2!="0000000000000000") bad=1; found++}
+END {exit !(found==7 && !bad)}
 ' /proc/"$child"/status
 ls -l /proc/"$child"/fd
 for path in /proc/"$child"/fd/*; do test ! -b "$path"; done
@@ -91,13 +103,13 @@ if [ "$1" = confined ]; then
         esac
     done
 fi
-kill "$parent"
+if [ "$3" != signed ]; then kill "$parent"; fi
 printf 'MSD_FETCH_REAL_CHILD_OK\n'
 '''
 
 
 @contextmanager
-def https_fixture():
+def https_fixture(payload=None):
     with tempfile.TemporaryDirectory(dir="/dev/shm", prefix="fetch-qemu-") as directory:
         directory = Path(directory)
         cert, key = directory / "cert.pem", directory / "key.pem"
@@ -113,12 +125,25 @@ def https_fixture():
             def do_GET(self):
                 requests.append(dict(path=self.path, tls=self.connection.version(),
                                      range=self.headers.get("Range")))
-                received.set()
-                release.wait(120)
+                if not received.is_set():
+                    received.set()
+                    release.wait(120)
                 try:
-                    self.send_response(200)
-                    self.send_header("Content-Length", "0")
+                    if payload is None:
+                        self.send_response(200)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    match = re.fullmatch(r"bytes=(\d+)-(\d+)", self.headers.get("Range", ""))
+                    if not match or not 0 <= int(match[1]) <= int(match[2]) < len(payload):
+                        self.send_error(416)
+                        return
+                    first, last = map(int, match.groups())
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {first}-{last}/{len(payload)}")
+                    self.send_header("Content-Length", str(last - first + 1))
                     self.end_headers()
+                    self.wfile.write(memoryview(payload)[first:last + 1])
                 except OSError:
                     pass
 
@@ -147,6 +172,21 @@ def require_sandbox_unavailable(text, requested):
         raise ValueError("HTTPS fetch did not fail closed")
 
 
+def fetch_command(caller):
+    command = ("exec rauc --conf=/run/fetch-system.conf info "
+               "https://10.0.2.100/fixture.raucb")
+    if caller == "non-root":
+        command = "su -s /bin/sh -c " + shlex.quote("echo $$ > /run/fetch-parent; " + command) + " muromi"
+        prefix = "touch /run/fetch-parent\nchown muromi /run/fetch-parent\n"
+    else:
+        command = "sh -c " + shlex.quote("echo $$ > /run/fetch-parent; " + command)
+        prefix = ""
+    script = ("status=0; " + command + " || status=$?; "
+              "printf '%s\\n' \"$status\" > /run/fetch-exit")
+    return (prefix + "setsid sh -c " + shlex.quote(script) + " "
+            "</dev/null >/run/fetch-rauc.log 2>&1 &\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, required=True)
@@ -154,7 +194,10 @@ def main():
     parser.add_argument("--slot", choices=("A", "B"), required=True)
     parser.add_argument("--boundary", choices=("baseline", "confined", "no-landlock"),
                         default="baseline")
+    parser.add_argument("--caller", choices=("root", "non-root"), default="root")
+    parser.add_argument("--bundle", type=Path, help="signed fixture matching the product keyring")
     args = parser.parse_args()
+    payload = args.bundle.read_bytes() if args.bundle else None
     args.build = args.build.resolve()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=False)
@@ -176,13 +219,14 @@ def main():
     results = []
 
     for phase, fresh in (("fresh", True), ("restart", False)):
-        with https_fixture() as (port, cert, received, release, requests):
+        with https_fixture(payload) as (port, cert, received, release, requests):
             relay = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-relay.py"
             environment.update(MSD_STREAMING_PORT=str(port), QEMU_EXTRA_ARGS=(
                 "-device usb-net,netdev=fixture "
                 f"-netdev user,id=fixture,restrict=on,guestfwd=tcp:10.0.2.100:443-cmd:{relay}"))
             conf = ("[system]\ncompatible=fetch-probe\nbootloader=noop\n"
                     "[keyring]\npath=/usr/lib/rauc/ca.pem\n"
+                    "check-purpose=codesign\nuse-bundle-signing-time=true\n"
                     "[streaming]\ntls-ca=/etc/ssl/certs/ca-certificates.crt\n")
             start = (PROBE + "\ndate -u -s '@" + str(int(time.time())) + "'\n"
                      "test -d /sys/class/net/usb0\n"
@@ -192,13 +236,12 @@ def main():
                      "mount --bind /run/fetch-ca.pem /etc/ssl/certs/ca-certificates.crt\n"
                      "mount -o remount,bind,ro /etc/ssl/certs/ca-certificates.crt\n"
                      "printf '%s' " + shlex.quote(conf) + " > /run/fetch-system.conf\n"
-                     "setsid rauc --conf=/run/fetch-system.conf info https://10.0.2.100/fixture.raucb "
-                     "</dev/null >/run/fetch-rauc.log 2>&1 &\n"
-                     "echo $! > /run/fetch-parent\n")
+                     + fetch_command(args.caller))
             if args.boundary == "no-landlock":
-                start += ("status=0; wait \"$(cat /run/fetch-parent)\" || status=$?\n"
+                start += ("for i in $(seq 1 30); do "
+                          "if test -s /run/fetch-exit; then break; fi; sleep 1; done\n"
                           "cat /run/fetch-rauc.log\n"
-                          "test \"$status\" -eq 1\n"
+                          "test \"$(cat /run/fetch-exit)\" -eq 1\n"
                           f"grep -F {shlex.quote(SANDBOX_ERROR)} /run/fetch-rauc.log\n"
                           "if grep -F 'HTTPS fetch Landlock applied' /run/fetch-rauc.log; then exit 1; fi\n"
                           "printf 'MSD_FETCH_SANDBOX_UNAVAILABLE\\n'\n")
@@ -217,14 +260,25 @@ def main():
                 if b"MSD_FETCH_REAL_CHILD_OK\r\n" not in text:
                     raise ValueError("real child marker missing")
                 release.set()
+                if payload is not None:
+                    text = session.admin("fetch-result", 180)
+                    if b"MSD_FETCH_SIGNED_INFO_OK\r\n" not in text:
+                        raise ValueError("signed HTTPS info result missing")
 
             result, seconds = boot.supervise(
                 args.out / (phase + ".log"), args.out / (phase + ".qmp"),
                 [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(image)],
-                900, 10, environment, credentials=credentials, fresh=fresh, inspector=inspect,
+                1800 if args.bundle else 900, 10, environment, credentials=credentials,
+                fresh=fresh, inspector=inspect,
                 login_mode="user", admin_commands={
                     "fetch-start": ("/bin/sh", "-c", start),
-                    "fetch-child": ("/bin/sh", "-c", CHILD, "fetch-child", args.boundary),
+                    "fetch-child": ("/bin/sh", "-c", CHILD, "fetch-child", args.boundary,
+                                    args.caller, "signed" if payload is not None else ""),
+                    "fetch-result": ("/bin/sh", "-ec",
+                                     "for i in $(seq 1 160); do "
+                                     "if test -s /run/fetch-exit; then break; fi; sleep 1; done; "
+                                     "cat /run/fetch-rauc.log; test \"$(cat /run/fetch-exit)\" = 0; "
+                                     "echo MSD_FETCH_SIGNED_INFO_OK"),
                     "fetch-log": ("/bin/cat", "/run/fetch-rauc.log")},
                 preserve_evidence=True)
             (args.out / (phase + "-https.json")).write_text(json.dumps(dict(

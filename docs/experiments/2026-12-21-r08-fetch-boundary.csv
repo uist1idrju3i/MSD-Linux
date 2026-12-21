@@ -143,3 +143,25 @@ signed-b-normal-restart,signed-https,1,elapsed,73,s,yes,QEMUの各起動
 signed-b-overall,signed-https,1,exit_status,0,code,yes,正常再起動後のbootとrootfsの再読取り一致
 signed-b-overall,signed-https,1,http_206,346,requests,yes,全要求がHTTP 206
 signed-b-overall,signed-https,1,https_body,36455734,bytes,yes,試験サーバーの応答本文
+review-old-nonroot-fresh,before-fix,1,exit_status,1,code,yes,HTTPS到達なし
+review-old-nonroot-fresh,before-fix,1,https_requests,0,requests,yes,取得子はEPERM
+review-new-noll-fresh,non-root-no-landlock,1,exit_status,0,code,yes,RAUC終了値1と案内を試験器が確認
+review-new-noll-fresh,non-root-no-landlock,1,https_requests,0,requests,yes,初回起動
+review-new-noll-restart,non-root-no-landlock,1,exit_status,0,code,yes,RAUC終了値1と案内を試験器が確認
+review-new-noll-restart,non-root-no-landlock,1,https_requests,0,requests,yes,再起動
+review-new-root-fresh,fixture-config-error,1,exit_status,1,code,no,証明書の用途の設定漏れ
+review-new-nonroot-fresh,fixture-config-error,1,exit_status,1,code,no,証明書の用途の設定漏れ
+review-new-matrix,non-root-matrix,1,exit_status,1,code,no,未使用関数のコンパイル警告
+review-new-matrix-02,non-root-matrix,1,exit_status,0,code,yes,同じ隔離関数でUID/GID 1000の制限ありと制限なしを比較
+review-new-matrix-02,non-root-matrix,1,opendir_errno,13,errno,yes,制限あり
+review-new-matrix-02,non-root-matrix,1,known_read_errno,13,errno,yes,制限あり
+review-new-matrix-02,non-root-matrix,1,inherited_fd_errno,9,errno,yes,制限あり
+review-new-matrix-02,non-root-matrix,1,unconfined_getdents64,160,bytes,yes,同じUID/GIDの制限なし対照
+review-new-root-02-fresh,root-confined,1,exit_status,0,code,yes,署名済みHTTPS情報取得
+review-new-root-02-fresh,root-confined,1,https_requests,3,requests,yes,TLS 1.3の範囲要求
+review-new-root-02-restart,root-confined,1,exit_status,0,code,yes,署名済みHTTPS情報取得
+review-new-root-02-restart,root-confined,1,https_requests,3,requests,yes,TLS 1.3の範囲要求
+review-new-nonroot-02-fresh,non-root-confined,1,exit_status,0,code,yes,署名済みHTTPS情報取得
+review-new-nonroot-02-fresh,non-root-confined,1,https_requests,3,requests,yes,TLS 1.3の範囲要求
+review-new-nonroot-02-restart,non-root-confined,1,exit_status,0,code,yes,署名済みHTTPS情報取得
+review-new-nonroot-02-restart,non-root-confined,1,https_requests,3,requests,yes,TLS 1.3の範囲要求
