@@ -60,7 +60,7 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 [R08の実行時権限](../../experiments/2026-12-21-r08-privilege-baseline.md)は、サービス隔離の変更前にプロセスの権限と使用中のFDを調べる。起動後の採取と、短命のヘルパーを追う試験を区別する。
 
-[R08のHTTPS取得子の隔離](../../experiments/2026-12-21-r08-fetch-boundary.md)は、実子の権限、FD、Landlock適用と、署名済みbundleの完全更新の検証を分けて記録する。更新ホスト試験はmainと候補で合格したが、完全更新の代わりにはならない。
+[R08のHTTPS取得子の隔離](../../experiments/2026-12-21-r08-fetch-boundary.md)では、実子の権限、FD、Landlock適用を採取した。署名済みHTTPS完全更新はA/B両方向で成功し、同じ隔離処理による禁止操作と製品入口でのABI無効対照も確認した。DNS試験はmainと候補のA/Bとも問い合わせ前のプロセス確認で停止した。
 
 S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
 [解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、

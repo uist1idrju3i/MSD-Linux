@@ -46,16 +46,59 @@ tests/rauc-buildroot/run.sh
 - 再ビルド（08）のA/B初回・再起動はすべて終了値0、HTTPS要求は各1件。初回・再起動はAが570秒・104秒、Bが540秒・125秒。実子のUID/GID 201、`CapBnd=0`、`NoNewPrivs=1` とLandlock ABI 7の適用を試験器が確認した。IPアドレスを指定する未署名応答の試験なので、名前解決や署名済み更新の結果には数えない。
 - 署名済み試験bundleの `rauc-streaming-qemu.py prepare` は、1回目はBuildroot出力が読み取り専用、2回目は作業ツリーのGitメタデータが見えず外部サブモジュールの版を取得できなかったため、どちらも終了値1。3回目は出力を書込み可能とし、対応するGitメタデータを参照できる状態にして終了値0。試験用CA・ホスト名・再起動の記録用フックを入れたSD写しの準備であり、完全更新を示す結果ではない。
 - `python3 tests/msd-dns/qemu.py --build output/r08-baseline --out output/r08-dns-A --slot A --fixture` と同じ条件のBは、試験用DNSを設定した後、問い合わせ前の `unbound-process` でともに終了値1（Aは554秒、Bは569秒）。AではPID 668の停止と同じ秒にPID 794が起動し、BではPID 668が停止した翌秒にPID 779が起動した。両方とも失敗前にUnboundの資格情報を表示していない。[段階4の追試](2026-12-20-t57-stage4-dns-sysctl.md)では、走査が再起動をまたぐと新PIDを見落とすことを確認した。今回は走査時のPIDを記録していないため、同じ原因とは断定しない。名前解決は合格に数えない。
-- 再ビルド（08）のA初回起動後、製品の認証済みシリアル経由で `sync` し、5秒待って `/sys/class/block/mmcblk0/stat` の第7列を採取した。60秒後の増分は0セクター。次に `/data` に4,096バイトを16ブロック、直接入出力と `fsync` を指定して書き、削除と `sync` の後に904セクター（462,848バイト）の増分があった。試験全体は終了値0（492秒）。Bと再起動後のアイドルは測っていない。
+- 再ビルド（08）のA初回起動後、製品の認証済みシリアル経由で `sync` し、5秒待って `/sys/class/block/mmcblk0/stat` の第7列を採取した。60秒後の増分は0セクター。次に `/data` に4,096バイトを16ブロック、直接入出力と `fsync` を指定して書き、削除と `sync` の後に904セクター（462,848バイト）の増分があった。試験全体は終了値0（492秒）。
+- Bでも初回起動後に同じ測定を実施した。60秒間の増分は0セクター、正の対照は904セクター。QMP終了、QEMUの終了値0、測定器の `status=0` を確認した（1,039秒）。ホスト側の起動用シェルは後処理の構文エラーで終了値2となり、終了値ファイルはない。再起動後のアイドルは未測定。
 - `board/cardputerzero/qemu/boot-test.py --recovery-reset` で、再ビルド（08）のA/B初回・資格情報回復・回復後の再起動を確認した。A/Bとも終了値0。回復後は旧パスワードが拒否され、新パスワードでのログインと `sudo` が成功した。
-- ローカル更新の先行試行は `A-normal` でQEMUの待ち時間を超え、終了値1。製品の利用者認証を使う別試行では、AからのインストールとBの再読取り、Bの試行起動と確定、Bの通常再起動を確認した。中断経路ではBへの5,476,352バイトの書込み後にQEMUを止め、旧Aの起動を確認した。中断後の再インストールから試験全体の終了までは、この記録では判定しない。
-- `rauc-streaming-qemu.py seed` は初回のパスワード設定プロンプトで先へ進まず、終了値124。試験器は開発用の `root-dev` を選ぶが、このモードでは製品の初回パスワード設定に応答しない。続く署名済みHTTPSのインストールは開始していない。完全更新、同じ規則での禁止操作と継承FDの対照は未確認のままとする。
+- ローカル更新の先行試行は `A-normal` でQEMUの待ち時間を超え、終了値1。製品の利用者認証を使う別試行では、AからのインストールとBの再読取り、Bの試行起動と確定、Bの通常再起動を確認した。中断経路ではBへの5,476,352バイトの書込み後にQEMUを止め、旧Aの起動を確認した。その後、再インストール、Bの試行起動と確定、通常再起動も完了した。試験は `EXTERNAL_ACCEPTANCE=passed` を出し、終了値0だった。
+- `rauc-streaming-qemu.py seed` は初回のパスワード設定プロンプトで先へ進まず、終了値124。試験器は開発用の `root-dev` を選ぶが、このモードでは製品の初回パスワード設定に応答しない。この試行では署名済みHTTPSのインストールは開始していない。
+- 同じ起動試験器でmainにも従来の `root-dev` モードを適用すると、同じ初回パスワードプロンプトで止まり、1,500秒で監視状態124となった。QEMUは監視側からの `SIGTERM` で終了した。製品の `user` モードを明示した対照では、同じ1,500秒の上限で候補は987秒、mainは1,037秒で終了値0だった。初回パスワードの2入力と認証3入力を完了し、QMP経由で終了した。候補は署名済み試験用の初期rootfs、mainは基準の製品rootfsを使用した。起動試験器が `user` モードでだけ初回パスワードに応答するため、待ち時間の延長だけでは解消しない。
+- 禁止操作の対照ではBuildrootがパッチを適用したRAUCの `src/nbd.c` から取得子の隔離処理を抜き出し、試験用プログラムとして候補のA初回起動で実行した。双方ともUID/GID 201。制限付きでは `opendir`、`getdents64` の前提となるディレクトリのopen、既知名の読取り・書込み、新規作成、rename、link、ブロックデバイスのopenが `EACCES`。継承させたFD 20は `EBADF` だった。制限なしの同一UID/GIDでは全操作が成功し、`getdents64` は160バイトを返した。FD 3のソケットとCAの読取りは双方で成功した。共有 `/data` の権限は変えず、試験専用の配下のディレクトリとブロックデバイスノードを使った。試験全体は終了値0（1,063秒）。最初の試行は `O_PATH` を宣言できず、コンパイルで終了値1だった。
 
 ```sh
 python3 board/cardputerzero/tools/bench/rauc-writer-qemu.py \
   --build output/r08-baseline --bundle output/r08-baseline/images/msd-update.raucb \
   --image output/r08-baseline/images/sdcard.img --output-dir output/r08-local-product
 ```
+
+### 署名済みHTTPS完全更新とABI無効対照
+
+`rauc-streaming-qemu.py prepare` で作った署名済み `full.raucb` を使った。試験器では `root-dev` ではなく `user` モードを明示し、各起動の上限を2,700秒とした。試験用CAとGitHub用の `/etc/hosts` を含む版100の写しから起動し、USBネットワーク上の試験用NTSサーバーで同期した。製品入口 `msd-rauc-update install` に試験HTTPS URLを渡し、2回の対話同意に応答した。TLSとbundle署名の検証は無効にしていない。
+
+| 実行元 → 更新先 | 初回設定 / インストール / 試行・確定 / 通常再起動（秒） | HTTPS 206件数 / 応答本文バイト | 再読取り |
+| --- | --- | --- | --- |
+| A → B | 1037 / 1188 / 60 / 52 | 345 / 36,455,734 | p3・p6一致 |
+| B → A | 1075 / 1268 / 86 / 73 | 346 / 36,455,734 | p2・p5一致 |
+
+両方向で全段階の終了値は0。再起動要求は試験用フックで記録し、QEMUを試行スロットで起動し直した。製品の起動処理による確定後と通常再起動後に、版200、版下限、主スロット、準備完了、`msd-data-boot health` を確認した。通常再起動後にホストからbootとrootfsを再読取りし、署名済みbundleの入力とバイト単位で照合した。カーネルログにはNBD切断時の `Send disconnect failed -32` が残ったが、更新の終了値、確定、再読取りは上記のとおり。試験用の名前はhostsで解決しており、DNS問い合わせの合格とは別である。
+
+製品入口のABI無効対照では、A初回設定と再起動を `lsm=capability,yama,apparmor` で実行した。試験用NTS同期の成立後、`msd-rauc-update install --test-confirm` に同じ試験HTTPS URLを渡した。製品入口の終了値は1。英日併記のローカル更新案内が出て、HTTPS要求は0件、主スロットはAのままで試行スロットも設定されなかった。試験器の終了値は0。Landlock無効時のローカル更新・回復は、この対照では実行していない。
+
+### DNSの基準比較
+
+同じ `tests/msd-dns/qemu.py --fixture` と同じ走査記録を両イメージのA/Bに適用した。走査の前後に `/proc/uptime` と `pidof unbound` を取得し、元のループと判定は変えていない。試験は4回とも終了値1、`DNS_FAILURE phase=unbound-process status=1`。基準で再現したため、この段階での失敗は既存であり、R08固有の回帰ではない。候補Aでは走査前にPIDがあったが走査後はなく、他の3回は前後とも空だった。PIDの入替えを観測したが、個々の `status` を読んだ時刻は未採取のため、全回で同じ競合が起きたとは断定しない。DNS問い合わせ自体は未確認。
+
+| イメージ・slot | 走査前後の起動後秒 | 走査前後のUnbound PID | 走査対象数 / 検出数 | ログのPIDと開始・停止UNIX秒 |
+| --- | --- | --- | --- | --- |
+| main A | 1741.00–1819.69 | なし → なし | 149 / 0 | 686: 1797832896–1797832899、709: 1797832912–1797832914、744: 1797832923–1797832927 |
+| main B | 1719.93–1794.35 | なし → なし | 154 / 0 | 689: 1797832927–1797832930、714: 1797832938–1797832942、749: 1797832949–1797832958 |
+| 候補A | 1743.55–1822.01 | 688 → なし | 150 / 0 | 688: 1797832897–1797832900、715: 1797832908–1797832913、754: 1797832922–1797832929 |
+| 候補B | 1730.16–1808.49 | なし → なし | 156 / 0 | 688: 1797832935–1797832936、712: 1797832945–1797832953、758: 1797832961–1797832968 |
+
+### 追試の入力
+
+追試は固定開発イメージ `msd-dev:inputs-dabc7cecf9d72823` と、下表のQEMU・カーネル・SDを使った。製品の設定は変えていない。補助スクリプトは生ログとともに保存し、製品イメージには入れていない。
+
+```sh
+python3 login-compare.py baseline old
+python3 login-compare.py baseline user
+python3 login-compare.py candidate user
+python3 matrix.py landlock-matrix-02
+python3 signed.py A normal
+python3 signed.py B normal
+python3 signed.py A abi-missing
+```
+
+各コマンドはリポジトリ直下から実行する。補助スクリプトに `R08_BUILD`（候補のBuildroot出力）、`R08_BASELINE`（mainの保存済みイメージ）、`R08_EVIDENCE`（新しい出力先）を渡す。署名済み試験には `prepare` の生成物と、試験CAで検証できる4台のNTSサーバーが要る。DNSの追試は `tests/msd-dns/qemu.py` の代わりに同じ引数で `dns.py` を使った。起動比較の先行試行はPythonの `_ssl`、DNSの先行試行は `dot_fixture` の読み込みに失敗したため、どちらも試験結果に含めない。
 
 ### ハッシュ
 
@@ -99,6 +142,7 @@ python3 board/cardputerzero/tools/bench/rauc-writer-qemu.py \
 | 再ビルド（08）のDNS試験・A初回シリアルログ | `f0a68573c10f63630bb3f358f041d11b9b9427a601284a7cf0d81c7c9b68273a` |
 | 再ビルド（08）のDNS試験・B初回シリアルログ | `fdeb46559841e7a6911a17967653dd1ea741cff22e6ea6ce843210071a1c618b` |
 | 再ビルド（08）のアイドルと対照書込み・A初回シリアルログ | `82da58fc89d9e8fb863064fc14006f68f853fd8ab1232d360682efce442c09d9` |
+| 再ビルド（08）のアイドルと対照書込み・B初回シリアルログ | `ed137413d84890df02d9e93a876495c4394af149eaa77754ba4acf7e7d1d4503` |
 | 再ビルド（08）の資格情報回復・A試験ログ | `883ff51c234d72a11158809798295c04837a8e329d2abde800eaa9fd3cbb7a73` |
 | 再ビルド（08）の資格情報回復・B試験ログ | `145fd1c460e455fbc0914b39bc2f2b530cf639e23f92490f8d92642e97963862` |
 | ローカル更新の先行試行ログ | `d2264cbd3167712b4b8d86701d4d9b97d58864665a51ba511cab4e3d09569d1a` |
@@ -107,6 +151,31 @@ python3 board/cardputerzero/tools/bench/rauc-writer-qemu.py \
 | ローカル更新Bの通常再起動 | `85f7afe2be62c5f57e710f2421f132b60269f46acf2cc89391978d5bcc61d541` |
 | ローカル更新の中断注入記録 | `46bd92e21273bbe7535c2397c990fe0801ff2c187ea2aea0a604bf7e22aa6255` |
 | ローカル更新の中断後の旧A起動ログ | `68cc96875e9dbace43e0a378c754a7d5486b38fc6a161f560366f884e8712ae0` |
+| ローカル更新の中断後の再インストール | `5d8745d2a37084e82af4db95b4546992a25e23c8920b74eea00da90b13db27eb` |
+| ローカル更新の中断後のB試行起動と確定 | `fca01b8139a4fc62bf2c7e42ed0a82111e074ca50571adbc73022930f0867622` |
+| ローカル更新の中断後のB通常再起動 | `e9447c5278bceb8e2a5136f3c01cf2e9672dd3d7c6838e1bbdb1598333f855ea` |
+| ローカル更新全体のログ | `287fc3196e5a17f5965373dff6798898d27d74cf9a4b45714be999d207f08e16` |
+| 製品認証の比較ログ・候補 | `ad120344e1fcebc8dbe4072e913a7d97ca7ed8b1bcb1b0a8f7214e778332f01b` |
+| 製品認証の比較ログ・main | `24408ff02432dc03ee0639b172926aadff0e4b2f08986f832478292290302eed` |
+| 従来の開発用認証を使った比較ログ・main | `51e51040e785eecf070b2de73e453a4674b9e5e59c13ab0a8d47a98fd6186121` |
+| 同じ隔離処理による禁止操作の生ログ | `98362c83a318b221339f43324c7b3da19feba00f051053a9525f500b4e9ee555` |
+| 禁止操作の対照を実行したバイナリ | `94d1d90bca0a04ba79e35dd983a71f37b095b0174e9c93a9352181b3ddcd39c5` |
+| 製品入口のABI無効対照・シリアルログ | `e5ab38af93a8ffe5beceb2313f00b1a460c8edded6dc59a8cac76ab9d47a6528` |
+| 製品入口のABI無効対照・HTTPS要求記録 | `37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570` |
+| DNSの走査記録・main A | `254e708063ad5b1d081cb653f1b63df50159946299fc603d497810bf64188fee` |
+| DNSの走査記録・main B | `8a82c47bdfb746de0923ad2ef437097db6fc6d18809443bdb4006bafddf006b4` |
+| DNSの走査記録・候補A | `e578113f62215d59a15b8cdc38c714e3cdb5bc0994274b24f2c4445e79da7694` |
+| DNSの走査記録・候補B | `effcec41ee525687ce119f7bb12afe2807329027b662b812f49966785cacc667` |
+| 比較元mainのrootfs | `6fe0284d29304180fc8c1dfc82f2bb95e8be28b0691df49854bad49dd26cd0b8` |
+| 比較元mainのSD入力 | `fc6ef5eb5d93d21aaf3d735195dceadb1e36cdcc8d412a12f0fb179df789875a` |
+| 補助スクリプト `login-compare.py` | `12ad50cab069bd9448e44f2e5888fbdcfa25da28acbe710ea1ed8febb878248a` |
+| 補助スクリプト `matrix.py` / `matrix.c` | `af58a82dfe7165208083e0ba4b5a59bd03829abc349a6560e50e1d5f2a8d94d6` / `4e873004902e21e665077a6a9b1ab702834ae0ed6828fc43b64ae2d41c3e4fa3` |
+| 補助スクリプト `signed.py` | `23dfcca482b6a5c65a939fe1e55a8dd09dbbdb0922a64df97558d7321b66cd92` |
+| 補助スクリプト `dns.py` | `f963424be5d5cc0d2838fd2ddbcb5bd9d62d0c5be18004f3358fbb6e43f913fa` |
+| 署名済みfull.raucb | `7d0e212459d0bdc1807e7b539484b42c6bd980bfe66b5e7afa914d818b33dcbd` |
+| 再読取りで一致したboot / rootfs | `1e59fc4622a10910a7c1ff9b71989d4f229fc213d70254a42b1245b856b7a58d` / `63dd65f5ce57f40d1013f17eeea709b7dde563a8728e705386e3781746ae59ed` |
+| 署名済みA → B・HTTPS要求 / インストール / 試行・確定 / 通常再起動 | `358893de6d01356883b9833ee3da54d28fd5dcad7dfdded91656da3b03d100cb` / `ed6e9d771dbf8efbed9d028015d3ce4913f18bdc320f0f04a7fb6c4857268671` / `037962938a1a7d3c9b169e9213c55245db41fa831528a61cfe6582d1a968a01b` / `058da4300219f70755c8ac37a04f3dc12715476d75a9c9fb2225198889f1b1d8` |
+| 署名済みB → A・HTTPS要求 / インストール / 試行・確定 / 通常再起動 | `4668f97f782146771b73fd9d7450f108c48845838f80363c9d3e4a4e0fcc05c6` / `5ac0aa43d5a389e4de1f5f28e678585461da62ac32a40f8832b2e0e050b143ba` / `06cc6ecc26667ea94fd922c4b61efa8dca0dfeb82d50abce69a676e9388e7a19` / `02d5ae72dacdfdcce6a388c52282e546c5115d857ac2306cde0912fef73087ba` |
 | 署名済みHTTPS試験の初期化シリアルログ | `12480611c9643b81258dcf88b4e3405c35fd0aee4f9aa08e2256962540e152e1` |
 | 退避ファイルの未照合台帳 | `75b2b7d4b40966fb4727068237a0c2b0f2dff5972f7aecd511048e5ac4e97645` |
 | 削除済みディレクトリの台帳 | `4d6b681461c8f6f6a9dcdcd2fdf470b49ff250d3b446da1ec85675a5c4f5e963` |
