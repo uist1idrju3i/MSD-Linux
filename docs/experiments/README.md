@@ -1,5 +1,6 @@
 # 実験記録
 
+- [Task 53 / R08の時刻サービスの権限削減](2026-12-21-r08-time-privileges.md)：監視親・firewall検査子・ntpdのcapabilityとファイルを絞る。QEMUの追試は1200秒で9/9がカーネル同期。
 - [Task 53 / R08のDNSサービスの権限削減](2026-12-21-r08-dns-privileges.md)：監視親・Unbound・DoTプローブの権限とファイルを分ける。
 
 - [Task 53 / R08のHTTPS取得子の隔離](2026-12-21-r08-fetch-boundary.md)：実子の権限とHTTPS到達を測り、完全更新と区別する。

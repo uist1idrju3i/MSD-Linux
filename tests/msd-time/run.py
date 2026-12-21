@@ -18,11 +18,14 @@ class TimeTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.temp.name)
         cls.unit = cls.base / 'unit'
+        cls.sandbox = cls.base / 'sandbox'
         wrapped = ('open', 'close', 'ioctl', 'clock_settime', 'read', 'clock_gettime',
                    'timerfd_settime', 'getifaddrs', 'freeifaddrs')
         subprocess.run([os.environ.get('CC', 'cc'), '-Wall', '-Wextra', '-Werror',
                         str(ROOT / 'tests/msd-time/unit.c'), '-o', str(cls.unit),
                         *['-Wl,--wrap=' + name for name in wrapped]], check=True)
+        subprocess.run([os.environ.get('CC', 'cc'), '-Wall', '-Wextra', '-Werror',
+                        str(ROOT / 'tests/msd-time/sandbox.c'), '-o', str(cls.sandbox)], check=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -52,6 +55,28 @@ class TimeTests(unittest.TestCase):
         result = self.probe('rtc-clock-error')
         self.assertEqual(result.returncode, 1)
         self.assertIn('RTC system time', result.stderr)
+
+    def test_time_landlock_same_uid_controls(self):
+        allowed, denied = self.base / 'allowed', self.base / 'denied'
+        for path in (allowed, denied):
+            path.mkdir()
+        known = denied / 'known'
+        known.write_text('known\n')
+        uid = os.getuid()
+        if uid == 0:
+            uid = 204
+            for path in (allowed, denied, known):
+                os.chown(path, uid, uid)
+            self.base.chmod(0o711)
+        for mode, error in (('confined', 13), ('unconfined', 0)):
+            with self.subTest(mode=mode):
+                result = subprocess.run([str(self.sandbox), mode, str(allowed), str(denied)],
+                                        text=True, capture_output=True, timeout=5)
+                if mode == 'confined' and result.returncode == 77:
+                    self.skipTest('Landlock ABI 5 unavailable')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                for op in ('opendir', 'read', 'truncate', 'create', 'rename', 'link'):
+                    self.assertIn(f'NTS_SANDBOX uid={uid} op={op} errno={error}', result.stdout)
 
     def test_only_explicit_clock_change_releases_wait(self):
         for scenario, reads, rearms in [('wait-change', 1, 1), ('wait-expiry', 2, 2),

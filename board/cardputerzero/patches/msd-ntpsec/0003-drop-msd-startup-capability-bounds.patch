@@ -1,0 +1,22 @@
+From: MSD-Linux maintainers
+Subject: [PATCH] ntpd: drop MSD startup capability bounds before changing UID
+
+The MSD launcher supplies SETUID, SETGID and SETPCAP only for this
+transition. Remove them from the bounding set while still privileged;
+the existing cap_set_proc call clears them after the UID change.
+
+--- a/ntpd/ntp_sandbox.c
++++ b/ntpd/ntp_sandbox.c
+@@ -86 +86,11 @@ bool sandbox(const bool droproot,
+-#  ifdef HAVE_LINUX_CAPABILITY
++#  ifdef HAVE_LINUX_CAPABILITY
++		if (prctl(PR_CAPBSET_DROP, CAP_SETUID, 0L, 0L, 0L) ||
++		    prctl(PR_CAPBSET_DROP, CAP_SETGID, 0L, 0L, 0L) ||
++		    prctl(PR_CAPBSET_DROP, CAP_SETPCAP, 0L, 0L, 0L) ||
++		    (!want_dynamic_interface_tracking &&
++		     prctl(PR_CAPBSET_DROP, CAP_NET_BIND_SERVICE, 0L, 0L, 0L))) {
++			msyslog(LOG_ERR, "INIT: NTS capability isolation failed: %s",
++				strerror(errno));
++			exit(-1);
++		}
++
