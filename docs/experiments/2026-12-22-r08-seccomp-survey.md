@@ -62,14 +62,17 @@ python3 board/cardputerzero/tools/bench/seccomp-survey-csv.py \
 | msd-wifi | 1 / 1 / 1 / 5 | 1 / 1 / 1 / 5 |
 | wpa_supplicant | 1 / 2 / 1 / 1 | 1 / 2 / 1 / 1 |
 | dhcpcd manager | 9 / 9 / 1 / 6 | 7 / 9 / 1 / 5 |
-| dhcpcd root代理 | 13 / 35 / 1 / 4 | 4 / 35 / 1 / 4 |
+| dhcpcd root代理 | 13 / 22 / 1 / 4 | 4 / 22 / 1 / 4 |
+| dhcpcd root代理の未分類の子 | 0 / 20 / 0 / 0 | 0 / 20 / 0 / 0 |
 | dhcpcd network代理 | 3 / 3 / 1 / 1 | 1 / 3 / 1 / 1 |
 | dhcpcd control代理 | 2 / 2 / 1 / 1 | 1 / 2 / 1 / 1 |
 | その他のdhcpcd | 3 / 6 / 1 / 3 | 3 / 6 / 1 / 3 |
 | syslogd / klogd | 5 / 5 / 1 / 1 と 1 / 1 / 1 / 1 | 5 / 5 / 1 / 1 と 1 / 1 / 1 / 1 |
 | mdev | 3 / 1 / 1 / 1 | 1 / 1 / 1 / 1 |
 
-数値は呼び出し名の種類数。0は未観測。時刻監視親は同じPIDでntpdへ `execve` するため、起動前の呼び出しもntpd行に入る。先の試行では時刻を待つ親を別に観測した。BPF代理は同定できなかった。watchdogはQEMUの既定で無効。CSVは608行で、最終の有線200行のうち144行が観測あり、56行が未観測。CSVのSHA-256は `b03ebc4024edbe1f4ab52b1f100d4f5bd069b0cc4abbcf127102d5c1261b8b82`。入力と生ログ等57点を照合し、不一致0件。ハッシュ一覧のSHA-256は `3828026dc303ffdea726117190f94a8c0f3edbeed84c7c1acda36c8e2c3046d9`。
+0は未観測。時刻監視親は同じPIDでntpdへ `execve` するため、起動前の呼び出しもntpd行に入る。BPF代理は同定できなかった。watchdogはQEMUの既定で無効。CSVは612行。最終の有線202行のうち146行に観測あり、56行は未観測。CSVのSHA-256は `2181bdadbc728052074a11402f9643b7bd6896285e250d5a9cec9d1f00532c46`。生ログ等57点の照合で不一致0件。ハッシュ一覧のSHA-256は `3828026dc303ffdea726117190f94a8c0f3edbeed84c7c1acda36c8e2c3046d9`。
+
+再接続時の `chroot`・`setuid`・`setgid`・`setgroups` は、AのPID 1822とBのPID 1799で観測した。生ログでは各PIDがroot代理の子で、`exec` の記録がなく、親自身には4種ともなかった。子の役割を特定できないため `dhcpcd-privileged-child` に分け、保存ログから再集計した。
 
 無線再接続、profileの永続保存・削除、DHCPv6、ログ回転、実機hotplug、NTS同期は未確認。停止要求は3サービスに限った。
 

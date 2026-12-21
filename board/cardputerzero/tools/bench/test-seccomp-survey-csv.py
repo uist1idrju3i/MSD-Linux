@@ -40,6 +40,26 @@ SURVEY_DONE=1
         self.assertEqual(result["normal", "rauc-nbd"][:2], ("not-observed", ""))
         self.assertEqual(result["stop", "unbound"][:2], ("not-run", ""))
 
+    def test_privileged_dhcp_proxy_child_does_not_inflate_proxy_set(self):
+        log = b"""
+SURVEY_PHASE reconnect
+SURVEY_PID reconnect 458 dhcpcd-privileged
+SURVEY_CALL reconnect 458 clone
+SURVEY_THREAD reconnect 458 459
+SURVEY_CALL reconnect 459 futex
+SURVEY_CHILD reconnect 458 1822
+SURVEY_CALL reconnect 1822 chroot
+SURVEY_CALL reconnect 1822 setuid
+SURVEY_CHILD reconnect 458 1839
+SURVEY_EXEC reconnect 1839 other
+SURVEY_CALL reconnect 1839 execve
+SURVEY_DONE=1
+"""
+        result = {row[2]: row[3:5] for row in survey.rows("A", log) if row[1] == "reconnect"}
+        self.assertEqual(result["dhcpcd-privileged"], ("observed", "clone;futex"))
+        self.assertEqual(result["dhcpcd-privileged-child"], ("observed", "chroot;setuid"))
+        self.assertEqual(result["other"], ("observed", "execve"))
+
     def test_attach_failure_marks_phase_partial(self):
         log = b"SURVEY_PHASE error\nSURVEY_TRACE_ERRORS error\nSURVEY_CALL error 3 close\nSURVEY_DONE=1\n"
         self.assertIn("partial", next(row for row in survey.rows("B", log)

@@ -60,6 +60,8 @@ def sets(text):
                 return "dns-probe"
             if key in direct and ancestor == "msd-dns-launch":
                 return "dns-child-unclassified"
+            if key in direct and ancestor == "dhcpcd-privileged":
+                return "dhcpcd-privileged-child"
             return ancestor
         return "unattributed"
 
