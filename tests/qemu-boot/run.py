@@ -22,6 +22,47 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_privilege_inventory_joins_sockets_and_rejects_incomplete_capture(self):
+        path = ROOT / "board/cardputerzero/tools/bench/r08-privilege-qemu.py"
+        spec = importlib.util.spec_from_file_location("r08_inventory", path)
+        inventory = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(inventory)
+        lines = [
+            "R08_BEGIN",
+            "R08_PATH 777 0 0 /var/log",
+            "R08_PATH_TARGET 1777 0 0 /var/log",
+            "R08_PROCESS\t1\t17\t/sbin/init",
+            *(f"R08_STATUS\t1\t{key}: 0" for key in sorted(inventory.REQUIRED)),
+            "R08_LINK\t1\tns/mnt\tmnt:[21]",
+            "R08_LINK\t1\tns/net\tnet:[22]",
+            "R08_LINK\t1\tfd/4\tsocket:[42]",
+            "R08_FDFLAGS\t1\t4\t02000002",
+            "R08_MOUNT\t1\tmnt:[21]\t1 0 0:1 / / ro - squashfs /dev/root ro",
+            "R08_CGROUP\t1\t0::/",
+            "R08_SOCKET\t1\tnet:[22]\ttcp\t42 0100007F:0035 00000000:0000 0A",
+            "R08_SOCKET\t1\tnet:[23]\tudp\t42 00000000:0035 00000000:0000 07",
+            "R08_GAP\t2\tchanged",
+            "R08_STABLE\t1\t17",
+            "R08_END",
+        ]
+        result = inventory.summarize("\r\n".join(lines).encode())
+        self.assertEqual(result["paths"]["/var/log"], {"mode": "777", "uid": "0", "gid": "0"})
+        self.assertEqual(result["path_targets"]["/var/log"],
+                         {"mode": "1777", "uid": "0", "gid": "0"})
+        process = result["processes"]["1"]
+        self.assertEqual(process["starttime"], "17")
+        self.assertEqual(process["fdflags"]["4"], "02000002")
+        self.assertEqual(process["sockets"]["4"], [
+            {"family": "tcp", "fields": ["0100007F:0035", "00000000:0000", "0A"]},
+        ])
+        self.assertEqual(result["gaps"], {"2": "changed"})
+        empty_cgroup = [line.replace("0::/", "") for line in lines]
+        self.assertEqual(inventory.summarize("\n".join(empty_cgroup).encode())
+                         ["processes"]["1"]["cgroup"], [""])
+        for incomplete in (lines[:-1], [line for line in lines if "ns/mnt" not in line]):
+            with self.assertRaisesRegex(ValueError, "incomplete process snapshot"):
+                inventory.summarize("\n".join(incomplete).encode())
+
     def test_squashfs_read_map_includes_compressor_options(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

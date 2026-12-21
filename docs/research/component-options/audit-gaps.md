@@ -14,6 +14,7 @@
 [解放時ゼロ化の実験](../../experiments/2026-12-20-t57-stage4-free-zero.md)では、QEMUで回復とSD書き込みの条件を満たした。測定した負荷では両スロットで解放時間が延び、RTの許容差も未設定のため、採用は保留する。
 [DNS・時刻サービスの実験](../../experiments/2026-12-20-t57-stage4-daemons.md)でQEMUの実行時権限を採取した。[追試](../../experiments/2026-12-20-t57-stage4-dns-sysctl.md)は両スロットとも問い合わせ前のUnboundプロセス確認で停止した。sysctlは実効値を採取したが、設定変更は保留する。
 [sysctl強化候補の製品試験](../../experiments/2026-12-20-t57-stage4-sysctl-candidate.md)では13項目を読み戻し、回復、DNS fixture、時刻同期を確認した。公開DNS試験は両スロットともプロセス確認で停止したため、設定の採用は保留する。
+[R08の実行時権限](../../experiments/2026-12-21-r08-privilege-baseline.md)では、常駐プロセスの権限とFDを、起動・更新・回復時にだけ動くヘルパーの権限と分けて調べる。Landlockの規則適用と拒否試験は別の作業に残す。
 
 2026-12-07監査C4の計画。既存の67部品、GCC1779照会、kernel6836 symbol、configure28 source/1776行等の機械inventoryは広いが、最新の全選択package・全実効引数・全既定値・全採否の記録ではない。option宣言、recipeの条件、実際に選んだ分岐、compiler wrapper、最終ELFを結ぶ記録が不足する。未検討を列挙したことを採否の決定とはしない。
 
