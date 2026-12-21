@@ -1,6 +1,7 @@
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <linux/magic.h>
 #include <linux/netfilter/nfnetlink.h>
 #include <linux/netlink.h>
@@ -18,6 +19,7 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/statfs.h>
+#include <sys/syscall.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -54,6 +56,7 @@ static int check_until(long long deadline)
     if (child < 0) return -1;
     if (!child) {
         if (setpgid(0, 0) || prctl(PR_SET_PDEATHSIG, SIGKILL) || getppid() != parent) _exit(127);
+        if (syscall(SYS_close_range, 3U, UINT_MAX, 0)) _exit(127);
         execl(FIREWALL_CHECK, "msd-firewall", "check", (char *)NULL); _exit(127);
     }
     (void)setpgid(child, child);
