@@ -14,6 +14,50 @@ candidate-a,candidate,1,unbound_pid,678,pid,yes,起動tick 119146
 candidate-a,candidate,1,scan_elapsed,1194.33,s,yes,ゲスト起動から
 candidate-a,candidate,1,launcher_bounding,0x15e0,mask,yes,監視親
 candidate-a,candidate,1,unbound_bounding,0x400,mask,yes,Unbound
+outpost-dot-853,host,1,quad9_refused_endpoints,4,count,yes,各宛先でSOA・DNSKEY・公開名がrcode 5
+outpost-dot-8853,host,1,quad9_connect_timeouts,4,count,yes,上限8秒
+outpost-dot-853,host,1,cloudflare_valid_endpoints,4,count,yes,各宛先の公開名がrcode 0 ad 1
+outpost-dot-853,host,1,root_ds_matches,2,count,yes,20326と38696
+container-dot,container,1,unreachable_ipv6_endpoints,6,count,yes,接続したIPv6宛先とポートの組すべてで経路なし
+build-full-01,candidate,1,exit_status,2,code,no,初回は出力ディレクトリーの作成に失敗
+build-full-02,candidate,2,exit_status,2,code,no,連結作業ツリーとsubmoduleのGitメタデータを読めなかった
+baseline-verbose-a-01,baseline,1,exit_status,1,code,no,コンテナーの実行UIDで証拠ディレクトリーを作れなかった
+baseline-verbose-a-02,baseline,2,available_uptime,602.21,s,yes,cloudflare-853
+baseline-verbose-a-02,baseline,2,ipv4_answers,3,count,yes,公開名はrcode 0 ad 1
+baseline-verbose-a-02,baseline,2,ipv6_answers,3,count,yes,公開名はrcode 0 ad 1
+baseline-verbose-a-02,baseline,2,bogus_rcode,2,code,yes,署名エラーの正当な拒否
+baseline-verbose-a-02,baseline,2,exit_status,1,code,yes,問い合わせ判定後のnts-syncで終了
+build-full-03,candidate,3,exit_status,0,code,yes,空のBuildroot出力から製品イメージを生成
+full-public-a-first,candidate,1,available_uptime,655.94,s,yes,cloudflare-853
+full-public-a-first,candidate,1,unbound_pid,709,pid,yes,走査663.46秒でstarttime 65209
+full-public-a-first,candidate,1,ipv4_answers,3,count,yes,公開名はrcode 0 ad 1
+full-public-a-first,candidate,1,ipv6_answers,3,count,yes,公開名はrcode 0 ad 1
+full-public-b-first,candidate,1,available_uptime,622.79,s,yes,cloudflare-853
+full-public-b-first,candidate,1,unbound_pid,708,pid,yes,走査630.69秒でstarttime 61850
+full-public-b-first,candidate,1,ipv4_answers,3,count,yes,公開名はrcode 0 ad 1
+full-public-b-first,candidate,1,ipv6_answers,3,count,yes,公開名はrcode 0 ad 1
+full-kernel-a,candidate,1,baseline_fail,85,count,yes,OK 186件と追加失敗0件
+full-kernel-b,candidate,1,baseline_fail,85,count,yes,OK 186件と追加失敗0件
+full-public-a-first,candidate,1,seconds,679,s,yes,公開DNS初回の試験は終了値0
+full-public-b-first,candidate,1,seconds,646,s,yes,公開DNS初回の試験は終了値0
+full-public-a-restart,candidate,1,seconds,154,s,yes,終了値0と両loopbackでrcode 0 ad 1 answers 3
+full-public-b-restart,candidate,1,seconds,154,s,yes,終了値0と両loopbackでrcode 0 ad 1 answers 3
+full-public-a-restart,candidate,1,available_uptime,143.33,s,yes,cloudflare-853
+full-public-b-restart,candidate,1,available_uptime,142.71,s,yes,cloudflare-853
+full-fixture-a-first,candidate,1,seconds,998,s,yes,終了値0と3 profileの両loopbackで成功
+full-fixture-b-first,candidate,1,seconds,997,s,yes,終了値0と3 profileの両loopbackで成功
+full-fixture-a-restart,candidate,1,seconds,93,s,yes,終了値0とquad9-853の両loopbackで成功
+full-fixture-b-restart,candidate,1,seconds,89,s,yes,終了値0とquad9-853の両loopbackで成功
+full-sandbox-a,candidate,1,inherited_fd_errno,9,code,yes,UID 205で制限なしの対照は0
+full-sandbox-b,candidate,1,inherited_fd_errno,9,code,yes,UID 205で制限なしの対照は0
+full-sandbox-a,candidate,1,block_open_errno,13,code,yes,UID 205で制限なしの対照は0
+full-sandbox-b,candidate,1,block_open_errno,13,code,yes,UID 205で制限なしの対照は0
+full-recovery-a,candidate,1,exit_status,0,code,yes,Landlock無効で初回444秒・回復79秒・再起動63秒
+full-recovery-b,candidate,1,exit_status,0,code,yes,Landlock無効で初回444秒・回復78秒・再起動59秒
+full-idle-a,candidate,1,idle_write,0,sectors,yes,60秒と試験終了値0
+full-idle-b,candidate,1,idle_write,0,sectors,yes,60秒と試験終了値0
+full-idle-a,candidate,1,positive_write,904,sectors,yes,462848バイト
+full-idle-b,candidate,1,positive_write,904,sectors,yes,462848バイト
 fixture-a,candidate,1,exit_status,0,code,yes,全profileでIPv4とIPv6のloopback応答
 fixture-a,candidate,1,elapsed,1388,s,yes,初回起動を含む
 fixture-a,candidate,1,plaintext53,0,packets,yes,USBネットワーク

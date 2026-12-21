@@ -62,7 +62,7 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 [R08のHTTPS取得子の隔離](../../experiments/2026-12-21-r08-fetch-boundary.md)では、実子の権限、FD、Landlock適用を採取した。署名済みHTTPS完全更新はA/B両方向で成功し、同じ隔離処理による禁止操作と製品入口でのABI無効対照も確認した。DNS試験はmainと候補のA/Bとも問い合わせ前のプロセス確認で停止した。
 
-[R08のDNSサービスの権限削減](../../experiments/2026-12-21-r08-dns-privileges.md)では、監視親、Unbound、DoTプローブを別々に制限する。UnboundのPIDと走査時刻を採取し、プロセス確認と問い合わせの結果を分ける。
+[R08のDNSサービスの権限削減](../../experiments/2026-12-21-r08-dns-privileges.md)では、監視親、Unbound、DoTプローブを別々に制限する。Unboundのプロセス確認、上流の準備待ち、問い合わせの結果を分けた。基準の公開名失敗時にはQuad9が利用できず、Cloudflareへの切替後は署名を検証できた。全体ビルドのQEMU A/Bでは初回起動と再起動後の公開DNSを確認した。
 
 S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
 [解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、

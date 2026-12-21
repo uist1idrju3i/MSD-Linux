@@ -37,6 +37,7 @@ dns_exit() {
         date -u
         cat /proc/uptime
         ls -ln /run/msd-time /run/msd-dns /run/msd-dns/anchor
+        cat /run/msd-dns/status /run/msd-dns/forward.conf /run/msd-dns/anchor/root.key
         cat /run/msd-time/launcher.log /run/msd-dns/launcher.log
         for file in /proc/[0-9]*/status; do
             test -r "$file" || continue
@@ -55,6 +56,21 @@ trap dns_exit EXIT
 
 
 QUERY_CHECKS = r'''
+dns_wait_for_profile() {
+    dns_phase=upstream-readiness
+    i=0
+    while ! grep -q '^available=1$' /run/msd-dns/status 2>/dev/null; do
+        if test "$i" -ge 90; then
+            printf 'DNS_UPSTREAM_READY=0\n'
+            return 1
+        fi
+        sleep 1
+        i=$((i+1))
+    done
+    printf 'DNS_UPSTREAM_READY=1 uptime=%s\n' "$(cut -d' ' -f1 /proc/uptime)"
+    cat /run/msd-dns/status /run/msd-dns/forward.conf
+}
+
 dns_query() {
     dns_phase=$1
     if /run/dns-query "$2" "$3" > "$4"; then
@@ -132,6 +148,23 @@ dns_process_checks() {
 }
 '''
 
+PUBLIC_QUERIES = r'''
+dns_query query-ipv4 127.0.0.1 cloudflare.com /run/dns-valid 'rcode=0 ad=1 answers=[1-9]'
+dns_query query-ipv6 ::1 cloudflare.com /run/dns-v6 'rcode=0 ad=1 answers=[1-9]'
+dns_query query-bogus 127.0.0.1 dnssec-failed.org /run/dns-bogus 'rcode=2 ad=0 answers=0'
+printf 'DNS_DOT_DNSSEC=1\n'
+'''
+
+USB_NETWORK_WAIT = r'''
+modprobe cdc_ether
+i=0
+while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
+    test "$i" -lt 60
+    sleep 1
+    i=$((i+1))
+done
+'''
+
 PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + PROCESS_CHECKS + r'''
 set -eu
 uname -a
@@ -141,13 +174,8 @@ test ! -e /run/msd-time/time-known
 if start-stop-daemon -K -t -q -x /usr/sbin/unbound; then exit 1; fi
 printf 'DNS_RTC_ABSENT_WAIT=1\n'
 @FIXTURE_SETUP@
-modprobe cdc_ether
-i=0
-while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
-    test "$i" -lt 60
-    sleep 1
-    i=$((i+1))
-done
+@VERBOSE_SETUP@
+''' + USB_NETWORK_WAIT + r'''
 ip -4 addr show usb0
 ip -6 addr show usb0 | grep 'inet6 fec0::'
 test -f /run/msd-network/dhcpcd/db/duid
@@ -159,6 +187,7 @@ for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
     awk '{print $5, $7}' /sys/class/block/$part/stat
 done > /run/dns-writes-before
 date -u -s '@APPROXIMATE@'
+dns_wait_for_profile
 dns_phase=unbound-start
 i=0
 while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
@@ -180,10 +209,8 @@ dns_process_checks
 dns_phase=network-state
 cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6
 cat /run/msd-dns/launcher.log
-dns_query query-ipv4 127.0.0.1 cloudflare.com /run/dns-valid 'rcode=0 ad=1 answers='
-dns_query query-ipv6 ::1 cloudflare.com /run/dns-v6 'rcode=0 ad=1 answers='
-dns_query query-bogus 127.0.0.1 dnssec-failed.org /run/dns-bogus 'rcode=2 ad=0 answers=0'
-printf 'DNS_DOT_DNSSEC=1\n'
+''' + PUBLIC_QUERIES + r'''
+@QUERY_REBOOT_ONLY@
 dns_phase=ipv6-repeat
 @IPV6_REPEAT@
 dns_phase=nts-sync
@@ -225,6 +252,14 @@ test "$(stat -c '%u:%a' /run/msd-dns/anchor/root.key)" = 205:600
 /usr/sbin/unbound-checkconf
 printf 'DNS_ANCHOR_REAL_REBOOT_ADOPTION=1\n'
 '''
+
+QUERY_REBOOT_CHECK = STARTUP_DIAGNOSTICS + QUERY_CHECKS + r'''
+set -eu
+sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch
+''' + USB_NETWORK_WAIT + r'''
+date -u -s '@APPROXIMATE@'
+dns_wait_for_profile
+''' + PUBLIC_QUERIES + "printf 'DNS_QUERY_REBOOT_DONE=1\\n'\n"
 
 
 def checkpoint_hash(text):
@@ -284,8 +319,14 @@ def main():
     parser.add_argument('--fixture', action='store_true')
     parser.add_argument('--ipv6-fixture', action='store_true')
     parser.add_argument('--checkpoint-reboot', action='store_true')
+    parser.add_argument('--query-reboot', action='store_true')
     parser.add_argument('--baseline-privileges', action='store_true')
+    parser.add_argument('--verbose-unbound', action='store_true')
     args = parser.parse_args()
+    if args.verbose_unbound and not args.public_only:
+        parser.error('--verbose-unbound requires --public-only')
+    if args.query_reboot and (not args.public_only or args.checkpoint_reboot or args.verbose_unbound):
+        parser.error('--query-reboot requires --public-only without the checkpoint or verbose modes')
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
     os.environ['PATH'] = str(build / 'host/bin') + os.pathsep + os.environ['PATH']
@@ -366,6 +407,17 @@ done
     else:
         command += PROBE.replace('@FIXTURE_SETUP@', '').replace('@IPV6_REPEAT@', '')
         command += "printf 'DNS_QEMU_DONE=1\\n'\n"
+    verbose_setup = r'''
+/etc/init.d/S48msd-dns stop
+sed 's/^  verbosity: 1$/  verbosity: 3/;s/^  val-log-level: 0$/  val-log-level: 2/;s/^  log-servfail: no$/  log-servfail: yes/' \
+    /etc/unbound/unbound.conf > /run/dns-verbose.conf
+chmod 644 /run/dns-verbose.conf
+mount --bind /run/dns-verbose.conf /etc/unbound/unbound.conf
+/etc/init.d/S48msd-dns start
+''' if args.verbose_unbound else ''
+    query_reboot_only = "printf 'DNS_QEMU_DONE=1\\n'\nexit 0" if args.query_reboot else ''
+    command = command.replace('@QUERY_REBOOT_ONLY@', query_reboot_only)
+    command = command.replace('@VERBOSE_SETUP@', verbose_setup)
     command = command.replace('@BASELINE_PRIVILEGES@', str(int(args.baseline_privileges)))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', '--', str(build / 'images/sdcard.img'), str(image)], check=True)
@@ -423,6 +475,23 @@ done
             dict(slot=args.slot, status=status, seconds=reboot_seconds, checkpoint_sha256=saved_hash),
             indent=2) + '\n')
         print(f'DNS_CHECKPOINT_REBOOT slot={args.slot} status={status} seconds={reboot_seconds}', flush=True)
+    if not status and args.query_reboot:
+        def inspect_query_reboot(session, _qmp):
+            session.upload_fixture(*uploads[0])
+            session.admin_commands['dns-query-reboot'] = ('/bin/sh', '-c', QUERY_REBOOT_CHECK.replace(
+                '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
+            text = session.admin('dns-query-reboot', timeout=360)
+            if b'DNS_QUERY_REBOOT_DONE=1\r\n' not in text:
+                raise ValueError('DNS query reboot evidence missing')
+
+        reboot_env = dict(env, QEMU_EXTRA_ARGS=env['QEMU_EXTRA_ARGS'].replace('fresh.pcap', 'reboot.pcap'))
+        status, reboot_seconds = boot.supervise(
+            args.out / 'reboot.log', args.out / 'reboot.qmp',
+            [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
+            1200, 10, reboot_env, credentials=credentials, fresh=False, inspector=inspect_query_reboot,
+            login_mode='user', admin_commands={'dns-query-reboot': ('/bin/sh', '-c', QUERY_REBOOT_CHECK)},
+            preserve_evidence=True)
+        print(f'DNS_QUERY_REBOOT slot={args.slot} status={status} seconds={reboot_seconds}', flush=True)
     for server in servers:
         server.shutdown()
         server.server_close()
@@ -437,7 +506,8 @@ done
     if not status:
         packets = counts((args.out / 'fresh.pcap').read_bytes())
         (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')
-        if packets['plaintext53'] or not packets['packets'] or (not args.fixture and not packets['dot853']):
+        if (packets['plaintext53'] or not packets['packets'] or (not args.fixture and not packets['dot853']) or
+                (args.query_reboot and counts((args.out / 'reboot.pcap').read_bytes())['plaintext53'])):
             status = 1
         print('DNS_PACKET_COUNTS=' + json.dumps(packets, sort_keys=True), flush=True)
     (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, status=status, seconds=seconds,

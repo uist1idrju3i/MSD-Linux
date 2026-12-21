@@ -69,6 +69,8 @@ class DNS(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 for op in ('opendir', 'read', 'truncate', 'create', 'rename', 'link'):
                     self.assertIn(f'DNS_SANDBOX uid={os.getuid()} op={op} errno={error}', result.stdout)
+                fd_error = 9 if mode == 'confined' else 0
+                self.assertIn(f'DNS_SANDBOX uid={os.getuid()} op=inherited-fd errno={fd_error}', result.stdout)
 
     def test_off_wait_coalescing_minimum_interval_and_failure_fallback(self):
         result = subprocess.run([str(self.recheck)], capture_output=True, text=True)
@@ -285,6 +287,24 @@ test "$monitor_status" = monitor
                                       result.stdout)
                     else:
                         self.assertNotIn('DNS_FAILURE phase=', result.stdout)
+
+    def test_qemu_distinguishes_upstream_readiness_from_dns_query_failure(self):
+        command = qemu.QUERY_CHECKS + r'''
+set -eu
+grep() { test "$i" -ge "$READY_AT"; }
+sleep() { :; }
+cat() { :; }
+trap 'printf "phase=%s\n" "$dns_phase"' EXIT
+dns_wait_for_profile
+'''
+        for ready_at, status in ((2, 0), (91, 1)):
+            with self.subTest(ready_at=ready_at):
+                result = subprocess.run(['/bin/sh', '-c', command],
+                                        env=dict(os.environ, READY_AT=str(ready_at)),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+                self.assertIn(f'DNS_UPSTREAM_READY={int(not status)}', result.stdout)
+                self.assertIn('phase=upstream-readiness', result.stdout)
 
     def test_privacy_trace_redacts_context_without_disabling_guard(self):
         serial = qemu.module('trace_test_serial', ROOT / 'board/cardputerzero/qemu/serial-session.py')
