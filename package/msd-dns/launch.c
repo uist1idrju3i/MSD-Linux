@@ -28,10 +28,25 @@
 
 #include "policy.h"
 #include "route.h"
+#include "sandbox.h"
 
 #ifndef DNS_CA_BUNDLE
 #define DNS_CA_BUNDLE "/etc/ssl/certs/ca-certificates.crt"
 #endif
+
+#define DNS_CAP(cap) (UINT32_C(1) << (cap))
+#define DNS_MONITOR_CAPS (DNS_CAP(CAP_KILL) | DNS_CAP(CAP_SETGID) | DNS_CAP(CAP_SETUID) | \
+			  DNS_CAP(CAP_SETPCAP) | DNS_CAP(CAP_NET_BIND_SERVICE) | DNS_CAP(CAP_NET_ADMIN))
+#define DNS_FIREWALL "/usr/libexec/msd/msd-firewall"
+#define DNS_UNBOUND "/usr/sbin/unbound"
+#define DNS_UNBOUND_PATHS \
+	{"/lib", DNS_LL_READ}, \
+	{"/usr/lib", DNS_LL_READ}, \
+	{DNS_UNBOUND, DNS_LL_EXEC | DNS_LL_READ}, \
+	{"/lib/ld-linux-aarch64.so.1", DNS_LL_EXEC | DNS_LL_READ}, \
+	{"/etc/unbound/unbound.conf", DNS_LL_READ}, \
+	{"/etc/unbound/openssl.cnf", DNS_LL_READ}, \
+	{DNS_CA_BUNDLE, DNS_LL_READ}
 
 static volatile sig_atomic_t stopping;
 
@@ -60,6 +75,41 @@ static int ram_directory(const char *path)
 	return protected_path(path, 1) && !statfs(path, &fs) && fs.f_type == TMPFS_MAGIC;
 }
 
+static _Noreturn void isolation_failure(void)
+{
+	fail("DNS isolation failed / DNSを隔離できません");
+}
+
+static void restrict_bounding(uint32_t keep)
+{
+	for (unsigned cap = 0; ; cap++) {
+		int present = prctl(PR_CAPBSET_READ, cap, 0, 0, 0);
+		if (present < 0) {
+			if (errno == EINVAL && cap > CAP_NET_ADMIN)
+				return;
+			isolation_failure();
+		}
+		if (present && (cap >= 32 || !(keep & DNS_CAP(cap))) &&
+		    prctl(PR_CAPBSET_DROP, cap, 0, 0, 0))
+			isolation_failure();
+	}
+}
+
+static void restrict_caps(uint32_t keep, int ambient)
+{
+	struct __user_cap_header_struct header = {
+		.version = _LINUX_CAPABILITY_VERSION_3, .pid = 0,
+	};
+	struct __user_cap_data_struct data[2] = {
+		{ .effective = keep, .permitted = keep, .inheritable = ambient ? keep : 0 },
+	};
+	if (syscall(SYS_capset, &header, data) ||
+	    prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0) ||
+	    (ambient && prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CAP_NET_BIND_SERVICE, 0, 0)) ||
+	    prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
+		isolation_failure();
+}
+
 static void firewall_check(void)
 {
 	pid_t child = fork();
@@ -67,7 +117,11 @@ static void firewall_check(void)
 	if (child < 0)
 		fail("firewall fork");
 	if (!child) {
-		execl("/usr/libexec/msd/msd-firewall", "msd-firewall", "check", NULL);
+		if (syscall(SYS_close_range, 3U, UINT_MAX, 0))
+			isolation_failure();
+		restrict_bounding(DNS_CAP(CAP_NET_ADMIN));
+		restrict_caps(DNS_CAP(CAP_NET_ADMIN), 0);
+		execl(DNS_FIREWALL, "msd-firewall", "check", NULL);
 		_exit(127);
 	}
 	if (waitpid(child, &status, 0) != child || !WIFEXITED(status) || WEXITSTATUS(status))
@@ -76,27 +130,12 @@ static void firewall_check(void)
 
 static void drop_privileges(int bind_service)
 {
-	struct __user_cap_header_struct header = {
-		.version = _LINUX_CAPABILITY_VERSION_3, .pid = 0,
-	};
-	struct __user_cap_data_struct data[2] = {{0}};
-	struct passwd *user = getpwnam("msd-dns");
-	if (!user || user->pw_uid != 205 || user->pw_gid != 205)
-		fail("DNS account");
-	for (int cap = 0; cap <= CAP_LAST_CAP; cap++)
-		if ((!bind_service || cap != CAP_NET_BIND_SERVICE) &&
-		    prctl(PR_CAPBSET_DROP, cap, 0, 0, 0))
-			fail("DNS capability bounding set");
-	if (prctl(PR_SET_KEEPCAPS, 1, 0, 0, 0) || setgroups(0, NULL) ||
-	    setgid(205) || setuid(205))
+	uint32_t keep = bind_service ? DNS_CAP(CAP_NET_BIND_SERVICE) : 0;
+	restrict_bounding(keep);
+	if ((bind_service && prctl(PR_SET_KEEPCAPS, 1, 0, 0, 0)) ||
+	    setgroups(0, NULL) || setgid(205) || setuid(205))
 		fail("DNS credentials");
-	if (bind_service)
-		data[0].effective = data[0].permitted = data[0].inheritable = 1U << CAP_NET_BIND_SERVICE;
-	if (syscall(SYS_capset, &header, data) ||
-	    prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0) ||
-	    (bind_service && prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CAP_NET_BIND_SERVICE, 0, 0)) ||
-	    prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0))
-		fail("DNS capabilities");
+	restrict_caps(keep, bind_service);
 }
 
 static SSL_CTX *tls_context(void)
@@ -251,6 +290,8 @@ static enum probe_result probe_profile(SSL_CTX *ctx, unsigned profile)
 			if (dup2(output, 3) < 0 || syscall(SYS_close_range, 4U, UINT_MAX, 0))
 				_exit(127);
 			drop_privileges(0);
+			if (dns_landlock(NULL, 0))
+				isolation_failure();
 			unsigned char result = reachable(ctx, &profiles[profile], profiles[profile].addresses[i]);
 			_exit(write(3, &result, 1) == 1 ? 0 : 127);
 		}
@@ -363,6 +404,13 @@ static void start_daemon(pid_t *daemon, unsigned profile)
 		if (syscall(SYS_close_range, 3U, UINT_MAX, 0))
 			_exit(127);
 		drop_privileges(1);
+		const struct dns_path_rule rules[] = {
+			DNS_UNBOUND_PATHS,
+			{"/run/msd-dns/forward.conf", DNS_LL_READ},
+			{"/run/msd-dns/anchor", DNS_LL_RUNTIME},
+		};
+		if (dns_landlock(rules, sizeof(rules) / sizeof(*rules)))
+			isolation_failure();
 		execl("/usr/sbin/unbound", "unbound", "-d", "-c", "/etc/unbound/unbound.conf", NULL);
 		fail("DNS exec");
 	}
@@ -374,6 +422,9 @@ int main(int argc, char **argv)
 	struct rlimit zero = {0, 0}, log_limit = {65536, 65536};
 	if (argc != 1 || getuid() || geteuid())
 		return EXIT_FAILURE;
+	struct passwd *user = getpwnam("msd-dns");
+	if (!user || user->pw_uid != 205 || user->pw_gid != 205)
+		fail("DNS account");
 	if (clearenv() || setenv("PATH", "/usr/sbin:/usr/bin:/sbin:/bin", 1) ||
 	    setenv("OPENSSL_CONF", "/etc/unbound/openssl.cnf", 1))
 		fail("DNS environment");
@@ -391,7 +442,7 @@ int main(int argc, char **argv)
 	if (syscall(SYS_close_range, 3U, UINT_MAX, 0))
 		fail("DNS inherited descriptors");
 	umask(077);
-	int lock = open("/run/msd-dns/lock", O_CREAT | O_RDWR | O_NOFOLLOW, 0600);
+	int lock = open("/run/msd-dns/lock", O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
 	if (lock < 0 || flock(lock, LOCK_EX | LOCK_NB))
 		fail("DNS launch lock");
 	int console = open("/dev/console", O_WRONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
@@ -402,6 +453,8 @@ int main(int argc, char **argv)
 	    signal(SIGTERM, stop) == SIG_ERR || signal(SIGINT, stop) == SIG_ERR ||
 	    setrlimit(RLIMIT_CORE, &zero) || setrlimit(RLIMIT_FSIZE, &log_limit) || chdir("/"))
 		fail("DNS runtime limits");
+	close(null);
+	close(log);
 	firewall_check();
 	status_message(console, 0);
 	while (!ram_directory("/run/msd-time") || !protected_path("/run/msd-time/time-known", 0)) {
@@ -421,6 +474,15 @@ int main(int argc, char **argv)
 	if (waitpid(anchor, &anchor_status, 0) != anchor || !WIFEXITED(anchor_status) || WEXITSTATUS(anchor_status))
 		fail("DNS anchor initialization");
 	SSL_CTX *ctx = tls_context();
+	const struct dns_path_rule rules[] = {
+		DNS_UNBOUND_PATHS,
+		{DNS_FIREWALL, DNS_LL_EXEC | DNS_LL_READ},
+		{"/run/msd-dns", DNS_LL_RUNTIME},
+	};
+	restrict_bounding(DNS_MONITOR_CAPS);
+	restrict_caps(DNS_MONITOR_CAPS, 0);
+	if (dns_landlock(rules, sizeof(rules) / sizeof(*rules)))
+		isolation_failure();
 	pid_t daemon = 0;
 	struct dns_policy policy = {0};
 	start_daemon(&daemon, 0);

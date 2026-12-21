@@ -2,8 +2,63 @@
 #include "../../package/msd-dns/launch.c"
 #undef main
 
+#include <dirent.h>
+
+static int expect_denied(const char *op, int result, int confined)
+{
+	int error = result < 0 ? errno : 0;
+	printf("DNS_SANDBOX uid=%u op=%s errno=%d\n", (unsigned)getuid(), op, error);
+	return error != (confined ? EACCES : 0);
+}
+
+static int sandbox_control(int confined, const char *root)
+{
+	char allowed[PATH_MAX], known[PATH_MAX], created[PATH_MAX], moved[PATH_MAX], linked[PATH_MAX];
+	snprintf(allowed, sizeof(allowed), "%s/allowed", root);
+	snprintf(known, sizeof(known), "%s/known", root);
+	snprintf(created, sizeof(created), "%s/created", root);
+	snprintf(moved, sizeof(moved), "%s/moved", root);
+	snprintf(linked, sizeof(linked), "%s/linked", root);
+	const struct dns_path_rule rules[] = {{allowed, DNS_LL_READ}};
+	if (confined && dns_landlock(rules, 1))
+		return errno == ENOSYS || errno == EOPNOTSUPP ? 77 : 1;
+	if (open(allowed, O_RDONLY) < 0)
+		return 1;
+	DIR *directory = opendir(root);
+	int failed = expect_denied("opendir", directory ? 0 : -1, confined);
+	if (directory)
+		closedir(directory);
+	int fd = open(known, O_RDONLY);
+	failed |= expect_denied("read", fd, confined);
+	if (fd >= 0)
+		close(fd);
+	fd = open(known, O_WRONLY | O_TRUNC);
+	failed |= expect_denied("truncate", fd, confined);
+	if (fd >= 0)
+		close(fd);
+	fd = open(created, O_WRONLY | O_CREAT | O_EXCL, 0600);
+	failed |= expect_denied("create", fd, confined);
+	if (fd >= 0)
+		close(fd);
+	failed |= expect_denied("rename", rename(known, moved), confined);
+	failed |= expect_denied("link", link(confined ? known : moved, linked), confined);
+	return failed;
+}
+
 int main(int argc, char **argv)
 {
+	if (argc == 4 && !strcmp(argv[1], "sandbox-control")) {
+		const char *mode = argv[2];
+		if (!strncmp(mode, "guest-", 6)) {
+			drop_privileges(0);
+			mode += 6;
+		}
+		if (!strcmp(mode, "unconfined"))
+			return sandbox_control(0, argv[3]);
+		if (!strcmp(mode, "confined"))
+			return sandbox_control(1, argv[3]);
+		return 2;
+	}
 	if (argc == 2 && !strcmp(argv[1], "route-open")) {
 		struct __user_cap_header_struct header = {_LINUX_CAPABILITY_VERSION_3, 0};
 		struct __user_cap_data_struct data[2] = {{0}};

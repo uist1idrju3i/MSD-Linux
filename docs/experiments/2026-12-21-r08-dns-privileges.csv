@@ -1,0 +1,49 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build-01,candidate,1,exit_status,1,code,no,SDKのLandlock syscall定義が未提供
+build-02,candidate,2,exit_status,0,code,yes,DNSランチャーだけを置換
+baseline-a-01,baseline,1,exit_status,1,code,no,試験器のPythonインデントエラー
+baseline-a-02,baseline,2,exit_status,1,code,yes,プロセス確認後のquery-ipv4で終了
+baseline-a-02,baseline,2,dns_rcode,2,code,yes,cloudflare.comのloopback IPv4
+baseline-a-02,baseline,2,unbound_pid,672,pid,yes,起動tick 120899
+baseline-a-02,baseline,2,scan_elapsed,1209.52,s,yes,ゲスト起動から
+candidate-a,candidate,1,exit_status,1,code,yes,プロセス確認後のquery-ipv4で終了
+candidate-a,candidate,1,dns_rcode,2,code,yes,cloudflare.comのloopback IPv4
+candidate-a,candidate,1,first_unbound_pid,654,pid,yes,採取未完了
+candidate-a,candidate,1,first_scan_elapsed,1191.38,s,yes,ゲスト起動から
+candidate-a,candidate,1,unbound_pid,678,pid,yes,起動tick 119146
+candidate-a,candidate,1,scan_elapsed,1194.33,s,yes,ゲスト起動から
+candidate-a,candidate,1,launcher_bounding,0x15e0,mask,yes,監視親
+candidate-a,candidate,1,unbound_bounding,0x400,mask,yes,Unbound
+fixture-a,candidate,1,exit_status,0,code,yes,全profileでIPv4とIPv6のloopback応答
+fixture-a,candidate,1,elapsed,1388,s,yes,初回起動を含む
+fixture-a,candidate,1,plaintext53,0,packets,yes,USBネットワーク
+fixture-a,candidate,1,probe_bounding,0,mask,yes,UID/GID 205
+fixture-b,candidate,1,exit_status,0,code,yes,全profileでIPv4 loopback応答
+fixture-b,candidate,1,elapsed,1575,s,yes,初回起動を含む
+fixture-b,candidate,1,plaintext53,0,packets,yes,USBネットワーク
+fixture-b,candidate,1,probe_bounding,0,mask,yes,UID/GID 205
+dns-host-direct,host,1,exit_status,1,code,no,ホストにOpenSSL開発用ヘッダーがない
+dns-host-final,host,1,dns_tests,37,tests,yes,開発用イメージ内
+dns-host-final,host,1,dns_fixture_tests,10,tests,yes,開発用イメージ内
+network-host-candidate,host,1,failures,2,tests,yes,候補で有線状態の試験が失敗
+network-host-main,host-main,1,failures,2,tests,yes,基準mainで同じ有線状態の試験が失敗
+kernel-config-only,config,1,exit_status,1,code,no,checkerにcmdlineを渡さなかった
+kernel-a,config,1,passed,186,checks,yes,生成設定とAのcmdline
+kernel-a,config,1,baseline_failures,85,checks,yes,固定基準と一致
+kernel-b,config,1,passed,186,checks,yes,生成設定とBのcmdline
+kernel-b,config,1,baseline_failures,85,checks,yes,固定基準と一致
+idle-a,candidate,1,exit_status,0,code,yes,スロットA
+idle-a,candidate,1,idle_written,0,sectors,yes,60秒
+idle-a,candidate,1,control_written,904,sectors,yes,明示書き込みの正の対照
+idle-b,candidate,1,exit_status,0,code,yes,スロットB
+idle-b,candidate,1,idle_written,0,sectors,yes,60秒
+idle-b,candidate,1,control_written,904,sectors,yes,明示書き込みの正の対照
+controls-01,candidate,1,exit_status,1,code,no,対照の管理コマンドの登録漏れ
+negative-01,no-landlock,1,exit_status,1,code,no,対照の管理コマンドの登録漏れ
+controls-02-confined,landlock,2,operations_eacces,6,operations,yes,同じUID 205の制限あり
+controls-02-unconfined,control,2,operations_success,6,operations,yes,同じUID 205の制限なし
+negative-02,no-landlock,2,exit_status,0,code,yes,Aの管理コンソールと起動拒否を採取
+recovery-a,candidate,1,exit_status,0,code,yes,初回・資格情報回復・回復後再起動
+recovery-a,candidate,1,restart_elapsed,90,s,yes,スロットA
+recovery-b,candidate,1,exit_status,0,code,yes,初回・資格情報回復・回復後再起動
+recovery-b,candidate,1,restart_elapsed,91,s,yes,スロットB

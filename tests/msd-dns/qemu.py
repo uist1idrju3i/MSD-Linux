@@ -68,8 +68,71 @@ dns_query() {
 }
 '''
 
+PROCESS_CHECKS = r'''
+process_stamp() {
+    stat=$(cat "/proc/$1/stat" 2>/dev/null) || return 1
+    set -- ${stat##*) }
+    test "$#" -ge 20 && test "$1" != Z && printf '%s\n' "${20}"
+}
 
-PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + r'''
+dns_snapshot() {
+    launcher=$(cat /run/msd-dns/launcher.pid 2>/dev/null) || return 1
+    case $launcher in ''|*[!0-9]*) return 1 ;; esac
+    before=$(process_stamp "$launcher") || return 1
+    monitor_status=$(cat "/proc/$launcher/status" 2>/dev/null) || return 1
+    children=$(cat "/proc/$launcher/task/$launcher/children" 2>/dev/null) || return 1
+    printf 'DNS_SCAN uptime=%s launcher=%s start=%s children=%s\n' \
+        "$(cut -d' ' -f1 /proc/uptime)" "$launcher" "$before" "$children"
+    count=0
+    for pid in $children; do
+        begin=$(process_stamp "$pid") || continue
+        status=$(cat "/proc/$pid/status" 2>/dev/null) || continue
+        if ! printf '%s\n' "$status" | grep -q '^Name:[[:space:]]*unbound$'; then continue; fi
+        limits=$(cat "/proc/$pid/limits" 2>/dev/null) || continue
+        end=$(process_stamp "$pid") || continue
+        test "$begin" = "$end" || continue
+        printf 'DNS_SCAN_CHILD uptime=%s pid=%s start=%s\n' \
+            "$(cut -d' ' -f1 /proc/uptime)" "$pid" "$begin"
+        unbound_status=$status
+        unbound_limits=$limits
+        count=$((count+1))
+    done
+    test "$count" = 1 && test "$(process_stamp "$launcher")" = "$before"
+}
+
+dns_process_checks() {
+    attempt=0
+    while ! dns_snapshot; do
+        attempt=$((attempt+1))
+        printf 'DNS_SCAN_RETRY uptime=%s attempt=%s\n' "$(cut -d' ' -f1 /proc/uptime)" "$attempt"
+        test "$attempt" -lt 30 || return 1
+        sleep 1
+    done
+    printf '%s\n' "$unbound_status"
+    printf '%s\n' "$unbound_status" |
+        awk '/^(Uid|Gid):/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Groups:/ {if(NF!=1) bad=1; n++}
+             /^Cap(Eff|Prm|Bnd|Amb):/ {if($2!="0000000000000400") bad=1; n++}
+             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+             /^VmRSS:/ {if($2>32768) bad=1; print "DNS_RSS_KIB=" $2}
+             END {exit bad || n!=8}' || return 1
+    test "$(printf '%s\n' "$unbound_limits" | awk '/Max file size/ {print $4 ":" $5}')" = 65536:65536 || return 1
+    test "$(printf '%s\n' "$unbound_limits" | awk '/Max core file size/ {print $5 ":" $6}')" = 0:0 || return 1
+    dns_phase=launcher-process
+    printf '%s\n' "$monitor_status"
+    printf '%s\n' "$monitor_status" |
+        awk -v baseline=@BASELINE_PRIVILEGES@ '
+             /^Name:/ {if($2!="msd-dns-launch") bad=1; n++}
+             /^(Uid|Gid):/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
+             /^Cap(Eff|Prm|Bnd):/ {if(!baseline && $2!="00000000000015e0") bad=1; n++}
+             /^Cap(Inh|Amb):/ {if(!baseline && $2!="0000000000000000") bad=1; n++}
+             /^NoNewPrivs:/ {if(!baseline && $2!=1) bad=1; n++}
+             /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
+             END {exit bad || n!=9}'
+}
+'''
+
+PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + PROCESS_CHECKS + r'''
 set -eu
 uname -a
 sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch /usr/sbin/ntpd
@@ -113,42 +176,7 @@ awk '$5=="/etc/unbound" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /pro
 dns_phase=unbound-identity
 id msd-dns
 dns_phase=unbound-process
-seen_dns=0
-for file in /proc/[0-9]*/status; do
-    test -r "$file" || continue
-    if grep -q '^Name:[[:space:]]*unbound$' "$file"; then
-        cat "$file"
-        awk '/^Uid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Gid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Groups:/ {if(NF!=1) bad=1; n++}
-             /^CapEff:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapPrm:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapBnd:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapAmb:/ {if($2!="0000000000000400") bad=1; n++}
-             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
-             /^VmRSS:/ {if($2>32768) bad=1; print "DNS_RSS_KIB=" $2}
-             END {exit bad || n!=8}' "$file"
-        pid=${file#/proc/}; pid=${pid%/status}
-        test "$(awk '/Max file size/ {print $4 ":" $5}' /proc/$pid/limits)" = 65536:65536
-        test "$(awk '/Max core file size/ {print $5 ":" $6}' /proc/$pid/limits)" = 0:0
-        seen_dns=$((seen_dns+1))
-    fi
-done
-test "$seen_dns" = 1
-dns_phase=launcher-process
-seen_monitor=0
-for file in /proc/[0-9]*/status; do
-    test -r "$file" || continue
-    if grep -q '^Name:[[:space:]]*msd-dns-launch$' "$file" && grep -q '^Uid:[[:space:]]*0' "$file"; then
-        cat "$file"
-        awk '/^Uid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
-             /^Gid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
-             /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
-             END {exit bad || n!=2}' "$file"
-        seen_monitor=$((seen_monitor+1))
-    fi
-done
-test "$seen_monitor" = 1
+dns_process_checks
 dns_phase=network-state
 cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6
 cat /run/msd-dns/launcher.log
@@ -256,6 +284,7 @@ def main():
     parser.add_argument('--fixture', action='store_true')
     parser.add_argument('--ipv6-fixture', action='store_true')
     parser.add_argument('--checkpoint-reboot', action='store_true')
+    parser.add_argument('--baseline-privileges', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
@@ -337,6 +366,7 @@ done
     else:
         command += PROBE.replace('@FIXTURE_SETUP@', '').replace('@IPV6_REPEAT@', '')
         command += "printf 'DNS_QEMU_DONE=1\\n'\n"
+    command = command.replace('@BASELINE_PRIVILEGES@', str(int(args.baseline_privileges)))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', '--', str(build / 'images/sdcard.img'), str(image)], check=True)
     with image.open('r+b') as stream:

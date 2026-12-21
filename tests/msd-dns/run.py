@@ -57,6 +57,19 @@ class DNS(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('DNS_ROUTE_UNPRIVILEGED=1', result.stdout)
 
+    def test_landlock_denies_unlisted_paths_with_same_uid_control(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ('allowed', 'known'):
+                (Path(directory) / name).write_text(name)
+            for mode, error in (('confined', 13), ('unconfined', 0)):
+                result = subprocess.run([str(self.unit), 'sandbox-control', mode, directory],
+                                        capture_output=True, text=True)
+                if result.returncode == 77:
+                    self.skipTest('Landlock ABI 5 unavailable on host')
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                for op in ('opendir', 'read', 'truncate', 'create', 'rename', 'link'):
+                    self.assertIn(f'DNS_SANDBOX uid={os.getuid()} op={op} errno={error}', result.stdout)
+
     def test_off_wait_coalescing_minimum_interval_and_failure_fallback(self):
         result = subprocess.run([str(self.recheck)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -188,6 +201,41 @@ class DNS(unittest.TestCase):
             result = subprocess.run(['grep', '-q', expression], input=text, text=True,
                                     capture_output=True)
             self.assertEqual(result.returncode, expected)
+
+    def test_qemu_process_snapshot_retries_a_replaced_child(self):
+        script = qemu.PROCESS_CHECKS + r'''
+cat() {
+    case "$1" in
+        /run/msd-dns/launcher.pid) echo 11 ;;
+        /proc/11/status) echo monitor ;;
+        /proc/11/task/11/children) echo "$children" ;;
+        /proc/12/status) echo 'Name: unbound' ;;
+        /proc/12/limits) return 1 ;;
+        /proc/13/status) echo 'Name: unbound' ;;
+        /proc/13/limits) echo 'Max file size 65536 65536 bytes' ;;
+        *) return 1 ;;
+    esac
+}
+process_stamp() { echo 123; }
+children=12
+sleep() { children=13; }
+set -eu
+attempt=0
+while ! dns_snapshot; do
+    attempt=$((attempt+1))
+    test "$attempt" -eq 1
+    sleep 1
+done
+test "$unbound_status" = 'Name: unbound'
+test "$unbound_limits" = 'Max file size 65536 65536 bytes'
+test "$monitor_status" = monitor
+'''
+        result = subprocess.run(['/bin/sh', '-c', script], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('children=12', result.stdout)
+        self.assertIn('children=13', result.stdout)
+        self.assertIn('pid=13 start=123', result.stdout)
+        self.assertNotIn('pid=12 start=123', result.stdout)
 
     def test_qemu_failure_diagnostics_preserve_status(self):
         tree = ast.parse((ROOT / 'tests/msd-dns/qemu.py').read_text())
