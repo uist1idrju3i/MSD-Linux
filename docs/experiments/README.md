@@ -1,5 +1,7 @@
 # 実験記録
 
+- [Task 53 / R08のseccomp候補調査](2026-12-22-r08-seccomp-survey.md)：システムコールを処理別に調べ、DoTプローブ子を最初の候補にする。製品は未変更。
+
 - [Task 53 / R08のネットワーク監視子の権限削減](2026-12-21-r08-network-privileges.md)：Wi-FiとDHCPの監視子を分けて制限する。
 
 - [Task 53 / R08の時刻サービスの権限削減](2026-12-21-r08-time-privileges.md)：監視親・firewall検査子・ntpdのcapabilityとファイルを絞る。QEMUの追試は1200秒で9/9がカーネル同期。
