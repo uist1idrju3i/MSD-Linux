@@ -1,3 +1,5 @@
+RAUC_CFLAGS = $(TARGET_CFLAGS) -DMSD_FETCH_SANDBOX
+
 RAUC_CONF_OPTS += \
 	-Dcreate=false \
 	-Dstreaming_user=msd-fetch \

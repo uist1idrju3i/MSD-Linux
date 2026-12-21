@@ -1,0 +1,215 @@
+Subject: [PATCH] nbd: confine the product HTTPS fetch subprocess
+
+Keep stdio and the mapped NBD socket, drop the capability bounding set
+before setuid, then apply a filesystem allowlist in the streaming child.
+
+Upstream-Status: Inappropriate [product policy]
+---
+--- a/src/nbd.c
++++ b/src/nbd.c
+@@ -7,6 +7,12 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <pwd.h>
++#ifdef MSD_FETCH_SANDBOX
++#include <linux/capability.h>
++#include <stdint.h>
++#include <sys/stat.h>
++#include <sys/syscall.h>
++#endif
+ #include <sys/ioctl.h>
+ #include <sys/prctl.h>
+ #include <sys/sysmacros.h>
+@@ -890,7 +896,133 @@
+ 	return res;
+ }
+ 
++#ifdef MSD_FETCH_SANDBOX
++/* The product SDK still uses Linux 5.10 headers. These syscall numbers
++ * and the ABI 5 filesystem fields are from the generated AArch64 UAPI.
++ */
++#ifndef SYS_landlock_create_ruleset
++#define SYS_landlock_create_ruleset 444
++#define SYS_landlock_add_rule 445
++#define SYS_landlock_restrict_self 446
++#endif
++#define FETCH_LANDLOCK_ABI 5
++#define FETCH_LANDLOCK_VERSION 1
++#define FETCH_LANDLOCK_PATH_BENEATH 1
++#define FETCH_LANDLOCK_READ_FILE (UINT64_C(1) << 2)
++#define FETCH_LANDLOCK_FS_RIGHTS ((UINT64_C(1) << 16) - 1)
++#define FETCH_SANDBOX_READY 1
++#define FETCH_SANDBOX_ERROR "Cannot isolate HTTPS fetch; use a local .raucb update / " \
++	"HTTPS取得を隔離できません。ローカルの.raucbで更新してください"
++
++static gboolean fetch_drop_cap_bounding_set(void)
++{
++	for (unsigned int cap = 0; ; cap++) {
++		int present = prctl(PR_CAPBSET_READ, cap, 0, 0, 0);
++
++		if (present < 0)
++			return errno == EINVAL && cap != 0;
++		if (present && prctl(PR_CAPBSET_DROP, cap, 0, 0, 0) < 0)
++			return FALSE;
++	}
++}
++
++static gboolean fetch_unprivileged(void)
++{
++	struct __user_cap_header_struct header = { _LINUX_CAPABILITY_VERSION_3, 0 };
++	struct __user_cap_data_struct caps[_LINUX_CAPABILITY_U32S_3];
++
++	if (syscall(SYS_capget, &header, caps) < 0)
++		return FALSE;
++	/* The ambient set is a subset of the permitted set. */
++	if (!getuid() || !geteuid() || caps[0].permitted || caps[1].permitted ||
++			caps[0].effective || caps[1].effective) {
++		errno = EPERM;
++		return FALSE;
++	}
++	return TRUE;
++}
++
++static gboolean fetch_sandbox(gint sock, GError **error)
++{
++	static const char *const read_files[] = {
++		"/etc/ssl/certs/ca-certificates.crt",
++		"/etc/nsswitch.conf",
++		"/etc/hosts",
++		"/etc/resolv.conf", /* O_PATH follows the symlink to /run/resolv.conf. */
++		"/etc/gai.conf",
++		"/etc/host.conf",
++	};
++	const uint64_t handled_access_fs = FETCH_LANDLOCK_FS_RIGHTS;
++	int ruleset = -1;
++	int saved_errno;
++	long abi;
++
++	if (sock != RAUC_SOCKET_FD) {
++		errno = EINVAL;
++		goto fail;
++	}
++	if (!fetch_unprivileged())
++		goto fail;
++	if (syscall(SYS_close_range, (unsigned int)sock + 1, ~0U, 0) < 0)
++		goto fail;
++
++	abi = syscall(SYS_landlock_create_ruleset, NULL, 0, FETCH_LANDLOCK_VERSION);
++	if (abi < 0)
++		goto fail;
++	if (abi < FETCH_LANDLOCK_ABI) {
++		errno = EOPNOTSUPP;
++		goto fail;
++	}
++	ruleset = syscall(SYS_landlock_create_ruleset, &handled_access_fs,
++			sizeof(handled_access_fs), 0);
++	if (ruleset < 0)
++		goto fail;
++
++	for (size_t i = 0; i < G_N_ELEMENTS(read_files); i++) {
++		struct {
++			uint64_t allowed_access;
++			int32_t parent_fd;
++		} __attribute__((packed)) rule = { FETCH_LANDLOCK_READ_FILE, -1 };
++		struct stat st;
++		long ret;
++
++		rule.parent_fd = open(read_files[i], O_PATH | O_CLOEXEC);
++		if (rule.parent_fd < 0) {
++			if (errno == ENOENT && i != 0)
++				continue;
++			goto fail;
++		}
++		ret = fstat(rule.parent_fd, &st);
++		if (ret == 0 && !S_ISREG(st.st_mode)) {
++			errno = EINVAL;
++			ret = -1;
++		}
++		if (ret == 0)
++			ret = syscall(SYS_landlock_add_rule, ruleset, FETCH_LANDLOCK_PATH_BENEATH,
++					&rule, 0);
++		saved_errno = errno;
++		close(rule.parent_fd);
++		errno = saved_errno;
++		if (ret < 0)
++			goto fail;
++	}
++	if (syscall(SYS_landlock_restrict_self, ruleset, 0) < 0)
++		goto fail;
++	close(ruleset);
++	g_message("HTTPS fetch Landlock applied (ABI %ld)", abi);
++	return TRUE;
++
++fail:
++	saved_errno = errno;
++	if (ruleset >= 0)
++		close(ruleset);
++	g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(saved_errno),
++			FETCH_SANDBOX_ERROR ": %s", strerror(saved_errno));
++	return FALSE;
++}
++#endif
++
+ gboolean r_nbd_run_server(gint sock, GError **error)
+ {
+ 	GError *ierror = NULL;
+ 	gboolean res = FALSE;
+@@ -906,9 +1038,23 @@
+ 				G_FILE_ERROR, g_file_error_from_errno(errno),
++#ifdef MSD_FETCH_SANDBOX
++				FETCH_SANDBOX_ERROR ": %s", strerror(errno));
++#else
+ 				"failed to enable NO_NEW_PRIVS: %s", strerror(errno));
++#endif
+ 		return FALSE;
+ 	}
+ 
++#ifdef MSD_FETCH_SANDBOX
++	if (!fetch_sandbox(sock, error))
++		return FALSE;
++#endif
++
+ 	// let us handle broken pipes explicitly
+ 	signal(SIGPIPE, SIG_IGN);
++#ifdef MSD_FETCH_SANDBOX
++	const guint8 ready = FETCH_SANDBOX_READY;
++	if (!r_write_exact(sock, &ready, sizeof(ready), error))
++		return FALSE;
++#endif
+ 
+ 	g_message("nbd server running as UID %d, GID %d", getuid(), getgid());
+@@ -1222,10 +1368,17 @@
+ static void nbd_server_child_setup(gpointer user_data)
+ {
+ 	/* see signal-safety(7) for functions which can be used here */
+ 	child_setup_args *args = user_data;
+ 
++#ifdef MSD_FETCH_SANDBOX
++	if (args->groups && !fetch_drop_cap_bounding_set()) {
++		static const char msg[] = FETCH_SANDBOX_ERROR "\n";
++		write(STDERR_FILENO, msg, sizeof(msg) - 1);
++		_exit(1);
++	}
++#endif
+ 	if (args->groups) {
+ 		if (setgroups(args->ngroups, args->groups) == -1) {
+ 			const char *msg = "setgroups failed\n";
+ 			write(STDOUT_FILENO, msg, strlen(msg));
+ 			exit(1);
+@@ -1375,6 +1528,16 @@
+ 			res = FALSE;
+ 			goto out;
+ 		}
++#ifdef MSD_FETCH_SANDBOX
++		g_clear_object(&launcher);
++		{
++			guint8 ready;
++			if (!r_read_exact(sockets[1], &ready, sizeof(ready), NULL) || ready != FETCH_SANDBOX_READY) {
++				g_set_error_literal(error, R_NBD_ERROR, R_NBD_ERROR_STARTUP, FETCH_SANDBOX_ERROR);
++				goto out;
++			}
++		}
++#endif
+ 	} else { /* thread for testing */
+ 		gint *sockp = g_malloc(sizeof(gint));
+ 		*sockp = sockets[0];

@@ -29,6 +29,19 @@ PROBE_SPEC.loader.exec_module(PROBE)
 
 
 class Measurements(unittest.TestCase):
+    def test_fetch_unavailable_requires_bilingual_error_and_no_request(self):
+        fixture_spec = importlib.util.spec_from_file_location(
+            "fetch_qemu", Path(__file__).with_name("fetch-user-qemu.py"))
+        fixture = importlib.util.module_from_spec(fixture_spec)
+        fixture_spec.loader.exec_module(fixture)
+        marker = b"MSD_FETCH_SANDBOX_UNAVAILABLE\r\n"
+        error = fixture.SANDBOX_ERROR.encode() + b"\r\n"
+        fixture.require_sandbox_unavailable(error + marker, False)
+        for text, requested in ((marker, False), (error, False), (error + marker, True)):
+            with self.subTest(text=text, requested=requested):
+                with self.assertRaisesRegex(ValueError, "did not fail closed"):
+                    fixture.require_sandbox_unavailable(text, requested)
+
     def test_fetch_fixture_contexts_require_tls13(self):
         for name in ("fetch-user.py", "fetch-user-qemu.py"):
             with self.subTest(name=name):
