@@ -37,6 +37,7 @@ dns_exit() {
         date -u
         cat /proc/uptime
         ls -ln /run/msd-time /run/msd-dns /run/msd-dns/anchor
+        cat /run/msd-dns/status /run/msd-dns/forward.conf /run/msd-dns/anchor/root.key
         cat /run/msd-time/launcher.log /run/msd-dns/launcher.log
         for file in /proc/[0-9]*/status; do
             test -r "$file" || continue
@@ -55,6 +56,21 @@ trap dns_exit EXIT
 
 
 QUERY_CHECKS = r'''
+dns_wait_for_profile() {
+    dns_phase=upstream-readiness
+    i=0
+    while ! grep -q '^available=1$' /run/msd-dns/status 2>/dev/null; do
+        if test "$i" -ge 90; then
+            printf 'DNS_UPSTREAM_READY=0\n'
+            return 1
+        fi
+        sleep 1
+        i=$((i+1))
+    done
+    printf 'DNS_UPSTREAM_READY=1 uptime=%s\n' "$(cut -d' ' -f1 /proc/uptime)"
+    cat /run/msd-dns/status /run/msd-dns/forward.conf
+}
+
 dns_query() {
     dns_phase=$1
     if /run/dns-query "$2" "$3" > "$4"; then
@@ -68,8 +84,88 @@ dns_query() {
 }
 '''
 
+PROCESS_CHECKS = r'''
+process_stamp() {
+    stat=$(cat "/proc/$1/stat" 2>/dev/null) || return 1
+    set -- ${stat##*) }
+    test "$#" -ge 20 && test "$1" != Z && printf '%s\n' "${20}"
+}
 
-PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + r'''
+dns_snapshot() {
+    launcher=$(cat /run/msd-dns/launcher.pid 2>/dev/null) || return 1
+    case $launcher in ''|*[!0-9]*) return 1 ;; esac
+    before=$(process_stamp "$launcher") || return 1
+    monitor_status=$(cat "/proc/$launcher/status" 2>/dev/null) || return 1
+    children=$(cat "/proc/$launcher/task/$launcher/children" 2>/dev/null) || return 1
+    printf 'DNS_SCAN uptime=%s launcher=%s start=%s children=%s\n' \
+        "$(cut -d' ' -f1 /proc/uptime)" "$launcher" "$before" "$children"
+    count=0
+    for pid in $children; do
+        begin=$(process_stamp "$pid") || continue
+        status=$(cat "/proc/$pid/status" 2>/dev/null) || continue
+        if ! printf '%s\n' "$status" | grep -q '^Name:[[:space:]]*unbound$'; then continue; fi
+        limits=$(cat "/proc/$pid/limits" 2>/dev/null) || continue
+        end=$(process_stamp "$pid") || continue
+        test "$begin" = "$end" || continue
+        printf 'DNS_SCAN_CHILD uptime=%s pid=%s start=%s\n' \
+            "$(cut -d' ' -f1 /proc/uptime)" "$pid" "$begin"
+        unbound_status=$status
+        unbound_limits=$limits
+        count=$((count+1))
+    done
+    test "$count" = 1 && test "$(process_stamp "$launcher")" = "$before"
+}
+
+dns_process_checks() {
+    attempt=0
+    while ! dns_snapshot; do
+        attempt=$((attempt+1))
+        printf 'DNS_SCAN_RETRY uptime=%s attempt=%s\n' "$(cut -d' ' -f1 /proc/uptime)" "$attempt"
+        test "$attempt" -lt 30 || return 1
+        sleep 1
+    done
+    printf '%s\n' "$unbound_status"
+    printf '%s\n' "$unbound_status" |
+        awk '/^(Uid|Gid):/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
+             /^Groups:/ {if(NF!=1) bad=1; n++}
+             /^Cap(Eff|Prm|Bnd|Amb):/ {if($2!="0000000000000400") bad=1; n++}
+             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
+             /^VmRSS:/ {if($2>32768) bad=1; print "DNS_RSS_KIB=" $2}
+             END {exit bad || n!=8}' || return 1
+    test "$(printf '%s\n' "$unbound_limits" | awk '/Max file size/ {print $4 ":" $5}')" = 65536:65536 || return 1
+    test "$(printf '%s\n' "$unbound_limits" | awk '/Max core file size/ {print $5 ":" $6}')" = 0:0 || return 1
+    dns_phase=launcher-process
+    printf '%s\n' "$monitor_status"
+    printf '%s\n' "$monitor_status" |
+        awk -v baseline=@BASELINE_PRIVILEGES@ '
+             /^Name:/ {if($2!="msd-dns-launch") bad=1; n++}
+             /^(Uid|Gid):/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
+             /^Cap(Eff|Prm|Bnd):/ {if(!baseline && $2!="00000000000015e0") bad=1; n++}
+             /^Cap(Inh|Amb):/ {if(!baseline && $2!="0000000000000000") bad=1; n++}
+             /^NoNewPrivs:/ {if(!baseline && $2!=1) bad=1; n++}
+             /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
+             END {exit bad || n!=9}'
+}
+'''
+
+PUBLIC_QUERIES = r'''
+dns_query query-ipv4 127.0.0.1 cloudflare.com /run/dns-valid 'rcode=0 ad=1 answers=[1-9]'
+dns_query query-ipv6 ::1 cloudflare.com /run/dns-v6 'rcode=0 ad=1 answers=[1-9]'
+dns_query query-bogus 127.0.0.1 dnssec-failed.org /run/dns-bogus 'rcode=2 ad=0 answers=0'
+printf 'DNS_DOT_DNSSEC=1\n'
+'''
+
+USB_NETWORK_WAIT = r'''
+modprobe cdc_ether
+i=0
+while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
+    test "$i" -lt 60
+    sleep 1
+    i=$((i+1))
+done
+'''
+
+PROBE = STARTUP_DIAGNOSTICS + QUERY_CHECKS + PROCESS_CHECKS + r'''
 set -eu
 uname -a
 sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch /usr/sbin/ntpd
@@ -78,13 +174,8 @@ test ! -e /run/msd-time/time-known
 if start-stop-daemon -K -t -q -x /usr/sbin/unbound; then exit 1; fi
 printf 'DNS_RTC_ABSENT_WAIT=1\n'
 @FIXTURE_SETUP@
-modprobe cdc_ether
-i=0
-while ! ip -4 addr show usb0 | grep -q 'inet 10.0.2.'; do
-    test "$i" -lt 60
-    sleep 1
-    i=$((i+1))
-done
+@VERBOSE_SETUP@
+''' + USB_NETWORK_WAIT + r'''
 ip -4 addr show usb0
 ip -6 addr show usb0 | grep 'inet6 fec0::'
 test -f /run/msd-network/dhcpcd/db/duid
@@ -96,6 +187,7 @@ for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
     awk '{print $5, $7}' /sys/class/block/$part/stat
 done > /run/dns-writes-before
 date -u -s '@APPROXIMATE@'
+dns_wait_for_profile
 dns_phase=unbound-start
 i=0
 while ! start-stop-daemon -K -t -q -x /usr/sbin/unbound -u msd-dns; do
@@ -113,49 +205,12 @@ awk '$5=="/etc/unbound" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /pro
 dns_phase=unbound-identity
 id msd-dns
 dns_phase=unbound-process
-seen_dns=0
-for file in /proc/[0-9]*/status; do
-    test -r "$file" || continue
-    if grep -q '^Name:[[:space:]]*unbound$' "$file"; then
-        cat "$file"
-        awk '/^Uid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Gid:/ {if($2!=205 || $3!=205 || $4!=205 || $5!=205) bad=1; n++}
-             /^Groups:/ {if(NF!=1) bad=1; n++}
-             /^CapEff:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapPrm:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapBnd:/ {if($2!="0000000000000400") bad=1; n++}
-             /^CapAmb:/ {if($2!="0000000000000400") bad=1; n++}
-             /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
-             /^VmRSS:/ {if($2>32768) bad=1; print "DNS_RSS_KIB=" $2}
-             END {exit bad || n!=8}' "$file"
-        pid=${file#/proc/}; pid=${pid%/status}
-        test "$(awk '/Max file size/ {print $4 ":" $5}' /proc/$pid/limits)" = 65536:65536
-        test "$(awk '/Max core file size/ {print $5 ":" $6}' /proc/$pid/limits)" = 0:0
-        seen_dns=$((seen_dns+1))
-    fi
-done
-test "$seen_dns" = 1
-dns_phase=launcher-process
-seen_monitor=0
-for file in /proc/[0-9]*/status; do
-    test -r "$file" || continue
-    if grep -q '^Name:[[:space:]]*msd-dns-launch$' "$file" && grep -q '^Uid:[[:space:]]*0' "$file"; then
-        cat "$file"
-        awk '/^Uid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
-             /^Gid:/ {if($2!=0 || $3!=0 || $4!=0 || $5!=0) bad=1; n++}
-             /^VmRSS:/ {print "DNS_MONITOR_RSS_KIB=" $2}
-             END {exit bad || n!=2}' "$file"
-        seen_monitor=$((seen_monitor+1))
-    fi
-done
-test "$seen_monitor" = 1
+dns_process_checks
 dns_phase=network-state
 cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6
 cat /run/msd-dns/launcher.log
-dns_query query-ipv4 127.0.0.1 cloudflare.com /run/dns-valid 'rcode=0 ad=1 answers='
-dns_query query-ipv6 ::1 cloudflare.com /run/dns-v6 'rcode=0 ad=1 answers='
-dns_query query-bogus 127.0.0.1 dnssec-failed.org /run/dns-bogus 'rcode=2 ad=0 answers=0'
-printf 'DNS_DOT_DNSSEC=1\n'
+''' + PUBLIC_QUERIES + r'''
+@QUERY_REBOOT_ONLY@
 dns_phase=ipv6-repeat
 @IPV6_REPEAT@
 dns_phase=nts-sync
@@ -197,6 +252,14 @@ test "$(stat -c '%u:%a' /run/msd-dns/anchor/root.key)" = 205:600
 /usr/sbin/unbound-checkconf
 printf 'DNS_ANCHOR_REAL_REBOOT_ADOPTION=1\n'
 '''
+
+QUERY_REBOOT_CHECK = STARTUP_DIAGNOSTICS + QUERY_CHECKS + r'''
+set -eu
+sha256sum /usr/sbin/unbound /usr/libexec/msd/msd-dns-launch
+''' + USB_NETWORK_WAIT + r'''
+date -u -s '@APPROXIMATE@'
+dns_wait_for_profile
+''' + PUBLIC_QUERIES + "printf 'DNS_QUERY_REBOOT_DONE=1\\n'\n"
 
 
 def checkpoint_hash(text):
@@ -256,7 +319,14 @@ def main():
     parser.add_argument('--fixture', action='store_true')
     parser.add_argument('--ipv6-fixture', action='store_true')
     parser.add_argument('--checkpoint-reboot', action='store_true')
+    parser.add_argument('--query-reboot', action='store_true')
+    parser.add_argument('--baseline-privileges', action='store_true')
+    parser.add_argument('--verbose-unbound', action='store_true')
     args = parser.parse_args()
+    if args.verbose_unbound and not args.public_only:
+        parser.error('--verbose-unbound requires --public-only')
+    if args.query_reboot and (not args.public_only or args.checkpoint_reboot or args.verbose_unbound):
+        parser.error('--query-reboot requires --public-only without the checkpoint or verbose modes')
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
     os.environ['PATH'] = str(build / 'host/bin') + os.pathsep + os.environ['PATH']
@@ -337,6 +407,18 @@ done
     else:
         command += PROBE.replace('@FIXTURE_SETUP@', '').replace('@IPV6_REPEAT@', '')
         command += "printf 'DNS_QEMU_DONE=1\\n'\n"
+    verbose_setup = r'''
+/etc/init.d/S48msd-dns stop
+sed 's/^  verbosity: 1$/  verbosity: 3/;s/^  val-log-level: 0$/  val-log-level: 2/;s/^  log-servfail: no$/  log-servfail: yes/' \
+    /etc/unbound/unbound.conf > /run/dns-verbose.conf
+chmod 644 /run/dns-verbose.conf
+mount --bind /run/dns-verbose.conf /etc/unbound/unbound.conf
+/etc/init.d/S48msd-dns start
+''' if args.verbose_unbound else ''
+    query_reboot_only = "printf 'DNS_QEMU_DONE=1\\n'\nexit 0" if args.query_reboot else ''
+    command = command.replace('@QUERY_REBOOT_ONLY@', query_reboot_only)
+    command = command.replace('@VERBOSE_SETUP@', verbose_setup)
+    command = command.replace('@BASELINE_PRIVILEGES@', str(int(args.baseline_privileges)))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', '--', str(build / 'images/sdcard.img'), str(image)], check=True)
     with image.open('r+b') as stream:
@@ -393,6 +475,23 @@ done
             dict(slot=args.slot, status=status, seconds=reboot_seconds, checkpoint_sha256=saved_hash),
             indent=2) + '\n')
         print(f'DNS_CHECKPOINT_REBOOT slot={args.slot} status={status} seconds={reboot_seconds}', flush=True)
+    if not status and args.query_reboot:
+        def inspect_query_reboot(session, _qmp):
+            session.upload_fixture(*uploads[0])
+            session.admin_commands['dns-query-reboot'] = ('/bin/sh', '-c', QUERY_REBOOT_CHECK.replace(
+                '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
+            text = session.admin('dns-query-reboot', timeout=360)
+            if b'DNS_QUERY_REBOOT_DONE=1\r\n' not in text:
+                raise ValueError('DNS query reboot evidence missing')
+
+        reboot_env = dict(env, QEMU_EXTRA_ARGS=env['QEMU_EXTRA_ARGS'].replace('fresh.pcap', 'reboot.pcap'))
+        status, reboot_seconds = boot.supervise(
+            args.out / 'reboot.log', args.out / 'reboot.qmp',
+            [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
+            1200, 10, reboot_env, credentials=credentials, fresh=False, inspector=inspect_query_reboot,
+            login_mode='user', admin_commands={'dns-query-reboot': ('/bin/sh', '-c', QUERY_REBOOT_CHECK)},
+            preserve_evidence=True)
+        print(f'DNS_QUERY_REBOOT slot={args.slot} status={status} seconds={reboot_seconds}', flush=True)
     for server in servers:
         server.shutdown()
         server.server_close()
@@ -407,7 +506,8 @@ done
     if not status:
         packets = counts((args.out / 'fresh.pcap').read_bytes())
         (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')
-        if packets['plaintext53'] or not packets['packets'] or (not args.fixture and not packets['dot853']):
+        if (packets['plaintext53'] or not packets['packets'] or (not args.fixture and not packets['dot853']) or
+                (args.query_reboot and counts((args.out / 'reboot.pcap').read_bytes())['plaintext53'])):
             status = 1
         print('DNS_PACKET_COUNTS=' + json.dumps(packets, sort_keys=True), flush=True)
     (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, status=status, seconds=seconds,

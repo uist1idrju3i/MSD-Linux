@@ -2,8 +2,83 @@
 #include "../../package/msd-dns/launch.c"
 #undef main
 
+#include <dirent.h>
+
+static int expect_errno(const char *op, int result, int expected)
+{
+	int error = result < 0 ? errno : 0;
+	printf("DNS_SANDBOX uid=%u op=%s errno=%d\n", (unsigned)getuid(), op, error);
+	return error != expected;
+}
+
+static int sandbox_control(int confined, const char *root, const char *block)
+{
+	char allowed[PATH_MAX], known[PATH_MAX], created[PATH_MAX], moved[PATH_MAX], linked[PATH_MAX];
+	snprintf(allowed, sizeof(allowed), "%s/allowed", root);
+	snprintf(known, sizeof(known), "%s/known", root);
+	snprintf(created, sizeof(created), "%s/created", root);
+	snprintf(moved, sizeof(moved), "%s/moved", root);
+	snprintf(linked, sizeof(linked), "%s/linked", root);
+	const struct dns_path_rule rules[] = {{allowed, DNS_LL_READ}};
+	int inherited = open(known, O_RDONLY);
+	if (inherited < 0 || dup2(inherited, 20) != 20)
+		return 1;
+	if (inherited != 20)
+		close(inherited);
+	if (confined && syscall(SYS_close_range, 4U, UINT_MAX, 0))
+		return 1;
+	if (confined && dns_landlock(rules, 1))
+		return errno == ENOSYS || errno == EOPNOTSUPP ? 77 : 1;
+	int failed = expect_errno("inherited-fd", fcntl(20, F_GETFD), confined ? EBADF : 0);
+	if (!confined)
+		close(20);
+	if (open(allowed, O_RDONLY) < 0)
+		return 1;
+	int expected = confined ? EACCES : 0;
+	DIR *directory = opendir(root);
+	failed |= expect_errno("opendir", directory ? 0 : -1, expected);
+	if (directory)
+		closedir(directory);
+	int fd = open(known, O_RDONLY);
+	failed |= expect_errno("read", fd, expected);
+	if (fd >= 0)
+		close(fd);
+	fd = open(known, O_WRONLY | O_TRUNC);
+	failed |= expect_errno("truncate", fd, expected);
+	if (fd >= 0)
+		close(fd);
+	fd = open(created, O_WRONLY | O_CREAT | O_EXCL, 0600);
+	failed |= expect_errno("create", fd, expected);
+	if (fd >= 0)
+		close(fd);
+	failed |= expect_errno("rename", rename(known, moved), expected);
+	failed |= expect_errno("link", link(confined ? known : moved, linked), expected);
+	if (block) {
+		fd = open(block, O_RDONLY);
+		failed |= expect_errno("block-open", fd, expected);
+		if (fd >= 0) {
+			struct stat st;
+			failed |= fstat(fd, &st) || !S_ISBLK(st.st_mode);
+			close(fd);
+		}
+	}
+	return failed;
+}
+
 int main(int argc, char **argv)
 {
+	if ((argc == 4 || argc == 5) && !strcmp(argv[1], "sandbox-control")) {
+		const char *mode = argv[2];
+		if (!strncmp(mode, "guest-", 6)) {
+			drop_privileges(0);
+			mode += 6;
+		}
+		if (!strcmp(mode, "unconfined"))
+			return sandbox_control(0, argv[3], argv[4]);
+		if (!strcmp(mode, "confined"))
+			return sandbox_control(1, argv[3], argv[4]);
+		return 2;
+	}
 	if (argc == 2 && !strcmp(argv[1], "route-open")) {
 		struct __user_cap_header_struct header = {_LINUX_CAPABILITY_VERSION_3, 0};
 		struct __user_cap_data_struct data[2] = {{0}};

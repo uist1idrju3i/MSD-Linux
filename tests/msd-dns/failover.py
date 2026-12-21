@@ -12,7 +12,7 @@ from pcap import counts
 from qemu import ROOT, instrument, module
 
 
-PROBE = r'''
+SETUP = r'''
 set -eu
 /etc/init.d/S48msd-dns stop
 /etc/init.d/S47msd-time stop
@@ -52,13 +52,21 @@ wait_profile() {
 }
 daemon_pid() { pidof unbound; }
 query_cache() {
-    /run/dns-query 127.0.0.1 cache.example.org | tee /run/cache-result
-    grep -q 'rcode=0 .*answers=1' /run/cache-result
+    for address in 127.0.0.1 ::1; do
+        /run/dns-query "$address" cache.example.org > /run/cache-result
+        cat /run/cache-result
+        grep -q 'rcode=0 .*answers=1' /run/cache-result
+        printf 'DNS_PROFILE_QUERY profile=%s address=%s result=ok\n' \
+            "$(sed -n 's/^profile=//p' /run/msd-dns/status)" "$address"
+    done
 }
 /etc/init.d/S48msd-dns start
 wait_profile quad9-853
 /usr/sbin/unbound-checkconf
 query_cache
+'''
+
+PROBE = SETUP + r'''
 before=$(daemon_pid)
 control blocked853
 wait_profile quad9-8853
@@ -133,12 +141,32 @@ cat /run/msd-dns/launcher.log
 printf 'DNS_FAILOVER_ZERO_SD_WRITES=1\nDNS_FAILOVER_DONE=1\n'
 '''
 
+SANDBOX_CONTROL = r'''
+mkdir -m 700 /run/dns-controls
+for file in allowed known; do echo "$file" > "/run/dns-controls/$file"; done
+chown -R 205:205 /run/dns-controls
+read device < /sys/class/block/mmcblk0/dev
+block=/dev/dns-control-block
+mknod -m 0400 "$block" b "${device%:*}" "${device#*:}"
+trap 'rm -f "$block"' EXIT
+chown 205:205 "$block"
+/run/dns-unit sandbox-control guest-confined /run/dns-controls "$block"
+/run/dns-unit sandbox-control guest-unconfined /run/dns-controls "$block"
+printf 'DNS_SANDBOX_CONTROL_DONE=1\n'
+'''
+
+RESTART = SETUP + r'''
+printf 'DNS_FAILOVER_RESTART_DONE=1\n'
+'''
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--build', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--slot', choices=('A', 'B'), required=True)
+    parser.add_argument('--restart', action='store_true')
+    parser.add_argument('--sandbox-control', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
@@ -166,8 +194,11 @@ def main():
                     str(ROOT / 'tests/msd-dns/query.c'), '-o', str(query)], check=True)
     subprocess.run([compiler, '-Wall', '-Wextra', '-Werror', '-O2', '-s',
                     str(ROOT / 'tests/msd-dns/unit.c'), '-o', str(unit), '-lssl', '-lcrypto'], check=True)
-    command = PROBE.replace('@CONTROL@', str(control.server_address[1]))
-    command = command.replace('@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'))
+    def guest_command(script):
+        return script.replace('@CONTROL@', str(control.server_address[1])).replace(
+            '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'))
+
+    command = guest_command(PROBE + (SANDBOX_CONTROL if args.sandbox_control else ''))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', str(build / 'images/sdcard.img'), str(image)], check=True)
     with image.open('r+b') as stream:
@@ -182,13 +213,16 @@ def main():
                    '-device usb-net,netdev=dns -netdev user,id=dns,restrict=off,ipv4=on,ipv6=on '
                    f'-object filter-dump,id=trace,netdev=dns,queue=all,file={args.out.resolve() / "fresh.pcap"}'))
 
-    def inspect(session, _qmp):
+    def run_guest(session, script):
         session.upload_fixture('/run/failover-ca.pem', (args.out / 'fixture.pem').read_bytes(), '644')
         session.upload_fixture('/run/failover-launch', launcher.read_bytes())
         session.upload_fixture('/run/dns-query', query.read_bytes())
         session.upload_fixture('/run/dns-unit', unit.read_bytes())
-        session.admin_commands['failover'] = ('/bin/sh', '-c', command)
-        text = session.admin('failover', timeout=1800)
+        session.admin_commands['failover'] = ('/bin/sh', '-c', script)
+        return session.admin('failover', timeout=1800)
+
+    def inspect(session, _qmp):
+        text = run_guest(session, command)
         if b'DNS_FAILOVER_DONE=1\r\n' not in text:
             raise ValueError('failover acceptance evidence missing')
         worker = text.split(b'DNS_PROBE_STATUS_BEGIN\r\n')[-1].split(b'DNS_PROBE_STATUS_END\r\n')[0]
@@ -201,12 +235,27 @@ def main():
                 raise ValueError('probe capabilities')
         if fields[b'NoNewPrivs'].strip() != b'1':
             raise ValueError('probe privilege gate')
+        if args.sandbox_control and b'DNS_SANDBOX_CONTROL_DONE=1\r\n' not in text:
+            raise ValueError('DNS sandbox control evidence missing')
+
+    def inspect_restart(session, _qmp):
+        text = run_guest(session, guest_command(RESTART))
+        if b'DNS_FAILOVER_RESTART_DONE=1\r\n' not in text:
+            raise ValueError('DNS restart query evidence missing')
 
     try:
         status, seconds = boot.supervise(args.out / 'fresh.log', args.out / 'fresh.qmp',
             [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)], 2200, 10, env,
             credentials=credentials, fresh=True, inspector=inspect, login_mode='user',
             admin_commands={'failover': ('/bin/sh', '-c', command)}, preserve_evidence=True)
+        if not status and args.restart:
+            restarted = dict(env, QEMU_EXTRA_ARGS=env['QEMU_EXTRA_ARGS'].replace('fresh.pcap', 'restart.pcap'))
+            status, restart_seconds = boot.supervise(
+                args.out / 'restart.log', args.out / 'restart.qmp',
+                [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)], 1200, 10, restarted,
+                credentials=credentials, fresh=False, inspector=inspect_restart, login_mode='user',
+                admin_commands={'failover': ('/bin/sh', '-c', guest_command(RESTART))}, preserve_evidence=True)
+            print(f'DNS_FAILOVER_RESTART slot={args.slot} status={status} seconds={restart_seconds}', flush=True)
     finally:
         control.shutdown()
         control.server_close()
@@ -214,7 +263,8 @@ def main():
         (args.out / 'events.json').write_text(json.dumps(fixture.events, indent=2) + '\n')
     packets = counts((args.out / 'fresh.pcap').read_bytes())
     (args.out / 'packets.json').write_text(json.dumps(packets, indent=2) + '\n')
-    if packets['plaintext53']:
+    if packets['plaintext53'] or (args.out / 'restart.pcap').exists() and counts(
+            (args.out / 'restart.pcap').read_bytes())['plaintext53']:
         status = 1
     cache = {event['profile'] for event in fixture.events if 'query' in event and
              bytes.fromhex(event['query'])[12:31] == b'\x05cache\x07example\x03org\0'}
