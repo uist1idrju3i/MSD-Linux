@@ -1,0 +1,33 @@
+run_id,condition,metric,value,unit,status,notes
+host-container,候補,tests,126,tests,0,開発用コンテナーのrootでネットワーク試験
+host-hwsim,候補,tests,7,tests,0,外部出力のパスを含む仮想無線の判定器
+hwsim-old,前段,exit-status,1,code,1,libnlのpkg-configとヘッダーが見えない
+hwsim-metadata,候補試験器,exit-status,1,code,1,hostapd構築後に外部成果物のパス記録で失敗
+hwsim-radio,積み重ね元,elapsed,1080,seconds,0,6種の仮想無線条件とfirewall停止の対照
+main-a-fresh,main A初回,elapsed,805,seconds,0,DHCPv4とIPv6 RA
+main-b-fresh,main B初回,elapsed,815,seconds,0,DHCPv4とIPv6 RA
+main-a-restart,main A再起動,elapsed,250,seconds,0,DHCPv4とIPv6 RA
+main-b-restart,main B再起動,elapsed,254,seconds,0,DHCPv4とIPv6 RA
+candidate-build,候補,exit-status,0,code,0,空の出力から製品全体を構築
+candidate-a-fresh,候補A初回,elapsed,602,seconds,0,DHCPv4とIPv6 RAおよび区画書き込み差分0
+candidate-a-restart,候補A再起動,elapsed,147,seconds,0,DHCPv4とIPv6 RAおよび区画書き込み差分0
+candidate-b-fresh,候補B初回,elapsed,677,seconds,0,DHCPv4とIPv6 RAおよび区画書き込み差分0
+candidate-b-restart,候補B再起動,elapsed,212,seconds,0,DHCPv4とIPv6 RAおよび区画書き込み差分0
+kernel-a,候補A,regressions,0,checks,0,成功186と固定基準の失敗85
+kernel-b,候補B,regressions,0,checks,0,成功186と固定基準の失敗85
+hwsim-candidate-first,候補,git-exit-status,128,code,1,コンテナーに作業ツリーのGit管理領域がない
+hwsim-candidate-radio,候補,elapsed,937,seconds,0,6種の仮想無線条件とfirewall停止の対照
+dhcpv6-pcap,候補A/Bとmain,udp-546-547,0,packets,未確認,8件の採取でDHCPv6交換なし
+broken-a-first,候補Aの不正規則対照,exit-status,1,code,1,試験用PATHにfakerootがない
+broken-b-first,候補Bの不正規則対照,exit-status,1,code,1,試験用PATHにfakerootがない
+broken-a-retry,候補Aの不正規則対照,elapsed,517,seconds,0,上流の起動を拒否
+broken-b-retry,候補Bの不正規則対照,elapsed,523,seconds,0,上流の起動を拒否
+no-landlock-a,候補AのLandlock無効,elapsed,523,seconds,0,上流の起動を拒否し管理コンソールを維持
+no-landlock-b,候補BのLandlock無効,elapsed,520,seconds,0,上流の起動を拒否し管理コンソールを維持
+recovery-a,候補AのLandlock無効,exit-status,0,code,0,資格情報回復と再起動後のログイン
+recovery-b,候補BのLandlock無効,exit-status,0,code,0,資格情報回復と再起動後のログイン
+idle-a,候補Aの60秒アイドル,sd-write,0,sectors,0,ゲストから観測
+idle-a-control,候補Aの正の対照,sd-write,904,sectors,0,明示書き込みと削除
+idle-b-disk-guard,候補Bのアイドル対照,free-bytes,54142377984,bytes,未実施,50 GiBを超える512 MiBの余裕がなく別試行へ
+idle-b-tmpfs,候補Bの60秒アイドル,sd-write,0,sectors,0,ゲストから観測
+idle-b-tmpfs-control,候補Bの正の対照,sd-write,904,sectors,0,明示書き込みと削除
