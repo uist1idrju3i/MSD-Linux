@@ -158,6 +158,12 @@ for file in /proc/[0-9]*/status; do
 done
 test "$seen_wifi" = 1
 test "$seen_dhcp" -ge 2
+for pid in $(pidof msd-network-launch); do
+    mode=$(tr '\000' '\n' < "/proc/$pid/cmdline" | tail -n 1)
+    printf 'MSD_NETWORK_GUARD pid=%s mode=%s\n' "$pid" "$mode"
+    awk '/^(Uid|Gid|Groups|Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs|Seccomp):/' "/proc/$pid/status"
+    ls -l "/proc/$pid/fd"
+done
 sleep 30
 for part in 5 6 7; do awk '{print $5, $7}' /sys/class/block/mmcblk0p$part/stat; done > /run/network-writes-after
 cat /run/network-writes-before /run/network-writes-after
@@ -198,14 +204,27 @@ done
 printf 'MSD_NETWORK_FIREWALL_REFUSED=1\n'
 '''
 
+GUARD_REFUSED = r'''
+set -eu
+if grep -qw landlock /sys/kernel/security/lsm; then exit 1; fi
+/usr/libexec/msd/msd-firewall check
+for name in msd-network-launch wpa_supplicant dhcpcd; do
+    if pidof "$name"; then exit 1; fi
+done
+test ! -S /run/msd-network/wifi/global
+printf 'MSD_NETWORK_GUARD_REFUSED=1\n'
+'''
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--slot", choices=("A", "B"), required=True)
-    parser.add_argument("--broken", action="store_true")
-    parser.add_argument("--debug-network", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--broken", action="store_true")
+    modes.add_argument("--debug-network", action="store_true")
+    modes.add_argument("--no-landlock", action="store_true")
     parser.add_argument("--ipv4-debug-off", action="store_true")
     parser.add_argument("--fresh-only", action="store_true")
     parser.add_argument("--prepare-fault", type=Path)
@@ -235,8 +254,14 @@ def main():
                ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"),
                QEMU_EXTRA_APPEND="quiet")
     expected = b"MSD_NETWORK_FIREWALL_REFUSED=1" if args.broken else b"MSD_NETWORK_RUNNING_AND_ZERO_WRITES=1"
+    probe = BLOCKED if args.broken else PROBE
     if args.debug_network:
         expected = b"MSD_NETWORK_DEBUG_DONE=1"
+        probe = DEBUG
+    if args.no_landlock:
+        expected = b"MSD_NETWORK_GUARD_REFUSED=1"
+        probe = GUARD_REFUSED
+        env["QEMU_EXTRA_APPEND"] += " lsm=capability,yama,bpf"
     def inspect(session, _qmp):
         text = session.admin("network-evidence", timeout=300)
         if expected + b"\r\n" not in text:
@@ -244,7 +269,7 @@ def main():
         observations["dhcpv4"] = b"MSD_NETWORK_DHCP4_OBSERVED=1\r\n" in text
         observations["udhcpc_control"] = b"MSD_NETWORK_UDHCPC_CONTROL=0\r\n" in text
         observations["dhcpcd_control"] = b"MSD_NETWORK_DHCPCD_CONTROL=1\r\n" in text
-        if not args.broken and not args.debug_network and not observations["dhcpv4"]:
+        if probe == PROBE and not observations["dhcpv4"]:
             raise ValueError("product DHCPv4 lease missing")
     results = []
     credentials = boot.serial_helpers().Credentials()
@@ -258,10 +283,10 @@ def main():
             [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(image)],
             1000, 10, env, credentials=credentials, fresh=fresh, inspector=inspect,
             login_mode="user", admin_commands={
-                "network-evidence": ("/bin/sh", "-c", DEBUG if args.debug_network else BLOCKED if args.broken else PROBE)},
+                "network-evidence": ("/bin/sh", "-c", probe)},
             preserve_evidence=True)
         results.append(dict(phase=phase, status=result, seconds=seconds, **observations))
-        data = dict(slot=args.slot, broken=args.broken, phases=results,
+        data = dict(slot=args.slot, broken=args.broken, no_landlock=args.no_landlock, phases=results,
                     runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
         (args.out / "result.json").write_text(json.dumps(data, indent=2) + "\n")
         print(f"NETWORK_QEMU slot={args.slot} broken={args.broken} phase={phase} status={result} seconds={seconds}", flush=True)

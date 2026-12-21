@@ -13,7 +13,7 @@ import archive
 import qemu
 from capture_diagnostics import instrument
 from wifi_tests import WiFi
-from monitor_tests import Monitor
+from monitor_tests import GuardSandbox, Monitor
 from store_tests import Store
 from persist_accept_tests import PersistAcceptance
 from firewall_tests import FirewallCheck, ProductFixture
