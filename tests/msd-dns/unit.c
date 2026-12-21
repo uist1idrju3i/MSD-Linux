@@ -54,13 +54,13 @@ static int sandbox_control(int confined, const char *root, const char *block)
 	failed |= expect_errno("rename", rename(known, moved), expected);
 	failed |= expect_errno("link", link(confined ? known : moved, linked), expected);
 	if (block) {
-		struct stat st;
-		if (stat(block, &st) || !S_ISBLK(st.st_mode))
-			return 1;
 		fd = open(block, O_RDONLY);
 		failed |= expect_errno("block-open", fd, expected);
-		if (fd >= 0)
+		if (fd >= 0) {
+			struct stat st;
+			failed |= fstat(fd, &st) || !S_ISBLK(st.st_mode);
 			close(fd);
+		}
 	}
 	return failed;
 }
