@@ -29,4 +29,9 @@ static int run(int argc, char **argv)
     fclose(out);
     for (;;) pause();
 }
-int main(int argc, char **argv) { return guard_daemon(argc, argv, run); }
+static int confine(bool dhcp)
+{
+    (void)dhcp;
+    return access(NETWORK_RUN "/fail-guard", F_OK) == 0;
+}
+int main(int argc, char **argv) { return guard_daemon(argc, argv, run, confine); }

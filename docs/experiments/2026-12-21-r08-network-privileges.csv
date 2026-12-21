@@ -1,0 +1,28 @@
+run_id,condition,metric,value,unit,status,notes
+build-01,candidate,exit-status,2,code,2,出力ディレクトリーがない
+build-02,candidate,exit-status,2,code,2,コンテナー内UIDに出力への書き込み権限がない
+build-03,candidate,exit-status,2,code,2,作業ツリーとGitの参照先を元のパスにマウントしていなかった
+guard-host-01,candidate,tests,18,tests,0,監視子の隔離失敗時に上流を起動しない
+guard-host-02,candidate,path-operations-denied,5,operations,0,UID 1001で一覧・読み取り・切り詰め・rename・linkがEACCES
+guard-host-02,unconfined,path-operations-allowed,5,operations,0,同じUIDと入力では全操作が成功
+network-host,candidate,tests,125,tests,0,開発用コンテナー
+main-A-fresh,baseline,wall-time,822,s,0,DHCPv4とIPv6 RA/SLAAC
+main-A-restart,baseline,wall-time,187,s,0,DHCPv4とIPv6 RA/SLAAC
+main-B-fresh,baseline,wall-time,858,s,0,DHCPv4とIPv6 RA/SLAAC
+main-B-restart,baseline,wall-time,141,s,0,DHCPv4とIPv6 RA/SLAAC
+build-04,candidate,exit-status,0,code,0,空の出力から製品全体を構築
+candidate-A-fresh,candidate,wall-time,587,s,0,DHCPv4とIPv6 RA/SLAAC
+candidate-A-restart,candidate,wall-time,132,s,0,DHCPv4とIPv6 RA/SLAAC
+candidate-B-fresh,candidate,wall-time,589,s,0,DHCPv4とIPv6 RA/SLAAC
+candidate-B-restart,candidate,wall-time,134,s,0,DHCPv4とIPv6 RA/SLAAC
+kernel-gate-A,candidate,new-failures,0,checks,0,成功186件・基準の失敗85件
+kernel-gate-B,candidate,new-failures,0,checks,0,成功186件・基準の失敗85件
+no-landlock-A,candidate,wall-time,527,s,0,起動拒否と管理コンソール
+no-landlock-B,candidate,wall-time,525,s,0,起動拒否と管理コンソール
+recover-A,candidate,exit-status,0,code,0,Landlock無効で回復と再起動後の認証
+recover-B,candidate,exit-status,0,code,0,Landlock無効で回復と再起動後の認証
+idle-A,candidate,sd-idle,0,sectors,0,同期後60秒のゲストのブロック統計
+idle-B,candidate,sd-idle,0,sectors,0,同期後60秒のゲストのブロック統計
+idle-A-control,candidate,sd-positive,904,sectors,0,テストファイル作成と削除を同期
+idle-B-control,candidate,sd-positive,904,sectors,0,テストファイル作成と削除を同期
+hwsim-03,candidate,exit-status,1,code,1,試験用hostapd構築時にstagingを参照できず

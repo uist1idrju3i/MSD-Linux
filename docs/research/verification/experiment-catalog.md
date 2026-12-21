@@ -66,6 +66,8 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 [R08の時刻サービスの権限削減](../../experiments/2026-12-21-r08-time-privileges.md)では、監視親、firewall検査子、ntpdを分け、時刻サービスの隔離不能と公開上流の失敗を区別する。1200秒のQEMU追試では候補A・Bと基準Bが各3/3でカーネル同期した。600秒までの同期は候補A・Bが各2/3、基準Bは3/3だった。
 
+[R08のネットワーク監視子の権限削減](../../experiments/2026-12-21-r08-network-privileges.md)では、Wi-FiとDHCPの監視子を先に分けて制限する。firewall監視親、Wi-Fi管理、上流のprivsepの変更は別に扱う。
+
 S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
 [解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、
 独立起動のRT遅延を確認しました。実機で許容できる遅延は判断できず、どちらも製品への採用は保留です。

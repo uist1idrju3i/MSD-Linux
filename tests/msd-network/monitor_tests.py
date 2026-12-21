@@ -1,3 +1,4 @@
+import errno
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +12,29 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+
+class GuardSandbox(unittest.TestCase):
+    def test_same_uid_path_controls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            allowed, denied = root / "run", root / "data"
+            allowed.mkdir()
+            denied.mkdir()
+            (denied / "known").write_text("fixture\n")
+            binary = root / "sandbox"
+            subprocess.run(["cc", "-Wall", "-Wextra", "-Werror", f'-DNETWORK_RUN="{allowed}"',
+                            '-DNETWORK_IP="/sbin/ip"', HERE / "guard-sandbox.c", "-o", binary], check=True)
+            for mode, error in (("confined", 13), ("unconfined", 0)):
+                with self.subTest(mode=mode):
+                    result = subprocess.run([binary, mode, denied], text=True, capture_output=True, timeout=5)
+                    if mode == "confined" and result.returncode == 77:
+                        self.skipTest("Landlock ABI 5 unavailable")
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    print(result.stdout, end="")
+                    fd_error = errno.EBADF if mode == "confined" else 0
+                    self.assertIn(f"GUARD uid={os.getuid()} fd={fd_error} list={error} read={error} write={error} "
+                                  f"rename={error} link={error}", result.stdout)
 
 
 class Monitor(unittest.TestCase):
@@ -107,6 +131,12 @@ class Monitor(unittest.TestCase):
 
     def checks(self):
         return len((self.root / "checks").read_text().splitlines())
+
+    def test_guard_confinement_failure_never_starts_workers(self):
+        (self.root / "fail-guard").touch()
+        self.spawn()
+        self.assertNotEqual(self.process.wait(timeout=5), 0)
+        self.assertFalse(list(self.root.glob("*.worker")))
 
     def event(self, kind=0xa00):
         self.writer.send(struct.pack("=IHHII", 16, kind, 0, 0, 0))

@@ -23,6 +23,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include "guard.h"
+#include "guard-sandbox.h"
 
 #if defined(__aarch64__)
 #define NATIVE_ARCH AUDIT_ARCH_AARCH64
@@ -115,6 +116,24 @@ static void runtime_limits(void)
 		fail("runtime limits");
 }
 
+static int guard_confine(bool dhcp)
+{
+	uint64_t mask = UINT64_C(1) << CAP_KILL;
+	if (dhcp)
+		mask |= UINT64_C(1) << CAP_NET_ADMIN;
+	if (setgroups(0, NULL) || prctl(PR_SET_DUMPABLE, 0))
+		fail("network guard credentials");
+	for (int cap = 0; cap <= CAP_LAST_CAP; cap++)
+		if (!(mask & (UINT64_C(1) << cap)) && prctl(PR_CAPBSET_DROP, cap, 0, 0, 0))
+			fail("network guard capability bounding set");
+	capabilities(mask, 0);
+	if (guard_restrict_paths(dhcp)) {
+		perror("Network guard isolation failed / networkの監視を隔離できません");
+		return -1;
+	}
+	return 0;
+}
+
 static int daemon_main(int argc, char **argv)
 {
 	int wifi = argc == 2 && strcmp(argv[1], "wifi") == 0;
@@ -185,5 +204,5 @@ static int daemon_main(int argc, char **argv)
 int main(int argc, char **argv)
 {
 	if (argc != 2 || (strcmp(argv[1], "wifi") && strcmp(argv[1], "dhcp"))) return 1;
-	return guard_daemon(argc, argv, daemon_main);
+	return guard_daemon(argc, argv, daemon_main, guard_confine);
 }
