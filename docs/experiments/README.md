@@ -1,5 +1,7 @@
 # 実験記録
 
+- [Task 53 / R08のネットワーク常駐プロセスの権限確認](2026-12-22-r08-network-daemons.md)：firewall検査子の継承FDを閉じ、残りのプロセスは役割ごとに現行の境界を確認する。
+
 - [Task 53 / R08のネットワーク監視子の権限削減](2026-12-21-r08-network-privileges.md)：Wi-FiとDHCPの監視子を分けて制限する。
 
 - [Task 53 / R08の時刻サービスの権限削減](2026-12-21-r08-time-privileges.md)：監視親・firewall検査子・ntpdのcapabilityとファイルを絞る。QEMUの追試は1200秒で9/9がカーネル同期。
