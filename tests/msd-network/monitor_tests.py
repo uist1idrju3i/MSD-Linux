@@ -45,6 +45,9 @@ class Monitor(unittest.TestCase):
         self.build = Path(tempfile.mkdtemp(prefix="monitor-build-"))
         self.gate = self.build / "gate"
         self.gate.write_text('#!/bin/sh\nprintf "check\\n" >> "' + str(self.root / 'checks') + '"\n'
+                             'if test -f "' + str(self.root / 'check-fds') + '"; then\n'
+                             ' test ! -e "/proc/$$/fd/$(cat "' + str(self.root / 'check-fds') + '")" || exit 1\n'
+                             'fi\n'
                              'if test -f "' + str(self.root / 'first-delay') + '"; then\n'
                              ' delay=$(cat "' + str(self.root / 'first-delay') + '")\n'
                              ' rm "' + str(self.root / 'first-delay') + '"\n'
@@ -119,6 +122,11 @@ class Monitor(unittest.TestCase):
         (self.root / "dump-failures").write_text("2\n")
         self.start()
         self.assertEqual((self.root / "dump-failures").read_text(), "0\n")
+        self.assertIsNone(self.process.poll())
+
+    def test_firewall_checker_does_not_inherit_monitor_descriptor(self):
+        (self.root / "check-fds").write_text(str(self.reader.fileno()))
+        self.start()
         self.assertIsNone(self.process.poll())
 
     def test_initial_dump_three_interruptions_launches_nothing(self):
