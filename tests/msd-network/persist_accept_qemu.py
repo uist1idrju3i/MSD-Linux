@@ -43,7 +43,7 @@ class Experiment:
         expected = json.loads((fixture / "metadata.json").read_text())["sha256"]
         for name in ("fixture.img", "hostapd", "helper", "busybox"):
             path = fixture / name
-            if hwsim.digest(path) != expected[str(path.relative_to(ROOT))]:
+            if hwsim.digest(path) != expected[hwsim.evidence_path(path)]:
                 raise ValueError("prepared fixture changed")
         self.fixture = out / "fixture.img"
         shutil.copyfile(fixture / "fixture.img", self.fixture)

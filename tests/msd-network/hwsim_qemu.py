@@ -32,6 +32,10 @@ def run(command, **kwargs):
     return subprocess.run([str(arg) for arg in command], check=True, **kwargs)
 
 
+def evidence_path(path):
+    return os.path.relpath(path, ROOT)
+
+
 def wired_usb_method(text):
     methods = re.findall(rb"(?m)^WIRED_USB_METHOD=([^\r\n]+)\r?$", text)
     if len(methods) != 1 or methods[0] not in (b"authorized", b"usb-driver-unbind"):
@@ -161,8 +165,8 @@ def prepare(build, out):
         source.extractall(out, filter="data")
     source = out / f"hostapd-{VERSION}" / "hostapd"
     shutil.copyfile(HERE / "hwsim-hostapd.config", source / ".config")
-    staging = (build / "staging").resolve()
     cc = build / "host/bin/aarch64-linux-gcc"
+    staging = Path(run([cc, "-print-sysroot"], capture_output=True, text=True).stdout.strip())
     env = dict(os.environ, PKG_CONFIG_SYSROOT_DIR=str(staging),
                PKG_CONFIG_LIBDIR=str(staging / "usr/lib/pkgconfig"))
     start = time.monotonic()
@@ -315,7 +319,7 @@ def main():
         for path in (fixture / "fixture.img", fixture / "hostapd", fixture / "helper", fixture / "busybox",
                      HERE / "hwsim-fixture.c", HERE / "hwsim-manage.h", HERE / "hwsim-ra.h", HERE / "hwsim-hostapd.config",
                      HERE / "hwsim-busybox.config"):
-            if previous[str(path.relative_to(ROOT))] != digest(path):
+            if previous[evidence_path(path)] != digest(path):
                 raise ValueError(f"prepared fixture input changed: {path}")
     result = dict(hostapd_version=VERSION, source_sha256=SOURCE_HASH,
                   reusable_account=bool(args.reusable or args.seed),
@@ -366,7 +370,7 @@ def main():
         files += [HERE / "wired-guest.sh", ROOT / "package/msd-network/wired.h",
                   ROOT / "package/msd-network/cleanup.h"]
         shutil.copyfile(HERE / "wired-guest.sh", out / "wired-guest.sh")
-    result["sha256"] = {str(path.relative_to(ROOT)): digest(path) for path in files}
+    result["sha256"] = {evidence_path(path): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
     for name in ("wifi.c", "wifi-address.h", "monitor.c", "guard.h", "firewall-ipc.h", "launch.c", "wired.h", "cleanup.h"):

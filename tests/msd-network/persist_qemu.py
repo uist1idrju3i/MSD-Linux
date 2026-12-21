@@ -59,7 +59,7 @@ def main():
     previous = json.loads((fixture / "metadata.json").read_text())["sha256"]
     for name in ("fixture.img", "hostapd", "helper", "busybox"):
         path = fixture / name
-        if previous[str(path.relative_to(ROOT))] != hwsim.digest(path):
+        if previous[hwsim.evidence_path(path)] != hwsim.digest(path):
             raise ValueError("prepared fixture changed")
     run = hwsim.run
     interact = out / "store-interact"
