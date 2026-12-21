@@ -108,6 +108,58 @@ printf 'MSD_FETCH_REAL_CHILD_OK\n'
 '''
 
 
+TRACE_START = r"""
+set -eu
+umask 077
+d=/run/fetch-survey
+mkdir "$d"
+mount -t tmpfs -o mode=0700,size=16m,exec tmpfs "$d"
+mkdir "$d/input"
+modprobe usb_storage
+for i in $(seq 1 30); do
+    test ! -b /dev/sda || break
+    sleep 1
+done
+mount -t vfat -o ro /dev/sda "$d/input"
+cp "$d/input/strace" "$d/strace"
+umount "$d/input"
+chmod 700 "$d/strace"
+printf '%s  %s\n' "$1" "$d/strace" | sha256sum -c -
+parent=$(cat /run/fetch-parent)
+child=$(awk 'NF!=1 {exit 1} {print $1}' "/proc/$parent/task/$parent/children")
+printf 'SURVEY_PHASE normal\nSURVEY_PID normal %s rauc\nSURVEY_PID normal %s rauc-nbd\n' "$parent" "$child"
+for task in "/proc/$child/task/"*; do
+    tid=${task##*/}
+    test "$tid" = "$child" || printf 'SURVEY_THREAD normal %s %s\n' "$child" "$tid"
+done
+setsid "$d/strace" -ff -qq -s 0 -e 'raw=!clone,clone3,fork,vfork' -o "$d/call" -p "$parent" -p "$child" \
+    </dev/null >"$d/errors" 2>&1 &
+echo "$!" > "$d/tracer"
+sleep 2
+kill -0 "$(cat "$d/tracer")"
+test ! -s "$d/errors"
+"""
+
+TRACE_COLLECT = r"""
+set -eu
+cd /run/fetch-survey
+if test -s errors; then printf 'SURVEY_TRACE_ERRORS normal\n'; cat errors; fi
+for trace in call.*; do
+    awk -v tid="${trace##*.}" '
+        /^[a-zA-Z_][a-zA-Z_0-9]*\(/ {call=$0; sub(/\(.*/, "", call)}
+        /^<\.\.\. [a-zA-Z_][a-zA-Z_0-9]* resumed>/ {call=$2}
+        {
+            if (call == "") next
+            print "SURVEY_CALL normal", tid, call
+            if (call ~ /^(clone3?|fork|vfork)$/ && $0 ~ / = [1-9][0-9]*$/)
+                print "SURVEY_CHILD normal", tid, $NF
+            call=""
+        }' "$trace" | sort -u
+done
+printf 'SURVEY_DONE=1\n'
+"""
+
+
 @contextmanager
 def https_fixture(payload=None):
     with tempfile.TemporaryDirectory(dir="/dev/shm", prefix="fetch-qemu-") as directory:
@@ -196,7 +248,11 @@ def main():
                         default="baseline")
     parser.add_argument("--caller", choices=("root", "non-root"), default="root")
     parser.add_argument("--bundle", type=Path, help="signed fixture matching the product keyring")
+    parser.add_argument("--survey-strace", type=Path, help="optional static AArch64 survey tracer")
+    parser.add_argument("--fresh-only", action="store_true")
     args = parser.parse_args()
+    if args.survey_strace and (not args.bundle or args.boundary != "confined"):
+        parser.error("--survey-strace requires --bundle and --boundary confined")
     payload = args.bundle.read_bytes() if args.bundle else None
     args.build = args.build.resolve()
     args.out = args.out.resolve()
@@ -214,15 +270,32 @@ def main():
                        ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"),
                        ROOT_FSTYPE="squashfs")
     credentials = boot.serial_helpers().Credentials()
+    survey_args = ""
+    trace_admin = {}
+    if args.survey_strace:
+        fixture = args.out / "survey.img"
+        with fixture.open("xb") as stream:
+            stream.truncate(16 << 20)
+        subprocess.run(["mformat", "-i", fixture, "::"], check=True)
+        subprocess.run(["mcopy", "-i", fixture, args.survey_strace, "::strace"], check=True)
+        survey_args = (f"-device usb-hub -drive file={fixture},if=none,id=survey,format=raw,readonly=on "
+                       "-device usb-storage,drive=survey ")
+        trace_admin = {
+            "trace-start": ("/bin/sh", "-c", TRACE_START, "trace-start",
+                            hashlib.sha256(args.survey_strace.read_bytes()).hexdigest()),
+            "trace-collect": ("/bin/sh", "-c", TRACE_COLLECT),
+        }
     if args.boundary == "no-landlock":
         environment["QEMU_EXTRA_APPEND"] += " lsm=capability,yama,apparmor"
     results = []
 
     for phase, fresh in (("fresh", True), ("restart", False)):
+        if not fresh and args.fresh_only:
+            break
         with https_fixture(payload) as (port, cert, received, release, requests):
             relay = ROOT / "board/cardputerzero/tools/bench/rauc-streaming-relay.py"
             environment.update(MSD_STREAMING_PORT=str(port), QEMU_EXTRA_ARGS=(
-                "-device usb-net,netdev=fixture "
+                survey_args + "-device usb-net,netdev=fixture "
                 f"-netdev user,id=fixture,restrict=on,guestfwd=tcp:10.0.2.100:443-cmd:{relay}"))
             conf = ("[system]\ncompatible=fetch-probe\nbootloader=noop\n"
                     "[keyring]\npath=/usr/lib/rauc/ca.pem\n"
@@ -259,11 +332,15 @@ def main():
                 text = session.admin("fetch-child", 30)
                 if b"MSD_FETCH_REAL_CHILD_OK\r\n" not in text:
                     raise ValueError("real child marker missing")
+                trace = session.admin("trace-start", 60) if trace_admin else b""
                 release.set()
                 if payload is not None:
                     text = session.admin("fetch-result", 180)
                     if b"MSD_FETCH_SIGNED_INFO_OK\r\n" not in text:
                         raise ValueError("signed HTTPS info result missing")
+                if trace_admin:
+                    trace += session.admin("trace-collect", 60)
+                    (args.out / (phase + "-survey.log")).write_bytes(trace)
 
             result, seconds = boot.supervise(
                 args.out / (phase + ".log"), args.out / (phase + ".qmp"),
@@ -279,7 +356,7 @@ def main():
                                      "if test -s /run/fetch-exit; then break; fi; sleep 1; done; "
                                      "cat /run/fetch-rauc.log; test \"$(cat /run/fetch-exit)\" = 0; "
                                      "echo MSD_FETCH_SIGNED_INFO_OK"),
-                    "fetch-log": ("/bin/cat", "/run/fetch-rauc.log")},
+                    "fetch-log": ("/bin/cat", "/run/fetch-rauc.log"), **trace_admin},
                 preserve_evidence=True)
             (args.out / (phase + "-https.json")).write_text(json.dumps(dict(
                 certificate_sha256=hashlib.sha256(cert.encode()).hexdigest(),
