@@ -33,6 +33,14 @@ test ! -e /etc/init.d/S49ntpd
 test ! -e /dev/rtc0
 awk '$5=="/etc/msd-time.conf" && $6 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/self/mountinfo
 start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch
+for executable in /proc/[0-9]*/exe; do
+    if [ "$(readlink "$executable")" = /usr/libexec/msd/msd-time-launch ]; then
+        process=${executable%/exe}
+        printf 'NTS_MONITOR_SCAN uptime=%s pid=%s\n' "$(cut -d' ' -f1 /proc/uptime)" "${process##*/}"
+        cat "$process/stat" "$process/status"
+        ls -l "$process/fd"
+    fi
+done
 if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
 printf 'NTS_RTC_ABSENT_WAIT=1\n'
 modprobe cdc_ether
@@ -49,23 +57,52 @@ for part in mmcblk0 mmcblk0p2 mmcblk0p3 mmcblk0p5 mmcblk0p6 mmcblk0p7; do
     awk '{print $5, $7}' /sys/class/block/$part/stat
 done > /run/nts-writes-before
 date -u -s '@APPROXIMATE@'
+wait_ntpd() {
+    i=0
+    while ! start-stop-daemon -K -t -q -x /usr/sbin/ntpd -u ntp; do
+        if [ "$i" -ge 30 ]; then
+            printf 'NTS_FAILURE phase=daemon-start\n'
+            cat /run/msd-time/launcher.log /run/msd-time/ntp/ntpd.log || :
+            return 1
+        fi
+        sleep 1
+        i=$((i+1))
+    done
+}
+wait_ntpd
 i=0
-while ! start-stop-daemon -K -t -q -x /usr/sbin/ntpd -u ntp; do
-    test "$i" -lt 30
+while ! grep -q '^available=1$' /run/msd-dns/status 2>/dev/null && [ "$i" -lt 90 ]; do
     sleep 1
     i=$((i+1))
 done
+if grep -q '^available=1$' /run/msd-dns/status 2>/dev/null; then
+    printf 'NTS_DNS_READY=1 uptime=%s\n' "$(cut -d' ' -f1 /proc/uptime)"
+    cat /run/msd-dns/status /run/msd-time/ntp/ntpd.log
+    if grep -q 'DNS error trying to contact' /run/msd-time/ntp/ntpd.log; then
+        printf 'NTS_RETRY phase=dns-ready\n'
+        mv /run/msd-time/ntp/ntpd.log /run/nts-before-dns.log
+        /etc/init.d/S47msd-time restart
+        wait_ntpd
+    fi
+else
+    printf 'NTS_DNS_READY=0 uptime=%s\n' "$(cut -d' ' -f1 /proc/uptime)"
+    cat /run/msd-dns/status /run/msd-dns/launcher.log || :
+fi
 pid=$(cat /run/msd-time/ntpd.pid)
+printf 'NTS_DAEMON_SCAN uptime=%s pid=%s\n' "$(cut -d' ' -f1 /proc/uptime)" "$pid"
+cat "/proc/$pid/stat"
+ls -l "/proc/$pid/fd"
 cat /proc/$pid/status
 awk '/^Uid:/ {if($2!=204 || $3!=204 || $4!=204 || $5!=204) bad=1; n++}
      /^Gid:/ {if($2!=204 || $3!=204 || $4!=204 || $5!=204) bad=1; n++}
      /^Groups:/ {for(i=2;i<=NF;i++) if($i!=204) bad=1; n++}
      /^CapEff:/ {if($2!="0000000002000400") bad=1; n++}
      /^CapPrm:/ {if($2!="0000000002000400") bad=1; n++}
+     /^CapBnd:/ {if(want!="any" && $2!=want) bad=1; n++}
      /^CapAmb:/ {if($2!="0000000000000000") bad=1; n++}
      /^NoNewPrivs:/ {if($2!=1) bad=1; n++}
      /^Seccomp:/ {if($2!=2) bad=1; n++}
-     END {exit bad || n!=8}' /proc/$pid/status
+     END {exit bad || n!=9}' want=@CAP_BND@ /proc/$pid/status
 cat /run/msd-time/launcher.log
 cat /run/msd-time/ntp/ntpd.log
 synced=0
@@ -77,6 +114,9 @@ while [ "$i" -lt 120 ]; do
 done
 cat /run/nts-status
 printf 'NTS_QEMU_SYNCHRONIZED=%s\n' "$synced"
+if [ "$synced" -eq 0 ]; then
+    printf 'NTS_UNCONFIRMED phase=upstream-sync\n'
+fi
 cat /run/msd-time/ntp/ntpd.log
 test "$(awk '/Max file size/ {print $4 ":" $5}' /proc/$pid/limits)" = 65536:65536
 awk '$3=="squashfs" && $4 ~ /(^|,)ro(,|$)/ {found=1} END {exit !found}' /proc/mounts
@@ -99,6 +139,26 @@ if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
 if start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch; then exit 1; fi
 if start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
 printf 'NTS_FIREWALL_REFUSED=1\n'
+'''
+
+NO_LANDLOCK = r'''
+set -eu
+if grep -qw landlock /sys/kernel/security/lsm; then exit 1; fi
+if start-stop-daemon -K -t -q -x /usr/libexec/msd/msd-time-launch ||
+   start-stop-daemon -K -t -q -x /usr/sbin/ntpd; then exit 1; fi
+if /etc/init.d/S47msd-time start >/run/nts-no-landlock 2>&1; then exit 1; fi
+cat /run/nts-no-landlock
+grep -q 'NTS isolation failed' /run/nts-no-landlock
+printf 'NTS_LANDLOCK_REFUSED=1\n'
+'''
+
+SANDBOX_CONTROL = r'''
+mkdir /run/nts-allowed /run/nts-denied
+printf 'known\n' > /run/nts-denied/known
+chown 204:204 /run/nts-allowed /run/nts-denied /run/nts-denied/known
+/run/nts-sandbox confined /run/nts-allowed /run/nts-denied
+/run/nts-sandbox unconfined /run/nts-allowed /run/nts-denied
+printf 'NTS_SANDBOX_CONTROL=1\n'
 '''
 
 
@@ -144,7 +204,11 @@ def main():
     parser.add_argument('--build', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--slot', choices=('A', 'B'), required=True)
-    parser.add_argument('--broken', action='store_true')
+    faults = parser.add_mutually_exclusive_group()
+    faults.add_argument('--broken', action='store_true')
+    faults.add_argument('--no-landlock', action='store_true')
+    parser.add_argument('--expect-reduced-bounding', action='store_true')
+    parser.add_argument('--sandbox-control', action='store_true')
     parser.add_argument('--fresh-only', action='store_true')
     parser.add_argument('--prepare-fault', type=Path)
     parser.add_argument('--trace', action='store_true')
@@ -154,6 +218,8 @@ def main():
     args = parser.parse_args()
     if args.trace_ntpd and not args.trace:
         parser.error('--trace-ntpd requires --trace')
+    if args.sandbox_control and (args.broken or args.no_landlock):
+        parser.error('--sandbox-control requires normal boot')
     port, binary_digest = None, None
     if args.trace_ntpd:
         binary = args.trace_ntpd.read_bytes()
@@ -197,30 +263,44 @@ def main():
     credentials = boot.serial_helpers().Credentials()
     env = dict(os.environ, OUTPUT_DIR=str(args.build.resolve()), QEMU_COPY_IMAGE='0',
                ROOT_DEVICE='/dev/mmcblk0p' + ('5' if args.slot == 'A' else '6'), QEMU_EXTRA_APPEND='quiet')
+    if args.no_landlock:
+        env['QEMU_EXTRA_APPEND'] += ' lsm=capability,yama,bpf'
     query = args.out / 'nts-query'
-    subprocess.run([str(args.build.resolve() / 'host/bin/aarch64-linux-gcc'), '-Wall', '-Wextra', '-Werror',
-                    '-O2', '-s',
-                    str(ROOT / 'tests/msd-time/query.c'), '-o', str(query)], check=True)
+    gcc = [str(args.build.resolve() / 'host/bin/aarch64-linux-gcc'),
+           '-Wall', '-Wextra', '-Werror', '-O2', '-s']
+    subprocess.run([*gcc, str(ROOT / 'tests/msd-time/query.c'), '-o', str(query)], check=True)
+    sandbox = args.out / 'nts-sandbox'
+    if args.sandbox_control:
+        subprocess.run([*gcc, str(ROOT / 'tests/msd-time/sandbox.c'), '-o', str(sandbox)], check=True)
     results = []
+    expected = (b'NTS_FIREWALL_REFUSED=1' if args.broken else
+                b'NTS_LANDLOCK_REFUSED=1' if args.no_landlock else b'NTS_CREDS_AND_ZERO_SD_WRITES=1')
     for phase, fresh in (('fresh', True), ('restart', False)):
         if args.fresh_only and not fresh:
             break
-        command = BLOCKED if args.broken else PROBE
-        if args.trace and not args.broken:
+        bound = '0000000002000400' if args.expect_reduced_bounding else 'any'
+        command = BLOCKED if args.broken else NO_LANDLOCK if args.no_landlock else PROBE
+        if args.sandbox_control and fresh:
+            command = command.replace('\nset -eu\n', '\nset -eu\n' + SANDBOX_CONTROL, 1)
+        if args.trace and not (args.broken or args.no_landlock):
             seconds = args.fresh_trace_seconds if fresh else args.trace_seconds
-            command = trace_probe(PROBE, seconds, port, binary_digest)
+            command = trace_probe(command, seconds, port, binary_digest)
         observations = {}
 
         def inspect(session, _qmp):
-            if not args.broken:
+            if not (args.broken or args.no_landlock):
                 session.upload_fixture('/run/nts-query', query.read_bytes())
+            if args.sandbox_control and fresh:
+                session.upload_fixture('/run/nts-sandbox', sandbox.read_bytes())
             session.admin_commands['time-evidence'] = ('/bin/sh', '-c', command.replace(
+                '@CAP_BND@', bound).replace(
                 '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')))
             timeout = max(1000, args.trace_seconds + 180) if args.trace else 1000
             text = session.admin('time-evidence', timeout=timeout)
-            expected = b'NTS_FIREWALL_REFUSED=1' if args.broken else b'NTS_CREDS_AND_ZERO_SD_WRITES=1'
             if expected + b'\r\n' not in text:
                 raise ValueError('NTS evidence missing')
+            if args.sandbox_control and fresh and b'NTS_SANDBOX_CONTROL=1\r\n' not in text:
+                raise ValueError('NTS sandbox control evidence missing')
             observations['synchronized'] = b'NTS_QEMU_SYNCHRONIZED=1\r\n' in text
 
         env['QEMU_EXTRA_ARGS'] = ('-device usb-net,netdev=nts '
@@ -233,7 +313,8 @@ def main():
             login_mode='user', admin_commands={'time-evidence': ('/bin/sh', '-c', command)},
             preserve_evidence=True)
         results.append(dict(phase=phase, status=result, seconds=seconds, **observations))
-        (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, broken=args.broken, phases=results,
+        (args.out / 'result.json').write_text(json.dumps(dict(slot=args.slot, broken=args.broken,
+              no_landlock=args.no_landlock, reduced_bounding=args.expect_reduced_bounding, phases=results,
               runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()), indent=2) + '\n')
         print(f'NTS_QEMU slot={args.slot} broken={args.broken} phase={phase} status={result} seconds={seconds}', flush=True)
         if result:
