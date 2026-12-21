@@ -69,6 +69,8 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 [R08のネットワーク監視子の権限削減](../../experiments/2026-12-21-r08-network-privileges.md)では、Wi-FiとDHCPの監視子を先に分けて制限する。firewall監視親、Wi-Fi管理、上流のprivsepの変更は別に扱う。
 [ネットワーク常駐プロセスの権限確認](../../experiments/2026-12-22-r08-network-daemons.md)では、firewall検査子に渡すFDを絞り、残りの権限を維持する理由を記録する。
 
+[R08のseccomp候補調査](../../experiments/2026-12-22-r08-seccomp-survey.md)では、プロセスの責務とシステムコールを照合する。DoTプローブ子を先に検討し、製品の既存フィルターは変更しない。
+
 S6の追加記録として、[ページテーブル検査](../../experiments/2026-12-20-t57-stage4-page-table.md)と
 [解放時ゼロ化](../../experiments/2026-12-20-t57-stage4-free-zero.md)で、QEMUのA/B回復、SD書き込み対照、
 独立起動のRT遅延を確認しました。実機で許容できる遅延は判断できず、どちらも製品への採用は保留です。
