@@ -5,7 +5,6 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -133,6 +132,18 @@ seen_wifi=0
 seen_dhcp=0
 for file in /proc/[0-9]*/status; do
     test -r "$file" || continue
+    case "$(readlink "${file%/status}/exe" || :)" in
+        */msd-firewall-monitor|*/msd-wifi|*/wpa_supplicant|*/dhcpcd)
+            process=${file%/status}
+            printf 'MSD_NETWORK_PROCESS pid=%s cmd=' "${process##*/}"
+            tr '\000' ' ' < "$process/cmdline"
+            printf '\n'
+            awk '/^(Uid|Gid|Groups|Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs|Seccomp|Seccomp_filters):/' "$file"
+            printf 'root='
+            readlink "$process/root" || :
+            ls -l "$process/fd" || :
+            ;;
+    esac
     if grep -q '^Name:.*wpa_supplicant' "$file"; then
         cat "$file"
         awk '/^Uid:/ {if($2!=202 || $3!=202 || $4!=202 || $5!=202) bad=1; n++}
@@ -244,7 +255,7 @@ def main():
                         "--build", str(args.build), "--out", str(args.out),
                         "--slot", args.slot, "--prepare-fault", str(image)], check=True)
     else:
-        shutil.copyfile(source, image)
+        subprocess.run(["cp", "--sparse=always", source, image], check=True)
     with image.open("r+b") as stream:
         stream.truncate(1 << (image.stat().st_size - 1).bit_length())
     boot = module("network_boot", ROOT / "board/cardputerzero/qemu/boot-test.py")
