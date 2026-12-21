@@ -1,0 +1,82 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build-01,build,1,exit_status,1,code,no,終了値のみ保存
+build-02,build,2,exit_status,2,code,no,dtoverlays 未初期化
+control-01,runner-control,1,exit_status,1,code,no,コンテナの出力先を作れず起動前に停止
+control-02,runner-control,2,exit_status,1,code,no,ゲストスクリプトが見つからず起動前に停止
+control-03,runner-control,3,exit_status,1,code,no,空のcgroupを欠損と誤判定
+control-03,runner-control,3,elapsed,600,s,no,旧製品の初回認証と採取を実行
+control-04-fresh,runner-control,1,exit_status,0,code,yes,旧製品 A の初回設定
+control-04-fresh,runner-control,1,elapsed,674,s,yes,認証から終了までを含む起動全体
+control-04-restart,runner-control,1,exit_status,0,code,yes,旧製品 A の通常再起動
+control-04-restart,runner-control,1,elapsed,182,s,yes,認証から終了までを含む起動全体
+control-04-recovery,runner-control,1,exit_status,0,code,yes,旧製品 A の回復
+control-04-recovery,runner-control,1,elapsed,189,s,yes,認証から終了までを含む起動全体
+control-04-reset-restart,runner-control,1,exit_status,0,code,yes,旧製品 A の回復後の再起動
+control-04-reset-restart,runner-control,1,elapsed,150,s,yes,認証から終了までを含む起動全体
+build-03,build,3,exit_status,0,code,yes,新規製品ビルド
+kernel-gate,kconfig,1,exit_status,0,code,yes,A/B とも固定基準からの退行なし
+inventory-a-fresh,A,1,exit_status,0,code,yes,初回設定
+inventory-a-fresh,A,1,elapsed,685,s,yes,認証から終了までを含む起動全体
+inventory-a-fresh,A,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-a-fresh,A,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-a-fresh,A,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-a-fresh,A,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-a-fresh,A,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-a-restart,A,1,exit_status,0,code,yes,通常再起動
+inventory-a-restart,A,1,elapsed,252,s,yes,認証から終了までを含む起動全体
+inventory-a-restart,A,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-a-restart,A,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-a-restart,A,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-a-restart,A,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-a-restart,A,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-a-recovery,A,1,exit_status,0,code,yes,資格情報を回復
+inventory-a-recovery,A,1,elapsed,294,s,yes,認証から終了までを含む起動全体
+inventory-a-recovery,A,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-a-recovery,A,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-a-recovery,A,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-a-recovery,A,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-a-recovery,A,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-a-reset-restart,A,1,exit_status,0,code,yes,回復後に旧パスワードを拒否
+inventory-a-reset-restart,A,1,elapsed,252,s,yes,認証から終了までを含む起動全体
+inventory-a-reset-restart,A,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-a-reset-restart,A,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-a-reset-restart,A,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-a-reset-restart,A,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-a-reset-restart,A,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-b-fresh,B,1,exit_status,0,code,yes,初回設定
+inventory-b-fresh,B,1,elapsed,728,s,yes,認証から終了までを含む起動全体
+inventory-b-fresh,B,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-b-fresh,B,1,pid_gaps,1,count,yes,PID 46 の開始時刻を読めず
+inventory-b-fresh,B,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-b-fresh,B,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-b-fresh,B,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-b-restart,B,1,exit_status,0,code,yes,通常再起動
+inventory-b-restart,B,1,elapsed,247,s,yes,認証から終了までを含む起動全体
+inventory-b-restart,B,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-b-restart,B,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-b-restart,B,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-b-restart,B,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-b-restart,B,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-b-recovery,B,1,exit_status,0,code,yes,資格情報を回復
+inventory-b-recovery,B,1,elapsed,285,s,yes,認証から終了までを含む起動全体
+inventory-b-recovery,B,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-b-recovery,B,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-b-recovery,B,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-b-recovery,B,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-b-recovery,B,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+inventory-b-reset-restart,B,1,exit_status,0,code,yes,回復後に旧パスワードを拒否
+inventory-b-reset-restart,B,1,elapsed,253,s,yes,認証から終了までを含む起動全体
+inventory-b-reset-restart,B,1,processes,20,count,yes,採取用 sudo と shell を含む
+inventory-b-reset-restart,B,1,pid_gaps,0,count,yes,列挙した PID の欠損
+inventory-b-reset-restart,B,1,socket_fds,59,count,yes,同じ inode を共有する FD も含む
+inventory-b-reset-restart,B,1,unjoined_socket_fds,3,count,yes,採取したソケット表と対応しない FD
+inventory-b-reset-restart,B,1,missing_fd_flags,1,count,yes,採取用 shell の一時 FD
+fetch-a-fresh,A,1,exit_status,0,code,yes,HTTPS 到達と実子の採取
+fetch-a-fresh,A,1,elapsed,575,s,yes,起動と認証を含む
+fetch-a-restart,A,1,exit_status,0,code,yes,HTTPS 到達と実子の採取
+fetch-a-restart,A,1,elapsed,123,s,yes,起動と認証を含む
+fetch-b-fresh,B,1,exit_status,0,code,yes,HTTPS 到達と実子の採取
+fetch-b-fresh,B,1,elapsed,562,s,yes,起動と認証を含む
+fetch-b-restart,B,1,exit_status,0,code,yes,HTTPS 到達と実子の採取
+fetch-b-restart,B,1,elapsed,120,s,yes,起動と認証を含む
+final-hashes,shared,1,exit_status,0,code,yes,計測前後の入力ハッシュを照合

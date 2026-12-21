@@ -1,5 +1,7 @@
 # 実験記録
 
+- [Task 53 / R08の実行時権限](2026-12-21-r08-privilege-baseline.md)：隔離変更前のプロセス、FD、名前空間を調べる。
+
 - [NVD API同期と製品別filter](2026-12-18-nvd-api-filter.md)：fixtureではfull/filteredの判定一致と走査時間17.89%、実API bootstrap・差分同期・VEX/state生成を確認。
 
 - [開発用イメージのTrivy対策](2026-12-18-dev-image-refresh.md)：DebianとGoを更新し、amd64の公開ゲート対象を51件から0件に削減。
