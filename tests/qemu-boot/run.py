@@ -29,6 +29,8 @@ class SupervisorLoading(unittest.TestCase):
         spec.loader.exec_module(inventory)
         lines = [
             "R08_BEGIN",
+            "R08_PATH 777 0 0 /var/log",
+            "R08_PATH_TARGET 1777 0 0 /var/log",
             "R08_PROCESS\t1\t17\t/sbin/init",
             *(f"R08_STATUS\t1\t{key}: 0" for key in sorted(inventory.REQUIRED)),
             "R08_LINK\t1\tns/mnt\tmnt:[21]",
@@ -44,6 +46,9 @@ class SupervisorLoading(unittest.TestCase):
             "R08_END",
         ]
         result = inventory.summarize("\r\n".join(lines).encode())
+        self.assertEqual(result["paths"]["/var/log"], {"mode": "777", "uid": "0", "gid": "0"})
+        self.assertEqual(result["path_targets"]["/var/log"],
+                         {"mode": "1777", "uid": "0", "gid": "0"})
         process = result["processes"]["1"]
         self.assertEqual(process["starttime"], "17")
         self.assertEqual(process["fdflags"]["4"], "02000002")

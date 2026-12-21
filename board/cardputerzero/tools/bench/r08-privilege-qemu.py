@@ -23,6 +23,7 @@ def summarize(text):
     gaps = {}
     sockets = defaultdict(list)
     paths = {}
+    path_targets = {}
     lsm = {}
     uptime = None
     begins = ends = 0
@@ -55,9 +56,9 @@ def summarize(text):
             inode, *fields = row.split(maxsplit=4)
             if inode != "0":
                 sockets[(namespace, inode)].append((pid, family, fields))
-        elif line.startswith("R08_PATH "):
-            _, mode, uid, gid, path = line.split(" ", 4)
-            paths[path] = dict(mode=mode, uid=uid, gid=gid)
+        elif line.startswith(("R08_PATH ", "R08_PATH_TARGET ")):
+            tag, mode, uid, gid, path = line.split(" ", 4)
+            (paths if tag == "R08_PATH" else path_targets)[path] = dict(mode=mode, uid=uid, gid=gid)
         elif line.startswith("R08_LSM\t"):
             _, path, value = line.split("\t", 2)
             lsm[path] = value
@@ -93,7 +94,8 @@ def summarize(text):
         }
     if begins != 1 or ends != 1 or "1" not in complete:
         raise ValueError("incomplete process snapshot")
-    return dict(processes=complete, gaps=gaps, paths=paths, lsm=lsm, uptime=uptime)
+    return dict(processes=complete, gaps=gaps, paths=paths, path_targets=path_targets,
+                lsm=lsm, uptime=uptime)
 
 
 def main():

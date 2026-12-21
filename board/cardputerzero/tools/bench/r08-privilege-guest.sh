@@ -20,6 +20,7 @@ for lsm in /sys/kernel/security/lsm /proc/sys/kernel/yama/ptrace_scope; do
 done
 for path in /data /run /etc /dev /var/log; do
     stat -c 'R08_PATH %a %u %g %n' "$path"
+    stat -L -c 'R08_PATH_TARGET %a %u %g %n' "$path"
 done
 
 nets=/run/r08-netns

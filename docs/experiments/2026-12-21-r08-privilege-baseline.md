@@ -66,9 +66,11 @@ done
 | Buildroot の生成設定 | `2ff11aabfc5ddc073737e18de851306e7338b14a73dd5d5bcc16f3d4a3561461` |
 | Linux の生成設定 | `dd4a068173b9852f461bd9a60a7e60e53284534d463de57f5456b0fc7d76ed5d` |
 | 採取時の QEMU 試験器 | `ae3b04652976079135b983bffaabe1c61378efa61b0665bb02c001e71db4a2b3` |
-| 採取時のゲストスクリプト（提出版との差は ShellCheck の指示コメントのみ） | `0c2dcc06ff0fa2886f4d32de8595713cc9dedf55bf4382aa1cfb2308d0f14cd8` |
+| 採取時のゲストスクリプト | `0c2dcc06ff0fa2886f4d32de8595713cc9dedf55bf4382aa1cfb2308d0f14cd8` |
 
 A/B の生成カーネル設定と cmdline は、固定した検査器 v0.6.17.1 (`afc376f2a935994793343cfeb05953583cc30191`) で確認した。各186件 OK・85件 FAIL は、基準との差分を検査するゲートで終了値0だった。SquashFS の setuid は root 所有の `sudo` と `passwd` で、`/data` は root:root・0755。生成設定では Landlock、Yama、AppArmor、seccomp filter が有効だが、製品イメージに AppArmor の利用者空間パッケージは入らない。
+
+この測定のシリアルログにある `/var/log` の所有者とモードは、リンク自体の値で、リンク先の値は未採取。測定後に採取器を修正し、各パスについてリンクをたどった値を別に記録するようにした。
 
 ## 失敗した試行
 
