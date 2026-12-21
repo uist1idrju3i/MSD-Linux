@@ -67,6 +67,7 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 [R08の時刻サービスの権限削減](../../experiments/2026-12-21-r08-time-privileges.md)では、監視親、firewall検査子、ntpdを分け、時刻サービスの隔離不能と公開上流の失敗を区別する。1200秒のQEMU追試では候補A・Bと基準Bが各3/3でカーネル同期した。600秒までの同期は候補A・Bが各2/3、基準Bは3/3だった。
 
 [R08のネットワーク監視子の権限削減](../../experiments/2026-12-21-r08-network-privileges.md)では、Wi-FiとDHCPの監視子を先に分けて制限する。firewall監視親、Wi-Fi管理、上流のprivsepの変更は別に扱う。
+[ネットワーク常駐プロセスの権限確認](../../experiments/2026-12-22-r08-network-daemons.md)では、firewall検査子に渡すFDを絞り、残りの権限を維持する理由を記録する。
 
 [R08のseccomp候補調査](../../experiments/2026-12-22-r08-seccomp-survey.md)では、プロセスの責務とシステムコールを照合する。DoTプローブ子を先に検討し、製品の既存フィルターは変更しない。
 

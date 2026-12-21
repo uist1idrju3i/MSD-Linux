@@ -5,10 +5,15 @@ import re
 import subprocess
 import tempfile
 
-from hwsim_qemu import check_guest, check_wired, wired_usb_method
+from hwsim_qemu import ROOT, check_guest, check_wired, evidence_path, wired_usb_method
 
 
 class HwsimResult(unittest.TestCase):
+    def test_evidence_paths_inside_and_outside_repository(self):
+        self.assertEqual(evidence_path(ROOT / "tests"), "tests")
+        external = ROOT.parent / "measure" / "fixture.img"
+        self.assertEqual((ROOT / evidence_path(external)).resolve(), external)
+
     def test_usb_method_normal_empty_and_error(self):
         for method in (b"authorized", b"usb-driver-unbind"):
             self.assertEqual(wired_usb_method(b"WIRED_USB_METHOD=" + method +
