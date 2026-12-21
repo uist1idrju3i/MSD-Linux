@@ -1,0 +1,7 @@
+run_id,variant,repeat,metric,value,unit,valid,note,evidence_sha256
+guard-A-01,A,1,result,1,exit,false,guard-A-01/serial.log: guard argv mismatch,ff14825b0db8d92f2737066572f03816ca2989b11b1f52449d25669e7f7913e1
+guard-A-02-abnormal,A,1,syscalls,close;exit_group;kill;ppoll;unlinkat;wait4;waitid,set,true,guard-A-02/guest.log: abnormal,72d4106aeb6074d49f7bea0aff2947a633fd7c2eddd0f3a4294e25ab66a7bbb1
+guard-A-02-stop,A,1,syscalls,close;exit_group;kill;ppoll;rt_sigreturn;unlinkat;wait4;waitid,set,true,guard-A-02/guest.log: stop,72d4106aeb6074d49f7bea0aff2947a633fd7c2eddd0f3a4294e25ab66a7bbb1
+guard-B-01,B,1,result,1,exit,false,guard-B-01/serial.log: guard argv mismatch,ae0ea7205db0e7c259eb915906c7013562b0a67aad87995d3e7c3b4904365678
+guard-B-02-abnormal,B,1,syscalls,close;exit_group;kill;ppoll;unlinkat;wait4;waitid,set,true,guard-B-02/guest.log: abnormal,9b1d1352ad6d4925eb630d481df0895deb6e279f96cf23bbc8d966a278e40afe
+guard-B-02-stop,B,1,syscalls,close;exit_group;kill;ppoll;rt_sigreturn;unlinkat;wait4;waitid,set,true,guard-B-02/guest.log: stop,9b1d1352ad6d4925eb630d481df0895deb6e279f96cf23bbc8d966a278e40afe

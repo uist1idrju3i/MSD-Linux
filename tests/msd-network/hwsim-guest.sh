@@ -176,6 +176,7 @@ for mode in wpa2 sae wrong missing nonpmf noaddr; do
     /usr/sbin/msd-wifi forget
     /usr/sbin/msd-wifi status | grep 'RAM profile: absent'
     /run/hwsim/helper forgotten
+    # GUARD_EXIT_CHECKS
     /etc/init.d/S45msd-network stop
     kill "$ap_pid"
     wait "$ap_pid" || true
