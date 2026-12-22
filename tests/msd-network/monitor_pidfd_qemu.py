@@ -78,6 +78,12 @@ def assess(text, variant):
     return rows, [(name.decode(), float(start), float(end)) for name, start, end, _ in faults]
 
 
+def phase_environment(build, work, disk):
+    return dict(os.environ, OUTPUT_DIR=str(build), ROOT_DEVICE="/dev/mmcblk0p5",
+                QEMU_COPY_IMAGE="0", QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw",
+                QEMU_EXTRA_APPEND="quiet", QEMU_EXTRA_ARGS=qemu.network_arguments(work, "wired"))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Measure firewall monitor idle behavior and fail-closed cleanup.")
     for name in ("build", "baseline", "out"):
@@ -93,10 +99,8 @@ def main():
     creds = boot.serial_helpers().Credentials()
 
     def phase(work, disk, fresh=False, **kwargs):
-        env = dict(os.environ, OUTPUT_DIR=str(build), ROOT_DEVICE="/dev/mmcblk0p5",
-                   QEMU_COPY_IMAGE="0", QEMU_EXTRA_APPEND="quiet", QEMU_EXTRA_ARGS=qemu.network_arguments(work, "wired"))
         status, seconds = boot.supervise(work / "serial.log", work / "qmp.sock",
-            [str(BOOT / "run-qemu.sh"), str(disk)], 1800, 10, env,
+            [str(BOOT / "run-qemu.sh"), str(disk)], 1800, 10, phase_environment(build, work, disk),
             credentials=creds, fresh=fresh, login_mode="user", preserve_evidence=True, **kwargs)
         (work / "exit.json").write_text(json.dumps(dict(status=status, seconds=seconds)) + "\n")
         print(f"PIDFD_QEMU variant={work.name} status={status} seconds={seconds}", flush=True)
