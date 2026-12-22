@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/file.h>
+#include <sys/pidfd.h>
 #include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/socket.h>
@@ -203,6 +204,16 @@ static int startup_check(void)
     } while (now() < deadline);
     return 1;
 }
+static int wait_events(struct pollfd *watched, nfds_t count, const sigset_t *signals)
+{
+    sigset_t previous;
+    if (sigprocmask(SIG_BLOCK, signals, &previous)) return -1;
+    int ready = stopped ? 0 : ppoll(watched, count, NULL, &previous);
+    int error = errno;
+    if (sigprocmask(SIG_SETMASK, &previous, NULL)) return -1;
+    errno = error;
+    return ready;
+}
 int main(int argc, char **argv)
 {
     struct rlimit zero = {0, 0};
@@ -214,23 +225,33 @@ int main(int argc, char **argv)
     struct sigaction action = {.sa_handler = stop};
     sigemptyset(&action.sa_mask);
     if (sigaction(SIGTERM, &action, NULL) || sigaction(SIGINT, &action, NULL) || sigaction(SIGHUP, &action, NULL)) return 1;
+    sigset_t signals;
+    sigemptyset(&signals);
+    sigaddset(&signals, SIGTERM);
+    sigaddset(&signals, SIGINT);
+    sigaddset(&signals, SIGHUP);
     int events = events_open(), listener = -1, links[2] = {-1, -1};
     int routes = wired_socket(RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV6_IFADDR);
     pid_t children[2] = {-1, -1};
+    int child_fds[2] = {-1, -1};
     if (routes < 0 || events < 0 || (listener = listener_open()) < 0 ||
         initial_check() || wired_refresh()) goto done;
     children[0] = launch("wifi", &links[0]);
     children[1] = launch("dhcp", &links[1]);
     if (children[0] < 0 || children[1] < 0) goto done;
+    for (int i = 0; i < 2; i++)
+        if ((child_fds[i] = pidfd_open(children[i], 0)) < 0) goto done;
     while (!stopped) {
-        int status;
-        for (int i = 0; i < 2; i++)
-            if (children[i] > 0 && waitpid(children[i], &status, WNOHANG) == children[i]) { children[i] = -1; stopped = 1; }
-        if (stopped) break;
         struct pollfd watched[] = {{.fd = events, .events = POLLIN}, {.fd = listener, .events = POLLIN},
-                                  {.fd = routes, .events = POLLIN}};
-        int ready = poll(watched, 3, 50);
-        if (ready < 0 && errno != EINTR) break;
+                                  {.fd = routes, .events = POLLIN}, {.fd = child_fds[0], .events = POLLIN},
+                                  {.fd = child_fds[1], .events = POLLIN}};
+        int ready = wait_events(watched, sizeof(watched) / sizeof(*watched), &signals);
+        if (stopped) break;
+        if (ready < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (watched[3].revents || watched[4].revents) break;
         if ((watched[0].revents & (POLLERR | POLLHUP | POLLNVAL)) ||
             (watched[1].revents & (POLLERR | POLLHUP | POLLNVAL))) break;
         if ((watched[0].revents & POLLIN) && events_check(events)) break;
@@ -246,6 +267,7 @@ done:
     for (int i = 0; i < 2; i++) {
         if (links[i] >= 0) close(links[i]);
         if (children[i] > 0) (void)kill(children[i], SIGTERM);
+        if (child_fds[i] >= 0) close(child_fds[i]);
     }
     for (int i = 0; i < 2; i++) if (children[i] > 0) {
         int status;
