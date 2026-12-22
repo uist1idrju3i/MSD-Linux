@@ -10,7 +10,7 @@ import threading
 import time
 
 
-mode, phase, credential_file, test = sys.argv[1:]
+mode, phase, credential_file, test, ready = sys.argv[1:]
 Path(credential_file).with_name("vm.pid").write_text(str(os.getpid()))
 secret = json.loads(Path(credential_file).read_text())
 key = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
@@ -50,6 +50,7 @@ def prompt(message):
 
 
 if mode == "hang":
+    Path(ready).touch()
     while True:
         time.sleep(1)
 if mode == "eof":
