@@ -39,7 +39,7 @@ wpa_supplicant 2.12.2（初回調査時は2.12）、dhcpcd 10.5.2。
 
 ## kernelの候補
 
-既定は上流Kconfigの条件に依存するため、全式は[全kernel表](power-kernel-options.csv)を正本とする。
+既定は上流Kconfigの条件に依存するため、全式は[全kernel表](power-kernel-options.csv)を参照する。同表の生成値は省電力調査時のもので、初期リリースのBluetoothの採否は下表と[Task 79](../../experiments/2026-12-22-t79-no-bluetooth.md)に従う。
 以下の「現在」は生成`.config`とcmdlineの静的な値である。
 
 | option | 既定 | 製品の現在値 | 効果 | 副作用・write | 検証 | 推奨と理由 |
@@ -54,7 +54,7 @@ wpa_supplicant 2.12.2（初回調査時は2.12）、dhcpcd 10.5.2。
 | `USB_AUTOSUSPEND_DELAY`、`usbcore.autosuspend` | 生成kernelのdelayは2秒 | CONFIG_USB_AUTOSUSPEND_DELAY=2、cmdline上書きなし。per-deviceの許可は未採取 | 一次: autosuspend可能なUSB deviceの待ち時間 | USB Ethernet/inputの切断・再enumeration、復帰遅延。data書込みの危険も別途確認 | 切断処理はQEMU、autosuspendは実機 | blanketなpowertop auto-tuneは禁止。USB NICと入力を個別に検証 |
 | `ENERGY_MODEL` | 依存/default式次第 | n | 一次: scheduler/thermal等へenergy modelを提供 | yだけでモデルや省電力が得られるとは限らない | 実機 | OPP/driverの提供するモデルを確認するまでnを維持 |
 | `CONFIG_PM*`全体 | [全表](power-kernel-options.csv)の条件式 | 同表の生成値 | suspend/runtime PM/debug等を混同しない | debugとtraceはwake-up・RAM消費にも影響 | 構成はhost、実効は実機 | 全symbolを抽出。PMを一括削除・一括有効化しない |
-| `CONFIG_BT*`、`dtoverlay=disable-bt` | Kconfigとfirmware/DT次第 | BT=m、HCIUART=m、BCM=y。disable-bt指定なし。BlueZなし | 推測: deviceを無効化するとcontroller等の電力を減らせる可能性 | moduleがあるだけで通信中とは限らない。Wi-Fiとのcoexistenceにも注意 | 実機 | BTを使わない方針ならoverlay・module・HCD削減を別件で比較 |
+| `CONFIG_BT*`、BluetoothのDTノード | Kconfigとfirmware/DT次第 | 旧構成はBT=m、HCIUART=m、BCM=y。BlueZなし | 推測: デバイスの無効化で電力を減らせる可能性 | Linuxで無効でも物理的な電源断とは限らない | 実機 | [Task 79](../../experiments/2026-12-22-t79-no-bluetooth.md)で子ノード・モジュール・HCDを除外。UARTを変更するoverlayは使わない |
 | `DRM_VC4`、HDMI | KconfigとDT次第 | VC4=m。稼働中module/connector状態は未採取 | 推測: 未使用display pipeline停止で削減可能 | LCD/console経路を壊す恐れ。firmwareとKMSの制御を区別 | 実機 | CM0 LCD経路を確認してからHDMIだけを止める |
 | camera、`VIDEO_IMX219` | KconfigとDT次第 | IMX219=m、config.txtでimx219 overlayを明示 | 推測: 未使用sensor・clock・railの停止候補 | Liteと標準モデルの差、将来のcamera機能を失う | 実機 | 機種別の明示無効化案を比較。module削除だけで電源断としない |
 | thermal | driver/DT次第 | THERMAL=y、STEP_WISE=y | 一次: 温度を制御しthrottle/保護を行う | 解除は故障・過熱の危険。温度変化が比較を乱す | 実機 | 保護を維持し、周囲温度とthrottleを電力と同時記録 |

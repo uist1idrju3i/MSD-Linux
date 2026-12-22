@@ -26,6 +26,8 @@
 
 [選択肢Aの収集手順と残件](../operations/legal-info-supplement.md)を追加しました。[実験](../../experiments/2026-11-13-legal-info-supplement.md)では固定Buildroot archiveとBootlinの41 license fileを補足し、原README・警告2件・261 fileを保持しました。23 source archive約335 MiB、patch、builder tree、Linux headers licenseは未収集で、toolchain内部のCVE監視や配布許諾の確認を完了したものではありません。
 
+初期リリースの固定LibreELECファームウェアはWi-Fi用だけを製品に入れ、Bluetooth用HCDは入れません。[ファイルごとの採否](../component-options/sdio-firmware-files.csv)を更新しました。供給元アーカイブとパッケージの `PROPRIETARY` 表記は変更せず、残るWi-Fiファイルの個別の配布条件は未確認です。
+
 ## 2026-11-12の現況
 
 基準は`main`の`1ffccae4d0ed5c2a3dc9ccc03cee4fbb46865169`です。以下の確認表、監視表、優先差分は11月2日の調査を残したものです。現況は次のとおりです。

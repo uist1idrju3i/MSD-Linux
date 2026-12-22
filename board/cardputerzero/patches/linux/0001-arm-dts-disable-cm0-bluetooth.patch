@@ -1,0 +1,21 @@
+Subject: [PATCH] ARM: dts: disable Bluetooth on the MSD-Linux CM0
+
+The product does not use Bluetooth. Disable both possible UART
+Bluetooth children without changing either UART or the SDIO Wi-Fi node.
+
+Upstream-Status: Inappropriate [product policy]
+
+--- a/arch/arm/boot/dts/broadcom/bcm2710-rpi-cm0.dts
++++ b/arch/arm/boot/dts/broadcom/bcm2710-rpi-cm0.dts
+@@ -226,3 +226,4 @@
+ &bt {
+-	shutdown-gpios = <&gpio 42 GPIO_ACTIVE_HIGH>;
++	shutdown-gpios = <&gpio 42 GPIO_ACTIVE_HIGH>;
++	status = "disabled";
+ };
+@@ -230,3 +231,4 @@
+ &minibt {
+-	shutdown-gpios = <&gpio 42 GPIO_ACTIVE_HIGH>;
++	shutdown-gpios = <&gpio 42 GPIO_ACTIVE_HIGH>;
++	status = "disabled";
+ };

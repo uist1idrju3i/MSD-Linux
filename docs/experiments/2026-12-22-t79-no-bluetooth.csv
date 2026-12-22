@@ -1,0 +1,94 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+t79-preflight-bt-base,baseline,1,config_bt,m,Kconfig,true,Buildrootの追加設定前
+t79-preflight-bt-cand,candidate,1,config_bt,n,Kconfig,true,Buildrootの追加設定前
+t79-preflight-dt-pl011,candidate,1,cm0_pl011_bluetooth_status,disabled,DT,true,単体生成DTB
+t79-preflight-dt-mini,candidate,1,cm0_mini_uart_bluetooth_status,disabled,DT,true,単体生成DTB
+t79-preflight-hcd-count,delta,1,hcd_files,-3,count,true,固定供給元とpost-build処理の比較
+t79-preflight-hcd-bytes,delta,1,hcd_regular_bytes,-81171,bytes,true,固定供給元とpost-build処理の比較
+t79-preflight-wifi,paired,1,wifi_identical_entries,18,count,true,通常ファイルの内容とリンク先が一致
+t79-preflight-khc-base-a,baseline,1,hardening_fail_a,81,count,true,Buildrootの追加設定前
+t79-preflight-khc-base-b,baseline,1,hardening_fail_b,81,count,true,Buildrootの追加設定前
+t79-preflight-khc-cand-a,candidate,1,hardening_fail_a,81,count,true,Buildrootの追加設定前
+t79-preflight-khc-cand-b,candidate,1,hardening_fail_b,81,count,true,Buildrootの追加設定前
+t79-build-base-ro,baseline,1,build_status,,status,false,読み取り専用のGitメタデータで中止
+t79-build-khc-base-a,baseline,1,hardening_fail_a,85,count,true,Buildroot生成設定
+t79-build-khc-base-b,baseline,1,hardening_fail_b,85,count,true,Buildroot生成設定
+t79-build-khc-cand-a,candidate,1,hardening_fail_a,85,count,true,Buildroot生成設定
+t79-build-khc-cand-b,candidate,1,hardening_fail_b,85,count,true,Buildroot生成設定
+t79-build-khc-gate,candidate,1,hardening_gate_exit,0,status,true,基準表との比較
+t79-mount-permissions,candidate,1,verification_started,0,status,false,rootless Dockerの出力権限
+t79-product-baseline-image-size,baseline,1,image_size,19257856,bytes,true,Image
+t79-product-baseline-image-sha256,baseline,1,image_sha256,1b70c63e9efa1f4fef83729384b831ca92f71a5048bdec1dfa88aa45a7e066c2,sha256,true,Image
+t79-product-baseline-squashfs-size,baseline,1,squashfs_size,26849280,bytes,true,rootfs.squashfs
+t79-product-baseline-squashfs-sha256,baseline,1,squashfs_sha256,47a36f4e5e87f4922f4d3c397a708922fc52872c84e5dd1b6cfed15d947a7c08,sha256,true,rootfs.squashfs
+t79-product-baseline-sdcard-size,baseline,1,sdcard_size,1241513984,bytes,true,sdcard.img
+t79-product-baseline-sdcard-sha256,baseline,1,sdcard_sha256,750cba4201ca5016bba9a4d344489805e7bc7cba89e6326ec814eec3f3b3ad2a,sha256,true,sdcard.img
+t79-product-baseline-cm0_dtb-size,baseline,1,cm0_dtb_size,33736,bytes,true,bcm2710-rpi-cm0.dtb
+t79-product-baseline-cm0_dtb-sha256,baseline,1,cm0_dtb_sha256,f6c9ee59ccc5adb164ddba6508acc99e8038d2fe2017bd1f5fd5567af4999094,sha256,true,bcm2710-rpi-cm0.dtb
+t79-product-baseline-kernel_config-size,baseline,1,kernel_config_size,229200,bytes,true,.config
+t79-product-baseline-kernel_config-sha256,baseline,1,kernel_config_sha256,dd4a068173b9852f461bd9a60a7e60e53284534d463de57f5456b0fc7d76ed5d,sha256,true,.config
+t79-product-baseline-all_files-count,baseline,1,all_files_count,2584,count,true,SquashFS展開
+t79-product-baseline-wifi-count,baseline,1,wifi_count,20,count,true,SquashFS展開
+t79-product-baseline-modules-count,baseline,1,modules_count,1032,count,true,SquashFS展開
+t79-product-baseline-bt-count,baseline,1,bt_count,8,count,true,SquashFS展開
+t79-product-baseline-hcd-count,baseline,1,hcd_count,3,count,true,SquashFS展開
+t79-product-baseline-bluez-count,baseline,1,bluez_count,0,count,true,SquashFS展開
+t79-product-baseline-module_bytes,baseline,1,module_bytes,9537188,bytes,true,SquashFS展開
+t79-product-baseline-bt_bytes,baseline,1,bt_bytes,251412,bytes,true,SquashFS展開
+t79-product-baseline-hcd_bytes,baseline,1,hcd_bytes,81171,bytes,true,SquashFS展開
+t79-product-candidate-image-size,candidate,1,image_size,19257856,bytes,true,Image
+t79-product-candidate-image-sha256,candidate,1,image_sha256,9e7e6485a304d20fbdc71f6b3c1dcd63b8fd72644d9c2b95640f62c5e9d3cf2a,sha256,true,Image
+t79-product-candidate-squashfs-size,candidate,1,squashfs_size,26542080,bytes,true,rootfs.squashfs
+t79-product-candidate-squashfs-sha256,candidate,1,squashfs_sha256,a07993eb8cd952227b043d0fbe58372f95bbee173a1e9abada09fbf9634a072e,sha256,true,rootfs.squashfs
+t79-product-candidate-sdcard-size,candidate,1,sdcard_size,1241513984,bytes,true,sdcard.img
+t79-product-candidate-sdcard-sha256,candidate,1,sdcard_sha256,9346e4163640b624219f2cfbff19edf5bb604311f4d5a973ef73efe5b571ffb6,sha256,true,sdcard.img
+t79-product-candidate-cm0_dtb-size,candidate,1,cm0_dtb_size,33740,bytes,true,bcm2710-rpi-cm0.dtb
+t79-product-candidate-cm0_dtb-sha256,candidate,1,cm0_dtb_sha256,c88a008b7911aa699e7de123c1c66a5e8b78aadf9fb011eafc7457098df1427a,sha256,true,bcm2710-rpi-cm0.dtb
+t79-product-candidate-kernel_config-size,candidate,1,kernel_config_size,227846,bytes,true,.config
+t79-product-candidate-kernel_config-sha256,candidate,1,kernel_config_sha256,b42f416f6c712167aababac6c6625ff6605c1cca6c69fa595e29a3fc85827b5b,sha256,true,.config
+t79-product-candidate-all_files-count,candidate,1,all_files_count,2567,count,true,SquashFS展開
+t79-product-candidate-wifi-count,candidate,1,wifi_count,20,count,true,SquashFS展開
+t79-product-candidate-modules-count,candidate,1,modules_count,1024,count,true,SquashFS展開
+t79-product-candidate-bt-count,candidate,1,bt_count,0,count,true,SquashFS展開
+t79-product-candidate-hcd-count,candidate,1,hcd_count,0,count,true,SquashFS展開
+t79-product-candidate-bluez-count,candidate,1,bluez_count,0,count,true,SquashFS展開
+t79-product-candidate-module_bytes,candidate,1,module_bytes,9286136,bytes,true,SquashFS展開
+t79-product-candidate-bt_bytes,candidate,1,bt_bytes,0,bytes,true,SquashFS展開
+t79-product-candidate-hcd_bytes,candidate,1,hcd_bytes,0,bytes,true,SquashFS展開
+t79-product-diff-all_files-removed,delta,1,all_files_removed,17,count,true,SquashFS展開
+t79-product-diff-all_files-added,delta,1,all_files_added,0,count,true,SquashFS展開
+t79-product-diff-all_files-changed,delta,1,all_files_changed,1090,count,true,SquashFS展開
+t79-product-diff-modules-removed,delta,1,modules_removed,8,count,true,SquashFS展開
+t79-product-diff-modules-added,delta,1,modules_added,0,count,true,SquashFS展開
+t79-product-diff-modules-changed,delta,1,modules_changed,1024,count,true,SquashFS展開
+t79-product-diff-wifi-removed,delta,1,wifi_removed,0,count,true,SquashFS展開
+t79-product-diff-wifi-added,delta,1,wifi_added,0,count,true,SquashFS展開
+t79-product-diff-wifi-changed,delta,1,wifi_changed,0,count,true,SquashFS展開
+t79-qemu-A-fresh-time,candidate,1,fresh_seconds,445,seconds,true,slot A
+t79-qemu-A-recovery-time,candidate,1,recovery_seconds,85,seconds,true,slot A
+t79-qemu-A-restart-time,candidate,1,restart_seconds,120,seconds,true,slot A
+t79-qemu-A-hci,candidate,1,hci_class_count,0,count,true,slot A
+t79-qemu-A-mmcblk0-idle,candidate,1,idle_sectors_written,0,sectors,true,slot A mmcblk0 60秒
+t79-qemu-A-mmcblk0-control,candidate,1,control_sectors_written,856,sectors,true,slot A mmcblk0
+t79-qemu-A-mmcblk0p5-idle,candidate,1,idle_sectors_written,0,sectors,true,slot A mmcblk0p5 60秒
+t79-qemu-A-mmcblk0p5-control,candidate,1,control_sectors_written,0,sectors,true,slot A mmcblk0p5
+t79-qemu-A-mmcblk0p6-idle,candidate,1,idle_sectors_written,0,sectors,true,slot A mmcblk0p6 60秒
+t79-qemu-A-mmcblk0p6-control,candidate,1,control_sectors_written,0,sectors,true,slot A mmcblk0p6
+t79-qemu-A-mmcblk0p7-idle,candidate,1,idle_sectors_written,0,sectors,true,slot A mmcblk0p7 60秒
+t79-qemu-A-mmcblk0p7-control,candidate,1,control_sectors_written,856,sectors,true,slot A mmcblk0p7
+t79-qemu-B-fresh-time,candidate,1,fresh_seconds,448,seconds,true,slot B
+t79-qemu-B-recovery-time,candidate,1,recovery_seconds,85,seconds,true,slot B
+t79-qemu-B-restart-time,candidate,1,restart_seconds,120,seconds,true,slot B
+t79-qemu-B-hci,candidate,1,hci_class_count,0,count,true,slot B
+t79-qemu-B-mmcblk0-idle,candidate,1,idle_sectors_written,0,sectors,true,slot B mmcblk0 60秒
+t79-qemu-B-mmcblk0-control,candidate,1,control_sectors_written,856,sectors,true,slot B mmcblk0
+t79-qemu-B-mmcblk0p5-idle,candidate,1,idle_sectors_written,0,sectors,true,slot B mmcblk0p5 60秒
+t79-qemu-B-mmcblk0p5-control,candidate,1,control_sectors_written,0,sectors,true,slot B mmcblk0p5
+t79-qemu-B-mmcblk0p6-idle,candidate,1,idle_sectors_written,0,sectors,true,slot B mmcblk0p6 60秒
+t79-qemu-B-mmcblk0p6-control,candidate,1,control_sectors_written,0,sectors,true,slot B mmcblk0p6
+t79-qemu-B-mmcblk0p7-idle,candidate,1,idle_sectors_written,0,sectors,true,slot B mmcblk0p7 60秒
+t79-qemu-B-mmcblk0p7-control,candidate,1,control_sectors_written,856,sectors,true,slot B mmcblk0p7
+t79-hwsim-early-prepare,candidate,1,hwsim_preparation_exit,1,status,false,製品ビルド途中でmsd-ntpsecの構築ディレクトリが未生成
+t79-hwsim-guest,candidate,1,hwsim_guest_exit,0,status,true,slot A
+t79-hwsim-qemu,candidate,1,hwsim_qemu_exit,0,status,true,slot A
+t79-hwsim-time,candidate,1,hwsim_qemu_seconds,954,seconds,true,slot A

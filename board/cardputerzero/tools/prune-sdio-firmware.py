@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep both documented CM0 wireless families and their firmware link targets."""
+"""Keep CM0 Wi-Fi firmware and its link targets."""
 
 import argparse
 import os
@@ -13,14 +13,10 @@ REQUIRED = frozenset(
     + [f"brcm/brcmfmac{chip}-sdio.raspberrypi,0-compute-module.{suffix}"
        for chip in ("43430", "43436s") for suffix in ("bin", "txt")]
     + ["brcm/brcmfmac43436s-sdio.bin", "brcm/brcmfmac43436s-sdio.txt",
-       "brcm/brcmfmac43436s-sdio.nolpo.txt"]
-    + [f"brcm/{name}.hcd" for name in ("BCM4343A2", "BCM43430A1", "BCM43430B0")])
+       "brcm/brcmfmac43436s-sdio.nolpo.txt"])
 OPTIONAL = frozenset(
     [f"brcm/brcmfmac{chip}-sdio.raspberrypi,0-compute-module.{suffix}"
-     for chip in ("43439", "43430", "43436s") for suffix in ("bin", "txt", "clm_blob")]
-    + [f"brcm/{name}.raspberrypi,0-compute-module.hcd"
-       for name in ("BCM4343A2", "BCM43430A1", "BCM43430B0", "BCM")]
-    + ["brcm/BCM.hcd"]) - REQUIRED
+     for chip in ("43439", "43430", "43436s") for suffix in ("bin", "txt", "clm_blob")]) - REQUIRED
 OWNED = {"brcm": re.compile(r"(?:brcmfmac.*|BCM.*\.hcd)\Z"),
          "cypress": re.compile(r"cyfmac.*\Z"),
          "synaptics": re.compile(r"SYN.*\.hcd\Z")}
