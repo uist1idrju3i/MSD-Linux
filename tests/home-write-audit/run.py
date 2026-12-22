@@ -16,11 +16,25 @@ from report import parse
 from qemu import login_user, split_sudo_prompt
 from first_test import FirstSetup
 from r54_test import R54
+from r54_post_progress import assess, samples
 from t77_test import TerminalRetry
 from history_test import HistoryProfile, HistoryEvidence
 
 
 class Audit(unittest.TestCase):
+    def test_credential_progress_counts_boundary_and_idle_writes(self):
+        result = samples(b"\r\nR54_BOUND change 10.000 2 1 1\r\n", b"R54_BOUND change")
+        self.assertEqual(result, [(10.0, (2, 1, 1))])
+        boundary, = result
+        before, first, last = (9.0, (2, 1, 1)), (15.0, (2, 1, 1)), (76.0, (2, 1, 1))
+        self.assertEqual(assess(before, boundary, first, last), "zero")
+        self.assertEqual(assess((9.0, (1, 1, 1)), boundary, first, last), "boundary-write")
+        self.assertEqual(assess(before, boundary, first, (76.0, (3, 1, 1))), "post-progress-write")
+        with self.assertRaisesRegex(ValueError, "counter reset"):
+            assess(before, boundary, first, (76.0, (1, 1, 1)))
+        with self.assertRaisesRegex(ValueError, "interval"):
+            assess(before, boundary, first, (69.99, (2, 1, 1)))
+
     def test_echoed_sudo_command_cannot_match_password_prompt(self):
         prompt = b"[msd-sudo] Password: "
         value = b"sudo -k -p '" + prompt + b"' -- /usr/bin/id -u"
