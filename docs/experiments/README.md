@@ -1,5 +1,7 @@
 # 実験記録
 
+- [release-signingホスト試験のSIGTERM失敗](2026-12-22-release-signing-sigterm.md)：起動通知の書き込みが終わる前に読まれる問題を直す。
+
 - [Task 79の初期リリースからのBluetooth除外](2026-12-22-t79-no-bluetooth.md)：CM0のBluetoothを無効にし、Wi-Fiの配送を維持する。
 - [Task 41 / QEMUのicount起動](2026-12-22-t41-qemu-icount.md)：11.1.3と11.1.4の両方が初回起動で時間切れになり、固定版を維持。
 
