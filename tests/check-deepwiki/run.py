@@ -87,6 +87,17 @@ class DeepWikiCheck(unittest.TestCase):
         (self.root / "LICENSE").unlink()
         self.check(config, 1, "パスが存在しません: LICENSE")
 
+    def test_trailing_slash_requires_directory(self):
+        (self.root / "manual").mkdir()
+        (self.root / "README.md").touch()
+        config = {
+            "repo_notes": [{"content": "`manual/` と `README.md`"}],
+            "pages": [self.page],
+        }
+        self.check(config)
+        config["repo_notes"][0]["content"] = "`README.md/`"
+        self.check(config, 1, "ディレクトリではありません: README.md/")
+
     def test_paths_and_skill_symlinks(self):
         skill = self.root / "vendor/yomiyasu/skills/yomiyasu"
         skill.mkdir(parents=True)

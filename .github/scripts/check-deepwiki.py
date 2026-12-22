@@ -48,6 +48,8 @@ def check(root, config):
                 continue
             if not target.is_relative_to(root):
                 error(location, f"リポジトリ外のパスです: {path}")
+            elif path.endswith("/") and not target.is_dir():
+                error(location, f"ディレクトリではありません: {path}")
 
     def check_notes(notes, location):
         for index, note in enumerate(notes):
