@@ -17,6 +17,7 @@ IPCには固定enum・ifindex・generation以外を載せず、filesystem権限�
 状態はtmpfsの`/run`だけに置き、永続logは追加しない。
 [停止の契約](../../design/network.md#firewallの常時監視)と
 [故障注入の記録](../../experiments/2026-12-14-p1-firewall-monitor.md)を参照する。
+監視親は[Task 70](../../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)で子の終了待ちを50 msごとの確認からpidfdとppollに変更した。監視全体の定期処理をなくしたわけではなく、実機の消費電力は未確認。
 
 ### P1 stage 1の起動経路
 
@@ -34,13 +35,14 @@ global control socketとinterface matchで無線の出現を待つ。
 P1段階2の管理commandはroot専用のRAM processとcontrol socketで資格情報を渡す。
 SSID/passwordを引数や環境に入れず、鍵とstatusを永続化しない。
 接続と明示retryでは固定IPCでroot監視processへ検査を要求し、実際のfirewall checker成功を待つ。
+[Task 68のWPA2再試験](../../experiments/2026-12-22-t68-wpa2-control.md)では並行6試行のうち2試行でfirewall検査後にAPを発見できなかった。原因は未特定で、製品の期限は変更しなかった。
 TTY・権限・失敗分類・address条件は[network契約](../../design/network.md#wi-fi接続管理p1段階2)と
 [実験記録](../../experiments/2026-12-14-p1-msd-wifi.md)を参照する。
 dhcpcdはv4/v6とRAを担当し、DB・lease・DUID・pidは`/run/msd-network`へ置く。
 stage 1のSLAAC hwaddrをprivate temporaryへ変更する。DUID-LLは維持する。
 privacyのsecretもDBDIRの/run/msd-network/dhcpcd/dbだけに置き、永続保存しない。
 DHCPの不要optionは設定で除外する。[採否と検査の限界](../component-options/dhcp-limits.md)を参照する。
-MTUの範囲検査は利用者判断で廃止し、複数linkの優先度はR06の残件とする。
+MTUの範囲検査は利用者判断で廃止した。後続の変更で[有線とWi-Fiの併用](../../design/network-connectivity.md#有線とwi-fiの併用)を実装した。
 
 QEMUのA/B各fresh/restartでDHCPv4とRA/SLAAC、RAM lease、測定区間の永続write増分0を確認した。
 旧fixtureのIPv4未取得はQEMUの`ipv6=on`だけを明示したためで、計測器で両protocolを有効にして解消した。

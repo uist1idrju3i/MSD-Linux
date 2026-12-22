@@ -4,9 +4,20 @@
 
 ## 現行コードから分かること
 
-現行はBusyBox initが起動するshell scriptを中心に構成されています。RAUC streaming、P1 stage 1のnetwork、NTSを下記の境界へ分離します。他のdaemonの役割分離は設計案です。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
+現行はBusyBox initが起動するshell scriptを中心に構成されています。実装済みの境界は下のR08、導入時の設定と未採用の案はその後の各節で区別します。rootで起動する処理でも、全ての操作がrootを必要とするとは限りません。
 
 秘密入力のecho制御・BusyBoxの修正・sudoとcryptsetup CLIの未修正事項は[監査結果](terminal-input.md)を参照する。
+
+## R08で追加した境界
+
+| 対象 | 適用範囲と証拠 |
+|---|---|
+| RAUC HTTPS取得子 | capability・継承FDを削減し、NNPとLandlockを適用。[更新の権限](update-privileges.md)を参照。全更新経路や接続先の制限ではない。 |
+| DNS | [監視親・Unbound・DoTプローブ](../../experiments/2026-12-21-r08-dns-privileges.md)のcapability・Landlock・FDを役割別に制限。[追加seccomp](../../experiments/2026-12-22-r08-dot-probe-seccomp.md)はDoTプローブ子に限る。Unbound全体には適用しない。 |
+| NTPsec | [時刻サービス](../../experiments/2026-12-21-r08-time-privileges.md)の監視親・firewall検査子・ntpdの権限を分ける。時刻サービスの隔離失敗で管理コンソールや回復を止めない。 |
+| Wi-Fi/DHCP | [停止を担う監視子](../../experiments/2026-12-21-r08-network-privileges.md)の権限・Landlockと、[firewall監視からのFD継承の削減](../../experiments/2026-12-22-r08-network-daemons.md)を、上流daemonの境界と分ける。子の終了検知には[pidfd](../../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)を使う。 |
+
+[syslogd](../../experiments/2026-12-22-r08-syslogd-seccomp.md)と[Wi-Fi監視子](../../experiments/2026-12-22-r08-wifi-guard-seccomp.md)のsyscall調査は、新たなseccomp規則の採用を示さない。QEMUの観測と拒否の対照を、実機や全経路の隔離とは区別する。
 
 ## P1 stage 1: Wi-FiとDHCPの境界
 
@@ -51,14 +62,14 @@ brokerは追加しない。[試験](../../experiments/2026-12-08-p1-network-priv
 
 [この節の本文](update-privileges.md#r04の第一段階-rauc-streamingの専用uid)へ移しました。
 
-## 将来serviceの権限表
+## 現行と将来serviceの権限表
 
-未実装daemonの名前は役割を表す仮称です。RAUC streaming、Wi-Fi/DHCP、NTSの固定UID/GIDとuserは導入済みですが、他のdevice ruleとprofileは設計段階です。一般利用者のmuromiとsudoはR02 PR2で導入しました。各daemonの上流が既に提供するuser・特権分離を優先して使います。
+未実装daemonの名前は役割を表す仮称です。RAUC streaming、Wi-Fi/DHCP、NTS、DNSの固定UID/GIDとuserは導入済みです。一般利用者のmuromiとsudoはR02 PR2で導入しました。未導入のdevice ruleやprofileは設計案で、上流の特権分離を優先します。
 
 | 役割 | user・必要な入力/FD | 書込み・通信 | 持たせない権限・IPCの認可 |
 |---|---|---|---|
 | 通常CLI・アプリ | 一般user、割り当てたconsoleと必要な周辺device | user自身のdata領域。通信は機能ごとに判断 | raw block、全GPIO/I2C、module load、mount、更新鍵変更。単なる同一groupを管理操作の無条件な許可にしない |
-| Wi-Fi認証 | stage 1はUID 202、NET_ADMIN/RAW、空RAM設定と限定socket | 必要な無線認証・control socketのみ | root shell hook、AP/P2P/WPS等は無効。資格情報保存と実機認証は後続stage |
+| Wi-Fi認証 | UID 202、NET_ADMIN/RAW、RAM設定と限定socket | 必要な無線認証・control socket。資格情報は[明示操作で1件だけ保存](../../design/network-connectivity.md#wi-fiの明示保存p1段階3) | root shell hook、AP/P2P/WPS等は無効。実機認証は未確認 |
 | IP設定・DHCP | 上流のprivsep userと限定helper | lease/DUID、必要なinterfaceとroute操作 | DHCP入力から任意file・shell操作をさせない。helperへの要求はinterface・操作・長さを制限する |
 | DNS | glibcはloopbackのUnboundへ問い合わせる。daemonとDoT probeはUID/GID 205 | 認証済DoT、local DNSSEC、排他的3 profileの切替。daemonはbind capabilityだけ、probeはcapabilityなし。状態・logは/runだけ | root監視親の定常時capabilityを6個に絞り、監視親と各子にLandlockを適用。profile切替でUnboundを再起動する。[DNS設計](../../design/network.md)、[R08の制限と測定](../../experiments/2026-12-21-r08-dns-privileges.md) |
 | 時刻 | NTPsecはlocked・homeなしの固定UID/GID 204のntp | 定常ntpdはSYS_TIME・NET_BIND_SERVICEだけ、NNPと上流seccomp。drift・cookie・logは/runだけ | quorumとRTCは[時刻設計](../../design/time-sync.md)、実測は[NTS実験](../../experiments/2026-12-08-nts-time-sync.md)。DNSとは権限を分ける |

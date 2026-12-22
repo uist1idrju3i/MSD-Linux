@@ -2,7 +2,7 @@
 
 ## 2026-12-22の開発用調査ツール追加
 
-固定snapshotを変えずに `powertop`、`linux-cpupower`、`iw` を最終stageに追加する。版、追加依存、license、検査範囲は[新旧比較](../../experiments/2026-12-22-t71-dev-image-power-tools.md)を参照。追加したAPTパッケージも、既存の両CPUの開発用イメージ監視で検査する。
+固定snapshotを変えずに `powertop`、`linux-cpupower`、`iw` を開発用イメージの最終stageに追加した。製品rootfsの追加や電力設定の変更ではない。版、追加依存、license、検査範囲は[新旧比較](../../experiments/2026-12-22-t71-dev-image-power-tools.md)を参照。追加したAPTパッケージも、既存の両CPUの開発用イメージ監視で検査する。
 
 ## 2026-12-07の開発image更新
 

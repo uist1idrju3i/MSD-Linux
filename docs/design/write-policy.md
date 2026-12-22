@@ -47,8 +47,9 @@ HOME作成を試みた保存経路では、成功・部分失敗とも/dataのsy
 hashの一時fileのcleanup後も同期し、EINTRを再試行して他の同期失敗は成功表示にしない。
 compose・設定済みinitialize・password照合失敗の読取り経路には同期を追加しない。
 [製品修正の受入れと制限](../experiments/2026-12-17-r54-auth-syncfs.md)を原因調査と区別する。
-[パスワード変更・回復リセット後のQEMU測定](../experiments/2026-12-22-r54-post-progress-writes.md)も、
-初回設定や実機の記録とは分ける。
+[パスワード変更・回復リセット後のQEMU測定](../experiments/2026-12-22-r54-post-progress-writes.md)は、
+A/B各1回でprogress終了後約62秒／92〜93秒の増分が0セクター、書き込み対照が各528セクターだった。
+操作中には書き込みがあり、実機のSD内部や電源断後の状態は未確認。
 R53の履歴保持方針とは分け、書込みの例外として承認しない。
 
 ## progressの共通要件
