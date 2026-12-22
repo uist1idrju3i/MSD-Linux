@@ -58,6 +58,8 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 ## 検証ツールと実行境界
 
+[Task 70のfirewall監視](../../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)では、周期待ちと`pidfd`の前後で、通常待機と障害時の停止を比較する。
+
 [R08のDoTプローブ子のseccomp](../../experiments/2026-12-22-r08-dot-probe-seccomp.md)では、権限降格とLandlockの後に必要なシステムコールだけを許可する。公開CloudflareとローカルのIPv4/IPv6を別々に採取した。
 
 [R08の実行時権限](../../experiments/2026-12-21-r08-privilege-baseline.md)は、サービス隔離の変更前にプロセスの権限と使用中のFDを調べる。起動後の採取と、短命のヘルパーを追う試験を区別する。

@@ -1,6 +1,7 @@
 # 実験記録
 
 - [Task 42のホスト試験の失敗調査](2026-12-22-t42-host-test-flakes.md)：初回の早期入出力は診断を追加し、信号送信と終了確認の順序を試験側で直す。
+- [Task 70 / firewall監視の周期待ち](2026-12-22-t70-firewall-monitor-pidfd.md)：`pidfd`化の前後で通常待機と障害時の停止を比較。
 
 - [R54のパスワード変更と回復リセット後の書き込み](2026-12-22-r54-post-progress-writes.md)：表示終了後のSD全体、データ区画、暗号化解除後の書き込みをQEMUで測る。
 - [Task 53 / R08のsyslogdの追加測定](2026-12-22-r08-syslogd-seccomp.md)：A/Bでログ回転、SIGHUP、停止を採取。フィルターは保留。
