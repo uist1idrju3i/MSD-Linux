@@ -62,3 +62,37 @@ A/Bとも仮想無線のWPA2とSAEで接続した。WPA2の上流を異常終了
 製品は変更しておらず、候補の全体再ビルド、禁止呼び出し、制限なし、ABI不一致の
 対照は未実施。観測はAArch64のみで、カーネルの32ビット互換ABIおよび実機の無線と
 SD内部動作は未測定。
+
+## ネットワークのホスト試験の比較
+
+候補 `5adda6a620b60f408fb55700a0e0bd50beb7995a` の失敗がこの変更だけで
+起きるかを確かめるため、クリーンな `origin/main`
+`55d2785616c7c2b2e7da3aba4478227af9b5a81e` を別の作業ツリーに取り出した。
+それぞれの作業ツリーのルートで、同じ開発用イメージ `msd-dev:local`
+（ID `sha256:deba513e63d04f6d521ec847e853bf1a46189c559b9bd35aa2a11cef1eeae743`）
+を使って各1回実行した。比較するのは性能ではなく、失敗またはエラーになった試験名。
+
+```sh
+docker run --rm --tmpfs /tmp:exec,size=128m,mode=1777 \
+    --tmpfs /dev/shm:exec,size=128m,mode=1777 -e PYTHONDONTWRITEBYTECODE=1 \
+    -v "$PWD:/work:ro" -w /work msd-dev:local sh -c \
+    'tests/msd-network/run.sh && python3 -m unittest discover -s tests/msd-network -p "*_tests.py"'
+```
+
+双方とも `Ran 82 tests`、`FAILED (failures=16, errors=3)`。失敗・エラー名は
+19件すべて一致し、片側にしか出ない項目は0件だった。前半が失敗したため、
+`&&` 以降の試験はどちらも実行されていない。
+
+- `monitor_tests.Monitor` の失敗16件と `test_startup_check_failure_launches_nothing`
+  のエラー1件は、UID 1000で起動した監視プログラムが `monitor.c` のUID検査で
+  終了し、制御ソケットや検査の記録を作らなかったため。対象の製品コードと試験は
+  両方のコミットで同じ。
+- `store_tests.Store` と `wifi_tests.WiFi` は `setUpClass` で `/run` に
+  一時ディレクトリーを作れず `PermissionError`。試験本体に到達していない。
+- コンテナーではOpenSSLヘッダーを読み込める。コンテナー外の先行試行でのみ
+  `persist_accept_tests.PersistAcceptance.test_profile_classifier_rejects_each_corrupted_byte`
+  のコンパイルが `openssl/crypto.h` の欠落で失敗した。
+
+基準側で `--user 0:0` を指定し、監視の2件と、ストア・Wi-Fi・プロファイル分類の
+各1件を再実行した対照は `Ran 5 tests`、`OK`。rootでの全体試験は
+再実行していない。各ログのSHA-256は同名CSVに記録した。
