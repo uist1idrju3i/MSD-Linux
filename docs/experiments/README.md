@@ -1,5 +1,6 @@
 # 実験記録
 
+- [R54のパスワード変更と回復リセット後の書き込み](2026-12-22-r54-post-progress-writes.md)：表示終了後のSD全体、データ区画、暗号化解除後の書き込みをQEMUで測る。
 - [Task 53 / R08のsyslogdの追加測定](2026-12-22-r08-syslogd-seccomp.md)：A/Bでログ回転、SIGHUP、停止を採取。フィルターは保留。
 - [Task 53 / R08のWi-Fi監視子の追加測定](2026-12-22-r08-wifi-guard-seccomp.md)：仮想無線で異常終了・停止時の子の回収を採取。フィルターは保留。
 - [Task 53 / R08のDoTプローブ子のseccomp](2026-12-22-r08-dot-probe-seccomp.md)：TLS接続とDoT応答を採取し、プローブ子の呼び出しを絞る。
