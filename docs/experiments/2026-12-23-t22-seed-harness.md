@@ -48,3 +48,21 @@ cold bootが完了したが、実serialの診断用JSONが公開先に残り、m
 [seed生成と照合の手順](../design/fs-compare-seed.md)の`plan`、`create`、`verify`を
 `full`と`smoke`に対して実行する。ホスト試験は`tests/fs-compare-v2/run.sh`。
 QEMUの結果は実機や実SDの受入れを意味しない。承認用smoke planは実行しない。
+
+## 生成と独立した照合の結果
+
+生成時の試験器は `b7314284c464647b2197c8a43e887ed9d920a222`。QEMU実行ファイルの
+SHA-256は `2eff884d459da3b0253f5dd066736f9a07adbcfba725c5c276f0eb247268c936`、
+buildの由来記録のSHA-256は
+`8ad1778e92bd6d8db9d608226931a915a60bcc5b3689acd8f39f0f0fb8ac6b22`。
+
+両profileで初回とcold bootの事実が一致した。各回で認証・通常のmount解除・QMP停止・
+プロセスの回収が成功し、終了値は0だった。公開後に別コマンドで`verify`を実行し、
+8 GiBのイメージとmanifestのSHA-256を再計算した。次の値は資格情報のhashではない。
+
+| profile | イメージのSHA-256 | manifestのSHA-256 |
+|---|---|---|
+| full | `161c9eb447d9c050d5c23d7e82457ad200471e97abc8716308841c9567d83287` | `3b7cc7112f0a313ed060228df02bb09fdc28fa8df07b3a4a75be05289695748b` |
+| smoke | `8ed239f2582b7bde6cae256386ee3f01a423be86a80e504b2628590e5147fd04` | `f7d7f346af126c5fc39617408cd8a2851d24f0e88dd28b3c5c80b53560ef16fa` |
+
+固定開発用イメージ内のホスト試験は209件が通過した。seedを使うsmoke試行は未実施。
