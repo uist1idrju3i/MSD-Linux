@@ -33,7 +33,7 @@ Wi-Fi接続・アドレス管理は段階2、明示操作で1件だけ資格情�
 
 [決定と根拠](product-decisions.md#rauc-streamingの専用uid2026-12-08)
 
-状態: [PR #359](https://github.com/uist1idrju3i/MSD-Linux/pull/359)で専用UID 201を実装・QEMU確認済み。[user定義](../../board/cardputerzero/users.txt)と下記実験が根拠。完全path隔離は未実装。
+状態: [PR #359](https://github.com/uist1idrju3i/MSD-Linux/pull/359)で専用UID 201を実装・QEMU確認済み。[#416](https://github.com/uist1idrju3i/MSD-Linux/pull/416)でHTTPS取得子にLandlock、capability削減、不要なFDの閉鎖を追加した。[権限と検証範囲](../research/security/update-privileges.md)を参照。ローカル更新や回復の隔離、接続先制限、seccompの追加はこの変更の対象外。
 
 ## 通信前firewallの決定（2026-12-08）
 

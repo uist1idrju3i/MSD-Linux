@@ -52,7 +52,7 @@
       "title": "ビルドシステム",
       "purpose": "Buildroot外部ツリーの入力と生成物、製品・開発構成の違いを説明する",
       "page_notes": [
-        {"content": "`docs/BUILD.md`と`configs/msd_cardputerzero_defconfig`を根拠に構築手順を説明する。過去のBuildroot版を現行の固定版として示さない。"},
+        {"content": "`docs/BUILD.md`と`configs/msd_cardputerzero_defconfig`で構築手順を案内する。`docs/research/component-options/userspace.md`で段階3以降の出荷構成と開発用の違いを確認する。"},
         {"content": "`external.desc`、`external.mk`、`Config.in`からpackageとboardの接続を説明する。vendor内部を書き換える構築方法は案内しない。"},
         {"content": "`docs/design/r02-login.md`で製品と開発profileの認証を分ける。開発用root loginを製品の既定値にしない。"}
       ]
@@ -73,7 +73,7 @@
       "parent": "ビルドシステム",
       "page_notes": [
         {"content": "`board/cardputerzero/linux.fragment`と`docs/design/kernel-security.md`から組込み・module・強化設定を説明する。設定値だけを実機動作の証明にしない。"},
-        {"content": "`docs/research/security/kernel-hardening-2026-12.md`で採否と確認範囲を示す。過去の無効設定一覧を現行kernelの一覧として流用しない。"},
+        {"content": "`docs/CI.md`と`docs/research/security/kernel-hardening-2026-12.md`でA/Bの強化回帰検査を説明する。`docs/research/component-options/audit-gaps.md`で採用と保留を区別し、回帰検査の成功を既存FAILの解消と混同しない。"},
         {"content": "`docs/research/boot/kernel-comparison.md`と`docs/research/boot/kernel-size.md`の比較は測定時の構成で読む。小型化と安全性を同じ指標で断定しない。"}
       ]
     },
@@ -131,7 +131,7 @@
       "page_notes": [
         {"content": "`tests/rauc-update/run.sh`と`tests/rauc-backend/run.sh`で更新入口とbackendの範囲を分ける。host試験の成功をtarget全体の受入れと扱わない。"},
         {"content": "`tests/msd-dns/run.sh`、`tests/msd-time/run.py`、`tests/msd-network/run.sh`の実行条件を確認して案内する。skipや依存不足を成功件数に含めない。"},
-        {"content": "`AGENTS.md`と`docs/CI.md`に従い変更対象と検査器のtestを案内する。文字の判定基準と例外は`docs/document-validation.md`を参照し、静的な検査とQEMU・実機の確認を混同しない。"}
+        {"content": "`AGENTS.md`と`docs/document-validation.md`から変更対象と検査器のテストを案内する。JISの例外、リンク、文書サイズ、実験索引、DeepWiki設定の検査を、QEMU・実機の確認と区別する。"}
       ]
     },
     {
@@ -140,7 +140,7 @@
       "page_notes": [
         {"content": "`docs/research/hardware/hardware-spec.md`と`docs/research/hardware/hardware-components.csv`を根拠に機能を説明する。部品仕様をMSD/Linuxでの動作実績と扱わない。"},
         {"content": "`docs/research/hardware/hardware-wiring-audit.md`と`docs/design/early-io.md`でLCD・keyboard・I2Cの境界を示す。配線照合と実機入力の成功を区別する。"},
-        {"content": "`docs/research/hardware/official-software.md`と`docs/BUILD.md`で公式softwareと製品の範囲を分ける。調査時点の公式構成と動向は`docs/research/hardware/scope-official-history.md`、候補の条件と除外理由は`docs/research/hardware/scope-os-candidates.md`を参照する。QEMUがM5機器を再現するとは書かない。"}
+        {"content": "`docs/research/hardware/official-software.md`と`docs/BUILD.md`で公式softwareと製品の範囲を分ける。初期リリースではBluetoothを除外し、Wi-FiのSDIOは維持する。実機のBluetooth部の電源状態は未確認。公式構成の履歴と候補は`docs/research/hardware/scope-official-history.md`と`docs/research/hardware/scope-os-candidates.md`を参照する。"}
       ]
     },
     {
@@ -149,7 +149,7 @@
       "page_notes": [
         {"content": "`SECURITY.md`を報告の入口、`docs/research/security/threat-model.md`を脅威モデルの根拠にする。署名だけで物理攻撃やroot侵害を防げるとは書かない。"},
         {"content": "`docs/design/product-implementation-status.md`と`docs/research/pending-work.csv`で実装状態と残件を照合する。承認済みの方針をすべて実装済みと扱わない。"},
-        {"content": "`docs/research/security/kernel-hardening-2026-12.md`と`docs/research/security/privileges.md`から各対策へ案内する。更新の専用UIDと認可は`docs/research/security/update-privileges.md`、sysctlの適用範囲と仮想環境の値は`docs/research/tuning/sysctl-and-io-defaults.md`を参照する。UID分離やkernel強化をfilesystem sandbox全体の完成と呼ばない。"}
+        {"content": "`docs/research/security/privileges.md`と`docs/research/security/update-privileges.md`でR08の適用先を示す。RAUCのLandlockはHTTPS取得子、DNSの追加seccompはDoTプローブ子に限る。UID・capability・NNP・FD・Landlock・seccompを分け、全daemonの隔離が完成したと書かない。kernelとsysctlは`docs/research/security/kernel-hardening-2026-12.md`と`docs/research/tuning/sysctl-and-io-defaults.md`を参照する。"}
       ]
     },
     {
@@ -157,7 +157,7 @@
       "purpose": "QEMUの既定構成、A/B試験と認証、実機では別に確かめる範囲を説明する",
       "page_notes": [
         {"content": "`docs/BUILD.md`で既定raspi3ap・512 MiB・CM0 DTB、ASB patchとraspi3bへの切替を説明する。raspi3bを既定と書かない。"},
-        {"content": "`board/cardputerzero/qemu/test-boot.sh`と`board/cardputerzero/qemu/test-ab.sh`でslotごとの試験を説明する。製品userと開発rootのmodeを混同しない。"},
+        {"content": "`board/cardputerzero/qemu/test-boot.sh`と`board/cardputerzero/qemu/test-ab.sh`でslotごとの試験を説明する。通常CIの起動試験と`docs/experiments/2026-12-22-t41-qemu-icount.md`の手動比較を区別する。"},
         {"content": "`docs/BUILD.md`と`docs/design/r02-login.md`で認証の確認範囲と周辺機器の未確認を示す。LCD・keyboard・I2C・firmware tryboot・実機電源断を検証済みとしない。"}
       ]
     },
@@ -166,7 +166,7 @@
       "purpose": "CIの実行範囲、製品build、文書検査と公開の条件を案内する",
       "page_notes": [
         {"content": "`docs/CI.md`と`.github/workflows/build.yml`で変更判定とhost・build・QEMUのjobを説明する。skipされた製品buildを成功と書かない。"},
-        {"content": "`.github/workflows/agent-docs.yml`と`.github/workflows/lint.yml`の責務を分ける。文書・lintの成功だけで製品の実行時動作を保証しない。"},
+        {"content": "`.github/workflows/agent-docs.yml`の`check`と`.github/workflows/lint.yml`の責務を分ける。`docs/document-validation.md`のDeepWiki設定検査は上限・構造・参照先を調べるもので、公開DeepWikiの再生成や表示を確認しない。"},
         {"content": "`.github/workflows/security.yml`と`.github/workflows/release-sign.yml`から監視と署名を案内する。設定を読めることとliveの保護設定を確認したことを区別する。"}
       ]
     },
@@ -204,7 +204,7 @@
       "purpose": "repoと外部部品のlicense、配布時の確認とlegal-infoを案内する",
       "parent": "概要とプロジェクトの目的",
       "page_notes": [
-        {"content": "`LICENSE`と`docs/README.md`を根拠にlicenseの案内を作る。repoのlicenseを全vendor・firmwareに一律適用しない。"},
+        {"content": "`LICENSE`と`README.md`を根拠に配布条件を案内する。同梱するWi-Fi firmwareには固有の条件があり、Bluetooth firmwareは初期リリースに含めない。"},
         {"content": "`docs/BUILD.md`と`.github/workflows/build.yml`からlegal-infoの生成箇所へ案内する。生成の成功だけで配布要件をすべて満たしたと断定しない。"},
         {"content": "`.agents/skills/vendor-update/SKILL.md`で依存更新時のlicense確認を説明する。過去の調査結果だけで新しい版の条件を保証しない。"}
       ]
@@ -215,7 +215,7 @@
       "parent": "ビルドシステム",
       "page_notes": [
         {"content": "`docker/README.md`と`docker/msd-dev`を根拠に使い方を説明する。hostの任意のtool版を固定環境と同等と扱わない。"},
-        {"content": "`docker/msd-dev.Dockerfile`と`docker/debian.sources`で依存とsnapshotの固定を説明する。vendor内部の直接編集を環境修復として案内しない。"},
+        {"content": "`docker/msd-dev.Dockerfile`と`docker/debian.sources`で依存とsnapshotの固定を説明する。`docs/research/dependencies/development-and-ci.md`の電力・無線調査ツールは開発用であり、製品rootfsへの追加ではない。"},
         {"content": "`.github/workflows/publish-dev-image.yml`と`.github/workflows/dev-image-scan.yml`で公開gateと監視を分ける。開発imageの検査を製品SBOMの検査と混同しない。"}
       ]
     },
@@ -276,7 +276,7 @@
       "page_notes": [
         {"content": "`docs/research/security/network.md`と`board/cardputerzero/rootfs-overlay/etc/nftables.conf`でinput・forward拒否、output許可、IPv6維持を説明する。送信を制限済みとは書かない。"},
         {"content": "`board/cardputerzero/users.txt`と`package/msd-network/launch.c`でfetch 201、Wi-Fi 202、DHCP 203、NTS 204、DNS 205の分離を確認する。専用UIDだけでfilesystem sandboxが完成したとは書かない。"},
-        {"content": "`docs/research/security/network-startup.md`と`docs/design/service-write-audit.md`でS35のnftables、各launcherの再検査、RAMのlease・DUID・状態を説明する。Wi-Fi接続と有線優先は`docs/design/network-connectivity.md`、導入の順序と受入条件は`docs/research/alternatives/network-acceptance.md`を参照する。driverやfirmwareの存在だけで実Wi-Fi接続を確認済みとしない。"}
+        {"content": "`docs/research/security/network-startup.md`と`docs/design/service-write-audit.md`でfirewall、監視子の終了検知、RAMの状態を説明する。`docs/design/network-connectivity.md`の現行方式は有線とWi-Fiの併用。旧来の有線優先待機や、物理Wi-Fiの検証済み動作と混同しない。"}
       ]
     },
     {
@@ -286,7 +286,7 @@
       "page_notes": [
         {"content": "`docs/design/network.md`と`package/msd-dns/launch.c`でloopback Unbound、DNSSEC、専用UIDとRAM cacheを説明する。glibc stubだけの旧構成やDHCP/RA DNSへのfallbackを現行と書かない。"},
         {"content": "`docs/design/network.md`と`docs/experiments/2026-12-09-dns-stage2.md`でDoT providerのprobeと排他切替を説明する。平文DNSへのfallbackや複数providerへの同時転送と混同しない。"},
-        {"content": "`docs/design/network.md`と`docs/research/pending-work.csv`で段階を分ける。段階3のRAM追跡とcheckpoint保存はこのbranchで実装済み。`docs/experiments/2026-12-13-dns-stage3-timefix.md`でfresh A/B各3回と同一diskの再起動採用を確認。初回QEMU失敗1件（548秒）は原因不明。main反映・実機・長期rolloverは未確認で、採用済み基準鍵と自動追跡を混同しない。"}
+        {"content": "`docs/design/network.md`と`docs/experiments/2026-12-13-dns-stage3-timefix.md`で実装済みのRFC 5011のRAM追跡と更新操作中のcheckpointを説明する。QEMUのfresh A/B各3回と再起動後の採用を、長期rollover・実機・LCD・電源断の未確認事項と分ける。初回QEMU失敗1件の原因は不明。"}
       ]
     },
     {
@@ -305,7 +305,7 @@
       "parent": "読み取り専用 rootfs と /data",
       "page_notes": [
         {"content": "`docs/design/write-policy.md`と`AGENTS.md`を根拠に無操作時・progress非表示時のSD書込み禁止と2秒以上かかり得る処理の表示を説明する。例外を無条件の許可として広げない。"},
-        {"content": "`docs/design/data-write-audit.md`と`docs/design/service-write-audit.md`からcomponent別の時機・条件へ案内する。RAMへのlogやcacheと永続storageへの書込みを同一視しない。"},
+        {"content": "`docs/design/data-write-audit.md`と`docs/design/service-write-audit.md`でRAMと永続書き込みを区別する。`docs/experiments/2026-12-22-r54-post-progress-writes.md`の増分0はパスワード変更・回復リセットの表示終了後の観測に限り、操作全体や物理SDの書き込みが0という意味ではない。"},
         {"content": "`docs/design/write-policy.md`と`.agents/skills/product-io-policy/SKILL.md`でboot中だけ英語、起動後は英日併記という区別を示す。consoleの確認でLCDの見え方を確認済みとしない。"}
       ]
     },

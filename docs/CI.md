@@ -10,7 +10,7 @@
 | `release-sign.yml` | `vX.Y.Z` または `vX.Y.Z-rc.N` の push | 公開CAを使い秘密鍵なしで構築し、同じcommit・署名入力・host runtimeのhashを照合したEnvironment `production`の別jobでRAUCの.raucbを署名・検証します。旧tarは配布せず、tag・Releaseは作成しません。 |
 | `publish-dev-image.yml` | PR（常時）、入力変更を含む `main` push、手動 | PRでは常に`dev-image gate`を実行し、入力差分があれば両archを読取専用jobでbuild・検査します。公開ゲートは修正可能なHIGH/CRITICAL脆弱性とHIGH/CRITICALの秘密情報・設定不備が対象です。push・attestationはmain限定の別jobで実行します。手動の`dry_run`とmain以外の実行は公開しません。 |
 | `dev-image-scan.yml` | 開発用OCIの入力変更を含む `main` push、毎週月曜 07:31 UTC、手動実行 | `latest`のindex digestを一度だけ解決し、amd64とarm64を検査します。arch別の選別済みJSONとimage・検査器の情報を保存し、mainでは一つのIssueへ集約します。検出事項では失敗しませんが、片方でも検査失敗・資料欠落なら未確認として失敗します。 |
-| `agent-docs.yml` | PR、`main` への push | エージェント指示ファイルとスキルのシンボリックリンク、および追跡テキストの文字範囲と検査テストを確認するゲートです。 |
+| `agent-docs.yml` | PR、`main` への push | 指示・スキル、追跡テキストの文字範囲、リンク、文書サイズ、実験索引、DeepWiki設定と各検査のテストを実行します。[文書検査](document-validation.md)を参照してください。 |
 | `pins-check.yml` | 毎週月曜、手動実行 | 固定したカーネル tarball SHA・系列、Buildroot、Bootlin ツールチェーン、Buildroot のポイントリリース、CI ツール、Trivy、runner を確認し、Dependabot が扱えない更新や確認不能を「固定版の更新確認」Issue に集約します。更新ありは通知のみ、upstream の通信失敗・未照合はjobを失敗させます。 |
 | `lint.yml` | PR、`main` への push | actionlint、ShellCheck、zizmor を開発用イメージ内で実行し、hadolint と `docker build --check` で開発用 Dockerfile を検査するゲートです。開発用イメージの lint pin は Dockerfile の固定値を使い、zizmor はオフラインで動かします。hadolint は digest 固定イメージを `docker run` で実行します。 |
 | `security.yml` | 全 PR、`main` への push、2時間ごと、手動実行 | OCIでSBOM/VEX/stateを生成し成果物を30日保存。全PRで同一NVD API snapshotのbase/headを比較し、新規修正可能CRITICAL（CVSS v3.x/v4.0が9.0以上）のみ失敗。CVSSv2のみ・修正可否不明は失敗せず、feed鮮度・入力・例外・NVD entryの整合性エラーは失敗。追跡 Issue を更新するのは `main` の定期・手動実行だけです。「製品SBOMの脆弱性監視」Issue に差分をコメントします（自動 close なし）。 |
@@ -70,6 +70,10 @@ Buildroot の post-build は、rootfs-overlay の実行スクリプトが使う�
 [この節の本文](document-validation.md#追跡テキストの文字範囲)へ移しました。
 
 ## ローカル検証と runner の注意
+
+通常のCI起動とは別に、QEMUの版を更新するときは手動でicountを使った比較を行います。[Task 41](experiments/2026-12-22-t41-qemu-icount.md)では11.1.3・11.1.4とも初回起動が600秒で時間切れになり、再起動時間の採否判定には進めませんでした。固定版は11.1.3のままです。
+
+[Task 42](experiments/2026-12-22-t42-host-test-flakes.md)では開発用イメージ内で終了確認の不安定な試験を切り分け、修正後の2試験が各12回成功しました。ホスト上で依存や環境が不足して失敗した試行とは分けて記録しています。
 
 - 【CI で判明】`ubuntu-26.04` runner label は actionlint が認識しない時点がありました。runner image の preview 期間中は GitHub Actions で実際に job が開始できるかを確認します。label が queue されたままの場合、runner を独断で変更せず判断を依頼します。https://github.com/actions/runner-images
 - 【環境固有】Devin VM は `no new privileges` 制約により sudo でホスト依存を追加できません。`sudo: The "no new privileges" flag is set, which prevents sudo from running as root.` が出た場合、この環境でのホスト依存追加と QEMU 実行はブロックされます。Buildroot / QEMU 検証は依存導入済みホストまたは CI で実施します。
