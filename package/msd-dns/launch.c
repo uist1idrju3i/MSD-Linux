@@ -27,6 +27,7 @@
 #include <unistd.h>
 
 #include "policy.h"
+#include "probe-seccomp.h"
 #include "route.h"
 #include "sandbox.h"
 
@@ -291,6 +292,8 @@ static enum probe_result probe_profile(SSL_CTX *ctx, unsigned profile)
 				_exit(127);
 			drop_privileges(0);
 			if (dns_landlock(NULL, 0))
+				isolation_failure();
+			if (dns_probe_seccomp())
 				isolation_failure();
 			unsigned char result = reachable(ctx, &profiles[profile], profiles[profile].addresses[i]);
 			_exit(write(3, &result, 1) == 1 ? 0 : 127);

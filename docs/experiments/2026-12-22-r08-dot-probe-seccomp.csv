@@ -1,0 +1,25 @@
+run_id,phase,probe_result,syscalls_after_landlock,trace_sha256
+baseline-A,public4,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-A,public6,1,brk close connect exit_group fcntl getpid getsockopt madvise openat ppoll read setsockopt socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-A,local4,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-A,local6,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-A,timeout,0,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-A,refused,0,close connect exit_group getsockopt ppoll socket write,810989627f3358512b7f281b4d431d110c035fbfbea3a660f6c1f4b8a4e97522
+baseline-B,public4,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+baseline-B,public6,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+baseline-B,local4,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+baseline-B,local6,1,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+baseline-B,timeout,0,close connect exit_group fcntl getpid getsockopt openat ppoll read setsockopt socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+baseline-B,refused,0,close connect exit_group getsockopt ppoll socket write,3bc8b38370ef2ed1271dba962a913211aac7a208dbfb3a17eb95f7adb9f1a39c
+filtered-A,public4,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-A,public6,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-A,local4,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-A,local6,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-A,timeout,0,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-A,refused,0,close connect exit_group getsockopt ppoll socket write,f824f17e0d23bbda580db6452ce3d85220c1be570ee355b947b0c403e829bce5
+filtered-B,public4,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35
+filtered-B,public6,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35
+filtered-B,local4,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35
+filtered-B,local6,1,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35
+filtered-B,timeout,0,close connect exit_group fcntl getpid getrandom getsockopt openat ppoll read setsockopt socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35
+filtered-B,refused,0,close connect exit_group getsockopt ppoll socket write,a176d4ae1c581d9e2949aaa56e9734e3fdbee04e9cacc622ab1da53511c91b35

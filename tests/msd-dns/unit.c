@@ -4,6 +4,50 @@
 
 #include <dirent.h>
 
+static int probe_seccomp_control(void)
+{
+#if defined(__aarch64__)
+	const struct {
+		unsigned arch;
+		long call;
+		int result;
+		int killed;
+	} cases[] = {
+		{0, SYS_getuid, 205, 0},
+		{AUDIT_ARCH_AARCH64, SYS_getuid, 205, 1},
+		{AUDIT_ARCH_AARCH64, SYS_getpid, 0, 0},
+		{AUDIT_ARCH_ARM, SYS_getpid, 0, 1},
+	};
+	const struct rlimit zero = {0, 0};
+	if (setrlimit(RLIMIT_CORE, &zero))
+		return 1;
+	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+		pid_t pid = fork();
+		if (pid < 0)
+			return 1;
+		if (!pid) {
+			drop_privileges(0);
+			if (dns_landlock(NULL, 0))
+				_exit(2);
+			if (cases[i].arch && (cases[i].arch == AUDIT_ARCH_AARCH64 ?
+			    dns_probe_seccomp() : dns_probe_seccomp_arch(cases[i].arch)))
+				_exit(3);
+			long result = syscall(cases[i].call);
+			_exit((cases[i].result ? result == cases[i].result : result > 0) ? 0 : 4);
+		}
+		int status;
+		if (waitpid(pid, &status, 0) != pid ||
+		    (!cases[i].killed ? (!WIFEXITED(status) || WEXITSTATUS(status)) :
+			     (!WIFSIGNALED(status) || WTERMSIG(status) != SIGSYS)))
+			return 1;
+	}
+	puts("DNS_PROBE_SECCOMP_CONTROLS=1");
+	return 0;
+#else
+	return dns_probe_seccomp() != -1 || errno != EOPNOTSUPP;
+#endif
+}
+
 static int expect_errno(const char *op, int result, int expected)
 {
 	int error = result < 0 ? errno : 0;
@@ -67,6 +111,8 @@ static int sandbox_control(int confined, const char *root, const char *block)
 
 int main(int argc, char **argv)
 {
+	if (argc == 2 && !strcmp(argv[1], "probe-seccomp"))
+		return probe_seccomp_control();
 	if ((argc == 4 || argc == 5) && !strcmp(argv[1], "sandbox-control")) {
 		const char *mode = argv[2];
 		if (!strncmp(mode, "guest-", 6)) {

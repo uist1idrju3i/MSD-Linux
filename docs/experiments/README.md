@@ -1,5 +1,6 @@
 # 実験記録
 
+- [Task 53 / R08のDoTプローブ子のseccomp](2026-12-22-r08-dot-probe-seccomp.md)：TLS接続とDoT応答を採取し、プローブ子の呼び出しを絞る。
 - [Task 53 / R08のseccomp候補調査](2026-12-22-r08-seccomp-survey.md)：システムコールを処理別に調べ、DoTプローブ子を最初の候補にする。製品は未変更。
 - [Task 53 / R08のネットワーク常駐プロセスの権限確認](2026-12-22-r08-network-daemons.md)：firewall検査子の継承FDを閉じ、残りのプロセスは役割ごとに現行の境界を確認する。
 

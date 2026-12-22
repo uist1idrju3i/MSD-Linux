@@ -3,6 +3,7 @@ import ast
 import io
 import json
 import os
+import platform
 import qemu
 from pathlib import Path
 import socket
@@ -56,6 +57,10 @@ class DNS(unittest.TestCase):
         result = subprocess.run([str(self.unit), 'route-open'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('DNS_ROUTE_UNPRIVILEGED=1', result.stdout)
+
+    @unittest.skipIf(platform.machine() == 'aarch64', 'native filter controls require the product guest')
+    def test_probe_seccomp_rejects_unsupported_host_architecture(self):
+        subprocess.run([str(self.unit), 'probe-seccomp'], check=True)
 
     def test_landlock_denies_unlisted_paths_with_same_uid_control(self):
         with tempfile.TemporaryDirectory() as directory:
