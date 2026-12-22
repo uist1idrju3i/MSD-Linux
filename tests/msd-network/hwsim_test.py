@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 
-from hwsim_qemu import ROOT, check_guest, check_wired, evidence_path, wired_usb_method
+from hwsim_qemu import ROOT, check_guard_trace, check_guest, check_wired, evidence_path, wired_usb_method
 
 
 class HwsimResult(unittest.TestCase):
@@ -13,6 +13,22 @@ class HwsimResult(unittest.TestCase):
         self.assertEqual(evidence_path(ROOT / "tests"), "tests")
         external = ROOT.parent / "measure" / "fixture.img"
         self.assertEqual((ROOT / evidence_path(external)).resolve(), external)
+
+    def test_guard_trace_requires_signal_and_reaping_in_each_phase(self):
+        good = b"".join(
+            b"GUARD_TRACE_BEGIN=" + mode + b"\r\n"
+            b"kill(-23, SIGKILL) = -1 ESRCH\r\n"
+            b"wait4(23, NULL, 0, NULL) = 23\r\n"
+            b"GUARD_TRACE_END=" + mode + b"\r\nGUARD_EXIT=" + mode + b":PASS\r\n"
+            for mode in (b"abnormal", b"stop")
+        )
+        check_guard_trace(good)
+        for bad in (good.replace(b"wait4", b"waitid", 1),
+                    good.replace(b"kill(-23", b"kill(23", 1),
+                    good.replace(b"kill(-23", b"kill(-24", 1),
+                    good.replace(b"GUARD_EXIT=stop:PASS", b"GUARD_EXIT=stop:FAIL")):
+            with self.assertRaises(ValueError):
+                check_guard_trace(bad)
 
     def test_usb_method_normal_empty_and_error(self):
         for method in (b"authorized", b"usb-driver-unbind"):

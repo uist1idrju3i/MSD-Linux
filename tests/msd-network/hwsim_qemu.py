@@ -208,7 +208,7 @@ def prepare(build, out):
     return time.monotonic() - start
 
 
-def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False):
+def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False, guard_trace=None):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
@@ -223,6 +223,13 @@ def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False):
     text = (HERE / "hwsim-guest.sh").read_text()
     if wired:
         text = text.split("ap_pid=")[0] + (HERE / "wired-guest.sh").read_text()
+    if guard_trace:
+        checked["/run/hwsim/strace"] = guard_trace
+        checked["/run/hwsim/guard-trace.sh"] = HERE / "guard-trace.sh"
+        text = text.replace("umount /run/hwsim-input",
+                            'cp /run/hwsim-input/strace /run/hwsim-input/guard-trace.sh /run/hwsim/\n'
+                            'chmod 700 /run/hwsim/strace\numount /run/hwsim-input')
+        text = text.replace("# GUARD_EXIT_CHECKS", '. /run/hwsim/guard-trace.sh "$mode"')
     if tcp_bh:
         checked["/run/hwsim/tcp-bh"] = tcp_bh
         checked["/etc/nftables.conf"] = ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"
@@ -292,6 +299,19 @@ def check_guest(text, icmp=False, tcp_bh=False):
             raise ValueError("fixture credential appeared in logs")
 
 
+def check_guard_trace(text):
+    for mode in (b"abnormal", b"stop"):
+        match = re.search(rb"(?m)^GUARD_TRACE_BEGIN=" + mode + rb"\r?\n(.*?)"
+                          rb"^GUARD_TRACE_END=" + mode + rb"\r?$", text, re.DOTALL)
+        reaped = match and re.search(rb"(?m)^wait4\(([1-9]\d*),.+ = \1\r?$", match[1])
+        if not reaped:
+            raise ValueError(f"guard did not reap upstream: {mode!r}")
+        if not re.search(rb"(?m)^kill\(-" + reaped[1] + rb", SIGKILL\)", match[1]):
+            raise ValueError(f"guard did not signal upstream process group: {mode!r}")
+        if b"GUARD_EXIT=" + mode + b":PASS" not in text:
+            raise ValueError(f"guard exit evidence missing: {mode!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, required=True)
@@ -303,9 +323,13 @@ def main():
     parser.add_argument("--icmp", action="store_true")
     parser.add_argument("--tcp-bh", action="store_true")
     parser.add_argument("--wired", action="store_true")
+    parser.add_argument("--slot", choices=("A", "B"), default="A")
+    parser.add_argument("--guard-trace", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
-    if args.wired and (args.icmp or args.tcp_bh):
+    if args.wired and (args.icmp or args.tcp_bh or args.guard_trace):
         parser.error("--wired is a separate acceptance run")
+    if args.guard_trace and (args.icmp or args.tcp_bh or args.prepare_only):
+        parser.error("--guard-trace is a separate acceptance run")
     build, out = args.build.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
@@ -330,6 +354,11 @@ def main():
     icmp = None
     tcp_bh = None
     runtime_fixture = fixture / "fixture.img"
+    if args.guard_trace:
+        runtime_fixture = out / "guard-fixture.img"
+        shutil.copyfile(fixture / "fixture.img", runtime_fixture)
+        run(["mcopy", "-i", runtime_fixture, args.guard_trace, "::strace"])
+        run(["mcopy", "-i", runtime_fixture, HERE / "guard-trace.sh", "::guard-trace.sh"])
     if args.icmp:
         icmp = out / "icmp"
         run([build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror",
@@ -370,6 +399,9 @@ def main():
         files += [HERE / "wired-guest.sh", ROOT / "package/msd-network/wired.h",
                   ROOT / "package/msd-network/cleanup.h"]
         shutil.copyfile(HERE / "wired-guest.sh", out / "wired-guest.sh")
+    if args.guard_trace:
+        files += [args.guard_trace, runtime_fixture, HERE / "guard-trace.sh"]
+    result["slot"] = args.slot
     result["sha256"] = {evidence_path(path): digest(path) for path in files}
     for name in ("hwsim-fixture.c", "hwsim-manage.h", "hwsim-ra.h", "hwsim-busybox.config", "hwsim-hostapd.config", "hwsim-guest.sh", "hwsim_qemu.py"):
         shutil.copyfile(HERE / name, out / name)
@@ -417,7 +449,7 @@ def main():
         credentials.pins = [credentials.pin]
         credentials.passwords = [credentials.password]
     env = dict(os.environ, OUTPUT_DIR=str(build), QEMU_COPY_IMAGE="0",
-               ROOT_DEVICE="/dev/mmcblk0p5", QEMU_EXTRA_APPEND="quiet",
+               ROOT_DEVICE="/dev/mmcblk0p" + ("5" if args.slot == "A" else "6"), QEMU_EXTRA_APPEND="quiet",
                QEMU_EXTRA_ARGS=f"-drive file={runtime_fixture},if=none,id=hwsim,format=raw,readonly=on "
                                "-device usb-storage,drive=hwsim")
     if args.wired:
@@ -432,6 +464,8 @@ def main():
         text = session.admin("hwsim", timeout=1200)
         (out / "guest.log").write_bytes(text)
         check_guest(text, icmp=args.icmp, tcp_bh=args.tcp_bh)
+        if args.guard_trace:
+            check_guard_trace(text)
 
     status, seconds = boot.supervise(
         out / "serial.log", out / "qmp.log",
@@ -443,7 +477,8 @@ def main():
                             for step in ("up", "usb-off", "usb-on", "restored", "disconnect", "offline", "connect", "diagnostics",
                                          "break", "kill", "closed", "restart", "final")}}
                         if args.wired else
-                        {"hwsim": ("/bin/sh", "-c", guest_script(build, fixture, icmp, tcp_bh))}))
+                        {"hwsim": ("/bin/sh", "-c", guest_script(
+                            build, fixture, icmp, tcp_bh, guard_trace=args.guard_trace))}))
     result.update(status=status, seconds=seconds)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"HWSIM_QEMU status={status} seconds={seconds}", flush=True)

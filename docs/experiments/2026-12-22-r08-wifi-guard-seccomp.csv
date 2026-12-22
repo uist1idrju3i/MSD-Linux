@@ -1,0 +1,12 @@
+run_id,variant,repeat,metric,value,unit,valid,note,evidence_sha256
+guard-A-01,A,1,result,1,exit,false,guard-A-01/serial.log: guard argv mismatch,ff14825b0db8d92f2737066572f03816ca2989b11b1f52449d25669e7f7913e1
+guard-A-02-abnormal,A,1,syscalls,close;exit_group;kill;ppoll;unlinkat;wait4;waitid,set,true,guard-A-02/guest.log: abnormal,72d4106aeb6074d49f7bea0aff2947a633fd7c2eddd0f3a4294e25ab66a7bbb1
+guard-A-02-stop,A,1,syscalls,close;exit_group;kill;ppoll;rt_sigreturn;unlinkat;wait4;waitid,set,true,guard-A-02/guest.log: stop,72d4106aeb6074d49f7bea0aff2947a633fd7c2eddd0f3a4294e25ab66a7bbb1
+guard-B-01,B,1,result,1,exit,false,guard-B-01/serial.log: guard argv mismatch,ae0ea7205db0e7c259eb915906c7013562b0a67aad87995d3e7c3b4904365678
+guard-B-02-abnormal,B,1,syscalls,close;exit_group;kill;ppoll;unlinkat;wait4;waitid,set,true,guard-B-02/guest.log: abnormal,9b1d1352ad6d4925eb630d481df0895deb6e279f96cf23bbc8d966a278e40afe
+guard-B-02-stop,B,1,syscalls,close;exit_group;kill;ppoll;rt_sigreturn;unlinkat;wait4;waitid,set,true,guard-B-02/guest.log: stop,9b1d1352ad6d4925eb630d481df0895deb6e279f96cf23bbc8d966a278e40afe
+host-container-candidate,candidate,1,result,1,exit,true,"final-network-dev.log: 82 tests, 16 failures, 3 errors",7f2f79a9eb9a027b57c341636c33f637c34b4e485194ff6af06a65bf597781fc
+host-container-main,main,1,result,1,exit,true,"main-network-dev.log: 82 tests, same 16 failures and 3 errors",9215e008686f8d2b04e685b5697ae4fa5f450d7d91bbdff783f79acfe48762e7
+host-container-main-environment,main,1,uid,1000,uid,true,main-network-environment.log: /run not writable and OpenSSL header available,503feb6cdd8af75affa1fa23250be00fde1116d0f964c7bfc98ff7495ba3b366
+host-container-main-root,main,1,result,0,exit,true,main-network-root-control.log: 5 selected tests passed,9caf0b7d21c4d3c6090de09a1cc721715b1d26a1af4d451d50fa8912bd4488c6
+host-native-candidate,candidate,1,result,1,exit,true,"final-network-tests.log: 82 tests, 16 failures, 4 errors including missing OpenSSL header",c92b8f5f3f7e2da8ff11a46a5c4937a016e6c7a4468d3e24148623d525d44675
