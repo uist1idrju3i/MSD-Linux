@@ -97,7 +97,7 @@ backlightの根拠は
 | 項目 | 既定・現在値の根拠 | 効果・副作用 | 検証 | 推奨 |
 |---|---|---|---|---|
 | watchdog | `S01msd-watchdog`: `-T 15 -t 5` | 一次: 5秒間隔でkeepalive。延長は障害検知を遅らせる | timeout/再起動はQEMU、電力は実機 | 安全条件を決めず延長・停止しない |
-| firewall monitor | `package/msd-network/monitor.c:main`の通常loopで`poll(...,50)` | 最大待ち50ms。推測: 無イベント時にも約20回/秒のtimeout経路がある | イベントと停止期限はQEMU、wake-up/電力は実機 | fd中心の待機への変更候補。ただし子の死亡・改変検出の期限を維持 |
+| firewall monitor | `package/msd-network/monitor.c:main`の通常loopで`pidfd`と`ppoll` | 子の終了を通知で受け取り、旧50 ms周期のtimeoutをなくす。firewall検査の期限は変更しない | [Task 70のQEMU比較](../../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)。CPUの復帰と電力は実機で未測定 | 検査子の終了待ちは通常待機と区別 |
 | Wi-Fi manager | `wifi.c:server`で`WIFI_SECOND`単位のpolicy検査とpoll | 最大1秒待ち。制御応答・retry上限と連動 | QEMU/実機 | netlink/controlのeventとdeadlineへ統合する案を別件で検討 |
 | launch guard、終了待ち | `guard.h`等の50ms poll、各stop処理 | 実行中の役割によって周期・一時処理が異なる。全pollを常時wake-upとは数えない | host/実機のtrace | 親子のlifelineとfail-closedを維持して測定 |
 | NTPsec 1.2.6 | `include/ntp.h`: minpoll=6、maxpoll=10。`msd-time.conf`はNTS/iburst、poll指定なし | 一次: 通常のpoll範囲は64〜1024秒。iburst、再接続、NTS key交換は別 | 通信はQEMU、精度/電力は実機 | 時刻精度を決めてからpollを比較。NTSを切らない |
