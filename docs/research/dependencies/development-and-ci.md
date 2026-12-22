@@ -6,6 +6,8 @@
 
 ## 2026-12-07の開発image更新
 
+固定版と11.1.4を同じ製品イメージで[追試](../../experiments/2026-12-22-t41-qemu-icount.md)した。両版が初回起動で時間切れになったため、二分探索には進まず、固定版を維持する。
+
 Debian snapshot・base digestを更新し、QEMUは11.1.3を維持する。11.1.4はicount timeoutにより既知の保留とした。[全中間履歴の分類と採否](dev-image-20261207.md)、[実験と新旧比較](../../experiments/2026-12-07-dev-image-update.md)、[当時の245件のAPT一覧](development-apt-20261207.csv)を参照。以下の231件と当時のscanner結果は履歴として保持する。
 
 ## 2026-11-26のhost試験用header追加
