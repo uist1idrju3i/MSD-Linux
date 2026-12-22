@@ -20,6 +20,12 @@
 
 現行sourceは`ee661c7d27392af886367ebb688fdbf40ca63bee`、参考生成物はBUILD_ID `922816928c5637fbdc07020dd445f109b7a90ff4-dirty`の旧測定用build。参考configのSHA-256はBuildroot `ffd3ae70f7b2fb7f08325192afc72ba562cc8ca6163ce6ae7e053a7de87a5365`、Linux `bf785f82835a3d139349735ab36a8b6c2901bc820bcacab88f5045cd2aabbdb2`、BusyBox `4f0f6ccc63f18b626f43a6270a3eddf23e6deca76fae5bad45ebfcfc41769e34`。本Dでは新規config正規化・buildをせず、古い生成物を最新mainの実効値とは呼ばない。
 
+## 現行の採用と保留
+
+現在の固定版は[Buildroot 2026.11とBootlin 2026.08-1](buildroot-202611.md)。製品と開発用で異なる設定は[段階3の生成物と試験](../../experiments/2026-12-18-t57-stage3-verification.md)と[ユーザー空間の構成](userspace.md)を参照する。下の表にある「現在の指定」は2026-12-07監査時の参考値であり、最新の製品構成には使わない。
+
+段階4で採用した4 KiBのスタック探査は`msd-data-unlock`とDNSの対象ヘルパーに限る。カーネルの割付時／解放時のゼロ化、ページテーブル検査、候補sysctl、最適化や圧縮の候補は未採用。自動変数のゼロ初期化の全体適用も[試験結果](../../experiments/2026-12-19-t57-stage4-auto-var-init.md)を踏まえ見送った。カーネルの[A/B回帰検査](../../CI.md#sbomvexカーネル設定)が通っても、既存のFAILが解消したことや実機で動作したことを示さない。
+
 ## 共通のcompile switch
 
 | 群 | 検討記録 | 現在の指定・参考値 | 未検討・未証明 | 安全・容量・性能の候補 |

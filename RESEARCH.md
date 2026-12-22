@@ -24,12 +24,13 @@ MSD/Linux は Muromi Software Distribution / Linux の略で、開発場所の�
 
 | 層 | 方針 |
 |---|---|
-| ビルド | Buildroot 2026.11、BR2_EXTERNAL として管理（Yocto への移行は検討の結果見送り） |
+| ビルド | Buildroot 2026.11、Bootlin 2026.08-1。BR2_EXTERNALで管理（Yoctoへの移行は見送り）。[部品の採否と設定](docs/research/component-options/README.md)を参照 |
 | カーネル | Raspberry Pi `rpi-6.18.y` を基準にし、コミットを固定 |
 | 起動 | Raspberry Pi firmware と `autoboot.txt` / `tryboot` による A/B を調査・実装する。CM0 実機で要検証 |
 | rootfs | 現行は読み取り専用 SquashFS + zstd。EROFS は比較候補であり、実機での採否試験は未実施 |
 | 可変データ | 現行はLUKS2上の `/data` Btrfsと `/etc` のtmpfs overlay。電断耐性・寿命は実機で確認する |
 | UI | ST7789V3 の LCD に fbcon を使う CLI と、TCA8418 内蔵キーボード |
+| 無線 | Wi-FiのSDIOを維持し、[初期リリースではBluetoothを使わない](docs/experiments/2026-12-22-t79-no-bluetooth.md)。実機での無線動作やBluetooth部の電源状態は未確認 |
 
 ## ハードウェア
 

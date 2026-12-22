@@ -6,6 +6,19 @@
 
 選択されたtarget 18件の機能と、compilerやlibcの役割は以下に整理した。各版・レシピ・下位設定の場所は[package台帳](packages.csv)、条件分岐後の引数は[package変数](package-variables.json)にある。台帳はSBOMの`bom-ref`で対応づけ、同名のhost版とtarget版を区別する。
 
+このページの調査表と個別節は段階3より前の記録。現在の製品については、直下の出荷構成と[段階3の生成物・試験記録](../../experiments/2026-12-18-t57-stage3-verification.md)を参照する。
+
+## 段階3以降の出荷構成
+
+| 対象 | 製品の指定と開発用との差 |
+|---|---|
+| BusyBox | [共通fragment](../../../board/cardputerzero/busybox.fragment)で不要なサーバー・定期実行とextの作成機能を除外し、[製品fragment](../../../board/cardputerzero/busybox-product.fragment)で圧縮・展開用appletをさらに除外する。製品のBusyBoxは0755で、`passwd`は`msd-auth`を使う。 |
+| ストレージ | 製品ではtarget e2fsprogsを選ばない。hostの生成用ツールとは別。LVM2の標準ツール、Btrfsの変換、cryptsetupの外部tokenとLUKS2再暗号化を無効にする。LUKS2の解錠とBtrfsによる`/data`は維持する。 |
+| OpenSSL | 固定Buildrootの3.5.10を使う。製品からCLIと不要な旧機能を除く。開発用ではCLIを維持する。[現行設定](openssl-minimal.md)と[更新の署名検証](../../RAUC-PKI.md)を参照。 |
+| 診断コマンド | [削減設定](../../../board/cardputerzero/reduction.mk)と[生成処理](../../../board/cardputerzero/post-build.sh)で、製品のlibv4lのplugins・wrappersやzstd CLI、不要なGLib/GIコマンドなどを減らす。カメラ・IR確認用の4コマンドは残す。 |
+
+## 段階3より前の調査表
+
 packageの機能は、そのpackageが提供できる範囲である。配布rootfsへの全commandの収録、全optionの利用、実機動作を意味しない。kernel・firmware・M5は[別の本文](kernel-firmware.md)、host側は[生成ツール](host-image.md)を参照する。
 
 | target component | 機能と設定面 | 現行の要点・確認が必要なこと |

@@ -130,7 +130,7 @@ monitorは有線readyでもWi-Fiと共通dhcpcdを起動し、link変化でWi-Fi
 有線のmetricは100、Wi-Fiは600を設定する。同じ宛先prefixでは有線を優先するが、
 metricは送信禁止ではない。新規通信は残っている経路を使い、既存TCP接続の切断は許容する。
 gatewayだけが通じない状態には対応せず、定期的な到達性検査を加えない。
-Wi-Fiの省電力とroamingは変更せず、Bluetoothを残す。画面の省電力も変更しない。
+併用の導入時はWi-Fiの省電力、roaming、画面の省電力を変更しなかった。Bluetoothは後に[初期リリースから除外](../experiments/2026-12-22-t79-no-bluetooth.md)した。
 
 有線状態の照会はstatusの表示に限る。既存のroot:202 socketでifindexを返し、
 有線policyの世代や待機・復帰の通知は持たない。表示用照会は接続の許否に使わない。

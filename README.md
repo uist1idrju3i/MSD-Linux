@@ -24,7 +24,7 @@ CardputerZero を、電源を入れたらすぐに使えて、乱暴に扱って
 | 柱 | 方針 | 主な手段 |
 |---|---|---|
 | すぐ使える | 電源を入れてからキーボード入力を受け付けるまでの時間を短くします。終点の定義と測定方法は RESEARCH に従い、改善は実測で確かめます。 | firmware とカーネルの設定の最適化、起動に不要なドライバの遅延ロード、軽量な init |
-| 電源断で壊れない | 電池切れやケーブルの抜けでいつ電源が落ちても、次の起動で同じ状態に戻れるようにします。 | 読み取り専用の SquashFS rootfs、書き込みを LUKS2上のBtrfs `/data` に限定、microSD の消去単位を考慮したパーティション配置 |
+| 電源断に備える | 読み取り専用のrootfsとA/B更新で、起動用の領域を保護します。実機での電源断からの復旧は未確認です。 | SquashFS、LUKS2上のBtrfs、[書き込みの規則](docs/design/write-policy.md) |
 | 更新に失敗しても戻れる | 新しいイメージは試験起動し、ヘルスチェックに合格したときだけ確定します。起動できなければ、前のスロットへ自動で戻ります。 | A/B の 2 スロット、Raspberry Pi firmware の `tryboot` と `autoboot.txt`、RAUCと`msd-rauc-update` |
 | ハードウェアをすべて使える | 速さや軽さのために機能を削りません。LCD、キーボード、音声、センサー、RTC、電池、IR、カメラ、無線、USB、Ethernet、HDMI、拡張端子を利用できる状態に保ちます。 | 起動に必須のものだけ組み込み、ほかはモジュールとして必要時に読み込む |
 | 費用に見合うセキュリティ | OpenBSDの最小特権・特権分離と放棄・多層防御・安全な既定値・単純さを設計の基本にします。取り外せるmicroSDと、独立した起動時の信頼点を確認できていないBCM2837を前提に脅威を分け、効果・起動時間・メモリ・保守費用を測って採用します。 | 署名更新、module署名、RO rootfsとmount保護を基礎に、serviceごとのUID・device・書込み・通信の最小化と、通信開始前のpolicy強制を設計。実装・未実装の区別は[権限設計](docs/research/security/README.md) |
@@ -50,7 +50,7 @@ CI とは別に、QEMU で実験を重ねています。watchdog による再起
 |---|---|
 | ビルド | Buildroot 2026.11 |
 | カーネル | Raspberry Pi `rpi-6.18.y` |
-| rootfs/data | Zstandard圧縮の読み取り専用SquashFS。書き込み領域はLUKS2+Btrfsの`/data`（data/metadata DUP、xxhash64、zstd） |
+| rootfs/data | Zstandard圧縮の読み取り専用SquashFS。利用者のデータはLUKS2+Btrfsの`/data`（data/metadata DUP、xxhash64、zstd）に置きます。更新時のslot・起動選択への書き込みは別です。 |
 | zram | built-in、RAM約50%、zstd優先。console開始後にbackgroundで有効化 |
 | A/B 更新 | RAUCとRaspberry Pi `autoboot.txt`・`tryboot`への接続を実装。実機での確認は未実施 |
 
@@ -170,7 +170,7 @@ GPL-2.0 の全文は [LICENSE](LICENSE) にあります。ソースコードや�
 | `bmi270-init-data.fw` | **unknown**。vendor のファイルにライセンス表記がなく、linux-firmware の `WHENCE` にも BMI270 用 firmware の記載を確認できませんでした。別ファイルの BMI260 firmware に記載された BSD-3-Clause は、このファイルの根拠にはなりません。 |
 | `tca8418_keypad_m5stack_keymap.map` | **unknown**。vendor のファイルに著作権・ライセンス表記がなく、README や確認した履歴にも記載がありません。 |
 | Raspberry Pi GPU firmware | `boot/LICENCE.broadcom` に従います。Buildroot 2026.11 の `rpi-firmware.mk` は `BSD-3-Clause` と記載しますが、実際の同ファイルは Raspberry Pi または認定派生機器での利用を条件とするバイナリ再配布条件です。 |
-| Wi-Fi / Bluetooth firmware | Buildroot 2026.11 の `brcmfmac_sdio-firmware-rpi.mk` は `PROPRIETARY`、ライセンスファイル名を `LICENSE` としています。GPL のリポジトリライセンスとは別に、同梱バイナリ固有の条件が適用されます。 |
+| Wi-Fi firmware | Buildroot 2026.11 の `brcmfmac_sdio-firmware-rpi.mk` は `PROPRIETARY`、ライセンスファイル名を `LICENSE` としています。GPL のリポジトリライセンスとは別に、同梱バイナリ固有の条件が適用されます。初期リリースにBluetooth firmwareは含めません。 |
 | 配布イメージ | GPL 対象ソフトウェアに対応するソースコードを提供できるようにします。今後イメージを公開するときは、Buildroot の `make legal-info` の出力も各イメージに添付する方針です。出力と実際のソース提供要件を照合し、配布物ごとに確認します。 |
 
 この注意書きは法的助言ではありません。各コンポーネントのライセンスと配布条件を確認してから利用・再配布してください。

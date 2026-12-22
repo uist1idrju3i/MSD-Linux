@@ -24,7 +24,7 @@
 | RAUC導入の承認済み契約 | [slot・tryboot・PKI・PR分割](design/rauc-update-contract.md) | 導入時の分割と受入境界。writer移行は実装済み、実機は未確認 |
 | 更新入口と通信の認可 | [RAUC更新入口](design/rauc-update-entry.md) | local／限定HTTPS、同意・中断・NTS gate |
 | 通信開始前のfirewall・権限分離 | [network security](research/security/network.md)・[通信開始の検査](research/security/network-startup.md) | 受信・転送の既定拒否と、専用UID・起動gate |
-| networkとDNS | [network・DNS設計](design/network.md)・[Wi-Fi接続と有線・無線の切替](design/network-connectivity.md) | loopback Unbound、DoT・DNSSECと排他的provider切替。RFC 5011は未実装・作業中断中 |
+| networkとDNS | [network・DNS設計](design/network.md)・[Wi-Fi接続と有線・無線の併用](design/network-connectivity.md) | loopback Unbound、DoT・DNSSEC、排他的provider切替、RFC 5011のRAM追跡と更新操作中の保存 |
 | 信頼時刻とRTC | [時刻同期](design/time-sync.md) | NTS quorum、概略時刻gate、system時刻とkernel同期の区別 |
 | kernelの診断入口・tmpfs | [kernel強化](design/kernel-security.md) | syscall・debugfs・SysRqとnoexec。実機未確認 |
 | login・sudo・password復旧 | [認証設計](design/r02-login.md)・[認証の書込み](design/auth-write-policy.md) | 実装済みPR2/R03と、PR1時点の記録を区別 |

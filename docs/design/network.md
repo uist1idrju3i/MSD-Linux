@@ -186,8 +186,8 @@ NETLINK_ROUTEのkernel通知をまとめて1件の保留とし、検査完了後
 
 ## 段3のRFC 5011
 
-状態: このbranchで実装済み。[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)でfresh A/B各3回と同一diskの再起動採用を確認した。
-初回QEMU失敗1件（548秒）は原因不明。main反映・長期rollover・実機の確認とは区別する。
+状態: [#374](https://github.com/uist1idrju3i/MSD-Linux/pull/374)でmainに実装済み。[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)でfresh A/B各3回と同一diskでの再起動後の採用を確認した。
+初回QEMU失敗1件（548秒）は原因不明。長期rolloverと実機は未確認。
 
 `auto-trust-anchor-file`は`/run/msd-dns/anchor/root.key`だけを指す。
 UID/GID 205が0700 directory内の0600 fileを更新し、provider再起動ではRAM状態を保つ。
