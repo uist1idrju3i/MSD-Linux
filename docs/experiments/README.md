@@ -1,5 +1,6 @@
 # 実験記録
 
+- [Task 71 / 開発用イメージの電力・無線調査ツール](2026-12-22-t71-dev-image-power-tools.md)：固定APTで追加した8件と両CPUの起動確認。製品は未変更。
 - [Task 70 / firewall監視の周期待ち](2026-12-22-t70-firewall-monitor-pidfd.md)：`pidfd`化の前後で通常待機と障害時の停止を比較。
 
 - [R54のパスワード変更と回復リセット後の書き込み](2026-12-22-r54-post-progress-writes.md)：表示終了後のSD全体、データ区画、暗号化解除後の書き込みをQEMUで測る。
