@@ -52,7 +52,7 @@
       "title": "ビルドシステム",
       "purpose": "Buildroot外部ツリーの入力と生成物、製品・開発構成の違いを説明する",
       "page_notes": [
-        {"content": "`docs/BUILD.md`と`configs/msd_cardputerzero_defconfig`を根拠に構築手順を説明する。過去のBuildroot版を現行の固定版として示さない。"},
+        {"content": "`docs/BUILD.md`と`configs/msd_cardputerzero_defconfig`で構築手順を案内する。`docs/research/component-options/userspace.md`で段階3以降の出荷構成と開発用の違いを確認する。"},
         {"content": "`external.desc`、`external.mk`、`Config.in`からpackageとboardの接続を説明する。vendor内部を書き換える構築方法は案内しない。"},
         {"content": "`docs/design/r02-login.md`で製品と開発profileの認証を分ける。開発用root loginを製品の既定値にしない。"}
       ]
@@ -73,7 +73,7 @@
       "parent": "ビルドシステム",
       "page_notes": [
         {"content": "`board/cardputerzero/linux.fragment`と`docs/design/kernel-security.md`から組込み・module・強化設定を説明する。設定値だけを実機動作の証明にしない。"},
-        {"content": "`docs/research/security/kernel-hardening-2026-12.md`で採否と確認範囲を示す。過去の無効設定一覧を現行kernelの一覧として流用しない。"},
+        {"content": "`docs/CI.md`と`docs/research/security/kernel-hardening-2026-12.md`でA/Bの強化回帰検査を説明する。`docs/research/component-options/audit-gaps.md`で採用と保留を区別し、回帰検査の成功を既存FAILの解消と混同しない。"},
         {"content": "`docs/research/boot/kernel-comparison.md`と`docs/research/boot/kernel-size.md`の比較は測定時の構成で読む。小型化と安全性を同じ指標で断定しない。"}
       ]
     },
@@ -157,7 +157,7 @@
       "purpose": "QEMUの既定構成、A/B試験と認証、実機では別に確かめる範囲を説明する",
       "page_notes": [
         {"content": "`docs/BUILD.md`で既定raspi3ap・512 MiB・CM0 DTB、ASB patchとraspi3bへの切替を説明する。raspi3bを既定と書かない。"},
-        {"content": "`board/cardputerzero/qemu/test-boot.sh`と`board/cardputerzero/qemu/test-ab.sh`でslotごとの試験を説明する。製品userと開発rootのmodeを混同しない。"},
+        {"content": "`board/cardputerzero/qemu/test-boot.sh`と`board/cardputerzero/qemu/test-ab.sh`でslotごとの試験を説明する。通常CIの起動試験と`docs/experiments/2026-12-22-t41-qemu-icount.md`の手動比較を区別する。"},
         {"content": "`docs/BUILD.md`と`docs/design/r02-login.md`で認証の確認範囲と周辺機器の未確認を示す。LCD・keyboard・I2C・firmware tryboot・実機電源断を検証済みとしない。"}
       ]
     },
@@ -204,7 +204,7 @@
       "purpose": "repoと外部部品のlicense、配布時の確認とlegal-infoを案内する",
       "parent": "概要とプロジェクトの目的",
       "page_notes": [
-        {"content": "`LICENSE`と`docs/README.md`を根拠にlicenseの案内を作る。repoのlicenseを全vendor・firmwareに一律適用しない。"},
+        {"content": "`LICENSE`と`README.md`を根拠に配布条件を案内する。同梱するWi-Fi firmwareには固有の条件があり、Bluetooth firmwareは初期リリースに含めない。"},
         {"content": "`docs/BUILD.md`と`.github/workflows/build.yml`からlegal-infoの生成箇所へ案内する。生成の成功だけで配布要件をすべて満たしたと断定しない。"},
         {"content": "`.agents/skills/vendor-update/SKILL.md`で依存更新時のlicense確認を説明する。過去の調査結果だけで新しい版の条件を保証しない。"}
       ]
@@ -215,7 +215,7 @@
       "parent": "ビルドシステム",
       "page_notes": [
         {"content": "`docker/README.md`と`docker/msd-dev`を根拠に使い方を説明する。hostの任意のtool版を固定環境と同等と扱わない。"},
-        {"content": "`docker/msd-dev.Dockerfile`と`docker/debian.sources`で依存とsnapshotの固定を説明する。vendor内部の直接編集を環境修復として案内しない。"},
+        {"content": "`docker/msd-dev.Dockerfile`と`docker/debian.sources`で依存とsnapshotの固定を説明する。`docs/research/dependencies/development-and-ci.md`の電力・無線調査ツールは開発用であり、製品rootfsへの追加ではない。"},
         {"content": "`.github/workflows/publish-dev-image.yml`と`.github/workflows/dev-image-scan.yml`で公開gateと監視を分ける。開発imageの検査を製品SBOMの検査と混同しない。"}
       ]
     },
