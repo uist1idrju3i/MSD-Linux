@@ -153,6 +153,9 @@ disconnect後のretryでは接続できず、connectで資格情報を入れ直�
 [PMTU・拒否の実測](../experiments/2026-12-14-p1-icmp.md)を参照する。
 
 rootの`msd-firewall-monitor`が`NFNLGRP_NFTABLES`を購読する。
+Wi-FiとDHCPの監視子は`pidfd`で見張る。終了通知が来た場合や
+`pidfd`を取得できない場合は、lifelineを閉じて子を停止・回収する。
+[Task 70の比較](../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)を参照。
 network起動時、connect開始時、明示retry前、nftablesの各変更通知で
 `msd-firewall check`を実行する。markerだけの判定には置き換えない。
 入口はmsd-network packageのC実行fileである。readyが通常fileで、

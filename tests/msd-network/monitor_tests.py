@@ -111,11 +111,12 @@ class Monitor(unittest.TestCase):
         self.pids = [int((self.root / f"{mode}.{kind}").read_text())
                      for mode in ("wifi", "dhcp") for kind in ("pid", "worker")]
 
-    def spawn(self):
+    def spawn(self, pidfd_failure=False):
+        extra = {"PIDFD_TEST_FAILURE": str(self.root / "pidfd-failure")} if pidfd_failure else {}
         self.process = subprocess.Popen([self.monitor], pass_fds=[self.reader.fileno(), self.routes.fileno()],
             env=dict(os.environ, LD_PRELOAD=str(self.fault), FIREWALL_TEST_FD=str(self.reader.fileno()),
                      ROUTE_TEST_FD=str(self.routes.fileno()), ROUTE_TEST_STATE=str(self.root / "wired"),
-                     ROUTE_TEST_FAILURES=str(self.root / "dump-failures")),
+                     ROUTE_TEST_FAILURES=str(self.root / "dump-failures"), **extra),
             stderr=subprocess.PIPE)
 
     def test_initial_dump_retries_two_interruptions(self):
@@ -219,6 +220,36 @@ class Monitor(unittest.TestCase):
         self.start()
         self.process.kill()
         self.stopped()
+
+    def test_child_exit_stops_remaining_guard_and_cleans_network(self):
+        self.start()
+        worker = int((self.root / "wifi.pid").read_text())
+        os.kill(worker, signal.SIGKILL)
+        self.stopped()
+        self.assertFalse((self.root / "guard/control").exists())
+
+    def test_second_pidfd_failure_reaps_both_children_and_removes_listener(self):
+        self.spawn(pidfd_failure=True)
+        self.assertEqual(self.process.wait(timeout=5), 1)
+        children = (self.root / "pidfd-failure").read_text().splitlines()
+        self.assertEqual(len(set(children)), 2)
+        for pid in children:
+            self.assertFalse(Path(f"/proc/{pid}").exists())
+        self.assertFalse((self.root / "guard/control").exists())
+
+    def test_all_stop_signals_interrupt_idle_wait(self):
+        for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM):
+            with self.subTest(signal=number):
+                self.start()
+                self.process.send_signal(number)
+                self.stopped()
+                self.assertFalse((self.root / "guard/control").exists())
+                self.process.stderr.close()
+                self.process = None
+                self.pids = []
+                (self.root / "flushes").unlink()
+                for mode in ("wifi", "dhcp"):
+                    (self.root / f"{mode}.worker").unlink()
 
     def test_flush_failure_still_stops_daemons_and_attempts_both_families(self):
         self.start()

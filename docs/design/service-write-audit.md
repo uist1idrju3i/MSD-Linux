@@ -83,7 +83,7 @@ tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、me
 
 | 経路 | 現行の到達条件と書き込み先 | 判定・残る範囲 |
 |---|---|---|
-| firewall | markerは/run | [S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)。SD writeなし |
+| firewall | markerと監視の制御ソケットは/run | [S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)。通常待機の書き込みは[Task 70の比較](../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)を参照 |
 | syslogd / klogd | S01syslogdとS02klogdが起動。default引数は空で、klogd→syslogd→`/var/log/messages`、rotation先も同じdirectory | QEMUのprocess一覧で両daemonを確認。RAM配置を維持し、設定変更後の外部log先は再確認します |
 | crond | 製品はcrondとcrontabを無効化し、S50crondを生成しません | cronによる書き込み経路はありません |
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |

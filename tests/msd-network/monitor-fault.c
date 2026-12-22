@@ -7,6 +7,7 @@
 #include <net/if.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/pidfd.h>
 #include <sys/socket.h>
 #include <unistd.h>
 static int source = -1, watched = -1;
@@ -14,6 +15,7 @@ static int route_source = -1, route_listener = -1;
 static unsigned char route_fds[4096];
 static char route_state[512];
 static char dump_failures[512];
+static char pidfd_failure[512];
 struct if_nameindex *if_nameindex(void)
 {
     static struct if_nameindex names[] = {{1, "lo"}, {2, "wlan0"}, {3, "eth0"}, {4, "veth0"}, {0, NULL}};
@@ -30,6 +32,21 @@ __attribute__((constructor)) static void setup(void)
     if (value) snprintf(route_state, sizeof(route_state), "%s", value);
     value = getenv("ROUTE_TEST_FAILURES");
     if (value) snprintf(dump_failures, sizeof(dump_failures), "%s", value);
+    value = getenv("PIDFD_TEST_FAILURE");
+    if (value) snprintf(pidfd_failure, sizeof(pidfd_failure), "%s", value);
+}
+int pidfd_open(pid_t pid, unsigned int flags)
+{
+    int (*original)(pid_t, unsigned int) = dlsym(RTLD_NEXT, "pidfd_open");
+    FILE *file = *pidfd_failure ? fopen(pidfd_failure, "a+") : NULL;
+    if (file) {
+        fseek(file, 0, SEEK_END);
+        int fail = ftell(file) > 0;
+        fprintf(file, "%ld\n", (long)pid);
+        fclose(file);
+        if (fail) { errno = EMFILE; return -1; }
+    }
+    return original(pid, flags);
 }
 int socket(int domain, int type, int protocol)
 {
