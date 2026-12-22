@@ -1,8 +1,12 @@
 # 開発環境とCIの依存監査
 
+## 2026-12-22の開発用調査ツール追加
+
+固定snapshotを変えずに `powertop`、`linux-cpupower`、`iw` を最終stageに追加する。版、追加依存、license、検査範囲は[新旧比較](../../experiments/2026-12-22-t71-dev-image-power-tools.md)を参照。追加したAPTパッケージも、既存の両CPUの開発用イメージ監視で検査する。
+
 ## 2026-12-07の開発image更新
 
-Debian snapshot・base digestを更新し、QEMUは11.1.3を維持する。11.1.4はicount timeoutにより既知の保留とした。[全中間履歴の分類と採否](dev-image-20261207.md)、[実験と新旧比較](../../experiments/2026-12-07-dev-image-update.md)、[現行245件のAPT一覧](development-apt-20261207.csv)を参照。以下の231件と当時のscanner結果は履歴として保持する。
+Debian snapshot・base digestを更新し、QEMUは11.1.3を維持する。11.1.4はicount timeoutにより既知の保留とした。[全中間履歴の分類と採否](dev-image-20261207.md)、[実験と新旧比較](../../experiments/2026-12-07-dev-image-update.md)、[当時の245件のAPT一覧](development-apt-20261207.csv)を参照。以下の231件と当時のscanner結果は履歴として保持する。
 
 ## 2026-11-26のhost試験用header追加
 

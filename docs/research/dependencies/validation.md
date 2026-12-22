@@ -1,8 +1,12 @@
 # 一覧の検証記録
 
+## 2026-12-22の開発用調査ツール
+
+[Task 71の新旧比較](../../experiments/2026-12-22-t71-dev-image-power-tools.md)に、固定snapshotから追加した行と、各CPUの全一覧を照合するための情報を記録した。
+
 ## 2026-12-07の追加棚卸し
 
-[現行のCSV](development-apt-20261207.csv)と[JSON](development-apt-20261207.json)は、実imageの245 packageについて同じfieldを持つ。`dev-image-inventory.py collect`で生成し、copyrightのSHA-256を含む全rowの一致を照合する。以下の再照合コードが扱う231件の旧台帳は書き換えない。
+[当時のCSV](development-apt-20261207.csv)と[JSON](development-apt-20261207.json)は、実imageの245 packageについて同じfieldを持つ。`dev-image-inventory.py collect`で生成し、copyrightのSHA-256を含む全rowの一致を照合する。以下の再照合コードが扱う231件の旧台帳は書き換えない。
 
 ## 対象と判定
 

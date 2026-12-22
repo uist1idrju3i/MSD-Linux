@@ -107,7 +107,10 @@ backlightの根拠は
 ## 追加package
 
 全Buildroot公開symbolは[network全表](power-network-options.csv)へ含めた。
-容量・RAM・起動時間は測定していない。下の採否は推奨であり、今回は追加しない。
+下表の最初の3件は開発用イメージだけに採用した。残り2件は追加しない。
+Debianの実際の版、依存、容量および確認範囲は
+[Task 71](../../experiments/2026-12-22-t71-dev-image-power-tools.md)に記録した。
+製品のRAM使用量・起動時間は測定していない。
 
 | package | 固定版・存在・現在 | 推奨先 | 理由・副作用 |
 |---|---|---|---|
