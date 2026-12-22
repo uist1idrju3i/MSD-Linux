@@ -264,19 +264,25 @@ class ReleaseSigning(unittest.TestCase):
         alias.unlink()
         alias.symlink_to("../cypress/cyfmac43439-sdio.bin")
         put(base / "cypress/cyfmac43439-sdio.bin", "retained CYW43439")
-        optional = base / "brcm/BCM43430A1.raspberrypi,0-compute-module.hcd"
-        optional.symlink_to("../synaptics/SYN43430A1.hcd")
-        put(base / "synaptics/SYN43430A1.hcd", "retained optional link target")
+        optional = base / "brcm/brcmfmac43439-sdio.raspberrypi,0-compute-module.bin"
+        optional.symlink_to("../cypress/cyfmac43439-sdio.bin")
         put(base / "brcm/brcmfmac43455-sdio.bin", "unused")
         put(base / "brcm/brcmfmac43455-sdio.raspberrypi,4-model-b.bin", "unused")
         put(base / "brcm/BCM4345C0.hcd", "unused")
+        hcds = [base / "brcm" / f"{name}.hcd" for name in ("BCM4343A2", "BCM43430A1", "BCM43430B0")]
+        for hcd in hcds:
+            put(hcd, "not shipped")
+        hcd_alias = base / "brcm/BCM43430A1.raspberrypi,0-compute-module.hcd"
+        hcd_alias.symlink_to("../synaptics/SYN43430A1.hcd")
+        put(base / "synaptics/SYN43430A1.hcd", "not shipped")
         put(base / "cypress/cyfmac43455-sdio.bin", "unused")
         put(base / "synaptics/SYN43430B0.hcd", "unused")
         put(base / "brcm/unrelated.dat", "preserved")
         removed = FIRMWARE.prune(self.target)
-        self.assertEqual(len(removed), 5)
+        self.assertEqual(len(removed), 10)
         self.assertEqual(alias.read_text(), "retained CYW43439")
-        self.assertEqual(optional.read_text(), "retained optional link target")
+        self.assertEqual(optional.read_text(), "retained CYW43439")
+        self.assertEqual(list(base.rglob("*.hcd")), [])
         self.assertEqual((base / "brcm/unrelated.dat").read_text(), "preserved")
         self.assertEqual(FIRMWARE.prune(self.target), [])
         self.post_build()
@@ -284,12 +290,13 @@ class ReleaseSigning(unittest.TestCase):
     def test_sdio_firmware_refuses_missing_empty_and_bad_links(self):
         self.fixture()
         base = self.target / "lib/firmware"
-        required = base / "brcm/BCM4343A2.hcd"
+        required = base / "brcm/brcmfmac43439-sdio.bin"
         unused = base / "brcm/BCM4345C0.hcd"
         put(unused, "must not be removed on error")
-        for link in (None, "absent.hcd", "/etc/passwd", "../../../outside", required.name,
-                     "missing/../BCM43430A1.hcd", "BCM43430A1.hcd/../BCM43430B0.hcd",
-                     "BCM43430A1.hcd/.", "BCM43430A1.hcd/"):
+        for link in (None, "absent.bin", "/etc/passwd", "../../../outside", required.name,
+                     "missing/../brcmfmac43430-sdio.bin",
+                     "brcmfmac43430-sdio.bin/../brcmfmac43430-sdio.txt",
+                     "brcmfmac43430-sdio.bin/.", "brcmfmac43430-sdio.bin/"):
             required.unlink()
             if link is not None:
                 required.symlink_to(link)
@@ -346,17 +353,18 @@ class ReleaseSigning(unittest.TestCase):
     def test_sdio_firmware_resolves_directory_links_before_parent(self):
         self.fixture()
         base = self.target / "lib/firmware"
-        required = base / "brcm/BCM4343A2.hcd"
+        required = base / "brcm/brcmfmac43439-sdio.bin"
         required.unlink()
-        put(base / "cypress/kept/payload.hcd", "selected firmware")
+        put(base / "cypress/kept/payload.bin", "selected firmware")
         (base / "cypress/kept/subdir").mkdir()
-        (base / "brcm/BCM-directory.hcd").symlink_to("../cypress/kept/subdir")
-        required.symlink_to("BCM-directory.hcd/../payload.hcd")
-        put(base / "brcm/payload.hcd", "not the selected firmware")
+        (base / "brcm/brcmfmac-directory").symlink_to("../cypress/kept/subdir")
+        required.symlink_to("brcmfmac-directory/../payload.bin")
+        put(base / "brcm/brcmfmac-payload.bin", "not the selected firmware")
         self.assertEqual(required.read_text(), "selected firmware")
         FIRMWARE.prune(self.target)
         self.assertEqual(required.read_text(), "selected firmware")
-        self.assertTrue((base / "brcm/BCM-directory.hcd").is_symlink())
+        self.assertTrue((base / "brcm/brcmfmac-directory").is_symlink())
+        self.assertFalse((base / "brcm/brcmfmac-payload.bin").exists())
         self.assertEqual(FIRMWARE.prune(self.target), [])
 
     def test_kbd_reference_refuses_before_any_removal(self):

@@ -69,7 +69,7 @@ M5 packageは外部moduleをbuildし、`KCFLAGS`へ`CONFIG_CARDPUTERO_V0_5=1`を
 ## CM0のSDIO firmware配送
 
 公式CM0 datasheetはCYW43439を挙げるが、固定配送には43436sを指すCM0専用aliasがある。
-実機のchip ID・revision・BT subversionが未取得なので、単一familyに絞らない。
+実機のWi-Fi chip IDとrevisionが未取得なので、単一familyに絞らない。
 [比較記録](../../experiments/2026-11-23-sdio-firmware.md)に一次資料・名前の規則・残件を、
 [file一覧](sdio-firmware-files.csv)に全92 entryの採否・hash・symlinkの到達先を残した。
 
@@ -83,7 +83,7 @@ firmwareデータにconfigure optionや実行時の引数・環境変数はな�
 | option | 意味・既定値 | 固定版の採否と理由 |
 |---|---|---|
 | `BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI` | 無線firmware。既定n | yを維持。固定供給元・PROPRIETARYの許諾は変更しない |
-| `BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI_BT` | brcm/synapticsのhcd一式。既定n | yを維持。個別chipの選択肢がないためexternal post-buildで絞る |
+| `BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI_BT` | brcm/synapticsのHCD一式。既定n | 初期リリースはn。過去に残した3ファイルも配布しない。post-buildでは残存HCDも除く |
 | `BR2_PACKAGE_BRCMFMAC_SDIO_FIRMWARE_RPI_WIFI` | brcmfmac/cyfmac一式。既定n | yを維持。CM0用alias・NVRAMを保持する。BCM43XXXと同時選択できない |
 | `BR2_PACKAGE_RPI_FIRMWARE` | boot/GPU firmware。既定n | yを維持。SDIO firmwareの供給元ではない |
 | `BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI_CD` | Linux bootに必要なcut-down一式。既定n | 現行yを維持。SDIO削減には使わない |
@@ -92,7 +92,7 @@ firmwareデータにconfigure optionや実行時の引数・環境変数はな�
 | `BR2_PACKAGE_LINUX_FIRMWARE_BRCM_BCM43XX` | linux-firmwareのBroadcom集合。既定n。CYW43XXをselect | 不採用。供給元の切替と重複配送になる。CM0固有alias・許諾の照合を別途要する |
 | `BR2_PACKAGE_LINUX_FIRMWARE_BRCM_BCM43XXX` | 同BCM43xxx集合。既定n。CYW43XXXをselect | 不採用。現行Wi-Fi optionと競合し、chip一つへの配送最小化にもならない |
 
-runtimeの探索名はsdio.c・of.c・firmware.c・btbcm.cに従う。
+Wi-Fiの探索名はsdio.c・of.c・firmware.cに従う。過去のHCD比較はbtbcm.cの探索名を用いた。
 `brcmfmac.alternative_fw_path`と`firmware_class.path`は既定の空文字を維持し、探索先を増やさない。
 module引数・boot設定・sysctlの全体は既存の設定表を参照する。この変更で製品の表示・永続writeは増えない。
 
@@ -102,8 +102,14 @@ module引数・boot設定・sysctlの全体は既存の設定表を参照する�
 新しい依存・Blob版・CVE対応・保守期間は追加していない。RAMと起動時間の差は未測定である。
 
 再pack比較ではrootfs通常file合計1,759,026 bytes、SquashFS 1,069,056 bytes減。
-前後QEMU A/Bの19 moduleは一致したが、対象SDIOもBTも実機でのfirmware読込みは未確認。
-実機でchip ID・revision・BT subversionと選択file名のlogを取得してから、さらに絞れるか再検討する。
+前後QEMU A/Bの19 moduleは一致したが、実機でのSDIO firmware読み込みは未確認。
+実機でWi-Fi chip ID・revisionと選択file名のlogを取得してから、さらに絞れるか再検討する。
+
+## 初期リリースのBluetooth
+
+[Task 79](../../experiments/2026-12-22-t79-no-bluetooth.md)でBluetoothを使わないと決めた。CM0のPL011とmini-UARTのBluetooth子ノードを無効にし、`CONFIG_BT` とBlueZを選ばない。UARTの割り当てとWi-FiのSDIOは維持する。Wi-Fi用の固定LibreELEC配送とその `PROPRIETARY` ライセンス記録は変更しない。Bluetooth用HCDを配布しないことは、残すWi-Fiの各ファイルの配布条件を確認済みという意味ではない。
+
+将来の候補はBLEキーボード（HID over GATT）に限る。初期状態は無効。ログイン後のローカルセッションでだけ有効にし、解錠・ログイン・回復はBLEに渡さない。ペアリング鍵はセッション中のRAMだけに置き、保存しない。再検討時はBlueZのHoGとUHIDを候補にし、未認証入力を拒否する設定、内蔵キーボードでの確認、ログアウト前の入力遮断を試す。StandardとLiteの実機受入れを出荷条件とする。汎用GATT APIとClassic Bluetoothはこの候補に含めない。
 
 ## 一次資料と既存の実測
 

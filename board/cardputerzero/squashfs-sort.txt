@@ -104,9 +104,6 @@ etc/ssl/misc/tsget.pl 1170
 etc/ssl/openssl.cnf 1180
 etc/ssl/openssl.cnf.dist 1190
 lib/firmware/bmi270-init-data.fw 1200
-lib/firmware/brcm/BCM43430A1.hcd 1210
-lib/firmware/brcm/BCM43430B0.hcd 1220
-lib/firmware/brcm/BCM4343A2.hcd 1230
 sbin/mklost+found 1250
 sbin/resize2fs 1260
 sbin/swaplabel 1270
@@ -238,9 +235,6 @@ lib/modules/@KVER@/kernel/drivers/block/aoe/aoe.ko.xz 2600
 lib/modules/@KVER@/kernel/drivers/block/nbd.ko.xz 2610
 lib/modules/@KVER@/kernel/drivers/block/rbd.ko.xz 2620
 lib/modules/@KVER@/kernel/drivers/block/zram/zram.ko.xz 2630
-lib/modules/@KVER@/kernel/drivers/bluetooth/btbcm.ko.xz 2640
-lib/modules/@KVER@/kernel/drivers/bluetooth/hci_uart.ko.xz 2650
-lib/modules/@KVER@/kernel/drivers/bluetooth/hci_vhci.ko.xz 2660
 lib/modules/@KVER@/kernel/drivers/cdrom/cdrom.ko.xz 2670
 lib/modules/@KVER@/kernel/drivers/char/broadcom/bcm2835_smi_dev.ko.xz 2680
 lib/modules/@KVER@/kernel/drivers/char/raspberrypi-gpiomem.ko.xz 2690

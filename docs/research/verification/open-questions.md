@@ -28,6 +28,7 @@
 | MCUboot | arm64やCM0で必要なboot flowの実績は未確認。 | 実績・信頼の起点・firmware制約を一次資料と実機で確認する。 | Q08 Q20 Q38 |
 | 全周辺機能 | driver/firmwareを収録しただけではIR・camera・charger等の利用可能性を保証しない。 | Standard/Liteでprobe、競合、実I/O、復旧を機能別に記録する。 | Q13 Q31 R24 |
 | Wi-Fi・Ethernet | 無線搭載版の資料はCYW43439。複数blobの収録だけでは実chip ID・選択firmwareを確定しない。SR9900AのUSB IDとdriverは未確認。 | chip ID、firmware、USB ID、bind先を採取し、認証・IP・DNS・通信開始前の防御を別途実装する。 | Q15 Q45 R05 |
+| Bluetoothの停止状態 | [Task 79](../../experiments/2026-12-22-t79-no-bluetooth.md)で初期リリースには入れない。DTとドライバーの無効化はコントローラーの電源断を示さない。 | StandardとLiteで、冷間起動、通常起動、再起動、回復、Wi-Fi動作中にBTのリセット信号と電源状態を測る。共有電源の場合はBluetooth部の停止とWi-Fi部の通電を区別し、測れない範囲を残す。 | Task 79 |
 | HDMI・UART | 19-pinの記載だけではconnector形状・実出力を確定しない。enable_uart、GPIO14/15のmini-UART/PL011の最終pinmuxも未確認。 | コネクタ・最終config.txt・適用DT・実信号を照合し、pi-genの文書と実装の差を調べる。 | Q16 Q44 |
 | 別OS・構築基盤 | image-rota、Canonical Zephyr、Ubuntu CoreはBuildrootの置換済み機能ではない。 | Zero 2 W/Pi 3、A/B相当機構、依存・移行・復旧条件を比較する。 | Q05 Q24 Q25 Q33 Q34 R09 |
 | CPU・toolchain・sysctl | QEMUの既定値や仮想時間は実温度・RAM・SD・cpufreqを反映しない。 | mcpu/mtune、LTO、sysctlとI/O値を実機で再採取し、全機能と同条件比較を行う。 | Q26 Q35 R14 |

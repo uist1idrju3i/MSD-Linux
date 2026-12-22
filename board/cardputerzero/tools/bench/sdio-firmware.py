@@ -112,7 +112,7 @@ def build(artifact, host, config, out):
             (out / "symlinks.json").write_text(json.dumps(before_links, indent=2) + "\n")
             negative = out / "negative-root"
             shutil.copytree(original, negative, symlinks=True)
-            missing = negative / "lib/firmware/brcm/BCM4343A2.hcd"
+            missing = negative / "lib/firmware/brcm/brcmfmac43439-sdio.bin"
             missing.unlink()
             negative_before, negative_links = COMMON.inventory(negative), links(negative)
             rejected = False
