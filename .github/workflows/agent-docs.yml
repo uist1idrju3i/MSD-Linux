@@ -72,6 +72,12 @@ jobs:
       - name: 文書リンク検査のテスト
         run: tests/check-links/run.sh
 
+      - name: DeepWikiの設定を検査する
+        run: python3 .github/scripts/check-deepwiki.py
+
+      - name: DeepWiki設定検査のテスト
+        run: python3 tests/check-deepwiki/run.py
+
       - name: 設定調査の変換と証拠の区別をテストする
         run: python3 -m unittest discover -s docs/research/component-options -p 'test_*.py' -v
 
