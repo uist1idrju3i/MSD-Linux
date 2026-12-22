@@ -174,15 +174,18 @@ RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.
         gcc \
         git \
         gzip \
+        iw \
         libcryptsetup-dev \
         libelf-dev \
         libncurses-dev \
         libssl-dev \
+        linux-cpupower \
         make \
         mtools \
         openssl \
         patch \
         perl \
+        powertop \
         python3 \
         python3-venv \
         rsync \
