@@ -45,6 +45,7 @@ PRは累積差分、`main`へのpushは対象差分から製品buildの要否を
 旧tar・Ed25519 trust path・旧writerは生成・配置しません。古いbuild出力を再利用した場合も、post-buildは旧writerと旧trust directoryを取り除きます。
 
 MBRと拡張partitionを使い、p1は起動選択、p2/p3は同じFAT boot image、p5/p6は各256 MiBのSquashFS用、p7は初期512 MiBのzero領域です。
+製品のSquashFSは[現行設定](research/component-options/host-image.md)どおり、128 KiB block、zstd level 22です。段階4で比較した512 KiB blockとlevel 19は採用していません。
 初回設定のprogress中だけp4/p7を拡張し、LUKS2とBtrfs、`/data/etc`、`/data/rauc/min-version`を初期化します。通常起動ではgrow・format・下限initを行いません。
 A/B共通の`config.txt`が`[boot_partition=2]`と`[boot_partition=3]`でcmdlineを選びます。CM0実機のselector・tryboot・p7拡張、署名検証と更新中の電断は未確認です。
 
