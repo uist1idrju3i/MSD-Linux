@@ -172,11 +172,13 @@ def guest_prefix(build, mode):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("build", "fixture", "seed", "out"):
+    for name in ("build", "fixture", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--seed", type=Path)
     parser.add_argument("--mode", choices=("control", "candidate", "product"), default="product")
     parser.add_argument("--auth", choices=("wpa2", "sae"), required=True)
-    parser.add_argument("--scenario", choices=("full", "timing", "services", "dns", "dns-product", "dns-gateway"), default="full")
+    parser.add_argument("--scenario", choices=("full", "timing", "services", "dns", "dns-product", "dns-gateway",
+                                               "wpa2-control"), default="full")
     parser.add_argument("--dns-phase", choices=("both", "cold", "wifi"), default="both")
     parser.add_argument("--dns-variants", nargs="+",
                         choices=("baseline", "retry", "discard", "combined", "endpoints"),
@@ -184,9 +186,14 @@ def main():
     args = parser.parse_args()
     if args.scenario == "dns-gateway" and args.mode != "product":
         parser.error("dns-gateway requires product mode")
+    control = args.scenario == "wpa2-control"
+    if control and (args.mode != "product" or args.auth != "wpa2"):
+        parser.error("wpa2-control requires product mode and WPA2")
+    if not control and args.seed is None:
+        parser.error("--seed is required")
     build, fixture, out = args.build.resolve(), args.fixture.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
-    if not json.loads((args.seed.resolve().parent / "result.json").read_text())["reusable_account"]:
+    if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text())["reusable_account"]:
         raise ValueError("seed must be an explicit test-only reusable account")
     out.mkdir(parents=True, exist_ok=False)
     endpoint = socket.gethostbyname(socket.gethostname())
@@ -194,9 +201,13 @@ def main():
         raise ValueError("fixture requires a private container address")
     image = prepare(build, fixture, out, args.mode, endpoint)
     disk = out / "disk.img"
-    hwsim.run(["cp", "--sparse=always", args.seed.resolve(), disk])
-    if args.mode == "product":
+    seed = args.seed.resolve() if args.seed else build / "images/sdcard.img"
+    hwsim.run(["cp", "--sparse=always", seed, disk])
+    if args.seed and args.mode == "product":
         install_product_rootfs(build, disk)
+    if not args.seed:
+        with disk.open("r+b") as stream:
+            stream.truncate(1 << (disk.stat().st_size - 1).bit_length())
     servers = [EchoServer(("127.0.0.1", 18080), Echo), EchoServer((endpoint, 18080), Echo), Echo6(("::1", 18080), Echo)]
     for server in servers:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -208,7 +219,13 @@ def main():
     credentials.passwords = [credentials.password]
     prefix = guest_prefix(build, args.mode)
     script = (HERE / "dual-guest.sh").read_text()
-    commands = {"dual-setup": ("/bin/sh", "-c", prefix + script, "dual", "setup", args.auth)}
+    control_paths = []
+    if control:
+        from wpa2_control import prepare_control
+        setup, control_paths = prepare_control(build, out, image, prefix, script)
+    else:
+        setup = prefix + script
+    commands = {"dual-setup": ("/bin/sh", "-c", setup, "dual", "setup", args.auth)}
     services = (HERE / "dual-services.sh").read_text()
     if args.scenario == "dns-gateway":
         gateway = (HERE / "dns-gateway-guest.sh").read_text()
@@ -239,6 +256,8 @@ def main():
                  "disconnect", "forget", "offline", "connect", "flush", "kill", "firewall-on", "restart", "diagnostics",
                  "save", "restore", "wrong", "audit", "lease-short", "lease-normal", "ipv6-default"):
         commands["dual-" + name] = ("/bin/sh", "-c", script, "dual", name, args.auth)
+    if control:
+        commands["dual-diagnostics"] = ("/bin/sh", "/run/hwsim/t68-diagnostics.sh", "diagnostics", args.auth)
     for name in ("usb-off", "usb-on"):
         if args.scenario != "timing":
             commands[name] = ("/bin/sh", "-c", (HERE / "wired-guest.sh").read_text(), "wired", name)
@@ -268,6 +287,8 @@ def main():
             return text
         try:
             step("dual-setup")
+            if control:
+                return
             qmp(path, "device_add", dict(driver="usb-net", id="wired-nic", netdev="wired", mac="02:00:00:00:07:01"))
             step("dual-up")
             if args.scenario == "timing":
@@ -375,10 +396,12 @@ def main():
                     mode=args.mode, auth=args.auth, scenario=args.scenario, build=str(args.build), seed=str(args.seed))
     if args.scenario == "dns":
         metadata.update(dns_phase=args.dns_phase, dns_variants=args.dns_variants)
+    if control:
+        env.update(QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw")
     metadata["sha256"] = {str(path.relative_to(ROOT)): hwsim.digest(path) for path in
-                          [args.seed.resolve(), build / "images/Image", build / "images/rootfs.squashfs",
+                          [seed, build / "images/Image", build / "images/rootfs.squashfs",
                            HERE / "dual_qemu.py", HERE / "dual-guest.sh", HERE / "dual-fixture.c", HERE / "dual-ps.c",
-                           HERE / "dual-services.sh", HERE / "r47-guest.sh", image]}
+                           HERE / "dual-services.sh", HERE / "r47-guest.sh", image, *control_paths]}
     if args.scenario == "dns-gateway":
         metadata["sha256"]["tests/msd-network/dns-gateway-guest.sh"] = hwsim.digest(HERE / "dns-gateway-guest.sh")
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
@@ -386,12 +409,12 @@ def main():
         status, seconds = boot.supervise(out / "serial.log", out / "qmp.log",
             [str(ROOT / "board/cardputerzero/qemu/run-qemu.sh"), str(disk)],
             7200 if args.scenario == "dns" else 2400, 10, env,
-            credentials=credentials, fresh=False, inspector=inspect, login_mode="user",
+            credentials=credentials, fresh=args.seed is None, inspector=inspect, login_mode="user",
             preserve_evidence=True, admin_commands=commands)
     finally:
         for item in servers:
             item.shutdown(); item.server_close()
-    metadata.update(status=status, seconds=seconds, reusable_account=True)
+    metadata.update(status=status, seconds=seconds, reusable_account=not control or status == 0)
     (out / "result.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"DUAL_QEMU status={status} seconds={seconds}", flush=True)
     raise SystemExit(status)
