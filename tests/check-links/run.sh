@@ -128,9 +128,9 @@ new_repo
 write_file README.md '[punctuation](page.md#a--b)
 [code](page.md#kernelsysrq--0-は電源断対策を止める)
 '
-write_file page.md '# A / B
-# `kernel.sysrq = 0` は電源断対策を止める
-'
+write_file page.md "# A / B
+# \`kernel.sysrq = 0\` は電源断対策を止める
+"
 track_files
 run_check
 expect_status 0
