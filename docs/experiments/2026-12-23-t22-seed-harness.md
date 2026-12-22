@@ -37,6 +37,12 @@ probe 900秒は約320秒に対し2倍超とした。root確認とhelper転送は
 probeと解除処理は固有の識別子付きで終了値を返す。非ゼロはその場で失敗とし、終了値が0でも
 probe完了または解除成功の印がなければ拒否する。
 
+修正後の最初の2試行はrootless Dockerの再起動で中断した。再起動後は両profileの初回と
+cold bootが完了したが、実serialの診断用JSONが公開先に残り、manifestの構成検査が
+`seed_bundle_members`で拒否した。診断用JSONにも従来どおり資格情報検査を行い、検査後に
+その2ファイルだけを取り除く。公開前にも検証側と同じファイル一覧を照合する。
+最初の生成物は承認用のseedとして使わない。
+
 ## 再現手順
 
 [seed生成と照合の手順](../design/fs-compare-seed.md)の`plan`、`create`、`verify`を

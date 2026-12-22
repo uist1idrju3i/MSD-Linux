@@ -71,6 +71,7 @@ class SeedFixture(unittest.TestCase):
         if fresh:
             seed.write(credential, dict(pin="0123456789abcdef01234567", recovery=PIN_RECOVERY))
         log.write_text("fake serial: authenticated, unmounted, reaped\n")
+        log.with_suffix(".log.diagnostic.json").write_text("[]\n")
         return copy.deepcopy(self.facts)
 
     def make_seed(self):
@@ -204,6 +205,7 @@ class SeedContracts(SeedFixture):
         self.assertEqual([fresh for image, fresh in self.boots], [True, False])
         self.assertTrue(all(image != directory / "sdcard.img" for image, _ in self.boots))
         self.assertNotEqual(self.boots[0][0], self.boots[1][0])
+        self.assertFalse(list(directory.glob("*.diagnostic.json")))
         self.verify(directory, expected)
         secret = seed.load(self.master / (directory.name + ".json"))
         self.assertEqual(secret["recovery"], PIN_RECOVERY)

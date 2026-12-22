@@ -25,6 +25,8 @@ ROOT = HERE.parents[4]
 SCHEMA = "fs-compare-seed/1"
 BUILD_SCHEMA = "fs-compare-build/1"
 PROFILES = ("full", "smoke")
+BUNDLE_FILES = {"manifest.json", "sdcard.img", "boot.dtb", "initial.json", "cold.json",
+                "initial.log", "cold.log"}
 IMAGE_BYTES = 8 * 1024 ** 3
 HEX = re.compile(r"[0-9a-f]{64}\Z")
 ID = re.compile(r"[0-9a-f]{32}\Z")
@@ -288,8 +290,7 @@ def verify(directory, expected, output):
         require(digest_fd(fd) == expected, "seed_manifest_hash_mismatch")
     value = load(directory / "manifest.json")
     try:
-        require({path.name for path in directory.iterdir()} ==
-                {"manifest.json", "sdcard.img", "boot.dtb", "initial.json", "cold.json", "initial.log", "cold.log"},
+        require({path.name for path in directory.iterdir()} == BUNDLE_FILES,
                 "seed_bundle_members")
         for path in directory.iterdir():
             with regular(path, 0o400):
@@ -507,6 +508,9 @@ def create(plan_path, approval, boot=None):
                 groups = [key[start:start + 4] for start in range(0, 32, 4)]
                 require(secret["pin"].encode() not in data
                         and not re.search(rb"[\s-]*".join(groups), data, re.I), "seed_privacy")
+        for name in ("initial", "cold"):
+            (stage / (name + ".log.diagnostic.json")).unlink(missing_ok=True)
+        require({path.name for path in stage.iterdir()} == BUNDLE_FILES, "seed_bundle_members")
         for path in stage.iterdir():
             os.chmod(path, 0o400)
             with path.open("rb") as stream:

@@ -70,7 +70,7 @@ source、tool、artifact、planが変われば、その承認は使えない。`
 7. candidateから別のcopyを作り、同じPINによるcold bootと同じ状態を確認してclean unmountする。
 8. manifest・証跡を同期してから、store内でdirectoryをrenameして公開する。
 
-待ち時間は、認証を含む起動900秒、root確認とhelper転送120秒、probe 900秒、解除120秒。
+待ち時間は認証を含む起動900秒、root確認とhelper転送120秒、probe 900秒、解除120秒。
 期限切れとprobe・解除処理の異常終了を区別する。
 根拠は[seed生成の調査記録](../experiments/2026-12-23-t22-seed-harness.md)を参照。
 
