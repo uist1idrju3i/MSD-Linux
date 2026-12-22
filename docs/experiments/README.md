@@ -1,6 +1,7 @@
 # 実験記録
 
 - [task 68の初回WPA2接続の追試](2026-12-22-t68-wpa2-control.md)：逐次と6並行で制御結果とfirewall検査を比較する。過去の失敗原因は不明。
+- [Task 70 / firewall監視の周期待ち](2026-12-22-t70-firewall-monitor-pidfd.md)：`pidfd`化の前後で通常待機と障害時の停止を比較。
 
 - [R54のパスワード変更と回復リセット後の書き込み](2026-12-22-r54-post-progress-writes.md)：表示終了後のSD全体、データ区画、暗号化解除後の書き込みをQEMUで測る。
 - [Task 53 / R08のsyslogdの追加測定](2026-12-22-r08-syslogd-seccomp.md)：A/Bでログ回転、SIGHUP、停止を採取。フィルターは保留。

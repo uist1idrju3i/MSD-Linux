@@ -8,11 +8,13 @@ import subprocess
 import tempfile
 import tarfile
 import unittest
+from unittest import mock
 
 import archive
 import qemu
 import wpa2_control
 from capture_diagnostics import instrument
+from monitor_pidfd_qemu import phase_environment
 from wifi_tests import WiFi
 from monitor_tests import GuardSandbox, Monitor
 from store_tests import Store
@@ -24,6 +26,17 @@ from r52_test import FirewallCost
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "package/msd-network"
 OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
+
+
+class MonitorQemu(unittest.TestCase):
+    def test_drive_always_uses_raw_disposable_copy(self):
+        with mock.patch.dict(os.environ, QEMU_DRIVE_FILE="/original.img", QEMU_DRIVE_FORMAT="qcow2"):
+            for phase in ("seed", "baseline", "pidfd"):
+                work = Path("/work") / phase
+                disk = work / "disk.img"
+                env = phase_environment(Path("/build"), work, disk)
+                self.assertEqual(env["QEMU_DRIVE_FILE"], str(disk))
+                self.assertEqual(env["QEMU_DRIVE_FORMAT"], "raw")
 
 
 class Network(unittest.TestCase):
