@@ -105,6 +105,7 @@ board/cardputerzero/qemu/test-ab.sh      # B スロットの QEMU 起動確認
 python3 .agents/skills/yomiyasu/scripts/yomiyasu_lint.py <file>  # 日本語文書の候補検査
 python3 .github/scripts/check-skills.py && tests/check-skills/run.sh
 python3 .github/scripts/check-links.py && tests/check-links/run.sh
+python3 .github/scripts/check-deepwiki.py && python3 tests/check-deepwiki/run.py
 python3 .github/scripts/check-doc-size.py && tests/check-doc-size/run.sh
 python3 .github/scripts/check-jisx0213.py && tests/check-jisx0213/run.sh
 python3 .github/scripts/check-site.py && tests/check-site/run.sh
@@ -117,6 +118,8 @@ docker/msd-dev zizmor --offline --format=github .github/workflows/
 ```
 
 変更した対象の検査と、その検査器のテストを実行します。依存・イメージの変更は「vendor-update」のビルド・QEMU・監査結果も比較します。コマンドが通ることと、意味・見え方・実機動作の確認は区別します。
+
+[DeepWikiの設定](.devin/wiki.json)は[公式仕様](https://docs.devin.ai/work-with-devin/deepwiki#validation-limits)の通常上限（30ページ、全体で100ノート、1ノートにつき10,000文字）で検査します。ページの説明やノートでリポジトリ内のファイルを参照するときは、ルートからの相対パスをバッククォートで囲みます。`LICENSE` のような一般的なファイル名やルート直下にある名前はそのままでも検査します。それ以外の拡張子のないファイルは、先頭に `./` を付けて識別子と区別してください。ディレクトリを示すときは末尾に `/` を付けます。検査はファイルやディレクトリの存在を確かめるもので、見出しや公開Wikiの表示は確認しません。
 
 ## 10. 製品の規則
 
