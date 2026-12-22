@@ -968,11 +968,12 @@ class SerialProcesses(unittest.TestCase):
         self.number += 1
         directory = self.root / f"phase-{self.number}"
         directory.mkdir()
+        ready = directory / "serial-ready"
         command = [sys.executable, str(V2 / "supervisor.py"), "run",
                    "--credentials", str(self.credential), "--timeout", "1.5", "--grace", "0.15",
                    str(directory), phase, test, sys.executable,
                    str(Path(__file__).with_name("fake-serial-vm.py")), mode, phase,
-                   str(self.credential), test]
+                   str(self.credential), test, str(ready)]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         started = time.monotonic()
         signaled = False
@@ -989,7 +990,7 @@ class SerialProcesses(unittest.TestCase):
                 if mode in ("normal", "concatenated", "late-leak") and markers_ready:
                     M.write_json(directory / f"request-{phase}.json",
                                  dict(mode="cut" if phase == "run" and test in M.CUT_MARKERS else "normal"))
-                if interrupt and not signaled and time.monotonic() - started > 0.3:
+                if interrupt and not signaled and ready.exists():
                     process.send_signal(interrupt)
                     signaled = True
                 time.sleep(0.01)
@@ -1008,6 +1009,8 @@ class SerialProcesses(unittest.TestCase):
                             os.killpg(int(pidfile.read_text()), signal.SIGKILL)
                         except ProcessLookupError:
                             pass
+        if interrupt:
+            self.assertTrue(signaled, f"serial fixture was not ready: exit={process.returncode}, {stderr!r}")
         result = M.load_json(directory / f"phase-{phase}.json")
         if "pid" in result:
             self.assertTrue(result["reaped"])
@@ -1171,11 +1174,19 @@ class SerialProcesses(unittest.TestCase):
                 self.credential.unlink(missing_ok=True)
 
     def test_signal_reaps_serial_vm(self):
+        popen = subprocess.Popen
+
+        def slow_supervisor(command, *args, **kwargs):
+            return popen([sys.executable, "-c",
+                          "import os, sys, time; time.sleep(0.7); os.execv(sys.argv[1], sys.argv[1:])",
+                          *command], *args, **kwargs)
+
         for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-            with self.subTest(signal=number):
+            with self.subTest(signal=number), mock.patch.object(subprocess, "Popen", slow_supervisor):
                 code, result, output = self.exercise(mode="hang", interrupt=number)
                 self.assertNotEqual(code, 0, output)
                 self.assertEqual(result["error"], "interrupted")
+                self.assertTrue(result["reaped"])
                 self.credential.unlink(missing_ok=True)
 
     def test_driver_cleanup_removes_credentials_on_exit_and_signal(self):

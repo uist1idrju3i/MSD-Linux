@@ -344,7 +344,11 @@ class EarlyIO(unittest.TestCase):
 
     def test_bad_keymap_and_stale_ready(self):
         self.physical()
-        self.assertEqual(self.run_helper().returncode, 0)
+        started = time.monotonic()
+        result = self.run_helper()
+        self.assertEqual(result.returncode, 0,
+                         f"initial prepare elapsed={time.monotonic() - started:.3f}s\n"
+                         f"stdout={result.stdout!r}\nstderr={result.stderr!r}")
         self.env['FAIL_KEYMAP'] = '1'
         self.failed()
 
