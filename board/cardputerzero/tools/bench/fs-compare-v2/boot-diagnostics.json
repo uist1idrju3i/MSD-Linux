@@ -5,6 +5,20 @@
   "machine": "run-qemu: machine=raspi3b memory=1G icount=off",
   "entries": [
     {
+      "id": "pinctrl-debugfs-root",
+      "phases": ["run", "verify"],
+      "pattern": "pinctrl core: failed to create debugfs directory",
+      "reason": "The product intentionally does not register debugfs; this warning concerns only the pinctrl diagnostic directory.",
+      "source": "docs/design/product-decisions.md; linux-a40f735325391b1705161b07f36ed45e1bf04521/fs/debugfs/inode.c:918; drivers/pinctrl/core.c:2030"
+    },
+    {
+      "id": "pinctrl-debugfs-gpio",
+      "phases": ["run", "verify"],
+      "pattern": "pinctrl core: failed to create debugfs directory for 3f200000\\.gpio",
+      "reason": "The unregistered debugfs also prevents creation of the BCM2835 GPIO diagnostic directory; this is not a GPIO probe failure.",
+      "source": "docs/design/product-decisions.md; linux-a40f735325391b1705161b07f36ed45e1bf04521/drivers/pinctrl/core.c:2005"
+    },
+    {
       "id": "no-uefi",
       "phases": ["run", "verify"],
       "pattern": "efi: UEFI not found\\.",
