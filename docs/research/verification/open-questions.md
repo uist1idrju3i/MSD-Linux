@@ -21,10 +21,10 @@
 | kernel系列とAPI | 現行の固定値と7.xの比較資料を分ける。alias unmap、KVM、M5 module、rpi-6.12〜6.17のヘッダー有無には追加確認が残る。 | 固定commitでbuild・boot・PREEMPT実効値を比較し、あるpathの404を系列全体へ一般化しない。 | Q06 Q41 Q46 Q49 |
 | microSDのFTL・電断 | 実カードの内部FTLと電断耐性はQEMUで確定しない。 | カード別の一次情報と実電断・fsck・復旧を記録する。 | Q07 Q19 Q37 R04 |
 | カードの特性と配置効果 | erase/AUと最適化効果はカード固有。4 MiB alignmentの指定だけで高速化とは言わない。 | sysfs、FAT data-area absolute offset、現行/1 MiB/4 MiB配置と実転送速度を測る。 | Q09 R18 |
-| data filesystem | ext4は実装済みで「移行前」ではない。data=journal/orderedの比較と電断時整合性は別課題。 | fsync/rename、barrier、commit=、実SDの電断と復旧を比較する。 | Q11 R19 |
+| データ領域 | 現行の `/data` はLUKS2で開いたデバイス上のBtrfs。[データ領域の書き込み台帳](../../design/data-write-audit.md)に現行の初期化と旧ext4経路を分けて記載する。 | 現行構成で書き込み量と実SDの電断後の整合性・復旧を確認する。旧ext4の比較結果で代用しない。 | Q11 R19 |
 | discard・fstrim | target cardのcapabilityと実行結果は未確認。 | discardの単位・可否、fstrimの結果と通常I/Oへの影響を確認する。 | R20 |
-| 更新の信頼連鎖 | 既存Ed25519検証、実行時dm-verity、鍵更新、全SD交換の防御境界は別。 | 公開鍵・root digestの信頼元、key rotation、rollback、電源断・復旧を設計して試験する。 | Q12 R21 |
-| RAUC連携 | 現行updaterはmsd-update。RAUC #1599やcustom backendの説明はCM0対応済みの証拠ではない。 | 署名・boot連携・health・復旧の統合費用を代替比較から評価する。 | Q03 |
+| 更新の信頼連鎖 | 現行のRAUC bundleはML-DSA-87の証明書を使い、CMSの内容ダイジェストはSHA-512。鍵更新・失効の課題は[署名と信頼の契約](../../design/rauc-trust-contract.md)を参照。bundleの署名検証、実行時dm-verity、SD全体の交換への防御は別の範囲。 | 本番署名の受入れ、鍵更新・失効、版下限、root digestの信頼元をそれぞれ確認する。 | Q12 R21 |
+| RAUC連携 | 現行の[更新入口](../../design/rauc-update-entry.md)は `msd-rauc-update install`。ローカルの `.raucb` または契約で許可したHTTPS URLを受け付ける。 | 実機でfirmwareのtryboot、healthによる確定、試行失敗や電断後の復旧を確認する。 | Q03 |
 | MCUboot | arm64やCM0で必要なboot flowの実績は未確認。 | 実績・信頼の起点・firmware制約を一次資料と実機で確認する。 | Q08 Q20 Q38 |
 | 全周辺機能 | driver/firmwareを収録しただけではIR・camera・charger等の利用可能性を保証しない。 | Standard/Liteでprobe、競合、実I/O、復旧を機能別に記録する。 | Q13 Q31 R24 |
 | Wi-Fi・Ethernet | 無線搭載版の資料はCYW43439。複数blobの収録だけでは実chip ID・選択firmwareを確定しない。SR9900AのUSB IDとdriverは未確認。 | chip ID、firmware、USB ID、bind先を採取し、認証・IP・DNS・通信開始前の防御を別途実装する。 | Q15 Q45 R05 |
@@ -44,6 +44,12 @@
 | 割り込み・周波数 | IRQの4コア分散とarm_boost=1のCM0での実効値は未確認。 | proc/interrupts、vcgencmd、温度・clockを測り、config.txtの旧コメントと公式仕様を照合する。 | R15 R16 |
 | SysRq-U | GPIO6経路のmarkerだけでは実remountの証拠にならない。 | kernel.sysrq=32でkernel actionと実remountを確認する。 | R17 |
 | hardeningの実効値 | SSP・FORTIFY・RELRO・PIEやmount/sysctlの指定と実効値・機能影響を分ける。 | 最終config・binary・runtimeと拒否試験を照合する。 | R22 |
+
+## 更新とデータ領域の履歴
+
+- Q11・R19のext4は旧 `/data` の実装を指す。旧構成での `data=journal` と `data=ordered`、`fsync`・`rename`、barrier、`commit=` の比較は、現行Btrfsの結果ではない。
+- Q12・R21のEd25519検証は旧更新形式のもの。製品の旧公開鍵と旧tarの入口は廃止した。原記録の信頼の起点とSD全体の交換に関する問いは、署名方式の変更だけでは閉じない。
+- Q03で現行とされた `msd-update` は、RAUC採用前の更新コマンド。RAUC #1599やcustom backendの説明は、当時の代替比較の資料であり、現行のCM0実機の受入れ結果ではない。
 
 ## 判断に使う記録
 
