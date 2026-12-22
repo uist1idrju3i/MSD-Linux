@@ -82,6 +82,33 @@ def fixture(directory, test="smoke", text=None, identity=None, **overrides):
 
 
 class Judge(unittest.TestCase):
+    def test_pinctrl_debugfs_diagnostics_are_exact_and_boot_only(self):
+        rules = M.load_json(V2 / "boot-diagnostics.json")
+        header = (f"run-qemu: version={rules['qemu']}\n{rules['machine']}\n"
+                  f"[ 0.000000] Linux version {rules['kernel']} fixture\n"
+                  "[ 0.000000] Machine model: Raspberry Pi 3 Model B\n")
+        root = "[ 0.838941] pinctrl core: failed to create debugfs directory\n"
+        gpio = "[ 3.113521] pinctrl core: failed to create debugfs directory for 3f200000.gpio\n"
+        profile = f"msd.fscmp: SMOKE_PROFILE sha256={'a' * 64}\n"
+        regdb = ("[ 46.339213] faux_driver regulatory: Direct firmware load for regulatory.db "
+                 "failed with error -2\n"
+                 "[ 46.382087] cfg80211: failed to load regulatory.db\n")
+        for boot, later, expected in (
+                (root + gpio, "", ["pinctrl-debugfs-root", "pinctrl-debugfs-gpio"]),
+                (gpio.replace("3f200000", "3f200001"), "", [None]),
+                (gpio.replace(".gpio", "Xgpio"), "", [None]),
+                (root + gpio, root + gpio, ["pinctrl-debugfs-root", "pinctrl-debugfs-gpio", None, None]),
+                (regdb, "", [None, None])):
+            with self.subTest(boot=boot, later=later), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary) / "run"
+                fixture(directory, text=header + boot + profile + later + "msd.fscmp: finished\n")
+                result = M.finalize(directory, "smoke", 0)
+                self.assertEqual(result["fatal_errors"], expected.count(None))
+                self.assertEqual(result["status"], "fail:final_judge" if None in expected else "ok")
+                records = [json.loads(line) for line in (directory / "errors.jsonl").read_text().splitlines()]
+                self.assertEqual([r.get("known_boot") for r in records], expected)
+                self.assertEqual([r["expected"] for r in records], [key is not None for key in expected])
+
     def test_legacy_grow_marker_is_retained_in_attempt_09_evidence(self):
         payload = gzip.decompress(
             (ROOT / "tests/fs-compare-v2/fixtures/attempt-09-e1-run.log.gz").read_bytes())

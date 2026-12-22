@@ -63,11 +63,16 @@ source、tool、artifact、planが変われば、その承認は使えない。`
 3. readyとloginを待ち、kernel、LUKS2、Btrfs、mount、版下限、slot、partitionを検査する。
 4. `/data`は`etc`と`rauc`だけ、`etc`は空、`rauc`は版下限と既知のbootstateだけを認める。
    `/data/fs-compare`、未知のfile、pending、recovery-only、未知の状態を拒否する。
-5. dataを同期し、`/etc`のbind、overlay、`/data`の順に解放してmapperを閉じる。
-   成功のmarkerがない場合は固定しない。QMP quitだけをclean unmountの証拠にしない。
+5. dataを同期し、`/etc`配下のmountを深い順に解除する。その後で`/etc`のbind、overlay、
+   `/data`の順に解除し、mapperを閉じる。probeと解除処理は、成功のmarkerと終了値0の両方を
+   必須とする。QMP quitだけをclean unmountの証拠にしない。
 6. QMP quit・終了0・process回収の後にcandidateをhash化し、読取り専用にする。
 7. candidateから別のcopyを作り、同じPINによるcold bootと同じ状態を確認してclean unmountする。
 8. manifest・証跡を同期してから、store内でdirectoryをrenameして公開する。
+
+待ち時間は認証を含む起動900秒、root確認とhelper転送120秒、probe 900秒、解除120秒。
+期限切れとprobe・解除処理の異常終了を区別する。
+根拠は[seed生成の調査記録](../experiments/2026-12-23-t22-seed-harness.md)を参照。
 
 途中の`.creating-ID`をreadyとして使ってはならない。失敗時はcredentialとimage等を除去し、
 検査済みのlogだけを`.failed-ID`へ残す。未認証・中断・秘密の再出力があるtranscriptは非公開にする。

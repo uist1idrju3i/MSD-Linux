@@ -1,5 +1,7 @@
 # 実験記録
 
+- [Task 22のseed生成](2026-12-23-t22-seed-harness.md)：初回起動後の照合時間とmount解除の失敗を切り分ける。
+
 - [release-signingホスト試験のSIGTERM失敗](2026-12-22-release-signing-sigterm.md)：起動通知の書き込みが終わる前に読まれる問題を直す。
 
 - [Task 79の初期リリースからのBluetooth除外](2026-12-22-t79-no-bluetooth.md)：CM0のBluetoothを無効にし、Wi-Fiの配送を維持する。

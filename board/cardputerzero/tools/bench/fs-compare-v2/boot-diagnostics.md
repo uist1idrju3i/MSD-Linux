@@ -6,6 +6,12 @@
 
 `boot-diagnostics.json`には理由と発生元を記録する。現在の固定条件はQEMU 11.1.3、raspi3b、1 GiB、icount無効、Linux 6.18.64-v8、Raspberry Pi 3 Model Bの起動logと`SMOKE_PROFILE`がそろうこと。`run`と`verify`の各`qemu-PHASE.log`が対象で、host logと通常測定は対象外である。一般の既知診断はguestの最初の`msd.fscmp:`より前だけ許容する。
 
+[製品の決定](../../../../../docs/design/product-decisions.md#kernelの診断入口とtmpfs2026-12-09)で採用した
+`DEBUG_FS_DISALLOW_MOUNT=y` はdebugfsのAPIを残すが、ファイルシステムを登録しない。
+pinctrlの共通ディレクトリーと `3f200000.gpio` の診断用ディレクトリーは作れないが、
+この2行はGPIOのprobe失敗を示さない。上記の起動区間で、時刻を除いた文面が完全一致する場合だけ許容する。
+別のデバイスや区間終了後の同じ文面は許容しない。
+
 `wifi-sdio`だけは、同じ固定条件を満たすphase全体で1回だけ許容する。timestampを除いた文面が`mmc1: Failed to initialize a non-removable card`と完全一致する場合に限る。DTの`mmc1`はQEMUにdeviceがないWi-Fi SDIO hostで、imageのSD hostは`mmc0`である。2回目はfatalとし、runとverifyは別々に数える。`mmc0`、別のMMC error、未知のmachineや版には広げない。[試行06の調査・再判定](../../../../../docs/experiments/2026-11-24-s04-fs-compare-v2-wifi-sdio.md)に根拠を記録した。
 
 許容した診断も最終error一覧に元の文面・行番号・理由・出典を残す。別kernelやQEMUで文面が変わったら再確認する。

@@ -19,6 +19,7 @@ import supervisor
 FIELDS = {"kernel", "luks_uuid", "luks_dump", "luks_json", "btrfs_super", "btrfs_usage",
           "mounts", "image_version", "floor", "boot", "primary", "pending", "slot_A", "slot_B",
           "bootstate", "partitions", "rootfs_A", "rootfs_B"}
+STAGE_TIMEOUTS = dict(boot=900, setup=120, probe=900, freeze=120)
 
 
 def parse(text, nonce, clean=True):
@@ -84,7 +85,7 @@ def gate(session, nonce, expected, phase):
     return True
 
 
-def boot_seed(image, output, credential, fresh, log, dtb, timeout=600, grace=5, launcher=None):
+def boot_seed(image, output, credential, fresh, log, dtb, timeouts=None, grace=5, launcher=None):
     serial = supervisor.serial_helpers()
     secret = supervisor.credentials(credential, Path(log).parent, fresh, serial)
     environment = seed.safe_environment(output)
@@ -115,39 +116,68 @@ def boot_seed(image, output, credential, fresh, log, dtb, timeout=600, grace=5, 
                     raise ValueError("seed_" + str(error)) from error
 
             session.before_authenticate = check_auth
-            deadline = time.monotonic() + timeout
+            budgets = STAGE_TIMEOUTS if timeouts is None else timeouts
 
-            def receive(marker):
-                remaining = deadline - time.monotonic()
-                seed.require(remaining > 0, "seed_timeout")
-                session.receive(marker, remaining)
+            def remaining(stage, deadline):
+                seconds = deadline - time.monotonic()
+                seed.require(seconds > 0, f"seed_timeout_{stage}")
+                return seconds
 
-            receive(b"login:")
+            def receive(marker, stage, deadline):
+                try:
+                    session.receive(marker, remaining(stage, deadline))
+                except TimeoutError as error:
+                    raise ValueError(f"seed_timeout_{stage}") from error
+
+            def guest_command(command, stage, deadline):
+                status = f"msd.seed.status: {nonce} {stage} ".encode()
+                start = len(session.text)
+                session.send(command + b"; printf '\\n" + status + b"%d\\n' \"$?\"")
+                receive(b"\n" + status, stage, deadline)
+                receive(b"\n", stage, deadline)
+                rows = session.text[start:session.cursor].splitlines()
+                seed.require(rows and rows[-1] == status + b"0", f"seed_{stage}_exit")
+                return rows
+
+            def guest_stage(stage, mode, success):
+                deadline = time.monotonic() + budgets[stage]
+                rows = guest_command(f"/run/fscmp-seed/fs-compare-seed-probe {mode} {nonce} {release}".encode(),
+                                     stage, deadline)
+                seed.require(rows.count(f"msd.seed: {nonce} {success}".encode()) == 1,
+                             f"seed_{stage}_incomplete")
+
+            receive(b"login:", "boot", time.monotonic() + budgets["boot"])
             seed.require(b"MSD/Linux ready" in session.text and session.auth == (3 if fresh else 1),
                          "seed_readiness_without_authentication")
             authenticated = True
             session.before_authenticate = None
             if fresh:
                 supervisor.save_credentials(credential, secret)
-            session.login("root-dev", max(0.1, deadline - time.monotonic()), prompt_seen=True)
+            deadline = time.monotonic() + budgets["setup"]
+            try:
+                session.login("root-dev", remaining("setup", deadline), prompt_seen=True)
+            except TimeoutError as error:
+                raise ValueError("seed_timeout_setup") from error
             session.send(b"stty -echo; mkdir -p /run/fscmp-seed")
+            checks = []
             for name in ("fs-compare-probe", "fs-compare-seed-probe"):
+                path = b"/run/fscmp-seed/" + name.encode()
                 payload = base64.b64encode((seed.HERE / name).read_bytes())
-                session.send(b"base64 -d > /run/fscmp-seed/" + name.encode() + b" <<'SEED_UPLOAD_END'")
+                session.send(b"base64 -d > " + path + b" <<'SEED_UPLOAD_END'")
                 for start in range(0, len(payload), 72):
                     session.send(payload[start:start + 72])
                 session.send(b"SEED_UPLOAD_END")
-                session.send(b"chmod 700 /run/fscmp-seed/" + name.encode())
+                session.send(b"chmod 700 " + path)
+                checks.extend((b"test -f " + path, b"test -x " + path))
+            guest_command(b" && ".join(checks), "setup", deadline)
             release = next(Path(output).glob("build/linux*/include/config/kernel.release")).read_text().strip()
             seed.require(re.fullmatch(r"[A-Za-z0-9._+-]+", release) is not None, "seed_kernel_release")
             mode = "initial" if fresh else "cold"
-            session.send(f"/run/fscmp-seed/fs-compare-seed-probe {mode} {nonce} {release}".encode())
-            receive(f"msd.seed: {nonce} end".encode())
+            guest_stage("probe", mode, "end")
             facts = parse(session.text, nonce)
             seed.require(facts["kernel"] == release, "seed_kernel_mismatch")
             seed.require(seed.digest(dtb).encode() in session.capture.channels["stderr"], "seed_dtb_mismatch")
-            session.send(f"/run/fscmp-seed/fs-compare-seed-probe freeze {nonce} {release}".encode())
-            receive(f"msd.seed: {nonce} unmounted".encode())
+            guest_stage("freeze", "freeze", "unmounted")
             supervisor.qmp_quit(qmp, grace)
             seed.require(supervisor.reap(process, grace) == 0, "seed_qmp_shutdown")
             completed = True
