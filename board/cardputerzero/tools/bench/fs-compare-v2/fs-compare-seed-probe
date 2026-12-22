@@ -17,6 +17,22 @@ case "$mode" in
  freeze)
   cd /
   /usr/sbin/msd-syncfs /data
+  children=$(awk '$5 ~ /^\/etc\// {
+   path = $5
+   depth = gsub(/\//, "/", path)
+   mounts[depth] = mounts[depth] $5 "\n"
+   if (depth > max) max = depth
+  } END {
+   for (depth = max; depth > 1; depth--) printf "%s", mounts[depth]
+  }' /proc/self/mountinfo)
+  while IFS= read -r child; do
+   [ -n "$child" ] || continue
+   escaped=$(printf '%s\n' "$child" | sed 's/\\\([0-7][0-7][0-7]\)/\\0\1/g')
+   path=$(printf '%b.' "$escaped")
+   umount "${path%.}"
+  done <<EOF
+$children
+EOF
   umount /etc
   umount /run/etc-overlay/merged
   umount /data

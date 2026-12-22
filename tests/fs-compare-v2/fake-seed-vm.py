@@ -110,13 +110,19 @@ else:
             if identity:
                 stream.write(("\n" + identity[0] + ":0:dev\n").encode())
                 continue
-            match = re.fullmatch(r"/run/fscmp-seed/fs-compare-seed-probe (initial|cold|freeze) ([a-f0-9]{32}) test-kernel", command)
+            call, _, trailer = command.partition("; ")
+            match = re.fullmatch(r"/run/fscmp-seed/fs-compare-seed-probe (initial|cold|freeze) ([a-f0-9]{32}) test-kernel", call)
             if not match:
                 continue
             stage, nonce = match.groups()
+            status_stage = "freeze" if stage == "freeze" else "probe"
+            assert trailer == f"printf '\\nmsd.seed.status: {nonce} {status_stage} %d\\n' \"$?\""
+            status = 0
             if stage == "freeze":
                 if mode != "busy-unmount":
                     stream.write(f"msd.seed: {nonce} unmounted\n".encode())
+                else:
+                    status = 1
             else:
                 data = fields()
                 if mode == "bad-slot":
@@ -126,5 +132,8 @@ else:
                 if mode == "missing-field":
                     del data["floor"]
                 stream.write(frames(nonce, data))
+                if mode == "probe-exit":
+                    status = 1
+            stream.write(f"\nmsd.seed.status: {nonce} {status_stage} {status}\n".encode())
 while True:
     time.sleep(1)

@@ -439,7 +439,9 @@ class SeedSerial(SeedFixture):
                    "fresh" if fresh else "ready", str(credential), str(pid)]
         try:
             return seed_vm.boot_seed(self.run / "fixture.img", self.output, credential, fresh,
-                                     self.run / "serial.log", dtb, timeout=timeout, grace=0.2, launcher=command)
+                                     self.run / "serial.log", dtb,
+                                     timeouts=dict.fromkeys(seed_vm.STAGE_TIMEOUTS, timeout),
+                                     grace=0.2, launcher=command)
         finally:
             if pid.exists():
                 with self.assertRaises(ProcessLookupError):
@@ -465,6 +467,41 @@ class SeedSerial(SeedFixture):
             self.assertNotIn(secret["pin"].encode(), log)
             self.assertNotIn(PIN_RECOVERY.encode(), log)
             (self.master / "serial.json").unlink(missing_ok=True)
+
+    def test_serial_stage_failures(self):
+        for mode, error in (("hang", "timeout_boot"), ("residue", "timeout_probe"),
+                            ("probe-exit", "probe_exit"), ("busy-unmount", "freeze_exit")):
+            with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "^seed_" + error + "$"):
+                self.boot(mode)
+            (self.master / "serial.json").unlink(missing_ok=True)
+
+    def test_freeze_unmounts_children_deepest_first(self):
+        mounts = self.root / "mountinfo"
+        mounts.write_text(
+            "1 0 0:1 / /etc rw - tmpfs tmpfs rw\n"
+            "2 1 0:1 / /etc/a rw - tmpfs tmpfs rw\n"
+            "3 1 0:1 / /etc/with\\040space rw - tmpfs tmpfs rw\n"
+            "4 2 0:1 / /etc/a/deep rw - tmpfs tmpfs rw\n"
+            "5 0 0:1 / /etc-other rw - tmpfs tmpfs rw\n")
+        script = (seed.HERE / "fs-compare-seed-probe").read_text()
+        script = script.replace("/proc/self/mountinfo", '"$TEST_MOUNTS"')
+        script = script.replace("/usr/sbin/msd-syncfs", "msd_syncfs")
+        script = script.replace("export LC_ALL=C", """export LC_ALL=C
+msd_syncfs() { printf 'sync:%s\n' "$*"; }
+umount() { printf 'unmount:%s\n' "$*"; [ "$1" != "$TEST_FAIL" ]; }
+cryptsetup() { printf 'cryptsetup:%s\n' "$*"; }
+""")
+        expected = ["sync:/data", "unmount:/etc/a/deep", "unmount:/etc/a", "unmount:/etc/with space",
+                    "unmount:/etc", "unmount:/run/etc-overlay/merged", "unmount:/data",
+                    "cryptsetup:close msd-data", f"msd.seed: {NONCE} unmounted"]
+        for fail, lines in (("", expected), ("/etc/a", expected[:3]), ("/data", expected[:7])):
+            with self.subTest(fail=fail):
+                result = subprocess.run(
+                    ["sh", "-s", "freeze", NONCE, "test-kernel"], input=script,
+                    env={**os.environ, "TEST_MOUNTS": str(mounts), "TEST_FAIL": fail},
+                    text=True, capture_output=True)
+                self.assertEqual(result.returncode, int(bool(fail)), result.stderr)
+                self.assertEqual(result.stdout.splitlines(), lines)
 
     def test_seed_run_verify_and_cut_use_ready_authentication(self):
         shared = seed_vm.supervisor
