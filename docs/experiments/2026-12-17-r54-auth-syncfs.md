@@ -151,5 +151,6 @@ R54は**実装済み・実機未確認**とする。製品コードの共通保�
 初回設定のfresh QEMU 3成功で、従来のprogress後の遅延writeがなく、負の対照では再発した。
 password変更とrecovery resetの同期・失敗処理はhost試験で確認した。両操作のQEMU、製品image全体の再build、
 実SD・FTL・電断・実LCD/keyboard・長期idleは未確認である。QEMUの0を実SDの無書込み保証とはしない。
+後日のQEMU測定は[パスワード変更と回復リセットの記録](2026-12-22-r54-post-progress-writes.md)に分ける。
 同期失敗時のhashのrollbackは追加せず、既存のエラー終了を維持した。
 利用者に見せる文言や画面配置を変えていないため、GUIによる見え方の再検査は行っていない。
