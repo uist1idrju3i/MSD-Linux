@@ -129,16 +129,20 @@ def boot_seed(image, output, credential, fresh, log, dtb, timeouts=None, grace=5
                 except TimeoutError as error:
                     raise ValueError(f"seed_timeout_{stage}") from error
 
-            def guest_stage(stage, mode, success):
-                deadline = time.monotonic() + budgets[stage]
+            def guest_command(command, stage, deadline):
                 status = f"msd.seed.status: {nonce} {stage} ".encode()
                 start = len(session.text)
-                session.send(f"/run/fscmp-seed/fs-compare-seed-probe {mode} {nonce} {release}".encode()
-                             + b"; printf '\\n" + status + b"%d\\n' \"$?\"")
+                session.send(command + b"; printf '\\n" + status + b"%d\\n' \"$?\"")
                 receive(b"\n" + status, stage, deadline)
                 receive(b"\n", stage, deadline)
                 rows = session.text[start:session.cursor].splitlines()
                 seed.require(rows and rows[-1] == status + b"0", f"seed_{stage}_exit")
+                return rows
+
+            def guest_stage(stage, mode, success):
+                deadline = time.monotonic() + budgets[stage]
+                rows = guest_command(f"/run/fscmp-seed/fs-compare-seed-probe {mode} {nonce} {release}".encode(),
+                                     stage, deadline)
                 seed.require(rows.count(f"msd.seed: {nonce} {success}".encode()) == 1,
                              f"seed_{stage}_incomplete")
 
@@ -155,14 +159,17 @@ def boot_seed(image, output, credential, fresh, log, dtb, timeouts=None, grace=5
             except TimeoutError as error:
                 raise ValueError("seed_timeout_setup") from error
             session.send(b"stty -echo; mkdir -p /run/fscmp-seed")
+            checks = []
             for name in ("fs-compare-probe", "fs-compare-seed-probe"):
+                path = b"/run/fscmp-seed/" + name.encode()
                 payload = base64.b64encode((seed.HERE / name).read_bytes())
-                session.send(b"base64 -d > /run/fscmp-seed/" + name.encode() + b" <<'SEED_UPLOAD_END'")
+                session.send(b"base64 -d > " + path + b" <<'SEED_UPLOAD_END'")
                 for start in range(0, len(payload), 72):
                     session.send(payload[start:start + 72])
                 session.send(b"SEED_UPLOAD_END")
-                session.send(b"chmod 700 /run/fscmp-seed/" + name.encode())
-            remaining("setup", deadline)
+                session.send(b"chmod 700 " + path)
+                checks.extend((b"test -f " + path, b"test -x " + path))
+            guest_command(b" && ".join(checks), "setup", deadline)
             release = next(Path(output).glob("build/linux*/include/config/kernel.release")).read_text().strip()
             seed.require(re.fullmatch(r"[A-Za-z0-9._+-]+", release) is not None, "seed_kernel_release")
             mode = "initial" if fresh else "cold"

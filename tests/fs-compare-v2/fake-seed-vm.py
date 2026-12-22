@@ -101,6 +101,7 @@ else:
         stream.write(b"MSD/Linux ready\nlogin:")
         assert stream.readline().strip() == b"root"
         stream.write(b"# ")
+        ready = False
         for line in stream:
             command = line.decode().strip()
             if command == "stty -echo":
@@ -111,9 +112,18 @@ else:
                 stream.write(("\n" + identity[0] + ":0:dev\n").encode())
                 continue
             call, _, trailer = command.partition("; ")
+            if call == ("test -f /run/fscmp-seed/fs-compare-probe && test -x /run/fscmp-seed/fs-compare-probe && "
+                        "test -f /run/fscmp-seed/fs-compare-seed-probe && test -x /run/fscmp-seed/fs-compare-seed-probe"):
+                setup = re.fullmatch(r"printf '\\nmsd\.seed\.status: ([a-f0-9]{32}) setup %d\\n' \"\$\?\"", trailer)
+                assert setup
+                if mode != "setup-hang":
+                    ready = mode != "setup-exit"
+                    stream.write(f"\nmsd.seed.status: {setup[1]} setup {int(not ready)}\n".encode())
+                continue
             match = re.fullmatch(r"/run/fscmp-seed/fs-compare-seed-probe (initial|cold|freeze) ([a-f0-9]{32}) test-kernel", call)
             if not match:
                 continue
+            assert ready
             stage, nonce = match.groups()
             status_stage = "freeze" if stage == "freeze" else "probe"
             assert trailer == f"printf '\\nmsd.seed.status: {nonce} {status_stage} %d\\n' \"$?\""

@@ -471,7 +471,8 @@ class SeedSerial(SeedFixture):
             (self.master / "serial.json").unlink(missing_ok=True)
 
     def test_serial_stage_failures(self):
-        for mode, error in (("hang", "timeout_boot"), ("residue", "timeout_probe"),
+        for mode, error in (("hang", "timeout_boot"), ("setup-hang", "timeout_setup"),
+                            ("setup-exit", "setup_exit"), ("residue", "timeout_probe"),
                             ("probe-exit", "probe_exit"), ("busy-unmount", "freeze_exit")):
             with self.subTest(mode=mode), self.assertRaisesRegex(ValueError, "^seed_" + error + "$"):
                 self.boot(mode)
