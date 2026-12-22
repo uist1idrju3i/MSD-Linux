@@ -8,6 +8,7 @@
 
 | 知りたいこと | 本文 |
 |---|---|
+| R33の着手状況と今回照合した要求・成果物・CI | [12月の予備監査](r33-preliminary-audit-2026-12-22.md) |
 | 2026-11-15の二セッションの判断・訂正・残件と証拠 | [監査](session-audit-2026-11-15.md)、[判断とevent](session-decisions-2026-11-15.md)、[保存と復元限界](session-evidence-2026-11-15.md)、[引継ぎ順序](session-followup-2026-11-15.md) |
 | 2026-11-13の調査・決定と生データの収録漏れ | [12主題の監査](session-audit-2026-11-13.md)、[保存先と未保存物](session-evidence-2026-11-13.md) |
 | 現在の未確認事項と次の確認 | [主題別の一覧](open-questions.md) |
