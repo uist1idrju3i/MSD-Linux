@@ -52,7 +52,7 @@
 [この節の本文](sysctl-and-io-defaults.md#vps-運用記事との照合)へ移しました。
 
 - <a name="sysctl-を置く場所"></a>[sysctl を置く場所](sysctl-and-io-defaults.md#sysctl-を置く場所)
-- <a name="kernelsysrq-0-は電源断対策を止める"></a>[`kernel.sysrq = 0` は電源断対策を止める](sysctl-and-io-defaults.md#kernelsysrq-0-は電源断対策を止める)
+- <a name="kernelsysrq--0-は電源断対策を止める"></a>[`kernel.sysrq = 0` は電源断対策を止める](sysctl-and-io-defaults.md#kernelsysrq--0-は電源断対策を止める)
 - <a name="項目ごとの判断"></a>[項目ごとの判断](sysctl-and-io-defaults.md#項目ごとの判断)
 
 ## QEMU で取得した既定値

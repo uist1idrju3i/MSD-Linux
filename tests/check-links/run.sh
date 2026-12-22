@@ -125,6 +125,19 @@ expect_output 'anchors_checked=1'
 printf 'ok - accepts a valid Japanese heading anchor\n'
 
 new_repo
+write_file README.md '[punctuation](page.md#a--b)
+[code](page.md#kernelsysrq--0-は電源断対策を止める)
+'
+write_file page.md '# A / B
+# `kernel.sysrq = 0` は電源断対策を止める
+'
+track_files
+run_check
+expect_status 0
+expect_output 'anchors_checked=2'
+printf 'ok - preserves each heading space when removing punctuation\n'
+
+new_repo
 write_file README.md '# Repeat
 # Repeat
 <a id="manual-id"></a>

@@ -115,7 +115,7 @@ M5Stack CardputerZero（Raspberry Pi CM0、BCM2837、RAM 512 MB、microSD）向�
 [この節の本文](scope-official-history.md#8-公式-os公式リポジトリの状況)へ移しました。
 
 - <a name="81-cardputerzeropi-genbranch-cardputerzero_v10head-791a9852026-10-08"></a>[8.1 CardputerZero/pi-gen（branch `cardputerzero_v1.0`、HEAD `791a985`、2026-10-08）](scope-official-history.md#81-cardputerzeropi-genbranch-cardputerzero_v10head-791a9852026-10-08)
-- <a name="82-cardputer-zero-os-cardputer-zero-shell"></a>[8.2 cardputer-zero-os / cardputer-zero-shell](scope-official-history.md#82-cardputer-zero-os-cardputer-zero-shell)
+- <a name="82-cardputer-zero-os--cardputer-zero-shell"></a>[8.2 cardputer-zero-os / cardputer-zero-shell](scope-official-history.md#82-cardputer-zero-os--cardputer-zero-shell)
 - <a name="83-更新機構周辺ツール"></a>[8.3 更新機構・周辺ツール](scope-official-history.md#83-更新機構周辺ツール)
 
 ## 9. 最新動向（2026-10-18 時点）
