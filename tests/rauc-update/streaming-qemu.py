@@ -33,6 +33,22 @@ SPEC.loader.exec_module(M)
 EXTERNAL = M.load("external_acceptance", ROOT / "board/cardputerzero/tools/bench/rauc-writer-external.py")
 
 
+def assert_process_exited(test, pid, timeout=1):
+    stat = Path(f"/proc/{pid}/stat")
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            state = stat.read_text().rsplit(") ", 1)[1][0]
+        except FileNotFoundError:
+            return
+        if state == "Z":
+            return
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            test.fail(f"process {pid} did not exit within {timeout}s (last state: {state})")
+        time.sleep(min(0.01, remaining))
+
+
 class ExternalAcceptanceTest(unittest.TestCase):
     def test_reboot_replacement_preserves_link_target_and_rejects_escaped_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -423,9 +439,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                     self.assertIn(b"RESTORED=True", output)
                     self.assertIn(b"CLOSED=True", output)
                     self.assertFalse(Path(f"/proc/{worker}").exists())
-                    state = Path(f"/proc/{child_pid}/stat")
-                    if state.exists():
-                        self.assertEqual(state.read_text().split()[2], "Z")
+                    assert_process_exited(self, child_pid)
                 finally:
                     if worker is not None:
                         try:
@@ -507,6 +521,10 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                 self.assertTrue(marker.exists())
                 self.assertLess(time.monotonic() - began, 3)
 
+    def test_process_exit_wait_rejects_a_live_process(self):
+        with self.assertRaisesRegex(AssertionError, "did not exit within 0s"):
+            assert_process_exited(self, os.getpid(), timeout=0)
+
     def test_bounded_stage_terminates_a_stalled_external_command(self):
         with tempfile.TemporaryDirectory() as temporary:
             marker = Path(temporary) / "started"
@@ -516,9 +534,7 @@ except (KeyboardInterrupt, meter.MeasurementTimeout) as error:
                 M.bounded_call(began + 0.2, M.command, sys.executable, "-c", code, marker)
             self.assertTrue(marker.exists())
             self.assertLess(time.monotonic() - began, 3)
-            state = Path(f"/proc/{marker.read_text()}/stat")
-            if state.exists():
-                self.assertEqual(state.read_text().split()[2], "Z")
+            assert_process_exited(self, int(marker.read_text()))
         self.assertEqual(M.bounded_call(time.monotonic() + 2, len, [1, 2]), 2)
         with self.assertRaises(ValueError):
             M.bounded_call(time.monotonic() + 2, int, "invalid")
