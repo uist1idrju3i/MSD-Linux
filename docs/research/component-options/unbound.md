@@ -189,7 +189,7 @@ providerの順位と、profile内のfamily選択を分けた
 
 ## DNSSEC、privacy、可用性の背反
 
-静的anchorはIANAの現用・次期KSKを確認してrootfsへ収録し、`trust-anchor-file`で読む。
+段階1では、IANAの現用・次期KSKを静的anchorとしてrootfsへ収録し、`trust-anchor-file`で読む構成とした。
 `auto-trust-anchor-file`、anchor toolの自動実行、RFC 5011の状態fileは使わない。
 RAUCで次のKSKを事前配送する必要がある。anchorが古すぎる場合は復旧用のlocal bundleも必要になる。
 
@@ -359,7 +359,7 @@ forward-zone:
 ## 次段階の判断と受入れ
 
 段1・段2の現行採否は[DNS設計](../../design/network.md)を優先する。
-署名skewは既定値を使う。RFC 5011のRAM追跡と操作中checkpointは段3で実装する。
+署名skewは既定値を使う。[段3](../../design/network.md#段3のrfc-5011)ではRFC 5011のRAM追跡と更新操作中のcheckpointを実装した。`auto-trust-anchor-file`はRAMの`/run/msd-dns/anchor/root.key`を指し、`unbound-anchor`を自動実行しない。長期rolloverは未確認。
 
 stage 2はcheckconf・製品build・legal-info、DNSSEC/filtered/CD付き応答、
 誤CA・誤hostname・TLS 1.2拒否、port/provider切替、両IP系の断線、OOM・log上限を試す。

@@ -45,6 +45,7 @@ PRは累積差分、`main`へのpushは対象差分から製品buildの要否を
 旧tar・Ed25519 trust path・旧writerは生成・配置しません。古いbuild出力を再利用した場合も、post-buildは旧writerと旧trust directoryを取り除きます。
 
 MBRと拡張partitionを使い、p1は起動選択、p2/p3は同じFAT boot image、p5/p6は各256 MiBのSquashFS用、p7は初期512 MiBのzero領域です。
+製品のSquashFSは[現行設定](research/component-options/host-image.md)どおり、128 KiB block、zstd level 22です。段階4で比較した512 KiB blockとlevel 19は採用していません。
 初回設定のprogress中だけp4/p7を拡張し、LUKS2とBtrfs、`/data/etc`、`/data/rauc/min-version`を初期化します。通常起動ではgrow・format・下限initを行いません。
 A/B共通の`config.txt`が`[boot_partition=2]`と`[boot_partition=3]`でcmdlineを選びます。CM0実機のselector・tryboot・p7拡張、署名検証と更新中の電断は未確認です。
 
@@ -101,7 +102,11 @@ host回帰試験は `tests/qemu-boot/run.sh` で、CIのhost suiteにも登録�
 
 ## カーネル設定の範囲
 
-`board/cardputerzero/linux.fragment` では、CardputerZero の基板と有効なオーバーレイで使わないサウンドカード／コーデック、RTC・hwmon、FB_TFT／DRM パネル、赤外線・入力、USB misc の周辺機器、Ethernet・Bluetooth ドングル、旧式 USB gadget、Pi 4/5・HAT 向けドライバーを無効にします。LCD（ST7789V）、TCA8418 キーボード、IIO センサー、電源・GPIO、DS1307 ドライバー経由の Epson RX8130 RTC、BCM 系 Wi-Fi/Bluetooth、必要な ASoC 機能など、製品の構成に使う機能は残します。CardputerZero は HDMI audio、camera、MMAL を使わず、SPI 接続 LCD と I2S codec を使うため BCM2835 VCHIQ とその依存機能を無効にします。QEMU の mailbox は VCHIQ を実装しません。
+`board/cardputerzero/linux.fragment` では、CardputerZero の基板と有効なオーバーレイで使わないサウンドカード／コーデック、RTC・hwmon、FB_TFT／DRM パネル、赤外線・入力、USB misc の周辺機器、一部のEthernetドングル、旧式 USB gadget、Pi 4/5・HAT 向けドライバーを無効にします。LCD（ST7789V）、TCA8418 キーボード、IIO センサー、電源・GPIO、DS1307 ドライバー経由の Epson RX8130 RTC、BCM系Wi-Fi、必要な ASoC 機能など、製品の構成に使う機能は残します。CardputerZero は HDMI audio、camera、MMAL を使わず、SPI 接続 LCD と I2S codec を使うため BCM2835 VCHIQ とその依存機能を無効にします。QEMU の mailbox は VCHIQ を実装しません。
+
+初期リリースではBluetoothを使いません。CM0の両UARTのBluetooth子ノードと`CONFIG_BT`を無効にし、Bluetoothモジュール、HCDファームウェア、BlueZを配布しません。Wi-FiのSDIOと`brcmfmac`は維持します。[製品構成の差分とQEMU試験](experiments/2026-12-22-t79-no-bluetooth.md)を参照してください。StandardとLiteでのBluetooth部の電源・リセット状態は未確認です。
+
+[部品監査の段階3](experiments/2026-12-18-t57-stage3-reduction.md)では、製品rootfsから不要な診断コマンドと機能を除きました。製品と開発用の違いは[ユーザー空間の構成](research/component-options/userspace.md)、採用した強化と保留した設定は[監査台帳](research/component-options/audit-gaps.md)を参照してください。
 
 netfilter、md/dm、暗号・スケジューリング、USB serial/NIC、USB_CONFIGFS、HID、NLS、ATA、joystick、IIO は今回の削減対象に含めません。
 
@@ -115,7 +120,7 @@ QEMU の `raspi3ap` と `raspi3b` は BCM2837 をエミュレートしますが�
 
 CIでは開発用のビルド環境内で製品Buildrootのフルビルド、QEMUのA/B起動、hostテストを実行します。過去のローカルQEMUでは、拡大イメージでp7のext4拡張と`/data/seedrng/seed.credit`の作成を確認しました。当時は更新署名も未検証でした。この旧測定は現行の製品構成を示しません。
 
-現行の`/data`は[LUKS2上のBtrfs](design/data-unlock.md)で、乱数seedは永続保存しません。[ML-DSA-87/CMS SHA-512の署名経路](RAUC-PKI.md)はhostで検証し、[製品認証](design/r02-login.md)と[DNS段階2](experiments/2026-12-09-dns-stage2.md)はQEMU A/Bの記録があります。個々の失敗・制限は各記録を参照してください。実機起動、LCD・キーボード、firmware tryboot、watchdog、実機での更新署名受入れは未確認です。
+現行の`/data`は[LUKS2上のBtrfs](design/data-unlock.md)で、乱数seedは永続保存しません。[ML-DSA-87/CMS SHA-512の署名経路](RAUC-PKI.md)はhostで検証し、[製品認証](design/r02-login.md)と[DNS段階3](experiments/2026-12-13-dns-stage3-timefix.md)はQEMU A/Bの記録があります。個々の失敗・制限は各記録を参照してください。実機起動、LCD・キーボード、firmware tryboot、watchdog、実機での更新署名受入れは未確認です。
 
 ## 最終カーネル設定の監査
 

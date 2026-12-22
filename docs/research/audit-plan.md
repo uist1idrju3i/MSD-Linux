@@ -8,7 +8,7 @@
 
 P0-1は[PR #343](https://github.com/uist1idrju3i/MSD-Linux/pull/343)で台帳と決定を同期済み。実装済みのRAUC・floor・HTTPS入口、LUKS2+Btrfs、built-in zramを再導入する計画にはしない。Q1〜Q3は[暗号の表](security/crypto-strength.md)へ、C1は[検証計画](security/verification.md)、C2は[選定の不足](alternatives/selection-gaps.md)、C4は[compile optionの不足](component-options/audit-gaps.md)へ置く。
 
-現在はP0-2の認証接続、P0-4のfetch UID、P0-5のfirewall、P1-1のnetwork UID・NTS・HTTPS gate・DNS段1/2、kernel承認分を実装済み。各PR・file・実験の対応は[残件CSV](pending-work.csv)のR02〜R08/R17に記す。下表は当初の分割・依存と受入境界を残すもので、全項目が未着手という意味ではない。完全path隔離、Wi-Fi接続・address管理と資格情報UI、実機受入は未完。DNS段3のRFC 5011は未実装・作業中断中。
+認証、fetchの専用UID、firewall、networkの専用UID、NTS、HTTPS同期gate、DNS段3、承認済みのkernel強化を実装した。Wi-Fiの接続・アドレス管理、資格情報の明示保存、有線との併用も実装済み。現在の状態は[実装一覧](../design/product-implementation-status.md)、各PR・file・実験の対応は[残件CSV](pending-work.csv)のR02〜R08/R17を参照する。下表は当初の分割・依存と受入条件の記録であり、実機受入や全経路の隔離が済んだことを示さない。
 
 ## 優先順位と依存
 
