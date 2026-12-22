@@ -168,6 +168,7 @@ loadはblocked設定、設定fileの一括反映、同じ構造条件の再検�
 反映と再検査は別contextで、それぞれ10秒に制限する。markerは従来どおり/runだけに置く。
 callerのpath・引数、実行権限、capabilityは増やさない。
 [R52製品化の受入れ](../experiments/2026-12-17-r52-product-firewall.md)を参照。
+[task 68の追試](../experiments/2026-12-22-t68-wpa2-control.md)では、初回WPA2の制御結果と検査時間を分けて記録した。過去の失敗原因は不明。
 稼働中はcheck失敗、2秒の期限超過、通知欠損や監視異常で両daemonを停止する。
 自動復旧はせず、規則を直してserviceを明示的に起動し直す。
 

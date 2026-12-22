@@ -1,0 +1,99 @@
+run_id,variant,repeat,metric,value,unit,valid,note,artifact,sha256,line
+serial-01,setup,1,preflight_status,1,exit,True,rootless container user could not create output,serial-01.runner.log,bafbd0919b6970bf8be48497689bb4e4169fbf1f5f9e42dd23e761304d873b8f,
+serial-02,setup,2,preflight_status,1,exit,True,absolute sysroot symlink not mounted,serial-02.runner.log,5d196ee8a9ef0ea54e4f3de0fee84f7b369c34098f9248318a16a23dfee388c9,
+serial-03,setup,3,preflight_status,1,exit,True,git worktree metadata not mounted,serial-03.runner.log,c9d2df0cb4c0f168fbbc393206547e3203e94d84dc41b719479c5f38b550c9c8,
+serial-04,serial,04,qemu_status,1,exit,True,,serial-04/result.json,3720c1801c4a7cc0c125efb1f70f708b82f10f7179ba7c472c142dd635fc84c9,
+serial-04,serial,04,qemu_elapsed,496,s,True,,serial-04/result.json,3720c1801c4a7cc0c125efb1f70f708b82f10f7179ba7c472c142dd635fc84c9,
+serial-04,serial,04,client_wait_status,,,False,not-observed,serial-04/serial.log,405469eefc4f9f98f6096bfd6061c232a77a6705b2ab96ba919c3e4659c21329,
+serial-04,serial,04,client_control_failed,,,False,not-observed,serial-04/serial.log,405469eefc4f9f98f6096bfd6061c232a77a6705b2ab96ba919c3e4659c21329,
+serial-04,serial,04,checker_elapsed,,,False,not-observed,serial-04/serial.log,405469eefc4f9f98f6096bfd6061c232a77a6705b2ab96ba919c3e4659c21329,
+serial-05,serial,05,qemu_status,0,exit,True,,serial-05/result.json,25245abb123a516df6a88927d76b02a481024a3d935c802009e5a04e08490c73,
+serial-05,serial,05,qemu_elapsed,831,s,True,,serial-05/result.json,25245abb123a516df6a88927d76b02a481024a3d935c802009e5a04e08490c73,
+serial-05,serial,05,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=811,serial-05/guest.log,3ffe38d5f0149c6199e8aa2f40e1887ccc30cac762732e734cd54b1e284664eb,155
+serial-05,serial,05,client_control_failed,0,bool,True,,serial-05/guest.log,3ffe38d5f0149c6199e8aa2f40e1887ccc30cac762732e734cd54b1e284664eb,156
+serial-05,serial,05,fixture_status,PASS,result,True,,serial-05/guest.log,3ffe38d5f0149c6199e8aa2f40e1887ccc30cac762732e734cd54b1e284664eb,255
+serial-05,serial,05,checker_elapsed,,,False,not-observed,serial-05/guest.log,3ffe38d5f0149c6199e8aa2f40e1887ccc30cac762732e734cd54b1e284664eb,
+serial-06,serial,06,qemu_status,0,exit,True,,serial-06/result.json,453353696a61d71aaf29c92208dbf96bd6d242c8798a12df9e22d54823d49289,
+serial-06,serial,06,qemu_elapsed,216,s,True,,serial-06/result.json,453353696a61d71aaf29c92208dbf96bd6d242c8798a12df9e22d54823d49289,
+serial-06,serial,06,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=190,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,155
+serial-06,serial,06,client_control_failed,0,bool,True,,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,156
+serial-06,serial,06,fixture_status,PASS,result,True,,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,255
+serial-06,serial,06,checker_budget,5000,ms,True,operation=initial uptime_ms=168593,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,822
+serial-06,serial,06,checker_elapsed,268,ms,True,operation=initial uptime_ms=168861 call=check-done result=698 status=0,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,825
+serial-06,serial,06,checker_budget,5000,ms,True,operation=1 uptime_ms=168970,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,828
+serial-06,serial,06,checker_elapsed,545,ms,True,operation=1 uptime_ms=169519 call=check-done result=702 status=0,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,830
+serial-06,serial,06,checker_budget,2000,ms,True,operation=2 uptime_ms=174547,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,834
+serial-06,serial,06,checker_elapsed,398,ms,True,operation=2 uptime_ms=174945 call=check-done result=718 status=0,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,836
+serial-06,serial,06,wifi_firewall_elapsed,424,ms,True,result=0 uptime_ms=174954,serial-06/guest.log,c627e38ea666e46408313a906e97a32ebba3d367930e365f8cee2bc3f3564125,839
+parallel-1,parallel,1,qemu_status,0,exit,True,,parallel-1/result.json,b26def6a3c83d9f3d7291204b300e5a050bd2d74952e94f57104b5d5635db953,
+parallel-1,parallel,1,qemu_elapsed,578,s,True,,parallel-1/result.json,b26def6a3c83d9f3d7291204b300e5a050bd2d74952e94f57104b5d5635db953,
+parallel-1,parallel,1,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=534,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,187
+parallel-1,parallel,1,client_control_failed,0,bool,True,,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,188
+parallel-1,parallel,1,fixture_status,PASS,result,True,,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,335
+parallel-1,parallel,1,checker_budget,4995,ms,True,operation= uptime_ms=494738,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1100
+parallel-1,parallel,1,checker_elapsed,1430,ms,True,operation= uptime_ms=496171 call=check-done result=704 status=0,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1102
+parallel-1,parallel,1,checker_budget,5000,ms,True,operation=1 uptime_ms=496523,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1105
+parallel-1,parallel,1,checker_elapsed,2022,ms,True,operation=1 uptime_ms=498540 call=check-done result=707 status=0,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1107
+parallel-1,parallel,1,checker_budget,2000,ms,True,operation=2 uptime_ms=508055,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1111
+parallel-1,parallel,1,checker_elapsed,1693,ms,True,operation=2 uptime_ms=509740 call=check-done result=724 status=0,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1113
+parallel-1,parallel,1,wifi_firewall_elapsed,1912,ms,True,result=0 uptime_ms=509835,parallel-1/guest.log,6f80f6a5161ce7604aba4be27709cedd36caffc128d2a5662117942e8ae6cc6c,1116
+parallel-2,parallel,2,qemu_status,0,exit,True,,parallel-2/result.json,3fc688bfd34777ae9e0bc990e62135c7ee090f9c01a578307e3b0feaab0e680d,
+parallel-2,parallel,2,qemu_elapsed,590,s,True,,parallel-2/result.json,3fc688bfd34777ae9e0bc990e62135c7ee090f9c01a578307e3b0feaab0e680d,
+parallel-2,parallel,2,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=551,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,187
+parallel-2,parallel,2,client_control_failed,0,bool,True,,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,188
+parallel-2,parallel,2,fixture_status,PASS,result,True,,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,335
+parallel-2,parallel,2,checker_budget,5000,ms,True,operation=initial uptime_ms=512578,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1078
+parallel-2,parallel,2,checker_elapsed,1179,ms,True,operation=initial uptime_ms=513751 call=check-done result=701 status=0,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1081
+parallel-2,parallel,2,checker_budget,4998,ms,True,operation=1 uptime_ms=514026,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1084
+parallel-2,parallel,2,checker_elapsed,1731,ms,True,operation=1 uptime_ms=515758 call=check-done result=704 status=0,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1086
+parallel-2,parallel,2,checker_budget,1999,ms,True,operation=2 uptime_ms=524279,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1090
+parallel-2,parallel,2,checker_elapsed,1871,ms,True,operation=2 uptime_ms=526191 call=check-done result=721 status=0,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1092
+parallel-2,parallel,2,wifi_firewall_elapsed,2089,ms,True,result=0 uptime_ms=526250,parallel-2/guest.log,503a4b9d6ef7bef1f58b647af94fd67d699b928cbe87faf869288cd692bfe8a0,1095
+parallel-3,parallel,3,qemu_status,0,exit,True,,parallel-3/result.json,e0dbff7f84dd712dd0376e5646c52dca2f1dd8fa7779566619e0802e4c7c85f8,
+parallel-3,parallel,3,qemu_elapsed,563,s,True,,parallel-3/result.json,e0dbff7f84dd712dd0376e5646c52dca2f1dd8fa7779566619e0802e4c7c85f8,
+parallel-3,parallel,3,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=509,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,183
+parallel-3,parallel,3,client_control_failed,0,bool,True,,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,184
+parallel-3,parallel,3,fixture_status,PASS,result,True,,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,325
+parallel-3,parallel,3,checker_budget,5000,ms,True,operation=initial uptime_ms=472345,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1055
+parallel-3,parallel,3,checker_elapsed,1339,ms,True,operation=initial uptime_ms=473690 call=check-done result=703 status=0,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1057
+parallel-3,parallel,3,checker_budget,5000,ms,True,operation=1 uptime_ms=473931,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1060
+parallel-3,parallel,3,checker_elapsed,1826,ms,True,operation=1 uptime_ms=475769 call=check-done result=706 status=0,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1062
+parallel-3,parallel,3,checker_budget,2000,ms,True,operation=2 uptime_ms=483555,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1066
+parallel-3,parallel,3,checker_elapsed,1878,ms,True,operation=2 uptime_ms=485445 call=check-done result=723 status=0,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1068
+parallel-3,parallel,3,wifi_firewall_elapsed,1956,ms,True,result=0 uptime_ms=485479,parallel-3/guest.log,82029d4db576ca3c65497194062617683e87b2ca38625fa0bc8db221b4584da4,1071
+parallel-4,parallel,4,qemu_status,1,exit,True,,parallel-4/result.json,92a93f497ece912f97c7cb0c666f5a35386539f9f98d9bbd485b02fb60dd1084,
+parallel-4,parallel,4,qemu_elapsed,596,s,True,,parallel-4/result.json,92a93f497ece912f97c7cb0c666f5a35386539f9f98d9bbd485b02fb60dd1084,
+parallel-4,parallel,4,client_wait_status,256,wait-status,True,passed=0 stage=2 uptime_s=579,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,367
+parallel-4,parallel,4,client_control_failed,0,bool,True,,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,368
+parallel-4,parallel,4,fixture_status,FAIL,result,True,,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,782
+parallel-4,parallel,4,checker_budget,5000,ms,True,operation=initial uptime_ms=498560,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,828
+parallel-4,parallel,4,checker_elapsed,947,ms,True,operation=initial uptime_ms=499502 call=check-done result=691 status=0,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,831
+parallel-4,parallel,4,checker_budget,5000,ms,True,operation=1 uptime_ms=499760,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,834
+parallel-4,parallel,4,checker_elapsed,1217,ms,True,operation=1 uptime_ms=501003 call=check-done result=694 status=0,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,836
+parallel-4,parallel,4,checker_budget,2000,ms,True,operation=2 uptime_ms=508244,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,840
+parallel-4,parallel,4,checker_elapsed,1333,ms,True,operation=2 uptime_ms=509577 call=check-done result=713 status=0,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,842
+parallel-4,parallel,4,wifi_firewall_elapsed,1402,ms,True,result=0 uptime_ms=509609,parallel-4/guest.log,7e9bfe6d4ad176de0b5e237fc2ae13f4ff0f529447e196f7c4bddac8469c644b,844
+parallel-5,parallel,5,qemu_status,0,exit,True,,parallel-5/result.json,2c5f7169f72a1525f78a079affd167ec6a4c8383573d341f593cdbb2da5e7a79,
+parallel-5,parallel,5,qemu_elapsed,597,s,True,,parallel-5/result.json,2c5f7169f72a1525f78a079affd167ec6a4c8383573d341f593cdbb2da5e7a79,
+parallel-5,parallel,5,client_wait_status,0,wait-status,True,passed=1 stage=2 uptime_s=562,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,183
+parallel-5,parallel,5,client_control_failed,0,bool,True,,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,184
+parallel-5,parallel,5,fixture_status,PASS,result,True,,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,325
+parallel-5,parallel,5,checker_budget,4999,ms,True,operation= uptime_ms=526938,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1064
+parallel-5,parallel,5,checker_elapsed,1732,ms,True,operation= uptime_ms=528652 call=check-done result=702 status=0,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1067
+parallel-5,parallel,5,checker_budget,5000,ms,True,operation=1 uptime_ms=528924,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1070
+parallel-5,parallel,5,checker_elapsed,1955,ms,True,operation=1 uptime_ms=530879 call=check-done result=705 status=0,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1072
+parallel-5,parallel,5,checker_budget,2000,ms,True,operation=2 uptime_ms=538850,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1076
+parallel-5,parallel,5,checker_elapsed,1769,ms,True,operation=2 uptime_ms=540610 call=check-done result=722 status=0,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1078
+parallel-5,parallel,5,wifi_firewall_elapsed,1836,ms,True,result=0 uptime_ms=540639,parallel-5/guest.log,55734911238b10168b5a4f724d81722646e171794d7da13da13a7a0181d9f86c,1081
+parallel-6,parallel,6,qemu_status,1,exit,True,,parallel-6/result.json,054eeb3c6fb5cc08415db798c081dc6cadf49d5c335f7b0dcf539844b03c0719,
+parallel-6,parallel,6,qemu_elapsed,598,s,True,,parallel-6/result.json,054eeb3c6fb5cc08415db798c081dc6cadf49d5c335f7b0dcf539844b03c0719,
+parallel-6,parallel,6,client_wait_status,256,wait-status,True,passed=0 stage=2 uptime_s=581,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,363
+parallel-6,parallel,6,client_control_failed,0,bool,True,,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,364
+parallel-6,parallel,6,fixture_status,FAIL,result,True,,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,772
+parallel-6,parallel,6,checker_budget,4996,ms,True,operation= uptime_ms=501017,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,818
+parallel-6,parallel,6,checker_elapsed,919,ms,True,operation= uptime_ms=501927 call=check-done result=694 status=0,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,821
+parallel-6,parallel,6,checker_budget,5000,ms,True,operation=1 uptime_ms=502204,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,824
+parallel-6,parallel,6,checker_elapsed,1308,ms,True,operation=1 uptime_ms=503503 call=check-done result=697 status=0,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,826
+parallel-6,parallel,6,checker_budget,2000,ms,True,operation=2 uptime_ms=510600,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,830
+parallel-6,parallel,6,checker_elapsed,989,ms,True,operation=2 uptime_ms=511591 call=check-done result=716 status=0,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,832
+parallel-6,parallel,6,wifi_firewall_elapsed,1123,ms,True,result=0 uptime_ms=511639,parallel-6/guest.log,4e195d729e6b011f9966dd16eac01eff7b9f6be19d4a5fa8b7ddb4cd4a840e6f,834
