@@ -1,5 +1,7 @@
 # 実験記録
 
+- [task 68の初回WPA2接続の追試](2026-12-22-t68-wpa2-control.md)：逐次と6並行で制御結果とfirewall検査を比較する。過去の失敗原因は不明。
+
 - [Task 53 / R08のsyslogdの追加測定](2026-12-22-r08-syslogd-seccomp.md)：A/Bでログ回転、SIGHUP、停止を採取。フィルターは保留。
 - [Task 53 / R08のWi-Fi監視子の追加測定](2026-12-22-r08-wifi-guard-seccomp.md)：仮想無線で異常終了・停止時の子の回収を採取。フィルターは保留。
 - [Task 53 / R08のDoTプローブ子のseccomp](2026-12-22-r08-dot-probe-seccomp.md)：TLS接続とDoT応答を採取し、プローブ子の呼び出しを絞る。

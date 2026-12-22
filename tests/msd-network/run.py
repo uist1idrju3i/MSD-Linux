@@ -11,6 +11,7 @@ import unittest
 
 import archive
 import qemu
+import wpa2_control
 from capture_diagnostics import instrument
 from wifi_tests import WiFi
 from monitor_tests import GuardSandbox, Monitor
@@ -26,6 +27,28 @@ OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
 
 
 class Network(unittest.TestCase):
+    def test_wpa2_control_preserves_deadlines_and_collects_before_status(self):
+        path = ROOT / "tests/msd-network"
+        original = (PACKAGE / "monitor.c").read_text()
+        monitor = wpa2_control.monitor_source(original)
+        for deadline in ("return check_until(now() + 2000);", "if (!check_until(now() + 5000))"):
+            self.assertIn(deadline, monitor)
+        for marker in ('"request-operation"', '"check-budget"', '"check-done"'):
+            self.assertIn(marker, monitor)
+        prefix, script = wpa2_control.guest_setup(
+            "mount -t vfat -o ro /dev/sda /run/hwsim-input\numount /run/hwsim-input\n",
+                                                (path / "dual-guest.sh").read_text())
+        self.assertIn("cp /run/hwsim-input/r48-monitor /run/hwsim-input/t75-wifi", prefix)
+        self.assertIn('/run/hwsim/helper manage "$2" || status=$?', script)
+        self.assertIn('test "$status" = 0', script)
+        self.assertIn("/run/hwsim/r48-monitor.log /run/hwsim/t75-wifi.log", script)
+        setup, body = wpa2_control.guest_commands(prefix, script)
+        self.assertLess(len(setup.encode()), 4096)
+        self.assertIn('exec /bin/sh /run/hwsim/t68-setup.sh "$@"', setup)
+        self.assertIn('/run/hwsim/helper manage "$2" || status=$?', body)
+        for text in (setup, body):
+            subprocess.run(["sh", "-n"], input=text, text=True, check=True)
+
     def test_all_local_patches_required_before_qemu(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

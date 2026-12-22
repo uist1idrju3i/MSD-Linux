@@ -44,7 +44,9 @@ def prepare(build, out, image):
     manage = out / "source/hwsim-manage.h"
     manage.write_text(dual.replace_once(manage.read_text(), '    if (!negative) {\n        char reply[8192];',
         '    printf("T75_CHILD uptime_s=%ld status=%d stage=%d passed=%d elapsed_s=%ld\\n",\n'
-        '           now(), status, stage, passed, now() - start); fflush(stdout);\n'
+        '           now(), status, stage, passed, now() - start);\n'
+        '    printf("T75_CLIENT control_failed=%d\\n", strstr(output, "Control unavailable / ") != NULL);\n'
+        '    fflush(stdout);\n'
         '    if (!negative) {\n        char reply[8192];'))
     dual.hwsim.run([build / "host/bin/aarch64-linux-gcc", "-Wall", "-Wextra", "-Werror", "-O2",
                    "-I" + str(build / "staging/usr/include/libnl3"), out / "source/dual-fixture.c",
