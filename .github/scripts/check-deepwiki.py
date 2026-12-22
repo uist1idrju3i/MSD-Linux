@@ -85,8 +85,10 @@ def check(root, config):
         title = page.get("title")
         if not isinstance(title, str) or not title.strip():
             error(f"{item}.title", "空でない文字列が必要です")
+            title = None
         elif title in titles:
             error(f"{item}.title", f"ページ名が重複しています: {title}")
+            title = None
         else:
             titles.add(title)
         purpose = page.get("purpose")
@@ -99,14 +101,29 @@ def check(root, config):
             if not isinstance(parent, str):
                 error(f"{item}.parent", "文字列または null が必要です")
             else:
-                parents.append((f"{item}.parent", parent))
+                parents.append((title, f"{item}.parent", parent))
         notes = array(page.get("page_notes", []), f"{item}.page_notes")
         note_count += len(notes)
         check_notes(notes, f"{item}.page_notes")
 
-    for location, parent in parents:
+    hierarchy = {}
+    for title, location, parent in parents:
         if parent not in titles:
             error(location, f"親ページが存在しません: {parent}")
+        elif title is not None:
+            hierarchy[title] = (location, parent)
+    checked = set()
+    for title in hierarchy:
+        chain = []
+        while title in hierarchy and title not in checked:
+            if title in chain:
+                cycle = " -> ".join(chain[chain.index(title):] + [title])
+                error(hierarchy[title][0], f"親ページが循環しています: {cycle}")
+                break
+            chain.append(title)
+            title = hierarchy[title][1]
+        checked.update(chain)
+
     if note_count > MAX_NOTES:
         error("repo_notes + page_notes", f"{note_count}件（上限 {MAX_NOTES}）")
     return errors, len(pages), note_count

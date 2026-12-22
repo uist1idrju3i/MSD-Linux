@@ -56,6 +56,16 @@ class DeepWikiCheck(unittest.TestCase):
         self.check({"repo_notes": [], "pages": [{**self.page, "title": " "}]}, 1,
                    "pages[0].title: 空でない文字列")
 
+    def test_parent_cycles(self):
+        child = {**self.page, "title": "Child", "parent": "Overview"}
+        ancestor = {**self.page, "parent": "Child"}
+        leaf = {**self.page, "title": "Leaf", "parent": "Child"}
+        self.check({"repo_notes": [], "pages": [leaf, child, self.page]})
+        self.check({"repo_notes": [], "pages": [leaf, child, ancestor]}, 1,
+                   "親ページが循環しています: Child -> Overview -> Child")
+        self.check({"repo_notes": [], "pages": [{**self.page, "parent": "Overview"}]}, 1,
+                   "親ページが循環しています: Overview -> Overview")
+
     def test_limits(self):
         note = {"content": "あ" * 10_000}
         pages = [{**self.page, "title": str(i)} for i in range(30)]
