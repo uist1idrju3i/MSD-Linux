@@ -2,7 +2,7 @@
 
 - [Task 53 / R08のsyslogdの追加測定](2026-12-22-r08-syslogd-seccomp.md)：A/Bでログ回転、SIGHUP、停止を採取。フィルターは保留。
 - [Task 53 / R08のWi-Fi監視子の追加測定](2026-12-22-r08-wifi-guard-seccomp.md)：仮想無線で異常終了・停止時の子の回収を採取。フィルターは保留。
-
+- [Task 53 / R08のDoTプローブ子のseccomp](2026-12-22-r08-dot-probe-seccomp.md)：TLS接続とDoT応答を採取し、プローブ子の呼び出しを絞る。
 - [Task 53 / R08のseccomp候補調査](2026-12-22-r08-seccomp-survey.md)：システムコールを処理別に調べ、DoTプローブ子を最初の候補にする。製品は未変更。
 - [Task 53 / R08のネットワーク常駐プロセスの権限確認](2026-12-22-r08-network-daemons.md)：firewall検査子の継承FDを閉じ、残りのプロセスは役割ごとに現行の境界を確認する。
 

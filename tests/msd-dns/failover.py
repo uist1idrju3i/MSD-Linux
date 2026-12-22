@@ -116,7 +116,9 @@ i=0
 while test "$seen" -eq 0; do
     test "$i" -lt 30
     for pid in $(pidof msd-dns-launch); do
-        if cat /proc/$pid/status > /run/failover-worker && grep -q '^Uid:[[:space:]]*205' /run/failover-worker; then
+        if cat /proc/$pid/status > /run/failover-worker &&
+            grep -q '^Uid:[[:space:]]*205' /run/failover-worker &&
+            { test '@PROBE_SECCOMP@' = 0 || grep -q '^Seccomp:[[:space:]]*2$' /run/failover-worker; }; then
             seen=1
             break
         fi
@@ -167,6 +169,7 @@ def main():
     parser.add_argument('--slot', choices=('A', 'B'), required=True)
     parser.add_argument('--restart', action='store_true')
     parser.add_argument('--sandbox-control', action='store_true')
+    parser.add_argument('--probe-seccomp', action='store_true')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     build = args.build.resolve()
@@ -198,7 +201,9 @@ def main():
         return script.replace('@CONTROL@', str(control.server_address[1])).replace(
             '@APPROXIMATE@', datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'))
 
-    command = guest_command(PROBE + (SANDBOX_CONTROL if args.sandbox_control else ''))
+    command = guest_command(PROBE.replace('@PROBE_SECCOMP@', str(int(args.probe_seccomp))) +
+                            (SANDBOX_CONTROL if args.sandbox_control else '') +
+                            ('/run/dns-unit probe-seccomp\n' if args.probe_seccomp else ''))
     image = args.out / 'disk.img'
     subprocess.run(['cp', '--sparse=always', str(build / 'images/sdcard.img'), str(image)], check=True)
     with image.open('r+b') as stream:
@@ -235,6 +240,9 @@ def main():
                 raise ValueError('probe capabilities')
         if fields[b'NoNewPrivs'].strip() != b'1':
             raise ValueError('probe privilege gate')
+        if args.probe_seccomp and (fields[b'Seccomp'].strip() != b'2' or
+                                  b'DNS_PROBE_SECCOMP_CONTROLS=1\r\n' not in text):
+            raise ValueError('probe seccomp controls or runtime filter missing')
         if args.sandbox_control and b'DNS_SANDBOX_CONTROL_DONE=1\r\n' not in text:
             raise ValueError('DNS sandbox control evidence missing')
 

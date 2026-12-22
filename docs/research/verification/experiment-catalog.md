@@ -58,6 +58,8 @@ S12・S13の候補を比較するため、[段階4の製品基準](../../experim
 
 ## 検証ツールと実行境界
 
+[R08のDoTプローブ子のseccomp](../../experiments/2026-12-22-r08-dot-probe-seccomp.md)では、権限降格とLandlockの後に必要なシステムコールだけを許可する。公開CloudflareとローカルのIPv4/IPv6を別々に採取した。
+
 [R08の実行時権限](../../experiments/2026-12-21-r08-privilege-baseline.md)は、サービス隔離の変更前にプロセスの権限と使用中のFDを調べる。起動後の採取と、短命のヘルパーを追う試験を区別する。
 
 [R08のHTTPS取得子の隔離](../../experiments/2026-12-21-r08-fetch-boundary.md)では、実子の権限、FD、Landlock適用を採取した。署名済みHTTPS完全更新はA/B両方向で成功し、同じ隔離処理による禁止操作と製品入口でのABI無効対照も確認した。DNS試験はmainと候補のA/Bとも問い合わせ前のプロセス確認で停止した。
