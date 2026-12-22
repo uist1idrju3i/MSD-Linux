@@ -886,9 +886,12 @@ class OpenSSLFeatures(unittest.TestCase):
             with socket.socket(socket.AF_UNIX) as server:
                 server.bind(os.environ["QEMU_QMP_SOCKET"])
                 server.listen(1)
-                Path(os.environ["FEATURE_FAKE_RECORD"]).write_text(json.dumps(
+                record = Path(os.environ["FEATURE_FAKE_RECORD"])
+                pending = record.with_suffix(".tmp")
+                pending.write_text(json.dumps(
                     dict(image=image, dtb=dtb, qmp=os.environ["QEMU_QMP_SOCKET"], pid=os.getpid(),
                          kernel=kernel, kernel_sha256=kernel_sha256)))
+                pending.replace(record)
                 if os.environ.get("FEATURE_FAKE_MODE") == "hang":
                     time.sleep(60)
                 if os.environ.get("FEATURE_FAKE_MODE") == "normal":
