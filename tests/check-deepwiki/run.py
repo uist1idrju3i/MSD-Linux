@@ -67,6 +67,16 @@ class DeepWikiCheck(unittest.TestCase):
         pages[0]["page_notes"][0] = {"content": note["content"] + "あ"}
         self.check(config, 1, "10001文字")
 
+    def test_bare_paths_and_identifiers(self):
+        config = {
+            "repo_notes": [{"content": "`LICENSE`、`QEMU`、`CONFIG_BT`、`v1.2.3`"}],
+            "pages": [self.page],
+        }
+        (self.root / "LICENSE").touch()
+        self.check(config)
+        (self.root / "LICENSE").unlink()
+        self.check(config, 1, "パスが存在しません: LICENSE")
+
     def test_paths_and_skill_symlinks(self):
         skill = self.root / "vendor/yomiyasu/skills/yomiyasu"
         skill.mkdir(parents=True)

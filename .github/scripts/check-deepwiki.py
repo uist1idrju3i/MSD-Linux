@@ -12,6 +12,7 @@ MAX_NOTE_CHARS = 10_000
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)")
 PATH_TOKEN = re.compile(r"(?:\./)?[\w.-]+(?:/[\w.-]+)*/?")
 FILE_NAME = re.compile(r"\.[A-Za-z][\w-]*$")
+EXTENSIONLESS_NAMES = {"COPYING", "Dockerfile", "LICENSE", "Makefile", "README"}
 
 
 def reject_constant(value):
@@ -20,6 +21,7 @@ def reject_constant(value):
 
 def check(root, config):
     errors = []
+    bare_paths = EXTENSIONLESS_NAMES | {entry.name for entry in root.iterdir()}
 
     def error(location, message):
         errors.append(f"{CONFIG}: {location}: {message}")
@@ -36,7 +38,8 @@ def check(root, config):
             path = token.split("#", 1)[0]
             if not PATH_TOKEN.fullmatch(path):
                 continue
-            if "/" not in path and not path.startswith(".") and not FILE_NAME.search(path):
+            if ("/" not in path and not path.startswith(".")
+                    and not FILE_NAME.search(path) and path not in bare_paths):
                 continue
             try:
                 target = (root / path).resolve(strict=True)
