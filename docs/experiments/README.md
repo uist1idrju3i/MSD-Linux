@@ -1,5 +1,6 @@
 # 実験記録
 
+- [Task 22のfs-compare並列試行](2026-12-23-t22-fs-compare-parallel.md)：seedを再検証したが、小規模試行の起動診断で停止し、48件の比較には進まなかった。
 - [Task 22のseed生成](2026-12-23-t22-seed-harness.md)：初回起動後の照合時間とmount解除の失敗を切り分ける。
 
 - [release-signingホスト試験のSIGTERM失敗](2026-12-22-release-signing-sigterm.md)：起動通知の書き込みが終わる前に読まれる問題を直す。
