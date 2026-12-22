@@ -28,10 +28,10 @@
 
 | 文書 | 役割（正本／履歴／生成物） | 重複と正本 | 判断 |
 |---|---|---|---|
-| [cpu-irq-and-sysctl.md](tuning/cpu-irq-and-sysctl.md) | 正本 | CPU、IRQ、sysctl の判断。`tunables-*` は QEMU で取得した値 | CPU・IRQ・sysctl の判断は本書を正本とし、生成値から採否を推定しない |
+| [cpu-irq-and-sysctl.md](tuning/cpu-irq-and-sysctl.md) / [sysctlの適用判断とQEMUの既定値](tuning/sysctl-and-io-defaults.md) | 正本 | CPU・IRQの判断と、sysctlの判断を分ける。`tunables-*` は QEMU で取得した値 | 生成値から採否を推定しない |
 | [fastboot-ideas.md](tuning/fastboot-ideas.md) | 履歴（候補一覧） | 現行状態はコードと [firmware](boot/firmware.md) / [boot sequence](boot/sequence.md) が正本。`mksquashfs -sort` は [post-build.sh](../../board/cardputerzero/post-build.sh) が `squashfs-sort.txt` から設定。SquashFS / EROFS は [filesystem candidates](storage/filesystem-candidates.md) | 候補と検証状態の一覧として維持し、現行設定の説明を重複させない |
-| [fastboot-and-cpu-tuning.md](tuning/fastboot-and-cpu-tuning.md) | 履歴 | 2026-10-19 の調査と 2026-11 の追記。firmware / `gpu_mem` は [firmware](boot/firmware.md)、CPU 判断は `cpu-irq-and-sysctl.md` | 当時の条件と調査を保持し、現行コードと実機結果を混同しない |
-| [soc-memory-compression.md](tuning/soc-memory-compression.md) | 履歴 | 2026-10-19 の調査と 2026-11 の追記。firmware / `gpu_mem` は [firmware](boot/firmware.md)、SquashFS / EROFS は [filesystem candidates](storage/filesystem-candidates.md) | 調査時点の値を保持し、現在の firmware 状態は正本へ案内する |
+| [fastboot-and-cpu-tuning.md](tuning/fastboot-and-cpu-tuning.md) / [第三者の起動記事](tuning/boot-naked-linux.md) | 履歴 | 2026-10-19 の調査と 2026-11 の追記。firmware / `gpu_mem` は [firmware](boot/firmware.md)、CPU 判断は `cpu-irq-and-sysctl.md` | 当時の条件と調査を保持し、現行コードと実機結果を混同しない |
+| [soc-memory-compression.md](tuning/soc-memory-compression.md) / [ビルド設定と縮小候補](tuning/soc-build-options.md) | 履歴 | 2026-10-19 の調査と 2026-11 の追記。firmware / `gpu_mem` は [firmware](boot/firmware.md)、SquashFS / EROFS は [filesystem candidates](storage/filesystem-candidates.md) | 調査時点の値を保持し、現在の firmware 状態は正本へ案内する |
 | [cramfs-xip.md](tuning/cramfs-xip.md) | 履歴 | 完了した調査。ファイルシステム比較は [filesystem candidates](storage/filesystem-candidates.md) | cramfs の比較と XIP の適用不可という結論を保持する |
 | [memory-reliability-2026-11.md](tuning/memory-reliability-2026-11.md) | 履歴 | 完了した調査。pstore / ramoops の観測方法は [observability](verification/observability.md)、ハードウェア条件は [hardware spec](hardware/hardware-spec.md) | 調査結果を保持し、製品設定や実機確認へ読み替えない |
 | [lossless-recompression.md](tuning/lossless-recompression.md) | 履歴 | 再圧縮ツールの調査。製品 kernel image の生成は `board/cardputerzero/post-image.sh`、候補一覧は `fastboot-ideas.md` | tool survey として保持し、実装済み方式はコードで確認する |
@@ -56,7 +56,7 @@
 | 重複候補 | 違いと本文の置き場 |
 |---|---|
 | [前提・ハードウェア](hardware/scope-and-hardware.md) / [仕様](hardware/hardware-spec.md) / [公式構成](hardware/official-software.md) | 前提には設計条件、除外理由、候補別の条件がある。仕様は機能依存と回路の表、公式構成は pi-gen の版・pin・UI の要約。既存の仕様節はリンクになっているため、数値や出典を再コピーしない |
-| [前提の OS 比較](hardware/scope-and-hardware.md) / [OS 候補](alternatives/os-candidates.md) | 前者には起動時間の異なる終点と除外理由、後者には公開資料の候補比較がある。第三者の数値は MSD の測定値ではない。現行の Buildroot 維持判断は [RESEARCH](../../RESEARCH.md)、Yocto の実測は[検討記録](yocto-migration/README.md)を正本とし、候補表を製品実装の表と読まない |
+| [前提の OS 比較](hardware/scope-os-candidates.md) / [公式ソフトウェアの当時の調査](hardware/scope-official-history.md) / [OS 候補](alternatives/os-candidates.md) | 前提の比較には起動時間の異なる終点と除外理由があり、OS候補には公開資料の比較がある。第三者の数値は MSD の測定値ではない。現行の Buildroot 維持判断は [RESEARCH](../../RESEARCH.md)、Yocto の実測は[検討記録](yocto-migration/README.md)を正本とし、候補表を製品実装の表と読まない |
 | [起動経路](boot/sequence.md) / [測定手法](boot/measurement-methods.md) / [起動時間](boot/measurements.md) / [カーネル比較](boot/kernel-comparison.md) / [生成方針](boot/kernel-policy.md) | 起動経路、終点、測定値、版別の比較、生成処理を分けて`boot/`へ置く。M5の2,112 msはbare-metal splashであり、Linux全体の値へ読み替えない。旧文書に残る分野横断の表は[設計論点](boot/design-notes.md)へ移す |
 | [検証の入口](verification/README.md) / [未確認事項](verification/open-questions.md) / [試験台帳](verification/experiment-catalog.md) | 問いは主題別に統合し、S1–S17は一つの台帳で更新。観測方法・実機測定・基盤比較と、当時の設計・作業履歴を分ける。統合前の表と訂正する状態は原記録CSVで保持する |
 | [writerとpolicy](storage/write-policy-and-s3.md) / [FS候補](storage/filesystem-candidates.md) / [S17](storage/fault-injection-s17.md) | mountとS3、候補比較、故障注入計画を分け、K/P/S17のURL・抜粋・適用範囲は[共通出典](storage/filesystem-sources.md)へ一体で保持。表から根拠を辿れるようにし、未測定を測定済みへ変えない |
@@ -111,19 +111,17 @@ K/P/S17の出典は、URL・逐語抜粋・適用範囲を同じ行で保つ一�
 
 20,000バイト超は分割を検討する目安で、検査を通すために記録を切りません。以下は既存のまとまりと保持すべき条件です。これだけを理由に今後の分割・統合を見送るものではなく、未整理の本文は次の改訂で照合します。主題の切れ目で分ける場合も、相互依存する表・条件・失敗記録を対で移します。
 
+Task 61の当初の候補CSVは回収できなかったため、基準コミット `891062a8` で20,000バイトを超える文書から、読者が別々の目的で参照する節を持つ9件を選び直しました。上記の調整・ハードウェア文書のほか、[文書の入口](../README.md)、[権限設計](security/README.md)、[部品の代替比較](alternatives/README.md)から分割先へ進めます。長さだけでは選ばず、実験の本文と生データは変更していません。
+
 | 文書 | 判断と理由 |
 |---|---|
 | [起動経路](boot/sequence.md) | 約21 KB。今回は配置と案内を整理し、起動順・候補・制約・出典の本文は保持。さらなる分割は本文の条件を比較して判断する |
 | [corrections.md](history/corrections.md) | 原記述・訂正理由・出典を並べる記録。誤記だけを独立させない |
 | [document-map.md](document-map.md) | ディレクトリの役割、重複する本文の置き場、長文を保持する理由を対応づける索引。表と判断を一体で保つ |
 | [RESEARCH.md](../../RESEARCH.md) | 主題別の文書と短い目的をまとめる総合索引。各項目の本文はリンク先に置き、一覧は一箇所で保つ |
-| [cpu-irq-and-sysctl.md](tuning/cpu-irq-and-sysctl.md) | CPU/thermal/IRQ の相互作用と QEMU の既定値・未測定の条件を保持 |
-| [fastboot-and-cpu-tuning.md](tuning/fastboot-and-cpu-tuning.md) | 外部記事、CM0 の条件、compiler/crypto 候補の適用可否と出典が対になる |
 | [hardware-spec.md](hardware/hardware-spec.md) | 対応表の「ビルド済みは実機動作ではない」という条件と、回路・機能依存を保持 |
 | [ideas-overview.md](history/ideas-overview.md) | 案・採否・費用・根拠を同じ表で比較する入口。行途中で分断しない |
 | [カーネル縮小](boot/kernel-size.md) | 構成候補、依存、できない縮小、検査の基準を一体で読む |
-| [scope-and-hardware.md](hardware/scope-and-hardware.md) | 設計条件・除外理由・異なる条件の値を保存。仕様と公式構成の要約は別文書を使う |
-| [soc-memory-compression.md](tuning/soc-memory-compression.md) | kernel と rootfs の圧縮条件・RAM・費用と実機測定の不足を保持 |
 | [sources-url-reachability.md](sources/sources-url-reachability.md) | 取得した URL と結果・信頼度の記録。到達だけでは本文確認ではない |
 | [sources-url-reachability-more.md](sources/sources-url-reachability-more.md) | もう一組の URL 取得記録。前の表と単純に重複とみなさない |
 | [sources.md](sources/sources.md) | 分割済み出典への入口と追加調査の取得記録。原文・URL の対応を保持 |

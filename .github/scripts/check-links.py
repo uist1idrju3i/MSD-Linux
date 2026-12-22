@@ -379,15 +379,15 @@ def markdown_anchors(text: str) -> set[str]:
 
 
 def heading_slug(text: str) -> str:
-    value = text.lower()
+    value = text.strip().lower()
     value = re.sub(r"[*~`]+", "", value)
     value = re.sub(r"(?<!\w)_+|_+(?!\w)", "", value)
     filtered: list[str] = []
     for char in value:
         category = unicodedata.category(char)
-        if category[0] in {"L", "N"} or char in {" ", "-", "_"} or char.isspace():
-            filtered.append(" " if char.isspace() else char)
-    return re.sub(r"\s+", "-", "".join(filtered)).strip("-")
+        if category[0] in {"L", "N"} or char in {" ", "-", "_"}:
+            filtered.append(char)
+    return "".join(filtered).replace(" ", "-")
 
 
 def external_target(value: str) -> bool:
