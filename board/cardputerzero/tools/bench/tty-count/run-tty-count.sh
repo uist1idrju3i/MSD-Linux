@@ -23,7 +23,7 @@ printf 'run_id,variant,repeat,metric,value,unit,valid,note\n' >"$csv"
 wait_for() { # log pattern pid timeout
 	local deadline=$((SECONDS + $4))
 	while ((SECONDS < deadline)); do
-		tr -d '\r' <"$1" | grep -aEq -- "$2" && return 0
+		tr -d '\r' <"$1" | grep -aE -- "$2" >/dev/null && return 0
 		kill -0 "$3" 2>/dev/null || return 1
 		sleep 0.5
 	done

@@ -88,7 +88,7 @@ for ((repeat = 0; repeat <= runs; repeat++)); do
 		"${test_env[@]}" "${repo_root}/board/cardputerzero/qemu/test-qemu.sh" "$image" \
 			>"${boot_dir}/test-qemu.log" 2>&1 &
 		test_pid=$!
-		while jobs -pr | grep -Fxq "$test_pid"; do
+		while jobs -pr | grep -Fx "$test_pid" >/dev/null; do
 			if [[ -f "$serial_log" ]] &&
 				grep -aFq 'Kernel panic' "$serial_log"; then
 				monitor=panic-observed

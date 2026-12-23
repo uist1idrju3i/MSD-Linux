@@ -93,8 +93,8 @@ jobs:
       # Third-party actions are not on the repository allowlist, so run the pinned image directly.
       - name: Lint development Dockerfile
         env:
-          HADOLINT_VERSION: 2.15.1
-          HADOLINT_DIGEST: sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27
+          HADOLINT_VERSION: 2.17.0
+          HADOLINT_DIGEST: sha256:60a367c4f6679361127a2ab02bf783bbcea8f08bc6abc244416824423861c92b
         run: |
           docker run --rm -i \
             -v "$PWD/.hadolint.yaml:/.config/hadolint.yaml:ro" \

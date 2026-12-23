@@ -15,7 +15,7 @@ APTのfile一覧はsystem imageの全設定ではない。直接導入するbina
 | OCI/Docker | base digest、stage、ARG/ENV、USER、mount、network、cache、secret、platform、provenance | Dockerfileとwrapper、最終imageの実体を照合する。intermediate stageとruntime bundleを最終APT一覧だけで済ませない |
 | QEMU | buildのtarget/backend/features、実行時のmachine・CPU・RAM・SD・console・network・watchdog・monitor | 固定版は11.1.3。[11.1.4の比較](../dependencies/dev-image-20261207.md)と[11.2.0の構築試験](../../experiments/2026-12-23-qemu-112-review.md)を参照。default試験はraspi3ap。machineの対応と実機のfirmware・I2C等の再現を分ける。不要backend削減は診断能力とbuild費用との比較 |
 | actionlint・Go | 対象workflow、shellcheck等との連携、出力・除外、Go buildのCGO・toolchain・trimpath・ldflags | actionlint 1.7.12。Dockerfileは`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath`、`-ldflags='-s -w'`を指定。hostのGoへ暗黙更新しない |
-| ShellCheck | dialect、severity、source探索、外部source、出力format、除外code | 0.11.0。追跡scriptの選定も検査範囲の一部。誤検出の個別説明なしにseverityを下げない |
+| ShellCheck | dialect、severity、source探索、外部source、出力format、除外code | 0.12.0。追跡scriptの選定も検査範囲の一部。誤検出の個別説明なしにseverityを下げない。[新しい引数と既定動作の判断](../../experiments/2026-12-23-ci-dev-dependency-refresh.md#更新内容と採否)を参照 |
 | zizmor | offline、format、対象workflow、監査条件・除外 | requirementsとhashで固定。offline検査とGitHub側の権限設定・実行時の信頼境界は別 |
 | Trivy | scanner、vuln type、severity、DB、ignore-unfixed、ignore policy、exit code、format、timeout | 0.77.0のimage digestを固定。SPDX出力とvulnerability scanは別の実行。検出器、公開する情報、blocking判定を分離する |
 | kernel-hardening-checker | kernel config、cmdline、sysctl、出力・mode | toolの提案をCPU・運用・費用・kernel固定版で検討する。全提案への機械的一致を製品の安全性としない |

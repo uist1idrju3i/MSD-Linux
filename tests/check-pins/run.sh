@@ -106,7 +106,7 @@ def fixture() -> pathlib.Path:
     )
     (path / ".github/workflows/lint.yml").write_text(
         "env:\n"
-        "  HADOLINT_VERSION: 2.15.1\n"
+        "  HADOLINT_VERSION: 2.17.0\n"
         "jobs:\n  lint:\n    runs-on: ubuntu-26.04\n"
     )
     (path / ".github/workflows/publish-dev-image.yml").write_text(
@@ -136,8 +136,8 @@ def fixture() -> pathlib.Path:
         "FROM debian:trixie-slim@sha256:" + "b" * 64 + " AS msd-dev\n"
         "ARG ACTIONLINT_VERSION\n"
         "ARG DEBIAN_SNAPSHOT=20261103T023120Z\n"
-        "ARG SHELLCHECK_VERSION=0.11.0\n"
-        "ARG SHELLCHECK_SHA256=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198\n"
+        "ARG SHELLCHECK_VERSION=0.12.0\n"
+        "ARG SHELLCHECK_SHA256=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754\n"
     )
     (path / "docker/qemu-patches/README.md").write_text(
         "`0001-hw-arm-bcm2835_peripherals-add-unimp-ASB.patch`\n"
@@ -170,7 +170,7 @@ print("ok - consistency accepts a matching fixture")
 
 for workflow, line, expected in (
     (".github/workflows/lint.yml", "ACTIONLINT_VERSION: 1.7.12", "ACTIONLINT_VERSION"),
-    (".github/workflows/build.yml", "SHELLCHECK_VERSION: 0.11.0", "SHELLCHECK_VERSION"),
+    (".github/workflows/build.yml", "SHELLCHECK_VERSION: 0.12.0", "SHELLCHECK_VERSION"),
     (".github/workflows/lint.yml", "sudo apt-get install shellcheck", "apt-get"),
     (".github/workflows/build.yml", "sudo apt-get install qemu-system-arm", "apt-get"),
 ):
@@ -191,8 +191,8 @@ print("ok - Dockerfile is the sole actionlint version source")
 
 for name, value in (
     ("ACTIONLINT_VERSION", "1.7.12"),
-    ("SHELLCHECK_VERSION", "0.11.0"),
-    ("SHELLCHECK_SHA256", "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"),
+    ("SHELLCHECK_VERSION", "0.12.0"),
+    ("SHELLCHECK_SHA256", "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"),
 ):
     missing_docker_pin = fixture()
     dockerfile = missing_docker_pin / "docker/msd-dev.Dockerfile"
@@ -207,7 +207,7 @@ print("ok - Dockerfile lint pins are required")
 bad_docker_hash = fixture()
 dockerfile = bad_docker_hash / "docker/msd-dev.Dockerfile"
 dockerfile.write_text(dockerfile.read_text().replace(
-    "ARG SHELLCHECK_SHA256=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198",
+    "ARG SHELLCHECK_SHA256=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754",
     "ARG SHELLCHECK_SHA256=" + "0" * 64,
 ))
 assert module.consistency(bad_docker_hash) == []
@@ -567,9 +567,9 @@ def fake_fetch(url):
     if "rhysd/actionlint" in url:
         return '[{"tag_name":"1.7.12"}]'
     if "koalaman/shellcheck" in url:
-        return '[{"tag_name":"0.11.0"}]'
+        return '[{"tag_name":"0.12.0"}]'
     if "hadolint/hadolint" in url:
-        return '[{"tag_name":"v2.15.1"}]'
+        return '[{"tag_name":"v2.17.0"}]'
     if "kernel-hardening-checker" in url:
         assert "/tags?" in url
         return '[{"name":"v0.6.17.1"}]'
@@ -617,7 +617,7 @@ with tempfile.TemporaryDirectory() as directory:
         assert module.upstream(report_path, passed, today=date(2026, 10, 19)) == 2
     report = report_path.read_text()
     assert "| actionlint | `1.7.12` | `1.7.12` | 最新 |" in report
-    assert "| ShellCheck | `0.11.0` | `0.11.0` | 最新 |" in report
+    assert "| ShellCheck | `0.12.0` | `0.12.0` | 最新 |" in report
     assert (
         "| QEMU | `11.1.2` | `確認できず` | 確認できず |"
         in report
@@ -715,7 +715,7 @@ for today, expected in [(date(2027, 5, 14), '廃止検討'), (date(2027, 5, 15),
     with patch.object(module, 'fetch', lambda url: (
             'LIBOPENSSL_VERSION = 4.0.3\n' if '/2026.08.x/' in url else openssl_fetch(url))):
         assert module.openssl_rows(passed, today)[3][3] == expected
-for contents in ('', 'override LIBOPENSSL_VERSION = invalid\n',
+for contents in ('override LIBOPENSSL_VERSION = invalid\n',
                  'override LIBOPENSSL_VERSION = 3.5.9\n' * 2):
     override_file.write_text(contents)
     assert module.openssl_rows(passed, date(2026, 11, 12))[0][3] == '確認できず'
@@ -728,10 +728,15 @@ print('ok - monitors the override series, supported retirement candidates and in
 with patch.object(module, 'fetch', lambda url: (
         'LIBOPENSSL_VERSION = 3.5.10\n' if url.endswith('/package/libopenssl/libopenssl.mk')
         else openssl_fetch(url).replace('openssl-3.5.9.tar.gz', 'openssl-3.5.10.tar.gz'))):
-    rows = module.openssl_rows(passed, date(2026, 12, 7))
-    assert rows[0][1:4] == ('3.5.10', '4.1.0', '更新あり')
-    assert rows[2][1:4] == ('3.5.10', '3.5.10', '最新')
-    assert not any('retirement' in row[0] for row in rows)
+    for contents in (None, '', 'override UNBOUND_VERSION = 1.26.2\n',
+                     '# override LIBOPENSSL_VERSION = 3.5.9\n'):
+        if contents is not None:
+            override_file.write_text(contents)
+        rows = module.openssl_rows(passed, date(2026, 12, 7))
+        assert rows[0][1:4] == ('3.5.10', '4.1.0', '更新あり')
+        assert rows[2][1:4] == ('3.5.10', '3.5.10', '最新')
+        assert not any('retirement' in row[0] for row in rows)
+override_file.unlink()
 with patch.object(module, 'fetch', lambda url: (
         'LIBOPENSSL_VERSION = 3.5.8\n' if url.endswith('/package/libopenssl/libopenssl.mk')
         else openssl_fetch(url))):
