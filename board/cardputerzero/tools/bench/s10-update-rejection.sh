@@ -59,11 +59,11 @@ openssl genpkey -algorithm Ed25519 -out "${build}/other-key.pem"
 w="${build}/bundles"
 payload_dir "$w/good" "$running_version"
 pack "$bundles/T0-valid.tar" "$w/good"
-cp -r "$w/good" "$w/u"; : >"$w/u/manifest.sig"; pack "$bundles/T1-unsigned.tar" "$w/u"
-cp -r "$w/good" "$w/k"; sign "${build}/other-key.pem" "$w/k"; pack "$bundles/T2-wrongkey.tar" "$w/k"
-cp -r "$w/good" "$w/r"; printf 'X' | dd of="$w/r/rootfs.squashfs" bs=1 seek=4096 conv=notrunc status=none
+cp -R "$w/good" "$w/u"; : >"$w/u/manifest.sig"; pack "$bundles/T1-unsigned.tar" "$w/u"
+cp -R "$w/good" "$w/k"; sign "${build}/other-key.pem" "$w/k"; pack "$bundles/T2-wrongkey.tar" "$w/k"
+cp -R "$w/good" "$w/r"; printf 'X' | dd of="$w/r/rootfs.squashfs" bs=1 seek=4096 conv=notrunc status=none
 pack "$bundles/T3-tampered-rootfs.tar" "$w/r"
-cp -r "$w/good" "$w/m"; tamper_hash_line "$w/m/manifest"; pack "$bundles/T4-tampered-manifest.tar" "$w/m"
+cp -R "$w/good" "$w/m"; tamper_hash_line "$w/m/manifest"; pack "$bundles/T4-tampered-manifest.tar" "$w/m"
 size="$(stat -c %s "$bundles/T0-valid.tar")"
 head -c $((size / 2)) "$bundles/T0-valid.tar" >"$bundles/T5-truncated-half.tar"
 head -c $((size - 1024)) "$bundles/T0-valid.tar" >"$bundles/T6-truncated-tail.tar"
@@ -106,7 +106,7 @@ for run in $(seq 1 "$RUNS"); do
 	pid=$!
 	deadline=$((SECONDS + TIMEOUT)); note=""
 	until grep -aq 'msd-s10: finished' "$log"; do
-		if ((SECONDS > deadline)) || ! kill -0 "$pid" 2>/dev/null; then note=timeout; break; fi
+		if ((SECONDS > deadline)) || ! kill -0 "$pid" 2>/dev/null; then note='timeout'; break; fi
 		sleep 2
 	done
 	kill -KILL "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true

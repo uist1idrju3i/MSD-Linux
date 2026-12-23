@@ -1,5 +1,6 @@
 # 実験記録
 
+- [開発イメージとlintツールの更新](2026-12-23-ci-dev-dependency-refresh.md)：ShellCheckとhadolintを更新し、開発イメージのDebianパッケージ一覧を比較する。
 - [署名済み無線規制DBの製品イメージ検証](2026-12-23-wireless-regdb.md)：カーネルの署名検証を維持し、仮想無線で国の切り替えを確かめる。
 - [Task 22のseed生成](2026-12-23-t22-seed-harness.md)：初回起動後の照合時間とmount解除の失敗を切り分ける。
 

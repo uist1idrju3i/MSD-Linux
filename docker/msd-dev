@@ -141,7 +141,7 @@ fi
 
 rootless="${MSD_DEV_ROOTLESS:-}"
 if [[ -z "${rootless}" ]]; then
-    if docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q rootless; then
+    if docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -F rootless >/dev/null; then
         rootless=1
     else
         rootless=0

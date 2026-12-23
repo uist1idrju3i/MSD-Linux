@@ -64,7 +64,7 @@ for slot in boot ab; do
 			exit 1
 		fi
 	done
-	if ! grep -F 'LSM: initializing lsm=' "$serial_log" | grep -Eq '(^|,)yama([,[:space:]]|$)'; then
+	if ! grep -F 'LSM: initializing lsm=' "$serial_log" | grep -E '(^|,)yama([,[:space:]]|$)' >/dev/null; then
 		printf 'Yama is absent from LSM initialization in %s\n' "$serial_log" >&2
 		exit 1
 	fi
