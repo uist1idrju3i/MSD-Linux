@@ -531,10 +531,10 @@ wait_for_marker()
 	local marker=$1 timeout=$2
 	local deadline=$((SECONDS + timeout))
 	while ((SECONDS <= deadline)); do
-		if tail -n 1000 "$QEMU_LOG" | grep -aFq "$marker"; then
+		if tail -n 1000 "$QEMU_LOG" | grep -aF "$marker" >/dev/null; then
 			return 0
 		fi
-		if tail -n 1000 "$QEMU_LOG" | grep -aFq 'msd.fscmp: error='; then
+		if tail -n 1000 "$QEMU_LOG" | grep -aF 'msd.fscmp: error=' >/dev/null; then
 			return 1
 		fi
 		if [[ -n "${VM_PID:-}" ]] && ! kill -0 "$VM_PID" 2>/dev/null; then

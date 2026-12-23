@@ -10,8 +10,8 @@ ubuntu-26.04,runner,ubuntu-26.04,self-hosted runner,GitHub hosted image。label�
 ubuntu-26.04-arm,runner,ubuntu-26.04-arm,amd64でarm64をemulate,GitHub hosted image。labelはdigest固定でない,arm64 OCIのbuild/scan matrix,ネイティブarchのjobを維持。amd64の結果で代用しない,ci-tools.md
 actionlint,tool,1.7.12,YAML文法検査のみ,Go固定image・CGOなし・trimpath,workflowを読みShellCheckと連携,Actions固有の式や型を調べるため維持,ci-tools.md
 QEMU,tool,11.1.3,Renodeまたは実機だけ,aarch64-softmmu・plugin・slirpあり、GUIなし,raspi3ap・SD image・serial・watchdog,CM0関連の自動試験を維持。実機の代用とはしない,ci-tools.md
-ShellCheck,tool,0.11.0,sh -nのみ,arch別配布物とSHA-256を固定,追跡scriptとsource探索,構文以外のshell問題も検査するため維持,ci-tools.md
+ShellCheck,tool,0.12.0,sh -nのみ,arch別配布物とSHA-256を固定,追跡scriptとsource探索,構文以外のshell問題も検査するため維持,ci-tools.md
 zizmor,tool,1.33.1,目視で権限検査,venvとhash固定requirements,offline・GitHub形式・対象workflow/actions,権限や入力の信頼境界を継続検査,ci-tools.md
-hadolint,tool,2.15.1,Docker build --checkのみ,OCI digestを固定,.hadolint.yamlと標準入力,DockerfileとRUNの静的検査を補う。build検査と併用,ci-tools.md
+hadolint,tool,2.17.0,Docker build --checkのみ,OCI digestを固定,.hadolint.yamlと標準入力,DockerfileとRUNの静的検査を補う。build検査と併用,ci-tools.md
 Trivy,tool,0.77.0,Grypeと別SBOM生成器,OCI digestを固定,SBOM・vulnerability・secret等のworkflow別設定,現行のgateと報告形式を維持。結果を検査失敗と区別,ci-tools.md
 kernel-hardening-checker,tool,afc376f2a935994793343cfeb05953583cc30191,手動のconfig照合,tag取得後commitを検証,kernel .configとA/B両側のcmdlineをJSONで評価,既知の85件は許容し項目単位の回帰を拒否する。checkerの成功を製品の安全性とはしない,ci-tools.md

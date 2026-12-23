@@ -16,7 +16,7 @@ QEMU_COPY_IMAGE=0 QEMU_EXTRA_APPEND="$append" \
 	"${REPO_ROOT}/board/cardputerzero/qemu/run-qemu.sh" "$img" </dev/null >"$log" 2>&1 &
 pid=$!
 start=$(date +%s)
-result=timeout
+result='timeout'
 while kill -0 "$pid" 2>/dev/null; do
 	if grep -aEq '=zram= (finished|skipped)' "$log"; then result=finished; break; fi
 	(( $(date +%s) - start > timeout_s )) && break

@@ -1,5 +1,5 @@
 ARG ACTIONLINT_VERSION=1.7.12
-ARG DEBIAN_SNAPSHOT=20261218T024810Z
+ARG DEBIAN_SNAPSHOT=20261223T023020Z
 # QEMU 11.1.x では icount 起動が約 8 倍遅い（第一 bad: 01b223f895、A-profile WFE sleeping。
 # docs/experiments/2026-10-31-qemu-1112-bisect.md）。pins-check が新版を検出したら
 # `board/cardputerzero/tools/compare-icount.sh <11.0.2 build> <new>`（11.0.2 は
@@ -11,12 +11,12 @@ ARG QEMU_VERSION=11.1.3
 ARG QEMU_SHA256=5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
 ARG QEMU_SIGNING_FINGERPRINT=CEACC9E15534EBABB82D3FA03353C9CEF108B584
 
-FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS actionlint
+FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS actionlint
 ARG ACTIONLINT_VERSION
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath
 RUN go install -ldflags='-s -w' github.com/rhysd/actionlint/cmd/actionlint@v${ACTIONLINT_VERSION}
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS qemu
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS qemu
 ARG DEBIAN_SNAPSHOT
 ARG QEMU_VERSION
 ARG QEMU_SHA256
@@ -115,13 +115,13 @@ RUN set -euxo pipefail \
     && /opt/qemu/bin/qemu-img create -f raw /tmp/qemu-smoke.raw 1M \
     && /opt/qemu/bin/qemu-img info /tmp/qemu-smoke.raw >/dev/null
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS msd-dev
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS msd-dev
 ARG ACTIONLINT_VERSION
 
 ARG DEBIAN_SNAPSHOT
-ARG SHELLCHECK_VERSION=0.11.0
-ARG SHELLCHECK_SHA256=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
-ARG SHELLCHECK_ARM64_SHA256=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588
+ARG SHELLCHECK_VERSION=0.12.0
+ARG SHELLCHECK_SHA256=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+ARG SHELLCHECK_ARM64_SHA256=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
