@@ -1,0 +1,6 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+fragment-original,original,1,step_exit,0,status,true,mismatch and version commands
+fragment-shell-only,shell-only,1,step_exit,1,status,true,mismatch and no version commands
+fragment-fixed,fixed,1,step_exit,0,status,true,match and version commands
+package-original,original,1,step_exit,0,status,true,xz failure and legal archive created
+package-fixed,fixed,1,step_exit,1,status,true,xz failure and no legal archive
