@@ -964,7 +964,13 @@ dockerfile = qemu_held / "docker/msd-dev.Dockerfile"
 dockerfile.write_text(dockerfile.read_text().replace(
     "ARG QEMU_VERSION=11.1.2", "ARG QEMU_VERSION=11.1.3",
 ))
-for release, held in (("11.1.4", True), ("11.1.5", False), ("", False)):
+for release, held in (
+    ("11.1.4", "icount fresh 600秒timeout"),
+    ("11.1.5", None),
+    ("11.2.0", "BCM2835 watchdogパッチ競合"),
+    ("11.2.1", None),
+    ("", None),
+):
     with tempfile.TemporaryDirectory() as directory:
         report_path = pathlib.Path(directory) / "pins.md"
         listing = f'<a href="qemu-{release}.tar.xz">{release}</a>' if release else ""
@@ -973,7 +979,9 @@ for release, held in (("11.1.4", True), ("11.1.5", False), ("", False)):
                 result = module.upstream(report_path, qemu_held, today=date(2026, 10, 19))
                 assert result == (0 if release else 2)
         report = report_path.read_text()
-        assert ("既知の保留: icount fresh 600秒timeout" in report) == held
+        assert ("既知の保留:" in report) == bool(held)
+        if held:
+            assert f"既知の保留: {held}" in report
         if release:
             assert f"| QEMU | `11.1.3` | `{release}` | 更新あり |" in report
 print("ok - QEMU known-held trial stays visible and the next release is not hidden")
