@@ -1029,6 +1029,12 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
             "既知の保留: icount fresh 600秒timeout。次releaseで再確認・bisectは後日",
             "https://github.com/uist1idrju3i/MSD-Linux/blob/main/docs/experiments/2026-12-07-dev-image-update.md",
         ))
+    if qemu_pin == "11.1.3" and latest_qemu == "11.2.0":
+        rows.append((
+            "QEMU held trial", qemu_pin, latest_qemu,
+            "既知の保留: BCM2835 watchdogパッチ競合。icount未測定",
+            "https://github.com/uist1idrju3i/MSD-Linux/blob/main/docs/experiments/2026-12-23-qemu-112-review.md",
+        ))
     snapshot = docker_arg(root, "DEBIAN_SNAPSHOT") or "未設定"
     rows.append(
         (

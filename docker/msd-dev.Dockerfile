@@ -5,8 +5,8 @@ ARG DEBIAN_SNAPSHOT=20261223T023020Z
 # `board/cardputerzero/tools/compare-icount.sh <11.0.2 build> <new>`（11.0.2 は
 # board/cardputerzero/tools/qemu-bisect/build-qemu.sh v11.0.2 で作成）で icount の
 # ready 実時間を比較し、遅延が解消されたか確認してから bump する。
-# 11.1.4 は compare-icount の fresh が600秒でtimeoutしたため保留。
-# docs/experiments/2026-12-07-dev-image-update.md。次のreleaseで再確認し、bisectは後日行う。
+# 11.2.0 は BCM2835 watchdog パッチと競合し、icount 比較前に保留。
+# docs/experiments/2026-12-23-qemu-112-review.md を参照。
 ARG QEMU_VERSION=11.1.3
 ARG QEMU_SHA256=5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
 ARG QEMU_SIGNING_FINGERPRINT=CEACC9E15534EBABB82D3FA03353C9CEF108B584
@@ -79,7 +79,7 @@ RUN set -euxo pipefail \
     && grep -Fq "[GNUPG:] VALIDSIG ${QEMU_SIGNING_FINGERPRINT} " gpgv.status \
     && tar -xJf qemu.tar.xz --strip-components=1 \
     && for patch_file in /tmp/qemu-patches/*.patch; do \
-        patch -p1 --forward --batch < "${patch_file}"; \
+        patch -p1 --forward --batch < "${patch_file}" || exit 1; \
     done \
     && ./configure \
         --prefix=/opt/qemu \
