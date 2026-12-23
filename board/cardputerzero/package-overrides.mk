@@ -1,7 +1,7 @@
 override WPA_SUPPLICANT_VERSION = 2.12.2
 override WPA_SUPPLICANT_SITE = https://w1.fi/releases
 
-override UNBOUND_VERSION = 1.26.2
+override UNBOUND_VERSION = 1.26.3
 override UNBOUND_CONF_OPTS = \
 	--disable-rpath --disable-debug --enable-pie --enable-relro-now \
 	--with-conf-file=/etc/unbound/unbound.conf \

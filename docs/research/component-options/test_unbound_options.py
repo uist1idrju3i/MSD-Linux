@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SPEC = importlib.util.spec_from_file_location('unbound_options', Path(__file__).with_name('check-unbound-options.py'))
@@ -11,6 +12,13 @@ SPEC.loader.exec_module(inventory)
 
 
 class UnboundInventoryTests(unittest.TestCase):
+    def test_inventory_rejects_other_releases(self):
+        for version in ('1.26.2', '1.26.30'):
+            with self.subTest(version=version), patch.object(inventory.subprocess, 'run') as run:
+                run.return_value.stdout = f"'configure' configures unbound {version} to adapt to many kinds of systems."
+                with self.assertRaisesRegex(ValueError, r'expected Unbound 1\.26\.3'):
+                    inventory.inventory(Path('.'), Path('.'))
+
     def test_help_aliases_and_templates(self):
         options = inventory.help_options('''  -h, --help              show help
       --help=short        short help

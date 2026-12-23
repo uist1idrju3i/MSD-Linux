@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the research tables with an unpacked Unbound 1.26.2 release."""
+"""Compare the research tables with an unpacked Unbound 1.26.3 release."""
 
 import argparse
 from collections import Counter
@@ -101,8 +101,8 @@ def runtime_options(source):
 def inventory(source, buildroot):
     help_text = subprocess.run([str(source.resolve() / 'configure'), '--help'],
                                check=True, text=True, capture_output=True).stdout
-    if 'unbound 1.26.2' not in help_text:
-        raise ValueError('expected Unbound 1.26.2')
+    if not re.search(r'\bunbound 1\.26\.3 to adapt\b', help_text):
+        raise ValueError('expected Unbound 1.26.3')
     build = {('configure-template' if key in TEMPLATES else 'configure', key):
              {'meaning_upstream': value, 'source': 'configure --help'}
              for key, value in help_options(help_text).items()}

@@ -1,5 +1,6 @@
 # 実験記録
 
+- [Buildroot保守枝とUnboundの更新](2026-12-23-buildroot-unbound-refresh.md)：製品・ビルド用パッケージの差分と実効設定を照合する。
 - [開発イメージとlintツールの更新](2026-12-23-ci-dev-dependency-refresh.md)：ShellCheckとhadolintを更新し、開発イメージのDebianパッケージ一覧を比較する。
 - [QEMU 11.2.0の採用前確認](2026-12-23-qemu-112-review.md)：watchdogパッチの競合で候補を保留し、構築時の失敗を検出する。
 - [署名済み無線規制DBの製品イメージ検証](2026-12-23-wireless-regdb.md)：カーネルの署名検証を維持し、仮想無線で国の切り替えを確かめる。
