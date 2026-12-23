@@ -433,6 +433,46 @@ def wireless_regdb_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return [("wireless-regdb (Buildroot target)", pin, latest, state, source)]
 
 
+def firmware_override_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    path = root / "board/cardputerzero/package-overrides.mk"
+    text = path.read_text() if path.exists() else ""
+    rows = []
+    for name, variable, source, ref in (
+        ("Raspberry Pi firmware", "RPI_FIRMWARE_VERSION",
+         "https://github.com/raspberrypi/firmware", "refs/tags/1.*"),
+        ("Broadcom SDIO firmware", "BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION",
+         "https://github.com/LibreELEC/brcmfmac_sdio-firmware-rpi", "HEAD"),
+    ):
+        assignments = re.findall(rf"^[ \t]*(?:override[ \t]+)?{variable}\b", text, re.M)
+        if not assignments:
+            continue
+        pin, latest, state = "未設定", "確認できず", "確認できず"
+        pins = re.findall(rf"^override {variable}[ \t]*=[ \t]*([0-9a-f]{{40}})[ \t]*$", text, re.M)
+        if len(assignments) == len(pins) == 1:
+            pin = pins[0]
+            try:
+                listing = run("git", "ls-remote", "--exit-code", source + ".git", ref)
+                if ref == "HEAD":
+                    head = re.fullmatch(r"([0-9a-f]{40})\s+HEAD\s*", listing)
+                    if not head:
+                        raise ValueError("Missing upstream HEAD")
+                    commit = latest = head[1]
+                else:
+                    tags = {tag: sha for sha, tag in re.findall(
+                        r"^([0-9a-f]{40})[ \t]+refs/tags/(1\.\d{8}(?:\^\{\})?)$", listing, re.M)}
+                    stable = [tag for tag in tags if not tag.endswith("^{}")]
+                    if not stable:
+                        raise ValueError("Missing stable firmware tag")
+                    tag = max(stable)
+                    commit = tags.get(tag + "^{}", tags[tag])
+                    latest = f"{tag} ({commit})"
+                state = "最新" if pin == commit else "更新あり"
+            except (OSError, ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                print(f"{name}: unavailable: {exc}", file=sys.stderr)
+        rows.append((name, pin, latest, state, source))
+    return rows
+
+
 def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     source = "https://github.com/rauc/rauc/releases"
     pin, latest, state = "未設定", "確認できず", "確認できず"
@@ -799,6 +839,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows.extend(unbound_rows(root))
     rows.extend(wpa_supplicant_rows(root))
     rows.extend(wireless_regdb_rows(root))
+    rows.extend(firmware_override_rows(root))
     rows.extend(rauc_rows(root))
     rows.extend(auth_component_rows(root))
     fixed = "unknown"
