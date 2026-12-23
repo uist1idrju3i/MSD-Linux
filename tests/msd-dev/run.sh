@@ -81,6 +81,7 @@ import json
 import pathlib
 import re
 import shlex
+import subprocess
 import sys
 
 root = pathlib.Path(sys.argv[1])
@@ -113,6 +114,16 @@ assert "/opt/qemu/bin/qemu-system-aarch64 -machine help" in dockerfile
 assert "raspi3ap" in dockerfile and "raspi3b" in dockerfile
 assert "libinsn.so" in dockerfile or "libhotblocks.so" in dockerfile
 assert "qemu-img create -f raw /tmp/qemu-smoke.raw 1M" in dockerfile
+patch_loop = re.search(r"for patch_file in /tmp/qemu-patches/\*\.patch; do \\\n(.*?)    done", dockerfile, re.S)
+assert patch_loop, "missing QEMU patch loop"
+patch_body = patch_loop.group(1).replace("\\\n", "").replace(' < "${patch_file}"', "")
+result = subprocess.run(
+    ["bash", "-ec", "patch() { echo patch; return 2; }; true && "
+     f"for patch_file in first second; do {patch_body} done && echo configure"],
+    capture_output=True, text=True, check=False,
+)
+assert result.returncode != 0 and result.stdout == "patch\n", result
+print("ok - a rejected QEMU patch prevents later patches and configure")
 missing = []
 instructions = []
 pending = ""
