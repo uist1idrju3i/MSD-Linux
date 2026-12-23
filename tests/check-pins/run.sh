@@ -918,6 +918,34 @@ with patch.object(module, 'buildroot_gitlink_sha', return_value='b' * 40):
         assert module.upstream_summary(module.wireless_regdb_rows(regdb_root)) == '監視失敗（未確認）'
 print('ok - wireless-regdb tracks the fixed Buildroot recipe and stable upstream releases')
 
+firmware_root = fixture()
+firmware_overrides = firmware_root / 'board/cardputerzero/package-overrides.mk'
+pi_pin, sdio_pin = '1' * 40, '2' * 40
+firmware_overrides.write_text(
+    f'override RPI_FIRMWARE_VERSION = {pi_pin}\n'
+    f'override BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION = {sdio_pin}\n'
+)
+with patch.object(module, 'run', side_effect=[
+        f'{pi_pin}\trefs/tags/1.20260907\n'
+        f"{'3' * 40}\trefs/tags/1.20260915\n"
+        f'{pi_pin}\trefs/tags/1.20260915^{{}}\n'
+        f"{'4' * 40}\trefs/tags/1.20260916-rc1\n",
+        f"{'5' * 40}\tHEAD\n",
+]) as git:
+    rows = module.firmware_override_rows(firmware_root)
+    assert rows[0][1:4] == (pi_pin, f'1.20260915 ({pi_pin})', '最新')
+    assert rows[1][1:4] == (sdio_pin, '5' * 40, '更新あり')
+    assert [call.args[-1] for call in git.call_args_list] == ['refs/tags/1.*', 'HEAD']
+with patch.object(module, 'run', side_effect=OSError('offline')):
+    assert module.upstream_summary(module.firmware_override_rows(firmware_root)) == '監視失敗（未確認）'
+firmware_overrides.write_text(
+    f'override RPI_FIRMWARE_VERSION = {pi_pin}\noverride RPI_FIRMWARE_VERSION = invalid\n'
+)
+with patch.object(module, 'run') as git:
+    assert module.firmware_override_rows(firmware_root)[0][1:4] == ('未設定', '確認できず', '確認できず')
+    git.assert_not_called()
+print('ok - firmware overrides track stable Pi tags and the Broadcom SDIO default branch')
+
 qemu_update = fixture()
 dockerfile = qemu_update / "docker/msd-dev.Dockerfile"
 dockerfile.write_text(dockerfile.read_text().replace(

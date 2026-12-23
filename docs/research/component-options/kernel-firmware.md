@@ -4,7 +4,7 @@
 
 ## 対象と証拠
 
-対象kernelはRaspberry Pi Linuxの固定commit `b3495ea401d709af0701a85babcba5e3d788a602`。版は6.18.59で、単なるupstream Linux 6.18のソースとは区別する。[CI run 41486595026](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026)の[生成物](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026/artifacts/13163313182)から最終`.config`を読み、[全symbolと値](kernel-config.csv)へ展開した。MSD/Linuxのcompile要求はdefconfig、fragment、packageレシピにも分散する。
+以下の最終設定表はRaspberry Pi Linux 6.18.59の固定commit `b3495ea401d709af0701a85babcba5e3d788a602` での記録。[CI run 41486595026](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026)の[生成物](https://github.com/uist1idrju3i/MSD-Linux/actions/runs/41486595026/artifacts/13163313182)から最終`.config`を読み、[全symbolと値](kernel-config.csv)へ展開した。MSD/Linuxのcompile要求はdefconfig、fragment、packageレシピにも分散する。6.18.70と実機部品の固定点は[更新の検証記録](../../experiments/2026-12-23-kernel-device-refresh.md)を参照。
 
 このCSVは最終設定の記録であり、固定ソースに存在する全Kconfig symbolの一覧でも、全ドライバーの実機動作記録でもない。追加候補の依存条件は、固定ソースの該当Kconfigで確認する。`=m`はmoduleとしての選択で、実行中に読み込まれていることを意味しない。
 
@@ -60,6 +60,8 @@ defconfigの`BR2_PACKAGE_KMOD_TOOLS=y`は`BR2_PACKAGE_BUSYBOX_SHOW_OTHERS`への
 
 ## Firmware・M5 packageの制御
 
+現在の固定点、更新の差分と実機未確認の項目は[カーネルと実機部品の更新記録](../../experiments/2026-12-23-kernel-device-refresh.md)を参照する。以下のSDIO file一覧は旧固定点の比較記録である。
+
 Raspberry Pi GPU firmwareは`BR2_PACKAGE_RPI_FIRMWARE_VARIANT_PI_CD`と`gpu_mem=16`を対応させる。CPU/RAM、display、camera、UART、tryboot等にはboot firmware側の設定もあるが、現在のCLI用途と将来の機能追加を分けて採否を判断する。周波数を上げる案は、安定性・熱・電源・SDカード保全まで測る前に採用しない。
 
 Wi-FiのSDIO firmwareがあるだけでは、認証、国別規制、DHCP/DNS、再接続、資格情報の保護まで完成しない。M5のLCD・BMI270初期化データ・keymapも、配布元、許諾、該当driverと機器の対応を別に確認する。
@@ -75,7 +77,7 @@ M5 packageは外部moduleをbuildし、`KCFLAGS`へ`CONFIG_CARDPUTERO_V0_5=1`を
 
 固定Buildroot `bbbdab36565d4941b6b0449a0eedb5aac8a10c2e`の
 [package Config.in](https://github.com/buildroot/buildroot/blob/bbbdab36565d4941b6b0449a0eedb5aac8a10c2e/package/brcmfmac_sdio-firmware-rpi/Config.in)全3 tokenを表の最初の3行と機械照合した。
-固定LibreELEC `6596d332eaadd63e2413e3937715a084f61c39e2`は2026-11-23取得の最新HEADと同じで、
+当時の固定LibreELEC `6596d332eaadd63e2413e3937715a084f61c39e2` は2026-11-23取得の最新HEADと同じで、
 firmwareデータにconfigure optionや実行時の引数・環境変数はない。Buildroot masterの同Config.inも固定版と一致した。
 `.mk`は広いglobで配送するため、非公開のchip選択optionを追加で渡す方法もない。
 以下の残りは供給経路を区別する関連設定で、Raspberry Pi boot設定全体の再調査ではない。

@@ -1,6 +1,9 @@
 override WPA_SUPPLICANT_VERSION = 2.12.2
 override WPA_SUPPLICANT_SITE = https://w1.fi/releases
 
+override RPI_FIRMWARE_VERSION = 6f0881cba8bea8ec24956a5718714730e9936ec5
+override BRCMFMAC_SDIO_FIRMWARE_RPI_VERSION = d8520a3b00ed1bf6c6bd1ab7dda1cee6cdec99a3
+
 override UNBOUND_VERSION = 1.26.2
 override UNBOUND_CONF_OPTS = \
 	--disable-rpath --disable-debug --enable-pie --enable-relro-now \
