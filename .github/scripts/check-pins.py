@@ -403,6 +403,35 @@ def wpa_supplicant_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     return [("wpa_supplicant override", pin, latest, state, source)]
 
 
+def wireless_regdb_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
+    source = "https://www.kernel.org/pub/software/network/wireless-regdb/"
+    definition = (root / "configs/msd_cardputerzero_defconfig").read_text()
+    if "BR2_PACKAGE_WIRELESS_REGDB=y" not in definition.splitlines():
+        return []
+    pin, latest, state = "未設定", "確認できず", "確認できず"
+    version = r"\d{4}\.\d{2}\.\d{2}"
+    try:
+        sha = buildroot_gitlink_sha(root)
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("Missing Buildroot gitlink")
+        recipe = fetch("https://raw.githubusercontent.com/buildroot/buildroot/"
+                       f"{sha}/package/wireless-regdb/wireless-regdb.mk")
+        versions = re.findall(r"^WIRELESS_REGDB_VERSION[ \t]*=[ \t]*(.*?)[ \t]*$", recipe, re.M)
+        if len(versions) != 1 or not re.fullmatch(version, versions[0]):
+            raise ValueError("Missing or ambiguous wireless-regdb recipe version")
+        pin = versions[0]
+        releases = re.findall(rf'href="wireless-regdb-({version})\.tar\.xz"', fetch(source))
+        if not releases:
+            raise ValueError("No stable wireless-regdb archives")
+        if max(releases) < pin:
+            raise ValueError("Pinned wireless-regdb version newer than release index")
+        latest = max(releases)
+        state = "最新" if pin == latest else "更新あり"
+    except (OSError, URLError, ValueError) as exc:
+        print(f"wireless-regdb: unavailable: {exc}", file=sys.stderr)
+    return [("wireless-regdb (Buildroot target)", pin, latest, state, source)]
+
+
 def rauc_rows(root: Path) -> list[tuple[str, str, str, str, str]]:
     source = "https://github.com/rauc/rauc/releases"
     pin, latest, state = "未設定", "確認できず", "確認できず"
@@ -768,6 +797,7 @@ def upstream(report_path: Path, root: Path, today: date | None = None) -> int:
     rows.extend(cryptsetup_rows(root))
     rows.extend(unbound_rows(root))
     rows.extend(wpa_supplicant_rows(root))
+    rows.extend(wireless_regdb_rows(root))
     rows.extend(rauc_rows(root))
     rows.extend(auth_component_rows(root))
     fixed = "unknown"

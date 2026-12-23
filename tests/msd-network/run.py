@@ -14,6 +14,7 @@ import archive
 import qemu
 import wpa2_control
 from capture_diagnostics import instrument
+from hwsim_test import HwsimResult
 from monitor_pidfd_qemu import phase_environment
 from wifi_tests import WiFi
 from monitor_tests import GuardSandbox, Monitor

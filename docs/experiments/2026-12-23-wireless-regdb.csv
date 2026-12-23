@@ -1,0 +1,25 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+a-fresh,A,1,boot,440,s,true,exit=0
+a-recovery,A,1,boot,79,s,true,exit=0
+a-restart,A,1,boot,118,s,true,exit=0
+a-restart,A,1,idle_mmcblk0,0,sectors,true,
+a-restart,A,1,idle_mmcblk0p5,0,sectors,true,
+a-restart,A,1,idle_mmcblk0p6,0,sectors,true,
+a-restart,A,1,idle_mmcblk0p7,0,sectors,true,
+a-restart,A,1,control_mmcblk0,856,sectors,true,
+a-restart,A,1,control_mmcblk0p5,0,sectors,true,
+a-restart,A,1,control_mmcblk0p6,0,sectors,true,
+a-restart,A,1,control_mmcblk0p7,856,sectors,true,
+b-fresh,B,1,boot,439,s,true,exit=0
+b-recovery,B,1,boot,78,s,true,exit=0
+b-restart,B,1,boot,119,s,true,exit=0
+b-restart,B,1,idle_mmcblk0,0,sectors,true,
+b-restart,B,1,idle_mmcblk0p5,0,sectors,true,
+b-restart,B,1,idle_mmcblk0p6,0,sectors,true,
+b-restart,B,1,idle_mmcblk0p7,0,sectors,true,
+b-restart,B,1,control_mmcblk0,856,sectors,true,
+b-restart,B,1,control_mmcblk0p5,0,sectors,true,
+b-restart,B,1,control_mmcblk0p6,0,sectors,true,
+b-restart,B,1,control_mmcblk0p7,856,sectors,true,
+hwsim,A,1,run,968,s,true,exit=0
+hwsim,A,1,idle_writes,0,sectors,true,all observed mmcblk0 devices unchanged

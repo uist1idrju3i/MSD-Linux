@@ -208,7 +208,7 @@ def prepare(build, out):
     return time.monotonic() - start
 
 
-def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False, guard_trace=None):
+def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False, guard_trace=None, signed_regdb=False):
     checked = {
         "/usr/sbin/wpa_supplicant": build / "target/usr/sbin/wpa_supplicant",
         "/usr/libexec/msd/msd-network-launch": build / "target/usr/libexec/msd/msd-network-launch",
@@ -221,6 +221,14 @@ def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False, guard_trac
         "/etc/init.d/S45msd-network": ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network",
     }
     text = (HERE / "hwsim-guest.sh").read_text()
+    if signed_regdb:
+        for name in ("regulatory.db", "regulatory.db.p7s"):
+            checked[f"/lib/firmware/{name}"] = build / "target/lib/firmware" / name
+        text = text.replace("# CHECK_SIGNED_REGDB", "\n".join((
+            "/run/hwsim/helper regulatory JP",
+            "/run/hwsim/helper regulatory 00",
+            "dmesg | awk '/regulatory\\.db|certificates for regulatory database|Loaded X\\.509 cert.*wens/'",
+        )))
     if wired:
         text = text.split("ap_pid=")[0] + (HERE / "wired-guest.sh").read_text()
     if guard_trace:
@@ -249,6 +257,16 @@ def guest_script(build, fixture, icmp=None, tcp_bh=None, wired=False, guard_trac
     check = "\n".join(f"printf '%s  %s\\n' '{digest(source)}' '{target}' | sha256sum -c -"
                       for target, source in checked.items())
     return text.replace("# CHECK_INPUTS", check)
+
+
+def check_signed_regdb(text, serial):
+    domains = [line for line in text.splitlines() if line.startswith(b"HWSIM_REGDOMAIN=")]
+    if domains != [b"HWSIM_REGDOMAIN=JP", b"HWSIM_REGDOMAIN=00"]:
+        raise ValueError("missing regulatory country transition and reset")
+    errors = (b"Direct firmware load for regulatory.db", b"failed to load regulatory.db",
+              b"loaded regulatory.db is malformed or signature is missing/invalid")
+    if any(marker in text or marker in serial for marker in errors):
+        raise ValueError("regulatory database load failed")
 
 
 def check_guest(text, icmp=False, tcp_bh=False):
@@ -323,15 +341,21 @@ def main():
     parser.add_argument("--icmp", action="store_true")
     parser.add_argument("--tcp-bh", action="store_true")
     parser.add_argument("--wired", action="store_true")
+    parser.add_argument("--signed-regdb", action="store_true")
     parser.add_argument("--slot", choices=("A", "B"), default="A")
     parser.add_argument("--guard-trace", type=lambda path: Path(path).resolve())
     args = parser.parse_args()
-    if args.wired and (args.icmp or args.tcp_bh or args.guard_trace):
+    if args.wired and (args.icmp or args.tcp_bh or args.guard_trace or args.signed_regdb):
         parser.error("--wired is a separate acceptance run")
     if args.guard_trace and (args.icmp or args.tcp_bh or args.prepare_only):
         parser.error("--guard-trace is a separate acceptance run")
     build, out = args.build.resolve(), args.out.resolve()
     qemu.require_local_patches(build)
+    if args.signed_regdb:
+        config = build / "build/linux-custom/.config"
+        settings = set(config.read_text().splitlines())
+        if not {"CONFIG_CFG80211_REQUIRE_SIGNED_REGDB=y", "CONFIG_CFG80211_USE_KERNEL_REGDB_KEYS=y"} <= settings:
+            raise ValueError("kernel must require signed regulatory data with its built-in keys")
     if args.seed and not json.loads((args.seed.resolve().parent / "result.json").read_text()).get("reusable_account"):
         parser.error("seed must come from an explicit test-only reusable account")
     if any(char.isspace() for char in str(out)):
@@ -385,6 +409,9 @@ def main():
              HERE / "hwsim-guest.sh", Path(__file__),
              ROOT / "board/cardputerzero/rootfs-overlay/etc/msd-network/dhcpcd.conf",
              ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S45msd-network"]
+    if args.signed_regdb:
+        files += [build / "target/lib/firmware" / name for name in ("regulatory.db", "regulatory.db.p7s")]
+        files.append(config)
     if args.icmp:
         files += [icmp, runtime_fixture, HERE / "icmp-fixture.c", HERE / "icmp-guest.sh",
                   ROOT / "board/cardputerzero/rootfs-overlay/etc/nftables.conf"]
@@ -478,7 +505,14 @@ def main():
                                          "break", "kill", "closed", "restart", "final")}}
                         if args.wired else
                         {"hwsim": ("/bin/sh", "-c", guest_script(
-                            build, fixture, icmp, tcp_bh, guard_trace=args.guard_trace))}))
+                            build, fixture, icmp, tcp_bh, guard_trace=args.guard_trace,
+                            signed_regdb=args.signed_regdb))}))
+    if not status and args.signed_regdb:
+        try:
+            check_signed_regdb((out / "guest.log").read_bytes(), (out / "serial.log").read_bytes())
+        except ValueError as error:
+            result["regdb_error"] = str(error)
+            status = 1
     result.update(status=status, seconds=seconds)
     (out / "result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"HWSIM_QEMU status={status} seconds={seconds}", flush=True)

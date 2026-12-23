@@ -893,6 +893,31 @@ with patch.object(module, 'buildroot_gitlink_sha', return_value=''):
         assert module.rauc_rows(crypt_root)[0][3] == '確認できず'
 print('ok - RAUC recipe pin, stable update, empty/ambiguous recipes, prerelease and offline inputs')
 
+regdb_root = fixture()
+definition = regdb_root / "configs/msd_cardputerzero_defconfig"
+with patch.object(module, 'fetch') as fetch:
+    assert module.wireless_regdb_rows(regdb_root) == []
+    fetch.assert_not_called()
+definition.write_text(definition.read_text() + '\nBR2_PACKAGE_WIRELESS_REGDB=y\n')
+with patch.object(module, 'buildroot_gitlink_sha', return_value='b' * 40):
+    recipe = 'WIRELESS_REGDB_VERSION = 2026.09.03\n'
+    stable = '<a href="wireless-regdb-2026.09.03.tar.xz">stable</a>'
+    newer = '<a href="wireless-regdb-2026.10.01.tar.xz">newer</a>'
+    rc = '<a href="wireless-regdb-2026.11.01-rc1.tar.xz">rc</a>'
+    for listing, latest, state in (
+            (stable + rc, '2026.09.03', '最新'),
+            (newer + stable + rc, '2026.10.01', '更新あり'),
+            (rc, '確認できず', '確認できず')):
+        with patch.object(module, 'fetch', side_effect=[recipe, listing]) as fetch:
+            assert module.wireless_regdb_rows(regdb_root)[0][1:4] == ('2026.09.03', latest, state)
+            assert fetch.call_args_list[0].args[0].endswith(
+                ('b' * 40) + '/package/wireless-regdb/wireless-regdb.mk')
+    with patch.object(module, 'fetch', return_value=recipe * 2):
+        assert module.wireless_regdb_rows(regdb_root)[0][3] == '確認できず'
+    with patch.object(module, 'fetch', side_effect=OSError('offline')):
+        assert module.upstream_summary(module.wireless_regdb_rows(regdb_root)) == '監視失敗（未確認）'
+print('ok - wireless-regdb tracks the fixed Buildroot recipe and stable upstream releases')
+
 qemu_update = fixture()
 dockerfile = qemu_update / "docker/msd-dev.Dockerfile"
 dockerfile.write_text(dockerfile.read_text().replace(
