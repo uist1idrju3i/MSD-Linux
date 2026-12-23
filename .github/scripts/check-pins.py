@@ -196,10 +196,11 @@ def openssl_rows(root: Path, today: date) -> list[tuple[str, str, str, str, str]
     releases: dict[str, tuple[str, date]] = {}
     override_file = root / "board/cardputerzero/package-overrides.mk"
     override_pin = ""
-    if override_file.exists():
+    override_text = override_file.read_text() if override_file.exists() else ""
+    if re.search(r"^[ \t]*(?:override[ \t]+)?LIBOPENSSL_VERSION\b", override_text, re.M):
         matches = re.findall(
             r"^override LIBOPENSSL_VERSION = (\d+\.\d+\.\d+)$",
-            override_file.read_text(), re.M,
+            override_text, re.M,
         )
         if len(matches) != 1:
             return [("OpenSSL override", "未設定", "確認できず", "確認できず",

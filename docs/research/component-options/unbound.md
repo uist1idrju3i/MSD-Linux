@@ -1,4 +1,4 @@
-# Unbound 1.26.2の全optionとDoT専用resolver案
+# Unbound 1.26.3の全optionとDoT専用resolver案
 
 [索引](README.md) / [build全表](unbound-build-options.csv) /
 [runtime全表](unbound-runtime-options.csv) / [時刻の契約](../../design/time-sync.md)
@@ -15,7 +15,16 @@
 | dnsmasq | DHCP/DNS cache一体型は不要。DoTには別のTLS proxyが必要になり、今回の単一resolver案に合わない |
 | Knot Resolver | DNSSEC・暗号DNSの代替。Lua等の設定・実行系とcacheの保存先を別途管理する必要があり、利用者が選んだUnboundを使う |
 
-## 一次資料と版間の変更
+## 現行版の照合
+
+製品の固定版は1.26.3。更新時の採否は[実験記録](../../experiments/2026-12-23-buildroot-unbound-refresh.md)を参照する。
+build表の出典と引用は1.26.3に合わせた。runtime表の設定項目と既定値に差分はなく、
+既存行の採否・版差の列には1.26.2の調査時の判断を残す。
+1.26.3の配布物の生成済みconfigureには、2038年以降の時刻を扱う
+`--enable-year2038` と逆形が現れた。既定は無効。製品のAArch64では既に64 bitの
+`time_t` を使うため、いずれも指定しない。32 bitの製品を追加する場合に再検討する。
+
+## 1.26.2調査時の一次資料と版間の変更
 
 基準はmain `1e69364`のBuildroot recipe（1.26.1）。
 [1.26.2 releaseの全文](https://github.com/NLnetLabs/unbound/releases/tag/release-1.26.2)と、
@@ -60,11 +69,11 @@ buildはhelp、configure受付表の両形とcaseの別名、環境変数、Buil
 
 ```sh
 python3 docs/research/component-options/check-unbound-options.py \
-  --source output/unbound-options/unbound-1.26.2
+  --source output/unbound-options/unbound-1.26.3
 python3 -m unittest discover -s docs/research/component-options -p test_unbound_options.py -v
 ```
 
-対象はbuild 523行、runtime 408行。missing=0は意味や強化成立の証明ではない。
+対象はbuild 525行、runtime 408行。missing=0は意味や強化成立の証明ではない。
 製品build・checkconf・実DoT接続は本段階の対象外である。
 
 ## vendorを変えないbuild案

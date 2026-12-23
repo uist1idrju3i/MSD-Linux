@@ -288,7 +288,7 @@ jobs:
 
       - name: Check kernel fragment and image tool versions
         run: |
-          docker/msd-dev bash -c '
+          docker/msd-dev bash -euo pipefail -c '
             board/cardputerzero/tools/check-kernel-fragment.sh \
               board/cardputerzero/linux.fragment \
               output/build/linux-custom/.config
@@ -360,7 +360,7 @@ jobs:
       - name: Package artifacts
         if: ${{ !cancelled() && steps.buildroot-legal.outcome == 'success' }}
         run: |
-          docker/msd-dev bash -c '
+          docker/msd-dev bash -euo pipefail -c '
             xz -T0 -k output/images/sdcard.img
             tar -czf output/legal-info.tar.gz -C output legal-info
           '

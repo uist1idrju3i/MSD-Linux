@@ -1,9 +1,12 @@
 # 実験記録
 
 - [Raspberry Piカーネルと実機部品の更新](2026-12-23-kernel-device-refresh.md)：固定値、生成条件、実機未確認の項目を記録する。
+- [Buildroot保守枝とUnboundの更新](2026-12-23-buildroot-unbound-refresh.md)：製品・ビルド用パッケージの差分と実効設定を照合する。
+- [開発イメージとlintツールの更新](2026-12-23-ci-dev-dependency-refresh.md)：ShellCheckとhadolintを更新し、開発イメージのDebianパッケージ一覧を比較する。
 - [QEMU 11.2.0の採用前確認](2026-12-23-qemu-112-review.md)：watchdogパッチの競合で候補を保留し、構築時の失敗を検出する。
 - [署名済み無線規制DBの製品イメージ検証](2026-12-23-wireless-regdb.md)：カーネルの署名検証を維持し、仮想無線で国の切り替えを確かめる。
 - [Task 22のseed生成](2026-12-23-t22-seed-harness.md)：初回起動後の照合時間とmount解除の失敗を切り分ける。
+- [CIのカーネルfragment検査](2026-12-23-kernel-fragment-ci.md)：不一致でステップが停止することを確かめる。
 
 - [release-signingホスト試験のSIGTERM失敗](2026-12-22-release-signing-sigterm.md)：起動通知の書き込みが終わる前に読まれる問題を直す。
 

@@ -25,7 +25,7 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	exit 1
 fi
 
-if ! printf '%s\n' "$output" | grep -Fq 'mount: mounting /dev/mmcblk0p7 on /data failed'; then
+if ! printf '%s\n' "$output" | grep -F 'mount: mounting /dev/mmcblk0p7 on /data failed' >/dev/null; then
 	printf 'Serial log checker did not print the matching /data mount failure.\n' >&2
 	exit 1
 fi
@@ -35,7 +35,7 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	printf 'Serial log checker accepted a missing sfdisk command.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fq '/usr/sbin/msd-data-grow: line 25: sfdisk: not found'; then
+if ! printf '%s\n' "$output" | grep -F '/usr/sbin/msd-data-grow: line 25: sfdisk: not found' >/dev/null; then
 	printf 'Serial log checker did not print the missing sfdisk command.\n' >&2
 	exit 1
 fi
@@ -45,7 +45,7 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	printf 'Serial log checker accepted an msd-data-grow failure.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fq 'msd-data-grow failed; keeping /data mounted.'; then
+if ! printf '%s\n' "$output" | grep -F 'msd-data-grow failed; keeping /data mounted.' >/dev/null; then
 	printf 'Serial log checker did not print the msd-data-grow failure.\n' >&2
 	exit 1
 fi
@@ -55,7 +55,7 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	printf 'Serial log checker accepted an msd-keymap failure.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fq 'msd-keymap: failed to load'; then
+if ! printf '%s\n' "$output" | grep -F 'msd-keymap: failed to load' >/dev/null; then
 	printf 'Serial log checker did not print the msd-keymap failure.\n' >&2
 	exit 1
 fi
@@ -67,11 +67,11 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	printf 'Serial log checker accepted an init-script failure.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fq "Starting network: ifup: can't open '/var/run/ifstate.new': No such file or directory FAIL"; then
+if ! printf '%s\n' "$output" | grep -F "Starting network: ifup: can't open '/var/run/ifstate.new': No such file or directory FAIL" >/dev/null; then
 	printf 'Serial log checker did not print the failed init-script status.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fxq 'FAIL'; then
+if ! printf '%s\n' "$output" | grep -Fx 'FAIL' >/dev/null; then
 	printf 'Serial log checker did not print a standalone failure status.\n' >&2
 	exit 1
 fi
@@ -83,7 +83,7 @@ if output="$("$CHECKER" "$LOG_FILE" 2>&1)"; then
 	printf 'Serial log checker accepted an unrelated Oops.\n' >&2
 	exit 1
 fi
-if ! printf '%s\n' "$output" | grep -Fq 'Internal error: Oops'; then
+if ! printf '%s\n' "$output" | grep -F 'Internal error: Oops' >/dev/null; then
 	printf 'Serial log checker did not print the unrelated Oops.\n' >&2
 	exit 1
 fi

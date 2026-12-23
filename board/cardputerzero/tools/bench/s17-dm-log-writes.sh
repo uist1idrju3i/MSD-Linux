@@ -63,7 +63,7 @@ for run in $(seq 1 "$RUNS"); do
 	pid=$!
 	deadline=$((SECONDS + TIMEOUT)); note=""
 	until grep -aq 'msd-dmlw: finished' "$log"; do
-		if ((SECONDS > deadline)) || ! kill -0 "$pid" 2>/dev/null; then note=timeout; break; fi
+		if ((SECONDS > deadline)) || ! kill -0 "$pid" 2>/dev/null; then note='timeout'; break; fi
 		sleep 2
 	done
 	kill -KILL "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true
