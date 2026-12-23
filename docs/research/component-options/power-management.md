@@ -107,7 +107,7 @@ backlightの根拠は
 ## 追加package
 
 全Buildroot公開symbolは[network全表](power-network-options.csv)へ含めた。
-下表の最初の3件は開発用イメージだけに採用した。残り2件は追加しない。
+最初の3件は開発用イメージだけに採用した。wireless-regdbは製品に収録し、BlueZは追加しない。
 Debianの実際の版、依存、容量および確認範囲は
 [Task 71](../../experiments/2026-12-22-t71-dev-image-power-tools.md)に記録した。
 製品のRAM使用量・起動時間は測定していない。
@@ -117,7 +117,7 @@ Debianの実際の版、依存、容量および確認範囲は
 | powertop | Buildrootに2.15、製品選択なし。GPL-2.0 | 開発専用imageだけ | ncurses/libnl/C++等を増やす。ARMのenergy計測・calibration対応は未確認。`--auto-tune`は使わず、保存先はRAM。推定W値を実測扱いしない |
 | cpupower | linux-toolsにあり、固定kernelのtools/power/cpupower（独立版番号なし）。製品選択なし。GPL-2.0系 | 開発専用imageだけ | kernelと版を合わせる。Buildrootはdynamic libraryとpciutilsを要求。周波数/idleの確認用で、常駐不要 |
 | iw | Buildrootに6.17、製品選択なし。ISC | まず開発専用image。製品には当面入れない | nl80211のGET/SET_POWER_SAVEとscan capabilityの検証用。製品に任意のroot操作入口を増やす必要はない。必要なら既存managerへ限定操作を別設計で追加 |
-| wireless-regdb | Buildrootに2026.09.03、製品選択なし。ISC | 署名済みDBの製品収録を候補として検証 | 常駐しない。合法なchannel/power制約のため。kernelの署名検証を維持。既存firmwareのCLMとkernelのregdbは別。実際のregulatory.db読込みは未採取 |
+| wireless-regdb | Buildrootの2026.09.03。ISC | 製品に収録 | 上流の署名済みDBを読み込む。常駐処理はなく、カーネルの署名検証を維持する。[採否と未確認事項](wireless-regdb.md)を参照 |
 | bluez5_utils | Buildrootに5.87、製品選択なし。GPL-2.0+/LGPL-2.1+ | 入れない | BT不要ならdaemon・D-Bus・攻撃面を増やさない。ただしBlueZを入れないだけではcontroller停止とはならない |
 
 ## 利用者の判断が必要な項目

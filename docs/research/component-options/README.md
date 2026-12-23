@@ -20,6 +20,7 @@
 | 主題 | 本文 |
 |---|---|
 | 有線・Wi-Fi同時接続と製品全体の省電力（調査のみ、動作変更なし） | [推奨・判断事項・QEMU事前検証案](power-management.md)、[network重点表](power-dual-network.md)、[全optionと再照合](power-inventory.md) |
+| 署名済み無線規制データベース | [固定版・署名鍵・国設定の採否](wireless-regdb.md) |
 | Unbound 1.26.2・DoT専用resolver（段階3まで実装済み。RFC 5011の長期rolloverは未確認） | [採否と設定](unbound.md)、[全build option](unbound-build-options.csv)、[全runtime option](unbound-runtime-options.csv) |
 | NTS・RTC | [採否](nts-time.md)、[全build option](nts-build-options.csv)、[実験](../../experiments/2026-12-08-nts-time-sync.md) |
 | P1 stage 1のWi-Fi・DHCP・DNS | [候補と採否](network-stage1.md)、[全build option](network-build-options.csv)、[検証記録](../../experiments/2026-12-08-p1-network-privsep.md) |

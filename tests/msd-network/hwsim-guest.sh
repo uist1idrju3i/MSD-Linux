@@ -64,6 +64,7 @@ cleanup() {
     exit "$status"
 }
 trap cleanup EXIT
+# CHECK_SIGNED_REGDB
 network_running() {
     start-stop-daemon -K -t -q -x /usr/sbin/wpa_supplicant -u msd-wifi ||
         start-stop-daemon -K -t -q -x /sbin/dhcpcd

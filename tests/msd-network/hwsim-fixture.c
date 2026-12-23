@@ -208,6 +208,71 @@ static int route_mtu(void)
     return mtu == 1000 ? 0 : 1;
 }
 
+static int regulatory_reply(struct nl_msg *msg, void *data)
+{
+    struct nlattr *attrs[NL80211_ATTR_MAX + 1];
+    char *country = data;
+    if (genlmsg_parse(nlmsg_hdr(msg), 0, attrs, NL80211_ATTR_MAX, NULL) ||
+        !attrs[NL80211_ATTR_REG_ALPHA2] ||
+        nla_len(attrs[NL80211_ATTR_REG_ALPHA2]) < 2)
+        return NL_SKIP;
+    memcpy(country, nla_data(attrs[NL80211_ATTR_REG_ALPHA2]), 2);
+    return NL_OK;
+}
+
+static int regulatory_ack(struct nl_msg *msg, void *data)
+{
+    (void)msg;
+    *(int *)data = 1;
+    return NL_STOP;
+}
+
+static int regulatory_request(struct nl_sock *sock, int family, int cmd, const char *country,
+                              int *acked)
+{
+    struct nl_msg *msg = nlmsg_alloc();
+    if (!msg || !genlmsg_put(msg, 0, 0, family, 0, 0, cmd, 0) ||
+        (country && nla_put_string(msg, NL80211_ATTR_REG_ALPHA2, country)))
+        die("regulatory request");
+    *acked = 0;
+    int status = nl_send_auto(sock, msg);
+    nlmsg_free(msg);
+    while (status >= 0 && !*acked)
+        status = nl_recvmsgs_default(sock);
+    return status < 0 ? status : 0;
+}
+
+static int regulatory(const char *country)
+{
+    struct nl_sock *sock = nl_socket_alloc();
+    struct timeval timeout = {.tv_sec = 2};
+    if (!sock || genl_connect(sock) ||
+        setsockopt(nl_socket_get_fd(sock), SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)))
+        die("regulatory socket");
+    int family = genl_ctrl_resolve(sock, "nl80211");
+    char current[3] = {0};
+    int acked;
+    if (family < 0 || nl_socket_modify_cb(sock, NL_CB_VALID, NL_CB_CUSTOM, regulatory_reply, current) ||
+        nl_socket_modify_cb(sock, NL_CB_ACK, NL_CB_CUSTOM, regulatory_ack, &acked) ||
+        regulatory_request(sock, family, NL80211_CMD_GET_REG, NULL, &acked) ||
+        !current[0] || !strcmp(current, country) ||
+        regulatory_request(sock, family, NL80211_CMD_REQ_SET_REG, country, &acked))
+        die("initial regulatory domain");
+    for (int attempt = 0; attempt < 10; attempt++) {
+        current[0] = 0;
+        if (regulatory_request(sock, family, NL80211_CMD_GET_REG, NULL, &acked) || !current[0])
+            die("query regulatory domain");
+        if (!strcmp(current, country)) {
+            printf("HWSIM_REGDOMAIN=%s\n", current);
+            nl_socket_free(sock);
+            return 0;
+        }
+        sleep(1);
+    }
+    nl_socket_free(sock);
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, NULL, _IONBF, 0);
@@ -218,6 +283,7 @@ int main(int argc, char **argv)
     if (argc == 2 && !strcmp(argv[1], "audit")) return audit();
     if (argc == 2 && !strcmp(argv[1], "forgotten")) return forgotten();
     if (argc == 2 && !strcmp(argv[1], "route-mtu")) return route_mtu();
+    if (argc == 3 && !strcmp(argv[1], "regulatory")) return regulatory(argv[2]);
     if (argc == 3 && !strcmp(argv[1], "test") &&
         (!strcmp(argv[2], "wpa2") || !strcmp(argv[2], "sae") ||
          !strcmp(argv[2], "nonpmf") || !strcmp(argv[2], "wrong"))) return test(argv[2]);

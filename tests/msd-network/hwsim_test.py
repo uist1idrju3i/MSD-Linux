@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 
-from hwsim_qemu import ROOT, check_guard_trace, check_guest, check_wired, evidence_path, wired_usb_method
+from hwsim_qemu import ROOT, check_guard_trace, check_guest, check_signed_regdb, check_wired, evidence_path, wired_usb_method
 
 
 class HwsimResult(unittest.TestCase):
@@ -68,6 +68,19 @@ class HwsimResult(unittest.TestCase):
     def test_empty(self):
         with self.assertRaises(ValueError):
             check_guest(b"")
+
+    def test_signed_regdb_requires_transition_reset_and_no_firmware_error(self):
+        good = b"HWSIM_REGDOMAIN=JP\r\nHWSIM_REGDOMAIN=00\r\n"
+        check_signed_regdb(good, b"")
+        for bad in (b"", good.replace(b"=JP", b"=00"), good.replace(b"=00", b"=JP"),
+                    b"echo " + good, good + good,
+                    good + b"faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2",
+                    good + b"cfg80211: failed to load regulatory.db",
+                    good + b"cfg80211: loaded regulatory.db is malformed or signature is missing/invalid"):
+            with self.subTest(log=bad), self.assertRaises(ValueError):
+                check_signed_regdb(bad, b"")
+        with self.assertRaises(ValueError):
+            check_signed_regdb(good, b"cfg80211: failed to load regulatory.db")
 
     def test_rejected_lease_options_fail(self):
         script = Path(__file__).with_name("hwsim-guest.sh").read_text()
