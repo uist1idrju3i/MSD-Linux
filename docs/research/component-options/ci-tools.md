@@ -13,7 +13,7 @@ APTのfile一覧はsystem imageの全設定ではない。直接導入するbina
 | 対象 | 主な設定・引数 | 現行の確認経路と候補・背反 |
 |---|---|---|
 | OCI/Docker | base digest、stage、ARG/ENV、USER、mount、network、cache、secret、platform、provenance | Dockerfileとwrapper、最終imageの実体を照合する。intermediate stageとruntime bundleを最終APT一覧だけで済ませない |
-| QEMU | buildのtarget/backend/features、実行時のmachine・CPU・RAM・SD・console・network・watchdog・monitor | 11.1.4への更新と新旧比較は[12月の監査](../dependencies/dev-image-20261207.md)。default試験はraspi3ap。machineの対応と実機のfirmware・I2C等の再現を分ける。不要backend削減は診断能力とbuild費用との比較 |
+| QEMU | buildのtarget/backend/features、実行時のmachine・CPU・RAM・SD・console・network・watchdog・monitor | 固定版は11.1.3。[11.1.4の比較](../dependencies/dev-image-20261207.md)と[11.2.0の構築試験](../../experiments/2026-12-23-qemu-112-review.md)を参照。default試験はraspi3ap。machineの対応と実機のfirmware・I2C等の再現を分ける。不要backend削減は診断能力とbuild費用との比較 |
 | actionlint・Go | 対象workflow、shellcheck等との連携、出力・除外、Go buildのCGO・toolchain・trimpath・ldflags | actionlint 1.7.12。Dockerfileは`CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-trimpath`、`-ldflags='-s -w'`を指定。hostのGoへ暗黙更新しない |
 | ShellCheck | dialect、severity、source探索、外部source、出力format、除外code | 0.11.0。追跡scriptの選定も検査範囲の一部。誤検出の個別説明なしにseverityを下げない |
 | zizmor | offline、format、対象workflow、監査条件・除外 | requirementsとhashで固定。offline検査とGitHub側の権限設定・実行時の信頼境界は別 |
@@ -29,7 +29,9 @@ APTのfile一覧はsystem imageの全設定ではない。直接導入するbina
 
 ## 優先する改善候補
 
-### QEMU 11.1.4とAPTの設定面
+### QEMUとAPTの設定面
+
+[11.2.0の採用前確認](../../experiments/2026-12-23-qemu-112-review.md)ではBCM2835 watchdogパッチが適用できず、起動を測らずに11.1.3を維持した。以下の表は11.1.4の調査時の記録。
 
 11.1.3から11.1.4の全差分を確認したが、icountのfreshが600秒でtimeoutしたため11.1.3を維持する。次表のQEMU修正の採用は全て保留し、次releaseで再確認する。APT側の変更は採用する。新しいCLI・build optionは追加しない。
 
