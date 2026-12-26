@@ -5,6 +5,7 @@ BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
 BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y
 BR2_TAR_OPTIONS="--no-same-owner"
 BR2_FORTIFY_SOURCE_3=y
+BR2_TARGET_OPTIMIZATION="-D_GLIBCXX_ASSERTIONS -fstrict-flex-arrays=3 -fstack-clash-protection --param=stack-clash-protection-guard-size=12 -fzero-call-used-regs=used-gpr"
 BR2_OPTIMIZE_S=y
 BR2_ENABLE_LTO=y
 BR2_CCACHE=y
