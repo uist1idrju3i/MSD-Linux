@@ -78,3 +78,4 @@ baseline-rootfs,276e22e,1,entries,2245,entries,true,regular files symlinks and s
 baseline-rootfs,276e22e,1,manifest_sha256,c8e609b8aef35f2e8603016bcf63248ac47f01c514090f14d37b09cf635f2403,sha256,true,includes /usr/lib/msd/version
 baseline-rootfs,276e22e,1,manifest_without_version_sha256,817cef451aff0f9c057c6c970eeaf76e389798c6ee1bb1aa2aa1bbb912588703,sha256,true,excludes /usr/lib/msd/version
 baseline-rootfs,276e22e,1,manifest_without_identity_sha256,3df4d8545f22fd046c8b4821067a87fe3d3d90705016a73bb559f875d9d06216,sha256,true,excludes etc/issue usr/lib/os-release usr/lib/msd/version
+input-license,host-mtools,1,copying_sha256,8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903,sha256,true,extracted host-mtools-4.0.50 source
