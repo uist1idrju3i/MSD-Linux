@@ -10,6 +10,7 @@ AGENTS.override.md
 # Buildroot
 /output/
 /output-docker/
+/output-systemd/
 /dl/
 /.ccache/
 

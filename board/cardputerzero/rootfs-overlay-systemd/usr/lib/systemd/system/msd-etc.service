@@ -1,0 +1,20 @@
+[Unit]
+Description=Mount MSD runtime account configuration
+Requires=msd-data.service
+After=msd-data.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/libexec/msd/stage1/etc-overlay start
+TimeoutStartSec=30s
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+MemoryHigh=16M
+MemoryMax=32M
+OOMScoreAdjust=-100
+Restart=no

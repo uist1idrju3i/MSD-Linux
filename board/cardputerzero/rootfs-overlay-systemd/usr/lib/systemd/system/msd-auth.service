@@ -1,0 +1,19 @@
+[Unit]
+Description=Initialize MSD authentication
+Requires=msd-etc.service
+After=msd-etc.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/bin/sh /usr/libexec/msd/systemd-product auth
+TimeoutStartSec=infinity
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+MemoryHigh=64M
+MemoryMax=128M
+OOMScoreAdjust=-100
+Restart=no

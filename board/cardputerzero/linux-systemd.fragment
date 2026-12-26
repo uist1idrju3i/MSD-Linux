@@ -1,0 +1,2 @@
+# Stage 1: the base kernel configuration already enables the required cgroups,
+# event APIs, namespaces, autofs, file handles, DMI IDs and tmpfs ACLs/xattrs.

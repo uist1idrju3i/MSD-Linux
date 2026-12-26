@@ -1,0 +1,20 @@
+[Unit]
+Description=Prepare CardputerZero early I/O
+Requires=systemd-udevd.service systemd-tmpfiles-setup.service
+After=systemd-udevd.service systemd-tmpfiles-setup.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/libexec/msd/early-io prepare
+TimeoutStartSec=30s
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_SYS_MODULE CAP_SYS_TTY_CONFIG CAP_SYSLOG
+MemoryHigh=16M
+MemoryMax=32M
+OOMScoreAdjust=-100
+Restart=no

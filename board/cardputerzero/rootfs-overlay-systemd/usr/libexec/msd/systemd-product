@@ -1,0 +1,56 @@
+#!/bin/sh
+set -eu
+
+boot_mode() {
+	/usr/libexec/msd/early-io gate
+	case "$(cat /run/msd-early-io/state)" in
+		ready) printf '%s\n' product ;;
+		hardware-absent-qemu) printf '%s\n' qemu ;;
+		*) return 1 ;;
+	esac
+}
+
+case "${1:-}" in
+	data)
+		mode=$(boot_mode)
+		exec /usr/sbin/msd-data-boot start "$mode"
+		;;
+	auth)
+		if grep -qx 'VARIANT_ID=dev' /usr/lib/os-release; then
+			exit 0
+		fi
+		mode=$(boot_mode)
+		exec /usr/sbin/msd-auth initialize "$mode"
+		;;
+	hwinfo)
+		output=$(mktemp /run/msd/hardware.XXXXXX)
+		trap 'rm -f "$output"' EXIT
+		/usr/sbin/msd-hwinfo > "$output"
+		chmod 0644 "$output"
+		mv -f "$output" /run/msd/hardware
+		trap - EXIT
+		IFS= read -r hardware < /run/msd/hardware || hardware=unknown
+		printf 'MSD hardware: %s\n' "$hardware" > /dev/console
+		;;
+	zram)
+		if awk '$1 == "/dev/zram0" { found = 1 } END { exit !found }' /proc/swaps; then
+			exit 0
+		fi
+		test -b /dev/zram0
+		algorithms=" $(cat /sys/block/zram0/comp_algorithm) "
+		case "$algorithms" in
+			*" zstd "*|*" [zstd] "*) algorithm=zstd ;;
+			*" lzo-rle "*|*" [lzo-rle] "*) algorithm=lzo-rle ;;
+			*) exit 1 ;;
+		esac
+		size="$(awk '$1 == "MemTotal:" { printf "%.0f\n", int($2 / 2) * 1024; exit }' /proc/meminfo)"
+		case "$size" in
+			''|*[!0-9]*|0) exit 1 ;;
+		esac
+		printf '%s\n' "$algorithm" > /sys/block/zram0/comp_algorithm
+		printf '%s\n' "$size" > /sys/block/zram0/disksize
+		mkswap /dev/zram0
+		swapon -p 100 /dev/zram0
+		;;
+	*) exit 2 ;;
+esac

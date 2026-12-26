@@ -1,0 +1,35 @@
+[Unit]
+Description=Load required MSD firewall policy
+Requires=msd-auth.service
+After=msd-auth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/echo "Loading firewall: 0%%. Safe to power off."
+ExecStart=/usr/libexec/msd/msd-firewall load
+ExecStartPost=/bin/echo "Loading firewall: 100%%."
+StandardOutput=journal+console
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+UMask=0077
+CapabilityBoundingSet=CAP_NET_ADMIN
+ReadWritePaths=/run/msd-firewall
+MemoryHigh=16M
+MemoryMax=32M
+OOMScoreAdjust=-100
+Restart=no

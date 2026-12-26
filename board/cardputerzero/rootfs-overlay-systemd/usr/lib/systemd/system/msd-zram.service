@@ -1,0 +1,19 @@
+[Unit]
+Description=Enable volatile zram swap
+Requires=msd-ready.service
+After=msd-ready.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/bin/sh /usr/libexec/msd/systemd-product zram
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_SYS_ADMIN
+MemoryHigh=16M
+MemoryMax=32M
+OOMScoreAdjust=0
+Restart=no

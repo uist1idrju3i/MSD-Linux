@@ -1,0 +1,8 @@
+[Unit]
+Description=MSD/Linux product boot
+Requires=msd-ready.service
+Wants=msd-health.service msd-zram.service msd-hwinfo.service
+After=msd-ready.service
+
+[Install]
+WantedBy=multi-user.target
