@@ -89,6 +89,7 @@
 
 
 - [2026-12の実験記録](2026-12-index.md)
+- [Buildroot・カーネル・M5 overlayの保守更新](2026-12-26-dependency-refresh.md)：依存更新のbuildとQEMUを確認。実施中。
 - [task 57の段階4基準](2026-12-19-t57-stage4-baseline.md)：mainの実効引数、配布ELF、QEMUの認証と書き込みを記録。
 - [task 57の最適化候補の予備比較](2026-12-19-t57-stage4-optimization-screen.md)：`-O2`、部分LTO、SquashFSを個別に比較。製品は未変更。
 - [task 57の最適化比較の製品基準](2026-12-20-t57-stage4-optimizer-baseline.md)：現行構成の実効引数、A/B起動・回復、読み出し、書き込みを記録。
