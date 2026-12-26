@@ -1,5 +1,9 @@
 # Buildrootと外部toolchainの依存監査
 
+## 2026-12-26の保守枝更新
+
+Buildrootは同じ2026.11.xの `1874f50a55379705736b4c26b1d0d3983a156c4d` から `d315b345a1b68487e7ebac9fb7be0949d57ec327` へ進めた。29コミットの採否と、host-mtools 4.0.50のCVE修正、未使用packageの非到達性は[更新監査](dependency-refresh-20261226.md)を参照する。toolchain、OpenSSL、cryptsetup、RAUCの版と選択は変わらない。以下は2026.11導入時の記録であり、12月26日のgitlinkへ書き換えた意味ではない。
+
 ## 2026-12-07の更新
 
 2026.08.xの保守終了は2026年12月である。2026-12-03公開の2026.11へ更新する。

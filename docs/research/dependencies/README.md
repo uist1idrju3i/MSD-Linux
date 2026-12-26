@@ -2,7 +2,7 @@
 
 ## 結論と読み方
 
-2026-12-15の製品wpa_supplicantは[2.12.2への更新判断](wpa-supplicant-2.12.2.md)に版・hash・修正ごとの到達性・採否・監視を記録する。11月の67件は当時の棚卸しであり、そこを現行版へ書き換えない。
+2026-12-26の保守更新は[依存関係更新監査](dependency-refresh-20261226.md)にBuildroot・Raspberry Pi Linux・M5 overlay・yomiyasuの版間変更と採否を記録する。2026-12-15の製品wpa_supplicantは[2.12.2への更新判断](wpa-supplicant-2.12.2.md)に版・hash・修正ごとの到達性・採否・監視を記録する。11月の67件は当時の棚卸しであり、そこを現行版へ書き換えない。
 
 開発イメージのamd64 APT一覧は、[12月7日の245件の棚卸し](dev-image-20261207.md)と[12月18日の変更7件](../../experiments/2026-12-18-dev-image-refresh.md)を[段階1の採用表](../component-options/stage1-apt.csv)に反映した。以下の231件と11月の取得結果は、当時の母集団として保持する。
 

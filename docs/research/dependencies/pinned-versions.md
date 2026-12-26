@@ -1,31 +1,23 @@
 # 固定値チェッカーの取得結果
 
-## 2026-12-07のBuildroot固定値
+## 2026-12-26の固定値
 
-`.gitmodules`は2026.11.x、gitlinkは
-`fdd5941e9753447802dc5fdcd67da3fc31f86659`へ更新した。
-Bootlin stable 2026.08-1はこの固定Buildrootで選べるため、
-以下の旧表の「Buildroot安定版待ち」は現在の構成には当てはまらない。
+`.gitmodules`は2026.11.x、Buildroot gitlinkは
+`d315b345a1b68487e7ebac9fb7be0949d57ec327`へ更新した。
 全依存を最新のupstream版へ個別上書きする判断ではない。
-[toolchainとpackageの実効版](buildroot.md)、
-[比較結果と未確認](../../experiments/2026-12-07-buildroot-202611.md)を参照する。
+版間変更と採否は[依存関係更新監査](dependency-refresh-20261226.md)、
+buildとQEMUの確認は[更新実験](../../experiments/2026-12-26-dependency-refresh.md)を参照する。
 
 | 現在の製品側固定値 | 値 |
 |---|---|
-| Buildroot gitlink / series | `fdd5941e9753447802dc5fdcd67da3fc31f86659` / `2026.11.x` |
+| Buildroot gitlink / series | `d315b345a1b68487e7ebac9fb7be0949d57ec327` / `2026.11.x` |
+| Raspberry Pi Linux | `ba32401d1a428be5a16e4900d03ec8334f8e5a42` / `rpi-6.18.y` |
+| M5 overlay / yomiyasu | `2803b5d01d2a4af4de9e78cd5baf2fb062f35609` / v3.6.1 `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` |
 | Bootlin stable / GCC / binutils | `2026.08-1` / `15.3.0` / `2.45.1` |
 | SDK Linux headers | `5.10.269`。製品kernelの版とは別 |
-| OpenSSL / cryptsetup | recipeの`3.5.10` / `2.8.9`。外部overrideと追加hashは撤去 |
-| RAUC | `1.15.2`。外部patch 0001〜0003を維持 |
+| OpenSSL / cryptsetup / RAUC | `3.5.10` / `2.8.9` / `1.15.2` |
 
-override撤去はbuild・試験を根拠として採用した。
-[SDK監査](buildroot-202611-sdk.md)と配布物全体の完全性・実機確認は分ける。
-下の11月の取得表は履歴であり、この現在値表への更新で再取得した意味ではない。
-
-版overrideの撤去後も、OpenSSLは採用3.5系列と最新公開系列、
-cryptsetupは採用系列とrecipe、RAUCはrecipeと正式releaseを監視する。
-hash・実体・取得不能を区別する既存の負対照を維持し、OpenSSLの採用系列監視を追加した。
-2026.08.xのEOLは2026年12月で、次のLTS 2027.02への移行判断は別作業である。
+OpenSSLは採用3.5系列と最新公開系列、cryptsetupは採用系列とrecipe、RAUCはrecipeと正式releaseを監視する。`rpi-7.4.y` は新系列の参考情報であり、今回の製品版ではない。次のBuildroot LTS 2027.02への移行判断は別作業である。
 
 ## 2026-11の取得記録
 

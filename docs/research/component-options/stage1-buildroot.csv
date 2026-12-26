@@ -42,7 +42,7 @@ host-m4,host,1.4.21,macro処理自作,Autotools,Autoconf/Bison/Flexのmacro,固�
 host-makedevs,host,,rootでmknod,Buildroot内C source,device tableとrootfs directory,配布metadataを共通形式から生成,vendor/buildroot/package/makedevs;host-image.md
 host-meson,host,1.12.1,CMake移植,Python wheelとNinja依存,cross file、project -D option,Meson packageの既存build契約を維持,vendor/buildroot/package/meson;host-image.md
 host-mkpasswd,host,,独自hash script,host-libxcryptにlink,rootfs作成時のpassword hash,Buildroot既存の認証生成と整合,vendor/buildroot/package/mkpasswd;host-image.md
-host-mtools,host,4.0.49,mountしてコピー,.tar.lz source、host-lzip依存,FAT imageへのfile配置,root権限を使わないFAT操作を維持,vendor/buildroot/package/mtools;host-image.md
+host-mtools,host,4.0.50,mountしてコピー,.tar.lz source、host-lzip依存,FAT imageへのfile配置,root権限を使わないFAT操作を維持,vendor/buildroot/package/mtools;host-image.md
 host-ninja,host,1.13.2,Make generatorに変更,host pkgconf依存,Mesonの生成ruleと並列数,Mesonのbuild backendを維持,vendor/buildroot/package/ninja;host-image.md
 host-openssl,host-virtual,,他provider,仮想。host-libopensslを選択,hostの暗号toolとlibrary,既存host consumerのAPIを維持,vendor/buildroot/package/openssl;host-image.md
 host-patchelf,host,0.13,再linkのみ,host recipeで生成,ELF interpreter/RPATHの編集,Buildrootの再配置工程を維持,vendor/buildroot/package/patchelf;host-image.md
@@ -90,7 +90,7 @@ libzlib,target,1.4,zlib-ng,共有 libraryとPIC、staging上の静的版は削�
 linux,target,custom,upstream Linux・別OS,RPi固定tarball、bcm2711とlinux.fragment,cmdline・sysctl・module・DTB,CM0 boot、周辺機器、verityとRTを同じ基盤で維持,vendor/buildroot/linux;kernel-firmware.md
 lvm2,target,2.03.31,LVM標準導入,STANDARD_INSTALL=n、device-mapper専用導入,cryptsetupのdevmapper APIとRAUCのdmsetupによる回収を維持,VG/LV管理の利用経路がないため製品に配布しない,vendor/buildroot/package/lvm2;../storage/filesystem-options-luks.md
 lzo,target,2.10,zstd・LZ4,CMakeでsharedあり、staticなし。例題CLIは配布しない,Btrfs toolのLZO互換,既存形式を扱うライブラリは維持し利用しない例題を除く,vendor/buildroot/package/lzo;../alternatives/filesystems.md
-m5stack-cardputerzero,target,41162e3063b1dbaa22f6b3f46de4418696a364f0,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持。更新後の実機動作は未確認,package/m5stack-cardputerzero;kernel-firmware.md
+m5stack-cardputerzero,target,2803b5d01d2a4af4de9e78cd5baf2fb062f35609,upstream driver・個別のboard実装,固定commitの外部module/DTBO,機器のoverlayとmodule設定,M5固有周辺を有効化するため維持。更新後の実機動作は未確認,package/m5stack-cardputerzero;kernel-firmware.md
 msd-console,target,1,shell redirection,TARGET_CC/CFLAGS/LDFLAGS,early-ioから文字列とconsole/tty pathを指定,初期表示を複数consoleへ出す小さい入口を保持,package/msd-console;../../../board/cardputerzero/rootfs-overlay/usr/libexec/msd/early-io
 msd-data-unlock,target,1,cryptsetup CLIとshell,libcryptsetup・libxcrypt・pthread,復号処理と進捗を起動側から呼ぶ,秘密の受渡しと進捗の製品仕様を維持,package/msd-data-unlock;../../design/data-unlock-helper.md
 msd-dns,target,1,stock Unbound init script,C helperをOpenSSLとlink、stock init/CLIを整理,S48、/run/msd-dns、Unbound固定設定,信頼anchorと起動順を製品の方針に合わせる,package/msd-dns;unbound.md
