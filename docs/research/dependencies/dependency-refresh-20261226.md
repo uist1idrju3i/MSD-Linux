@@ -34,7 +34,7 @@
 
 ## Buildroot 2026.11.xの版間変更
 
-[固定点間のcompare](https://github.com/buildroot/buildroot/compare/1874f50a55379705736b4c26b1d0d3983a156c4d...d315b345a1b68487e7ebac9fb7be0949d57ec327)は29コミット。`CHANGES` ではなく、安定枝へcherry-pickされた各commitの本文と差分を読んだ。baseline `276e22e` の `show-info` にある104件のpackage directoryと照合し、製品defconfigとhost imageで使うpackageのrecipeに差分があるのはhost-mtoolsとlibffiだった。Buildroot内蔵kernelのhashとdefconfig版表示にも差分があるが、製品はcustom tarballを使う。Bootlin external toolchainのrecipeに差分はない。
+[固定点間のcompare](https://github.com/buildroot/buildroot/compare/1874f50a55379705736b4c26b1d0d3983a156c4d...d315b345a1b68487e7ebac9fb7be0949d57ec327)は29コミット。`CHANGES` ではなく、安定枝へcherry-pickされた各commitの本文と差分を読んだ。baseline `276e22e` の `show-info` にある103件のpackage directoryと照合し、製品defconfigとhost imageで使うpackageのrecipeに差分があるのはhost-mtoolsとlibffiだった。Buildroot内蔵kernelのhashとdefconfig版表示にも差分があるが、製品はcustom tarballを使う。Bootlin external toolchainのrecipeに差分はない。
 
 ### 破壊的な変更と必要な対応
 
@@ -52,9 +52,17 @@
 | 対象 | 修正と製品への到達性 |
 |---|---|
 | mtools 4.0.50 | 上流release公告の4.0.49からの変更はCVE-2026-118384修正だけと確認した。`vfat.c` のout-of-bounds writeを直す。製品イメージ生成のhost-mtoolsに到達するため採用する |
-| git 2.54.1 | clone、merge、apply、fast-import等の複数修正。Buildrootのhost依存として直接は選択していないが、開発環境のgitとは別に保守枝の修正を取り込む |
-| glibc 2.44-101 | charsetの入力外読み・buffer overflowと`AT_SECURE` privilege escalation修正。external toolchain構成では製品libcに直接適用されない |
-| samba4 4.25.4、php 8.5.14、vim 9.2.1536から9.2.1563、wireshark 5.0.1、udisks 2.12.1、bluez 5.88、cannelloni 2.1.3、luksmeta 11、libtomcrypt | いずれも現行defconfigでは未使用。Buildroot安定枝全体の修正として取り込むが、製品attack surfaceの減少とは扱わない |
+| cannelloni 2.1.3 | CVE-2026-37539として、TCP decoderのCAN frame lengthへ上限を加えるout-of-bounds write修正。現行defconfigでは未使用 |
+| libtomcrypt | dropbearが外部libtomcryptへlinkする構成に関係するCVE-2026-146431修正を1.18.2へbackport。現行defconfigでは未使用 |
+| udisks 2.12.1 | CVE-2026-19567を直す。現行defconfigでは未使用 |
+| git 2.54.1 | CVE-2026-111760、CVE-2026-113408、CVE-2026-114467、CVE-2026-114469、CVE-2026-105437、CVE-2026-114466。recursive cloneのRemote Code Execution、path traversal、複数GPG署名を持つtagのout-of-bounds write、大きなbinary patchのout-of-bounds readなどを直す。現行構成では未選択で、開発環境のgitとも別。製品attack surfaceの減少とは扱わない |
+| glibc 2.44-101 | CVE-2026-124024、CVE-2026-121757、CVE-2026-146838、CVE-2026-136270。IBM1390/IBM1399とCP949の入力外読み、CP1255の`wcrtomb`・`wcsrtombs` buffer overflow、`AT_SECURE` programでの`OUTPUT_CHARSET` privilege escalationを直す。external toolchain構成では製品libcに直接適用されない |
+| samba4 4.25.4 | CVE-2026-151236、CVE-2026-135115、CVE-2026-125632、CVE-2026-125636、CVE-2026-135112、CVE-2026-142144、CVE-2026-142146、CVE-2026-142145、CVE-2026-142149、CVE-2026-120375、CVE-2026-135113、CVE-2026-142147、CVE-2026-154253、CVE-2026-154254、CVE-2026-154252。talloc、local privilege escalation、svcctl、AD DC、Heimdal KDCの修正。未使用 |
+| php 8.5.14 | CVE-2026-151113、CVE-2026-150630、CVE-2026-150739、CVE-2026-151070、CVE-2026-151083、CVE-2026-150690、CVE-2026-150691、CVE-2026-151055、CVE-2026-151056、CVE-2026-150728、CVE-2026-128988、CVE-2026-150185、CVE-2024-8928。未使用 |
+| vim 9.2.1536から9.2.1563 | CVE-2026-154491、CVE-2026-155334、CVE-2026-155335、CVE-2026-155336、CVE-2026-155337、CVE-2026-155333。未使用 |
+| wireshark 5.0.1 | CVE-2026-152830からCVE-2026-152845までのdissector修正群とCVE-2026-153957を含む。XMPP dissector memory leak、TCPCL dissector crash、複数dissectorのcrash・hang・memory leak、TTL parser memory exhaustionなどを直す。未使用 |
+| bluez 5.88 | btmonのCVE-2026-105460 out-of-bounds readを直す。製品はBluetoothを無効化済みで、targetへ入れない |
+| luksmeta 11 | CVE-2026-107565とCVE-2026-111555。LUKS1 metadata allocatorのgap境界・重なり確認不足によるdata corruptionと、slot-range確認不足によるout-of-gap device I/Oを直す。製品はcryptsetupを使うがluksmetaは未使用 |
 
 ### 新機能・option・既定値の採否
 
@@ -62,6 +70,7 @@
 |---|---|
 | BoostのMPI/parallel graph依存整理、Timer/Test依存整理、uhd・gqrx・resiprocateのBoost.System依存整理 | いずれも未使用。Boost.MPIとparallel graphを有効にする構成ではOpen MPIとSerializationの依存が増えるが、現行構成では採否なし |
 | wireshark 5.0の`ENABLE_AMRWB`、`ENABLE_CPUINFO`、`ENABLE_SOFTWARE_UPDATE` | 未使用。`ENABLE_SOFTWARE_UPDATE`はBuildrootが無効化しており、この判断を採用する |
+| BlueZ 5.88のChannel Sounding対応、LE connection parameter表示、bearer interface安定化 | 製品はBluetoothを無効化しておりbluezを入れない。`bluetoothctl` の新機能も採用しない |
 | llama.cppの統合`llama` binaryとtools依存修正 | 未使用。採用しない |
 | udisksのD-Bus依存整理 | 未使用。採用しない |
 | wilc-driverのLinux 7.1以降対応 | 製品無線機器ではない。採用しない |

@@ -26,7 +26,7 @@ Buildroot 2026.11.x、Raspberry Pi Linux 6.18系、M5 overlay、yomiyasuを、�
 | 項目 | 値 |
 |---|---|
 | 基準の commit | `276e22e`（`origin/main`） |
-| 更新後の構築対象 | `63f2212ad97bff37968c04174da0b9d0cb1b2492`。この構築の後に直すのは文書だけで、入力の固定点とfragmentは変えない。最終revisionはCIでも確認する |
+| 更新後の構築対象 | `88adb75794da639ae792fc5e2dfdac3afbf16366`。この構築の後に直すのは文書だけで、入力の固定点とfragmentは変えない。post-buildは同じcommitの時刻を使う。最終revisionはCIでも確認する |
 | ホスト | Devin VM、Ubuntu 22.04.5 LTS、x86_64、2 vCPU、7,932 MiB |
 | QEMU | 11.1.3。実行ファイルのSHA-256は `622c4b43e03ff872697be5fbde494420d0e088746281daa3d326107abe07bed4` |
 | 使ったツールの版 | 開発image `inputs-e68b7e45761508d9`、image ID `69d8a40be8a8c89457412f0ac9a08b38ad49b37d26f5987908f5fd66065f6c43`、host GCC 14.2.0、Python 3.13.5 |
@@ -137,7 +137,7 @@ QEMUの書き込み計測は、既存runnerが出すアイドル増分と書き�
 
 ## 結果
 
-構築は継続中だが、完了した検査は次のとおり。生の値は[生CSV](2026-12-26-dependency-refresh.csv)に記録した。
+local検証は完了した。生の値は[生CSV](2026-12-26-dependency-refresh.csv)に記録した。
 
 | 項目 | 結果 |
 |---|---|
@@ -151,7 +151,15 @@ QEMUの書き込み計測は、既存runnerが出すアイドル増分と書き�
 | host-mtools | 構築済みbinaryは `4.0.50` を報告した |
 | M5の製品入力 | CardputerZero用のmodule、firmware、keymap、DTBO入力に差分はなかった |
 
-baselineのSD imageは1,241,513,984バイト、slot A/Bのrootfs.squashfsはともに26,677,076バイトで同一だった。baselineのKHCはslot A/Bとも271項目中186 pass・85 fail、baselineのVEXはexploitable 148、in_triage 2、resolved 16,668、resolved_with_pedigree 6だった。
+構築は終了値0で完了し、SD imageは1,241,513,984バイトでbaselineと同じサイズだった。slot A/Bへ入るrootfs.squashfsはともに26,681,344バイトで同一だった。圧縮済みkernelとrootfsのraw hashはbuild時刻・host名・署名鍵を含むため更新差分とは扱わない。最終カーネル `.config` はbaselineとbyte-identicalで、2個のDTBもbaselineとbyte-identicalだった。
+
+rootfsは2,245件を展開して比較した。カーネルmoduleはxzを展開して署名を外し、BusyBox・OpenSSL・libnftablesに入るbuild時刻だけをmaskし、buildごとの `etc/issue`、`usr/lib/os-release`、`usr/lib/msd/version`、開発用RAUC CA証明書を除くと、残り2,241件に差分はなかった。正規化manifestのSHA-256は `b753aecc074a104846449b464daa413ea6176db8d9b9d251d48a5f51ac46bcd7`。squashfsのmetadata比較でも、moduleの圧縮sizeを除く1,554件はbaselineと一致した。boot partitionはA/Bとも396 fileで同一であり、圧縮kernelを除く395 fileのmanifestも一致した。
+
+legal-infoは終了値0、ERROR 0件、WARNING 4件でbaselineと同じ数だった。target manifestの差分はlinuxとm5stack-cardputerzeroだけ、host manifestの差分はBuildrootのdescribe metadataとmtools 4.0.50だけだった。linux・M5・mtoolsのlicense file hashは変わらなかった。supplementはbaselineと同じく26 component・48 verified license fileで、24 source archive・patch・Bootlin builder treeは収集外だった。tar内のhardlinkを実体へ解決して比較すると、追加・削除はkernel・M5・mtools・Buildrootの版変更とlibffi patchだけで、変更fileはmanifest・buildroot.config・libffi series・hash metadataだけだった。hardlinkの実体がtarget側とhost側のどちらへ置かれるかはtarへ入る順序で変わるため、配置差は回帰と扱わない。構築したRAUCで44件のPKI testが通り、module依存index検査も終了値0だった。
+
+baselineのSD imageは1,241,513,984バイト、slot A/Bのrootfs.squashfsはともに26,677,076バイトで同一だった。baselineのKHCはslot A/Bとも271項目中186 pass・85 fail、baselineのVEXはexploitable 148、in_triage 2、resolved 16,668、resolved_with_pedigree 6だった。candidateのKHCとSBOM component差分は期待した5 entryだけだった。local SBOMのproject versionは構築時commit `88adb75` を使うため、最終revisionのmetadataはCI artifactで確認する。
+
+QEMU 11.1.3の深い起動benchはslot A/Bとも終了値0だった。初回・回復・再起動の秒数はAが380・64・108、Bが379・65・108だったが、2本を並行して動かしたため性能比較には使わない。bluetooth nodeの無効化とモジュール不在を確認し、アイドル60秒の書き込み増分は両slotで `[0, 0, 0, 0]`、1 MiBの書き込み対照は `[856, 0, 0, 856]` セクターだった。対照が正でアイドルが0なので、計測器の検証条件も満たした。image layoutは7 partitionの開始位置とp7のzero bytes検査に通り、kernel fragmentとimage tool version検査も終了値0だった。
 
 ## 捨てた試行と経緯
 
@@ -163,9 +171,13 @@ loadの高い構築中に全tracked fileのJIS X 0213 scanを始めた試行は�
 
 yomiyasuの全unittestは、静的に数えたtest functionで3,077件あり、構築と並行したままでは検証全体の完了を遅らせるため中断した。623件まで失敗0件だったが、完了していないため成功とは扱わない。代わりに、v3.6.1で追加された168件と、同じcommitで変更されたv2.0.0系test fileの364件を実行対象にする。
 
+最初のlegal-infoでは、M5 upstream repositoryのnested submoduleがVMで初期化済みだったため、`examples/` 配下の未使用sourceまでsource tarへ入り、M5のtarが約15 MiBから約152 MiBへ増えた。これは依存更新ではなくlocal checkoutの状態差だった。nested submoduleはcleanであることを確認してdeinitし、legal-infoを消して作り直した。製品が使うCardputerZero module、生成rootfs、SBOMには到達しない。
+
 ## 結論
 
-未確定。
+事前に決めたlocal採否基準は満たした。Buildroot `d315b345`、Raspberry Pi Linux `ba32401`、M5 overlay `2803b5d`、yomiyasu v3.6.1を採用できる。`CONFIG_BATTERY_SBS` は無効のまま、最終カーネル設定と正規化rootfsの実質内容はbaselineと一致した。host-mtoolsは4.0.50へ進み、legal-info・SBOM・KHC・RAUC host test・QEMU A/Bで更新差分以外の変化を検出しなかった。
+
+このlocal検証は `88adb75` の生成物に対するものである。後続commitは文書だけだが、commitと時刻を埋め込む製品binaryは変わるため、最終revisionそのもののbuild・QEMU smoke・SBOM/VEX gateはPRのCI結果を最終証拠とする。QEMUの結果は実機受け入れの証拠にしない。
 
 ## 未確認の点
 
@@ -173,4 +185,4 @@ QEMUは実機起動、LCD・キーボード・GPIO・I2C、電池ゲージ、実
 
 ## ログ
 
-未確定。
+QEMUと検証のログは `output/` 配下の実行時artifactに残し、リポジトリへはコミットしない。再現条件はこの文書の手順、生の値はCSV、ログのSHA-256はCSVの `qemu-log` と `verification-log` 行に記録した。最終revisionのQEMU serial logとSBOM/VEX artifactはPRのCI artifactを参照する。

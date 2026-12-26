@@ -79,3 +79,146 @@ baseline-rootfs,276e22e,1,manifest_sha256,c8e609b8aef35f2e8603016bcf63248ac47f01
 baseline-rootfs,276e22e,1,manifest_without_version_sha256,817cef451aff0f9c057c6c970eeaf76e389798c6ee1bb1aa2aa1bbb912588703,sha256,true,excludes /usr/lib/msd/version
 baseline-rootfs,276e22e,1,manifest_without_identity_sha256,3df4d8545f22fd046c8b4821067a87fe3d3d90705016a73bb559f875d9d06216,sha256,true,excludes etc/issue usr/lib/os-release usr/lib/msd/version
 input-license,host-mtools,1,copying_sha256,8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903,sha256,true,extracted host-mtools-4.0.50 source
+baseline-legal,51332654855,1,supplement_components,26,count,true,48 verified license files
+baseline-legal,51332654855,1,supplement_uncollected_source_archives,24,count,true,patches and Bootlin builder tree also uncollected
+baseline-rootfs,276e22e,1,normalized_manifest_without_identity_sha256,7060bc9866d71fb8781b31ccd68e9e5331233cc5fc03750294d85c20d8760476,sha256,true,kernel module signatures stripped after xz decompression; identity files excluded
+baseline-boot,276e22e,1,files_per_slot,396,files,true,A and B boot partitions identical
+baseline-boot,276e22e,1,bytes_per_slot,9968762,bytes,true,sum of file sizes
+baseline-boot,276e22e,1,manifest_sha256,2c547ca2fb5d440df8c9548f2aefd5047d1c8fdddb542513c78414f836ea37a7,sha256,true,includes compressed kernel8.img
+baseline-boot,276e22e,1,manifest_without_compressed_kernel_sha256,4f2e738dfc0039701950f43a2b9a245fb82d4ab7a03246908c4e4dd111812849,sha256,true,excludes kernel8.img because gzip embeds build time
+kernel-hardening,candidate,1,slot_a_identical_to_baseline,1,bool,true,sha256=06edabf1d0b949bd01b638f6a531535791f5544f09e302437f2daee4b18b3ca9
+kernel-hardening,candidate,1,slot_b_identical_to_baseline,1,bool,true,sha256=06edabf1d0b949bd01b638f6a531535791f5544f09e302437f2daee4b18b3ca9
+kernel-hardening,candidate,1,baseline_check,1,bool,true,186 pass and 85 fail in each slot; exit=0
+printvars,candidate,1,host_mtools_version,4.0.50,version,true,make printvars
+printvars,candidate,1,linux_source_commit,ba32401d1a428be5a16e4900d03ec8334f8e5a42,commit,true,linux source tarball name
+printvars,candidate,1,m5stack_cardputerzero_version,2803b5d01d2a4af4de9e78cd5baf2fb062f35609,commit,true,make printvars
+show-info,candidate,1,entries,124,count,true,key set identical to baseline
+show-info,candidate,1,changed_entries,5,count,true,host-libffi libffi host-mtools linux m5stack-cardputerzero only
+show-info,candidate,1,unexpected_changes,0,count,true,changed fields match dependency update and libffi patch
+sbom,candidate,1,components,113,count,true,key set identical to baseline
+sbom,candidate,1,changed_component_entries,5,count,true,host-libffi libffi host-mtools linux m5stack-cardputerzero only
+sbom,candidate,1,unexpected_component_changes,0,count,true,versions source hashes source commit and libffi patch pedigree match the update
+sbom,candidate,1,linux_version,6.18.70,version,true,set-kernel-version corrected custom version
+sbom,candidate,1,size,455903,bytes,true,local SBOM project version 88adb75794da639ae792fc5e2dfdac3afbf16366
+sbom,candidate,1,sha256,fabe52f9f70909077119eeb0ec2347b7362d5758b033ee75f5b1c7851f995490,sha256,true,local SBOM before final docs commit
+baseline-sbom,276e22e,1,size,452532,bytes,true,security run 51850245019 artifact
+input-license,linux,1,copying_sha256,fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0,sha256,true,extracted pinned kernel source
+input-license,linux,1,gpl2_sha256,8780e78a1a737e127f25a65f6d95269bffd36158dc261114de7859b490bfc5aa,sha256,true,extracted pinned kernel source
+input-license,linux,1,syscall_note_sha256,8e378ab93586eb55135d3bc119cce787f7324f48394777d00c34fa3d0be3303f,sha256,true,extracted pinned kernel source
+input-license,m5stack-cardputerzero,1,copying_sha256,ee5808b032a67f587d3541099d46de34f5bec8cd5976114ba07f1299ee6001ff,sha256,true,checked out pinned source
+baseline-rootfs-metadata,276e22e,1,entries,2590,entries,true,unsquashfs -ll with timestamps normalized
+baseline-rootfs-metadata,276e22e,1,normalized_sha256,8ae627ca94c6386ea24e8010e6c812f91bec5b51d6772836bf4560bfd8c0a513,sha256,true,includes compressed signed module sizes
+baseline-rootfs-metadata,276e22e,1,without_modules_sha256,fa6eeee2f89c30efa552de68fd1620731858c4cc9d5dd936040d06bc42260fd5,sha256,true,excludes ko.xz entries because per-build signatures alter compressed sizes
+baseline-partition,276e22e,1,fdisk_normalized_sha256,642ab7768325dee790ab1bf82d701c8e8f9f2836c7e142a7ea08b523b38dc589,sha256,true,path normalized partition table
+baseline-artifact,276e22e,1,bcm2710_rpi_3_b_dtb_sha256,f8c5188a8e16ed64455491898fc9292f5a95e849e7e9909856c4198ff1b38a01,sha256,true,exact CI image artifact
+baseline-artifact,276e22e,1,bcm2710_rpi_cm0_dtb_sha256,5e73cae6ee97b2669a57190bb286fabd7cd3e9a4f26c0637c732b684e13dbd45,sha256,true,exact CI image artifact
+baseline-artifact,276e22e,1,kernel8_sha256,9dba42d41e8a8f5c3004736c098cb4e76df3e51645e2d8af299c2f238cfae82c,sha256,true,raw compressed kernel includes build metadata
+baseline-artifact,276e22e,1,sdcard_img_xz_sha256,f7cd7fafbe22d644a1f42e106243d71a4824f3e9b597ce0c2706f71080a0c99f,sha256,true,compressed image includes timestamps and build identity
+upstream-recheck,2026-12-26T03:23Z,1,buildroot_head,d315b345a1b68487e7ebac9fb7be0949d57ec327,commit,true,ls-remote 2026.11.x during verification
+upstream-recheck,2026-12-26T03:23Z,1,rpi_6_18_head,ba32401d1a428be5a16e4900d03ec8334f8e5a42,commit,true,ls-remote rpi-6.18.y during verification
+upstream-recheck,2026-12-26T03:23Z,1,m5_head,2803b5d01d2a4af4de9e78cd5baf2fb062f35609,commit,true,ls-remote main during verification
+upstream-recheck,2026-12-26T03:23Z,1,yomiyasu_v361,c39bffbcac7461f8d93c4f7c0c379d691ad947bc,commit,true,ls-remote peeled tag during verification
+host-mtools,candidate,1,read_boot_partition_files,396,files,true,mtools 4.0.50 extracted baseline boot partition reproducibly
+artifact-size,candidate,1,Image,19196416,bytes,true,local exact build output
+artifact-size,candidate,1,kernel8_img,8097657,bytes,true,local exact build output
+artifact-size,candidate,1,bcm2710_rpi_3_b_dtb,34751,bytes,true,local exact build output
+artifact-size,candidate,1,bcm2710_rpi_cm0_dtb,33744,bytes,true,local exact build output
+artifact-size,candidate,1,rootfs_squashfs,26681344,bytes,true,local exact build output
+artifact-size,candidate,1,sdcard_img,1241513984,bytes,true,local exact build output
+artifact-hash,candidate,1,Image_sha256,90d7aa7b33e1540c423ee35da6143140fa1299eb2a511ffdecc5fc3d8288498c,sha256,true,local exact build output
+artifact-hash,candidate,1,kernel8_img_sha256,e5d3afe5bf826fac0fa3c86045e6827ac4396e96d09c6bdc29ec386d3c4d6e9c,sha256,true,local exact build output
+artifact-hash,candidate,1,bcm2710_rpi_3_b_dtb_sha256,f8c5188a8e16ed64455491898fc9292f5a95e849e7e9909856c4198ff1b38a01,sha256,true,local exact build output
+artifact-hash,candidate,1,bcm2710_rpi_cm0_dtb_sha256,5e73cae6ee97b2669a57190bb286fabd7cd3e9a4f26c0637c732b684e13dbd45,sha256,true,local exact build output
+artifact-hash,candidate,1,rootfs_squashfs_sha256,9e887431605a623d4e5826a50fd18d03a4beba389febc5a02221f3e6ee30a30b,sha256,true,local exact build output
+artifact-hash,candidate,1,sdcard_img_sha256,7c427e37c95c749b9f3e64d33674290cc282c22e59fb0bab313dce0dccb69e64,sha256,true,local exact build output
+rootfs,candidate,1,entries,2245,entries,true,extracted rootfs manifest with module signatures stripped
+rootfs,candidate,1,manifest_sha256,0c323427cf49c7d6a158f455eefe490c76bf61b77bd09181ab5af257fae1f624,sha256,true,"includes per-build identity,certificate,and embedded build timestamps"
+rootfs,candidate,1,manifest_no_issue_osrelease_sha256,71a33e14fac02f34b2c0f25f5de4a60811ee43f4c5a29b1c6ffe39ddab5914c3,sha256,true,excludes only etc/issue and usr/lib/os-release
+rootfs-compare,candidate,1,compared_entries,2241,entries,true,"2,241 comparable entries after excluding 4 per-build identity/certificate files"
+rootfs-compare,candidate,1,unexpected_differences,0,count,true,module signatures stripped; BusyBox/OpenSSL/libnftables embedded build timestamps masked
+rootfs-compare,candidate,1,normalized_sha256,b753aecc074a104846449b464daa413ea6176db8d9b9d251d48a5f51ac46bcd7,sha256,true,manifest digest over comparable entries
+rootfs-compare,candidate,1,busybox_timestamp_masked_equal,1,bool,true,only BusyBox embedded build time differed; masked binaries byte-identical
+rootfs-compare,candidate,1,openssl_timestamp_masked_equal,1,bool,true,only OpenSSL built-on time differed; masked libraries byte-identical
+rootfs-compare,candidate,1,libnftables_timestamp_masked_equal,1,bool,true,embedded timestamps 2026-12-23T13:17:12Z vs 2026-12-26T02:24:16Z; masked libraries byte-identical
+rootfs-metadata,candidate,1,without_modules_equal_to_baseline,1,bool,true,unsquashfs -ll timestamps normalized; excludes compressed signed module entries
+rootfs-metadata,candidate,1,without_modules_sha256,fa6eeee2f89c30efa552de68fd1620731858c4cc9d5dd936040d06bc42260fd5,sha256,true,same digest as baseline
+rootfs-slots,candidate,1,slot_a_equals_image,1,bool,true,exact squashfs bytes copied into p5
+rootfs-slots,candidate,1,slot_b_equals_image,1,bool,true,exact squashfs bytes copied into p6
+boot,candidate,1,slot_ab_identical,1,bool,true,"both 396 files and 9,968,647 bytes"
+boot,candidate,1,without_compressed_kernel_sha256,5e1da6f96544306b6305b1d24d9b5bb31890c2ece4f0dbfee533c343cc5fb2fa,sha256,true,395 files; compressed kernel excluded because gzip/build identity changes
+kernel-config,candidate,1,final_config_sha256,0587ae33a3405deb3bf688127b0e2b027cc526799d95dcb77eaf49c3100f3be2,sha256,true,byte-identical to baseline final config
+artifact-compare,candidate,1,bcm2710_rpi_3_b_dtb_equal,1,bool,true,sha256 matches baseline exactly
+artifact-compare,candidate,1,bcm2710_rpi_cm0_dtb_equal,1,bool,true,sha256 matches baseline exactly
+partition,candidate,1,layout_equal_to_baseline,1,bool,true,same sector starts sizes types and identifier; fdisk spacing normalized semantically
+legal-info,candidate,1,exit,0,code,true,make legal-info completed
+legal-info,candidate,1,errors,0,count,true,no ERROR lines in legal-info log
+legal-info,candidate,1,warnings,4,count,true,two COPYING hash warnings for override packages plus Buildroot source and Bootlin license warnings; same count as baseline
+legal-info,candidate,1,target_manifest_rows,51,rows,true,same key set as baseline
+legal-info,candidate,1,host_manifest_rows,57,rows,true,same key set as baseline
+legal-info,candidate,1,target_changed_packages,2,count,true,linux and m5stack-cardputerzero only
+legal-info,candidate,1,host_changed_packages,2,count,true,buildroot describe metadata and mtools 4.0.50 only
+legal-info,candidate,1,linux_copying_sha256,fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0,sha256,true,license unchanged
+legal-info,candidate,1,m5_copying_sha256,ee5808b032a67f587d3541099d46de34f5bec8cd5976114ba07f1299ee6001ff,sha256,true,license unchanged
+legal-info,candidate,1,mtools_copying_sha256,8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903,sha256,true,license unchanged
+legal-info,candidate,1,kernel_source_sha256,7f6b932535ab5ca02bddd72f3f35a77d93914fac830bf04850153330a5f50c11,sha256,true,legal-info collected pinned kernel archive
+legal-info,candidate,1,mtools_source_sha256,6adccaf371081efb6cf2fe687c88746c0978bafeb9deed5c2b03992704a1a6ab,sha256,true,legal-info collected mtools 4.0.50 archive
+legal-info-supplement,candidate,1,components,26,count,true,48 verified license files
+legal-info-supplement,candidate,1,uncollected_source_archives,24,count,true,patches and Bootlin builder tree also uncollected; same counts as baseline
+rauc-pki,candidate,1,tests,44,count,true,Ran 44 tests OK with built host RAUC
+rauc-pki,candidate,1,exit,0,code,true,tests/rauc-pki/run.py
+module-deps,candidate,1,exit,0,code,true,check-modules-dep.sh output/target
+legal-info,candidate,1,tar_size,770023943,bytes,true,gzip tar includes source archives after nested submodule deinit
+legal-info,candidate,1,tar_sha256,519cbddb28033e95776d26076081eec4fe53dbabf91bd4a8bacb0e5b50b0a661,sha256,true,gzip tar includes source archives and timestamps after nested submodule deinit
+legal-config,candidate,1,unexpected_input_differences,0,count,true,functional input diff is Buildroot describe metadata plus pinned kernel URL only
+image-tools,candidate,1,exit,0,code,true,kernel fragment plus mke2fs mksquashfs genimage version check
+image-layout,candidate,1,exit,0,code,true,7 partition entries aligned and p7 zero bytes verified
+legal-info-discarded,candidate,1,tar_size,906511599,bytes,false,nested example submodules were initialized locally; artifact discarded
+legal-info-discarded,candidate,1,tar_sha256,45203e8c106893c398d2ff538776d569e50cbc473823af4e1f9c5011b9af35ef,sha256,false,nested example submodules were initialized locally; artifact discarded
+legal-tar-compare,candidate,1,baseline_logical_files,471,count,true,hardlink members resolved before comparison
+legal-tar-compare,candidate,1,candidate_logical_files,473,count,true,hardlink members resolved before comparison
+legal-tar-compare,candidate,1,added_files,8,count,true,expected kernel M5 mtools Buildroot renames plus libffi patch duplicated in target and host paths
+legal-tar-compare,candidate,1,removed_files,6,count,true,corresponding old kernel M5 mtools and Buildroot names only
+legal-tar-compare,candidate,1,changed_files,8,count,true,manifests buildroot.config libffi series legal-info hash and supplement metadata only
+legal-tar-compare,candidate,1,unexpected_files,0,count,true,hardlink placement differs but resolved logical contents have no unexpected difference
+a-fresh,A,1,boot,380,s,true,exit=0
+a-recovery,A,1,boot,64,s,true,exit=0
+a-restart,A,1,boot,108,s,true,exit=0
+a-restart,A,1,before_mmcblk0,0,sectors,true,raw
+a-restart,A,1,before_mmcblk0p5,0,sectors,true,raw
+a-restart,A,1,before_mmcblk0p6,0,sectors,true,raw
+a-restart,A,1,before_mmcblk0p7,0,sectors,true,raw
+a-restart,A,1,idle_mmcblk0,0,sectors,true,raw
+a-restart,A,1,idle_mmcblk0p5,0,sectors,true,raw
+a-restart,A,1,idle_mmcblk0p6,0,sectors,true,raw
+a-restart,A,1,idle_mmcblk0p7,0,sectors,true,raw
+a-restart,A,1,control_mmcblk0,856,sectors,true,raw
+a-restart,A,1,control_mmcblk0p5,0,sectors,true,raw
+a-restart,A,1,control_mmcblk0p6,0,sectors,true,raw
+a-restart,A,1,control_mmcblk0p7,856,sectors,true,raw
+b-fresh,B,1,boot,379,s,true,exit=0
+b-recovery,B,1,boot,65,s,true,exit=0
+b-restart,B,1,boot,108,s,true,exit=0
+b-restart,B,1,before_mmcblk0,0,sectors,true,raw
+b-restart,B,1,before_mmcblk0p5,0,sectors,true,raw
+b-restart,B,1,before_mmcblk0p6,0,sectors,true,raw
+b-restart,B,1,before_mmcblk0p7,0,sectors,true,raw
+b-restart,B,1,idle_mmcblk0,0,sectors,true,raw
+b-restart,B,1,idle_mmcblk0p5,0,sectors,true,raw
+b-restart,B,1,idle_mmcblk0p6,0,sectors,true,raw
+b-restart,B,1,idle_mmcblk0p7,0,sectors,true,raw
+b-restart,B,1,control_mmcblk0,856,sectors,true,raw
+b-restart,B,1,control_mmcblk0p5,0,sectors,true,raw
+b-restart,B,1,control_mmcblk0p6,0,sectors,true,raw
+b-restart,B,1,control_mmcblk0p7,856,sectors,true,raw
+qemu-log,A,1,driver_sha256,cffe76e68257165678c5519de6017f9449e745055605d0e08c2c9373a1efddb7,sha256,true,local deep bench driver log
+qemu-log,A,1,guest_sha256,7e83fd9817a458733621d0778a65817401f3598162e674f81348f8adbee40517,sha256,true,181 byte guest marker log
+qemu-log,A,1,fresh_serial_sha256,3f9a8576153e2cefe49c9a43b693b09923446397c2771878923ae498ce638d7d,sha256,true,fresh boot serial log
+qemu-log,B,1,driver_sha256,81186466255b94b52d76a1abe6c1424824779a0a3762db36dc6a399405a3978c,sha256,true,local deep bench driver log
+qemu-log,B,1,guest_sha256,7a9042e00a6b8dea2ecfd0034b92bb17bd6e59c74405b424bff5c4e84650a510,sha256,true,181 byte guest marker log
+qemu-log,B,1,fresh_serial_sha256,68c55253b019ecc7b71c011b0fc3e7d7f0ea471673711d460ff30799924d0c72,sha256,true,fresh boot serial log
+verification-log,candidate,1,post_build_sha256,6ce42bb460b0f6063672f9943e133fd080994768e2d4ab45fa960f0027e43923,sha256,true,artifact and rootfs comparison output
+verification-log,candidate,1,legal_info_sha256,0a83cca8d5bb9492675431ef2e88947d435a95dc48f12294a482ec92cb7e771a,sha256,true,second legal-info run after nested submodule deinit
+verification-log,candidate,1,rauc_pki_sha256,0ca4f6fbebd9db73582502eea9a53126855fd2c5ac360de49535f6df5ae3cf35,sha256,true,built host RAUC test log
+verification-log,candidate,1,module_deps_sha256,418a5c17f33c70e99b0cc0a07fce69191489cfedc94164bfa903785777c5bd4b,sha256,true,module dependency index check log
+verification-log,candidate,1,image_tools_sha256,a39940e10bcce402380cda579b920d4fb72fd8877549235bbb0a9fc42e3b6a51,sha256,true,kernel fragment and image tool version log
+verification-log,candidate,1,image_layout_sha256,837f5e4af8d8c544ed45cc84e571a25145d2238753483ff0064b3c83c1249ca1,sha256,true,partition layout check log
