@@ -1,1 +1,80 @@
 run_id,variant,repeat,metric,value,unit,valid,note
+host-tests,rauc-update,1,passed,1,bool,true,exit=0
+host-tests,rauc-update,1,seconds,133.769418,s,true,parallel-jobs=2
+host-tests,version-info,1,passed,1,bool,true,exit=0
+host-tests,version-info,1,seconds,2.3314,s,true,parallel-jobs=2
+host-tests,init-scripts,1,passed,1,bool,true,exit=0
+host-tests,init-scripts,1,seconds,24.40359,s,true,parallel-jobs=2
+host-tests,early-io,1,passed,1,bool,true,exit=0
+host-tests,early-io,1,seconds,25.321374,s,true,parallel-jobs=2
+host-tests,msd-hwinfo,1,passed,1,bool,true,exit=0
+host-tests,msd-hwinfo,1,seconds,0.032335,s,true,parallel-jobs=2
+host-tests,msd-data-grow,1,passed,1,bool,true,exit=0
+host-tests,msd-data-grow,1,seconds,32.57645,s,true,parallel-jobs=2
+host-tests,qemu-log-check,1,passed,1,bool,true,exit=0
+host-tests,qemu-log-check,1,seconds,0.319164,s,true,parallel-jobs=2
+host-tests,qemu-boot,1,passed,1,bool,true,exit=0
+host-tests,qemu-boot,1,seconds,158.054823,s,true,parallel-jobs=2
+host-tests,qemu-serial,1,passed,1,bool,true,exit=0
+host-tests,qemu-serial,1,seconds,1.872148,s,true,parallel-jobs=2
+host-tests,qemu-acceptance,1,passed,1,bool,true,exit=0
+host-tests,qemu-acceptance,1,seconds,0.83488,s,true,parallel-jobs=2
+host-tests,powerfail-log,1,passed,1,bool,true,exit=0
+host-tests,powerfail-log,1,seconds,1.504396,s,true,parallel-jobs=2
+host-tests,msd-dev,1,passed,1,bool,true,exit=0
+host-tests,msd-dev,1,seconds,4.836722,s,true,parallel-jobs=2
+host-tests,release-signing,1,passed,1,bool,true,exit=0
+host-tests,release-signing,1,seconds,49.637817,s,true,parallel-jobs=2
+host-tests,legal-info-supplement,1,passed,1,bool,true,exit=0
+host-tests,legal-info-supplement,1,seconds,4.341771,s,true,parallel-jobs=2
+host-tests,fs-compare-v2,1,passed,1,bool,true,exit=0
+host-tests,fs-compare-v2,1,seconds,105.001248,s,true,parallel-jobs=2
+host-tests,msd-data-unlock,1,passed,1,bool,true,exit=0
+host-tests,msd-data-unlock,1,seconds,106.980887,s,true,parallel-jobs=2
+host-tests,rauc-buildroot,1,passed,1,bool,true,exit=0
+host-tests,rauc-buildroot,1,seconds,0.834938,s,true,parallel-jobs=2
+host-tests,rauc-backend,1,passed,1,bool,true,exit=0
+host-tests,rauc-backend,1,seconds,70.035104,s,true,parallel-jobs=2
+host-tests,rauc-pki,1,passed,1,bool,true,exit=0
+host-tests,rauc-pki,1,seconds,27.97606,s,true,parallel-jobs=2
+static-checks,check-pins-consistency,1,passed,1,bool,true,exit=0
+static-checks,check-pins-tests,1,passed,1,bool,true,exit=0
+static-checks,check-kernel-fragment-tests,1,passed,1,bool,true,exit=0
+static-checks,actionlint,1,passed,1,bool,true,exit=0
+static-checks,shellcheck,1,passed,1,bool,true,exit=0
+static-checks,zizmor,1,passed,1,bool,true,exit=0
+static-checks,jisx0213-changed-files,1,passed,1,bool,true,exit=0
+kernel-config,old-new,1,normalized_lines,8641,lines,true,bcm2711+fragment+olddefconfig
+kernel-config,old-new,1,identical,1,bool,true,sha256=eb7033b74a9bf443b0fdf18ced12b793c5064464b4a0469285e174d42c95aee9
+kernel-config,old,1,battery_sbs_disabled,1,bool,true,upstream did not add symbol
+kernel-config,new,1,battery_sbs_disabled,1,bool,true,fragment overrides upstream m
+baseline-ci-51332654855,276e22e,1,Image_bytes,19196416,bytes,true,sha256=5f3daa2ac3873165ee8f70f40fbcd9e20987c40b913f82d781eb4352f32563d7
+baseline-ci-51332654855,276e22e,1,rootfs_squashfs_bytes,26677076,bytes,true,sha256=31287988b96ca90355c322a5d9de3cd561f5775da80225d9ea34374b4e5f2fe4
+baseline-ci-51332654855,276e22e,1,sdcard_img_bytes,1241513984,bytes,true,sha256=be0b9882328eb871bb1735d2ed2f227075c2bd595900577cc5618c8798ea509b
+baseline-ci-51332654855,276e22e,1,kernel_config_bytes,228599,bytes,true,sha256=0587ae33a3405deb3bf688127b0e2b027cc526799d95dcb77eaf49c3100f3be2
+baseline-ci-51332654855,276e22e,1,kernel_hardening_ok,186,checks,true,slot A and B both 186/271
+baseline-ci-51332654855,276e22e,1,kernel_hardening_fail,85,checks,true,slot A and B both 85/271
+baseline-ci-51332654855,276e22e,1,host_mtools_version,4.0.49,version,true,SBOM/legal-info
+baseline-ci-51332654855,276e22e,1,m5_version,41162e3063b1dbaa22f6b3f46de4418696a364f0,commit,true,SBOM/legal-info
+build-config,libffi,1,pthread_atfork_extra_lib,0,bool,true,config.log ac_cv_search_pthread_atfork=none required
+baseline-security-51850245019,276e22e,1,vex_exploitable,148,cves,true,NVD snapshot 2a11f23b00f1f05c10c7b47946dc665f4075f613b43856b91e916ef6b3d8c22f
+baseline-security-51850245019,276e22e,1,vex_in_triage,2,cves,true,NVD snapshot 2a11f23b00f1f05c10c7b47946dc665f4075f613b43856b91e916ef6b3d8c22f
+baseline-security-51850245019,276e22e,1,vex_resolved,16668,cves,true,includes resolved_with_pedigree=6 separately
+baseline-security-51850245019,276e22e,1,vex_resolved_with_pedigree,6,cves,true,state count
+yomiyasu-tests,v200-changed-files,1,passed,364,tests,true,7 changed test files; exit=0
+yomiyasu-tests,v361-added-files,1,passed,168,tests,true,test_v361*.py; exit=0
+static-checks,jisx0213-full,1,passed,1,bool,true,errors=0 warnings=9 files=1995
+kernel-final-config,candidate,1,identical_to_baseline,1,bool,true,sha256=0587ae33a3405deb3bf688127b0e2b027cc526799d95dcb77eaf49c3100f3be2
+kernel-final-config,candidate,1,lines,8661,lines,true,output/build/linux-custom/.config
+kernel-final-config,candidate,1,battery_sbs_disabled,1,bool,true,CONFIG_BATTERY_SBS is not set
+input-archive,linux,1,sha256_verified,1,bool,true,7f6b932535ab5ca02bddd72f3f35a77d93914fac830bf04850153330a5f50c11
+binary-compare,libffi,1,stripped_identical_to_baseline,1,bool,true,sha256=47854ea1cff5fb6d0995d481612fa10493ee144dcf70e51fbc530020a3dc6d89
+m5-source,cardputerzero-inputs,1,changed_files,0,files,true,module subdirs and firmware/map inputs compared by git diff
+build-output,host-mtools,1,version,4.0.50,version,true,mtools -V in msd-dev container
+baseline-legal,51332654855,1,errors,0,count,true,build job legal-info step
+baseline-legal,51332654855,1,warnings,4,count,true,msd-dns/msd-network no hash; Buildroot source not saved; Bootlin license files undefined
+build-output,libffi,1,pthread_patch_applied,1,bool,true,0002-configure-link-with-lpthread-when-needed-for-pthread.patch in .applied_patches_list
+baseline-rootfs,276e22e,1,entries,2245,entries,true,regular files symlinks and special files
+baseline-rootfs,276e22e,1,manifest_sha256,c8e609b8aef35f2e8603016bcf63248ac47f01c514090f14d37b09cf635f2403,sha256,true,includes /usr/lib/msd/version
+baseline-rootfs,276e22e,1,manifest_without_version_sha256,817cef451aff0f9c057c6c970eeaf76e389798c6ee1bb1aa2aa1bbb912588703,sha256,true,excludes /usr/lib/msd/version
+baseline-rootfs,276e22e,1,manifest_without_identity_sha256,3df4d8545f22fd046c8b4821067a87fe3d3d90705016a73bb559f875d9d06216,sha256,true,excludes etc/issue usr/lib/os-release usr/lib/msd/version

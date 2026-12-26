@@ -8,7 +8,7 @@
 
 | 依存 | 旧固定値 | 新固定値 | 判断 |
 |---|---|---|---|
-| Buildroot | `1874f50a55379705736b4c26b1d0d3983a156c4d` | `d315b345a1b68487e7ebac9fb7be0949d57ec327` | 2026.11.x安定枝の最新。host-mtoolsのCVE修正を取り込む |
+| Buildroot | `1874f50a55379705736b4c26b1d0d3983a156c4d` | `d315b345a1b68487e7ebac9fb7be0949d57ec327` | 2026.11.x安定枝の最新。host-mtoolsのCVE修正とlibffiのbuild修正を取り込む |
 | Raspberry Pi Linux | `ffa063910ce57d4d61d31097eb8e5bf2439d336c` | `ba32401d1a428be5a16e4900d03ec8334f8e5a42` | `rpi-6.18.y` の最新。1コミットだけの差分 |
 | M5Stack overlays | `41162e3063b1dbaa22f6b3f46de4418696a364f0` | `2803b5d01d2a4af4de9e78cd5baf2fb062f35609` | 最新。差分はCardputerQ専用で、製品が使うCardputerZero moduleは変わらない |
 | yomiyasu | v3.6.0 `d0cb703cbca12320bbd800bd7a3ec3fd35a03288` | v3.6.1 `c39bffbcac7461f8d93c4f7c0c379d691ad947bc` | Markdownの入れ子と否定依頼の判定修正を取り込む |
@@ -34,7 +34,7 @@
 
 ## Buildroot 2026.11.xの版間変更
 
-[固定点間のcompare](https://github.com/buildroot/buildroot/compare/1874f50a55379705736b4c26b1d0d3983a156c4d...d315b345a1b68487e7ebac9fb7be0949d57ec327)は29コミット。`CHANGES` ではなく、安定枝へcherry-pickされた各commitの本文と差分を読んだ。製品defconfigとhost imageで使うpackageのうち、差分があるのはhost-mtoolsだけだった。Bootlin external toolchainのrecipeに差分はない。
+[固定点間のcompare](https://github.com/buildroot/buildroot/compare/1874f50a55379705736b4c26b1d0d3983a156c4d...d315b345a1b68487e7ebac9fb7be0949d57ec327)は29コミット。`CHANGES` ではなく、安定枝へcherry-pickされた各commitの本文と差分を読んだ。baseline `276e22e` の `show-info` にある104件のpackage directoryと照合し、製品defconfigとhost imageで使うpackageのrecipeに差分があるのはhost-mtoolsとlibffiだった。Buildroot内蔵kernelのhashとdefconfig版表示にも差分があるが、製品はcustom tarballを使う。Bootlin external toolchainのrecipeに差分はない。
 
 ### 破壊的な変更と必要な対応
 
@@ -44,32 +44,34 @@
 | Wireshark 5.0がQt5を外し、C17/C++17とQt6を要求 | 製品・host imageとも未使用。採用しない |
 | udisks 2.12がlibblockdev 3.6以上を要求し、dbus-glib依存を外す | 未使用。採用しない |
 | glibc 2.44のcharsetと`AT_SECURE`の修正 | 製品はBuildroot内蔵glibcではなくBootlin external toolchainを使う。Buildroot内蔵glibcを選ぶ構成へ変える場合だけ再確認する |
+| libffiの`pthread_atfork` link修正 | 製品とhost buildはlibffiを使う。glibc 2.34より前ではlibpthreadが必要だった upstream regressionを、`AC_SEARCH_LIBS` で直す。Bootlin toolchainのglibcは2.44系でlibc側に`pthread_atfork`があるため、link flagsと生成物を変えない修正として採用する |
 | linux/linux-headersの6.18.71等への更新 | 製品はcustom tarballを使うため反映されない。Raspberry Pi Linuxは別に更新する |
 
 ### セキュリティ修正
 
 | 対象 | 修正と製品への到達性 |
 |---|---|
-| mtools 4.0.50 | CVE-2026-118384（`vfat.c` のout-of-bounds write）を修正。製品イメージ生成のhost-mtoolsに到達するため採用する |
+| mtools 4.0.50 | 上流release公告の4.0.49からの変更はCVE-2026-118384修正だけと確認した。`vfat.c` のout-of-bounds writeを直す。製品イメージ生成のhost-mtoolsに到達するため採用する |
 | git 2.54.1 | clone、merge、apply、fast-import等の複数修正。Buildrootのhost依存として直接は選択していないが、開発環境のgitとは別に保守枝の修正を取り込む |
 | glibc 2.44-101 | charsetの入力外読み・buffer overflowと`AT_SECURE` privilege escalation修正。external toolchain構成では製品libcに直接適用されない |
-| samba4 4.25.4、php 8.5.14、vim 9.2.1563、wireshark 5.0.1、udisks 2.12.1、bluez 5.88、cannelloni 2.1.3、luksmeta 11、libtomcrypt | いずれも現行defconfigでは未使用。Buildroot安定枝全体の修正として取り込むが、製品attack surfaceの減少とは扱わない |
+| samba4 4.25.4、php 8.5.14、vim 9.2.1536から9.2.1563、wireshark 5.0.1、udisks 2.12.1、bluez 5.88、cannelloni 2.1.3、luksmeta 11、libtomcrypt | いずれも現行defconfigでは未使用。Buildroot安定枝全体の修正として取り込むが、製品attack surfaceの減少とは扱わない |
 
 ### 新機能・option・既定値の採否
 
 | 変更 | 採否と理由 |
 |---|---|
-| BoostのMPI/parallel graph依存整理、Timer/Test依存整理 | 未使用。採否なし |
+| BoostのMPI/parallel graph依存整理、Timer/Test依存整理、uhd・gqrx・resiprocateのBoost.System依存整理 | いずれも未使用。Boost.MPIとparallel graphを有効にする構成ではOpen MPIとSerializationの依存が増えるが、現行構成では採否なし |
 | wireshark 5.0の`ENABLE_AMRWB`、`ENABLE_CPUINFO`、`ENABLE_SOFTWARE_UPDATE` | 未使用。`ENABLE_SOFTWARE_UPDATE`はBuildrootが無効化しており、この判断を採用する |
 | llama.cppの統合`llama` binaryとtools依存修正 | 未使用。採用しない |
 | udisksのD-Bus依存整理 | 未使用。採用しない |
 | wilc-driverのLinux 7.1以降対応 | 製品無線機器ではない。採用しない |
-| tcl downloadのHTTPS化、hareのper-package directory修正、amarula defconfigのhost-openssl修正、libffiのpthread link修正 | いずれもbuild infrastructureの修正。現行構成で個別設定は追加しない |
+| tcl downloadのHTTPS化、hareのper-package directory修正、amarula defconfigのhost-openssl修正 | いずれも現行構成に直接届かないbuild infrastructureの修正。個別設定は追加しない |
 | linux-headersのpoint release更新 | custom kernelのため製品版を意味しない。external toolchainのheaderも変わらない |
+| `DEVELOPERS` のemail更新 | 保守者metadataだけで、packageと生成物に到達しない |
 
 ### ライセンス
 
-Buildroot内で差分のある `COPYING`・license fileはなかった。host-mtoolsはGPL-3.0+、license file `COPYING` のhashは `8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903` で変わらない。udisksとwiresharkのREADME/COPYING等の年号・誤記修正は未使用packageであり、製品のlicense宣言変更とは扱わない。
+Buildroot repository内で差分のある `COPYING`・license fileはなかった。host-mtoolsはGPL-3.0+、license file `COPYING` のhashは `8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903` で変わらない。libffiは版とlicense宣言が変わらず、追加patchはupstream commitへの参照を持つbuild修正である。未使用packageのupstream license本文は製品の配布物に入らないため、製品のlicense宣言変更とは扱わない。
 
 ## Raspberry Pi Linuxの版間変更
 
@@ -92,7 +94,16 @@ Buildroot内で差分のある `COPYING`・license fileはなかった。host-mt
 
 ## yomiyasu v3.6.1
 
-[固定点間のcompare](https://github.com/nanaism/yomiyasu/compare/d0cb703cbca12320bbd800bd7a3ec3fd35a03288...c39bffbcac7461f8d93c4f7c0c379d691ad947bc)は1コミット。入れ子のlist・quote・code blockをCommonMarkに近づけ、問いの形の依頼を否定した言い換えを同一の依頼と誤認しない修正である。日本語文書の推敲精度を上げるため採用する。`SKILL.md` の運用やlintの呼び出し方は変えない。license fileに差分はない。
+[固定点間のcompare](https://github.com/nanaism/yomiyasu/compare/d0cb703cbca12320bbd800bd7a3ec3fd35a03288...c39bffbcac7461f8d93c4f7c0c379d691ad947bc)は1コミット。入れ子のlist・quote・code blockをCommonMarkに近づけ、問いの形の依頼を否定した言い換えを同一の依頼と誤認しない修正である。日本語文書の推敲精度を上げるため採用する。
+
+| 変更 | 採否と理由 |
+|---|---|
+| 入れ子Markdownの字下げ、引用、HTML、表、空の項目の解釈 | 採用する。誤ってcode blockと読んだ行へ指摘が出るようになり、逆に引用内の不要な指摘が減る。lintとdiffの両方で終了コードが変わり得ることは、検出精度の変更として受け入れる |
+| 打ち消した依頼の意味変化検出 | 採用する。否定の語を頼む動作と区別し、意味が同じでも誤検出を残す形を明示している。日本語文書の確認を弱める変更ではない |
+| CLI引数、JSONのkey、`FORMAT_VERSION`、記録形式 | 変更なし。移行作業は不要 |
+| 既存の検査記録の `verify` | 今回の文書では `run` を新しい版で実行するため採用する。過去記録を新しい版で再判定したとは扱わない |
+
+`SKILL.md` の運用やlintの呼び出し方は変えない。license fileに差分はない。上流test suiteの結果は実験記録へ書く。
 
 ## 採用しない更新
 
