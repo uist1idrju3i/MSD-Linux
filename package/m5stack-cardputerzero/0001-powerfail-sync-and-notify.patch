@@ -1,7 +1,7 @@
 From: MSD/Linux maintainers
 Subject: [PATCH] cardputerzero: notify and sync before SysRq-U
 
-Use the MSD mountpoints /, /boot and /data for synchronous sync and notify
+Use the MSD mountpoints /, /boot (if present) and /data for synchronous sync and notify
 userspace before requesting SysRq-U. Keep normal poweroff disabled until
 the hardware hold-up time has been measured.
 
@@ -16,7 +16,7 @@ Upstream-Status: Inappropriate [MSD-specific mountpoints and power-off policy]
 diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/powerfail_suo.c
 --- a/modules/CardputerZero/powerfail_suo.c
 +++ b/modules/CardputerZero/powerfail_suo.c
-@@ -2,14 +2,17 @@
+@@ -2,14 +2,18 @@
  /*
   * Power fail GPIO driver
   *
@@ -31,6 +31,7 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
   */
 -
 +
++#include <linux/errno.h>
 +#include <linux/fs.h>
 +#include <linux/kernel.h>
 +#include <linux/kobject.h>
@@ -40,7 +41,7 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
  #include <linux/platform_device.h>
  #include <linux/of.h>
  #include <linux/gpio/consumer.h>
-@@ -33,11 +36,39 @@
+@@ -33,11 +37,41 @@
      struct work_struct work;
  };
 -
@@ -57,6 +58,8 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
 +
 +        ret = kern_path(mountpoints[i], LOOKUP_FOLLOW, &path);
 +        if (ret) {
++            if (ret == -ENOENT && !strcmp(mountpoints[i], "/boot"))
++                continue;
 +            dev_warn(dev, "cannot resolve %s for sync: %d\n",
 +                     mountpoints[i], ret);
 +            continue;
@@ -82,7 +85,7 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
 +
      /*
       * Software debounce.
-@@ -69,19 +100,10 @@
+@@ -69,19 +103,10 @@
          return;
      }
 -
@@ -108,7 +111,7 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
 +
      /*
       * U: remount readonly
-@@ -92,19 +114,6 @@
+@@ -92,19 +117,6 @@
      dev_emerg(data->dev, "SysRq U: emergency remount filesystems readonly\n");
      handle_sysrq('u');
 -
@@ -129,7 +132,7 @@ diff --git a/modules/CardputerZero/powerfail_suo.c b/modules/CardputerZero/power
      if (data->backlight) {
          dev_emerg(data->dev, "set backlight brightness to 0\n");
          backlight_device_set_brightness(data->backlight, 0);
-@@ -247,5 +256,5 @@
+@@ -247,5 +259,5 @@
  module_platform_driver(powerfail_suo_driver);
 -
 +

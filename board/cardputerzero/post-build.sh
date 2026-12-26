@@ -254,19 +254,25 @@ printf '%s\n' "$update_version" > "$target_dir/usr/lib/msd/version"
 sh "$(dirname "$0")/tools/prune-module-indexes.sh" "$target_dir"
 
 # SquashFS sort: Buildroot does not expose mksquashfs -sort because COMP_OPTS is
-# calculated without prompting, so a wrapper in $HOST_DIR injects the file
-# order measured in QEMU (docs/experiments/2026-10-25-qemu-boot-read-order.md).
+# calculated without prompting. Apply the file order measured in QEMU only
+# to Buildroot's product rootfs, not to RAUC's bundle or other archives.
 # The @KVER@ token is resolved to the actual kernel version for each build.
 sort_src="$(dirname "$0")/squashfs-sort.txt"
 sort_file="$base_dir/build/squashfs-sort.resolved"
 krel_file="$base_dir/build/linux-custom/include/config/kernel.release"
 if [ -f "$sort_src" ] && [ -f "$krel_file" ]; then
 	sed "s|@KVER@|$(cat "$krel_file")|g" "$sort_src" > "$sort_file"
+else
+	rm -f "$sort_file"
 fi
 mksq="${HOST_DIR:?HOST_DIR must be set}/bin/mksquashfs"
 if [ -f "$sort_file" ] && [ -f "$mksq" ]; then
 	[ -f "$mksq.orig" ] || mv "$mksq" "$mksq.orig"
-	printf '#!/bin/sh\nexec "%s" "$@" -sort "%s"\n' "$mksq.orig" "$sort_file" > "$mksq"
+	{
+		printf '#!/bin/sh\nif [ "%s" -ge 2 ] && [ "%s" = "%s" ] && [ "%s" = "%s" ]; then\n' \
+			"\$#" "\$1" "$base_dir/build/buildroot-fs/squashfs/target" "\$2" "${BINARIES_DIR:?BINARIES_DIR must be set}/rootfs.squashfs"
+		printf '\tset -- "$@" -sort "%s"\nfi\nexec "%s" "$@"\n' "$sort_file" "$mksq.orig"
+	} > "$mksq"
 	chmod 755 "$mksq"
 elif [ -f "$mksq.orig" ]; then
 	mv "$mksq.orig" "$mksq"

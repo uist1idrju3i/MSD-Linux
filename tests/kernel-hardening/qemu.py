@@ -15,6 +15,8 @@ set -eu
 uname -a
 test ! -e /dev/mem
 printf 'KERNEL_DEVMEM_ABSENT=1\n'
+test ! -e /boot
+printf 'KERNEL_BOOT_PATH_ABSENT=1\n'
 mkdir /run/hardening-debugfs
 if mount -t debugfs debugfs /run/hardening-debugfs; then exit 1; fi
 printf 'KERNEL_DEBUGFS_MOUNT_REFUSED=1\n'
@@ -98,8 +100,12 @@ def main():
         [str(ROOT / 'board/cardputerzero/qemu/run-qemu.sh'), str(image)],
         1200, 10, env, fresh=True, inspector=inspect, gpio=True, login_mode='user',
         admin_commands={'kernel-hardening': ('/bin/sh', '-c', PROBE)}, preserve_evidence=True)
-    remounted = b'sysrq: Emergency Remount R/O' in (args.out / 'fresh.log').read_bytes()
-    if not remounted:
+    serial = (args.out / 'fresh.log').read_bytes()
+    remounted = b'sysrq: Emergency Remount R/O' in serial
+    boot_warning = b'cannot resolve /boot for sync:' in serial
+    if boot_warning:
+        print('Unexpected /boot sync warning during power-fail handling', flush=True)
+    if not remounted or boot_warning:
         status = 1
     result = dict(slot=args.slot, fresh=True, status=status, seconds=seconds,
                   powerfail_remount=remounted,
