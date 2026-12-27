@@ -1,0 +1,20 @@
+[Unit]
+Description=Check MSD boot and finalize an eligible trial
+Requires=msd-ready.service
+After=msd-ready.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/usr/libexec/msd/stage1/health start
+StandardOutput=journal+console
+TimeoutStartSec=infinity
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+MemoryHigh=40M
+MemoryMax=80M
+OOMScoreAdjust=0
+Restart=no

@@ -1,0 +1,35 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+bb-fresh,busybox,1,total_time,398,s,1,includes probe and shutdown
+bb-restart,busybox,1,total_time,91,s,1,includes probe and shutdown
+sd-fresh,systemd,1,total_time,343,s,1,includes probe and shutdown
+sd-restart,systemd,1,total_time,114,s,1,includes probe and shutdown
+bb-fresh,busybox,1,uptime,358.60,s,1,after authentication
+bb-restart,busybox,1,uptime,53.86,s,1,after authentication
+sd-fresh,systemd,1,uptime,300.63,s,1,after authentication
+sd-restart,systemd,1,uptime,70.42,s,1,after authentication
+sd-fresh,systemd,1,ready_monotonic,290438044,us,1,ActiveEnterTimestampMonotonic
+sd-restart,systemd,1,ready_monotonic,60826981,us,1,ActiveEnterTimestampMonotonic
+sd-fresh,systemd,1,startup_time,293.416,s,1,systemd-analyze time
+sd-restart,systemd,1,startup_time,63.210,s,1,systemd-analyze time
+bb-fresh,busybox,1,memory_used,77,MiB,1,free -m
+bb-restart,busybox,1,memory_used,66,MiB,1,free -m
+sd-fresh,systemd,1,memory_used,83,MiB,1,free -m
+sd-restart,systemd,1,memory_used,80,MiB,1,free -m
+bb-fresh,busybox,1,memory_available,317,MiB,1,free -m
+bb-restart,busybox,1,memory_available,336,MiB,1,free -m
+sd-fresh,systemd,1,memory_available,317,MiB,1,free -m
+sd-restart,systemd,1,memory_available,320,MiB,1,free -m
+bb-fresh,busybox,1,sd_write_delta,0,requests,1,30-second sample
+bb-restart,busybox,1,sd_write_delta,0,requests,1,30-second sample
+sd-fresh,systemd,1,sd_write_delta,0,requests,1,30-second sample
+sd-restart,systemd,1,sd_write_delta,0,requests,1,30-second sample
+sd-fresh,systemd,1,journal_usage,2,MiB,1,journalctl --disk-usage
+sd-restart,systemd,1,journal_usage,2,MiB,1,journalctl --disk-usage
+sd-fresh,systemd,1,failed_units,0,units,1,systemctl --failed
+sd-restart,systemd,1,failed_units,0,units,1,systemctl --failed
+bb-image,busybox,1,rootfs_size,45916160,B,1,
+bb-image,busybox,1,kernel_size,26401280,B,1,
+sd-image,systemd,1,rootfs_size,59133952,B,1,
+sd-image,systemd,1,kernel_size,26405376,B,1,
+sd-image,systemd,1,incremental_build,115,s,1,includes layout check
+sd-fresh-pager,systemd,1,total_time,370,s,0,pager escapes before verify marker

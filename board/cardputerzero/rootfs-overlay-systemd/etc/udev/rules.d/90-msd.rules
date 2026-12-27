@@ -1,0 +1,3 @@
+SUBSYSTEM=="input", KERNEL=="event[0-9]*", OWNER="root", GROUP="root", MODE="0640"
+SUBSYSTEM=="input", KERNEL=="event[0-9]*", ATTRS{name}=="tca8418c", SYMLINK+="input/cardputer-zero-internal"
+ACTION=="change", ENV{POWERFAIL}=="1", RUN+="/usr/bin/systemctl --no-block start msd-powerfail.service"

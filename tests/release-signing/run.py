@@ -207,6 +207,15 @@ class ReleaseSigning(unittest.TestCase):
         self.assertEqual((library.parent / "libstdc++.so.6").read_text(), "preserve")
         self.post_build()
 
+    def test_libgomp_removed_once_with_merged_usr(self):
+        target = self.work / "merged-target"
+        library = target / "usr/lib/libgomp.so.1.0.0"
+        put(library, b"\x7fELF libgomp.so.1\x00GOMP_parallel\x00")
+        (library.parent / "libgomp.so.1").symlink_to(library.name)
+        (target / "lib").symlink_to("usr/lib")
+        command("python3", BOARD / "tools/prune-libgomp.py", target)
+        self.assertEqual(list(library.parent.glob("libgomp.so*")), [])
+
     def test_unused_lzo_and_glib_commands_are_not_shipped(self):
         self.fixture()
         removed = ("usr/libexec/lzo/examples/simple", "usr/bin/gio", "usr/bin/gdbus",

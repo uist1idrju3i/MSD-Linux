@@ -8,7 +8,9 @@ import sys
 def prune(target):
     if not target.is_dir():
         raise ValueError("target directory does not exist")
-    libraries = {p for directory in (target / "lib", target / "usr/lib")
+    target = target.resolve()
+    directories = {(target / name).resolve() for name in ("lib", "usr/lib")}
+    libraries = {p for directory in directories
                  for p in directory.glob("libgomp.so*") if p.is_file() or p.is_symlink()}
     consumers = []
     for path in sorted(target.rglob("*")):

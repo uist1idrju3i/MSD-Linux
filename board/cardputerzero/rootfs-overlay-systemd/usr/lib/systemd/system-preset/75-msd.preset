@@ -1,0 +1,12 @@
+enable msd-boot.target
+enable getty@.service tty1
+disable dhcpcd.service
+disable network.service
+disable wpa_supplicant*.service
+disable unbound.service
+disable nftables.service
+disable systemd-backlight@.service
+disable systemd-rfkill.service
+disable systemd-rfkill.socket
+disable systemd-machine-id-commit.service
+disable fstrim.timer

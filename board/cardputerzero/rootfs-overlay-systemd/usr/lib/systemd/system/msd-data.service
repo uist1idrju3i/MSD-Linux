@@ -1,0 +1,19 @@
+[Unit]
+Description=Prepare and unlock MSD data
+Requires=msd-early-io.service
+After=msd-early-io.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+UMask=0077
+ExecStart=/bin/sh /usr/libexec/msd/systemd-product data
+TimeoutStartSec=infinity
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+MemoryHigh=128M
+MemoryMax=320M
+OOMScoreAdjust=-100
+Restart=no

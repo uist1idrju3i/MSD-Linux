@@ -1,0 +1,22 @@
+[Unit]
+Description=Sync and remount MSD data read-only on power failure
+DefaultDependencies=no
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'printf "<4>msd-powerfail: power-fail event received\\n" >/dev/kmsg || :'
+ExecStart=/bin/sync
+ExecStart=/bin/mount -o remount,ro /data
+ExecStart=/bin/sh -c 'printf "<4>msd-powerfail: /data remounted read-only\\n" >/dev/kmsg || :'
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYSLOG
+UMask=0077
+MemoryHigh=16M
+MemoryMax=32M
+OOMScoreAdjust=-200
+Restart=no
