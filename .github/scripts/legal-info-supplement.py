@@ -17,6 +17,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ROOT / "board/cardputerzero/legal-info"
+BOOTLIN_PINS = INPUTS / "bootlin-bleeding-edge-2026.08-1.json"
 BOOTLIN_HASH = "toolchain/toolchain-external/toolchain-external-bootlin/toolchain-external-bootlin.hash"
 
 
@@ -61,6 +62,14 @@ def inventory(directory):
             for p in sorted(directory.rglob("*")) if p.is_file()}
 
 
+def toolchain_config(toolchain):
+    match = re.fullmatch(r"aarch64--glibc--(stable|bleeding-edge)-\d{4}\.\d{2}-\d+", toolchain)
+    if not match:
+        raise ValueError("unsupported Bootlin toolchain")
+    variant = match[1].upper().replace("-", "_")
+    return f"BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_{variant}=y"
+
+
 def collect(repo, legal, sdk, pins_path, readme_path, license_dir=None):
     repo, legal, sdk = repo.resolve(), legal.resolve(), sdk.resolve()
     if license_dir is not None:
@@ -84,7 +93,7 @@ def collect(repo, legal, sdk, pins_path, readme_path, license_dir=None):
     expected = {(c["component"], c["version"]) for c in pins["components"]}
     if actual != expected or len(expected) != len(pins["components"]):
         raise ValueError("component/version inventory differs from Bootlin summary")
-    if "BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y" not in (
+    if toolchain_config(pins["toolchain"]) not in (
             legal / "buildroot.config").read_text().splitlines():
         raise ValueError("legal-info configuration does not select the pinned Bootlin toolchain")
     line = git(repo, "ls-tree", "HEAD", "vendor/buildroot")
@@ -197,7 +206,7 @@ def main():
     args = parser.parse_args()
     try:
         result = collect(ROOT, args.output / "legal-info", args.output / "host/opt/ext-toolchain",
-                         INPUTS / "bootlin-2026.08-1.json", INPUTS / "README.md", args.license_dir)
+                         BOOTLIN_PINS, INPUTS / "README.md", args.license_dir)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         print(f"error: legal-info supplement: {error}", file=sys.stderr)
         return 1

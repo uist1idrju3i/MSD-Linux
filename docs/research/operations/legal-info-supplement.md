@@ -2,9 +2,16 @@
 
 ## 現在の範囲
 
-[SBOMとlegal-infoの調査](sbom-coverage.md)に続く選択肢Aの実装です。collectorは[2026.08-1の固定pin](../../../board/cardputerzero/legal-info/bootlin-2026.08-1.json)を使い、製品のrootfsではなくbuild host上で動きます。CIでは`make legal-info`成功後に[collector](../../../.github/scripts/legal-info-supplement.py)を実行し、その後のlegal-info tarへsupplementも含めます。
+[SBOMとlegal-infoの調査](sbom-coverage.md)に続く選択肢Aの実装です。collectorは[bleeding-edge 2026.08-1の固定pin](../../../board/cardputerzero/legal-info/bootlin-bleeding-edge-2026.08-1.json)を使い、製品のrootfsではなくbuild host上で動きます。CIでは`make legal-info`成功後に[collector](../../../.github/scripts/legal-info-supplement.py)を実行し、その後のlegal-info tarへsupplementも含めます。
 
-2026-12-07の更新候補はBootlin `aarch64--glibc--stable-2026.08-1`です。
+製品のsystemd既定化に伴い、Bootlin `aarch64--glibc--bleeding-edge-2026.08-1` を対象とします。
+Linux headers 6.12.108の3 license fileを含む48 license fileを収集します。
+26 componentのうち、GCC・GDB・binutils・Linux headersの版がstable版と異なります。
+24 source archive（合計407,715,972 bytes）の本文は補足資料に含めません。
+
+## 2026-12-07のstable SDK更新候補
+
+当時の更新候補はBootlin [`aarch64--glibc--stable-2026.08-1`](../../../board/cardputerzero/legal-info/bootlin-2026.08-1.json)です。
 builderは`48bfc2c656979dbbb24277ffc6746ea7a6af4a50`、26 component、
 48 license file、24 source archiveを記録します。sourceは合計373,369,524 bytesです。
 pin作成時にはlicenseとsource本文を全件取得してhashを照合しました。
