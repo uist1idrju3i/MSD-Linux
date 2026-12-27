@@ -183,6 +183,89 @@ elif name == "fake-qemu":
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_systemd_cutover_overrides_inherited_drive(self):
+        path = QEMU.parent / "tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            images = directory / "images"
+            images.mkdir()
+            original = images / "sdcard.img"
+            original.write_bytes(b"raw")
+            out = directory / "evidence"
+            boot = Mock()
+            boot.supervise.return_value = (1, 0)
+            argv = [str(path), "--build", temporary, "--out", str(out)]
+            with (patch.object(sys, "argv", argv),
+                  patch.dict(os.environ, QEMU_DRIVE_FILE=str(original), QEMU_DRIVE_FORMAT="qcow2"),
+                  patch.object(cutover, "module", side_effect=[boot, Mock()]),
+                  patch("builtins.print")):
+                self.assertEqual(cutover.main(), 1)
+            _, _, command, _, _, env = boot.supervise.call_args.args
+            self.assertEqual(command[-1], str(out / "initialized.img"))
+            self.assertEqual(env["QEMU_DRIVE_FILE"], command[-1])
+            self.assertEqual(env["QEMU_DRIVE_FORMAT"], "raw")
+            self.assertEqual(original.read_bytes(), b"raw")
+
+    def test_systemd_cutover_health_requires_successful_empty_failed_unit_query(self):
+        path = QEMU.parent / "tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        probe = r"""
+readlink() { printf '/usr/lib/systemd/systemd\n'; }
+awk() { :; }
+sysctl() { printf '32\n'; }
+systemctl() {
+    if [ -n "$failed_units_fixture" ]; then printf '%s\n' "$failed_units_fixture"; fi
+    return "$query_status"
+}
+query_status=$1
+failed_units_fixture=$2
+""" + cutover.HEALTH.replace("/usr/sbin/msd-syncfs /data", ":")
+        for status, units, expected in ((0, "", 0), (0, "failed.service", 1), (3, "", 3)):
+            with self.subTest(status=status, units=units):
+                result = subprocess.run(["/bin/sh", "-c", probe, "health", str(status), units],
+                                        capture_output=True, text=True, timeout=5)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                self.assertEqual("BOOT_HEALTH=1" in result.stdout.splitlines(), expected == 0)
+
+    def test_systemd_powerfail_mount_options_ignore_terminal_controls(self):
+        path = ROOT / "board/cardputerzero/tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        self.assertEqual(cutover.data_mount_options(b"\x1b[KDATA_AFTER=/dev/dm-0 /data btrfs rw,nodev 0 0\r\n"),
+                         ["rw", "nodev"])
+        self.assertEqual(cutover.data_mount_options(b"DATA_AFTER=/dev/dm-0 /data btrfs ro 0 0\r\n"), ["ro"])
+        self.assertEqual(cutover.data_mount_options(b"DATA_AFTER=/dev/dm-0 /data ext4 ro 0 0\r\n"), [])
+        self.assertEqual(cutover.data_mount_options(b""), [])
+
+    def test_systemd_shutdown_delta_counts_sectors_and_rejects_size_changes(self):
+        path = ROOT / "board/cardputerzero/tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        with tempfile.TemporaryDirectory() as temporary:
+            before, after = (Path(temporary) / name for name in ("before", "after"))
+            original = bytes(1536)
+            before.write_bytes(original)
+            after.write_bytes(original)
+            result = cutover.image_delta(before, after)
+            self.assertEqual(result["changed_sectors"], 0)
+            self.assertEqual(result["sha256_before"], result["sha256_after"])
+            modified = bytearray(original)
+            modified[0] = modified[1] = modified[512] = 1
+            after.write_bytes(modified)
+            result = cutover.image_delta(before, after)
+            self.assertEqual(result["changed_sectors"], 2)
+            self.assertNotEqual(result["sha256_before"], result["sha256_after"])
+            after.write_bytes(modified[:-1])
+            with self.assertRaisesRegex(ValueError, "SD size changed"):
+                cutover.image_delta(before, after)
+
     def test_privilege_inventory_joins_sockets_and_rejects_incomplete_capture(self):
         path = ROOT / "board/cardputerzero/tools/bench/r08-privilege-qemu.py"
         spec = importlib.util.spec_from_file_location("r08_inventory", path)

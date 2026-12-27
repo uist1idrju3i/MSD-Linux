@@ -1,0 +1,46 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+baseline,busybox,1,sbom_components,113,count,true,58 host and 55 target
+baseline,busybox,1,rootfs_size,45916160,byte,true,
+baseline,busybox,1,sd_image_size,1241513984,byte,true,
+baseline,busybox,1,legal_info_warnings,2,count,true,
+build,systemd,1,sbom_components,118,count,true,62 host and 56 target
+build,systemd,1,rootfs_size,59138048,byte,true,
+build,systemd,1,sd_image_size,1241513984,byte,true,
+legal-info-default-cache,systemd,1,exit,2,status,false,ccache source missing from default download path
+legal-info-shared-cache,systemd,1,exit,0,status,true,
+legal-info-shared-cache,systemd,1,legal_info_warnings,2,count,true,
+health,systemd,1,exit,0,status,true,A fresh
+health,systemd,1,elapsed,452,s,true,includes authentication and probe
+health,systemd,1,pid_1,systemd,name,true,
+health,systemd,1,run_fstype,tmpfs,name,true,
+health,systemd,1,pstore_mode,ro,mode,true,
+health,systemd,1,boot_health_lines,1,count,true,
+health,systemd,1,slot,A,name,true,
+health,systemd,1,pstore_entries,0,count,true,
+health,systemd,1,kernel_tainted,0,mask,true,
+health,systemd,1,mem_avail_kb,351532,KiB,true,
+health,systemd,1,uptime_s,432,s,true,
+health,systemd,1,sysrq,32,mask,true,
+health,systemd,1,failed_units,0,count,true,
+kernel-powerfail,systemd,1,exit,1,status,true,B restart; product gate failed
+kernel-powerfail,systemd,1,elapsed,103,s,true,
+kernel-powerfail,systemd,1,load_state,masked,name,true,before and after GPIO6
+kernel-powerfail,systemd,1,active_state,inactive,name,true,before and after GPIO6
+kernel-powerfail,systemd,1,exec_main_start_timestamp,0,us,true,before and after GPIO6
+kernel-powerfail,systemd,1,emergency_remount_start,95.622124,s,true,guest monotonic
+kernel-powerfail,systemd,1,emergency_remount_complete,95.622790,s,true,guest monotonic
+kernel-powerfail,systemd,1,boot_sync_warnings,0,count,true,
+kernel-powerfail,systemd,1,data_mount,rw,mode,true,raw serial confirmed by replay
+kernel-powerfail,systemd,1,root_write,accepted,result,true,probe file removed immediately
+shutdown,systemd,1,exit,0,status,true,A restart
+shutdown,systemd,1,elapsed,115,s,true,
+shutdown,systemd,1,guest_shutdown_time,109.324306,s,true,guest monotonic
+shutdown,systemd,1,guest_mmcblk0_stat,1674 1 57788 25708 0 0 0 0 0 16268 25708 0 0 0 0 0 0,fields,true,before poweroff only
+shutdown,systemd,1,qmp_write_operations_delta,0,count,true,0 before and after
+shutdown,systemd,1,qmp_write_bytes_delta,0,byte,true,0 before and after
+shutdown,systemd,1,qmp_discard_operations_delta,0,count,true,0 before and after
+shutdown,systemd,1,qmp_discard_bytes_delta,0,byte,true,0 before and after
+shutdown,systemd,1,qmp_flush_operations_delta,0,count,true,0 before and after
+shutdown,systemd,1,changed_sectors,0,sector,true,512 bytes per sector
+shutdown,systemd,1,sha256_before,c0521bb81fdd669c0f91efd5c6726f47c8769f26b83007afe8482aa39803ad64,hex,true,
+shutdown,systemd,1,sha256_after,c0521bb81fdd669c0f91efd5c6726f47c8769f26b83007afe8482aa39803ad64,hex,true,
