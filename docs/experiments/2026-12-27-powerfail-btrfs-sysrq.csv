@@ -1,0 +1,31 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+host-aborted,systemd-A,1,elapsed,16,s,0,kernel panic before product startup on QEMU 6.2.0
+host-aborted,systemd-A,1,status,1,code,0,aborted
+pinned-aborted,systemd-A,1,elapsed,553,s,0,early-io unit failed before data setup
+pinned-aborted,systemd-A,1,status,1,code,0,aborted
+pinned-health,systemd-A,1,elapsed,363,s,1,boot health
+pinned-health,systemd-A,1,status,0,code,1,
+pinned-powerfail,systemd-B,1,elapsed,114,s,1,userspace masked and inactive before and after
+pinned-powerfail,systemd-B,1,status,0,code,1,
+pinned-powerfail,systemd-B,1,data_read_only_before,0,boolean,1,
+pinned-powerfail,systemd-B,1,data_read_only_after,1,boolean,1,
+pinned-powerfail,systemd-B,1,root_write_rejected,1,boolean,1,Read-only file system
+pinned-powerfail,systemd-B,1,userspace_run,0,boolean,1,
+pinned-powerfail,systemd-B,1,boot_sync_warnings,0,count,1,
+pinned-powerfail,systemd-B,1,sysrq_complete,1,boolean,1,
+pinned-shutdown,systemd-A,1,elapsed,145,s,1,clean poweroff
+pinned-shutdown,systemd-A,1,status,0,code,1,
+pinned-shutdown,systemd-A,1,changed_sectors,0,sectors,1,
+pinned-shutdown,systemd-A,1,write_operations,0,count,1,
+pinned-shutdown,systemd-A,1,unmap_operations,0,count,1,
+pinned-shutdown,systemd-A,1,flush_operations,0,count,1,
+pinned-shutdown,systemd-A,1,sha256_before,807dccc8265bacafef40f9deba2ca64314ccb2940fc8ac58a5035c7584c969a2,hex,1,
+pinned-shutdown,systemd-A,1,sha256_after,807dccc8265bacafef40f9deba2ca64314ccb2940fc8ac58a5035c7584c969a2,hex,1,
+pinned-busybox,BusyBox-A,1,elapsed,391,s,1,fresh boot
+pinned-busybox,BusyBox-A,1,status,0,code,1,
+pinned-busybox,BusyBox-A,1,data_read_only_after,1,boolean,1,
+pinned-busybox,BusyBox-A,1,root_write_rejected,1,boolean,1,
+pinned-busybox,BusyBox-A,1,userspace_run,1,boolean,1,mdev notification and userspace remount
+pinned-busybox,BusyBox-A,1,boot_sync_warnings,0,count,1,
+pinned-busybox,BusyBox-A,1,sysrq_complete,1,boolean,1,
+pinned-busybox,BusyBox-A,1,idle_sd_write_delta,0,sectors,1,30 seconds

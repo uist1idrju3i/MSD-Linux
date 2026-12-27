@@ -1,0 +1,23 @@
+Subject: [PATCH] vfs: include Btrfs in emergency read-only remount
+
+Btrfs uses anonymous superblocks even for filesystems backed by block
+devices. Include it in SysRq-U so the CardputerZero power-fail handler
+can protect /data when userspace is unavailable. Use the existing VFS
+locking and filesystem reconfigure path.
+
+Upstream-Status: Pending
+
+--- a/fs/super.c
++++ b/fs/super.c
+@@ -24,6 +24,7 @@
+ #include <linux/export.h>
+ #include <linux/slab.h>
+ #include <linux/blkdev.h>
++#include <linux/magic.h>
+ #include <linux/mount.h>
+ #include <linux/security.h>
+ #include <linux/writeback.h>		/* for the emergency remount stuff */
+@@ -1113 +1114,2 @@ static void do_emergency_remount_callback(struct super_block *sb, void *unused)
+-	if (sb->s_bdev && !sb_rdonly(sb)) {
++	/* Btrfs uses an anonymous superblock, even on block devices. */
++	if ((sb->s_bdev || sb->s_magic == BTRFS_SUPER_MAGIC) && !sb_rdonly(sb)) {
