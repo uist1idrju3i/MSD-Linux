@@ -1,4 +1,5 @@
 enable msd-boot.target
+enable getty@.service tty1
 disable dhcpcd.service
 disable network.service
 disable wpa_supplicant*.service
