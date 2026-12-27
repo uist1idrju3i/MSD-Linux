@@ -29,7 +29,8 @@ awk '/^slot=A init=systemd pstore_entries=0 kernel_tainted=[0-9]+ mem_avail_kb=[
 } END {exit ok!=1 || NR!=1}' /run/msd-boot-health.log
 test "$(sysctl -n kernel.sysrq)" = 32
 sysctl kernel.sysrq
-test -z "$(systemctl --failed --no-legend --no-pager)"
+failed_units=$(systemctl --failed --no-legend --no-pager)
+test -z "$failed_units"
 /usr/sbin/msd-syncfs /data
 printf 'BOOT_HEALTH=1\n'
 """
@@ -194,7 +195,8 @@ def main():
         commands = {key: ("/bin/sh", "-c", script) for key, script in admin.items()}
         status, seconds = boot.supervise(
             out / f"{name}.log", out / "guest.qmp", [str(QEMU / "run-qemu.sh"), str(disk)],
-            args.timeout, 10, run_env, credentials=credentials, fresh=fresh, login_mode="user",
+            args.timeout, 10, dict(run_env, QEMU_DRIVE_FILE=str(disk), QEMU_DRIVE_FORMAT="raw"),
+            credentials=credentials, fresh=fresh, login_mode="user",
             admin_commands=commands, inspector=inspector, preserve_evidence=True)
         facts[name].update(status=status, seconds=seconds)
 
