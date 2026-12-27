@@ -1,0 +1,19 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+boot-fresh,busybox-a,1,ready_time,614,s,yes,login confirmed
+boot-restart,busybox-a,1,ready_time,54,s,yes,login confirmed
+hardening-fresh,busybox-a,1,runner_exit,0,status,yes,SysRq-U completed
+hardening-fresh,busybox-a,1,pstore_entries,0,entries,yes,read-only pstore
+hardening-fresh,busybox-a,1,kernel_tainted,4,mask,yes,boot summary
+hardening-fresh,busybox-a,1,mem_avail_kb,356572,kB,yes,boot summary
+hardening-fresh,busybox-a,1,uptime_s,598,s,yes,boot summary
+hardening-fresh,busybox-a,1,idle_window,30,s,yes,after login and syncfs
+hardening-fresh,busybox-a,1,mmcblk0_write_ios_before,253,operations,yes,
+hardening-fresh,busybox-a,1,mmcblk0_write_ios_after,253,operations,yes,
+hardening-fresh,busybox-a,1,mmcblk0_write_sectors_before,79128,sectors,yes,
+hardening-fresh,busybox-a,1,mmcblk0_write_sectors_after,79128,sectors,yes,
+hardening-fresh,busybox-a,1,mmcblk0p7_write_ios_before,251,operations,yes,
+hardening-fresh,busybox-a,1,mmcblk0p7_write_ios_after,251,operations,yes,
+hardening-fresh,busybox-a,1,mmcblk0p7_write_sectors_before,79112,sectors,yes,
+hardening-fresh,busybox-a,1,mmcblk0p7_write_sectors_after,79112,sectors,yes,
+hardening-fresh,busybox-a,1,mmcblk0p2_p3_p5_p6_write_ios_before_and_after,0,operations,yes,each partition
+hardening-fresh,busybox-a,1,mmcblk0p2_p3_p5_p6_write_sectors_before_and_after,0,sectors,yes,each partition

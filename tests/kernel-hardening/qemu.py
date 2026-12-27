@@ -23,6 +23,15 @@ printf 'KERNEL_DEBUGFS_MOUNT_REFUSED=1\n'
 test "$(cat /proc/sys/kernel/sysrq)" = 32
 test "$(stat -c %a /proc/sysrq-trigger)" = 200
 printf 'KERNEL_SYSRQ_MASK=32 ROOT_TRIGGER_MODE=200\n'
+awk '$2=="/run" && $3=="tmpfs" { ram=1 }
+     $2=="/sys/fs/pstore" && $3=="pstore" && $4 ~ /(^|,)ro(,|$)/ { pstore=1 }
+     END { exit !ram || !pstore }' /proc/mounts
+awk '/^slot=[AB] init=busybox pstore_entries=[0-9]+ kernel_tainted=[0-9]+ mem_avail_kb=[0-9]+ uptime_s=[0-9]+$/ {
+        summary=$0
+    } END {
+        if (NR != 1 || summary == "") exit 1
+        print "KERNEL_BOOT_HEALTH: " summary
+    }' /run/msd-boot-health.log
 cat /proc/mounts
 for path in /tmp /dev/shm; do
     awk -v path="$path" '$2==path {n++; split($4,a,","); for(i in a) flags[a[i]]=1}
@@ -94,6 +103,9 @@ def main():
         text = session.admin('kernel-hardening', timeout=120)
         if b'KERNEL_HARDENING_OK=1\r\n' not in text:
             raise ValueError('kernel hardening evidence missing')
+        if not any(line.startswith(f'KERNEL_BOOT_HEALTH: slot={args.slot} '.encode())
+                   for line in text.splitlines()):
+            raise ValueError('boot health summary missing or inconsistent with the booted slot')
 
     status, seconds = boot.supervise(
         args.out / 'fresh.log', args.out / 'fresh.qmp',

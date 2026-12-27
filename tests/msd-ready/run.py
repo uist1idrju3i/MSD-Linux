@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os
 from pathlib import Path
+import stat
 import struct
 import subprocess
 import tempfile
@@ -14,7 +15,8 @@ BOOT_INFO = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/msd-boot-
 
 class ReadyTests(unittest.TestCase):
     def run_ready(self, slot, partition=None, trial=None, cmdline="", sweep=False,
-                  lcd=True, action="start", root_partition=None, development=False):
+                  lcd=True, action="start", root_partition=None, development=False,
+                  init_name="init", entries=0, ram=True, proc_available=True):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             dt = root / "dt"
@@ -28,6 +30,23 @@ class ReadyTests(unittest.TestCase):
                 cmdline = f"rauc.slot={'A' if partition == 2 else 'B'}"
             (root / "cmdline").write_text(cmdline)
             (root / "os-release").write_text('PRETTY_NAME="MSD/Linux v0.1.0-dev"\nVARIANT_ID=dev\n' if development else '')
+            proc = root / "proc"
+            (proc / "1").mkdir(parents=True)
+            (proc / "sys/kernel").mkdir(parents=True)
+            (proc / "mounts").write_text(f"test {root} {'tmpfs' if ram else 'ext4'} rw 0 0\n")
+            if proc_available:
+                (proc / "1/comm").write_text(f"{init_name}\n")
+                (proc / "sys/kernel/tainted").write_text("512\n")
+                (proc / "meminfo").write_text("MemTotal: 100000 kB\nMemAvailable: 98765 kB\n")
+                (proc / "uptime").write_text("34.99 12.00\n")
+            pstore = root / "pstore"
+            pstore.mkdir()
+            (pstore / "directory").mkdir()
+            for n in range(entries):
+                (pstore / f"console-ramoops-{n}").touch()
+            ready = root / "ready-script"
+            source = READY.read_text().replace("/proc/", f"{proc}/")
+            ready.write_text(source.replace("/sys/fs/pstore/", f"{pstore}/"))
             sys_block = root / "sys"
             for number in (5, 6):
                 device = sys_block / f"mmcblk0p{number}"
@@ -52,7 +71,7 @@ class ReadyTests(unittest.TestCase):
                 "MSD_READY_TTY1": str(root / "tty1"),
                 "MSD_READY_OS_RELEASE": str(root / "os-release"),
             })
-            result = subprocess.run(["sh", str(READY), action], env=env,
+            result = subprocess.run(["sh", str(ready), action], env=env,
                                     capture_output=True, text=True, check=True)
             self.assertEqual(result.stderr, "")
             self.assertEqual(result.stdout, "")
@@ -61,11 +80,22 @@ class ReadyTests(unittest.TestCase):
                 expected = "MSD/Linux v0.1.0-dev\n" + expected
             console = (root / "console").read_text()
             kmsg = (root / "kmsg").read_text()
+            log = root / "msd-boot-health.log"
             if action != "start":
                 self.assertEqual(console + kmsg, "")
                 self.assertFalse((root / "msd-ready").exists())
+                self.assertFalse(log.exists())
                 return
             self.assertTrue((root / "msd-ready").is_file())
+            if ram:
+                init = {"init": "busybox", "systemd": "systemd"}.get(init_name, "unknown")
+                fields = f"init={init} pstore_entries={entries} kernel_tainted=512 mem_avail_kb=98765 uptime_s=34"
+                if not proc_available:
+                    fields = f"init=unknown pstore_entries={entries} kernel_tainted=unknown mem_avail_kb=unknown uptime_s=unknown"
+                self.assertEqual(log.read_text(), f"slot={slot.split()[0]} {fields}\n")
+                self.assertEqual(stat.S_IMODE(log.stat().st_mode), 0o600)
+            else:
+                self.assertFalse(log.exists())
             self.assertEqual(console, "" if sweep else expected)
             self.assertEqual(kmsg, expected.replace("Boot", "<6>Boot").replace(
                 "MSD/Linux", "<6>MSD/Linux") if sweep else "")
@@ -119,6 +149,15 @@ class ReadyTests(unittest.TestCase):
 
     def test_development_banner_comes_from_ro_release(self):
         self.run_ready("A", 2, 0, development=True)
+
+    def test_systemd_summary_counts_pstore_records(self):
+        self.run_ready("B", 3, 0, init_name="systemd", entries=2)
+
+    def test_summary_skips_non_tmpfs(self):
+        self.run_ready("A", 2, 0, ram=False)
+
+    def test_missing_proc_values_do_not_block_ready(self):
+        self.run_ready("A", 2, 0, proc_available=False)
 
 
 if __name__ == "__main__":
