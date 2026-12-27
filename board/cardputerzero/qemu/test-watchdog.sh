@@ -13,8 +13,8 @@ KERNEL="${KERNEL_IMAGE:-${IMAGES_DIR}/Image}"
 QEMU_MACHINE="${QEMU_MACHINE:-raspi3ap}"
 CSV_FILE="${QEMU_WATCHDOG_CSV:-${LOG_ROOT}/watchdog.csv}"
 CURRENT_PID=""
-LOGGER_PID=""
 TEST_TEMPLATE=""
+BOOT_TIMEOUT="${QEMU_BOOT_TIMEOUT:-900}"
 SMOKE=0
 RUNS=5
 MODE=""
@@ -42,15 +42,9 @@ usage() {
 # shellcheck disable=SC2329
 terminate_current() {
 	if [[ -n "$CURRENT_PID" ]]; then
-		if kill -0 "$CURRENT_PID" 2>/dev/null; then
-			kill -KILL "$CURRENT_PID" 2>/dev/null || true
-		fi
+		kill -TERM "$CURRENT_PID" 2>/dev/null || true
 		wait "$CURRENT_PID" 2>/dev/null || true
 		CURRENT_PID=""
-	fi
-	if [[ -n "$LOGGER_PID" ]]; then
-		wait "$LOGGER_PID" 2>/dev/null || true
-		LOGGER_PID=""
 	fi
 }
 
@@ -122,6 +116,10 @@ if [[ -n "$CSV_OVERRIDE" ]]; then
 fi
 if [[ "$MODE" == all && "$RUNS" != 5 ]]; then
 	printf 'The registered experiment uses exactly five runs per mode.\n' >&2
+	exit 2
+fi
+if [[ ! "$BOOT_TIMEOUT" =~ ^[1-9][0-9]{0,8}$ ]]; then
+	printf 'QEMU_BOOT_TIMEOUT must be a positive integer in seconds: %s\n' "$BOOT_TIMEOUT" >&2
 	exit 2
 fi
 
@@ -215,83 +213,6 @@ for number in (5, 6):
 	printf 'Test-only S97zz hook installed in %s\n' "$TEST_TEMPLATE"
 }
 
-wait_for_text() {
-	local log="$1"
-	local text="$2"
-	local timeout="$3"
-	local deadline=$((SECONDS + timeout))
-
-	while ((SECONDS <= deadline)); do
-		if [[ -f "$log" ]] && grep -Fq -- "$text" "$log"; then
-			return 0
-		fi
-		if [[ -n "$LOGGER_PID" ]] && ! kill -0 "$LOGGER_PID" 2>/dev/null; then
-			return 1
-		fi
-		sleep 0.1
-	done
-	return 1
-}
-
-wait_after_marker() {
-	local timeout="$1"
-	local deadline=$((SECONDS + timeout))
-
-	while ((SECONDS < deadline)); do
-		if [[ -n "$LOGGER_PID" ]] && ! kill -0 "$LOGGER_PID" 2>/dev/null; then
-			return 0
-		fi
-		sleep 0.1
-	done
-}
-
-wait_for_reset_and_ready() {
-	local log="$1"
-
-	python3 - "$log" <<'PY'
-import sys
-import time
-from pathlib import Path
-
-log_path = Path(sys.argv[1])
-started = time.monotonic()
-
-def read_log():
-    try:
-        return log_path.read_text(encoding="utf-8", errors="replace")
-    except FileNotFoundError:
-        return ""
-
-def after_marker(text):
-    marker = text.find("msd-wdtest: wdt state=")
-    return text[marker:] if marker >= 0 else ""
-
-while time.monotonic() - started < 30:
-    text = read_log()
-    marker_log = after_marker(text)
-    if "[host] serial EOF" in text:
-        raise SystemExit(0)
-    reset = marker_log.find("Booting Linux")
-    if reset >= 0:
-        reset_seen = time.monotonic()
-        while time.monotonic() - reset_seen < 120:
-            text = read_log()
-            marker_log = after_marker(text)
-            if "[host] serial EOF" in text:
-                raise SystemExit(0)
-            reset = marker_log.find("Booting Linux")
-            if reset >= 0:
-                second_boot = marker_log.find("msd-wdtest: second boot", reset)
-                if second_boot >= 0 and "MSD/Linux ready" in marker_log[second_boot:]:
-                    raise SystemExit(0)
-            time.sleep(0.1)
-        raise SystemExit(0)
-    time.sleep(0.1)
-
-raise SystemExit(0)
-PY
-}
-
 analyze_log() {
 	local log="$1"
 	python3 - "$log" <<'PY'
@@ -381,50 +302,33 @@ run_trial() {
 	local run_id="$1" mode="$2" repeat="$3"
 	local run_dir="${LOG_ROOT}/${run_id}"
 	local disk="${run_dir}/sdcard.img"
-	local fifo="${run_dir}/serial.fifo"
 	local log="${run_dir}/serial.log"
-	local timeout=40 qemu_exit=missing exit_status=0 naturally_exited=no
+	local qemu_exit=missing exit_status=0 naturally_exited=no observation
 	local marker_s reset_s delta_s restart_line second_ready state watchdog_timeout
 	local cmdline_ok eof_s valid=1 note=""
 
-	if [[ "$mode" == none || "$mode" == term ]]; then
-		timeout=60
-	fi
 	mkdir -p "$run_dir"
 	cp --reflink=auto --sparse=always "$TEST_TEMPLATE" "$disk"
-	mkfifo "$fifo"
-	python3 "${SCRIPT_DIR}/timestamp-serial.py" "$fifo" "$log" &
-	LOGGER_PID=$!
 	env -u QEMU_ICOUNT QEMU_WATCHDOG=1 \
 		QEMU_EXTRA_APPEND="msd.wdtest=${mode}" \
 		QEMU_COPY_IMAGE=0 QEMU_MACHINE="$QEMU_MACHINE" \
 		DTB_IMAGE="$BASE_DTB" OUTPUT_DIR="$OUTPUT_DIR" \
-		"$SCRIPT_DIR/run-qemu.sh" "$disk" >"$fifo" 2>&1 &
+		python3 "${SCRIPT_DIR}/watchdog-session.py" "$log" "$mode" "$BOOT_TIMEOUT" "$disk" \
+		>"${run_dir}/observation" &
 	CURRENT_PID=$!
 
-	if ! wait_for_text "$log" "msd-wdtest: wdt state=" 180; then
-		note="marker-timeout"
+	if ! wait "$CURRENT_PID"; then
+		note="session-failed"
 		valid=0
-	elif [[ "$mode" == stop || "$mode" == kill9 ]]; then
-		wait_for_reset_and_ready "$log"
-	else
-		wait_after_marker "$timeout"
 	fi
+	CURRENT_PID=""
 
-	if [[ -n "$CURRENT_PID" ]]; then
-		if [[ -n "$LOGGER_PID" ]] && kill -0 "$LOGGER_PID" 2>/dev/null; then
-			kill -KILL "$CURRENT_PID" 2>/dev/null || true
-		else
-			naturally_exited=yes
-		fi
-		if wait "$CURRENT_PID"; then
-			exit_status=0
-		else
-			exit_status=$?
-		fi
-		CURRENT_PID=""
-		wait "$LOGGER_PID" 2>/dev/null || true
-		LOGGER_PID=""
+	if read -r observation exit_status <"${run_dir}/observation"; then
+		case "$observation" in
+			exited) naturally_exited=yes ;;
+			observed) ;;
+			*) note="${note:+${note};}$observation"; valid=0 ;;
+		esac
 	fi
 
 	IFS=$'\t' read -r marker_s reset_s delta_s restart_line second_ready \
