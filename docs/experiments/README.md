@@ -1,6 +1,7 @@
 # 実験記録
 
 - [systemdを既定に変更する前のQEMU試験](2026-12-27-systemd-cutover-gates.md)：起動時サマリー、カーネル単独の電源断処理、通常終了時のSD書き込みを確かめる。
+- [S11 QEMU watchdog 試験の初回起動と再起動](2026-12-27-s11-watchdog-harness.md)：製品イメージで初回設定、watchdog reset、再起動時の PIN 入力を確かめる。
 - [pstoreコンソールとRAM上の起動時サマリー](2026-12-27-boot-health.md)：BusyBoxの起動、サマリー、アイドル中のSD書き込み、電源断通知を確かめる。
 - [systemdの電源断時SysRq-U確認](2026-12-27-systemd-sysrq-powerfail.md)：B起動のGPIO6通知でカーネルの緊急読み取り専用化を確かめる。
 - [systemd Stage 1の権限制限と終了試験](2026-12-27-systemd-stage1-hardening.md)：14サービスの権限評価、A/B起動、電源断通知、通常終了を確かめる。
