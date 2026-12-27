@@ -324,9 +324,11 @@ run_trial() {
 	CURRENT_PID=""
 
 	if read -r observation exit_status <"${run_dir}/observation"; then
+		if [[ "$exit_status" =~ ^-?[0-9]+$ ]]; then
+			naturally_exited=yes
+		fi
 		case "$observation" in
-			exited) naturally_exited=yes ;;
-			observed) ;;
+			exited|observed) ;;
 			*) note="${note:+${note};}$observation"; valid=0 ;;
 		esac
 	fi

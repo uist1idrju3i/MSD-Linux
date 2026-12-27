@@ -62,6 +62,91 @@ class WatchdogSession(unittest.TestCase):
         wd.authenticate_restart(session)
         self.assertEqual(session.auth, 1)
 
+    def test_interrupt_preserves_timestamped_capture_and_reaps_qemu(self):
+        wd = self.watchdog
+        process = Mock()
+        process.poll.return_value = None
+
+        def interrupt_trial(session, *_):
+            session.capture.feed("serial", b"Booting Linux\n")
+            with patch.object(wd.time, "monotonic_ns", side_effect=InterruptedError):
+                session.capture.feed("serial", b"Starting kernel\n")
+
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(wd.signal, "signal"), \
+                patch.object(wd.subprocess, "Popen", return_value=process), \
+                patch("selectors.DefaultSelector"), \
+                patch.object(wd, "trial", side_effect=interrupt_trial), \
+                patch("builtins.print") as output:
+            log = Path(temporary) / "serial.log"
+            self.assertEqual(wd.main(log, "stop", 900, Path("disk.img")), 1)
+            self.assertRegex(log.read_bytes(), rb"\d+\.\d{9} Booting Linux\n"
+                                              rb"\d+\.\d{9} Starting kernel\n")
+        process.kill.assert_called_once()
+        process.wait.assert_called_once()
+        output.assert_called_once_with("interrupted", "killed")
+
+    def test_shell_records_exit_before_marker_or_reset(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            images = directory / "images"
+            images.mkdir()
+            for name in ("sdcard.img", "rootfs.squashfs", "Image", "bcm2710-rpi-cm0.dtb"):
+                (images / name).write_bytes(b"fixture")
+            tool = directory / "tool"
+            tool.write_text(f"#!{sys.executable}\n" + """
+import json
+import os
+from pathlib import Path
+import socket
+import sys
+import time
+
+name = Path(sys.argv[0]).name
+if name == "unsquashfs" and "-s" in sys.argv:
+    print("Compression xz\\nBlock size 4096")
+elif name == "mksquashfs":
+    Path(sys.argv[2]).write_bytes(b"root")
+elif name == "sfdisk":
+    print(json.dumps({"partitiontable": {"partitions": [{"start": 8, "size": 8}] * 7}}))
+elif name == "fdtget":
+    print(0)
+elif name == "fake-qemu":
+    if "--version" in sys.argv:
+        print("Fake QEMU")
+    elif os.environ["FAKE_WATCHDOG_CASE"] == "marker-exit":
+        sys.exit(0)
+    else:
+        with socket.socket(socket.AF_UNIX) as server:
+            server.bind(os.environ["QEMU_SERIAL_SOCKET"])
+            server.listen()
+            with server.accept()[0] as client:
+                client.sendall(b"msd-wdtest: wdt state=active timeout=15\\n")
+                time.sleep(0.5)
+        sys.exit(23)
+""")
+            tool.chmod(0o755)
+            for name in ("host/bin/unsquashfs", "host/bin/mksquashfs", "host/sbin/sfdisk",
+                         "host/bin/fdtput", "host/bin/fdtget", "fake-qemu"):
+                path = directory / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(tool)
+            for observation, exit_code in (("marker-exit", 0), ("reset-missing", 23)):
+                with self.subTest(observation=observation):
+                    logs = directory / observation
+                    env = {k: v for k, v in os.environ.items() if not k.startswith("QEMU_")}
+                    result = subprocess.run(
+                        [QEMU / "test-watchdog.sh", "--smoke"], capture_output=True, text=True, timeout=15,
+                        env=dict(env, OUTPUT_DIR=str(directory), QEMU_LOG_DIR=str(logs), QEMU_WATCHDOG="1",
+                                 QEMU_BOOT_TIMEOUT="4", QEMU_SYSTEM_AARCH64=str(directory / "fake-qemu"),
+                                 FAKE_WATCHDOG_CASE=observation))
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    with (logs / "watchdog.csv").open() as stream:
+                        row, = csv.DictReader(stream)
+                    self.assertEqual(row["valid"], "0")
+                    self.assertIn(observation, row["note"].split(";"))
+                    self.assertEqual(row["qemu_exit"].split("@")[0], str(exit_code))
+
     def test_timestamped_log_removes_recovery_display_and_refuses_secret_echo(self):
         wd = self.watchdog
         spec = importlib.util.spec_from_file_location("serial_session", QEMU / "serial-session.py")

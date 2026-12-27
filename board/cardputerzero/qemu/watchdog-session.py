@@ -62,13 +62,15 @@ def trial(session, mode, boot_timeout):
 
 def save_log(path, capture, started, eof):
     capture.check(final=True)
+    saved = time.monotonic_ns()
     lines = []
     for channel, content in capture.channels.items():
         received = capture.received[channel]
         offset = 0
         for raw in bytes(content).splitlines(keepends=True):
             end = offset + len(raw)
-            _, stamp = received[bisect_left(received, (end,))]
+            index = bisect_left(received, (end,))
+            stamp = received[index][1] if index < len(received) else saved
             if channel == "serial" and capture.display:
                 first, last = capture.display
                 if offset <= first < end:
@@ -100,25 +102,29 @@ def main(log, mode, boot_timeout, disk):
                                    env=dict(os.environ, QEMU_SERIAL_SOCKET=str(address), TMPDIR=temporary))
         session = serial.Session(process, address, serial.Credentials(), fresh=True, account_setup=True)
         session.before_authenticate = authenticate_restart
+        natural = None
         try:
             try:
                 observation = trial(session, mode, boot_timeout)
+            except InterruptedError:
+                observation = "interrupted"
             finally:
                 natural = process.poll()
                 if natural is None:
                     process.kill()
                 process.wait()
-            session.drain()
+            if observation != "interrupted":
+                session.drain()
             save_log(log, session.capture, started, time.monotonic_ns() if session.serial_eof else None)
         except (OSError, ValueError) as error:
             log.write_text(f"harness: serial session failed ({type(error).__name__})\n", encoding="utf-8")
-            print("session-failed 0")
+            print("session-failed", natural if natural is not None else "unknown")
             return 1
         finally:
             session.close()
         print("exited" if observation == "observed" and natural is not None else observation,
-              natural if natural is not None else 0)
-    return 0
+              natural if natural is not None else "killed")
+    return int(observation == "interrupted")
 
 
 if __name__ == "__main__":
