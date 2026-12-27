@@ -7,9 +7,17 @@ After=msd-data.service
 Type=oneshot
 RemainAfterExit=yes
 UMask=0077
+Environment=MSD_SYSTEMD_ETC=1
 ExecStart=/usr/libexec/msd/stage1/etc-overlay start
 TimeoutStartSec=30s
 NoNewPrivileges=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=@system-service @mount
 LockPersonality=yes
 RestrictRealtime=yes
 SystemCallArchitectures=native

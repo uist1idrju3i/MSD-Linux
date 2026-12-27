@@ -1,7 +1,7 @@
 [Unit]
 Description=MSD/Linux product boot
 Requires=msd-ready.service
-Wants=msd-health.service msd-zram.service msd-hwinfo.service
+Wants=msd-health.service dev-zram0.swap msd-hwinfo.service
 After=msd-ready.service
 
 [Install]

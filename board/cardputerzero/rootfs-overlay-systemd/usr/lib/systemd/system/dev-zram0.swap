@@ -1,0 +1,11 @@
+[Unit]
+Description=Volatile zram swap
+DefaultDependencies=no
+Requires=msd-zram.service
+After=msd-zram.service
+Conflicts=umount.target
+Before=umount.target
+
+[Swap]
+What=/dev/zram0
+Priority=100

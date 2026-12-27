@@ -34,9 +34,10 @@ printf '%s\n' \
 	'grep) exit "${INIT_SCRIPT_PRODUCT_PROFILE:-0}" ;;' \
 	'msd-data-boot) case "${1:-}" in health) exit "${INIT_SCRIPT_HEALTH_STATUS:-0}" ;; *) exit "${INIT_SCRIPT_BOOT_STATUS:-0}" ;; esac ;;' \
 	'msd-firewall) exit "${INIT_SCRIPT_FIREWALL_STATUS:-0}" ;;' \
-	'sleep) exec /bin/sleep 60 ;;' \
+	'sleep) if [ "${INIT_SCRIPT_STOP_TEST:-0}" = 1 ]; then kill -TERM "$PPID"; exit 0; fi; exec /bin/sleep 60 ;;' \
 	'cat) exec /bin/cat "$@" ;;' \
-	'awk) exit 0 ;;' \
+	'awk) case "${2:-}" in /proc/self/mountinfo) exit "${INIT_SCRIPT_MACHINE_ID_MOUNT_STATUS:-0}" ;; esac ;;' \
+	'install) exit "${INIT_SCRIPT_INSTALL_STATUS:-0}" ;;' \
 	'msd-boot-info) printf "slot=A\ntryboot=%s\n" "${INIT_SCRIPT_TRYBOOT:-0}" ;;' \
 	'rauc-bootloader) [ "$1" != get-pending ] || printf "A\n" ;;' \
 	'rauc-version) case "$*" in "reconcile --check") exit 1 ;; esac ;;' \
@@ -49,7 +50,7 @@ ln -s "$(command -v setsid)" "$STUB_DIR/setsid"
 for command in \
 	msd-data-boot watchdog mkdir dd od tr cmp mkfs.ext4 fsck.ext4 mount awk msd-data-grow \
 	loadkeys mv rm msd-hwinfo touch sed lsmod modprobe cat msd-boot-info reboot rauc-bootloader rauc-version rauc flock \
-	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io chmod msd-auth msd-firewall; do
+	dmesg grep tail insmod umount wc sync sleep df dumpe2fs msd-syncfs early-io chmod msd-auth msd-firewall install; do
 	ln -s stub "$STUB_DIR/$command"
 done
 
@@ -133,6 +134,25 @@ check_etc_warning yes
 rm "$TEST_DIR/data/etc/unknown-link"
 check_etc_warning no
 printf 'ok - S03 warns only for unknown files, including hidden, nested and dangling symlinks\n'
+
+run_systemd_etc() {
+	: > "$STUB_LOG"
+	MSD_SYSTEMD_ETC=1 PATH="$STUB_DIR" INIT_SCRIPT_STUB_LOG="$STUB_LOG" \
+		INIT_SCRIPT_MACHINE_ID_MOUNT_STATUS="$1" INIT_SCRIPT_INSTALL_STATUS="$2" INIT_SCRIPT_STOP_TEST=1 \
+		/bin/sh "$TEST_DIR/S03msd-etc-overlay" start >"$TEST_DIR/etc.log" 2>&1
+}
+run_systemd_etc 0 0 || fail 'S03 failed to move the transient machine ID'
+awk '
+	/^install <-m> <0444> <\/etc\/machine-id> <\/run\/etc-overlay\/merged\/machine-id>$/ { copy = NR }
+	/^umount <\/etc\/machine-id>$/ { unmount = NR }
+	/^mount <-o> <bind> <\/run\/etc-overlay\/merged> <\/etc>$/ { overlay = NR }
+	END { exit !(copy && copy < unmount && unmount < overlay) }
+' "$STUB_LOG" || fail 'S03 hid the transient mount before copying its ID and unmounting it'
+run_systemd_etc 1 0 || fail 'S03 failed without a transient machine ID'
+if grep -q 'machine-id>' "$STUB_LOG"; then fail 'S03 changed an unmounted machine ID'; fi
+if run_systemd_etc 0 1; then fail 'S03 continued after failing to copy the transient machine ID'; fi
+if grep -q '^umount </etc/machine-id>$' "$STUB_LOG"; then fail 'S03 removed the original machine ID after a failed copy'; fi
+printf 'ok - S03 preserves the systemd machine ID without hiding its mount\n'
 
 run_data_init() {
 	: > "$STUB_LOG"

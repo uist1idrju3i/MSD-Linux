@@ -1,0 +1,32 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+build-1,systemd,1,total_time,136,s,1,incremental initial hardening
+build-2,systemd,1,total_time,120,s,1,incremental native swap unit and layout check
+trial-1-fresh,A,1,total_time,368,s,0,probe erroneously required missing /boot
+trial-2-fresh,A,1,total_time,368,s,1,old image before native swap unit
+trial-2-restart,A,1,total_time,213,s,0,swap stop failed and guest power-off unavailable
+trial-3-fresh,A,1,total_time,346,s,1,native swap unit
+trial-3-restart,A,1,total_time,135,s,0,machine-id unmount failed before successful kernel power down
+build-3,systemd,1,total_time,112,s,1,incremental machine-id fix and layout check
+trial-4-fresh,A,1,total_time,323,s,1,final image
+trial-4-restart,A,1,total_time,134,s,1,clean guest power-off
+trial-4-powerfail,B,1,total_time,112,s,0,root write test preceded read-only mount
+trial-5-fresh,A,1,total_time,330,s,1,includes probe and QMP quit
+trial-5-restart,A,1,total_time,127,s,1,includes probe and guest power-off
+trial-5-powerfail,B,1,total_time,114,s,1,includes probe GPIO6 and QMP quit
+trial-5-fresh,A,1,startup_time,281.431,s,1,systemd-analyze time
+trial-5-restart,A,1,startup_time,62.637,s,1,systemd-analyze time
+trial-5-powerfail,B,1,startup_time,63.797,s,1,systemd-analyze time
+trial-5-fresh,A,1,ready_monotonic,278250711,us,1,ActiveEnterTimestampMonotonic
+trial-5-restart,A,1,ready_monotonic,59260613,us,1,ActiveEnterTimestampMonotonic
+trial-5-powerfail,B,1,ready_monotonic,60446270,us,1,ActiveEnterTimestampMonotonic
+trial-5-fresh,A,1,ram_used,83,MiB,1,after authentication
+trial-5-restart,A,1,ram_used,82,MiB,1,after authentication
+trial-5-powerfail,B,1,ram_used,93,MiB,1,after authentication
+trial-5-fresh,A,1,ram_available,317,MiB,1,after authentication
+trial-5-restart,A,1,ram_available,319,MiB,1,after authentication
+trial-5-powerfail,B,1,ram_available,307,MiB,1,after authentication
+trial-5-fresh,A,1,idle_sd_write_delta,0,operations,1,30 seconds
+trial-5-restart,A,1,idle_sd_write_delta,0,operations,1,30 seconds
+trial-5-powerfail,B,1,idle_sd_write_delta,0,operations,1,30 seconds
+trial-5-powerfail,B,1,boot_sync_warnings,0,warnings,1,path resolution and sync warnings
+trial-5-restart,A,1,guest_poweroff_exit_status,0,status,1,no QMP quit or fallback signals
