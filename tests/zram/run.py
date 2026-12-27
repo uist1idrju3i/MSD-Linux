@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-zram"
+SYSTEMD_SCRIPT = ROOT / "board/cardputerzero/rootfs-overlay-systemd/usr/libexec/msd/systemd-product"
 
 
 class Zram(unittest.TestCase):
@@ -95,6 +96,45 @@ class Zram(unittest.TestCase):
         self.put("proc/swaps", f"{self.root}/dev/zram0 partition 131068 0 100\n")
         self.assertEqual(self.run_script().returncode, 0)
         self.assertNotIn("mkswap", self.trace())
+
+    def run_systemd_setup(self):
+        text = SYSTEMD_SCRIPT.read_text()
+        for prefix in ["/proc", "/sys", "/dev/zram0"]:
+            text = text.replace(prefix, str(self.root) + prefix)
+        self.copy.write_text(text.replace("test -b ", "test -f "))
+        return self.run_script("zram")
+
+    def test_systemd_initial_setup_does_not_reset(self):
+        result = self.run_systemd_setup()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / "sys/block/zram0/reset").exists())
+        self.assertEqual((self.root / "sys/block/zram0/disksize").read_text(), "134217728\n")
+        self.assertIn("mkswap ", self.trace())
+        self.assertNotIn("swapon", self.trace())
+
+    def test_systemd_reinitializes_inactive_swap(self):
+        self.put("sys/block/zram0/disksize", "65536\n")
+        result = self.run_systemd_setup()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "sys/block/zram0/reset").read_text(), "1\n")
+        self.assertEqual((self.root / "sys/block/zram0/disksize").read_text(), "134217728\n")
+        self.assertIn("mkswap ", self.trace())
+
+    def test_systemd_leaves_active_swap_alone(self):
+        self.put("sys/block/zram0/disksize", "65536\n")
+        self.put("proc/swaps", f"{self.root}/dev/zram0 partition 64 0 100\n")
+        self.assertEqual(self.run_systemd_setup().returncode, 0)
+        self.assertFalse((self.root / "sys/block/zram0/reset").exists())
+        self.assertEqual((self.root / "sys/block/zram0/disksize").read_text(), "65536\n")
+        self.assertEqual(self.trace(), "")
+
+    def test_systemd_reset_failure_does_not_reconfigure(self):
+        self.put("sys/block/zram0/disksize", "65536\n")
+        (self.root / "sys/block/zram0/reset").mkdir()
+        self.assertNotEqual(self.run_systemd_setup().returncode, 0)
+        self.assertEqual((self.root / "sys/block/zram0/comp_algorithm").read_text(), "lzo-rle [zstd]\n")
+        self.assertEqual((self.root / "sys/block/zram0/disksize").read_text(), "65536\n")
+        self.assertEqual(self.trace(), "")
 
     def test_no_console_times_out_without_swap(self):
         self.put("proc/7/comm", "rcS\n")

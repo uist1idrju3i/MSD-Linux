@@ -47,6 +47,10 @@ case "${1:-}" in
 		case "$size" in
 			''|*[!0-9]*|0) exit 1 ;;
 		esac
+		disksize=$(cat /sys/block/zram0/disksize)
+		if [ "$disksize" != 0 ]; then
+			printf '1\n' > /sys/block/zram0/reset
+		fi
 		printf '%s\n' "$algorithm" > /sys/block/zram0/comp_algorithm
 		printf '%s\n' "$size" > /sys/block/zram0/disksize
 		mkswap /dev/zram0
