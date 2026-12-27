@@ -1,5 +1,6 @@
 # 実験記録
 
+- [pstoreコンソールとRAM上の起動時サマリー](2026-12-27-boot-health.md)：BusyBoxの起動、サマリー、アイドル中のSD書き込み、電源断通知を確かめる。
 - [systemd Stage 1の権限制限と終了試験](2026-12-27-systemd-stage1-hardening.md)：14サービスの権限評価、A/B起動、電源断通知、通常終了を確かめる。
 - [systemd Stage 1の実験構成](2026-12-26-systemd-stage1.md)：BusyBoxを残し、Aスロットの起動、RAM、容量、アイドル中のSD書き込みを比較する。
 

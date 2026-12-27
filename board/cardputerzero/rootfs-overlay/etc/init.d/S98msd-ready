@@ -5,12 +5,39 @@ case "${1:-start}" in
 	*) exit 0 ;;
 esac
 
+boot_health() (
+	awk -v path="$run_dir" '$2 == path { ram = ($3 == "tmpfs") } END { exit !ram }' /proc/mounts ||
+		exit 0
+	umask 077
+	init=unknown
+	IFS= read -r init_name < /proc/1/comm
+	case "$init_name" in
+		init|busybox) init=busybox ;;
+		systemd) init=systemd ;;
+	esac
+	pstore_entries=0
+	for entry in /sys/fs/pstore/*; do
+		[ -f "$entry" ] || continue
+		pstore_entries=$((pstore_entries + 1))
+	done
+	IFS= read -r kernel_tainted < /proc/sys/kernel/tainted
+	case "$kernel_tainted" in ''|*[!0-9]*) kernel_tainted=unknown ;; esac
+	mem_avail_kb=$(awk '$1 == "MemAvailable:" && $2 ~ /^[0-9]+$/ && $3 == "kB" { print $2; exit }' /proc/meminfo)
+	read -r uptime_s _ < /proc/uptime
+	uptime_s=${uptime_s%%.*}
+	case "$uptime_s" in ''|*[!0-9]*) uptime_s=unknown ;; esac
+	printf 'slot=%s init=%s pstore_entries=%s kernel_tainted=%s mem_avail_kb=%s uptime_s=%s\n' \
+		"$slot" "$init" "$pstore_entries" "$kernel_tainted" "${mem_avail_kb:-unknown}" "$uptime_s" \
+		> "$run_dir/msd-boot-health.log"
+)
+
 cmdline_file="${MSD_READY_CMDLINE:-/proc/cmdline}"
 console="${MSD_READY_CONSOLE:-/dev/console}"
 kmsg="${MSD_READY_KMSG:-/dev/kmsg}"
 tty1="${MSD_READY_TTY1:-/dev/tty1}"
+run_dir="${MSD_READY_RUN_DIR:-/run}"
 cmdline="$(cat "$cmdline_file" 2>/dev/null)"
-touch "${MSD_READY_RUN_DIR:-/run}/msd-ready"
+touch "$run_dir/msd-ready"
 module_list="$(printf '%s\n' "$cmdline" | sed -n 's/.*[[:space:]]msd.module-test=\([^[:space:]]*\).*/\1/p')"
 remaining_modules="$module_list"
 while [ -n "$remaining_modules" ]; do
@@ -48,6 +75,7 @@ tryboot=1') slot=A; trial=' (try)' ;;
 	'slot=B
 tryboot=1') slot=B; trial=' (try)' ;;
 esac
+boot_health 2>/dev/null || :
 banner="Boot from slot $slot$trial"
 release="${MSD_READY_OS_RELEASE:-/usr/lib/os-release}"
 if [ -r "$release" ] && grep -qx 'VARIANT_ID=dev' "$release"; then
