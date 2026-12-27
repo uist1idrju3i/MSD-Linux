@@ -1,5 +1,6 @@
 # 実験記録
 
+- [電源断通知でBtrfsを読み取り専用にする試験](2026-12-27-powerfail-btrfs-sysrq.md)：systemdとBusyBoxでGPIO6の通知後にデータを保護できるか確かめる。
 - [systemdを既定に変更する前のQEMU試験](2026-12-27-systemd-cutover-gates.md)：起動時サマリー、カーネル単独の電源断処理、通常終了時のSD書き込みを確かめる。
 - [S11 QEMU watchdog 試験の初回起動と再起動](2026-12-27-s11-watchdog-harness.md)：製品イメージで初回設定、watchdog reset、再起動時の PIN 入力を確かめる。
 - [pstoreコンソールとRAM上の起動時サマリー](2026-12-27-boot-health.md)：BusyBoxの起動、サマリー、アイドル中のSD書き込み、電源断通知を確かめる。
