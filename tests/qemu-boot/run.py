@@ -22,6 +22,40 @@ QEMU = ROOT / "board/cardputerzero/qemu"
 
 
 class SupervisorLoading(unittest.TestCase):
+    def test_systemd_powerfail_mount_options_ignore_terminal_controls(self):
+        path = ROOT / "board/cardputerzero/tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        self.assertEqual(cutover.data_mount_options(b"\x1b[KDATA_AFTER=/dev/dm-0 /data btrfs rw,nodev 0 0\r\n"),
+                         ["rw", "nodev"])
+        self.assertEqual(cutover.data_mount_options(b"DATA_AFTER=/dev/dm-0 /data btrfs ro 0 0\r\n"), ["ro"])
+        self.assertEqual(cutover.data_mount_options(b"DATA_AFTER=/dev/dm-0 /data ext4 ro 0 0\r\n"), [])
+        self.assertEqual(cutover.data_mount_options(b""), [])
+
+    def test_systemd_shutdown_delta_counts_sectors_and_rejects_size_changes(self):
+        path = ROOT / "board/cardputerzero/tools/bench/systemd-cutover-gates.py"
+        spec = importlib.util.spec_from_file_location("systemd_cutover", path)
+        cutover = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cutover)
+        with tempfile.TemporaryDirectory() as temporary:
+            before, after = (Path(temporary) / name for name in ("before", "after"))
+            original = bytes(1536)
+            before.write_bytes(original)
+            after.write_bytes(original)
+            result = cutover.image_delta(before, after)
+            self.assertEqual(result["changed_sectors"], 0)
+            self.assertEqual(result["sha256_before"], result["sha256_after"])
+            modified = bytearray(original)
+            modified[0] = modified[1] = modified[512] = 1
+            after.write_bytes(modified)
+            result = cutover.image_delta(before, after)
+            self.assertEqual(result["changed_sectors"], 2)
+            self.assertNotEqual(result["sha256_before"], result["sha256_after"])
+            after.write_bytes(modified[:-1])
+            with self.assertRaisesRegex(ValueError, "SD size changed"):
+                cutover.image_delta(before, after)
+
     def test_privilege_inventory_joins_sockets_and_rejects_incomplete_capture(self):
         path = ROOT / "board/cardputerzero/tools/bench/r08-privilege-qemu.py"
         spec = importlib.util.spec_from_file_location("r08_inventory", path)
