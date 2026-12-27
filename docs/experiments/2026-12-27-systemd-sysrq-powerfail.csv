@@ -1,0 +1,20 @@
+run_id,variant,repeat,metric,value,unit,valid,note
+fresh,systemd,1,elapsed,505,s,true,probe included
+fresh,systemd,1,sysrq_mask,32,mask,true,
+fresh,systemd,1,failed_units,0,count,true,
+fresh,systemd,1,idle_sd_write_discard_flush_delta,0,count,true,30 seconds
+restart,systemd,1,elapsed,224,s,true,probe included
+restart,systemd,1,sysrq_mask,32,mask,true,
+restart,systemd,1,failed_units,0,count,true,
+restart,systemd,1,idle_sd_write_discard_flush_delta,0,count,true,30 seconds
+restart,systemd,1,poweroff_qemu_exit,0,status,true,guest poweroff
+slot-b-powerfail,systemd,1,elapsed,246,s,true,probe included
+slot-b-powerfail,systemd,1,sysrq_mask,32,mask,true,
+slot-b-powerfail,systemd,1,failed_units,0,count,true,
+slot-b-powerfail,systemd,1,idle_sd_write_discard_flush_delta,0,count,true,30 seconds
+slot-b-powerfail,systemd,1,sysrq_rejection,0,count,true,
+slot-b-powerfail,systemd,1,boot_sync_warning,0,count,true,
+slot-b-powerfail,systemd,1,emergency_remount_start,235.119051,s,true,guest monotonic
+slot-b-powerfail,systemd,1,emergency_remount_complete,235.124446,s,true,guest monotonic
+slot-b-powerfail,systemd,1,userspace_remount_logged,238.432450,s,true,guest monotonic
+slot-b-powerfail,systemd,1,data_read_only_check,0,status,true,root write rejected
