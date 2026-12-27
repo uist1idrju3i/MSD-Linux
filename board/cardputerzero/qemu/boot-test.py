@@ -89,10 +89,23 @@ def inspect_powerfail_data(session, timeout):
         raise ValueError("power-fail did not make data read-only")
 
 
+def wait_guest_poweroff(session, process, timeout):
+    start = len(session.text)
+    session.admin("guest-poweroff", timeout)
+    deadline = time.monotonic() + min(90, timeout)
+    while process.poll() is None:
+        remaining_timeout(timeout, deadline)
+        session.pump()
+    session.drain()
+    if b"reboot: Power down" not in session.text[start:]:
+        raise ValueError("guest did not report kernel power down")
+
+
 def supervise(log_path, socket_path, command, timeout, grace, environment,
               credentials=None, fresh=True, gpio=False, inspector=None, on_interrupt=None, deadline=None,
               login_mode=None, before_authenticate=None, admin_commands=None,
-              password_change=False, recovery_unlock=False, rejected_password=None, preserve_evidence=False):
+              password_change=False, recovery_unlock=False, rejected_password=None, preserve_evidence=False,
+              guest_poweroff=False):
     login_mode = login_mode or environment.get("QEMU_LOGIN_MODE", "user")
     if login_mode not in ("legacy-root", "root-dev", "user"):
         raise ValueError("invalid login mode")
@@ -100,6 +113,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
         raise ValueError("user mode does not expose an arbitrary inspector")
     if (password_change or recovery_unlock or rejected_password is not None) and login_mode != "user":
         raise ValueError("password scenarios require product user mode")
+    if guest_poweroff and (login_mode != "user" or not admin_commands or "guest-poweroff" not in admin_commands):
+        raise ValueError("guest poweroff requires a product administration command")
     record_path = log_path.with_suffix(".process.json")
     for path in (log_path, record_path):
         if preserve_evidence and (path.exists() or path.is_symlink()):
@@ -199,16 +214,20 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
             session.receive(b"msd-powerfail: power-fail event received", 15)
             session.cursor = cursor
             session.receive(b"SysRq U: emergency remount filesystems readonly", 15)
+            inspect_powerfail_data(session, 30)
             if login_mode == "user":
                 session.admin("powerfail-write", 30)
-            inspect_powerfail_data(session, 30)
-        if process.poll() is not None:
-            raise ValueError("QEMU exited before quit")
         phase = "shutdown"
-        shared.qmp_quit(socket_path, grace)
-        result["qmp_quit"] = True
-        if shared.reap(process, grace) is None:
-            raise TimeoutError("QEMU did not exit after QMP quit")
+        if guest_poweroff:
+            wait_guest_poweroff(session, process, remaining_timeout(timeout, deadline))
+            result["guest_poweroff"] = True
+        else:
+            if process.poll() is not None:
+                raise ValueError("QEMU exited before quit")
+            shared.qmp_quit(socket_path, grace)
+            result["qmp_quit"] = True
+            if shared.reap(process, grace) is None:
+                raise TimeoutError("QEMU did not exit after QMP quit")
         if process.returncode != 0:
             raise ValueError("QEMU exited with nonzero status")
         phase = "measurement"
@@ -257,7 +276,8 @@ def supervise(log_path, socket_path, command, timeout, grace, environment,
     with record_path.open("x" if preserve_evidence else "w") as stream:
         stream.write(json.dumps(result, indent=2) + "\n")
     print("QEMU process result: " + json.dumps(result), flush=True)
-    if (result["interrupted"] is not None or result["fallback"] or not result["reaped"] or not result["qmp_quit"]
+    if (result["interrupted"] is not None or result["fallback"] or not result["reaped"]
+            or not (result.get("guest_poweroff") if guest_poweroff else result["qmp_quit"])
             or result["returncode"] != 0 or result["error"] is not None):
         status = 124 if status == 124 else 1
     return status, int(time.monotonic() - started)

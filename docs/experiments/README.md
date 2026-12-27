@@ -1,5 +1,6 @@
 # 実験記録
 
+- [systemd Stage 1の権限制限と終了試験](2026-12-27-systemd-stage1-hardening.md)：14サービスの権限評価、A/B起動、電源断通知、通常終了を確かめる。
 - [systemd Stage 1の実験構成](2026-12-26-systemd-stage1.md)：BusyBoxを残し、Aスロットの起動、RAM、容量、アイドル中のSD書き込みを比較する。
 
 - [Raspberry Piカーネルと実機部品の更新](2026-12-23-kernel-device-refresh.md)：固定値、生成条件、実機未確認の項目を記録する。

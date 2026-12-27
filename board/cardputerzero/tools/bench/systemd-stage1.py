@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 
@@ -62,20 +63,61 @@ done
 /usr/libexec/msd/msd-firewall check && printf 'MSD_FIREWALL_ACTIVE=1\n'
 """
 
+WAVE3C = r"""
+systemd-analyze --man=no --recursive-errors=no verify /usr/lib/systemd/system/dev-zram0.swap
+systemctl is-active --quiet dev-zram0.swap
+awk '$1=="/dev/zram0" && $5==100 {active=1} END {exit !active}' /proc/swaps
+printf 'MSD_ZRAM_SWAP_ACTIVE=1\n'
+awk '$2=="/boot" {mounted=1} END {exit mounted}' /proc/mounts
+printf 'MSD_BOOT_UNMOUNTED=1\n'
+/usr/libexec/msd/msd-boot-info
+"""
+
+GUEST_POWEROFF = r"""
+set -e
+/usr/bin/systemd-run --on-active=3s --unit=msd-qemu-poweroff /usr/bin/systemctl poweroff
+printf 'MSD_GUEST_POWEROFF_REQUESTED=1\n'
+"""
+
+
+def check_security(result):
+    entries = re.findall(rb"^(msd-[\w-]+\.service)\s+[0-9]+\.[0-9]+\s+(\w+)", result, re.M)
+    expected = {unit.name.encode() for unit in (Path(__file__).resolve().parents[2]
+                / "rootfs-overlay-systemd/usr/lib/systemd/system").glob("msd-*.service")}
+    if len(entries) != len(expected) or {name for name, _ in entries} != expected:
+        raise ValueError("missing or duplicate security scores")
+    if any(rating not in {b"MEDIUM", b"OK", b"SAFE", b"PERFECT"} for _, rating in entries):
+        raise ValueError("MSD security score exceeds MEDIUM")
+
+
+def powerfail_dtb(build, out):
+    overlay, dtb = (out / name for name in ("powerfail.dtbo", "powerfail.dtb"))
+    host = build / "host/bin"
+    subprocess.run([host / "dtc", "-@", "-I", "dts", "-O", "dtb", "-o", overlay,
+                    QEMU / "powerfail-qemu-overlay.dts"], check=True)
+    subprocess.run([host / "fdtoverlay", "-i", build / "images/bcm2710-rpi-cm0.dtb",
+                    "-o", dtb, overlay], check=True)
+    return dtb
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--busybox", action="store_true")
+    parser.add_argument("--wave3c", action="store_true")
     parser.add_argument("--timeout", default=1800, type=int)
     args = parser.parse_args()
+    if args.busybox and args.wave3c:
+        parser.error("--wave3c requires systemd")
     build, out = args.build.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     spec = importlib.util.spec_from_file_location("msd_boot_test", QEMU / "boot-test.py")
     boot = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(boot)
     probe = COMMON if args.busybox else COMMON + SYSTEMD
+    if args.wave3c:
+        probe += WAVE3C
     credentials = boot.serial_helpers().Credentials()
     facts = {"rootfs_bytes": (build / "images/rootfs.squashfs").stat().st_size,
              "kernel_bytes": (build / "images/Image").stat().st_size, "runs": []}
@@ -85,7 +127,16 @@ def main():
     length = disk.stat().st_size
     with disk.open("r+b") as stream:
         stream.truncate(1 << (length - 1).bit_length())
-    for label, fresh in (("fresh", True), ("restart", False)):
+    runs = [("fresh", True, "A", False, False), ("restart", False, "A", False, args.wave3c)]
+    if args.wave3c:
+        runs.append(("slot-b-powerfail", False, "B", True, False))
+    for label, fresh, slot, gpio, guest_poweroff in runs:
+        run_env = dict(env, ROOT_DEVICE="/dev/mmcblk0p" + ("5" if slot == "A" else "6"))
+        if guest_poweroff:
+            run_env["QEMU_WATCHDOG"] = "1"
+        if gpio:
+            run_env["DTB_IMAGE"] = str(powerfail_dtb(build, out))
+
         def inspect(session, _qmp):
             result = session.admin("systemd-stage1", timeout=120)
             (out / f"{label}-metrics.log").write_bytes(result)
@@ -100,14 +151,32 @@ def main():
                     raise ValueError("guest did not start systemd as PID 1")
             if not required <= lines:
                 raise ValueError("guest measurement did not satisfy the Stage 1 checks")
+            if args.wave3c:
+                check_security(result)
+                if not {b"MSD_ZRAM_SWAP_ACTIVE=1", b"MSD_BOOT_UNMOUNTED=1",
+                        f"slot={slot}".encode(), b"tryboot=0"} <= lines:
+                    raise ValueError("unexpected swap, boot path or root slot")
 
+        admin = {"systemd-stage1": ("/bin/sh", "-c", probe)}
+        if guest_poweroff:
+            admin["guest-poweroff"] = ("/bin/sh", "-c", GUEST_POWEROFF)
         status, seconds = boot.supervise(
             out / f"{label}.log", out / "guest.qmp",
-            [str(QEMU / "run-qemu.sh"), str(disk)], args.timeout, 10, env,
+            [str(QEMU / "run-qemu.sh"), str(disk)], args.timeout, 10, run_env,
             credentials=credentials, fresh=fresh, login_mode="user",
-            admin_commands={"systemd-stage1": ("/bin/sh", "-c", probe)}, inspector=inspect,
+            admin_commands=admin, inspector=inspect, gpio=gpio, guest_poweroff=guest_poweroff,
             preserve_evidence=True,
         )
+        serial = (out / f"{label}.log").read_bytes()
+        if gpio and (b"cannot resolve /boot for sync:" in serial or
+                     b"msd-powerfail: /data remounted read-only" not in serial):
+            status = 1
+        if guest_poweroff:
+            request = re.search(rb"^MSD_GUEST_POWEROFF_REQUESTED=1\r?$", serial, re.M)
+            if request is None or re.search(
+                    rb"Failed (?:to )?(?:unmount|deactivat|stopp?|finaliz)|Job .* failed|Kernel panic",
+                    serial[request.end():]):
+                status = 1
         facts["runs"].append(dict(label=label, status=status, seconds_including_probe=seconds))
         (out / "result.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
         print(f"MSD_STAGE1 label={label} status={status} seconds_including_probe={seconds}", flush=True)

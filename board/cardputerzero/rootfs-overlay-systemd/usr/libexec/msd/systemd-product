@@ -50,7 +50,6 @@ case "${1:-}" in
 		printf '%s\n' "$algorithm" > /sys/block/zram0/comp_algorithm
 		printf '%s\n' "$size" > /sys/block/zram0/disksize
 		mkswap /dev/zram0
-		swapon -p 100 /dev/zram0
 		;;
 	*) exit 2 ;;
 esac

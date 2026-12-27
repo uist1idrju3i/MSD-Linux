@@ -520,6 +520,38 @@ class BootTest(unittest.TestCase):
 
 
 class InspectionTest(unittest.TestCase):
+    def test_stage1_scores_require_every_unit_and_no_exposed_unit(self):
+        board = QEMU.parent
+        spec = importlib.util.spec_from_file_location("stage1", board / "tools/bench/systemd-stage1.py")
+        stage1 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(stage1)
+        units = sorted((board / "rootfs-overlay-systemd/usr/lib/systemd/system").glob("msd-*.service"))
+        scores = [f"{unit.name} 7.0 MEDIUM\r\n".encode() for unit in units]
+        stage1.check_security(b"".join(scores))
+        for output in (b"", b"".join(scores[1:]), b"".join(scores + scores[:1]),
+                       b"".join(scores).replace(b"7.0 MEDIUM", b"9.1 UNSAFE", 1)):
+            with self.subTest(output=output), self.assertRaises(ValueError):
+                stage1.check_security(output)
+
+    def test_guest_poweroff_requires_new_kernel_marker(self):
+        spec = importlib.util.spec_from_file_location("boot", QEMU / "boot-test.py")
+        boot = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(boot)
+        marker = b"reboot: Power down"
+        for new_text in (marker, b"", b"QEMU exited"):
+            with self.subTest(new_text=new_text):
+                session = Mock(text=marker)
+                session.drain.side_effect = lambda: setattr(session, "text", marker + new_text)
+                process = Mock()
+                process.poll.side_effect = [None, 0]
+                if new_text == marker:
+                    boot.wait_guest_poweroff(session, process, 1)
+                    session.admin.assert_called_once_with("guest-poweroff", 1)
+                    session.pump.assert_called_once()
+                else:
+                    with self.assertRaisesRegex(ValueError, "guest did not report kernel power down"):
+                        boot.wait_guest_poweroff(session, process, 1)
+
     def test_powerfail_notifier_remounts_after_sync_and_reports_mount_errors(self):
         source = (ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/powerfail-notify").read_text()
         for code in (0, 1, 32):
