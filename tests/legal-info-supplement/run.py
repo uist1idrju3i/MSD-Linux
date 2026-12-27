@@ -162,6 +162,12 @@ class Collector(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.collect()
 
+    def test_legal_config_must_match_pinned_sdk(self):
+        put(self.legal / "buildroot.config", "BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_BLEEDING_EDGE=y\n")
+        with self.assertRaisesRegex(ValueError, "configuration does not select the pinned Bootlin toolchain"):
+            self.collect()
+        self.assertFalse((self.legal / "supplement").exists())
+
     def test_empty_metadata(self):
         self.data["components"] = []
         self.save()
@@ -217,7 +223,9 @@ class Collector(unittest.TestCase):
             module.download("http://example.invalid/license")
 
     def test_pinned_inventory_and_ci_order(self):
-        pins = json.loads((module.INPUTS / "bootlin-2026.08-1.json").read_text())
+        pins = json.loads(module.BOOTLIN_PINS.read_text())
+        defconfig = (ROOT / "configs/msd_cardputerzero_defconfig").read_text().splitlines()
+        self.assertIn(module.toolchain_config(pins["toolchain"]), defconfig)
         self.assertEqual(len(pins["components"]), 26)
         self.assertEqual(sum(len(c["licenses"]) for c in pins["components"]), 48)
         self.assertEqual(len({c["source_url"] for c in pins["components"]

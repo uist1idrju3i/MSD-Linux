@@ -2,7 +2,7 @@
 set -eu
 
 repo_root="$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)"
-grow="$repo_root/board/cardputerzero/rootfs-overlay/usr/sbin/msd-data-partition-grow"
+grow="$repo_root/board/cardputerzero/rootfs-overlay/usr/bin/msd-data-partition-grow"
 test_root="$(mktemp -d)"
 original_path="$PATH"
 

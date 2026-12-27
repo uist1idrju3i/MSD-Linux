@@ -84,7 +84,7 @@ class BuildScope(unittest.TestCase):
                 self.assertFalse(classify(WORKFLOW, paths)[0])
 
     def test_product_and_unknown_paths(self):
-        for path in ('.github/workflows/build.yml', 'board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update',
+        for path in ('.github/workflows/build.yml', 'board/cardputerzero/rootfs-overlay/usr/bin/msd-rauc-update',
                      'tests/rauc-update/run.sh', 'tests/rauc-pki/run.py', 'configs/msd_cardputerzero_defconfig',
                      'docker/msd-dev.Dockerfile', 'unknown path\nwith newline',
                      'tests/release-signing-key/new-file.py'):

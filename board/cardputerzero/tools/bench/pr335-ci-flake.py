@@ -64,7 +64,7 @@ def main():
         os.sched_setaffinity(0, available[:2])
     inputs = ("tests/rauc-update/run.py", "tests/msd-data-unlock/command-driver.c",
               "package/msd-data-unlock/boot-main.c",
-              "board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update",
+              "board/cardputerzero/rootfs-overlay/usr/bin/msd-rauc-update",
               "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-stage-progress",
               "board/cardputerzero/rootfs-overlay/usr/libexec/msd/rauc-network-timeout")
     metadata = dict(commit=args.commit, image=args.image, load=args.load, count=args.count,

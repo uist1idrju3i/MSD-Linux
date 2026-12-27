@@ -15,8 +15,9 @@ set -eu
 uname -a
 test ! -e /dev/mem
 printf 'KERNEL_DEVMEM_ABSENT=1\n'
-test ! -e /boot
-printf 'KERNEL_BOOT_PATH_ABSENT=1\n'
+awk '$1 ~ /^\/dev\/mmcblk0p[123]$/ || $2 ~ /^\/(boot|efi)(\/|$)/ { found=1 }
+     END { exit found }' /proc/mounts
+printf 'KERNEL_BOOT_PARTITION_NOT_MOUNTED=1\n'
 mkdir /run/hardening-debugfs
 if mount -t debugfs debugfs /run/hardening-debugfs; then exit 1; fi
 printf 'KERNEL_DEBUGFS_MOUNT_REFUSED=1\n'
@@ -26,7 +27,7 @@ printf 'KERNEL_SYSRQ_MASK=32 ROOT_TRIGGER_MODE=200\n'
 awk '$2=="/run" && $3=="tmpfs" { ram=1 }
      $2=="/sys/fs/pstore" && $3=="pstore" && $4 ~ /(^|,)ro(,|$)/ { pstore=1 }
      END { exit !ram || !pstore }' /proc/mounts
-awk '/^slot=[AB] init=busybox pstore_entries=[0-9]+ kernel_tainted=[0-9]+ mem_avail_kb=[0-9]+ uptime_s=[0-9]+$/ {
+awk '/^slot=[AB] init=systemd pstore_entries=[0-9]+ kernel_tainted=[0-9]+ mem_avail_kb=[0-9]+ uptime_s=[0-9]+$/ {
         summary=$0
     } END {
         if (NR != 1 || summary == "") exit 1
@@ -103,7 +104,7 @@ def main():
         text = session.admin('kernel-hardening', timeout=120)
         if b'KERNEL_HARDENING_OK=1\r\n' not in text:
             raise ValueError('kernel hardening evidence missing')
-        if not any(line.startswith(f'KERNEL_BOOT_HEALTH: slot={args.slot} '.encode())
+        if not any(line.startswith(f'KERNEL_BOOT_HEALTH: slot={args.slot} init=systemd '.encode())
                    for line in text.splitlines()):
             raise ValueError('boot health summary missing or inconsistent with the booted slot')
 

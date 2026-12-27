@@ -12,6 +12,8 @@ ExecCondition=/usr/libexec/msd/msd-firewall check
 ExecStart=/sbin/ip link set lo up
 ExecStart=/usr/libexec/msd/stage1/network start
 ExecStop=/usr/libexec/msd/stage1/network stop
+StandardOutput=journal+console
+StandardError=journal+console
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
@@ -32,6 +34,8 @@ UMask=0077
 CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_KILL CAP_NET_ADMIN CAP_NET_RAW CAP_NET_BIND_SERVICE CAP_SETUID CAP_SETGID CAP_SETPCAP CAP_SYS_CHROOT
 # msd-network-resolv atomically replaces /run/resolv.conf.
 ReadWritePaths=/run
+# msd-wifi creates msd-network here on the first explicit save or deletion.
+ReadWritePaths=/data/etc
 MemoryHigh=32M
 MemoryMax=64M
 OOMScoreAdjust=100

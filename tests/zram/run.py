@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "board/cardputerzero/rootfs-overlay/etc/init.d/S99msd-zram"
-SYSTEMD_SCRIPT = ROOT / "board/cardputerzero/rootfs-overlay-systemd/usr/libexec/msd/systemd-product"
+SYSTEMD_SCRIPT = ROOT / "board/cardputerzero/rootfs-overlay/usr/libexec/msd/systemd-product"
 
 
 class Zram(unittest.TestCase):
@@ -155,7 +155,7 @@ class Zram(unittest.TestCase):
     def test_seed_cleanup_is_idempotent_for_warm_rebuilds(self):
         source = (ROOT / "board/cardputerzero/post-build.sh").read_text()
         block = source[source.index('rm -f "$target_dir/etc/init.d/S01seedrng"'):
-                       source.index('test -x "$target_dir/etc/init.d/S99msd-zram"')]
+                       source.index('test -x "$target_dir/usr/bin/sudo"')]
         for path in ["etc/init.d/S01seedrng", "etc/init.d/S05seedrng", "etc/default/seedrng"]:
             target = self.root / path
             target.parent.mkdir(parents=True, exist_ok=True)
