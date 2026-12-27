@@ -769,7 +769,7 @@ class InspectionTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("stage1", board / "tools/bench/systemd-stage1.py")
         stage1 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(stage1)
-        units = sorted((board / "rootfs-overlay-systemd/usr/lib/systemd/system").glob("msd-*.service"))
+        units = sorted((board / "rootfs-overlay/usr/lib/systemd/system").glob("msd-*.service"))
         scores = [f"{unit.name} 7.0 MEDIUM\r\n".encode() for unit in units]
         stage1.check_security(b"".join(scores))
         for output in (b"", b"".join(scores[1:]), b"".join(scores + scores[:1]),

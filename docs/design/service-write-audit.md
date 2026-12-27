@@ -68,23 +68,23 @@ boot中の日本語fontの選定は行いません。この言語の決定はpro
 | `/var/log`、`/var/cache` | `/tmp`（tmpfs）へのsymlink | Buildrootのskeleton |
 | `/var/tmp`、`/var/spool`、`/var/lib/misc` | `/tmp`へのsymlink | 生成rootfs。`/var/lib`全体がtmpfsという意味ではありません |
 | `/var/run`、`/var/lock` | `/run`、`/run/lock`へのsymlink | 生成rootfs。daemonのpid、ifupdownのifstateもここです |
-| `/tmp`、`/run`、`/dev/shm` | tmpfs | [fstab](../../board/cardputerzero/rootfs-overlay/etc/fstab) |
+| `/tmp`、`/run`、`/dev/shm` | tmpfs | `/run` は systemd、他は [fstab](../../board/cardputerzero/rootfs-overlay/etc/fstab) |
 | `/etc` の変更 | overlayのupperが `/run/etc-overlay`（tmpfs） | [S03msd-etc-overlay](../../board/cardputerzero/rootfs-overlay/etc/init.d/S03msd-etc-overlay) |
-| `/dev`、`/dev/log`、inputのsymlink | devtmpfs上のnode・socket | mdev、syslogd、cardputer-keyboard。SD上のdevice fileではありません |
-| hwinfo、ready、keyboard処理 | `/run/msd/hardware`、`/run/msd-ready`、`/dev/input` | S97msd-hwinfo、S98msd-ready、cardputer-keyboard |
-| watchdog、sysctl、keymap、module load | device・kernelの状態。pidや診断logは `/run`・`/tmp` | S01msd-watchdog、S02sysctl、S04msd-keymap、S10mdev、S11modules。SDへの保存処理ではありません |
+| `/dev`、`/dev/log`、inputのsymlink | devtmpfs上のnode・RAM上のsocket | udev、journald、cardputer-keyboard。SD上のdevice fileではありません |
+| hwinfo、ready、keyboard処理 | `/run/msd/hardware`、`/run/msd-ready`、`/dev/input` | msd-hwinfo.service、msd-ready.service、cardputer-keyboard |
+| watchdog、sysctl、keymap、module load | device・kernelの状態。pidや診断logは `/run`・`/tmp` | systemd の watchdog、systemd-sysctl、msd-early-io.service、udev。SDへの保存処理ではありません |
 | 更新の一時状態 | local bundleは`/run/msd-rauc/.update.*`。HTTPS/NBDはUID 201・RAM cache | [更新入口](rauc-update-entry.md)。永続writeは上のRAUC表 |
 
 tmpfs自体は圧縮していません。2026-11-13にzram swapを実装し、memory pressure時にRAMのpageを圧縮して保持します。tmpfsの配置は変えません。[今回の記録](../experiments/2026-11-13-seedrng-zram.md)と[過去のQEMU実験](../experiments/2026-10-21-qemu-zram.md)を分けて参照します。
 
 ## daemon・任意実行toolの棚卸し
 
-生成rootfsのinitは `rcS` がS番号順、`rcK` が逆順に呼びます。startup scriptと、binaryが存在するだけのtoolを分けます。任意のアプリが任意のpathへ書く動作まで網羅した保証ではありません。
+生成rootfsでは、systemd が unit の依存関係と順序に従って起動・停止します。起動するサービスと、binaryが存在するだけのtoolを分けます。任意のアプリが任意のpathへ書く動作まで網羅した保証ではありません。
 
 | 経路 | 現行の到達条件と書き込み先 | 判定・残る範囲 |
 |---|---|---|
-| firewall | markerと監視の制御ソケットは/run | [S35](../../board/cardputerzero/rootfs-overlay/etc/init.d/S35nftables)。通常待機の書き込みは[Task 70の比較](../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)を参照 |
-| syslogd / klogd | S01syslogdとS02klogdが起動。default引数は空で、klogd→syslogd→`/var/log/messages`、rotation先も同じdirectory | QEMUのprocess一覧で両daemonを確認。RAM配置を維持し、設定変更後の外部log先は再確認します |
+| firewall | markerと監視の制御ソケットは/run | [msd-firewall.service](../../board/cardputerzero/rootfs-overlay/usr/lib/systemd/system/msd-firewall.service)。移行前の通常待機の書き込みは[Task 70の比較](../experiments/2026-12-22-t70-firewall-monitor-pidfd.md)を参照 |
+| journald | `Storage=volatile`、`RuntimeMaxUse=16M`。ログは `/run/log/journal` | [journaldの製品設定](../../board/cardputerzero/rootfs-overlay/etc/systemd/journald.conf.d/90-msd.conf) |
 | crond | 製品はcrondとcrontabを無効化し、S50crondを生成しません | cronによる書き込み経路はありません |
 | utmp / wtmp / lastlog | `FEATURE_UTMP`・`FEATURE_WTMP`が有効。`/var/run/utmp` と `/var/log/wtmp` はRAM。BusyBoxのwtmp処理はfileを自動作成しません | lastlogを永続化するinitや専用daemonはありません。loginの実行とSDへの記録を同一視しません |
 | DHCP / resolver | cache・log・profile・status・resolv.confとRFC 5011の追跡はRAM。更新の同意後のprogress窓だけroot helperが/data/msd-dns/root.key（最大64 KiB）をatomic保存 | 段3は実装済み。鍵集合・state・count・lastchange差だけ保存。不正checkpointを保持し、RAM不在・基準DS不一致も英日で通知して保存をskip。write・fsync・rename失敗は更新を中止。[DNS契約](network.md)と[受入れ](../experiments/2026-12-13-dns-stage3-timefix.md)。fresh A/B各3回・再起動採用を確認。初回QEMU失敗は原因不明。長期rolloverと実機は未確認 |

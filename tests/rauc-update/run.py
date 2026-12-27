@@ -23,7 +23,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERLAY = ROOT / "board/cardputerzero/rootfs-overlay"
-ENTRY = OVERLAY / "usr/sbin/msd-rauc-update"
+ENTRY = OVERLAY / "usr/bin/msd-rauc-update"
 LIBEXEC = OVERLAY / "usr/libexec/msd"
 RETRY_EN = "Check the error above and retry explicitly"
 RETRY_JA = "上記のエラーを確認し、明示的に再実行してください"

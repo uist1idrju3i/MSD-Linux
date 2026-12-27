@@ -475,7 +475,7 @@ class ProductConfiguration(unittest.TestCase):
             self.assertFalse((overlay / path).exists(), path)
         self.assertFalse((overlay / "usr/sbin/msd-update").exists())
         self.assertFalse((ROOT / "board/cardputerzero/keys/release-1-public.pem").exists())
-        entry = overlay / "usr/sbin/msd-rauc-update"
+        entry = overlay / "usr/bin/msd-rauc-update"
         self.assertTrue(entry.is_file())
         self.assertTrue(entry.stat().st_mode & 0o111)
         self.assertIn(b"msd-boot-info", (overlay / "etc/init.d/S98msd-ready").read_bytes())

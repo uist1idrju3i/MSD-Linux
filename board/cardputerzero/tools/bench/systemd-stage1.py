@@ -83,7 +83,7 @@ printf 'MSD_GUEST_POWEROFF_REQUESTED=1\n'
 def check_security(result):
     entries = re.findall(rb"^(msd-[\w-]+\.service)\s+[0-9]+\.[0-9]+\s+(\w+)", result, re.M)
     expected = {unit.name.encode() for unit in (Path(__file__).resolve().parents[2]
-                / "rootfs-overlay-systemd/usr/lib/systemd/system").glob("msd-*.service")}
+                / "rootfs-overlay/usr/lib/systemd/system").glob("msd-*.service")}
     if len(entries) != len(expected) or {name for name, _ in entries} != expected:
         raise ValueError("missing or duplicate security scores")
     if any(rating not in {b"MEDIUM", b"OK", b"SAFE", b"PERFECT"} for _, rating in entries):

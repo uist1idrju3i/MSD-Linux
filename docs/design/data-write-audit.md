@@ -38,7 +38,7 @@ image生成と[boot coordinator](../../package/msd-data-unlock/boot-main.c)のbu
 |---|---|---|
 | LUKS2判定 | gateと固定端末の準備後。`crypt_load`は片側headerを修復して書く場合があります | metadata検査の前から経過秒と中断不可を表示。未知label、破損、I/O errorは初期化へ進めません |
 | 固定範囲zero確認 | headerが無い場合だけ先頭から固定長全体を読みます。書込みなし。通常のready起動では省略します | 読取り専用、電源を切ってよい旨、bytes/総bytesと経過秒を表示。後方の非zero、短い読取り、read error、表示失敗は停止します |
-| partition拡張 | PIN2回とrecovery照合又はskip再確認後の`grow`要求だけ。[partition専用helper](../../board/cardputerzero/rootfs-overlay/usr/sbin/msd-data-partition-grow)がp4/p7を拡張します | 経過秒と中断不可を表示。kernel反映まで成功した時だけ`grown`を返します。`resize2fs`と毎起動のgrowは廃止しました |
+| partition拡張 | PIN2回とrecovery照合又はskip再確認後の`grow`要求だけ。[partition専用helper](../../board/cardputerzero/rootfs-overlay/usr/bin/msd-data-partition-grow)がp4/p7を拡張します | 経過秒と中断不可を表示。kernel反映まで成功した時だけ`grown`を返します。`resize2fs`と毎起動のgrowは廃止しました |
 | LUKS2初期化・slot操作 | 既存helperがpending format、slot 0/1追加、mapper openを実行します | 既存helperの経過秒・中断不可表示を維持。初期化中断のpendingは新しいPINとrecoveryでやり直します |
 | Btrfs作成・mount・directory作成 | `filesystem`要求後にmapper上でdata/metadata DUP、xxhashを指定して作成。`noatime,nodev,nosuid,compress=zstd:3`でmountし、`/data/etc`と`/data/msd-update`を作ります | 各処理の経過秒と中断不可を表示。失敗した段階で止め、後続を実行しません。ready起動ではmkfs・directory作成を行いません |
 | 同期・ready更新 | `msd-syncfs /data`成功後だけ`synced`を返し、helperがslot検査・ready更新・device同期を行います | 同期中も経過秒と中断不可を表示。`synced`後のhelper失敗も同じbootで再試行せず待機。次回は実際のlabelで判定します |

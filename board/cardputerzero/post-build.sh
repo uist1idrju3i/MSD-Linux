@@ -2,15 +2,6 @@
 set -eu
 
 target_dir="${1:?Buildroot must pass TARGET_DIR}"
-systemd=0
-if grep -qx 'BR2_INIT_SYSTEMD=y' "${BR2_CONFIG:?BR2_CONFIG must be set}"; then
-	systemd=1
-	common_overlay="$(dirname "$0")/rootfs-overlay"
-	rsync -a --ignore-times --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' \
-		--exclude /etc/fstab --exclude /usr/sbin "$common_overlay/" "$target_dir/"
-	rsync -a --ignore-times --chmod=u=rwX,go=rX --exclude .empty --exclude '*~' \
-		"$common_overlay/usr/sbin/" "$target_dir/usr/bin/"
-fi
 mkdir -p "$target_dir/run" "$target_dir/tmp" "$target_dir/var/log" "$target_dir/data" \
 	"$target_dir/proc" "$target_dir/sys" "$target_dir/dev/pts" "$target_dir/dev/shm"
 
@@ -97,8 +88,6 @@ rm -f "$target_dir/etc/init.d/S01seedrng" \
 for seedrng_file in etc/init.d/S01seedrng etc/init.d/S05seedrng etc/default/seedrng; do
 	test ! -e "$target_dir/$seedrng_file"
 done
-test -x "$target_dir/etc/init.d/S99msd-zram" || [ "$systemd" -eq 1 ]
-
 test -x "$target_dir/usr/bin/sudo"
 chmod 0440 "$target_dir/etc/sudoers"
 mkdir -p "$target_dir/etc/sudoers.d"
@@ -114,16 +103,7 @@ else
 	test -x "$target_dir/usr/bin/openssl"
 fi
 
-test -x "$target_dir/etc/init.d/S98msd-ready"
 test -f "$target_dir/etc/fstab"
-if [ "$systemd" -eq 0 ]; then
-	for mountpoint in /proc /sys /run /tmp; do
-		if ! grep -Eq "^[^#[:space:]]+[[:space:]]+${mountpoint}[[:space:]]" "$target_dir/etc/fstab"; then
-			printf 'Required mount point is missing from target fstab: %s\n' "$mountpoint" >&2
-			exit 1
-		fi
-	done
-fi
 
 python3 "$(dirname "$0")/tools/openssl-c1.py" "$target_dir/etc/ssl/openssl.cnf"
 python3 "$(dirname "$0")/tools/prune-libgomp.py" "$target_dir"
@@ -139,9 +119,6 @@ done
 for data_dir in consolefonts consoletrans unimaps; do
 	rm -rf "${target_dir:?}/usr/share/$data_dir" "${target_dir:?}/usr/share/kbd/$data_dir"
 done
-if [ "$systemd" -eq 0 ]; then
-	python3 "$(dirname "$0")/tools/prune-kbd.py" "$target_dir"
-fi
 python3 "$(dirname "$0")/tools/prune-sdio-firmware.py" "$target_dir"
 
 rm -rf "$target_dir/usr/libexec/lzo/examples"
@@ -164,55 +141,31 @@ if [ -d "$target_dir/lib/udev" ]; then
 	find "$target_dir/lib/udev" -depth -type d -empty -delete
 fi
 
-mdev_conf="$target_dir/etc/mdev.conf"
-insert_mdev_rule() {
-	rule="$1"
-	if grep -Fqx -e "$rule" "$mdev_conf"; then
-		return
+stage1_helpers="$target_dir/usr/libexec/msd/stage1"
+mkdir -p "$stage1_helpers" "$target_dir/etc/systemd/system"
+for helper in S03msd-etc-overlay:etc-overlay S05msd-ash-history:ash-history \
+	S45msd-network:network S98msd-ready:ready S99msd-health:health; do
+	source="$target_dir/etc/init.d/${helper%%:*}"
+	destination="$stage1_helpers/${helper#*:}"
+	if [ -f "$source" ]; then
+		mv "$source" "$destination"
 	fi
-	awk -v rule="$rule" '
-		!inserted && /^\$MODALIAS=/ { print rule; inserted = 1 }
-		{ print }
-		END { if (!inserted) print rule }
-	' "$mdev_conf" > "$mdev_conf.new"
-	mv "$mdev_conf.new" "$mdev_conf"
-}
-
-if [ "$systemd" -eq 0 ]; then
-	test -f "$mdev_conf"
-	insert_mdev_rule "-\$SUBSYSTEM=input;input/event[0-9]+ root:root 640 */usr/libexec/msd/cardputer-keyboard \"\$ACTION\" \"\$MDEV\""
-	insert_mdev_rule "-\$POWERFAIL=1 root:root 660 */usr/libexec/msd/powerfail-notify"
-
-	duplicate_mdev_rules="$(awk '
-	/^[[:space:]]*($|#)/ { next }
-	++seen[$0] == 2 { print $0 }
-' "$mdev_conf" | sort)"
-	if [ -n "$duplicate_mdev_rules" ]; then
-		printf 'Duplicate non-comment mdev.conf lines:\n%s\n' \
-			"$duplicate_mdev_rules" >&2
-		exit 1
-	fi
-else
-	stage1_helpers="$target_dir/usr/libexec/msd/stage1"
-	mkdir -p "$stage1_helpers" "$target_dir/etc/systemd/system"
-	mv "$target_dir/etc/init.d/S03msd-etc-overlay" "$stage1_helpers/etc-overlay"
-	mv "$target_dir/etc/init.d/S05msd-ash-history" "$stage1_helpers/ash-history"
-	mv "$target_dir/etc/init.d/S45msd-network" "$stage1_helpers/network"
-	mv "$target_dir/etc/init.d/S98msd-ready" "$stage1_helpers/ready"
-	mv "$target_dir/etc/init.d/S99msd-health" "$stage1_helpers/health"
-	rm -f "$mdev_conf" "$target_dir/etc/init.d/S01msd-watchdog" \
-		"$target_dir/etc/init.d/S02a-msd-early-io" "$target_dir/etc/init.d/S02msd-data" \
-		"$target_dir/etc/init.d/S04msd-auth" "$target_dir/etc/init.d/S04msd-keymap" \
-		"$target_dir/etc/init.d/S10mdev" "$target_dir/etc/init.d/S35nftables" \
-		"$target_dir/etc/init.d/S40network" \
-		"$target_dir/etc/init.d/S47msd-time" "$target_dir/etc/init.d/S48msd-dns" \
-		"$target_dir/etc/init.d/S97msd-hwinfo" "$target_dir/etc/init.d/S99msd-zram"
-	for competing_unit in network.service dhcpcd.service nftables.service unbound.service \
-		wpa_supplicant.service wpa_supplicant@.service wpa_supplicant-nl80211@.service \
-		wpa_supplicant-wired@.service systemd-machine-id-commit.service fstrim.timer; do
-		ln -sfn /dev/null "$target_dir/etc/systemd/system/$competing_unit"
-	done
-fi
+	test -x "$destination"
+done
+rm -f "$target_dir/linuxrc" "$target_dir/etc/inittab" "$target_dir/etc/mdev.conf" \
+	"$target_dir/etc/init.d/rcK" "$target_dir/etc/init.d/rcS" \
+	"$target_dir/etc/init.d/S01msd-watchdog" \
+	"$target_dir/etc/init.d/S02a-msd-early-io" "$target_dir/etc/init.d/S02msd-data" \
+	"$target_dir/etc/init.d/S04msd-auth" "$target_dir/etc/init.d/S04msd-keymap" \
+	"$target_dir/etc/init.d/S10mdev" "$target_dir/etc/init.d/S35nftables" \
+	"$target_dir/etc/init.d/S40network" \
+	"$target_dir/etc/init.d/S47msd-time" "$target_dir/etc/init.d/S48msd-dns" \
+	"$target_dir/etc/init.d/S97msd-hwinfo" "$target_dir/etc/init.d/S99msd-zram"
+for competing_unit in network.service dhcpcd.service nftables.service unbound.service \
+	wpa_supplicant.service wpa_supplicant@.service wpa_supplicant-nl80211@.service \
+	wpa_supplicant-wired@.service systemd-machine-id-commit.service fstrim.timer; do
+	ln -sfn /dev/null "$target_dir/etc/systemd/system/$competing_unit"
+done
 
 base_dir="${BASE_DIR:-}"
 host_dir="${HOST_DIR:-}"
@@ -286,9 +239,6 @@ printf '%s\n' "$update_version" > "$target_dir/usr/lib/msd/version"
 "$(dirname "$0")/tools/write-version-info.sh" "$target_dir" "$(dirname "$0")"
 
 "$(dirname "$0")/tools/sign-modules.sh" "$target_dir" "$base_dir/build/linux-custom"
-if [ "$systemd" -eq 0 ]; then
-	sh "$(dirname "$0")/tools/prune-module-indexes.sh" "$target_dir"
-fi
 
 # SquashFS sort: Buildroot does not expose mksquashfs -sort because COMP_OPTS is
 # calculated without prompting. Apply the file order measured in QEMU only
@@ -297,8 +247,13 @@ fi
 sort_src="$(dirname "$0")/squashfs-sort.txt"
 sort_file="$base_dir/build/squashfs-sort.resolved"
 krel_file="$base_dir/build/linux-custom/include/config/kernel.release"
-if [ "$systemd" -eq 0 ] && [ -f "$sort_src" ] && [ -f "$krel_file" ]; then
-	sed "s|@KVER@|$(cat "$krel_file")|g" "$sort_src" > "$sort_file"
+if [ -f "$sort_src" ] && [ -f "$krel_file" ]; then
+	sed "s|@KVER@|$(cat "$krel_file")|g" "$sort_src" |
+		while read -r path priority; do
+			if [ -e "$target_dir/$path" ] || [ -L "$target_dir/$path" ]; then
+				printf '%s %s\n' "$path" "$priority"
+			fi
+		done > "$sort_file"
 else
 	rm -f "$sort_file"
 fi

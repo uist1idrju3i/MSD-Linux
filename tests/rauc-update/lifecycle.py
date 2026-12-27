@@ -40,7 +40,7 @@ class LifecycleTests(unittest.TestCase):
         spec.loader.exec_module(update)
         source = Path(os.environ.get("MSD_RAUC_LIFECYCLE_ROOT", ROOT))
         update.LIBEXEC = source / "board/cardputerzero/rootfs-overlay/usr/libexec/msd"
-        update.ENTRY = source / "board/cardputerzero/rootfs-overlay/usr/sbin/msd-rauc-update"
+        update.ENTRY = source / "board/cardputerzero/rootfs-overlay/usr/bin/msd-rauc-update"
         self.entry = update.ENTRY
         self.lib = update.LIBEXEC
         self.fixture = update.UpdateTests()

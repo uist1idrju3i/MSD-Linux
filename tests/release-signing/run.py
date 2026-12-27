@@ -76,10 +76,11 @@ class ReleaseSigning(unittest.TestCase):
         put(target / "usr/sbin/msd-auth", "#!/bin/sh\nexit 0\n", True)
         put(target / "etc/default/seedrng", 'SEEDRNG_ARGS="--seed-dir=/data/seedrng"\n')
         put(target / "etc/init.d/S01seedrng", "#!/bin/sh\nexit 0\n", True)
-        put(target / "etc/init.d/S98msd-ready", "#!/bin/sh\nexit 0\n", True)
-        put(target / "etc/init.d/S99msd-zram", "#!/bin/sh\nexit 0\n", True)
-        put(target / "etc/fstab", "".join(f"none {p} tmpfs defaults 0 0\n"
-                                         for p in ("/proc", "/sys", "/run", "/tmp")))
+        for name in ("S03msd-etc-overlay", "S05msd-ash-history", "S45msd-network",
+                     "S98msd-ready", "S99msd-health", "S99msd-zram"):
+            put(target / "etc/init.d" / name, "#!/bin/sh\nexit 0\n", True)
+        put(target / "etc/fstab", (BOARD / "rootfs-overlay/etc/fstab").read_bytes())
+        put(target / "etc/inittab", "::sysinit:/etc/init.d/rcS\n")
         put(target / "etc/mdev.conf", "$MODALIAS=.* 0:0 660 @modprobe\n")
         put(target / "etc/ssl/openssl.cnf", CNF)
         put(target / "etc/sudoers", (BOARD / "rootfs-overlay/etc/sudoers").read_bytes())
@@ -179,18 +180,45 @@ class ReleaseSigning(unittest.TestCase):
                 self.assertIn(f"Required BusyBox option is missing: {option or 'CONFIG_STAT=y'}".encode(),
                               result.stderr)
 
-    def test_binary_module_indexes_removed_text_retained(self):
+    def test_binary_and_text_module_indexes_retained_for_udev(self):
         self.fixture()
         module_dir = self.target / "lib/modules/test-kernel"
-        for name in ("modules.dep", "modules.alias", "modules.symbols", "modules.builtin",
-                     "modules.dep.bin", "modules.alias.bin", "modules.symbols.bin",
-                     "modules.builtin.bin", "modules.builtin.alias.bin", "other.bin"):
+        names = ("modules.dep", "modules.alias", "modules.symbols", "modules.builtin",
+                 "modules.dep.bin", "modules.alias.bin", "modules.symbols.bin",
+                 "modules.builtin.bin", "modules.builtin.alias.bin", "other.bin")
+        for name in names:
             put(module_dir / name, name)
+        for _ in range(2):
+            self.post_build()
+            for name in names:
+                self.assertEqual((module_dir / name).read_text(), name)
+
+    def test_systemd_image_moves_helpers_and_removes_busybox_init_files(self):
+        self.fixture()
+        (self.target / "linuxrc").symlink_to("bin/busybox")
         self.post_build()
-        self.assertFalse(list(module_dir.glob("modules.*.bin")))
-        for name in ("modules.dep", "modules.alias", "modules.symbols", "modules.builtin", "other.bin"):
-            self.assertEqual((module_dir / name).read_text(), name)
+        for name in ("etc-overlay", "ash-history", "network", "ready", "health"):
+            self.assertTrue(os.access(self.target / "usr/libexec/msd/stage1" / name, os.X_OK))
+        for path in ("etc/inittab", "etc/mdev.conf", "etc/init.d/S98msd-ready", "etc/init.d/S99msd-zram"):
+            self.assertFalse((self.target / path).exists())
+        self.assertFalse((self.target / "linuxrc").is_symlink())
+        (self.target / "usr/libexec/msd/stage1/ready").unlink()
+        self.post_build(ok=False)
+
+    def test_sort_list_keeps_existing_paths_and_resolves_kernel_version(self):
+        self.fixture()
+        self.build_env["BINARIES_DIR"] = str(self.base / "images")
+        put(self.base / "build/linux-custom/include/config/kernel.release", "test-kernel\n")
+        put(self.target / "lib/modules/test-kernel/modules.dep", "")
+        (self.target / "usr/lib/systemd").mkdir(parents=True)
+        (self.target / "usr/lib/systemd/systemd").symlink_to("/not-in-host")
         self.post_build()
+        entries = (self.base / "build/squashfs-sort.resolved").read_text().splitlines()
+        paths = [entry.split()[0] for entry in entries]
+        self.assertIn("usr/lib/systemd/systemd", paths)
+        self.assertIn("lib/modules/test-kernel/modules.dep", paths)
+        self.assertNotIn("etc/inittab", paths)
+        self.assertTrue(all(os.path.lexists(self.target / path) for path in paths))
 
     def test_unused_libgomp_removed_and_unrelated_library_retained(self):
         empty = self.work / "empty-target"
@@ -249,7 +277,7 @@ class ReleaseSigning(unittest.TestCase):
         self.assertFalse((self.target / "usr/bin/setfont").exists())
         command("python3", tool, self.target)
 
-    def test_kbd_post_build_checks_only_retained_consumers(self):
+    def test_kbd_post_build_keeps_tools_and_removes_unused_assets(self):
         self.fixture()
         for prefix in ("usr/share", "usr/share/kbd"):
             for name in ("consolefonts", "consoletrans", "unimaps"):
@@ -258,12 +286,11 @@ class ReleaseSigning(unittest.TestCase):
         put(self.target / "usr/bin/setfont", b"\x7fELF font")
         consumer = self.target / "usr/libexec/font-client"
         put(consumer, "#!/bin/sh\nsetfont font.psf\n", executable=True)
-        self.post_build(ok=False)
-        self.assertTrue((self.target / "usr/bin/setfont").exists())
-        consumer.unlink()
         self.post_build()
-        self.assertFalse((self.target / "usr/bin/setfont").exists())
+        self.assertTrue((self.target / "usr/bin/setfont").exists())
+        self.assertTrue(consumer.exists())
         self.assertTrue((self.target / "usr/bin/loadkeys").exists())
+        self.assertFalse((self.target / "usr/share/keymaps/unused.map").exists())
         self.assertFalse((self.target / "usr/share/consolefonts").exists())
 
     def test_sdio_firmware_pruning_and_link_closure(self):

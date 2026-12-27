@@ -2,7 +2,7 @@
 set -eu
 
 repo_root="$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)"
-hwinfo="$repo_root/board/cardputerzero/rootfs-overlay/usr/sbin/msd-hwinfo"
+hwinfo="$repo_root/board/cardputerzero/rootfs-overlay/usr/bin/msd-hwinfo"
 test_root="$(mktemp -d)"
 
 cleanup() {
